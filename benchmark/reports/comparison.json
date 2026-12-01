@@ -1,0 +1,295 @@
+{
+  "schemaVersion": "0.1.0",
+  "generatedAt": "2026-11-30T13:08:33Z",
+  "kind": "run-comparison",
+  "columnOrder": [
+    {
+      "label": "strictF1",
+      "metric": "strictReactionF1"
+    },
+    {
+      "label": "connF1",
+      "metric": "connectivityF1"
+    },
+    {
+      "label": "recall",
+      "metric": "reactionRecall"
+    },
+    {
+      "label": "cond",
+      "metric": "conditionAccuracy"
+    },
+    {
+      "label": "yield",
+      "metric": "yieldAccuracy"
+    },
+    {
+      "label": "failRec",
+      "metric": "failedReactionRecall"
+    },
+    {
+      "label": "evid",
+      "metric": "evidenceAccuracy"
+    },
+    {
+      "label": "validJSON",
+      "metric": "validJsonRate"
+    },
+    {
+      "label": "tokens",
+      "metric": "averageTokens"
+    },
+    {
+      "label": "s/fig",
+      "metric": "timePerFigureSeconds"
+    },
+    {
+      "label": "VRPH",
+      "metric": "vrph"
+    }
+  ],
+  "runs": [
+    {
+      "runId": "B00",
+      "configId": "B00",
+      "mode": "live",
+      "runStatus": "blocked",
+      "notAModelResult": false,
+      "scoresPath": "benchmark/runs/B00/scores.json",
+      "metrics": {
+        "strictReactionF1": null,
+        "connectivityF1": null,
+        "reactionRecall": null,
+        "conditionAccuracy": null,
+        "yieldAccuracy": null,
+        "failedReactionRecall": null,
+        "evidenceAccuracy": null,
+        "validJsonRate": null,
+        "averageTokens": null,
+        "timePerFigureSeconds": null,
+        "vrph": null
+      },
+      "blocked": {
+        "strictReactionF1": "no task produced a ReviewPackage to match against gold",
+        "connectivityF1": "no task produced a ReviewPackage to match against gold",
+        "reactionRecall": "no task produced a ReviewPackage to match against gold",
+        "conditionAccuracy": "no field records could be built (no ReviewPackage and/or no gold)",
+        "yieldAccuracy": "no field records could be built (no ReviewPackage and/or no gold)",
+        "failedReactionRecall": "no field records could be built (no ReviewPackage and/or no gold)",
+        "evidenceAccuracy": "no field records could be built (no ReviewPackage and/or no gold)",
+        "validJsonRate": "no task attempted",
+        "averageTokens": "the runner reported no token usage",
+        "timePerFigureSeconds": "no figure count or no wall time recorded",
+        "vrph": "no human review events supplied: VRPH needs the Workbench review loop"
+      }
+    },
+    {
+      "runId": "B01",
+      "configId": "B01",
+      "mode": "live",
+      "runStatus": "blocked",
+      "notAModelResult": false,
+      "scoresPath": "benchmark/runs/B01/scores.json",
+      "metrics": {
+        "strictReactionF1": null,
+        "connectivityF1": null,
+        "reactionRecall": null,
+        "conditionAccuracy": null,
+        "yieldAccuracy": null,
+        "failedReactionRecall": null,
+        "evidenceAccuracy": null,
+        "validJsonRate": null,
+        "averageTokens": null,
+        "timePerFigureSeconds": null,
+        "vrph": null
+      },
+      "blocked": {
+        "strictReactionF1": "no task produced a ReviewPackage to match against gold",
+        "connectivityF1": "no task produced a ReviewPackage to match against gold",
+        "reactionRecall": "no task produced a ReviewPackage to match against gold",
+        "conditionAccuracy": "no field records could be built (no ReviewPackage and/or no gold)",
+        "yieldAccuracy": "no field records could be built (no ReviewPackage and/or no gold)",
+        "failedReactionRecall": "no field records could be built (no ReviewPackage and/or no gold)",
+        "evidenceAccuracy": "no field records could be built (no ReviewPackage and/or no gold)",
+        "validJsonRate": "no task attempted",
+        "averageTokens": "the runner reported no token usage",
+        "timePerFigureSeconds": "no figure count or no wall time recorded",
+        "vrph": "no human review events supplied: VRPH needs the Workbench review loop"
+      }
+    },
+    {
+      "runId": "B02",
+      "configId": "B02",
+      "mode": "live",
+      "runStatus": "blocked",
+      "notAModelResult": false,
+      "scoresPath": "benchmark/runs/B02/scores.json",
+      "metrics": {
+        "strictReactionF1": null,
+        "connectivityF1": null,
+        "reactionRecall": null,
+        "conditionAccuracy": null,
+        "yieldAccuracy": null,
+        "failedReactionRecall": null,
+        "evidenceAccuracy": null,
+        "validJsonRate": null,
+        "averageTokens": null,
+        "timePerFigureSeconds": null,
+        "vrph": null
+      },
+      "blocked": {
+        "strictReactionF1": "no task produced a ReviewPackage to match against gold",
+        "connectivityF1": "no task produced a ReviewPackage to match against gold",
+        "reactionRecall": "no task produced a ReviewPackage to match against gold",
+        "conditionAccuracy": "no field records could be built (no ReviewPackage and/or no gold)",
+        "yieldAccuracy": "no field records could be built (no ReviewPackage and/or no gold)",
+        "failedReactionRecall": "no field records could be built (no ReviewPackage and/or no gold)",
+        "evidenceAccuracy": "no field records could be built (no ReviewPackage and/or no gold)",
+        "validJsonRate": "no task attempted",
+        "averageTokens": "the runner reported no token usage",
+        "timePerFigureSeconds": "no figure count or no wall time recorded",
+        "vrph": "no human review events supplied: VRPH needs the Workbench review loop"
+      }
+    },
+    {
+      "runId": "B02-S",
+      "configId": "B02-S",
+      "mode": "live",
+      "runStatus": "blocked",
+      "notAModelResult": false,
+      "scoresPath": "benchmark/runs/B02-S/scores.json",
+      "metrics": {
+        "strictReactionF1": null,
+        "connectivityF1": null,
+        "reactionRecall": null,
+        "conditionAccuracy": null,
+        "yieldAccuracy": null,
+        "failedReactionRecall": null,
+        "evidenceAccuracy": null,
+        "validJsonRate": null,
+        "averageTokens": null,
+        "timePerFigureSeconds": null,
+        "vrph": null
+      },
+      "blocked": {
+        "strictReactionF1": "no task produced a ReviewPackage to match against gold",
+        "connectivityF1": "no task produced a ReviewPackage to match against gold",
+        "reactionRecall": "no task produced a ReviewPackage to match against gold",
+        "conditionAccuracy": "no field records could be built (no ReviewPackage and/or no gold)",
+        "yieldAccuracy": "no field records could be built (no ReviewPackage and/or no gold)",
+        "failedReactionRecall": "no field records could be built (no ReviewPackage and/or no gold)",
+        "evidenceAccuracy": "no field records could be built (no ReviewPackage and/or no gold)",
+        "validJsonRate": "no task attempted",
+        "averageTokens": "the runner reported no token usage",
+        "timePerFigureSeconds": "no figure count or no wall time recorded",
+        "vrph": "no human review events supplied: VRPH needs the Workbench review loop"
+      }
+    },
+    {
+      "runId": "B03",
+      "configId": "B03",
+      "mode": "live",
+      "runStatus": "blocked",
+      "notAModelResult": false,
+      "scoresPath": "benchmark/runs/B03/scores.json",
+      "metrics": {
+        "strictReactionF1": null,
+        "connectivityF1": null,
+        "reactionRecall": null,
+        "conditionAccuracy": null,
+        "yieldAccuracy": null,
+        "failedReactionRecall": null,
+        "evidenceAccuracy": null,
+        "validJsonRate": null,
+        "averageTokens": null,
+        "timePerFigureSeconds": null,
+        "vrph": null
+      },
+      "blocked": {
+        "strictReactionF1": "no task produced a ReviewPackage to match against gold",
+        "connectivityF1": "no task produced a ReviewPackage to match against gold",
+        "reactionRecall": "no task produced a ReviewPackage to match against gold",
+        "conditionAccuracy": "no field records could be built (no ReviewPackage and/or no gold)",
+        "yieldAccuracy": "no field records could be built (no ReviewPackage and/or no gold)",
+        "failedReactionRecall": "no field records could be built (no ReviewPackage and/or no gold)",
+        "evidenceAccuracy": "no field records could be built (no ReviewPackage and/or no gold)",
+        "validJsonRate": "no task attempted",
+        "averageTokens": "the runner reported no token usage",
+        "timePerFigureSeconds": "no figure count or no wall time recorded",
+        "vrph": "no human review events supplied: VRPH needs the Workbench review loop"
+      }
+    },
+    {
+      "runId": "B04",
+      "configId": "B04",
+      "mode": "live",
+      "runStatus": "blocked",
+      "notAModelResult": false,
+      "scoresPath": "benchmark/runs/B04/scores.json",
+      "metrics": {
+        "strictReactionF1": null,
+        "connectivityF1": null,
+        "reactionRecall": null,
+        "conditionAccuracy": null,
+        "yieldAccuracy": null,
+        "failedReactionRecall": null,
+        "evidenceAccuracy": null,
+        "validJsonRate": null,
+        "averageTokens": null,
+        "timePerFigureSeconds": null,
+        "vrph": null
+      },
+      "blocked": {
+        "strictReactionF1": "no task produced a ReviewPackage to match against gold",
+        "connectivityF1": "no task produced a ReviewPackage to match against gold",
+        "reactionRecall": "no task produced a ReviewPackage to match against gold",
+        "conditionAccuracy": "no field records could be built (no ReviewPackage and/or no gold)",
+        "yieldAccuracy": "no field records could be built (no ReviewPackage and/or no gold)",
+        "failedReactionRecall": "no field records could be built (no ReviewPackage and/or no gold)",
+        "evidenceAccuracy": "no field records could be built (no ReviewPackage and/or no gold)",
+        "validJsonRate": "no task attempted",
+        "averageTokens": "the runner reported no token usage",
+        "timePerFigureSeconds": "no figure count or no wall time recorded",
+        "vrph": "no human review events supplied: VRPH needs the Workbench review loop"
+      }
+    },
+    {
+      "runId": "B05",
+      "configId": "B05",
+      "mode": "live",
+      "runStatus": "blocked",
+      "notAModelResult": false,
+      "scoresPath": "benchmark/runs/B05/scores.json",
+      "metrics": {
+        "strictReactionF1": null,
+        "connectivityF1": null,
+        "reactionRecall": null,
+        "conditionAccuracy": null,
+        "yieldAccuracy": null,
+        "failedReactionRecall": null,
+        "evidenceAccuracy": null,
+        "validJsonRate": null,
+        "averageTokens": null,
+        "timePerFigureSeconds": null,
+        "vrph": null
+      },
+      "blocked": {
+        "strictReactionF1": "no task produced a ReviewPackage to match against gold",
+        "connectivityF1": "no task produced a ReviewPackage to match against gold",
+        "reactionRecall": "no task produced a ReviewPackage to match against gold",
+        "conditionAccuracy": "no field records could be built (no ReviewPackage and/or no gold)",
+        "yieldAccuracy": "no field records could be built (no ReviewPackage and/or no gold)",
+        "failedReactionRecall": "no field records could be built (no ReviewPackage and/or no gold)",
+        "evidenceAccuracy": "no field records could be built (no ReviewPackage and/or no gold)",
+        "validJsonRate": "no task attempted",
+        "averageTokens": "the runner reported no token usage",
+        "timePerFigureSeconds": "no figure count or no wall time recorded",
+        "vrph": "no human review events supplied: VRPH needs the Workbench review loop"
+      }
+    }
+  ],
+  "notes": [
+    "null / '-' means not measured; never read it as 0",
+    "any row with notAModelResult=true is a synthetic pipeline fixture, not a model score"
+  ]
+}

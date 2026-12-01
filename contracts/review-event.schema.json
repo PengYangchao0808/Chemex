@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "chemdata://schemas/review-event/0.1.0",
+  "title": "ChemData ReviewEvent",
+  "description": "Append-only human/agent review action. Human actions are the only source of confirmation; the learning loop classifies events into error categories.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "eventId", "paperId", "runId", "reviewRevision", "target", "action", "actor", "createdAt"],
+  "properties": {
+    "schemaVersion": { "const": "0.1.0" },
+    "eventId": { "type": "string", "pattern": "^evt_[A-Za-z0-9_.:-]+$" },
+    "paperId": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$" },
+    "runId": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$" },
+    "reviewRevision": { "type": "integer", "minimum": 1 },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "id"],
+      "properties": {
+        "kind": { "enum": ["package", "template", "experiment", "outcome", "evidence"] },
+        "id": { "type": "string" },
+        "field": { "type": "string" }
+      }
+    },
+    "action": {
+      "enum": ["confirm", "edit", "reject", "defer", "next", "reopen", "add", "delete", "note", "approve_template_patch"]
+    },
+    "before": {},
+    "after": {},
+    "actor": { "enum": ["human", "agent"] },
+    "actorId": { "type": "string" },
+    "elapsedMs": { "type": "integer", "minimum": 0 },
+    "note": { "type": "string" },
+    "errorCategory": {
+      "enum": ["stereochemistry", "condition_inheritance", "scope_semantics", "yield_qualifier", "structure_misassignment", "missing_experiment", "competing_pathway", "evidence_misalignment", "format", "other"]
+    },
+    "createdAt": { "type": "string", "format": "date-time" }
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "manifestId": "nitrone-3plus2-smoke-public",
+  "manifestVersion": "0.1.0",
+  "generatedAt": "2026-11-30T00:00:00Z",
+  "generatedBy": "benchmark/tools/generate_manifests.py",
+  "origin": "nitrone-3plus2",
+  "tier": "smoke",
+  "status": "runnable-public-demo",
+  "seed": 20261130,
+  "splitRule": "Release papers and their rows must NEVER be used for tool/prompt/skill generation or for debugging extraction logic; they exist only to measure generalisation. Only dev papers may be used to develop and iterate on tools. The reserved demo paper p05 belongs to dev.",
+  "fixtureRef": "benchmark/fixtures/nitrone-3plus2/papers.json",
+  "goldRef": "benchmark/fixtures/nitrone-3plus2/paper-p05.review-package.json",
+  "papersRef": "benchmark/fixtures/nitrone-3plus2/papers.json",
+  "taskCount": 1,
+  "experimentCount": 6,
+  "sourceAvailableSummary": {
+    "available": 0,
+    "missing": 1
+  },
+  "tasks": [
+    {
+      "schemaVersion": "0.1.0",
+      "taskId": "task_nitrone-3plus2-p05",
+      "kind": "extract_paper",
+      "goal": "Reproduce the six-entry p05 demo ReviewPackage from the public demo package. Preserve raw condition strings and yield qualifiers verbatim, keep one evidence anchor per confirmed field, and mark the missing source document explicitly; never guess.",
+      "paperId": "p05",
+      "inputs": [
+        {
+          "role": "gold_ref",
+          "path": "benchmark/fixtures/nitrone-3plus2/paper-p05.review-package.json",
+          "note": "public six-entry demo package; the source workbook/PDFs are not published"
+        }
+      ],
+      "constraints": {
+        "budgetTokens": 30000,
+        "timeoutSeconds": 300,
+        "toolsAllowed": [
+          "chemdata_document",
+          "chemdata_chem",
+          "chemdata_normalize",
+          "chemdata_render",
+          "chemdata_import"
+        ],
+        "allowGeneratedTools": false,
+        "requireEvidence": true,
+        "allowNetwork": false
+      },
+      "output": {
+        "contract": "review-package/0.1.0",
+        "path": "benchmark/runs/{runId}/raw/task_nitrone-3plus2-p05.json"
+      }
+    }
+  ],
+  "taskMeta": {
+    "task_nitrone-3plus2-p05": {
+      "paperId": "p05",
+      "origin": "nitrone-3plus2",
+      "experiments": 6,
+      "sourceAvailable": false,
+      "publicDemo": true
+    }
+  },
+  "notes": "Public smoke tier ships only the anonymised six-entry p05 demo package. Tiers dev/release, the full gold corpus and recorded fixtures are local-only (git-ignored) and are not published."
+}

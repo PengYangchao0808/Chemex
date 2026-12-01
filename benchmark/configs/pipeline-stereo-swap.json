@@ -1,0 +1,17 @@
+{
+  "configId": "pipeline-stereo-swap",
+  "title": "Pipeline self-test: injected swapped stereocentre",
+  "description": "One documented error is injected into the clean synthetic replay: one stereocentre of p05 entry 10's product SMILES is inverted. Strict reaction F1 must drop while connectivity F1 stays put. Not a model result.",
+  "mode": "fixture",
+  "status": "ready",
+  "executable": true,
+  "blockedBy": null,
+  "runner": { "type": "fixture", "replayFrom": "benchmark/fixtures/recorded/stereo-swap" },
+  "capabilities": { "directLlm": false, "skill": false, "fixedTools": false, "generatedTools": false, "validatedToolReuse": false, "humanFeedback": false },
+  "model": { "provider": "none", "modelId": "none", "temperature": null },
+  "execution": { "budgetTokens": 0, "timeoutSeconds": 120, "retries": 0, "concurrency": 2 },
+  "manifests": ["benchmark/manifests/smoke.json"],
+  "outputs": { "keepRaw": true, "writePredictions": true, "requireContractValid": true },
+  "runId": "fixture-stereo-swap",
+  "notAModelResult": true
+}

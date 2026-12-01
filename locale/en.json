@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "ChemData",
+    "description": "Review chemistry data extracted from papers and workbooks: RDKit-backed structure and yield tools, immutable machine review packages, one-keystroke human review, and provenance-carrying exports. Data stays on this machine; no PDFs are attached, so imported spreadsheet rows are cited as seed-row provenance only.",
+    "detail": "docs/DETAIL.md"
+  }
+}

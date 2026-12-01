@@ -1,0 +1,283 @@
+{
+  "schemaVersion": "0.1.0",
+  "generatedAt": "2026-12-01T06:59:48Z",
+  "mode": "synthetic-fixture",
+  "notAModelResult": true,
+  "containsModelScores": false,
+  "modelScoresPresent": false,
+  "syntheticMetricsAreNotScores": true,
+  "statement": "These numbers are produced by replaying synthetic ReviewPackages generated from candidate gold. They validate that the scorers detect documented error classes. They are NOT model scores and must never be reported as ChemData or LLM performance.",
+  "cleanRun": {
+    "runId": "fixture-clean",
+    "scoresRef": "benchmark/runs/fixture-clean/scores.json",
+    "metrics": {
+      "strictReactionF1": 1.0,
+      "connectivityF1": 1.0,
+      "reactionRecall": 1.0,
+      "conditionAccuracy": 1.0,
+      "yieldAccuracy": 1.0,
+      "failedReactionRecall": 1.0,
+      "evidenceAccuracy": 1.0,
+      "validJsonRate": 1.0,
+      "averageTokens": 0.0,
+      "timePerFigureSeconds": 0.0,
+      "vrph": null
+    }
+  },
+  "cases": [
+    {
+      "caseId": "qualifier_loss",
+      "runId": "fixture-qualifier-loss",
+      "synthetic": true,
+      "notAModelResult": true,
+      "injectedError": {
+        "id": "qualifier_loss",
+        "paperId": "p04",
+        "entry": "8",
+        "description": "INJECTED ERROR: candidate gold has a '<10%' upper-bound yield; the replay reports 10% with operator '=' (qualifier lost). Yield accuracy and qualifier-preserved rate must drop."
+      },
+      "expected": "yieldAccuracy and qualifierPreservedRate must decrease; conditionAccuracy must not move",
+      "metrics": {
+        "yieldAccuracy": {
+          "clean": 1.0,
+          "variant": 0.9523809523809523,
+          "delta": -0.047619,
+          "detected": true
+        },
+        "qualifierPreservedRate": {
+          "clean": 1.0,
+          "variant": 0.9523809523809523,
+          "delta": -0.047619,
+          "detected": true
+        },
+        "conditionAccuracy": {
+          "clean": 1.0,
+          "variant": 1.0,
+          "delta": 0.0,
+          "held": true
+        }
+      },
+      "detected": true,
+      "detectedDrops": true,
+      "nonTargetMetricsUnchanged": true,
+      "confusionDetails": {
+        "qualifierFailures": [
+          {
+            "key": "p04:8",
+            "goldRaw": "<10%",
+            "goldOperator": "<",
+            "predYields": [
+              "10.0%"
+            ]
+          }
+        ],
+        "yieldFailures": [
+          {
+            "key": "p04:8",
+            "goldRaw": "<10%",
+            "predYields": [
+              "10.0%"
+            ]
+          }
+        ]
+      },
+      "scoresRef": "benchmark/runs/fixture-qualifier-loss/scores.json"
+    },
+    {
+      "caseId": "stereo_swap",
+      "runId": "fixture-stereo-swap",
+      "synthetic": true,
+      "notAModelResult": true,
+      "injectedError": {
+        "id": "stereo_swap",
+        "paperId": "p05",
+        "entry": "10",
+        "description": "INJECTED ERROR: one stereocentre of the entry 10 product was inverted. Strict Reaction F1 must drop; Connectivity F1 must stay at the clean value.",
+        "originalProductSmiles": "[H][C@@]12CC[N@](O2)CCCC3(C4(OCCO4)C5)[C@@]16CC5C[C@H]3CC6=O",
+        "invertedProductSmiles": "[H][C@]12CC[N@](O2)CCCC3(C4(OCCO4)C5)[C@@]16CC5C[C@H]3CC6=O"
+      },
+      "expected": "strictReactionF1 and reactionRecall must decrease; connectivityF1 must not move",
+      "metrics": {
+        "strictReactionF1": {
+          "clean": 1.0,
+          "variant": 0.9761904761904763,
+          "delta": -0.02381,
+          "detected": true
+        },
+        "reactionRecall": {
+          "clean": 1.0,
+          "variant": 0.9523809523809523,
+          "delta": -0.047619,
+          "detected": true
+        },
+        "connectivityF1": {
+          "clean": 1.0,
+          "variant": 1.0,
+          "delta": 0.0,
+          "held": true
+        }
+      },
+      "detected": true,
+      "detectedDrops": true,
+      "nonTargetMetricsUnchanged": true,
+      "confusionDetails": {
+        "perItemStrictF1": {
+          "p03": 1.0,
+          "p04": 1.0,
+          "p05": 0.928571
+        },
+        "perItemConnectivityF1": {
+          "p03": 1.0,
+          "p04": 1.0,
+          "p05": 1.0
+        },
+        "injection": {
+          "id": "stereo_swap",
+          "paperId": "p05",
+          "entry": "10",
+          "description": "INJECTED ERROR: one stereocentre of the entry 10 product was inverted. Strict Reaction F1 must drop; Connectivity F1 must stay at the clean value.",
+          "originalProductSmiles": "[H][C@@]12CC[N@](O2)CCCC3(C4(OCCO4)C5)[C@@]16CC5C[C@H]3CC6=O",
+          "invertedProductSmiles": "[H][C@]12CC[N@](O2)CCCC3(C4(OCCO4)C5)[C@@]16CC5C[C@H]3CC6=O"
+        }
+      },
+      "scoresRef": "benchmark/runs/fixture-stereo-swap/scores.json"
+    },
+    {
+      "caseId": "dropped_experiment",
+      "runId": "fixture-dropped-experiment",
+      "synthetic": true,
+      "notAModelResult": true,
+      "injectedError": {
+        "id": "dropped_experiment",
+        "paperId": "p05",
+        "entry": "13",
+        "description": "INJECTED ERROR: p05 entry 13 (yield 32%) is missing from the replay. Reaction recall and condition accuracy must drop by exactly one experiment."
+      },
+      "expected": "reactionRecall and conditionAccuracy must decrease; coverage must show p05:13 missing",
+      "metrics": {
+        "reactionRecall": {
+          "clean": 1.0,
+          "variant": 0.9523809523809523,
+          "delta": -0.047619,
+          "detected": true
+        },
+        "conditionAccuracy": {
+          "clean": 1.0,
+          "variant": 0.9523809523809523,
+          "delta": -0.047619,
+          "detected": true
+        },
+        "evidenceAccuracy": {
+          "clean": 1.0,
+          "variant": 1.0,
+          "delta": 0.0,
+          "held": true
+        }
+      },
+      "detected": true,
+      "detectedDrops": true,
+      "nonTargetMetricsUnchanged": true,
+      "confusionDetails": {
+        "coverage": {
+          "goldRecords": 21,
+          "predictionRecords": 20,
+          "missingPredictions": [
+            "p05:13"
+          ],
+          "spuriousPredictions": []
+        }
+      },
+      "scoresRef": "benchmark/runs/fixture-dropped-experiment/scores.json"
+    },
+    {
+      "caseId": "missing_evidence",
+      "runId": "fixture-missing-evidence",
+      "synthetic": true,
+      "notAModelResult": true,
+      "injectedError": {
+        "id": "missing_evidence",
+        "paperId": "p05",
+        "entry": "20",
+        "description": "INJECTED ERROR: p05 entry 20 keeps its values but loses every evidence ref, so its fields are unanchored. Evidence accuracy must drop."
+      },
+      "expected": "evidenceAccuracy must decrease; every other metric must not move",
+      "metrics": {
+        "evidenceAccuracy": {
+          "clean": 1.0,
+          "variant": 0.9523809523809523,
+          "delta": -0.047619,
+          "detected": true
+        },
+        "strictReactionF1": {
+          "clean": 1.0,
+          "variant": 1.0,
+          "delta": 0.0,
+          "held": true
+        },
+        "conditionAccuracy": {
+          "clean": 1.0,
+          "variant": 1.0,
+          "delta": 0.0,
+          "held": true
+        },
+        "yieldAccuracy": {
+          "clean": 1.0,
+          "variant": 1.0,
+          "delta": 0.0,
+          "held": true
+        }
+      },
+      "detected": true,
+      "detectedDrops": true,
+      "nonTargetMetricsUnchanged": true,
+      "confusionDetails": {
+        "evidence": {
+          "value": 0.9523809523809523,
+          "anchored": 100,
+          "reported": 105,
+          "perField": {
+            "temperature": {
+              "anchored": 20,
+              "reported": 21
+            },
+            "time": {
+              "anchored": 20,
+              "reported": 21
+            },
+            "solvent": {
+              "anchored": 20,
+              "reported": 21
+            },
+            "concentration": {
+              "anchored": 20,
+              "reported": 21
+            },
+            "yield": {
+              "anchored": 20,
+              "reported": 21
+            }
+          }
+        }
+      },
+      "scoresRef": "benchmark/runs/fixture-missing-evidence/scores.json"
+    }
+  ],
+  "checks": [
+    {
+      "check": "manifests are contract-valid TaskSpecs",
+      "passed": true,
+      "detail": "16 TaskSpecs across 3 manifests, 0 contract errors; 2 further manifest(s) declared blocked with 0 items"
+    },
+    {
+      "check": "every injected error is detected by a scorer",
+      "passed": true,
+      "detail": "qualifier_loss=detected, stereo_swap=detected, dropped_experiment=detected, missing_evidence=detected"
+    },
+    {
+      "check": "failure isolation: every task of every scored run has a status",
+      "passed": true,
+      "detail": "ok + failed + blocked == taskCount for every run.json"
+    }
+  ],
+  "passed": true
+}

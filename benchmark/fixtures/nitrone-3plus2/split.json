@@ -1,0 +1,45 @@
+{
+  "fixtureId": "nitrone-3plus2",
+  "fixtureVersion": "0.1.0",
+  "generatedBy": "human-seed-import",
+  "createdAt": "2026-11-30T00:00:00Z",
+  "seed": 20261130,
+  "algorithm": "p05 (paper with the most experiments: 14) is reserved to dev because it is the workbench demo package; the remaining 14 paperIds are ranked by sha256('<seed>:<paperId>') and the 4 lowest go to dev, the other 10 to release. Deterministic and reproducible from this file.",
+  "dev": [
+    "p03",
+    "p05",
+    "p08",
+    "p10",
+    "p15"
+  ],
+  "release": [
+    "p01",
+    "p02",
+    "p04",
+    "p06",
+    "p07",
+    "p09",
+    "p11",
+    "p12",
+    "p13",
+    "p14"
+  ],
+  "paperCounts": {
+    "p01": 1,
+    "p02": 1,
+    "p03": 1,
+    "p04": 6,
+    "p05": 14,
+    "p06": 5,
+    "p07": 2,
+    "p08": 1,
+    "p09": 1,
+    "p10": 1,
+    "p11": 1,
+    "p12": 1,
+    "p13": 10,
+    "p14": 1,
+    "p15": 1
+  },
+  "rule": "Release papers and their rows must NEVER be used for tool/prompt/skill generation or for debugging extraction logic; they exist only to measure generalisation. Only dev papers may be used to develop and iterate on tools. The reserved demo paper p05 belongs to dev."
+}

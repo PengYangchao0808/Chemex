@@ -1,0 +1,239 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "chemdata://schemas/review-package/0.1.0",
+  "title": "ChemData ReviewPackage",
+  "description": "Frozen v0.1.0 contract between ChemData agent extraction and the human Review Workbench. Literature facts only; mechanism/RPH inference is out of scope.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "paperId", "runId", "revision", "templates", "experiments", "outcomes", "evidence", "coverage", "flags", "provenance"],
+  "properties": {
+    "schemaVersion": { "const": "0.1.0" },
+    "paperId": { "$ref": "#/$defs/id" },
+    "runId": { "$ref": "#/$defs/id" },
+    "revision": { "type": "integer", "minimum": 1 },
+    "meta": { "$ref": "#/$defs/meta" },
+    "templates": { "type": "array", "items": { "$ref": "#/$defs/template" } },
+    "experiments": { "type": "array", "items": { "$ref": "#/$defs/experiment" } },
+    "outcomes": { "type": "array", "items": { "$ref": "#/$defs/outcome" } },
+    "evidence": { "type": "array", "items": { "$ref": "#/$defs/evidence" } },
+    "coverage": { "type": "array", "items": { "$ref": "#/$defs/coverageEntry" } },
+    "flags": { "type": "array", "items": { "$ref": "#/$defs/flag" } },
+    "provenance": { "$ref": "#/$defs/provenance" }
+  },
+  "$defs": {
+    "id": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$" },
+    "meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": { "type": "string" },
+        "doi": { "type": "string" },
+        "journal": { "type": "string" },
+        "year": { "type": "integer" },
+        "sourceFiles": { "type": "array", "items": { "$ref": "#/$defs/sourceFile" } },
+        "notes": { "type": "string" }
+      }
+    },
+    "sourceFile": {
+      "type": "object",
+      "required": ["path", "kind"],
+      "additionalProperties": false,
+      "properties": {
+        "path": { "type": "string" },
+        "kind": { "enum": ["pdf", "si", "figure", "table", "text", "other"] },
+        "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "pages": { "type": "array", "items": { "type": "integer", "minimum": 1 } }
+      }
+    },
+    "measure": {
+      "type": "object",
+      "description": "One reported quantity. Never collapse qualifiers: '<10%' is value 10 with operator '<'.",
+      "additionalProperties": false,
+      "required": ["raw"],
+      "properties": {
+        "raw": { "type": "string" },
+        "value": { "type": ["number", "null"] },
+        "operator": { "enum": ["=", "<", ">", "<=", ">=", "~", "range", "not_reported"] },
+        "unit": { "type": ["string", "null"] },
+        "range": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": { "min": { "type": "number" }, "max": { "type": "number" } }
+        }
+      }
+    },
+    "conditions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "temperature": { "anyOf": [{ "$ref": "#/$defs/measure" }, { "type": "null" }] },
+        "time": { "anyOf": [{ "$ref": "#/$defs/measure" }, { "type": "null" }] },
+        "solvent": { "type": "array", "items": { "type": "object", "additionalProperties": false, "properties": { "name": { "type": "string" }, "ratio": { "type": "string" }, "volume": { "$ref": "#/$defs/measure" } } } },
+        "atmosphere": { "type": "string" },
+        "concentration": { "anyOf": [{ "$ref": "#/$defs/measure" }, { "type": "null" }] },
+        "equivalents": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["species"], "properties": { "species": { "type": "string" }, "amount": { "$ref": "#/$defs/measure" } } } },
+        "catalyst": { "type": "array", "items": { "type": "string" } },
+        "additive": { "type": "array", "items": { "type": "string" } },
+        "scale": { "anyOf": [{ "$ref": "#/$defs/measure" }, { "type": "null" }] },
+        "other": { "type": "object", "additionalProperties": { "type": "string" } }
+      }
+    },
+    "template": {
+      "type": "object",
+      "required": ["templateId", "label", "revision"],
+      "additionalProperties": false,
+      "properties": {
+        "templateId": { "$ref": "#/$defs/id" },
+        "label": { "type": "string" },
+        "reactionSmiles": { "type": "string" },
+        "reactants": { "type": "array", "items": { "$ref": "#/$defs/species" } },
+        "products": { "type": "array", "items": { "$ref": "#/$defs/species" } },
+        "rgroups": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["label"],
+            "properties": {
+              "label": { "type": "string", "pattern": "^R[0-9A-Za-z]{0,3}$" },
+              "atSmiles": { "type": "string" },
+              "values": { "type": "array", "items": { "$ref": "#/$defs/species" } }
+            }
+          }
+        },
+        "sharedConditions": { "$ref": "#/$defs/conditions" },
+        "evidenceRefs": { "type": "array", "items": { "$ref": "#/$defs/id" } },
+        "revision": { "type": "integer", "minimum": 1 },
+        "notes": { "type": "string" }
+      }
+    },
+    "species": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string" },
+        "smiles": { "type": ["string", "null"] },
+        "role": { "enum": ["substrate", "reagent", "catalyst", "additive", "product", "byproduct", "other"] },
+        "equiv": { "anyOf": [{ "$ref": "#/$defs/measure" }, { "type": "null" }] }
+      }
+    },
+    "experiment": {
+      "type": "object",
+      "required": ["experimentId", "paperId", "entryLabel", "conditions", "status", "evidenceRefs", "flags", "revision"],
+      "additionalProperties": false,
+      "properties": {
+        "experimentId": { "$ref": "#/$defs/id" },
+        "paperId": { "$ref": "#/$defs/id" },
+        "templateRef": { "$ref": "#/$defs/id" },
+        "entryLabel": { "type": "string" },
+        "section": { "type": "string" },
+        "page": { "type": "integer", "minimum": 1 },
+        "conditions": { "$ref": "#/$defs/conditions" },
+        "status": { "enum": ["machine", "imported", "needs_review", "human_confirmed", "human_rejected"] },
+        "evidenceRefs": { "type": "array", "items": { "$ref": "#/$defs/id" } },
+        "flags": { "type": "array", "items": { "$ref": "#/$defs/id" } },
+        "revision": { "type": "integer", "minimum": 1 },
+        "notes": { "type": "string" }
+      }
+    },
+    "outcome": {
+      "type": "object",
+      "required": ["outcomeId", "experimentId", "role", "status", "evidenceRefs"],
+      "additionalProperties": false,
+      "properties": {
+        "outcomeId": { "$ref": "#/$defs/id" },
+        "experimentId": { "$ref": "#/$defs/id" },
+        "product": { "$ref": "#/$defs/species" },
+        "role": { "enum": ["desired", "competing", "side", "unassigned"] },
+        "yield": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["raw", "measure"],
+          "properties": {
+            "raw": { "type": "string" },
+            "measure": { "$ref": "#/$defs/measure" },
+            "basis": { "enum": ["isolated", "nmr", "crude", "lcms", "unknown", "not_reported"] },
+            "scope": { "enum": ["single_step", "sequence", "global", "not_reported"] }
+          }
+        },
+        "status": { "enum": ["machine", "needs_review", "human_confirmed", "human_rejected"] },
+        "evidenceRefs": { "type": "array", "items": { "$ref": "#/$defs/id" } }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "required": ["evidenceId", "kind", "anchor"],
+      "additionalProperties": false,
+      "properties": {
+        "evidenceId": { "$ref": "#/$defs/id" },
+        "kind": { "enum": ["text", "table", "figure", "scheme", "si_page", "caption"] },
+        "anchor": {
+          "type": "object",
+          "description": "Locator for the evidence. A paper page (with optional bbox) is preferred. For imported spreadsheets or files without pagination, a structured source locator (sourcePath + sheet/row/cell or entry) is allowed and MUST be flagged SEED_ROW_ANCHOR; it is provenance evidence, not page-level evidence.",
+          "additionalProperties": false,
+          "properties": {
+            "page": { "type": "integer", "minimum": 1 },
+            "bbox": { "type": "array", "minItems": 4, "maxItems": 4, "items": { "type": "number", "minimum": 0, "maximum": 1 } },
+            "sourcePath": { "type": "string" },
+            "entry": { "type": "string" },
+            "sheet": { "type": "string" },
+            "row": { "type": "integer", "minimum": 1 },
+            "cell": { "type": "string" }
+          },
+          "anyOf": [
+            { "required": ["page"] },
+            { "required": ["sourcePath"] },
+            { "required": ["entry"] },
+            { "required": ["sheet"] }
+          ]
+        },
+        "quote": { "type": "string" },
+        "text": { "type": "string" },
+        "checksum": { "type": "string" }
+      }
+    },
+    "coverageEntry": {
+      "type": "object",
+      "required": ["sourceId", "kind", "status"],
+      "additionalProperties": false,
+      "properties": {
+        "sourceId": { "$ref": "#/$defs/id" },
+        "kind": { "enum": ["main_text", "si", "table", "figure", "scheme", "other"] },
+        "pages": { "type": "object", "additionalProperties": false, "properties": { "from": { "type": "integer", "minimum": 1 }, "to": { "type": "integer", "minimum": 1 } } },
+        "status": { "enum": ["processed", "partial", "skipped", "failed"] },
+        "note": { "type": "string" }
+      }
+    },
+    "flag": {
+      "type": "object",
+      "required": ["flagId", "code", "severity", "message"],
+      "additionalProperties": false,
+      "properties": {
+        "flagId": { "$ref": "#/$defs/id" },
+        "code": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" },
+        "severity": { "enum": ["info", "warning", "error"] },
+        "message": { "type": "string" },
+        "target": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": { "kind": { "enum": ["package", "template", "experiment", "outcome", "evidence"] }, "id": { "$ref": "#/$defs/id" }, "field": { "type": "string" } }
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "required": ["modelId", "skillVersion", "toolVersions", "generatedToolRefs", "createdAt"],
+      "additionalProperties": false,
+      "properties": {
+        "modelId": { "type": "string" },
+        "skillVersion": { "type": "string" },
+        "toolVersions": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["name", "version"], "properties": { "name": { "type": "string" }, "version": { "type": "string" } } } },
+        "generatedToolRefs": { "type": "array", "items": { "type": "string" } },
+        "trajectoryRef": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "promptVersion": { "type": "string" }
+      }
+    }
+  }
+}

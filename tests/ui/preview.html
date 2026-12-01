@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChemData Review Workbench — static preview harness</title>
+<style>
+  /* Preview-only theme stand-in: DSH injects these tokens at runtime. The
+     workbench itself uses only var(--dsw-*) theme tokens, no literal colours. */
+  :root {
+    --dsw-alias-bg-base: #101216;
+    --dsw-alias-bg-layer-1: #171a21;
+    --dsw-alias-bg-layer-2: #1e222b;
+    --dsw-alias-bg-overlay: #1b1f27;
+    --dsw-alias-bg-skeleton: #242936;
+    --dsw-alias-bg-mask-3: rgba(0, 0, 0, .62);
+    --dsw-alias-bg-document-selection: #3c4a63;
+    --dsw-alias-label-primary: #e7eaf0;
+    --dsw-alias-label-secondary: #aab2c0;
+    --dsw-alias-label-tertiary: #7d8697;
+    --dsw-alias-label-on-color: #ffffff;
+    --dsw-alias-border-l1: #2a303b;
+    --dsw-alias-border-l2: #3a4250;
+    --dsw-alias-border-selected: #4d6a9c;
+    --dsw-alias-state-success-primary: #4cc38a;
+    --dsw-alias-state-success-secondary: #2e7d5b;
+    --dsw-alias-state-success-tertiary: #17332a;
+    --dsw-alias-state-error-primary: #e5686f;
+    --dsw-alias-state-error-secondary: #7d3439;
+    --dsw-alias-state-warn-primary: #d9a441;
+    --dsw-alias-state-warn-tertiary: #33290f;
+    --dsw-alias-state-warn-label: #f0d49a;
+    --dsw-alias-state-business-primary: #5aa7e0;
+    --dsw-alias-interactive-bg-hover: #232833;
+    --dsw-alias-interactive-bg-active: #2a3142;
+    --dsw-alias-button-primary-fill: #3f6fd8;
+    --dsw-alias-button-primary-hover: #4d7ee6;
+    --dsw-alias-brand-primary: #5b8def;
+    --dsw-focus-ring-color: #6f9dff;
+    --dsw-focus-ring-width: 2px;
+    --dsw-elevation-prominent: 0 18px 48px rgba(0, 0, 0, .55);
+  }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--dsw-alias-bg-base); color: var(--dsw-alias-label-primary); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .preview-note { padding: 8px 14px; font-size: 12px; line-height: 1.5; color: #f0d49a; background: var(--dsw-alias-state-warn-tertiary); border-bottom: 1px solid var(--dsw-alias-border-l1); }
+  .preview-note code { font-family: ui-monospace, Consolas, monospace; }
+  #root { height: calc(100% - 42px); min-height: 620px; }
+</style>
+</head>
+<body>
+<div class="preview-note">
+  <strong>Static preview harness (file://)</strong> — loads the real <code>client/client.js</code> with the
+  <code>__ModuleLoader__</code> facade stubbed and an embedded p05 demo package. No Host, no network, no
+  persistence: this is for eyeballing layout only. Open this file directly from disk; the live workbench
+  inside DSH communicates through Connection RPC.
+</div>
+<div id="root"></div>
+
+<script>
+  /* 1. A tiny element factory compatible with React.createElement's call shape
+        (type, props, ...children). The workbench renders through whichever
+        element factory is installed here instead of React's. */
+  window.__CHEMDATA_H__ = function (type, props) {
+    var children = Array.prototype.slice.call(arguments, 2);
+    return { type: type, props: props || {}, children: children };
+  };
+
+  /* 2. The DSH module-loader facade, reduced to "run the factory now". */
+  window.__ModuleLoader__ = {
+    load: function (options) {
+      if (!options || typeof options.factory !== 'function') throw new Error('preview: bad module options');
+      window.__CD_PLUGIN__ = options.factory(function (id) {
+        if (id === 'react') return { createElement: window.__CHEMDATA_H__ };
+        throw new Error('preview: unexpected require(' + JSON.stringify(id) + ')');
+      });
+    }
+  };
+
+  /* 3. The client half exposes its pure view model and renderer here. */
+  window.__CHEMDATA_TEST_HOOK__ = function (api) { window.__CD_API__ = api; };
+</script>
+<script src="../../client/client.js"></script>
+<script>
+(function () {
+  var note = document.querySelector('.preview-note');
+  var api = window.__CD_API__;
+  if (!api) {
+    note.textContent = 'Preview failed: client/client.js did not expose the preview hook. Check the script path and the browser console.';
+    return;
+  }
+
+  var pkg = api.mock.buildMockPackage();
+  var now = Date.now();
+  var reviewState = api.state.createReviewState(pkg, { now: now - 6 * 60 * 1000 });
+  var model = api.render.createViewModel({
+    phase: 'ready',
+    papers: api.mock.papers(),
+    pkg: pkg,
+    state: reviewState,
+    now: now,
+    mock: true,
+    hostError: null,
+    notice: '',
+    access: { status: 'saved', pending: 0, error: null },
+    editor: null,
+    overlay: null,
+    renderCache: {},
+    pythonUnavailable: false
+  });
+  var tree = api.render.renderApp(model, api.render.makeNoopActions());
+  mount(tree, document.getElementById('root'));
+  note.appendChild(document.createTextNode('  Rendered ' + countNodes(tree) + ' nodes from the real workbench render tree.'));
+
+  function countNodes(node) {
+    if (node === null || node === undefined || node === false) return 0;
+    if (Array.isArray(node)) return node.reduce(function (total, child) { return total + countNodes(child); }, 0);
+    if (typeof node !== 'object') return 1;
+    if (typeof node.type === 'function') return 1 + countNodes(node.props && node.props.children);
+    var children = Array.isArray(node.children) ? node.children : [];
+    return 1 + children.reduce(function (total, child) { return total + countNodes(child); }, 0);
+  }
+
+  function mount(node, parent) {
+    if (node === null || node === undefined || node === false) return;
+    if (Array.isArray(node)) { node.forEach(function (child) { mount(child, parent); }); return; }
+    if (typeof node === 'string' || typeof node === 'number') { parent.appendChild(document.createTextNode(String(node))); return; }
+    if (typeof node !== 'object') return;
+    if (typeof node.type === 'function') { mount(node.type(node.props || {}), parent); return; }
+    var element = document.createElement(node.type);
+    var props = node.props || {};
+    Object.keys(props).forEach(function (key) {
+      if (key === 'children' || key === 'key') return;
+      var value = props[key];
+      if (value === null || value === undefined || value === false) return;
+      if (key === 'style' && typeof value === 'object') {
+        Object.keys(value).forEach(function (styleKey) {
+          if (styleKey.indexOf('--') === 0) element.style.setProperty(styleKey, String(value[styleKey]));
+          else element.style[styleKey] = value[styleKey];
+        });
+        return;
+      }
+      if (key === 'className') { element.className = value; return; }
+      if (key === 'htmlFor') { element.setAttribute('for', value); return; }
+      if (key === 'autoFocus') { return; }
+      if (/^on[A-Z]/.test(key)) {
+        if (typeof value === 'function') element.addEventListener(key.slice(2).toLowerCase(), value);
+        return;
+      }
+      if (typeof value === 'boolean') { if (value) element.setAttribute(key, ''); return; }
+      element.setAttribute(key, String(value));
+    });
+    var children = Array.isArray(node.children) && node.children.length
+      ? node.children
+      : (props.children ? [].concat(props.children) : []);
+    children.forEach(function (child) { mount(child, element); });
+    parent.appendChild(element);
+  }
+})();
+</script>
+</body>
+</html>

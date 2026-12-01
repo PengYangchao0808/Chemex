@@ -1,0 +1,42 @@
+{
+  "configId": "B05",
+  "title": "Human-feedback-evolved skill",
+  "description": "The skill has been revised from ReviewEvents collected in the Workbench (human corrections create new skill revisions; the machine baseline stays retrievable). Requires the review/learning loop to be running.",
+  "mode": "live",
+  "status": "blocked",
+  "executable": false,
+  "blockedBy": "same two verified blockers as B02 (no model credential; headless profile lacks the chemdata bundle) plus no ReviewEvent corpus exists yet: B05 needs human-reviewed runs (Workbench review) and the feedback compiler before it can be scored.",
+  "runner": {
+    "type": "dsh",
+    "cliPath": null,
+    "profile": "headless",
+    "approvalPolicy": "never",
+    "timeoutSeconds": 2400,
+    "retries": 0
+  },
+  "capabilities": {
+    "directLlm": false,
+    "skill": true,
+    "skillRevision": "evolved",
+    "fixedTools": true,
+    "generatedTools": true,
+    "validatedToolReuse": true,
+    "humanFeedback": true,
+    "toolsAllowed": [
+      "chemdata_chem",
+      "chemdata_normalize",
+      "chemdata_render",
+      "chemdata_rgroup",
+      "chemdata_document",
+      "chemdata_ocsr",
+      "chemdata_import",
+      "chemdata_review",
+      "chemdata_export",
+      "chemdata_task"
+    ]
+  },
+  "model": { "provider": "deepseek", "modelId": "deepseek-v4.1-flash", "temperature": 0, "reasoningEffort": "default" },
+  "execution": { "budgetTokens": 300000, "timeoutSeconds": 2400, "retries": 0, "concurrency": 2 },
+  "manifests": ["benchmark/manifests/dev.json"],
+  "outputs": { "keepRaw": true, "writePredictions": true, "requireContractValid": true, "keepGeneratedTools": true }
+}

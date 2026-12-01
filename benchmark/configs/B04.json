@@ -1,0 +1,41 @@
+{
+  "configId": "B04",
+  "title": "Validated tool reuse",
+  "description": "B03 plus a validated tool registry: only generated tools that passed the regression suite may be reused on later tasks, so the run is reproducible and the tools are auditable.",
+  "mode": "live",
+  "status": "blocked",
+  "executable": false,
+  "blockedBy": "same two verified blockers as B03, and the validated tool registry is empty: it can only be populated by at least one successful B03 run (which is itself blocked).",
+  "runner": {
+    "type": "dsh",
+    "cliPath": null,
+    "profile": "headless",
+    "approvalPolicy": "never",
+    "timeoutSeconds": 2400,
+    "retries": 0
+  },
+  "capabilities": {
+    "directLlm": false,
+    "skill": true,
+    "fixedTools": true,
+    "generatedTools": true,
+    "validatedToolReuse": true,
+    "humanFeedback": false,
+    "toolsAllowed": [
+      "chemdata_chem",
+      "chemdata_normalize",
+      "chemdata_render",
+      "chemdata_rgroup",
+      "chemdata_document",
+      "chemdata_ocsr",
+      "chemdata_import",
+      "chemdata_review",
+      "chemdata_export",
+      "chemdata_task"
+    ]
+  },
+  "model": { "provider": "deepseek", "modelId": "deepseek-v4.1-flash", "temperature": 0, "reasoningEffort": "default" },
+  "execution": { "budgetTokens": 300000, "timeoutSeconds": 2400, "retries": 0, "concurrency": 2 },
+  "manifests": ["benchmark/manifests/dev.json"],
+  "outputs": { "keepRaw": true, "writePredictions": true, "requireContractValid": true, "keepGeneratedTools": true }
+}

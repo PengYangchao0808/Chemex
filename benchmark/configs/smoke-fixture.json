@@ -1,0 +1,21 @@
+{
+  "configId": "smoke-fixture",
+  "title": "End-to-end pipeline smoke test (no model)",
+  "description": "Runs the full benchmark pipeline without a model: FixtureRunner replays the recorded prediction set under benchmark/fixtures/recorded/clean, which was generated deterministically from gold-seed.json. Purpose: prove that manifests -> tasks -> runner -> adapter -> scorer -> reports is wired and reproducible. NOT a model result.",
+  "mode": "fixture",
+  "status": "ready",
+  "executable": true,
+  "blockedBy": null,
+  "runner": {
+    "type": "fixture",
+    "replayFrom": "benchmark/fixtures/recorded/clean",
+    "note": "synthetic predictions produced by benchmark/tools/generate_recorded_fixtures.py; see that script for the injection legend"
+  },
+  "capabilities": { "directLlm": false, "skill": false, "fixedTools": false, "generatedTools": false, "validatedToolReuse": false, "humanFeedback": false },
+  "model": { "provider": "none", "modelId": "none", "temperature": null, "note": "no model is invoked by this config" },
+  "execution": { "budgetTokens": 0, "timeoutSeconds": 120, "retries": 0, "concurrency": 2 },
+  "manifests": ["benchmark/manifests/smoke.json"],
+  "outputs": { "keepRaw": true, "writePredictions": true, "requireContractValid": true },
+  "runId": "smoke-fixture",
+  "notAModelResult": true
+}

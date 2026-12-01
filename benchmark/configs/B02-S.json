@@ -1,0 +1,30 @@
+{
+  "configId": "B02-S",
+  "title": "ChemData skill only (fixed tools disabled)",
+  "description": "Ablation: the ChemData skill instructions are available but every fixed ChemData tool is disabled, so the skill must be followed with general file access and reasoning only. Isolates 'skill text' from 'tool access'.",
+  "mode": "live",
+  "status": "blocked",
+  "executable": false,
+  "blockedBy": "two verified blockers: (1) the headless CLI reports MISSING_CREDENTIAL - 'no API key for provider route \"deepseek-official\"' - so no model call succeeds; (2) the headless profile loads only @deepseek-ai/dsh-base + @deepseek-ai/dsh-headless, so the ChemData skill and chemdata_* tools are not present in that profile (they live in the desktop profile). Add the chemdata bundle to ~/.dsh/profiles/headless/package.json (or run the default desktop profile) before enabling.",
+  "runner": {
+    "type": "dsh",
+    "cliPath": null,
+    "profile": "headless",
+    "approvalPolicy": "never",
+    "timeoutSeconds": 1800,
+    "retries": 0
+  },
+  "capabilities": {
+    "directLlm": false,
+    "skill": true,
+    "fixedTools": false,
+    "generatedTools": false,
+    "validatedToolReuse": false,
+    "humanFeedback": false,
+    "toolsAllowed": ["chemdata_task"]
+  },
+  "model": { "provider": "deepseek", "modelId": "deepseek-v4.1-flash", "temperature": 0, "reasoningEffort": "default" },
+  "execution": { "budgetTokens": 200000, "timeoutSeconds": 1800, "retries": 0, "concurrency": 2 },
+  "manifests": ["benchmark/manifests/dev.json"],
+  "outputs": { "keepRaw": true, "writePredictions": true, "requireContractValid": true }
+}

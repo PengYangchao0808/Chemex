@@ -1,0 +1,36 @@
+{
+  "configId": "B00",
+  "title": "Vanilla LLM, direct JSON (no tools, no skill)",
+  "description": "Reference baseline: the paper's 'direct prediction' arm. The model receives the TaskSpec and must emit a ReviewPackage JSON with no tool access, no skill, no retries and no self-check.",
+  "mode": "live",
+  "status": "blocked",
+  "executable": false,
+  "blockedBy": "no direct-prediction CLI is installed or configured: runner.command is a documented placeholder. The dsh headless CLI exists, but it runs an agent with tools, so it cannot serve as the no-tools arm without a verified no-tools preset. Wiring a direct HTTP/CLI call (one endpoint + key) is the only change needed.",
+  "runner": {
+    "type": "command",
+    "command": ["chemdata-vanilla-llm-json", "--stdin-taskspec", "--stdout-reviewpackage"],
+    "timeoutSeconds": 900,
+    "retries": 0,
+    "isolate": true,
+    "note": "placeholder command; replace with the real direct-prediction CLI or a small HTTP proxy script"
+  },
+  "capabilities": {
+    "directLlm": true,
+    "skill": false,
+    "fixedTools": false,
+    "generatedTools": false,
+    "validatedToolReuse": false,
+    "humanFeedback": false,
+    "toolsAllowed": []
+  },
+  "model": {
+    "provider": "deepseek",
+    "modelId": "deepseek-v4.1-flash",
+    "temperature": 0,
+    "reasoningEffort": "default",
+    "note": "declared reference backbone; the verified headless route reports MISSING_CREDENTIAL for provider route 'deepseek-official' (see docs/BENCHMARK.md)"
+  },
+  "execution": { "budgetTokens": 120000, "timeoutSeconds": 900, "retries": 0, "concurrency": 2 },
+  "manifests": ["benchmark/manifests/dev.json"],
+  "outputs": { "keepRaw": true, "writePredictions": true, "requireContractValid": true }
+}

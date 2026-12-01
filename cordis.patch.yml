@@ -1,0 +1,4 @@
+- insert:
+    - id: chemdata
+      name: 'dsh-plugin-chemdata'
+      config: {}

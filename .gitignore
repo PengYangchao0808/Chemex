@@ -1,0 +1,64 @@
+# ── Secrets & local config (never commit) ─────────────────────────────────────
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.pfx
+secrets.*
+credentials.yaml
+credentials.json
+
+# ── Dependencies & build caches ───────────────────────────────────────────────
+node_modules/
+dist/
+build/
+*.egg-info/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+Thumbs.db
+
+# ── Node / DSH install artifacts ──────────────────────────────────────────────
+*.tgz
+.dsh-install/
+
+# ── Literature & large data (keep only small, de-identified demo fixtures) ────
+*.pdf
+!skills/chemdata/references/**/*.pdf
+*.ckpt
+*.pt
+*.pth
+*.onnx
+*.sqlite
+*.sqlite3
+*.db
+chemex_workspace/
+upstream/
+papers/
+
+# ── Benchmark execution artifacts (manifests/configs/reports are kept) ────────
+benchmark/runs/*
+!benchmark/runs/.gitkeep
+
+# ── Local scratch / state ─────────────────────────────────────────────────────
+tmp/
+scratch/
+tools/_scratch*/
+*.log
+.dsh-data/
+
+# Local-only migration notes (never publish)
+docs/REPO_MIGRATION_PREFLIGHT.md
+
+# ── Local-only research corpus (kept on disk, never published) ────────────────
+benchmark/fixtures/nitrone-3plus2/gold-seed.json
+benchmark/fixtures/task-inputs/
+benchmark/fixtures/recorded/
+benchmark/manifests/dev.json
+benchmark/manifests/release.json
+

@@ -1,0 +1,31 @@
+{
+  "configId": "B01",
+  "title": "DSH agent + general tools (no ChemData skill)",
+  "description": "DeepSeek Harness agent with its general tools only: read files, run shell/Python, RDKit. No ChemData skill, no generated tools. Measures how far a general agent gets on the same TaskSpec.",
+  "mode": "live",
+  "status": "ready",
+  "executable": true,
+  "blockedBy": null,
+  "runner": {
+    "type": "dsh",
+    "cliPath": null,
+    "profile": "headless",
+    "approvalPolicy": "never",
+    "timeoutSeconds": 1800,
+    "retries": 0,
+    "note": "verified CLI: <dsh.cmd> headless --json --approval-policy never - (TaskSpec prompt on stdin, NDJSON events on stdout); cliPath falls back to $DSH_CLI, PATH and the installed runtime path"
+  },
+  "capabilities": {
+    "directLlm": false,
+    "skill": false,
+    "fixedTools": true,
+    "generatedTools": false,
+    "validatedToolReuse": false,
+    "humanFeedback": false,
+    "toolsAllowed": []
+  },
+  "model": { "provider": "deepseek", "modelId": "deepseek-v4.1-flash", "temperature": 0, "reasoningEffort": "default" },
+  "execution": { "budgetTokens": 200000, "timeoutSeconds": 1800, "retries": 0, "concurrency": 2 },
+  "manifests": ["benchmark/manifests/dev.json"],
+  "outputs": { "keepRaw": true, "writePredictions": true, "requireContractValid": true }
+}

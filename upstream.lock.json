@@ -1,0 +1,50 @@
+{
+  "schemaVersion": "0.1.0",
+  "generatedAt": "2026-11-30T12:34:51Z",
+  "entries": {
+    "reactionseek": {
+      "repository": "https://github.com/DeepSynthesis/ReactionSeek",
+      "requestedRevision": "v1.0.1-nc",
+      "resolvedRevision": "6d42c4a1c5e47e1a5544b67a5b3ce9b00dbf8f6a",
+      "resolvedAt": "2026-11-30T12:34:51Z",
+      "license": "MIT",
+      "licenseVerifiedFrom": "https://github.com/DeepSynthesis/ReactionSeek/blob/v1.0.1-nc/LICENSE",
+      "reuseStatus": "permitted",
+      "reuseScope": "Code reuse permitted under MIT (retain copyright + permission notice). Tag v1.0.1-nc -> commit 6d42c4a1c5e47e1a5544b67a5b3ce9b00dbf8f6a, which is also the current HEAD of main; LICENSE is unmodified MIT text (c) 2025 DeepSynthesis, README states MIT, Zenodo 10.5281/zenodo.18523416 states mit-license. Excluded from reuse: paper text/figures under CC BY-NC-ND 4.0 (Nat Commun 17:3356, https://doi.org/10.1038/s41467-026-70180-1) and any bundled third-party journal content (e.g. ChEMU test data). The '-nc' suffix in the tag name is not backed by any non-commercial clause in LICENSE or README.",
+      "unresolved": null
+    },
+    "rxnminer": {
+      "repository": "https://github.com/rxnminer/RxnMiner",
+      "requestedRevision": "main (no tag exists; tags list is empty)",
+      "resolvedRevision": "f2459e0d1a783698757a7866bf5accd8e5ad8ddc",
+      "resolvedAt": "2026-11-30T12:34:51Z",
+      "license": "UNVERIFIED - no root LICENSE file; docs/LICENSING.md explicitly states the notice grants no license for RxnMiner's own source",
+      "licenseVerifiedFrom": "https://github.com/rxnminer/RxnMiner/blob/main/docs/LICENSING.md (plus GitHub license API returning 404: https://api.github.com/repos/rxnminer/RxnMiner/license)",
+      "reuseStatus": "authorization_required",
+      "reuseScope": "Knowledge-only. Do not copy RxnMiner source, SKILL.md/LESSONS.md text, prompts or tool implementations until the authors grant a license in writing. docs/LICENSING.md: 'This notice does not grant a new license for RxnMiner's own source code.' Third-party parts carry their own terms and cannot be relicensed by us: bundled molecular-assembly libraries ('included with permission under their original upstream terms', upstream license not named in PROVENANCE.txt), MarkushMapMulti (MIT, (c) 2025 Shuwen Yang, RxnMiner/harness/_external/MarkushMapMulti/LICENSE), UniParser-Tools pinned upstream at commit 2ba65f71b3c9bdf62c7db413f87686211ad5fdeb, plus Ketcher/RDKit notices.",
+      "unresolved": null
+    },
+    "chemrxn_bench": {
+      "dataset": "UniParser/RxnMiner-Benchmark",
+      "resolvedRevision": "a05c367a1c1545b8a01efb495ab36cda316f0459",
+      "license": "CC-BY-NC-SA-4.0 (manual gating; access granted by maintainers for non-commercial research)",
+      "reuseStatus": "authorization_required",
+      "scorerRevision": "a05c367a1c1545b8a01efb495ab36cda316f0459",
+      "notes": "Verified via https://huggingface.co/api/datasets/UniParser/RxnMiner-Benchmark: gated=\"manual\", private=false, createdAt 2026-10-26, lastModified 2026-11-03, usedStorage 212,512,479 bytes, 4 test parquet shards (data/test-0000[0-3]-of-00004.parquet), SHA256SUMS, stats.json, README.md, scorer/score_reaction_strict.py. Gating terms require full name, affiliation, institutional email, intended use, acceptance of non-commercial CC BY-NC-SA use, and citation of the RxnMiner paper; card states figures remain the property of their publishers. Cannot be downloaded or redistributed at V0.1.0 without an approved access request."
+    },
+    "rxnminer_dataset": {
+      "dataset": "UniParser/RxnMiner-Dataset",
+      "resolvedRevision": "7ae6716ee4770ca5095afbc5b5ecbef8f5bfd05b",
+      "license": "CC-BY-NC-SA-4.0 (ungated)",
+      "reuseStatus": "authorization_required",
+      "scorerRevision": null,
+      "notes": "Verified via https://huggingface.co/api/datasets/UniParser/RxnMiner-Dataset: gated=false, private=false, createdAt 2026-10-26, lastModified 2026-11-03, usedStorage 33,845,268,736 bytes (~33.8 GB; not downloaded), 15 train parquet shards + 60 trajectory parquet shards + SHA256SUMS + stats.json. Machine-extracted 'silver' data, not human-reviewed, built from the RxnCaption-15k training split. Non-commercial + ShareAlike terms apply to any redistribution; no scorer shipped (scorerRevision null). Card claims 129,778 concrete reactions and 15,950 generic templates from 15,000 figures, which does not match the paper's 88,202 records from 10,107 figures - treat card counts as unverified."
+    },
+    "dsh": {
+      "product": "DeepSeek Harness",
+      "installedVersion": "0.2.2-rc.5",
+      "sourceRevision": null,
+      "unresolved": "desktop install, no git metadata locally"
+    }
+  }
+}

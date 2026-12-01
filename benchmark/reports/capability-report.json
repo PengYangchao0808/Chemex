@@ -1,0 +1,683 @@
+{
+  "schemaVersion": "0.1.0",
+  "generatedAt": "2026-12-01T06:59:48Z",
+  "mode": "capability",
+  "version": "0.1.0",
+  "notAModelResult": true,
+  "containsModelScores": false,
+  "modelScoresPresent": false,
+  "syntheticFixtureRuns": [
+    "fixture-clean",
+    "fixture-dropped-experiment",
+    "fixture-missing-evidence",
+    "fixture-qualifier-loss",
+    "fixture-stereo-swap",
+    "smoke-fixture"
+  ],
+  "blockedRuns": [
+    "B00",
+    "B01",
+    "B02",
+    "B02-S",
+    "B03",
+    "B04",
+    "B05"
+  ],
+  "blockers": {
+    "model_credential": "MISSING_CREDENTIAL: llm-deepseek: no API key for provider route \"deepseek-official\" (verbatim from a real invocation of `dsh.cmd headless --json --approval-policy never -`; recorded in benchmark/runs/B01/run.json and benchmark/runs/B01/raw/*.stderr.txt)",
+    "headless_profile_tools": "the `headless` profile loads only @deepseek-ai/dsh-base + @deepseek-ai/dsh-headless, so the chemdata_* Host tools are absent there (the bundle is installed in the desktop profile only)",
+    "gated_dataset": "ChemRxn-Bench is gated on HuggingFace (manual approval, CC BY-NC-SA-4.0) and no local paper PDFs/SI exist in this workspace",
+    "no_workbench_review": "VRPH needs the Workbench review loop: human confirmations (numerator) and review elapsed time from ReviewEvents (denominator); no human review session exists for any run"
+  },
+  "dataset": "nitrone-3plus2 (candidate gold, unverified) + declared ChemRxn-Bench (gated, unavailable)",
+  "claims": [
+    {
+      "id": "strict_reaction_f1",
+      "metric": "Strict Reaction F1",
+      "value": null,
+      "unit": "ratio",
+      "status": "blocked",
+      "source": "benchmark/runs/B01/run.json",
+      "note": "no live model run produced a ReviewPackage, so this metric cannot be measured",
+      "blockingReason": "Blocked by: (1) MISSING_CREDENTIAL: llm-deepseek: no API key for provider route \"deepseek-official\" (verbatim from a real invocation of `dsh.cmd headless --json --approval-policy never -`; recorded in benchmark/runs/B01/run.json and benchmark/runs/B01/raw/*.stderr.txt); (2) the `headless` profile loads only @deepseek-ai/dsh-base + @deepseek-ai/dsh-headless, so the chemdata_* Host tools are absent there (the bundle is installed in the desktop profile only); (3) ChemRxn-Bench is gated on HuggingFace (manual approval, CC BY-NC-SA-4.0) and no local paper PDFs/SI exist in this workspace",
+      "syntheticSelfTestValue": 1.0,
+      "syntheticSelfTestNote": "the synthetic pipeline fixture scores this metric, but that value only proves the scorer runs; see benchmark/reports/pipeline-validation.json and never quote it as a model score"
+    },
+    {
+      "id": "connectivity_f1",
+      "metric": "Connectivity F1",
+      "value": null,
+      "unit": "ratio",
+      "status": "blocked",
+      "source": "benchmark/runs/B01/run.json",
+      "note": "no live model run produced a ReviewPackage, so this metric cannot be measured",
+      "blockingReason": "Blocked by: (1) MISSING_CREDENTIAL: llm-deepseek: no API key for provider route \"deepseek-official\" (verbatim from a real invocation of `dsh.cmd headless --json --approval-policy never -`; recorded in benchmark/runs/B01/run.json and benchmark/runs/B01/raw/*.stderr.txt); (2) the `headless` profile loads only @deepseek-ai/dsh-base + @deepseek-ai/dsh-headless, so the chemdata_* Host tools are absent there (the bundle is installed in the desktop profile only); (3) ChemRxn-Bench is gated on HuggingFace (manual approval, CC BY-NC-SA-4.0) and no local paper PDFs/SI exist in this workspace",
+      "syntheticSelfTestValue": 1.0,
+      "syntheticSelfTestNote": "the synthetic pipeline fixture scores this metric, but that value only proves the scorer runs; see benchmark/reports/pipeline-validation.json and never quote it as a model score"
+    },
+    {
+      "id": "reaction_recall",
+      "metric": "Reaction Recall",
+      "value": null,
+      "unit": "ratio",
+      "status": "blocked",
+      "source": "benchmark/runs/B01/run.json",
+      "note": "no live model run produced a ReviewPackage, so this metric cannot be measured",
+      "blockingReason": "Blocked by: (1) MISSING_CREDENTIAL: llm-deepseek: no API key for provider route \"deepseek-official\" (verbatim from a real invocation of `dsh.cmd headless --json --approval-policy never -`; recorded in benchmark/runs/B01/run.json and benchmark/runs/B01/raw/*.stderr.txt); (2) the `headless` profile loads only @deepseek-ai/dsh-base + @deepseek-ai/dsh-headless, so the chemdata_* Host tools are absent there (the bundle is installed in the desktop profile only); (3) ChemRxn-Bench is gated on HuggingFace (manual approval, CC BY-NC-SA-4.0) and no local paper PDFs/SI exist in this workspace",
+      "syntheticSelfTestValue": 1.0,
+      "syntheticSelfTestNote": "the synthetic pipeline fixture scores this metric, but that value only proves the scorer runs; see benchmark/reports/pipeline-validation.json and never quote it as a model score"
+    },
+    {
+      "id": "condition_accuracy",
+      "metric": "Condition Accuracy",
+      "value": null,
+      "unit": "ratio",
+      "status": "blocked",
+      "source": "benchmark/runs/B01/run.json",
+      "note": "no live model run produced a ReviewPackage, so this metric cannot be measured",
+      "blockingReason": "Blocked by: (1) MISSING_CREDENTIAL: llm-deepseek: no API key for provider route \"deepseek-official\" (verbatim from a real invocation of `dsh.cmd headless --json --approval-policy never -`; recorded in benchmark/runs/B01/run.json and benchmark/runs/B01/raw/*.stderr.txt); (2) the `headless` profile loads only @deepseek-ai/dsh-base + @deepseek-ai/dsh-headless, so the chemdata_* Host tools are absent there (the bundle is installed in the desktop profile only); (3) ChemRxn-Bench is gated on HuggingFace (manual approval, CC BY-NC-SA-4.0) and no local paper PDFs/SI exist in this workspace",
+      "syntheticSelfTestValue": 1.0,
+      "syntheticSelfTestNote": "the synthetic pipeline fixture scores this metric, but that value only proves the scorer runs; see benchmark/reports/pipeline-validation.json and never quote it as a model score"
+    },
+    {
+      "id": "yield_accuracy",
+      "metric": "Yield Accuracy",
+      "value": null,
+      "unit": "ratio",
+      "status": "blocked",
+      "source": "benchmark/runs/B01/run.json",
+      "note": "no live model run produced a ReviewPackage, so this metric cannot be measured",
+      "blockingReason": "Blocked by: (1) MISSING_CREDENTIAL: llm-deepseek: no API key for provider route \"deepseek-official\" (verbatim from a real invocation of `dsh.cmd headless --json --approval-policy never -`; recorded in benchmark/runs/B01/run.json and benchmark/runs/B01/raw/*.stderr.txt); (2) the `headless` profile loads only @deepseek-ai/dsh-base + @deepseek-ai/dsh-headless, so the chemdata_* Host tools are absent there (the bundle is installed in the desktop profile only); (3) ChemRxn-Bench is gated on HuggingFace (manual approval, CC BY-NC-SA-4.0) and no local paper PDFs/SI exist in this workspace",
+      "syntheticSelfTestValue": 1.0,
+      "syntheticSelfTestNote": "the synthetic pipeline fixture scores this metric, but that value only proves the scorer runs; see benchmark/reports/pipeline-validation.json and never quote it as a model score"
+    },
+    {
+      "id": "failed_reaction_recall",
+      "metric": "Failed Reaction Recall",
+      "value": null,
+      "unit": "ratio",
+      "status": "blocked",
+      "source": "benchmark/runs/B01/run.json",
+      "note": "no live model run produced a ReviewPackage, so this metric cannot be measured",
+      "blockingReason": "Blocked by: (1) MISSING_CREDENTIAL: llm-deepseek: no API key for provider route \"deepseek-official\" (verbatim from a real invocation of `dsh.cmd headless --json --approval-policy never -`; recorded in benchmark/runs/B01/run.json and benchmark/runs/B01/raw/*.stderr.txt); (2) the `headless` profile loads only @deepseek-ai/dsh-base + @deepseek-ai/dsh-headless, so the chemdata_* Host tools are absent there (the bundle is installed in the desktop profile only); (3) ChemRxn-Bench is gated on HuggingFace (manual approval, CC BY-NC-SA-4.0) and no local paper PDFs/SI exist in this workspace",
+      "syntheticSelfTestValue": 1.0,
+      "syntheticSelfTestNote": "the synthetic pipeline fixture scores this metric, but that value only proves the scorer runs; see benchmark/reports/pipeline-validation.json and never quote it as a model score"
+    },
+    {
+      "id": "evidence_accuracy",
+      "metric": "Evidence Accuracy",
+      "value": null,
+      "unit": "ratio",
+      "status": "blocked",
+      "source": "benchmark/runs/B01/run.json",
+      "note": "no live model run produced a ReviewPackage, so this metric cannot be measured",
+      "blockingReason": "Blocked by: (1) MISSING_CREDENTIAL: llm-deepseek: no API key for provider route \"deepseek-official\" (verbatim from a real invocation of `dsh.cmd headless --json --approval-policy never -`; recorded in benchmark/runs/B01/run.json and benchmark/runs/B01/raw/*.stderr.txt); (2) the `headless` profile loads only @deepseek-ai/dsh-base + @deepseek-ai/dsh-headless, so the chemdata_* Host tools are absent there (the bundle is installed in the desktop profile only); (3) ChemRxn-Bench is gated on HuggingFace (manual approval, CC BY-NC-SA-4.0) and no local paper PDFs/SI exist in this workspace",
+      "syntheticSelfTestValue": 1.0,
+      "syntheticSelfTestNote": "the synthetic pipeline fixture scores this metric, but that value only proves the scorer runs; see benchmark/reports/pipeline-validation.json and never quote it as a model score"
+    },
+    {
+      "id": "valid_json_rate",
+      "metric": "Valid JSON Rate",
+      "value": null,
+      "unit": "ratio",
+      "status": "blocked",
+      "source": "benchmark/runs/B01/run.json",
+      "note": "no live model run produced a ReviewPackage, so this metric cannot be measured",
+      "blockingReason": "Blocked by: (1) MISSING_CREDENTIAL: llm-deepseek: no API key for provider route \"deepseek-official\" (verbatim from a real invocation of `dsh.cmd headless --json --approval-policy never -`; recorded in benchmark/runs/B01/run.json and benchmark/runs/B01/raw/*.stderr.txt); (2) the `headless` profile loads only @deepseek-ai/dsh-base + @deepseek-ai/dsh-headless, so the chemdata_* Host tools are absent there (the bundle is installed in the desktop profile only); (3) ChemRxn-Bench is gated on HuggingFace (manual approval, CC BY-NC-SA-4.0) and no local paper PDFs/SI exist in this workspace",
+      "syntheticSelfTestValue": 1.0,
+      "syntheticSelfTestNote": "the synthetic pipeline fixture scores this metric, but that value only proves the scorer runs; see benchmark/reports/pipeline-validation.json and never quote it as a model score"
+    },
+    {
+      "id": "average_tokens",
+      "metric": "Average Tokens",
+      "value": null,
+      "unit": "tokens/paper",
+      "status": "blocked",
+      "source": "benchmark/runs/B01/run.json",
+      "note": "no live model run produced a ReviewPackage, so this metric cannot be measured",
+      "blockingReason": "Blocked by: (1) MISSING_CREDENTIAL: llm-deepseek: no API key for provider route \"deepseek-official\" (verbatim from a real invocation of `dsh.cmd headless --json --approval-policy never -`; recorded in benchmark/runs/B01/run.json and benchmark/runs/B01/raw/*.stderr.txt); (2) the `headless` profile loads only @deepseek-ai/dsh-base + @deepseek-ai/dsh-headless, so the chemdata_* Host tools are absent there (the bundle is installed in the desktop profile only); (3) ChemRxn-Bench is gated on HuggingFace (manual approval, CC BY-NC-SA-4.0) and no local paper PDFs/SI exist in this workspace"
+    },
+    {
+      "id": "time_per_figure",
+      "metric": "Time per Figure",
+      "value": null,
+      "unit": "seconds",
+      "status": "blocked",
+      "source": "benchmark/runs/B01/run.json",
+      "note": "no live model run produced a ReviewPackage, so this metric cannot be measured",
+      "blockingReason": "Blocked by: (1) MISSING_CREDENTIAL: llm-deepseek: no API key for provider route \"deepseek-official\" (verbatim from a real invocation of `dsh.cmd headless --json --approval-policy never -`; recorded in benchmark/runs/B01/run.json and benchmark/runs/B01/raw/*.stderr.txt); (2) the `headless` profile loads only @deepseek-ai/dsh-base + @deepseek-ai/dsh-headless, so the chemdata_* Host tools are absent there (the bundle is installed in the desktop profile only); (3) ChemRxn-Bench is gated on HuggingFace (manual approval, CC BY-NC-SA-4.0) and no local paper PDFs/SI exist in this workspace"
+    },
+    {
+      "id": "vrph",
+      "metric": "VRPH (verified experiments / review hour)",
+      "value": null,
+      "unit": "experiments/hour",
+      "status": "blocked",
+      "source": "no ReviewEvent artefacts exist (no human review session has been recorded)",
+      "note": "fixture replays carry no human review, so VRPH has no numerator or denominator",
+      "blockingReason": "Blocked by: (1) VRPH needs the Workbench review loop: human confirmations (numerator) and review elapsed time from ReviewEvents (denominator); no human review session exists for any run"
+    }
+  ],
+  "systemChecks": [
+    {
+      "id": "manifests_contract_valid",
+      "metric": "TaskSpec contract validity of generated manifests",
+      "value": 16,
+      "unit": "tasks",
+      "status": "measured",
+      "source": "benchmark/tools/generate_manifests.py + contracts/task-spec.schema.json",
+      "note": "16 TaskSpecs in smoke/dev/release validate with 0 errors; 2 gated-dataset manifests are declared blocked with zero items"
+    },
+    {
+      "id": "fixture_pipeline_validation",
+      "metric": "Synthetic pipeline validation (scorers detect injected errors)",
+      "value": true,
+      "unit": "boolean",
+      "status": "measured",
+      "source": "benchmark/reports/pipeline-validation.json",
+      "note": "4 documented error injections, each detected by exactly the intended metric; not a model result"
+    },
+    {
+      "id": "headless_runner_reachable",
+      "metric": "Live model calls that produced a ReviewPackage",
+      "value": 0,
+      "unit": "tasks",
+      "status": "measured",
+      "source": "benchmark/runs/B01/run.json",
+      "note": "0 of 35 live task(s) produced a ReviewPackage. The verified `dsh.cmd headless --json -` invocation was executed and returned NDJSON events, but the model route failed verbatim: dsh headless cannot reach a model: llm-deepseek: no API key for provider route \"deepseek-official\"; store DEEPSEEK_API_KEY through the credentials service (the web Models page writes it), or export DEEPSEEK_API_KEY in the launching environment (code MISSING_CREDENTIAL)"
+    },
+    {
+      "id": "regression_tests",
+      "metric": "Regression test suite (scorers, adapters, runners, pipeline, reports, manifests)",
+      "value": 76,
+      "unit": "passing tests",
+      "status": "measured",
+      "source": "benchmark/reports/pytest-junit.xml",
+      "note": "76 tests, 0 failures, 0 errors, 0 skipped (pytest, tests/regression)"
+    }
+  ],
+  "runMatrix": [
+    {
+      "runId": "B00",
+      "configId": "B00",
+      "mode": "live",
+      "status": "blocked",
+      "notAModelResult": false,
+      "taskCount": 5,
+      "tasksOk": 0,
+      "tasksFailed": 0,
+      "tasksBlocked": 5,
+      "blockedBy": "no direct-prediction CLI is installed or configured: runner.command is a documented placeholder. The dsh headless CLI exists, but it runs an agent with tools, so it cannot serve as the no-tools arm without a verified no-tools preset. Wiring a direct HTTP/CLI call (one endpoint + key) is the only change needed.",
+      "source": "benchmark/runs/B00/run.json",
+      "hasScores": false,
+      "scoreStatus": "blocked_no_scores",
+      "scoresAreSynthetic": false,
+      "measuredMetrics": []
+    },
+    {
+      "runId": "B01",
+      "configId": "B01",
+      "mode": "live",
+      "status": "blocked",
+      "notAModelResult": false,
+      "taskCount": 5,
+      "tasksOk": 0,
+      "tasksFailed": 0,
+      "tasksBlocked": 5,
+      "blockedBy": "dsh headless cannot reach a model: llm-deepseek: no API key for provider route \"deepseek-official\"; store DEEPSEEK_API_KEY through the credentials service (the web Models page writes it), or export DEEPSEEK_API_KEY in the launching environment (code MISSING_CREDENTIAL)",
+      "source": "benchmark/runs/B01/run.json",
+      "hasScores": false,
+      "scoreStatus": "blocked_no_scores",
+      "scoresAreSynthetic": false,
+      "measuredMetrics": []
+    },
+    {
+      "runId": "B02",
+      "configId": "B02",
+      "mode": "live",
+      "status": "blocked",
+      "notAModelResult": false,
+      "taskCount": 5,
+      "tasksOk": 0,
+      "tasksFailed": 0,
+      "tasksBlocked": 5,
+      "blockedBy": "two verified blockers: (1) dsh headless returns MISSING_CREDENTIAL for provider route 'deepseek-official' (no API key via the credentials service or DEEPSEEK_API_KEY); (2) the headless profile bundles are only @deepseek-ai/dsh-base + @deepseek-ai/dsh-headless, so the chemdata_* Host tools are not loaded. Fix both, then this config runs unchanged: `python benchmark/run.py --config benchmark/configs/B02.json`.",
+      "source": "benchmark/runs/B02/run.json",
+      "hasScores": false,
+      "scoreStatus": "blocked_no_scores",
+      "scoresAreSynthetic": false,
+      "measuredMetrics": []
+    },
+    {
+      "runId": "B02-S",
+      "configId": "B02-S",
+      "mode": "live",
+      "status": "blocked",
+      "notAModelResult": false,
+      "taskCount": 5,
+      "tasksOk": 0,
+      "tasksFailed": 0,
+      "tasksBlocked": 5,
+      "blockedBy": "two verified blockers: (1) the headless CLI reports MISSING_CREDENTIAL - 'no API key for provider route \"deepseek-official\"' - so no model call succeeds; (2) the headless profile loads only @deepseek-ai/dsh-base + @deepseek-ai/dsh-headless, so the ChemData skill and chemdata_* tools are not present in that profile (they live in the desktop profile). Add the chemdata bundle to ~/.dsh/profiles/headless/package.json (or run the default desktop profile) before enabling.",
+      "source": "benchmark/runs/B02-S/run.json",
+      "hasScores": false,
+      "scoreStatus": "blocked_no_scores",
+      "scoresAreSynthetic": false,
+      "measuredMetrics": []
+    },
+    {
+      "runId": "B03",
+      "configId": "B03",
+      "mode": "live",
+      "status": "blocked",
+      "notAModelResult": false,
+      "taskCount": 5,
+      "tasksOk": 0,
+      "tasksFailed": 0,
+      "tasksBlocked": 5,
+      "blockedBy": "same two verified blockers as B02: no model credential (MISSING_CREDENTIAL on route 'deepseek-official') and the headless profile does not load the chemdata bundle. B03 additionally needs the tool-generation permission flag honoured by the headless preset, which is unverified.",
+      "source": "benchmark/runs/B03/run.json",
+      "hasScores": false,
+      "scoreStatus": "blocked_no_scores",
+      "scoresAreSynthetic": false,
+      "measuredMetrics": []
+    },
+    {
+      "runId": "B04",
+      "configId": "B04",
+      "mode": "live",
+      "status": "blocked",
+      "notAModelResult": false,
+      "taskCount": 5,
+      "tasksOk": 0,
+      "tasksFailed": 0,
+      "tasksBlocked": 5,
+      "blockedBy": "same two verified blockers as B03, and the validated tool registry is empty: it can only be populated by at least one successful B03 run (which is itself blocked).",
+      "source": "benchmark/runs/B04/run.json",
+      "hasScores": false,
+      "scoreStatus": "blocked_no_scores",
+      "scoresAreSynthetic": false,
+      "measuredMetrics": []
+    },
+    {
+      "runId": "B05",
+      "configId": "B05",
+      "mode": "live",
+      "status": "blocked",
+      "notAModelResult": false,
+      "taskCount": 5,
+      "tasksOk": 0,
+      "tasksFailed": 0,
+      "tasksBlocked": 5,
+      "blockedBy": "same two verified blockers as B02 (no model credential; headless profile lacks the chemdata bundle) plus no ReviewEvent corpus exists yet: B05 needs human-reviewed runs (Workbench review) and the feedback compiler before it can be scored.",
+      "source": "benchmark/runs/B05/run.json",
+      "hasScores": false,
+      "scoreStatus": "blocked_no_scores",
+      "scoresAreSynthetic": false,
+      "measuredMetrics": []
+    },
+    {
+      "runId": "fixture-clean",
+      "configId": "pipeline-clean",
+      "mode": "fixture",
+      "status": "ok",
+      "notAModelResult": true,
+      "taskCount": 3,
+      "tasksOk": 3,
+      "tasksFailed": 0,
+      "tasksBlocked": 0,
+      "blockedBy": null,
+      "source": "benchmark/runs/fixture-clean/run.json",
+      "hasScores": true,
+      "scoreStatus": "measured_synthetic_fixture",
+      "scoresAreSynthetic": true,
+      "measuredMetrics": [
+        "averageTokens",
+        "conditionAccuracy",
+        "connectivityF1",
+        "evidenceAccuracy",
+        "failedReactionRecall",
+        "reactionRecall",
+        "strictReactionF1",
+        "timePerFigureSeconds",
+        "validJsonRate",
+        "yieldAccuracy"
+      ]
+    },
+    {
+      "runId": "fixture-dropped-experiment",
+      "configId": "pipeline-dropped-experiment",
+      "mode": "fixture",
+      "status": "ok",
+      "notAModelResult": true,
+      "taskCount": 3,
+      "tasksOk": 3,
+      "tasksFailed": 0,
+      "tasksBlocked": 0,
+      "blockedBy": null,
+      "source": "benchmark/runs/fixture-dropped-experiment/run.json",
+      "hasScores": true,
+      "scoreStatus": "measured_synthetic_fixture",
+      "scoresAreSynthetic": true,
+      "measuredMetrics": [
+        "averageTokens",
+        "conditionAccuracy",
+        "connectivityF1",
+        "evidenceAccuracy",
+        "failedReactionRecall",
+        "reactionRecall",
+        "strictReactionF1",
+        "timePerFigureSeconds",
+        "validJsonRate",
+        "yieldAccuracy"
+      ]
+    },
+    {
+      "runId": "fixture-missing-evidence",
+      "configId": "pipeline-missing-evidence",
+      "mode": "fixture",
+      "status": "ok",
+      "notAModelResult": true,
+      "taskCount": 3,
+      "tasksOk": 3,
+      "tasksFailed": 0,
+      "tasksBlocked": 0,
+      "blockedBy": null,
+      "source": "benchmark/runs/fixture-missing-evidence/run.json",
+      "hasScores": true,
+      "scoreStatus": "measured_synthetic_fixture",
+      "scoresAreSynthetic": true,
+      "measuredMetrics": [
+        "averageTokens",
+        "conditionAccuracy",
+        "connectivityF1",
+        "evidenceAccuracy",
+        "failedReactionRecall",
+        "reactionRecall",
+        "strictReactionF1",
+        "timePerFigureSeconds",
+        "validJsonRate",
+        "yieldAccuracy"
+      ]
+    },
+    {
+      "runId": "fixture-qualifier-loss",
+      "configId": "pipeline-qualifier-loss",
+      "mode": "fixture",
+      "status": "ok",
+      "notAModelResult": true,
+      "taskCount": 3,
+      "tasksOk": 3,
+      "tasksFailed": 0,
+      "tasksBlocked": 0,
+      "blockedBy": null,
+      "source": "benchmark/runs/fixture-qualifier-loss/run.json",
+      "hasScores": true,
+      "scoreStatus": "measured_synthetic_fixture",
+      "scoresAreSynthetic": true,
+      "measuredMetrics": [
+        "averageTokens",
+        "conditionAccuracy",
+        "connectivityF1",
+        "evidenceAccuracy",
+        "failedReactionRecall",
+        "reactionRecall",
+        "strictReactionF1",
+        "timePerFigureSeconds",
+        "validJsonRate",
+        "yieldAccuracy"
+      ]
+    },
+    {
+      "runId": "fixture-stereo-swap",
+      "configId": "pipeline-stereo-swap",
+      "mode": "fixture",
+      "status": "ok",
+      "notAModelResult": true,
+      "taskCount": 3,
+      "tasksOk": 3,
+      "tasksFailed": 0,
+      "tasksBlocked": 0,
+      "blockedBy": null,
+      "source": "benchmark/runs/fixture-stereo-swap/run.json",
+      "hasScores": true,
+      "scoreStatus": "measured_synthetic_fixture",
+      "scoresAreSynthetic": true,
+      "measuredMetrics": [
+        "averageTokens",
+        "conditionAccuracy",
+        "connectivityF1",
+        "evidenceAccuracy",
+        "failedReactionRecall",
+        "reactionRecall",
+        "strictReactionF1",
+        "timePerFigureSeconds",
+        "validJsonRate",
+        "yieldAccuracy"
+      ]
+    },
+    {
+      "runId": "smoke-fixture",
+      "configId": "smoke-fixture",
+      "mode": "fixture",
+      "status": "ok",
+      "notAModelResult": true,
+      "taskCount": 3,
+      "tasksOk": 3,
+      "tasksFailed": 0,
+      "tasksBlocked": 0,
+      "blockedBy": null,
+      "source": "benchmark/runs/smoke-fixture/run.json",
+      "hasScores": true,
+      "scoreStatus": "measured_synthetic_fixture",
+      "scoresAreSynthetic": true,
+      "measuredMetrics": [
+        "averageTokens",
+        "conditionAccuracy",
+        "connectivityF1",
+        "evidenceAccuracy",
+        "failedReactionRecall",
+        "reactionRecall",
+        "strictReactionF1",
+        "timePerFigureSeconds",
+        "validJsonRate",
+        "yieldAccuracy"
+      ]
+    }
+  ],
+  "referenceOnly": [
+    {
+      "role": "referenceOnly",
+      "backbone": "DeepSeek V4.1 Flash",
+      "directLlmMacroF1": 16.0,
+      "piAgentMacroF1": 54.6,
+      "rxnMinerMacroF1": 64.0
+    },
+    {
+      "role": "referenceOnly",
+      "backbone": "Qwen3.8-Flash-Next",
+      "directLlmMacroF1": 21.0,
+      "piAgentMacroF1": 59.6,
+      "rxnMinerMacroF1": 71.0
+    }
+  ],
+  "referenceOnlyNote": "External published numbers (RxnMiner paper Table 2, 603 reaction figures, full ChemRxn-Bench), dataset gated (CC BY-NC-SA-4.0). referenceOnly: these are NOT ChemData results, must never be quoted as ours, and are NEVER counted in any aggregate in this report (see referenceOnlyCountedInAggregates=false). Reproducing them needs the gated dataset plus a live model run.",
+  "referenceOnlyCountedInAggregates": false,
+  "configStatus": {
+    "B00": {
+      "configId": "B00",
+      "title": "Vanilla LLM, direct JSON (no tools, no skill)",
+      "mode": "live",
+      "status": "blocked",
+      "executable": false,
+      "blockedBy": "no direct-prediction CLI is installed or configured: runner.command is a documented placeholder. The dsh headless CLI exists, but it runs an agent with tools, so it cannot serve as the no-tools arm without a verified no-tools preset. Wiring a direct HTTP/CLI call (one endpoint + key) is the only change needed.",
+      "runnerType": "command",
+      "manifests": [
+        "benchmark/manifests/dev.json"
+      ],
+      "path": "benchmark/configs/B00.json"
+    },
+    "B01": {
+      "configId": "B01",
+      "title": "DSH agent + general tools (no ChemData skill)",
+      "mode": "live",
+      "status": "ready",
+      "executable": true,
+      "blockedBy": null,
+      "runnerType": "dsh",
+      "manifests": [
+        "benchmark/manifests/dev.json"
+      ],
+      "path": "benchmark/configs/B01.json"
+    },
+    "B02-S": {
+      "configId": "B02-S",
+      "title": "ChemData skill only (fixed tools disabled)",
+      "mode": "live",
+      "status": "blocked",
+      "executable": false,
+      "blockedBy": "two verified blockers: (1) the headless CLI reports MISSING_CREDENTIAL - 'no API key for provider route \"deepseek-official\"' - so no model call succeeds; (2) the headless profile loads only @deepseek-ai/dsh-base + @deepseek-ai/dsh-headless, so the ChemData skill and chemdata_* tools are not present in that profile (they live in the desktop profile). Add the chemdata bundle to ~/.dsh/profiles/headless/package.json (or run the default desktop profile) before enabling.",
+      "runnerType": "dsh",
+      "manifests": [
+        "benchmark/manifests/dev.json"
+      ],
+      "path": "benchmark/configs/B02-S.json"
+    },
+    "B02": {
+      "configId": "B02",
+      "title": "ChemData skill + fixed tool set",
+      "mode": "live",
+      "status": "blocked",
+      "executable": false,
+      "blockedBy": "two verified blockers: (1) dsh headless returns MISSING_CREDENTIAL for provider route 'deepseek-official' (no API key via the credentials service or DEEPSEEK_API_KEY); (2) the headless profile bundles are only @deepseek-ai/dsh-base + @deepseek-ai/dsh-headless, so the chemdata_* Host tools are not loaded. Fix both, then this config runs unchanged: `python benchmark/run.py --config benchmark/configs/B02.json`.",
+      "runnerType": "dsh",
+      "manifests": [
+        "benchmark/manifests/dev.json"
+      ],
+      "path": "benchmark/configs/B02.json"
+    },
+    "B03": {
+      "configId": "B03",
+      "title": "Autonomous tool generation",
+      "mode": "live",
+      "status": "blocked",
+      "executable": false,
+      "blockedBy": "same two verified blockers as B02: no model credential (MISSING_CREDENTIAL on route 'deepseek-official') and the headless profile does not load the chemdata bundle. B03 additionally needs the tool-generation permission flag honoured by the headless preset, which is unverified.",
+      "runnerType": "dsh",
+      "manifests": [
+        "benchmark/manifests/dev.json"
+      ],
+      "path": "benchmark/configs/B03.json"
+    },
+    "B04": {
+      "configId": "B04",
+      "title": "Validated tool reuse",
+      "mode": "live",
+      "status": "blocked",
+      "executable": false,
+      "blockedBy": "same two verified blockers as B03, and the validated tool registry is empty: it can only be populated by at least one successful B03 run (which is itself blocked).",
+      "runnerType": "dsh",
+      "manifests": [
+        "benchmark/manifests/dev.json"
+      ],
+      "path": "benchmark/configs/B04.json"
+    },
+    "B05": {
+      "configId": "B05",
+      "title": "Human-feedback-evolved skill",
+      "mode": "live",
+      "status": "blocked",
+      "executable": false,
+      "blockedBy": "same two verified blockers as B02 (no model credential; headless profile lacks the chemdata bundle) plus no ReviewEvent corpus exists yet: B05 needs human-reviewed runs (Workbench review) and the feedback compiler before it can be scored.",
+      "runnerType": "dsh",
+      "manifests": [
+        "benchmark/manifests/dev.json"
+      ],
+      "path": "benchmark/configs/B05.json"
+    },
+    "pipeline-clean": {
+      "configId": "pipeline-clean",
+      "title": "Pipeline self-test: clean synthetic replay",
+      "mode": "fixture",
+      "status": "ready",
+      "executable": true,
+      "blockedBy": null,
+      "runnerType": "fixture",
+      "manifests": [
+        "benchmark/manifests/smoke.json"
+      ],
+      "path": "benchmark/configs/pipeline-clean.json"
+    },
+    "pipeline-dropped-experiment": {
+      "configId": "pipeline-dropped-experiment",
+      "title": "Pipeline self-test: injected dropped experiment",
+      "mode": "fixture",
+      "status": "ready",
+      "executable": true,
+      "blockedBy": null,
+      "runnerType": "fixture",
+      "manifests": [
+        "benchmark/manifests/smoke.json"
+      ],
+      "path": "benchmark/configs/pipeline-dropped-experiment.json"
+    },
+    "pipeline-missing-evidence": {
+      "configId": "pipeline-missing-evidence",
+      "title": "Pipeline self-test: injected missing evidence anchor",
+      "mode": "fixture",
+      "status": "ready",
+      "executable": true,
+      "blockedBy": null,
+      "runnerType": "fixture",
+      "manifests": [
+        "benchmark/manifests/smoke.json"
+      ],
+      "path": "benchmark/configs/pipeline-missing-evidence.json"
+    },
+    "pipeline-qualifier-loss": {
+      "configId": "pipeline-qualifier-loss",
+      "title": "Pipeline self-test: injected '<10%' -> '10%' qualifier loss",
+      "mode": "fixture",
+      "status": "ready",
+      "executable": true,
+      "blockedBy": null,
+      "runnerType": "fixture",
+      "manifests": [
+        "benchmark/manifests/smoke.json"
+      ],
+      "path": "benchmark/configs/pipeline-qualifier-loss.json"
+    },
+    "pipeline-stereo-swap": {
+      "configId": "pipeline-stereo-swap",
+      "title": "Pipeline self-test: injected swapped stereocentre",
+      "mode": "fixture",
+      "status": "ready",
+      "executable": true,
+      "blockedBy": null,
+      "runnerType": "fixture",
+      "manifests": [
+        "benchmark/manifests/smoke.json"
+      ],
+      "path": "benchmark/configs/pipeline-stereo-swap.json"
+    },
+    "smoke-fixture": {
+      "configId": "smoke-fixture",
+      "title": "End-to-end pipeline smoke test (no model)",
+      "mode": "fixture",
+      "status": "ready",
+      "executable": true,
+      "blockedBy": null,
+      "runnerType": "fixture",
+      "manifests": [
+        "benchmark/manifests/smoke.json"
+      ],
+      "path": "benchmark/configs/smoke-fixture.json"
+    }
+  },
+  "statements": [
+    "No model score exists in this report: every scorecard claim is blocked and carries its blockingReason.",
+    "A blocked run contributes no score: runMatrix rows for blocked runs have hasScores=false and no measuredMetrics.",
+    "referenceOnly numbers are external published results, never ChemData measurements, and are never aggregated.",
+    "Synthetic pipeline-fixture values appear only under syntheticSelfTestValue and in pipeline-validation.json."
+  ]
+}

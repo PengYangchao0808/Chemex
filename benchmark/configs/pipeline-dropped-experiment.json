@@ -1,0 +1,17 @@
+{
+  "configId": "pipeline-dropped-experiment",
+  "title": "Pipeline self-test: injected dropped experiment",
+  "description": "One documented error is injected into the clean synthetic replay: p05 entry 13 is missing from the package. Reaction recall and condition accuracy must drop. Not a model result.",
+  "mode": "fixture",
+  "status": "ready",
+  "executable": true,
+  "blockedBy": null,
+  "runner": { "type": "fixture", "replayFrom": "benchmark/fixtures/recorded/dropped-experiment" },
+  "capabilities": { "directLlm": false, "skill": false, "fixedTools": false, "generatedTools": false, "validatedToolReuse": false, "humanFeedback": false },
+  "model": { "provider": "none", "modelId": "none", "temperature": null },
+  "execution": { "budgetTokens": 0, "timeoutSeconds": 120, "retries": 0, "concurrency": 2 },
+  "manifests": ["benchmark/manifests/smoke.json"],
+  "outputs": { "keepRaw": true, "writePredictions": true, "requireContractValid": true },
+  "runId": "fixture-dropped-experiment",
+  "notAModelResult": true
+}

@@ -1,0 +1,40 @@
+{
+  "configId": "B02",
+  "title": "ChemData skill + fixed tool set",
+  "description": "Primary V0.1.0 configuration: skill instructions plus the fixed ChemData Host tools (verified tool names). This is the configuration the capability report is meant to headline once the headless profile loads the chemdata bundle and a model route is credentialed.",
+  "mode": "live",
+  "status": "blocked",
+  "executable": false,
+  "blockedBy": "two verified blockers: (1) dsh headless returns MISSING_CREDENTIAL for provider route 'deepseek-official' (no API key via the credentials service or DEEPSEEK_API_KEY); (2) the headless profile bundles are only @deepseek-ai/dsh-base + @deepseek-ai/dsh-headless, so the chemdata_* Host tools are not loaded. Fix both, then this config runs unchanged: `python benchmark/run.py --config benchmark/configs/B02.json`.",
+  "runner": {
+    "type": "dsh",
+    "cliPath": null,
+    "profile": "headless",
+    "approvalPolicy": "never",
+    "timeoutSeconds": 1800,
+    "retries": 0
+  },
+  "capabilities": {
+    "directLlm": false,
+    "skill": true,
+    "fixedTools": true,
+    "generatedTools": false,
+    "validatedToolReuse": false,
+    "humanFeedback": false,
+    "toolsAllowed": [
+      "chemdata_chem",
+      "chemdata_normalize",
+      "chemdata_render",
+      "chemdata_document",
+      "chemdata_ocsr",
+      "chemdata_import",
+      "chemdata_review",
+      "chemdata_export",
+      "chemdata_task"
+    ]
+  },
+  "model": { "provider": "deepseek", "modelId": "deepseek-v4.1-flash", "temperature": 0, "reasoningEffort": "default" },
+  "execution": { "budgetTokens": 200000, "timeoutSeconds": 1800, "retries": 0, "concurrency": 2 },
+  "manifests": ["benchmark/manifests/dev.json"],
+  "outputs": { "keepRaw": true, "writePredictions": true, "requireContractValid": true }
+}

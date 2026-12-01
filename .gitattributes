@@ -1,0 +1,22 @@
+# Normalize line endings so Windows checkouts do not churn CRLF diffs.
+* text=auto eol=lf
+
+# Binary assets must stay byte-exact.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.woff binary
+*.woff2 binary
+
+# Generated/derived text that is still fine to normalize.
+*.json text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.md text eol=lf
+*.js text eol=lf
+*.mjs text eol=lf
+*.py text eol=lf
+*.svg text eol=lf

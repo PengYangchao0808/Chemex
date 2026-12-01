@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "chemdata://schemas/task-spec/0.1.0",
+  "title": "ChemData TaskSpec",
+  "description": "Human research goal handed to the DSH ChemData agent. Declares inputs, budget, allowed tools and the required output contract; it does not prescribe an extraction pipeline.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "taskId", "kind", "goal", "inputs", "constraints", "output"],
+  "properties": {
+    "schemaVersion": { "const": "0.1.0" },
+    "taskId": { "type": "string", "pattern": "^task_[A-Za-z0-9_.:-]+$" },
+    "kind": { "enum": ["extract_paper", "extract_batch", "extract_figure", "extract_text", "reverify", "feedback_regression"] },
+    "goal": { "type": "string", "minLength": 1 },
+    "paperId": { "type": "string" },
+    "inputs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["role", "path"],
+        "properties": {
+          "role": { "enum": ["pdf", "si", "figure", "table", "text", "gold_ref", "manifest"] },
+          "path": { "type": "string" },
+          "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "pages": { "type": "array", "items": { "type": "integer", "minimum": 1 } },
+          "note": { "type": "string" }
+        }
+      }
+    },
+    "constraints": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "budgetTokens": { "type": "integer", "minimum": 0 },
+        "timeoutSeconds": { "type": "integer", "minimum": 1 },
+        "toolsAllowed": { "type": "array", "items": { "type": "string" } },
+        "allowGeneratedTools": { "type": "boolean" },
+        "requireEvidence": { "type": "boolean" },
+        "allowNetwork": { "type": "boolean" },
+        "workspaceRoot": { "type": "string" }
+      }
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contract"],
+      "properties": {
+        "contract": { "const": "review-package/0.1.0" },
+        "path": { "type": "string" }
+      }
+    },
+    "acceptance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "minExperiments": { "type": "integer", "minimum": 0 },
+        "requiredFields": { "type": "array", "items": { "type": "string" } },
+        "mustCover": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

@@ -1,0 +1,272 @@
+{
+  "fixtureId": "nitrone-3plus2",
+  "fixtureVersion": "0.1.0",
+  "generatedBy": "human-seed-import",
+  "createdAt": "2026-11-30T00:00:00Z",
+  "source": "public demo index (anonymised); full corpus is local-only",
+  "paperCount": 15,
+  "papers": [
+    {
+      "paperId": "p01",
+      "label": "p01",
+      "experimentCount": 1,
+      "entryLabels": [
+        "1"
+      ],
+      "sourceRows": [
+        3
+      ],
+      "sourceAvailable": false,
+      "notes": "Anonymised public index entry: bibliographic identifiers and row-level curation stay local."
+    },
+    {
+      "paperId": "p02",
+      "label": "p02",
+      "experimentCount": 1,
+      "entryLabels": [
+        "2"
+      ],
+      "sourceRows": [
+        4,
+        5
+      ],
+      "sourceAvailable": false,
+      "notes": "Anonymised public index entry: bibliographic identifiers and row-level curation stay local."
+    },
+    {
+      "paperId": "p03",
+      "label": "p03",
+      "experimentCount": 1,
+      "entryLabels": [
+        "3"
+      ],
+      "sourceRows": [
+        6
+      ],
+      "sourceAvailable": false,
+      "notes": "Anonymised public index entry: bibliographic identifiers and row-level curation stay local."
+    },
+    {
+      "paperId": "p04",
+      "label": "p04",
+      "experimentCount": 6,
+      "entryLabels": [
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9"
+      ],
+      "sourceRows": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "sourceAvailable": false,
+      "notes": "Anonymised public index entry: bibliographic identifiers and row-level curation stay local."
+    },
+    {
+      "paperId": "p05",
+      "label": "p05",
+      "experimentCount": 14,
+      "entryLabels": [
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23"
+      ],
+      "sourceRows": [
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26
+      ],
+      "sourceAvailable": false,
+      "notes": "Anonymised public index entry: bibliographic identifiers and row-level curation stay local."
+    },
+    {
+      "paperId": "p06",
+      "label": "p06",
+      "experimentCount": 5,
+      "entryLabels": [
+        "24",
+        "25",
+        "26",
+        "27",
+        "28"
+      ],
+      "sourceRows": [
+        27,
+        28,
+        29,
+        30,
+        31
+      ],
+      "sourceAvailable": false,
+      "notes": "Anonymised public index entry: bibliographic identifiers and row-level curation stay local."
+    },
+    {
+      "paperId": "p07",
+      "label": "p07",
+      "experimentCount": 2,
+      "entryLabels": [
+        "29",
+        "30"
+      ],
+      "sourceRows": [
+        32,
+        33
+      ],
+      "sourceAvailable": false,
+      "notes": "Anonymised public index entry: bibliographic identifiers and row-level curation stay local."
+    },
+    {
+      "paperId": "p08",
+      "label": "p08",
+      "experimentCount": 1,
+      "entryLabels": [
+        "31"
+      ],
+      "sourceRows": [
+        34,
+        35
+      ],
+      "sourceAvailable": false,
+      "notes": "Anonymised public index entry: bibliographic identifiers and row-level curation stay local."
+    },
+    {
+      "paperId": "p09",
+      "label": "p09",
+      "experimentCount": 1,
+      "entryLabels": [
+        "32"
+      ],
+      "sourceRows": [
+        36
+      ],
+      "sourceAvailable": false,
+      "notes": "Anonymised public index entry: bibliographic identifiers and row-level curation stay local."
+    },
+    {
+      "paperId": "p10",
+      "label": "p10",
+      "experimentCount": 1,
+      "entryLabels": [
+        "33"
+      ],
+      "sourceRows": [
+        37
+      ],
+      "sourceAvailable": false,
+      "notes": "Anonymised public index entry: bibliographic identifiers and row-level curation stay local."
+    },
+    {
+      "paperId": "p11",
+      "label": "p11",
+      "experimentCount": 1,
+      "entryLabels": [
+        "34"
+      ],
+      "sourceRows": [
+        38
+      ],
+      "sourceAvailable": false,
+      "notes": "Anonymised public index entry: bibliographic identifiers and row-level curation stay local."
+    },
+    {
+      "paperId": "p12",
+      "label": "p12",
+      "experimentCount": 1,
+      "entryLabels": [
+        "35"
+      ],
+      "sourceRows": [
+        39
+      ],
+      "sourceAvailable": false,
+      "notes": "Anonymised public index entry: bibliographic identifiers and row-level curation stay local."
+    },
+    {
+      "paperId": "p13",
+      "label": "p13",
+      "experimentCount": 10,
+      "entryLabels": [
+        "36",
+        "37",
+        "38",
+        "39",
+        "40",
+        "41",
+        "42",
+        "43",
+        "44",
+        "45"
+      ],
+      "sourceRows": [
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49
+      ],
+      "sourceAvailable": false,
+      "notes": "Anonymised public index entry: bibliographic identifiers and row-level curation stay local."
+    },
+    {
+      "paperId": "p14",
+      "label": "p14",
+      "experimentCount": 1,
+      "entryLabels": [
+        "46"
+      ],
+      "sourceRows": [
+        50
+      ],
+      "sourceAvailable": false,
+      "notes": "Anonymised public index entry: bibliographic identifiers and row-level curation stay local."
+    },
+    {
+      "paperId": "p15",
+      "label": "p15",
+      "experimentCount": 1,
+      "entryLabels": [
+        "47"
+      ],
+      "sourceRows": [
+        51
+      ],
+      "sourceAvailable": false,
+      "notes": "Anonymised public index entry: bibliographic identifiers and row-level curation stay local."
+    }
+  ],
+  "notes": "15 distinct DOI strings in [3+2]dataset-20261130.xlsx column A -> p01..p15 by first appearance in the sheet. sourceAvailable=false for every paper (no PDF/SI locally)."
+}

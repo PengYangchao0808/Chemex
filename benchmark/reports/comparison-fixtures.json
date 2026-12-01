@@ -1,0 +1,177 @@
+{
+  "schemaVersion": "0.1.0",
+  "generatedAt": "2026-11-30T13:08:33Z",
+  "kind": "run-comparison",
+  "columnOrder": [
+    {
+      "label": "strictF1",
+      "metric": "strictReactionF1"
+    },
+    {
+      "label": "connF1",
+      "metric": "connectivityF1"
+    },
+    {
+      "label": "recall",
+      "metric": "reactionRecall"
+    },
+    {
+      "label": "cond",
+      "metric": "conditionAccuracy"
+    },
+    {
+      "label": "yield",
+      "metric": "yieldAccuracy"
+    },
+    {
+      "label": "failRec",
+      "metric": "failedReactionRecall"
+    },
+    {
+      "label": "evid",
+      "metric": "evidenceAccuracy"
+    },
+    {
+      "label": "validJSON",
+      "metric": "validJsonRate"
+    },
+    {
+      "label": "tokens",
+      "metric": "averageTokens"
+    },
+    {
+      "label": "s/fig",
+      "metric": "timePerFigureSeconds"
+    },
+    {
+      "label": "VRPH",
+      "metric": "vrph"
+    }
+  ],
+  "runs": [
+    {
+      "runId": "fixture-clean",
+      "configId": "pipeline-clean",
+      "mode": "fixture",
+      "runStatus": "ok",
+      "notAModelResult": true,
+      "scoresPath": "benchmark/runs/fixture-clean/scores.json",
+      "metrics": {
+        "strictReactionF1": 1.0,
+        "connectivityF1": 1.0,
+        "reactionRecall": 1.0,
+        "conditionAccuracy": 1.0,
+        "yieldAccuracy": 1.0,
+        "failedReactionRecall": 1.0,
+        "evidenceAccuracy": 1.0,
+        "validJsonRate": 1.0,
+        "averageTokens": 0.0,
+        "timePerFigureSeconds": 0.0,
+        "vrph": null
+      },
+      "blocked": {
+        "vrph": "no human review events supplied: VRPH needs the Workbench review loop"
+      }
+    },
+    {
+      "runId": "fixture-qualifier-loss",
+      "configId": "pipeline-qualifier-loss",
+      "mode": "fixture",
+      "runStatus": "ok",
+      "notAModelResult": true,
+      "scoresPath": "benchmark/runs/fixture-qualifier-loss/scores.json",
+      "metrics": {
+        "strictReactionF1": 1.0,
+        "connectivityF1": 1.0,
+        "reactionRecall": 1.0,
+        "conditionAccuracy": 1.0,
+        "yieldAccuracy": 0.9523809523809523,
+        "failedReactionRecall": 1.0,
+        "evidenceAccuracy": 1.0,
+        "validJsonRate": 1.0,
+        "averageTokens": 0.0,
+        "timePerFigureSeconds": 0.0,
+        "vrph": null
+      },
+      "blocked": {
+        "vrph": "no human review events supplied: VRPH needs the Workbench review loop"
+      }
+    },
+    {
+      "runId": "fixture-stereo-swap",
+      "configId": "pipeline-stereo-swap",
+      "mode": "fixture",
+      "runStatus": "ok",
+      "notAModelResult": true,
+      "scoresPath": "benchmark/runs/fixture-stereo-swap/scores.json",
+      "metrics": {
+        "strictReactionF1": 0.9761904761904763,
+        "connectivityF1": 1.0,
+        "reactionRecall": 0.9523809523809523,
+        "conditionAccuracy": 1.0,
+        "yieldAccuracy": 1.0,
+        "failedReactionRecall": 1.0,
+        "evidenceAccuracy": 1.0,
+        "validJsonRate": 1.0,
+        "averageTokens": 0.0,
+        "timePerFigureSeconds": 0.0,
+        "vrph": null
+      },
+      "blocked": {
+        "vrph": "no human review events supplied: VRPH needs the Workbench review loop"
+      }
+    },
+    {
+      "runId": "fixture-dropped-experiment",
+      "configId": "pipeline-dropped-experiment",
+      "mode": "fixture",
+      "runStatus": "ok",
+      "notAModelResult": true,
+      "scoresPath": "benchmark/runs/fixture-dropped-experiment/scores.json",
+      "metrics": {
+        "strictReactionF1": 0.9876543209876543,
+        "connectivityF1": 0.9876543209876543,
+        "reactionRecall": 0.9523809523809523,
+        "conditionAccuracy": 0.9523809523809523,
+        "yieldAccuracy": 0.9523809523809523,
+        "failedReactionRecall": 1.0,
+        "evidenceAccuracy": 1.0,
+        "validJsonRate": 1.0,
+        "averageTokens": 0.0,
+        "timePerFigureSeconds": 0.0,
+        "vrph": null
+      },
+      "blocked": {
+        "vrph": "no human review events supplied: VRPH needs the Workbench review loop"
+      }
+    },
+    {
+      "runId": "fixture-missing-evidence",
+      "configId": "pipeline-missing-evidence",
+      "mode": "fixture",
+      "runStatus": "ok",
+      "notAModelResult": true,
+      "scoresPath": "benchmark/runs/fixture-missing-evidence/scores.json",
+      "metrics": {
+        "strictReactionF1": 1.0,
+        "connectivityF1": 1.0,
+        "reactionRecall": 1.0,
+        "conditionAccuracy": 1.0,
+        "yieldAccuracy": 1.0,
+        "failedReactionRecall": 1.0,
+        "evidenceAccuracy": 0.9523809523809523,
+        "validJsonRate": 1.0,
+        "averageTokens": 0.0,
+        "timePerFigureSeconds": 0.0,
+        "vrph": null
+      },
+      "blocked": {
+        "vrph": "no human review events supplied: VRPH needs the Workbench review loop"
+      }
+    }
+  ],
+  "notes": [
+    "null / '-' means not measured; never read it as 0",
+    "any row with notAModelResult=true is a synthetic pipeline fixture, not a model score"
+  ]
+}

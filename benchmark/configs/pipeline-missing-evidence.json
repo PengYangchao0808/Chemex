@@ -1,0 +1,17 @@
+{
+  "configId": "pipeline-missing-evidence",
+  "title": "Pipeline self-test: injected missing evidence anchor",
+  "description": "One documented error is injected into the clean synthetic replay: p05 entry 20 keeps its values but loses all evidence refs, so its fields are unanchored. Evidence accuracy must drop. Not a model result.",
+  "mode": "fixture",
+  "status": "ready",
+  "executable": true,
+  "blockedBy": null,
+  "runner": { "type": "fixture", "replayFrom": "benchmark/fixtures/recorded/missing-evidence" },
+  "capabilities": { "directLlm": false, "skill": false, "fixedTools": false, "generatedTools": false, "validatedToolReuse": false, "humanFeedback": false },
+  "model": { "provider": "none", "modelId": "none", "temperature": null },
+  "execution": { "budgetTokens": 0, "timeoutSeconds": 120, "retries": 0, "concurrency": 2 },
+  "manifests": ["benchmark/manifests/smoke.json"],
+  "outputs": { "keepRaw": true, "writePredictions": true, "requireContractValid": true },
+  "runId": "fixture-missing-evidence",
+  "notAModelResult": true
+}

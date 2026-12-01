@@ -1,0 +1,614 @@
+/**
+ * Host Tool registrations for ChemData.
+ *
+ * Every tool wraps either a bundled Python script (`skills/chemdata/scripts`)
+ * or the local review store/export services and always returns a structured
+ * JSON value: `{ok: true, ...data}` or `{ok: false, error: {code, message,
+ * details}}`. Nothing throws raw exceptions into a tool result, and a missing
+ * interpreter/script/file/timeout becomes a precise error code.
+ *
+ * The agent-facing tool `chemdata_review` is strictly read-only plus
+ * `action:"note"`: every data-changing action (`edit`/`add`/`delete`/`confirm`/
+ * `reject`/`defer`/`reopen`) is rejected with `human_only_action` naming the
+ * Review Workbench, so an agent can never rewrite a reported literature value
+ * or confirm its own extraction. Only the owner RPC channel may do those.
+ */
+
+import { createHash } from 'node:crypto'
+import { existsSync } from 'node:fs'
+import { mkdir, readFile, readdir, stat, unlink } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { basename, extname, join } from 'node:path'
+import { assertValid, clone, errorEnvelope, fail, loadContracts } from './schema.js'
+
+const TOOL_TIMEOUT_MS = 120_000
+const OUTPUT_SCHEMA = { type: 'object', additionalProperties: true }
+
+function textRender(_args, value) {
+  return [{ type: 'text', text: JSON.stringify(value) }]
+}
+
+function ok(data) {
+  return { ok: true, ...data }
+}
+
+function bad(error) {
+  return { ok: false, error: errorEnvelope(error) }
+}
+
+function fromPython(result) {
+  if (result.ok) return ok(result.data)
+  return { ok: false, error: result.error }
+}
+
+function requireStorage(store, storageState) {
+  if (!store) {
+    const openError = storageState?.openError ?? null
+    return errorEnvelope(
+      fail(
+        'storage_unavailable',
+        `the chemdata_review storage domain is not open${openError?.message ? `: ${openError.message}` : ''}`,
+        {
+          injection: 'storageDomain',
+          domain: storageState?.domain ?? 'chemdata_review',
+          openError,
+          attempts: storageState?.attempts ?? [],
+        },
+      ),
+    )
+  }
+  return null
+}
+
+async function tempPath(extension) {
+  const dir = join(tmpdir(), `chemdata-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`)
+  await mkdir(dir, { recursive: true })
+  return join(dir, `out${extension}`)
+}
+
+async function readAndCleanup(path) {
+  try {
+    return await readFile(path)
+  } finally {
+    unlink(path).catch(() => {})
+  }
+}
+
+function pushFlag(argv, flag, value) {
+  if (value === undefined || value === null || value === '') return
+  argv.push(flag, String(value))
+}
+
+function pushBool(argv, flag, value) {
+  if (value === true) argv.push(flag)
+}
+
+const CHEM_COMMANDS = [
+  'canonicalize',
+  'validate',
+  'formula',
+  'mass',
+  'inchi',
+  'reaction-canonicalize',
+  'reaction-check',
+  'same-structure',
+  'substructure',
+  'mcs',
+  'molblock-to-smiles',
+  'smiles-to-molblock',
+]
+
+const NORMALIZE_COMMANDS = ['temperature', 'time', 'yield', 'pressure', 'concentration', 'equivalents', 'amount']
+const RGROUP_COMMANDS = ['expand', 'reverse-assemble', 'reverse-rgroup', 'detect-dummies']
+const DOCUMENT_COMMANDS = ['pages', 'text', 'search', 'render-page', 'crop', 'sha256', 'inspect']
+const OCSR_COMMANDS = ['detect', 'detect-batch', 'crop-region']
+const REVIEW_COMMANDS = ['list', 'get', 'stats', 'apply', 'reopen']
+
+function roleForPath(path) {
+  const extension = extname(path).toLowerCase()
+  if (extension === '.pdf') return 'pdf'
+  if (extension === '.xlsx' || extension === '.xls' || extension === '.csv' || extension === '.tsv') return 'table'
+  if (['.png', '.jpg', '.jpeg', '.webp', '.gif', '.svg'].includes(extension)) return 'figure'
+  if (extension === '.json') return 'manifest'
+  return 'text'
+}
+
+function taskIdFor(label, nowMs) {
+  const safe = String(label).replace(/[^A-Za-z0-9_.:-]/g, '-').replace(/^-+/, '') || 'folder'
+  const day = new Date(nowMs).toISOString().slice(0, 10).replace(/-/g, '')
+  return `task_${safe.slice(0, 80)}_${day}`
+}
+
+/**
+ * Build every tool definition. The caller owns registration and disposal.
+ * @param {object} services
+ */
+export function createToolDefinitions(services) {
+  const { config, python, store, review, feedback, exporter, storageState, logger, now = () => Date.now() } = services
+
+  /** Tool body wrapper: turns any thrown error into the structured envelope. */
+  const guard = handler => async (args, exec) => {
+    try {
+      return await handler(args, exec)
+    } catch (error) {
+      logger?.warn?.(`chemdata tool failure: ${error?.message || error}`)
+      return bad(error)
+    }
+  }
+
+  const tools = []
+
+  tools.push({
+    name: 'chemdata_chem',
+    description: 'Validate, canonicalize or compare chemical structures with RDKit (SMILES/Molfile).',
+    timeoutMs: TOOL_TIMEOUT_MS,
+    parameters: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        command: { type: 'string', enum: CHEM_COMMANDS, description: 'Chemistry operation to run.' },
+        smiles: { type: 'string', description: 'SMILES input.' },
+        reactionSmiles: { type: 'string', description: 'Reaction SMILES (reactants>>products) for reaction commands.' },
+        a: { type: 'string', description: 'First structure (same-structure / mcs).' },
+        b: { type: 'string', description: 'Second structure (same-structure / mcs).' },
+        pattern: { type: 'string', description: 'Substructure SMARTS/SMILES pattern.' },
+        target: { type: 'string', description: 'Target SMILES for substructure search.' },
+        molblock: { type: 'string', description: 'Molfile block input.' },
+        file: { type: 'string', description: 'Path to a Molfile/SMILES file.' },
+      },
+      required: ['command'],
+    },
+    output: { schema: OUTPUT_SCHEMA, render: textRender },
+    execute: guard(async (args, exec) => {
+      const argv = [args.command]
+      pushFlag(argv, '--smiles', args.smiles)
+      pushFlag(argv, '--reaction-smiles', args.reactionSmiles)
+      pushFlag(argv, '--a', args.a)
+      pushFlag(argv, '--b', args.b)
+      pushFlag(argv, '--pattern', args.pattern)
+      pushFlag(argv, '--target', args.target)
+      pushFlag(argv, '--molblock', args.molblock)
+      pushFlag(argv, '--file', args.file)
+      return fromPython(await python.run('chemistry.py', argv, { signal: exec?.signal }))
+    }),
+  })
+
+  tools.push({
+    name: 'chemdata_normalize',
+    description: 'Parse one reported measure (temperature, time, yield, pressure, concentration, equivalents, amount) into raw + typed fields without collapsing qualifiers.',
+    timeoutMs: TOOL_TIMEOUT_MS,
+    parameters: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        command: { type: 'string', enum: NORMALIZE_COMMANDS, description: 'Measure kind.' },
+        text: { type: 'string', description: 'Verbatim text from the source, e.g. "<10%", "reflux", "10 h".' },
+        toUnit: { type: 'string', description: 'Optional target unit for time (h or min).' },
+      },
+      required: ['command', 'text'],
+    },
+    output: { schema: OUTPUT_SCHEMA, render: textRender },
+    execute: guard(async (args, exec) => {
+      const argv = [args.command]
+      pushFlag(argv, '--to-unit', args.toUnit)
+      argv.push('--', args.text)
+      return fromPython(await python.run('normalize.py', argv, { signal: exec?.signal }))
+    }),
+  })
+
+  tools.push({
+    name: 'chemdata_rgroup',
+    description: 'Expand, reverse-assemble or reverse-assign R-groups on Markush templates.',
+    timeoutMs: TOOL_TIMEOUT_MS,
+    parameters: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        command: { type: 'string', enum: RGROUP_COMMANDS, description: 'R-group operation.' },
+        template: { type: 'string', description: 'Template SMILES with [*:1] style dummy atoms.' },
+        rgroups: { type: 'string', description: 'JSON object mapping R labels to SMILES (expand).' },
+        product: { type: 'string', description: 'Product SMILES.' },
+        core: { type: 'string', description: 'Core fragment SMILES (reverse-assemble).' },
+        reagent: { type: 'string', description: 'Reagent SMILES (reverse-assemble).' },
+        smiles: { type: 'string', description: 'SMILES input (detect-dummies).' },
+      },
+      required: ['command'],
+    },
+    output: { schema: OUTPUT_SCHEMA, render: textRender },
+    execute: guard(async (args, exec) => {
+      const argv = [args.command]
+      pushFlag(argv, '--template', args.template)
+      pushFlag(argv, '--rgroups', args.rgroups)
+      pushFlag(argv, '--product', args.product)
+      pushFlag(argv, '--core', args.core)
+      pushFlag(argv, '--reagent', args.reagent)
+      pushFlag(argv, '--smiles', args.smiles)
+      return fromPython(await python.run('rgroup.py', argv, { signal: exec?.signal }))
+    }),
+  })
+
+  tools.push({
+    name: 'chemdata_render',
+    description: 'Render a molecule or reaction to a theme-neutral SVG string (currentColor strokes).',
+    timeoutMs: TOOL_TIMEOUT_MS,
+    parameters: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        kind: { type: 'string', enum: ['molecule', 'reaction'], description: 'Render a molecule or a full reaction.' },
+        smiles: { type: 'string', description: 'SMILES for kind=molecule.' },
+        reactionSmiles: { type: 'string', description: 'Reaction SMILES for kind=reaction.' },
+        width: { type: 'integer', minimum: 64, description: 'Canvas width in px.' },
+        height: { type: 'integer', minimum: 64, description: 'Canvas height in px.' },
+      },
+      required: ['kind'],
+    },
+    output: { schema: OUTPUT_SCHEMA, render: textRender },
+    execute: guard(async (args, exec) => {
+      const out = await tempPath('.svg')
+      const argv = [args.kind]
+      if (args.kind === 'molecule') pushFlag(argv, '--smiles', args.smiles)
+      else pushFlag(argv, '--reaction-smiles', args.reactionSmiles)
+      pushFlag(argv, '--out', out)
+      pushFlag(argv, '--w', args.width)
+      pushFlag(argv, '--h', args.height)
+      const result = await python.run('render.py', argv, { signal: exec?.signal })
+      if (!result.ok) return { ok: false, error: result.error }
+      let svg
+      try {
+        svg = (await readAndCleanup(out)).toString('utf8')
+      } catch (error) {
+        return bad(fail('output_invalid', `render produced no readable SVG: ${error.message}`, { path: out }))
+      }
+      return ok({
+        kind: result.data.kind,
+        svg,
+        width: result.data.width ?? args.width ?? null,
+        height: result.data.height ?? args.height ?? null,
+        sha256: createHash('sha256').update(svg, 'utf8').digest('hex'),
+        warnings: result.data.warnings || [],
+        sanitized: result.data.sanitized === true,
+      })
+    }),
+  })
+
+  tools.push({
+    name: 'chemdata_document',
+    description: 'Inspect a local PDF or image: page list, page text, text search, sha256, metadata, page render or crop. There is no network and no PDF auto-discovery: pass an existing path.',
+    timeoutMs: TOOL_TIMEOUT_MS,
+    parameters: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        command: { type: 'string', enum: DOCUMENT_COMMANDS, description: 'Document operation.' },
+        pdf: { type: 'string', description: 'Path to an existing PDF (all page/text/search/inspect commands).' },
+        file: { type: 'string', description: 'Path to any file (sha256 command).' },
+        page: { type: 'integer', minimum: 1, description: '1-based page number.' },
+        query: { type: 'string', description: 'Text to search for.' },
+        maxMatches: { type: 'integer', minimum: 1, description: 'Search result cap.' },
+        out: { type: 'string', description: 'Output path (render-page/crop).' },
+        dpi: { type: 'integer', minimum: 36, description: 'Render DPI for render-page.' },
+        image: { type: 'string', description: 'Path to an image (crop).' },
+        bbox: { type: 'string', description: 'Bounding box "x0,y0,x1,y1".' },
+        password: { type: 'string', description: 'PDF password when the file is encrypted.' },
+      },
+      required: ['command'],
+    },
+    output: { schema: OUTPUT_SCHEMA, render: textRender },
+    execute: guard(async (args, exec) => {
+      const referenced = args.pdf || args.file || args.image
+      if (referenced && !existsSync(referenced)) {
+        return bad(fail('file_missing', `source file not found: ${referenced}`, { path: referenced, command: args.command }))
+      }
+      const argv = [args.command]
+      pushFlag(argv, '--pdf', args.pdf)
+      pushFlag(argv, '--file', args.file)
+      pushFlag(argv, '--image', args.image)
+      pushFlag(argv, '--page', args.page)
+      pushFlag(argv, '--query', args.query)
+      pushFlag(argv, '--max-matches', args.maxMatches)
+      pushFlag(argv, '--out', args.out)
+      pushFlag(argv, '--dpi', args.dpi)
+      pushFlag(argv, '--bbox', args.bbox)
+      pushFlag(argv, '--password', args.password)
+      return fromPython(await python.run('document.py', argv, { signal: exec?.signal }))
+    }),
+  })
+
+  tools.push({
+    name: 'chemdata_ocsr',
+    description: 'Detect chemical structure labels in images (OCSR). Requires a configured provider endpoint; without one the tool reports provider_not_configured instead of guessing.',
+    timeoutMs: TOOL_TIMEOUT_MS,
+    parameters: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        command: { type: 'string', enum: OCSR_COMMANDS, description: 'OCSR operation.' },
+        image: { type: 'string', description: 'Path to an existing image.' },
+        dir: { type: 'string', description: 'Directory of images (detect-batch).' },
+        out: { type: 'string', description: 'Output path (crop-region).' },
+        bbox: { type: 'string', description: 'Bounding box "x0,y0,x1,y1".' },
+        provider: { type: 'string', description: 'Provider override.' },
+        endpoint: { type: 'string', description: 'Endpoint override; defaults to the configured env var.' },
+        apiKeyEnv: { type: 'string', description: 'Environment variable holding the API key.' },
+        timeout: { type: 'integer', minimum: 1, description: 'Provider timeout in seconds.' },
+        dryRun: { type: 'boolean', description: 'Check configuration only; never call the provider.' },
+      },
+      required: ['command'],
+    },
+    output: { schema: OUTPUT_SCHEMA, render: textRender },
+    execute: guard(async (args, exec) => {
+      if (args.image && !existsSync(args.image)) {
+        return bad(fail('file_missing', `image not found: ${args.image}`, { path: args.image }))
+      }
+      if (args.dir && !existsSync(args.dir)) {
+        return bad(fail('file_missing', `image directory not found: ${args.dir}`, { path: args.dir }))
+      }
+      const argv = [args.command]
+      pushFlag(argv, '--image', args.image)
+      pushFlag(argv, '--dir', args.dir)
+      pushFlag(argv, '--out', args.out)
+      pushFlag(argv, '--bbox', args.bbox)
+      pushFlag(argv, '--provider', args.provider)
+      pushFlag(argv, '--endpoint', args.endpoint ?? process.env[config.ocsrEndpointEnv])
+      pushFlag(argv, '--api-key-env', args.apiKeyEnv ?? config.ocsrApiKeyEnv)
+      pushFlag(argv, '--timeout', args.timeout)
+      pushBool(argv, '--dry-run', args.dryRun)
+      return fromPython(await python.run('ocsr.py', argv, { signal: exec?.signal }))
+    }),
+  })
+
+  tools.push({
+    name: 'chemdata_import',
+    description: 'Parse a ReviewPackage JSON file, validate it against the frozen contract and import it as the immutable machine baseline.',
+    timeoutMs: TOOL_TIMEOUT_MS,
+    parameters: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        path: { type: 'string', description: 'Path to a ReviewPackage JSON file.' },
+      },
+      required: ['path'],
+    },
+    output: { schema: OUTPUT_SCHEMA, render: textRender },
+    execute: guard(async (args, exec) => {
+      const storageError = requireStorage(store, storageState)
+      if (storageError) return { ok: false, error: storageError }
+      if (!existsSync(args.path)) {
+        return bad(fail('file_missing', `review package not found: ${args.path}`, { path: args.path }))
+      }
+      let pkg
+      try {
+        pkg = JSON.parse(await readFile(args.path, 'utf8'))
+      } catch (error) {
+        return bad(fail('invalid_input', `cannot parse ${args.path} as JSON: ${error.message}`, { path: args.path }))
+      }
+      assertValid(loadContracts().reviewPackage, pkg, 'review-package import')
+      const stored = await store.putRevision(pkg, { actor: 'agent' })
+      return ok({
+        paperId: stored.paperId,
+        runId: stored.runId,
+        revision: stored.revision,
+        experiments: stored.experiments.length,
+        outcomes: stored.outcomes.length,
+        evidence: stored.evidence.length,
+        templates: stored.templates.length,
+        importedFrom: args.path,
+      })
+    }),
+  })
+
+  tools.push({
+    name: 'chemdata_review',
+    description:
+      'Read stored review packages and statistics, or append an agent-side note. Data-changing review actions ' +
+      '(edit/add/delete/confirm/reject/defer/reopen) are human-only and must go through the Review Workbench.',
+    timeoutMs: TOOL_TIMEOUT_MS,
+    parameters: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        command: { type: 'string', enum: REVIEW_COMMANDS, description: 'Review operation.' },
+        paperId: { type: 'string', description: 'Paper slug such as p05.' },
+        runId: { type: 'string', description: 'Run id; defaults to the most recently updated run for the paper.' },
+        event: { type: 'object', additionalProperties: true, description: 'ReviewEvent to append for command=apply (actor is forced to "agent"; only action "note" is accepted).' },
+        reason: { type: 'string', description: 'Reason text (reopen is human-only and refused for agents).' },
+      },
+      required: ['command'],
+    },
+    output: { schema: OUTPUT_SCHEMA, render: textRender },
+    execute: guard(async (args, exec) => {
+      const storageError = requireStorage(store, storageState)
+      if (storageError) return { ok: false, error: storageError }
+      if (args.command === 'list') return ok({ papers: review.listPapers() })
+      if (args.command === 'stats') return ok({ stats: review.getStats(args.paperId, args.runId) })
+      if (args.command === 'get') {
+        const result = review.getPackage(args.paperId, args.runId)
+        return ok({
+          paperId: result.paperId,
+          runId: result.runId,
+          revision: result.revision,
+          package: result.package,
+          baselineIntact: result.baselineIntact,
+          revisions: result.revisions,
+          stats: result.stats,
+          events: result.events,
+        })
+      }
+      const humanOnly = (action, details = {}) =>
+        bad(
+          fail(
+            'human_only_action',
+            `the agent tool cannot perform '${action}'; data-changing review actions happen only in the Review Workbench ` +
+              '(the human RPC channel), which records actor "human" events. Agents may append action "note" only.',
+            { action, humanPath: 'Review Workbench /chemdata review/apply', ...details },
+          ),
+        )
+      if (args.command === 'reopen') return humanOnly('reopen', { command: 'reopen' })
+      if (args.command === 'apply') {
+        if (!args.event || typeof args.event !== 'object') {
+          return bad(fail('invalid_input', 'command=apply requires an event object'))
+        }
+        const event = clone(args.event)
+        if (event.actor === 'human') {
+          return bad(fail('human_actor_required', 'an agent tool call cannot submit actor "human" events', { actor: event.actor }))
+        }
+        if (event.action !== 'note') {
+          return humanOnly(event.action, { eventId: event.eventId })
+        }
+        event.actor = 'agent'
+        event.paperId = event.paperId || args.paperId
+        event.runId = event.runId || args.runId
+        const result = await review.applyEvent(event, { source: 'agent' })
+        return ok({ revision: result.revision, createdRevision: result.createdRevision, stats: result.stats, affected: result.affected })
+      }
+      return bad(fail('invalid_input', `unsupported review command '${args.command}'`))
+    }),
+  })
+
+  tools.push({
+    name: 'chemdata_export',
+    description: 'Export a reviewed revision to validated JSON/JSONL/CSV/xlsx under the configured workspace with a sha256 manifest.',
+    timeoutMs: TOOL_TIMEOUT_MS,
+    parameters: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        format: { type: 'string', enum: ['review-package', 'experiments', 'ml-dataset', 'rph', 'xlsx'], description: 'Export format.' },
+        paperId: { type: 'string', description: 'Paper slug such as p05.' },
+        runId: { type: 'string', description: 'Run id; defaults to the latest run for the paper.' },
+        outDir: { type: 'string', description: 'Output directory override.' },
+      },
+      required: ['format', 'paperId'],
+    },
+    output: { schema: OUTPUT_SCHEMA, render: textRender },
+    execute: guard(async (args, exec) => {
+      const storageError = requireStorage(store, storageState)
+      if (storageError) return { ok: false, error: storageError }
+      return await exporter.exportPackage({
+        paperId: args.paperId,
+        runId: args.runId,
+        format: args.format,
+        outDir: args.outDir,
+      })
+    }),
+  })
+
+  tools.push({
+    name: 'chemdata_task',
+    description: 'Build a contract-valid TaskSpec from an explicit TaskSpec argument or from a folder of source files (PDF, workbook, figure, text), with sha256 inputs.',
+    timeoutMs: TOOL_TIMEOUT_MS,
+    parameters: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        task: { type: 'object', additionalProperties: true, description: 'An existing TaskSpec to validate and return unchanged.' },
+        folder: { type: 'string', description: 'Directory of source files to turn into a TaskSpec.' },
+        kind: {
+          type: 'string',
+          enum: ['extract_paper', 'extract_batch', 'extract_figure', 'extract_text', 'reverify', 'feedback_regression'],
+          description: 'Task kind for a generated TaskSpec.',
+        },
+        goal: { type: 'string', description: 'Human goal for a generated TaskSpec.' },
+        paperId: { type: 'string', description: 'Paper slug for a generated TaskSpec.' },
+        outputPath: { type: 'string', description: 'Where the agent should write the ReviewPackage.' },
+        budgetTokens: { type: 'integer', minimum: 0, description: 'Token budget.' },
+        timeoutSeconds: { type: 'integer', minimum: 1, description: 'Wall-clock budget.' },
+        toolsAllowed: { type: 'array', items: { type: 'string' }, description: 'Allowed tool names.' },
+        allowGeneratedTools: { type: 'boolean', description: 'Allow generated helper tools.' },
+      },
+      required: [],
+    },
+    output: { schema: OUTPUT_SCHEMA, render: textRender },
+    execute: guard(async (args, exec) => {
+      const contracts = loadContracts()
+      if (args.task) {
+        assertValid(contracts.taskSpec, args.task, 'task-spec argument')
+        return ok({ taskSpec: args.task, source: 'argument' })
+      }
+      if (!args.folder) {
+        return bad(fail('invalid_input', 'provide either a task object or a folder of source files'))
+      }
+      if (!existsSync(args.folder)) {
+        return bad(fail('file_missing', `source folder not found: ${args.folder}`, { path: args.folder }))
+      }
+      const info = await stat(args.folder)
+      if (!info.isDirectory()) {
+        return bad(fail('invalid_input', `${args.folder} is not a directory`, { path: args.folder }))
+      }
+      const entries = (await readdir(args.folder, { recursive: true, withFileTypes: true }))
+        .filter(entry => entry.isFile())
+        .map(entry => join(entry.parentPath ?? entry.path, entry.name))
+        .sort((a, b) => a.localeCompare(b))
+      if (entries.length === 0) {
+        return bad(fail('invalid_input', `no source files found in ${args.folder}`, { path: args.folder }))
+      }
+      const inputs = []
+      for (const path of entries) {
+        const buffer = await readFile(path)
+        inputs.push({
+          role: roleForPath(path),
+          path,
+          sha256: createHash('sha256').update(buffer).digest('hex'),
+        })
+      }
+      const label = args.paperId || basename(args.folder)
+      const kind = args.kind || (inputs.some(item => item.role === 'pdf') ? 'extract_paper' : 'extract_batch')
+      const taskSpec = {
+        schemaVersion: '0.1.0',
+        taskId: taskIdFor(label, now()),
+        kind,
+        goal: args.goal || `Extract literature chemistry data from the sources in ${args.folder} into one ReviewPackage.`,
+        paperId: args.paperId,
+        inputs,
+        constraints: {
+          ...(Number.isInteger(args.budgetTokens) ? { budgetTokens: args.budgetTokens } : {}),
+          ...(Number.isInteger(args.timeoutSeconds) ? { timeoutSeconds: args.timeoutSeconds } : {}),
+          ...(Array.isArray(args.toolsAllowed) ? { toolsAllowed: args.toolsAllowed } : {}),
+          ...(args.allowGeneratedTools === undefined ? {} : { allowGeneratedTools: args.allowGeneratedTools }),
+          requireEvidence: true,
+          allowNetwork: false,
+        },
+        output: {
+          contract: 'review-package/0.1.0',
+          ...(args.outputPath ? { path: args.outputPath } : {}),
+        },
+      }
+      assertValid(contracts.taskSpec, taskSpec, 'generated task-spec')
+      return ok({ taskSpec, source: 'folder', files: entries.length })
+    }),
+  })
+
+  // The learning loop is agent-readable but never auto-applies: proposal and
+  // gating are exposed as a read/compute surface through the same review tool
+  // family without adding a fourth contract.
+  tools.push({
+    name: 'chemdata_feedback',
+    description: 'Classify review errors and propose deterministic improvement candidates. Candidates never modify skills/ or benchmark/; approval requires a passing regression run.',
+    timeoutMs: TOOL_TIMEOUT_MS,
+    parameters: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        command: { type: 'string', enum: ['classify', 'propose', 'list', 'training-set'], description: 'Feedback operation.' },
+        paperId: { type: 'string', description: 'Limit to one paper.' },
+      },
+      required: ['command'],
+    },
+    output: { schema: OUTPUT_SCHEMA, render: textRender },
+    execute: guard(async (args, exec) => {
+      const storageError = requireStorage(store, storageState)
+      if (storageError) return { ok: false, error: storageError }
+      if (args.command === 'classify') return ok({ classification: feedback.classify() })
+      if (args.command === 'propose') return ok({ proposal: await feedback.proposeCandidates({ paperId: args.paperId }) })
+      if (args.command === 'list') return ok({ candidates: await feedback.listCandidates() })
+      if (args.command === 'training-set') {
+        const set = feedback.exportTrainingSet({ paperId: args.paperId })
+        return ok({ count: set.count, rows: set.rows, jsonl: set.jsonl })
+      }
+      return bad(fail('invalid_input', `unsupported feedback command '${args.command}'`))
+    }),
+  })
+
+  return tools
+}

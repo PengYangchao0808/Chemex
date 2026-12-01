@@ -1,0 +1,57 @@
+{
+  "manifestId": "chemrxn-bench.smoke",
+  "manifestVersion": "0.1.0",
+  "generatedAt": "2026-11-30T00:00:00Z",
+  "generatedBy": "benchmark/tools/generate_manifests.py",
+  "origin": "chemrxn-bench",
+  "tier": "smoke",
+  "status": "blocked",
+  "blockedBy": "gated HuggingFace access",
+  "dataset": {
+    "repo": "UniParser/RxnMiner-Benchmark",
+    "revision": "a05c367a1c1545b8a01efb495ab36cda316f0459",
+    "licence": "CC BY-NC-SA-4.0",
+    "gated": "manual",
+    "bytes": 212512479,
+    "testShards": 4,
+    "figures": 603,
+    "officialScorer": "scorer/score_reaction_strict.py (ships inside the gated archive only)"
+  },
+  "taskCount": 0,
+  "tasks": [],
+  "taskMeta": {},
+  "notShipped": true,
+  "whyNothingHere": "No ChemRxn-Bench item is shipped: the dataset is gated (manual approval) and its official scorer is unavailable locally, so no item, gold reaction or score can exist in this repo. This manifest is a declaration, not a placeholder: it contains zero tasks by design.",
+  "enableSteps": [
+    {
+      "step": 1,
+      "action": "request access",
+      "detail": "Submit the HuggingFace access request at https://huggingface.co/datasets/UniParser/RxnMiner-Benchmark with name, affiliation, institutional email and intended use; accept the CC BY-NC-SA-4.0 non-commercial and citation terms. Record the grant in THIRD_PARTY_NOTICES.md."
+    },
+    {
+      "step": 2,
+      "action": "download and pin",
+      "detail": "hg download UniParser/RxnMiner-Benchmark --revision a05c367a1c1545b8a01efb495ab36cda316f0459 --local-dir upstream/chemrxn-bench (authenticated). Keep the revision pinned to the value in upstream.lock.json."
+    },
+    {
+      "step": 3,
+      "action": "verify integrity",
+      "detail": "Check total size == 212512479 bytes, 4 test shards under test/, and that scorer/score_reaction_strict.py is present. Compute a local sha256 manifest and store it under upstream/ (not in this repo)."
+    },
+    {
+      "step": 4,
+      "action": "generate tasks",
+      "detail": "Run the adapter that expands the dataset index into one contract-valid TaskSpec per reaction figure (kind=extract_figure, inputs=[figure image + caption]), pointing goldRef at the gated gold file. Never hand-write items."
+    },
+    {
+      "step": 5,
+      "action": "enable the run",
+      "detail": "Create benchmark/configs/B06-chemrxn-official.json with runner.type=command invoking a wrapper around the dataset's own scorer, set this manifest's status to 'ready', then run `python benchmark/run.py --config benchmark/configs/B06-chemrxn-official.json` followed by `python benchmark/score.py --run B06`. Until then the capability report keeps these metrics blocked."
+    }
+  ],
+  "notOfficialCompatibleYet": [
+    "the declared adapter (benchmark/adapters/chemdata_to_official.py) cannot be verified against the real field names until the archive is available",
+    "our scoring unit is the paper, ChemRxn-Bench's is the reaction figure"
+  ],
+  "notes": "Declared-but-unavailable manifest. Never ship fake items."
+}
