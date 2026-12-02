@@ -1,0 +1,66 @@
+// ChemEx v0.2.0 — Cloudflare Worker deployment unit.
+//
+// One Worker serves both the built SPA (apps/web/dist) and /api/v2.
+// `/api/*` MUST be handled by the Worker before the SPA fallback, otherwise a
+// failing API call would be answered with index.html (200) instead of JSON.
+//
+// Real deployment requires Cloudflare account credentials (Access application,
+// R2 bucket, Durable Object namespace). Those are NOT available in the dev
+// environment, so `wrangler deploy` stays a deploy-phase action and the state
+// machine is verified locally against `wrangler dev` / an equivalent harness.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "chemex-cloud",
+  "main": "src/worker.ts", // provided by W3-A
+  "compatibility_date": "2025-09-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+
+  "assets": {
+    "directory": "../web/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    // API traffic never falls through to the SPA shell.
+    "run_worker_first": ["/api/*"]
+  },
+
+  "observability": {
+    "enabled": true
+  },
+
+  // One Durable Object instance per (publication_id, project_id, paper_id).
+  // Claim / CAS / idempotency / event append / projection update all happen in
+  // a single transactionSync() inside that instance.
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "PAPER_DO",
+        "class_name": "PaperReviewObject"
+      }
+    ]
+  },
+
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["PaperReviewObject"]
+    }
+  ],
+
+  // Immutable published media, addressed by sha256 object key ("media/<sha256>").
+  "r2_buckets": [
+    {
+      "binding": "MEDIA",
+      "bucket_name": "chemex-media"
+    }
+  ],
+
+  "vars": {
+    "CHEMEX_ENV": "development",
+    // Python chemistry capabilities are proxied through a Cloudflare Tunnel to
+    // the lab-hosted service. Override per environment; never commit a token.
+    "CHEM_SERVICE_URL": "http://127.0.0.1:8765",
+    "ACCESS_AUD": "chemex-review",
+    "ACCESS_TEAM_DOMAIN": "chemex.cloudflareaccess.com"
+  }
+}

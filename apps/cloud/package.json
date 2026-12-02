@@ -1,0 +1,25 @@
+{
+  "name": "@chemex/cloud",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "ChemEx v0.2.0 Cloudflare Worker: static SPA assets, /api/v2 router, per-paper SQLite Durable Object, R2 media.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "types": "wrangler types"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12",
+    "wrangler": "^4.42.0"
+  }
+}

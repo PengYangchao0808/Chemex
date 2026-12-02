@@ -1,0 +1,16 @@
+# pnpm 11 keeps package-manager settings here (the package.json `pnpm` field is
+# legacy and ignored). Only one build is ever needed in this app: esbuild ships
+# its platform binary through an optional dependency, so its install script is
+# optional — we install with --ignore-scripts and let the optional dep provide
+# the binary. `verifyDepsBeforeRun` is off because the dev box has no `node` on
+# PATH by default and the implicit pre-run install would fail the run.
+onlyBuiltDependencies:
+  - esbuild
+
+verifyDepsBeforeRun: false
+
+minimumReleaseAgeExclude:
+  - '@playwright/test@1.65.2'
+  - '@testing-library/user-event@14.6.14'
+  - playwright-core@1.65.2
+  - playwright@1.65.2

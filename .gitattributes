@@ -11,6 +11,13 @@
 *.woff binary
 *.woff2 binary
 
+# Archived machine baselines are contract inputs, not prose: their SHA-256 is
+# recorded inside the V2 fixtures (`legacy.baseline_sha256`). Normalizing their
+# line endings on checkout would change the digest on a fresh clone, so they are
+# stored byte-for-byte, exactly as they were hashed at import time.
+contracts/v2/fixtures/*.baseline.review-package.json binary
+benchmark/fixtures/**/*.review-package.json binary
+
 # Generated/derived text that is still fine to normalize.
 *.json text eol=lf
 *.yml text eol=lf

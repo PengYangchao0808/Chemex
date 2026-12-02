@@ -1,0 +1,58 @@
+# ChemEx v0.2.0 dev environment lock (W0-B)
+#
+# This file records what the *development box actually has*, not an aspiration.
+# Deviations from TASKBOOK are intentional and justified in
+# docs/chemex-v2/00-decisions.md D2.
+
+[interpreter]
+node                    = 24.21.0   # TASKBOOK asked 22; DSH runtime ships 24. engines stays ">=22".
+npm                     = absent     # no npm binary on this box -> pnpm is the only package manager
+pnpm                    = 11.28.5
+python                  = 3.12.14    # TASKBOOK asked 3.11; requires-python is ">=3.11"
+
+[paths]
+node_executable         = C:\Users\彭扬超\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\node\bin\node.exe
+pnpm_entrypoint         = C:\Users\彭扬超\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\pnpm\bin\pnpm.mjs
+python_executable       = C:\Users\彭扬超\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\python.exe
+
+[web.devDependencies]           # resolved, from `pnpm -C apps/web list --depth 0`
+react                   = 18.3.1
+react-dom               = 18.3.1
+typescript              = 5.9.3
+vite                    = 7.3.8
+@vitejs/plugin-react    = 5.2.0
+vitest                  = 4.1.12
+jsdom                   = 30.1.3
+motion                  = 12.43.0
+@playwright/test        = 1.65.2
+@testing-library/react  = 16.3.3
+@testing-library/user-event = 14.6.14
+@testing-library/jest-dom   = 7.0.1
+
+[local.python]                  # resolved, from importlib.metadata
+fastapi                 = 0.141.1
+uvicorn                 = 0.55.0
+watchfiles              = 1.3.0
+pypdfium2               = 5.15.2
+python-multipart        = 0.0.32
+pydantic                = 2.13.4
+pytest                  = 9.2.0
+pytest-asyncio          = 1.5.0
+httpx                   = 0.29.0
+rdkit                   = 2026.3.3
+
+[chem]
+rdkit                   = 2026.3.3   # authoritative depiction / MCS / molblock conversion
+molscribe               = not installed  # checkpoint unavailable; see docs/chemex-v2/status/W2-D.md
+indigo                  = not installed  # needed for CDX/CDXML; W2-C records the exact blocker
+torch                   = 2.15.0+cpu
+
+[notes]
+# 1. `pnpm run <script>` executes through a shell that must find `node` on PATH.
+#    Prepend the node bin dir before any `pnpm run`:
+#      $env:PATH = 'C:\Users\彭扬超\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\node\bin;' + $env:PATH
+# 2. Install with `--ignore-scripts`: pnpm 11 no longer reads the package.json
+#    `pnpm` field, and esbuild's platform binary arrives through an optional
+#    dependency, so its postinstall is not required.
+# 3. The pnpm content-addressable store landed on E:\.pnpm-store (the C: store
+#    cannot hard-link into this workspace).

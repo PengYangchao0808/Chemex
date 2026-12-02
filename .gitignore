@@ -55,6 +55,21 @@ tools/_scratch*/
 # Local-only migration notes (never publish)
 docs/REPO_MIGRATION_PREFLIGHT.md
 
+# ── ChemEx v0.2.0 web/cloud build artifacts ───────────────────────────────────
+apps/web/node_modules/
+apps/web/dist/
+apps/web/.vite/
+apps/web/test-results/
+apps/web/playwright-report/
+apps/web/.tsbuildinfo
+apps/cloud/node_modules/
+apps/cloud/.wrangler/
+apps/cloud/dist/
+apps/clipboard/node_modules/
+.pnpm-store/
+# Human UAT output (screenshots, traces) stays local
+apps/web/e2e-artifacts/
+
 # ── Local-only research corpus (kept on disk, never published) ────────────────
 benchmark/fixtures/nitrone-3plus2/gold-seed.json
 benchmark/fixtures/task-inputs/

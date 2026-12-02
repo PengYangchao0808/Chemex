@@ -1,0 +1,177 @@
+# ChemEx v0.2.0 CI — five independent jobs.
+#
+# Design notes:
+#  * V1 regression is the hard floor: 105 JS contract/review + 38 UI + 143 Python = 286.
+#    Any wave that regresses it fails the build.
+#  * V2 contracts are their own job so a broken contract fails before anything builds on it.
+#  * `apps/*` jobs install with pnpm (the local dev box has no npm binary; pnpm is the
+#    single package manager for this repo).
+#  * Local-only corpus tests self-skip (see tests/regression/corpus.py); the clean-clone
+#    numbers are reported separately from the local full-corpus numbers.
+name: chemex-ci
+
+on:
+  push:
+    branches: [main, 'feat/**']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: chemex-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Pinned majors the repo actually targets (see docs/chemex-v2/00-decisions.md D2).
+  NODE_VERSION: '22'
+  PYTHON_VERSION: '3.11'
+
+jobs:
+  # ── 1. V1 regression: must stay at ≥ 286 passing ────────────────────────────
+  v1-regression:
+    name: V1 regression (286 floor)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Python deps
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install rdkit pypdfium2 pyyaml jinja2 pytest
+
+      - name: V1 JS contracts + review
+        run: node --test tests/contracts tests/review
+
+      - name: V1 UI unit
+        run: node --test "tests/ui/*.test.mjs"
+
+      - name: V1 Python chemistry + skill + regression
+        run: python -m pytest tests/chemistry tests/skill tests/regression -q
+
+      - name: V1 frozen schema bytes unchanged
+        run: |
+          git diff --exit-code origin/main -- \
+            contracts/task-spec.schema.json \
+            contracts/review-package.schema.json \
+            contracts/review-event.schema.json \
+            skills/chemdata/schemas/review-package.schema.json
+
+  # ── 2. V2 contracts: JS and Python must agree byte-for-byte ────────────────
+  v2-contracts:
+    name: V2 contracts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Node wire tests
+        run: node --test tests/v2/contracts/wire.test.mjs
+
+      - name: Python contract goldens
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pytest
+          python -m pytest tests/v2/contracts -q
+
+  # ── 3. Web workbench: build + design-deck unit tests ───────────────────────
+  web:
+    name: Web (build + unit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+          cache-dependency-path: apps/web/pnpm-lock.yaml
+
+      - name: Install
+        run: pnpm -C apps/web install --frozen-lockfile
+
+      - name: Build
+        run: pnpm -C apps/web run build
+
+      - name: Unit tests
+        run: pnpm -C apps/web run test
+
+      - name: Upload built assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: chemex-web-dist
+          path: apps/web/dist
+          if-no-files-found: error
+
+  # ── 4. Local service: FastAPI/CLI skeleton + workspace/review tests ────────
+  local-service:
+    name: Local service
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install editable with dev extras
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e "apps/local[dev]"
+          python -m pip install rdkit pypdfium2 pyyaml jinja2
+
+      - name: CLI subcommand contract
+        run: python -m chemex_local --help
+
+      - name: W1 core / W2 depiction / W3 roundtrip suites (when present)
+        run: |
+          for d in apps/local/tests/w1_core apps/local/tests/w2_depiction apps/local/tests/w3_roundtrip; do
+            if [ -d "$d" ]; then python -m pytest "$d" -q; else echo "skip (absent): $d"; fi
+          done
+
+      - name: V1 chemistry floor
+        run: python -m pytest tests/chemistry -q
+
+  # ── 5. Cloud: Worker routing, DO state machine, publication gate ───────────
+  cloud:
+    name: Cloud (Worker + DO)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+          cache-dependency-path: apps/cloud/pnpm-lock.yaml
+
+      - name: Install
+        run: pnpm -C apps/cloud install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm -C apps/cloud run typecheck
+
+      - name: Worker + Durable Object tests
+        run: pnpm -C apps/cloud run test
