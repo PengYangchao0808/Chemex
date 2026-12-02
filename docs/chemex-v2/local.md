@@ -122,9 +122,11 @@ chemdata_project_export(paperFile="contracts/v2/fixtures/p05.paper.json",
 chemdata_export_reviewed(runId="B02-p05-r1", format="ml-dataset", verifiedOnly=true)
 ```
 
-`chemex-local import/export/publish/apply-patch` 子命令目前仍是**显式的 `not_implemented`（退出码 2）**，
-不会假装成功；`import`/`export` 的服务端实现由 W1-A / W3-C 在后续波次填入。本波本地闭环走
-「`chemdata_import` 投递 inbox → 本地服务导入 → Web 审核 → `chemdata_export_reviewed` 导出」。
+`chemex-local import / export / publish / apply-patch` 子命令**均已实现**（V0.2.0 候选版）：
+`import` 走冻结契约校验入库；`export --format <六种之一>` 与 Web 导出共用同一真实实现；
+`publish` 默认用进程内 stub（仅用于自检，**不是真实发布**），真实发布用
+`python scripts/chemex-release/publish.py publish --endpoint http://127.0.0.1:8799/api/v2 --token <Access JWT>`；
+`apply-patch` 与 HTTP `POST .../patch/import` 走同一套 `publication.apply_patch`。
 
 ## 7. DSH Desktop 右侧 Browser 打开（人工验收项）
 
@@ -154,3 +156,75 @@ chemdata_export_reviewed(runId="B02-p05-r1", format="ml-dataset", verifiedOnly=t
   `/api/v2/session` 会给出 `features.workspace=false` 及原因。
 - **重复投递留下多份文件**：不该发生——同字节重投是 `identical`（零新增）；出现多份说明字节变了
   （内容变化会得到新的 `import_id`，这是设计行为，不是幂等失败）。
+## 9. V0.2.0 候选版人工真机验收清单（含可复制的启动命令）
+
+> 以下 4 项只能由人在真机/线上完成，自动化侧全部显式记为 `skipped / pending-manual`，不计入通过总数。
+> 先在仓库根执行（PATH 里没有 node/pnpm/python）：
+>
+> ```powershell
+> cd 'E:\Calculations\AI4S_ML_Studys\Phobol\dsh-plugin-chemdata'
+> $env:PATH = 'C:\Users\彭扬超\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\node\bin;' + $env:PATH
+> $NODE='C:\Users\彭扬超\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\node\bin\node.exe'
+> $PNPM='C:\Users\彭扬超\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\pnpm\bin\pnpm.mjs'
+> $PY='C:\Users\彭扬超\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\python.exe'
+> ```
+
+### 9.1 Windows DSH 侧栏 600 / 768 / 900 px 与全屏切换
+
+```powershell
+& $NODE $PNPM -C apps/web run build                                   # 生产 dist
+& $PY -m chemex_local import --workspace .\workspace --project proj_demo --package benchmark/fixtures/nitrone-3plus2/paper-p05.review-package.json
+& $PY -m chemex_local serve --workspace .\workspace --host 127.0.0.1 --port 8765 --watch   # 托管 dist 于 http://127.0.0.1:8765/
+```
+
+切入 V0.2.0 侧栏（显式、可逆；V1 仍是默认）：在 DSH Web GUI 的 DevTools 控制台执行
+`localStorage.setItem('chemdata.workbench','v2')` 后刷新；或 `window.__CHEMEX_WORKBENCH__='v2'`。
+地址默认 `http://127.0.0.1:8765/`，可用 `localStorage.setItem('chemdata.v2url','http://127.0.0.1:8765/')` 覆盖。
+
+**预期现象**：`main` 槽显示「ChemEx v0.2.0 workbench (V0.2.0 sidebar preview)」+「Back to V1 workbench」按钮，下方 iframe 为工作台；
+把侧栏拖到 600 / 768 / 900 px 三档均无横向溢出（<720 px 字段与证据上下堆叠，≥720 px 左右分栏）；
+全屏切换进入/退出后审核可继续；点「Back to V1」或清掉 `chemdata.workbench` 后刷新即回到 V1 面板（`chemdata-review`）。
+进入项目 → 论文 → 反应后：按 `E` 打开真实 Ketcher（Indigo WASM 按需加载），粘贴 SMILES（如 `CCO`）→ 保存 → 卡片版本 +1 → 刷新后仍为新版本。
+
+### 9.2 真实 MolScribe 模型调用
+
+```powershell
+# 独立推理环境（MolScribe 1.1.1 声明 torch<2.0，与 DSH 运行时 torch 2.15 不兼容）
+python -m venv .venv-molscribe; .\.venv-molscribe\Scripts\pip install "torch<2.0" molscribe==1.1.1
+$env:CHEMEX_OCSR_CHECKPOINT = '<path to swin_base_char_aux_1m.pth>'
+# 来源 https://huggingface.co/yujieq/MolScribe/resolve/main/swin_base_char_aux_1m.pth
+# 期望 sha256 6f0df56fa32b5ffc21f8c7f311ef333da522f590bf5622e966c6bcb1f2d9ea1d（加载前先校验；W2-D 未在本地实测）
+$env:CHEMEX_OCSR_STRICT = '1'                                        # 缺 checkpoint 时拒绝回落
+.\.venv-molscribe\Scripts\python -m pytest apps/ocsr/tests -q -m model -rs
+```
+
+**预期现象**：3 条原 `skipped` 的 model 用例变为 passed（`provider: "molscribe"`，不再是确定性 stub）；
+在带裁图的论文卡片里打开编辑器 → 「Recognize a source crop」→ 候选面板给出 `provider: molscribe` 的结构，`loadCandidate` 进 Ketcher。
+
+### 9.3 真实 ChemDraw 剪贴板往返
+
+```powershell
+& $PY -m pip install "pywin32>=306"
+$env:CHEMEX_NATIVE_CLIPBOARD_TESTS = '1'                             # 显式 opt-in：会读写真实桌面剪贴板
+& $PY -m pytest apps/clipboard/tests -q -m native -rs
+```
+
+**预期现象**：4 条原 `deselected` 的 native 用例在装有 ChemDraw 的交互桌面会话内 passed；
+UI 侧：ChemDraw 里 `Ctrl+C` → 编辑器内 `Ctrl+V`，`/api/v2/chem/parse` 识别 CDXML/Molfile/SMILES 文本并载入候选；
+「从 ChemDraw 导入 / 复制到 ChemDraw」按钮随 `GET /clipboard/native/formats` 启用。注意 W2-C 记录：本机 ChemDraw 2020 的 GUI COM 未授权（`CLASS_E_NOTLICENSED`），ActiveX 只回吐私有编码字符串，故 CDX/MDLCT 字节抓取仍需人工在目标版本上完成。
+
+### 9.4 真实 Cloudflare Access 双人领单
+
+```powershell
+cd apps/cloud
+& $NODE node_modules/wrangler/bin/wrangler.js r2 bucket create chemex-media
+& $NODE node_modules/wrangler/bin/wrangler.js secret put CHEM_SERVICE_TOKEN
+& $NODE node_modules/wrangler/bin/wrangler.js deploy                    # DO 命名空间随首次部署创建
+# wrangler.jsonc vars: ACCESS_AUD=<application audience tag>, ACCESS_TEAM_DOMAIN=<team>.cloudflareaccess.com,
+# CHEM_SERVICE_URL=<Tunnel 公网主机名>; 可选 CHEMEX_PUBLISHER_GROUP / CHEMEX_REVIEWER_GROUP
+```
+
+发布：`python scripts/chemex-release/publish.py publish --workspace <ws> --project <id> --endpoint https://<worker>/api/v2 --token <publisher Access JWT>`
+**预期现象**：两位审核员各自登录 Access 后打开同一发布；A 进入论文后 `collab-lease=held`、B 打开同一论文得到 423 → 只读但可浏览（无弹窗）、`collab-lease=other`；
+`GET /api/v2/projects/<id>/collaboration` 显示真实领单者与进度；A 提交后 B 页面经 `/live` 推送前进；B 下载论文级 patch 后本地
+`apply-patch` 成功；被拒的发布会在 CLI 原样打印 Worker 的结构化错误码与消息。

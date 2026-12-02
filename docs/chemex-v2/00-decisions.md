@@ -143,7 +143,8 @@ $PY='C:\Users\彭扬超\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\pytho
 | 本地服务 | `& $PY -m pytest apps/local/tests -q` |
 | 云端 | `& $NODE $PNPM -C apps/cloud run test` |
 
-**V1 基线锁定值**：105 + 38 + 143 = **286 passed, 0 failed, 0 skipped**（Lead 已实测）。
+**V1 基线锁定值**：105 + 39 + 143 = **287 passed, 0 failed, 0 skipped**（Lead 已实测，候选版，代码提交 `bcbeaa3`；
+UI 由 38 增至 39，新增的一条是 `client/client.js` 的 V0.2.0 显式切换入口用例，原 38 条断言未改）。
 任何波次结束后 V1 三条命令必须仍为此值或更多，且**不得修改 V1 测试断言**。
 
 ## D7 · 完成定义（每波）
@@ -184,3 +185,5 @@ $PY='C:\Users\彭扬超\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\pytho
 | 日期 | 变更 | 理由 |
 |---|---|---|
 | 2026-12-01 | 初版冻结 | 基线实测 286 绿；环境偏差见 D2 |
+| 2026-12-02 | V1 基线 286 → 287（UI 38 → 39） | 候选版新增 `client/client.js` 的 V0.2.0 显式切换入口及其用例；V1 `main` 注册原样保留，无断言改动 |
+| 2026-12-02 | 租约释放改为 compare-and-release（`DELETE .../claim/{id}?expires_at=`，可选参数） | 同主体刷新/卡片切换恢复同一 claim_id，旧页面晚到的"离开即释放"会删掉新页面租约；本地与 Worker 同步实现，`expires_at` 严格递增 |

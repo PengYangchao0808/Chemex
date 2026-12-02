@@ -3,6 +3,63 @@
 > **状态文件约定（重要）**：每个任务**不要**改本文件。请在
 > `docs/chemex-v2/status/<TASK_ID>.md` 写自己的小节（例：`status/W0-A.md`），
 > 由 Lead 在波次集成时汇总到本文件。这样可以并行写入而不冲突。
+> （历史波次记录保留在下方作为审计轨迹；**当前口径以本节为准**，历史数字不再回填。）
+
+## V0.2.0 候选版 · 集成修复（Lead 实测 2026-12-02）
+
+**分支** `feat/v0.2.0`，最后一个代码提交 `bcbeaa3`，其后仅文档提交（HEAD 以 `git rev-parse HEAD` 为准；基线 `245e3c5`；未推送远端，`main` 未改）。
+
+| 阶段提交 | 内容 |
+|---|---|
+| `58e70bd` | 1·B 补丁回流统一走 `publication.apply_patch`；Web/CLI/DSH 六种导出统一真实实现；`verified_only` 不夹带未审数据 |
+| `e283fdf` | 1·C Cloud `tsconfig` + 论文级 `GET /patch` + `GET /collaboration` 真实聚合；上下文页随发布上传并按 `source/page` 读取；CI 9 个 job |
+| `50e9983` | 1·A 移除 `buildVerifyChecks` 自动 `matched`/自动理由；前后端强校验；`edit/pose` 统一命令通道；真实编辑器接入卡片；2 条 `fixme` 恢复为真实通过 |
+| `90dc268` | 第二轮主控：`main.tsx` 按 `session.mode` 装配 Local/Cloud；真实闭环中发现并修复 6 个缺陷（见下）；DSH 侧栏显式可逆切换入口 |
+| `bcbeaa3` | 发布 CLI 在 Worker 拒绝时带出结构化错误体 |
+
+**真实闭环（`node scripts/chemex-e2e/real_closure.mjs`，38/38，退出码 0）**：真实本地服务（生产 `dist` + 真实 RDKit `/chem/*`）+ 真实 workerd（DO + R2，化学代理指向本地服务而非 stub）+ 真实 Chromium 三上下文 + 真实发布 CLI + 真实 HTTP/CLI 回流 + 真实导出。证据：`docs/chemex-v2/evidence/real-closure.json`。唯一非生产件是 8798 端口的本地 JWKS/Access JWT 签发器（离线无 Cloudflare 团队）。
+
+**闭环中抓到并修复的真实缺陷**（单测/stub 都没暴露）：
+
+1. `editorSlot.tsx` 把适配器方法解绑后传给粘贴钩子 → 真实首次粘贴崩溃（`reading 'chemistry'`）。
+2. 结构保存从不填 `evidence_ids` → 真实服务端按契约拒绝（`field_state_violation`）。对话框新增证据多选（默认沿用参与者现有证据），无证据时客户端阻止保存；`source_crop_id` 不再冒充证据 id。
+3. Ketcher 嵌套根在 React 提交阶段同步卸载 → 未捕获 `removeChild` NotFoundError（每个粘贴页 2 次）。改为提交后卸载，且粘贴候选直接 `setMolecule` 到已就绪画布，不再重挂对话框。
+4. 发布 CLI 吞掉 Worker 的 400 错误体（只报 "Bad Request"）。现在原样带出。
+5. 租约竞争：同主体刷新/卡片切换会**恢复同一 claim_id**，旧页面的"离开即释放"晚到会删掉新页面刚续期的租约 → 审核员莫名变只读。修复：服务端 `expires_at` 严格递增 + 释放请求 compare-and-release（`?expires_at=`，本地与 Worker 一致）；`useClaim` 改为按论文共享租约 + 引用计数；`CloudAdapter.releaseClaim` 只清理同论文、同到期的租约。
+6. 项目级导出遇到 v2 原生摄取论文（无 V1 `legacy.run_id`）整体 409 `run_ambiguous`。改为派生确定 run id `v2-<paper_id>`。
+7. 上下文面板默认打开第 1 页而发布包只含证据所指页 → 公网 404。默认打开当前反应证据页（本地同样受益）。
+
+**当前门禁矩阵（全部真实执行，命令见 `00-decisions.md` D6；Node 24.21.0 / Python 3.12.14）**
+
+| 套件 | 命令 | 结果 |
+|---|---|---|
+| V1 JS 契约+审核 | `node --test tests/contracts tests/review` | **105 passed / 0 skip** |
+| V1 UI 单元 | `node --test "tests/ui/*.test.mjs"` | **39 passed / 0 skip**（38 + 切换入口用例） |
+| V1 Python（分三进程） | `pytest tests/chemistry` / `tests/skill` / `tests/regression` | 41 + 22 + 80 = **143 passed / 0 skip** |
+| **V1 合计** | | **287 passed / 0 failed / 0 skipped** |
+| V2 契约 | `node --test tests/v2/contracts/wire.test.mjs` + `pytest tests/v2/contracts` | 29 + 22 = **51 passed** |
+| DSH 桥 | `node --test tests/v2/dsh/*.test.mjs` | **25 passed** |
+| 本地服务（分三进程） | `pytest apps/local/tests/w1_core` / `w2_depiction` / `w3_roundtrip` | 137 + 47 + 43 = **227 passed** |
+| Clipboard | `pytest apps/clipboard/tests -m "not native"` | **88 passed**，4 native deselected |
+| OCSR 非 model | `pytest apps/ocsr/tests -m "not model"` | **44 passed**，4 deselected |
+| OCSR model | `pytest apps/ocsr/tests -m model -rs` | 1 passed，**3 skipped**（MolScribe 需 torch<2.0 + checkpoint） |
+| Web 类型检查 | `pnpm -C apps/web exec tsc --noEmit` | **退出码 0** |
+| Web 单元 | `pnpm -C apps/web exec vitest run` | **187 passed / 24 files** |
+| Web 构建 | `pnpm -C apps/web run build` | **退出码 0**；首屏 `index-*.js` 378 kB，Ketcher/Indigo WASM 仍为按需 chunk |
+| Playwright 真实 Chromium | `pnpm -C apps/web exec playwright test --workers=1` | **18 passed / 0 skipped / 0 fixme**（最终连续 2 次） |
+| Cloud typecheck | `pnpm -C apps/cloud run typecheck` | **退出码 0** |
+| Cloud 单测 | `pnpm -C apps/cloud run test` | **55 passed** |
+| Wrangler workerd 冒烟 | `pnpm -C apps/cloud run smoke:workerd` | **23 passed / 0 failed** |
+| Wrangler deploy dry-run | `pnpm -C apps/cloud exec wrangler deploy --dry-run` | **退出码 0**（191 KiB / gzip 42 KiB） |
+| 真实端到端闭环 | `node scripts/chemex-e2e/real_closure.mjs` | **38 passed / 0 failed** |
+
+**已观察到的偶发项（不隐瞒）**：Chromium 全量套件在**同一 shell 内紧跟 `vite build` 之后**启动时，`ketcher.spec.ts › Escape asks before discarding` 两次命中 Indigo `setMolecule` 30 s 未返回（单独跑、以及与 `w1_e2e` 一起跑均通过；最终全量连续 2 次 18/18）。CI 的 Chromium job 与构建 job 分离，且 `retries: 2`；若复现请先查 Indigo worker 冷启动耗时。
+
+**环境阻塞项（显式 skipped / pending-manual，不计入通过总数）**：真实 MolScribe 推理（3 skipped）；真实 ChemDraw 剪贴板往返（4 deselected，`-m native` 需 `CHEMEX_NATIVE_CLIPBOARD_TESTS=1`）；真实 Cloudflare 线上部署与 Access 双人领单；Windows DSH 侧栏真机验收。启动命令与预期现象见 `docs/chemex-v2/local.md` §9。
+
+**DSH 入口切换（V1 仍为默认，可逆）**：`window.__CHEMEX_WORKBENCH__='v2'` 或 `localStorage.setItem('chemdata.workbench','v2')` → `main` 槽注册 `chemdata-review-v2`（iframe 嵌入本地服务托管的生产工作台，默认 `http://127.0.0.1:8765/`，可用 `__CHEMEX_V2_URL__`/`chemdata.v2url` 覆盖），面板内有「Back to V1 workbench」；`client/client.js` 的 V1 `main` 注册（`PANEL_ID`）原样保留。
+
+---
 
 ## 集成请求
 
@@ -127,7 +184,10 @@ W0-A 的 `patch-conflict.json` 保留旧字节摘要，因它只作「基线不�
 
 ---
 
-## 交付总览
+## 交付总览（Wave 3 时点的历史快照 —— 当前数字以上方「V0.2.0 候选版」矩阵为准）
+
+> 下方各波次计数是当时的真实输出，保留作审计轨迹。它们与当前值的差异全部来自本次集成修复新增的用例
+> （V1 UI 38→39；本地 211→227；Web 176→187；Web e2e 15+2 fixme→18/0/0；Cloud 48→55；DSH 24→25），没有删除或弱化任何断言。
 
 | 层 | 测试计数 |
 |---|---|
@@ -151,13 +211,13 @@ W0-A 的 `patch-conflict.json` 保留旧字节摘要，因它只作「基线不�
 | 真实 ChemDraw 往返验收 | 同上 | `status/W2-C.md` |
 | Cloudflare 真实部署 | 无账号凭据 | `status/W3-A.md` |
 | DSH Desktop 侧栏实测 | 无桌面交互 | `docs/chemex-v2/local.md` §7 |
-| Ketcher 接入产品页 | `DeckIntent` 缺 `edit` 变体 | `status/W2-B.md` §3、本文件 Wave 2/3 出口项 |
+| Ketcher 接入产品页 | ~~`DeckIntent` 缺 `edit` 变体~~ **已解决**（`50e9983`：`edit/pose` 统一命令通道，本地与云端均接真实卡片） | `status/W2-B.md` §3 |
 
-## V1 基线锁定值（Lead 实测 2026-12-01）
+## V1 基线锁定值（Lead 实测 2026-12-02，候选版，代码提交 `bcbeaa3`）
 
 | 套件 | 命令 | 基线 |
 |---|---|---|
 | JS 契约+审核 | `node --test tests/contracts tests/review` | 105 pass |
-| UI 单元 | `node --test "tests/ui/*.test.mjs"` | 38 pass |
-| Python | `python -m pytest tests/chemistry tests/skill tests/regression -q` | 143 pass |
-| **合计** | | **286 pass / 0 fail / 0 skip** |
+| UI 单元 | `node --test "tests/ui/*.test.mjs"` | 39 pass（原 38 + 1 条 V0.2.0 切换入口用例） |
+| Python | `python -m pytest tests/chemistry tests/skill tests/regression -q`（按约束分三进程独立运行） | 143 pass |
+| **合计** | | **287 pass / 0 fail / 0 skip**（不得退化；CI 同时断言 287/0 与公开克隆 268/19） |

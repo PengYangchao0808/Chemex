@@ -124,6 +124,12 @@ export interface DataAdapter {
   readPage(ref: Ref, sourceId: Id, page: number): Promise<Blob>;
   acquireClaim(ref: Ref): Promise<Claim>;
   renewClaim(claim: Claim): Promise<Claim>;
+  /**
+   * Release the paper lease. The transport sends the page's last known
+   * `expires_at` (`DELETE .../claim/{id}?expires_at=`): the same subject resumes
+   * one claim id, so the server treats a stale "release on leave" as a no-op
+   * instead of dropping a lease a refreshed page already renewed.
+   */
   releaseClaim(claim: Claim): Promise<void>;
   submit(command: ReviewCommand): Promise<{ event: ReviewEvent; seq: number }>;
   subscribe(ref: Ref, afterSeq: number, onEvent: (event: LiveEvent) => void): () => void;
