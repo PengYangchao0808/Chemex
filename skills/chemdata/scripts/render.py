@@ -216,6 +216,60 @@ def _write_svg(path: str, text: str, extra: dict[str, Any]) -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
+# Public Mol -> SVG helpers (W2-A)
+#
+# ``render_molecule`` takes a SMILES string, which forces a fresh SMILES parse.
+# The v0.2.0 depiction layer already holds an RDKit ``Mol`` (often carrying the
+# document's own 2D coordinates) and must not re-parse it through SMILES, so the
+# drawing core is exposed here as two thin, additive wrappers. Existing V1
+# behaviour above is untouched.
+# ---------------------------------------------------------------------------
+def molecule_svg_inner(
+    mol: Chem.Mol,
+    width: int,
+    height: int,
+    *,
+    atom_notes: dict[int, str] | None = None,
+    highlight_atoms: list[int] | None = None,
+) -> str:
+    """Themed drawing content *without* the ``<svg>`` root element.
+
+    Existing conformer coordinates are used as-is; coordinates are generated
+    only when the molecule has no conformer at all (same rule as
+    ``_draw_molecule_svg``). Used to compose reaction cards from panels.
+    """
+    width, height = _validate_dimensions(int(width), int(height))
+    inner = _draw_molecule_svg(
+        mol,
+        width,
+        height,
+        atom_notes=atom_notes,
+        highlight_atoms=highlight_atoms,
+    )
+    return _themed(_inner_svg(inner))
+
+
+def mol_svg(
+    mol: Chem.Mol,
+    *,
+    width: int = DEFAULT_MOLECULE_W,
+    height: int = DEFAULT_MOLECULE_H,
+    kind: str = "molecule",
+    data_attrs: dict[str, Any] | None = None,
+    atom_notes: dict[int, str] | None = None,
+    highlight_atoms: list[int] | None = None,
+) -> str:
+    """Complete, sanitised, theme-neutral SVG document for an RDKit ``Mol``."""
+    width, height = _validate_dimensions(int(width), int(height))
+    inner = molecule_svg_inner(
+        mol, width, height, atom_notes=atom_notes, highlight_atoms=highlight_atoms
+    )
+    attrs: dict[str, Any] = {"tool": "chemdata-render", "kind": kind}
+    attrs.update(data_attrs or {})
+    return sanitize_svg(_root_tag(width, height, attrs) + inner + "</svg>")
+
+
+# ---------------------------------------------------------------------------
 # molecule
 # ---------------------------------------------------------------------------
 def _parse_highlight(text: str | None) -> list[int]:

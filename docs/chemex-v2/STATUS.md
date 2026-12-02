@@ -45,10 +45,44 @@
 
 ## Wave 2 · 绘图/编辑/剪贴板/OCSR
 
-- [ ] W2-A 绘图与对齐
-- [ ] W2-B Ketcher
-- [ ] W2-C 剪贴板
-- [ ] W2-D OCSR
+- [x] W2-A 绘图与对齐 —— 51 passed（47 W2-A + 4 V1 render）；原生坐标逐位不变、模板锚点偏差 0.0 Å、四次 90° 回转 ≤1e-9；`no_match/ambiguous/timed_out` 显式返回
+- [x] W2-C 剪贴板 —— 88 passed / 4 native deselected；构造的 CDX/CDXML/MDLCT fixture 可用；原生桥因缺 pywin32/ChemDraw 显式 skip
+- [x] W2-D OCSR —— 44 passed（非 model）+ 1 passed / 3 skipped（model）；粘贴与框选同一像素得到同一 `input_sha256`
+- [ ] W2-B Ketcher —— 编辑器本体通过（143 单测 / e2e 11 passed），**但未接入产品页**，见下方出口项
+
+### Wave 2 集成验收（Lead 实测）
+
+| 门禁 | 结果 |
+|---|---|
+| `pytest apps/local/tests -q` | **181 passed** |
+| `pytest apps/ocsr/tests -q -m "not model"` | **44 passed, 4 deselected** |
+| `pytest apps/ocsr/tests -q -m model -rs` | 1 passed, **3 skipped**（molscribe 需 torch<2.0，本机 torch 2.15） |
+| `pytest apps/clipboard/tests -q -m "not native"` | **88 passed, 4 deselected** |
+| `pnpm -C apps/web exec tsc --noEmit` | 退出码 **0** |
+| `pnpm -C apps/web run test` | **143 passed / 19 files** |
+| `pnpm -C apps/web run test:e2e` | **11 passed, 2 skipped(fixme), 退出码 0** |
+| `pnpm -C apps/web run build` | 退出码 0；首屏 317.71 kB / gzip 101.10 kB，无 Ketcher、无 Indigo WASM |
+| V1 回归 | **105 + 38 + 143 = 286**，未退化 |
+
+**集成中修掉的问题（Lead）**
+
+1. W1-A 的 `test_render_alignment_is_unsupported` 断言 `alignment→501` 已过时；W2-A 的真实渲染器返回
+   `200 + no_match`。同时 `test_render_returns_theme_neutral_svg` 原断言 `alignment=="native"` 是**旧桩在撒谎**——
+   该 fixture 只有 SMILES、`molblock_v3000: None`，诚实答案是 `generated`。两条测试已按真实语义改写。
+2. W2-B/W2-C 的路由用「各自提供 `register_*_routes`、Lead 在 `api/routes.py` 加一行」的方式接线，避免同文件写冲突。
+3. `@types/node` + `tsconfig.types:["node"]` + `ketcherRequireShim` 类型窄化，三处一起才让 `tsc --noEmit` 归零。
+4. Ketcher 的 18.95 MB Indigo WASM 与 ~40 MB 临时构建产物全部改为生成物：加忽略规则、清理、并把
+   `stage-ketcher.mjs` 挂到 `prebuild`/`prepreview`。
+
+### Wave 2 出口项（必须在 Wave 3 之前或同时解决）
+
+1. **Ketcher 接入产品页**：`AuditDeck` 的 `WriteIntent` 只有 `verify|flag|reject|undo`，**没有「结构编辑」intent**，
+   所以 `EditorSlotContext` 拿不到写入通道，`main.tsx` 无法传一个能保存的编辑器槽。
+   需要：`DeckIntent` 增 `edit` 变体 → `submitIntent` 支持 → `EditorSlotContext` 带 `submitEdit` → `main.tsx` 传槽，
+   然后**重新验证首屏仍不含 Indigo WASM**。
+2. 上述接线补齐后，把 `ketcher.spec.ts` 里 2 条 `test.fixme` 恢复为正常测试（根因是测试用「已存结构」冒充「改动」）。
+
+**Wave 2 后完整计数**：V1 286；V2 契约 51；本地服务 181；OCSR 44(+1/3 skip)；剪贴板 88；Web 单元 143；Web e2e 11(+2 fixme)。
 
 ## Wave 3 · 公网与回流
 

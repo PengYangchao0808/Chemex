@@ -14,22 +14,34 @@ tool:
 * works on batches of images with `detect-batch`.
 
 Environment:
-    CHEMDATA_OCSR_ENDPOINT   full URL of the recognition endpoint
+    CHEMDATA_OCSR_ENDPOINT   full URL of the recognition endpoint (provider `uniparser`)
     CHEMDATA_OCSR_KEY        API key (name can be changed with --api-key-env)
+    CHEMEX_OCSR_CHECKPOINT   local MolScribe checkpoint file (provider `molscribe`)
+
+Providers:
+    `uniparser` (default) marshals an HTTP request to a configured endpoint.
+    `molscribe` uses the offline provider in `apps/ocsr` (ChemEx v0.2.0 W2-D):
+    it needs the `molscribe` package plus a local checkpoint and answers
+    `provider_not_configured` when either is missing - this CLI never returns a
+    placeholder structure.
 
 CLI:
     python ocsr.py detect --image scheme.png --dry-run --json
+    python ocsr.py detect --image scheme.png --provider molscribe --json
     python ocsr.py detect-batch --dir figures --dry-run --json
     python ocsr.py crop-region --image scheme.png --bbox "10,10,200,120" -o crop.png --json
 """
 
 from __future__ import annotations
 
+import importlib
 import json
 import os
+import sys
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any, Protocol
 
 from _common import (
@@ -50,7 +62,60 @@ SUBCOMMANDS = ("detect", "detect-batch", "crop-region")
 DEFAULT_ENDPOINT_ENV = "CHEMDATA_OCSR_ENDPOINT"
 DEFAULT_API_KEY_ENV = "CHEMDATA_OCSR_KEY"
 DEFAULT_PROVIDER = "uniparser"
+#: Providers that run locally instead of talking to an HTTP endpoint.
+LOCAL_PROVIDERS = ("molscribe",)
+SUPPORTED_PROVIDERS = (DEFAULT_PROVIDER,) + LOCAL_PROVIDERS
+#: Where the local MolScribe checkpoint is expected (shared with apps/ocsr).
+CHECKPOINT_ENV = "CHEMEX_OCSR_CHECKPOINT"
 IMAGE_SUFFIXES = (".png", ".jpg", ".jpeg", ".webp", ".bmp", ".tif", ".tiff")
+
+
+# ---------------------------------------------------------------------------
+# Local provider bridge (ChemEx v0.2.0 `apps/ocsr`)
+# ---------------------------------------------------------------------------
+_LOCAL_OCSR: Any | None = None
+
+
+def _local_ocsr_root() -> Path | None:
+    """Repository root that contains ``apps/ocsr/__init__.py``, if any."""
+    for parent in Path(__file__).resolve().parents:
+        if (parent / "apps" / "ocsr" / "__init__.py").is_file():
+            return parent
+    return None
+
+
+def _load_local_ocsr() -> Any:
+    """Import the W2-D OCSR core, or fail with the V1 error code."""
+    global _LOCAL_OCSR
+    if _LOCAL_OCSR is not None:
+        return _LOCAL_OCSR
+    root = _local_ocsr_root()
+    if root is None:
+        raise ChemDataError(
+            "provider_not_configured",
+            "the local OCSR provider (apps/ocsr) is not installed next to this skill",
+            hint=f"use --provider {DEFAULT_PROVIDER} with {DEFAULT_ENDPOINT_ENV}/{DEFAULT_API_KEY_ENV}, "
+            "or run this tool from the ChemEx v0.2.0 repository checkout",
+        )
+    if str(root) not in sys.path:
+        sys.path.insert(0, str(root))
+    try:
+        module = importlib.import_module("apps.ocsr")
+    except Exception as error:  # noqa: BLE001 - a broken checkout must not crash the CLI
+        raise ChemDataError(
+            "provider_not_configured",
+            f"the local OCSR provider (apps/ocsr) could not be imported: {error}",
+            hint="reinstall the ChemEx v0.2.0 checkout; no structure was fabricated",
+        ) from None
+    expected = (root / "apps" / "ocsr" / "__init__.py").resolve()
+    if Path(getattr(module, "__file__", "")).resolve() != expected:
+        raise ChemDataError(
+            "provider_not_configured",
+            f"imported the wrong 'apps.ocsr' module ({getattr(module, '__file__', None)})",
+            hint=f"expected {expected}; check sys.path for a shadowing package",
+        )
+    _LOCAL_OCSR = module
+    return module
 
 
 # ---------------------------------------------------------------------------
@@ -66,11 +131,36 @@ class OcsrConfig:
     endpoint_env: str = DEFAULT_ENDPOINT_ENV
 
     @property
+    def local(self) -> bool:
+        """True for providers that run in-process instead of over HTTP."""
+        return self.provider in LOCAL_PROVIDERS
+
+    @property
+    def checkpoint(self) -> str | None:
+        return os.environ.get(CHECKPOINT_ENV) or None
+
+    @property
+    def local_status(self) -> tuple[bool, str]:
+        """``(usable, reason)`` for a local provider, without importing torch."""
+        if not self.local:
+            return True, ""
+        try:
+            module = _load_local_ocsr()
+        except ChemDataError as error:
+            return False, error.message
+        status = module.provider_status()
+        return bool(status["molscribe"]), str(status["reason"])
+
+    @property
     def configured(self) -> bool:
+        if self.local:
+            return self.local_status[0]
         return bool(self.endpoint) and bool(self.api_key)
 
     @property
     def missing(self) -> list[str]:
+        if self.local:
+            return [] if self.configured else [CHECKPOINT_ENV]
         missing = []
         if not self.endpoint:
             missing.append(self.endpoint_env)
@@ -80,6 +170,8 @@ class OcsrConfig:
 
     @property
     def endpoint_or_placeholder(self) -> str:
+        if self.local:
+            return f"<local {self.provider} inference; ${CHECKPOINT_ENV}>"
         return self.endpoint or f"<${self.endpoint_env}>"
 
 
@@ -254,17 +346,114 @@ class UniParserProvider:
         }
 
 
-def get_provider(name: str) -> type[UniParserProvider]:
-    if (name or DEFAULT_PROVIDER).lower() not in {"uniparser"}:
-        raise ChemDataError(
-            "provider_not_configured",
-            f"unknown OCSR provider {name!r}",
-            hint="supported providers: uniparser",
-        )
-    return UniParserProvider
+class LocalMolScribeProvider:
+    """Offline MolScribe adapter over the W2-D provider in ``apps/ocsr``.
+
+    Same marshalling surface as :class:`UniParserProvider`, so `detect()` and
+    `detect_batch()` do not care which provider is active. It is *strict*: when
+    the package or the checkpoint is missing it raises
+    ``provider_not_configured`` instead of ever returning a placeholder.
+    """
+
+    name = "molscribe"
+
+    def __init__(self, config: OcsrConfig, *, transport: Any = None) -> None:
+        self.config = config
+        self._transport = transport  # kept for signature parity; local inference is in-process
+
+    def build_request(self, image: dict[str, Any]) -> dict[str, Any]:
+        return {
+            "provider": self.name,
+            "checkpoint": self.config.checkpoint or f"<${CHECKPOINT_ENV}>",
+            "image": {
+                "name": image.get("name"),
+                "path": image.get("path"),
+                "sha256": image.get("sha256"),
+                "bytes": image.get("bytes"),
+                "format": image.get("format"),
+                "size": image.get("size"),
+            },
+            "options": {
+                "output": "molfile",
+                "includeConfidence": True,
+                "returnAtomsBonds": True,
+                "returnCoordinates": True,
+            },
+        }
+
+    def wire_payload(self, image: dict[str, Any], *, dry_run: bool) -> dict[str, Any]:
+        payload = self.build_request(image)
+        if dry_run:
+            payload["image"]["base64"] = (
+                f"<omitted in dry-run: {image.get('bytes')} bytes, "
+                f"sha256={image.get('sha256')}>"
+            )
+        else:
+            data = read_bytes(image["path"], what="OCSR image")
+            payload["image"]["base64"] = base64_bytes(data)
+        return payload
+
+    def parse_response(self, payload: dict[str, Any]) -> list[dict[str, Any]]:
+        smiles = payload.get("smiles") if isinstance(payload, dict) else None
+        if not isinstance(smiles, str) or not smiles.strip():
+            return []  # never fabricate a structure
+        entry: dict[str, Any] = {"smiles": smiles}
+        confidence = payload.get("confidence")
+        if isinstance(confidence, (int, float)) and not isinstance(confidence, bool):
+            entry["confidence"] = round(float(confidence), 6)
+        return [entry]
+
+    def detect(self, image: dict[str, Any]) -> dict[str, Any]:
+        module = _load_local_ocsr()
+        data = read_bytes(image["path"], what="OCSR image")
+        try:
+            provider = module.get_provider("molscribe", checkpoint=self.config.checkpoint, strict=True)
+            candidate = provider.predict(data)
+        except module.OcsrError as error:
+            raise ChemDataError(
+                error.v1_code,
+                f"{error.code}: {error.message}",
+                hint=error.hint
+                or f"install molscribe and set {CHECKPOINT_ENV}; no structure was fabricated",
+            ) from None
+        payload = {
+            "provider": candidate.provider,
+            "input_sha256": candidate.input_sha256,
+            "smiles": candidate.structure.get("canonical_smiles"),
+            "molblock_v3000": candidate.structure.get("molblock_v3000"),
+            "confidence": candidate.confidence,
+            "warnings": list(candidate.warnings),
+        }
+        return {
+            "request": self.build_request(image),
+            "rawResponse": payload,
+            "molecules": self.parse_response(payload),
+        }
+
+
+def get_provider(name: str) -> type[UniParserProvider] | type[LocalMolScribeProvider]:
+    key = (name or DEFAULT_PROVIDER).lower()
+    if key == DEFAULT_PROVIDER:
+        return UniParserProvider
+    if key in LOCAL_PROVIDERS:
+        return LocalMolScribeProvider
+    raise ChemDataError(
+        "provider_not_configured",
+        f"unknown OCSR provider {name!r}",
+        hint="supported providers: " + ", ".join(SUPPORTED_PROVIDERS),
+    )
 
 
 def _not_configured_error(config: OcsrConfig) -> ChemDataError:
+    if config.local:
+        _usable, reason = config.local_status
+        return ChemDataError(
+            "provider_not_configured",
+            f"local OCSR provider {config.provider!r} is not available: {reason}",
+            hint=f"install the molscribe package and set {CHECKPOINT_ENV} to a local "
+            "checkpoint file, then rerun. No structure was fabricated and no network "
+            "call was made. Use --dry-run to inspect the request payload offline.",
+        )
     missing = ", ".join(config.missing) if config.missing else "credentials"
     return ChemDataError(
         "provider_not_configured",

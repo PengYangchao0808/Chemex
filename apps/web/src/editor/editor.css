@@ -1,0 +1,135 @@
+/*
+ * W2-B · Structure editor chrome.
+ *
+ * Kept in its own stylesheet (imported only by the editor slot) so the first
+ * screen never ships CSS for a dialog that is not open. Colours come from the
+ * same tokens the deck uses (`--cx-*`), so the editor reads as part of the
+ * workbench rather than a pasted-in widget.
+ */
+
+.editor-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  color: var(--cx-text, #1f2328);
+}
+
+.editor-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: baseline;
+}
+
+.editor-muted {
+  font-size: 12px;
+  color: var(--cx-muted, #6a737d);
+  overflow-wrap: anywhere;
+}
+
+.editor-h4 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.editor-banner {
+  margin: 0;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: rgba(56, 139, 253, 0.12);
+  font-size: 12px;
+}
+
+.editor-banner-warn {
+  background: rgba(212, 123, 0, 0.16);
+}
+
+.editor-split {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+
+@media (min-width: 720px) {
+  .editor-split {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+}
+
+.editor-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  border: 1px solid var(--cx-border, #d0d7de);
+  border-radius: 8px;
+  padding: 8px;
+}
+
+.editor-pane-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.editor-preview-body {
+  display: flex;
+  min-height: 220px;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  border-radius: 6px;
+}
+
+.editor-preview-img {
+  max-width: 100%;
+  max-height: 320px;
+  object-fit: contain;
+}
+
+.editor-canvas-body {
+  position: relative;
+  min-height: 360px;
+}
+
+.editor-canvas-host {
+  min-height: 340px;
+  min-width: 0;
+  /* Ketcher measures its container; a zero-height host renders nothing. */
+  height: 340px;
+}
+
+.editor-canvas-host > * {
+  height: 100%;
+}
+
+.editor-error {
+  color: #b3261e;
+  font-size: 13px;
+}
+
+.editor-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.editor-confirm {
+  border: 1px solid var(--cx-border, #d0d7de);
+  border-radius: 8px;
+  padding: 10px;
+  background: var(--cx-surface, #f6f8fa);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.editor-confirm-actions {
+  display: flex;
+  gap: 8px;
+}

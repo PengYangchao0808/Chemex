@@ -209,12 +209,16 @@ def test_render_returns_theme_neutral_svg(client):
     value = response.json()["value"]
     assert value["svg"].startswith("<svg")
     assert 'width="320px"' in value["svg"]
-    assert value["alignment"] == "native"
+    # This structure has no molblock, only a SMILES: the honest alignment answer
+    # is "generated" (coordinates had to be invented), not "native". The W1-A stub
+    # claimed "native"; W2-A's real renderer reports what actually happened.
+    assert value["alignment"] == "generated"
     assert value["matched_atoms"] == []
     assert value["depiction"] == STRUCTURE["depiction"]
 
 
-def test_render_alignment_is_unsupported(client):
+def test_render_alignment_reports_no_match_for_an_unknown_template(client):
+    """Alignment is implemented now (W2-A); an unresolvable template is a result, not an error."""
     response = client.post(
         "/api/v2/chem/render",
         json={
@@ -226,8 +230,13 @@ def test_render_alignment_is_unsupported(client):
             "height": 240,
         },
     )
-    assert response.status_code == 501
-    assert response.json()["error"]["code"] == "unsupported"
+    assert response.status_code == 200, response.text
+    value = response.json()["value"]
+    # The template does not exist on this paper, so the renderer must say so
+    # instead of inventing an alignment or failing the whole render.
+    assert value["alignment"] == "no_match"
+    assert value["matched_atoms"] == []
+    assert value["svg"].startswith("<svg")
 
 
 def test_render_without_a_structure_is_rejected(client):

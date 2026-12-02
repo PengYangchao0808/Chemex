@@ -18,6 +18,12 @@
 contracts/v2/fixtures/*.baseline.review-package.json binary
 benchmark/fixtures/**/*.review-package.json binary
 
+# Binary chemistry formats used as clipboard byte fixtures. Their SHA-256 is
+# recorded in apps/clipboard/fixtures/manifest.json, so they must round-trip
+# through git byte-for-byte (a text rule could rewrite CR/LF inside them).
+apps/clipboard/fixtures/*.cdx binary
+apps/clipboard/fixtures/*.mdlct binary
+
 # Generated/derived text that is still fine to normalize.
 *.json text eol=lf
 *.yml text eol=lf

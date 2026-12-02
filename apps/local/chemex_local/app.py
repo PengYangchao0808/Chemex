@@ -36,13 +36,13 @@ LOCAL_ACTOR: dict[str, str] = {
     "display_name": "Local Reviewer",
 }
 
-#: Capabilities the local service can honestly claim in wave 0. OCSR and the
-#: native clipboard stay ``false`` until W2-C / W2-D land (00-decisions D2).
+#: Capabilities the local service can honestly claim. The native clipboard stays
+#: ``false`` until a Windows bridge is verified on a real ChemDraw (W2-C).
 LOCAL_CAPABILITIES: dict[str, bool] = {
     "workspace_write": True,
     "review": True,
     "native_clipboard": False,
-    "ocsr": False,
+    "ocsr": True,
     "export_patch": True,
     "publish": True,
 }

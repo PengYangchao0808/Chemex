@@ -1,0 +1,138 @@
+{
+  "alanine.stereo.smi": {
+    "bytes": 16,
+    "expected": {
+      "atom_count": 6,
+      "canonical_smiles": "C[C@H](N)C(=O)O",
+      "has_2d_coordinates": true
+    },
+    "format": "smiles",
+    "generated_at": "2026-12-02T06:26:32Z",
+    "note": "SMILES; the parser generates 2D coordinates for this input",
+    "provenance": "rdkit",
+    "sha256": "165e1c915014e8d87798cd6d6da7f5ae1a3cf5f0de465e7c20e47e1712b31539",
+    "versions": {
+      "indigo": "1.27.0.0-ge9b67c48c-x86_64-win-msvc-1942",
+      "rdkit": "2026.03.3"
+    }
+  },
+  "alanine.stereo.v2000.mol": {
+    "bytes": 571,
+    "expected": {
+      "atom_count": 6,
+      "canonical_smiles": "C[C@H](N)C(=O)O",
+      "has_2d_coordinates": true
+    },
+    "format": "molfile",
+    "generated_at": "2026-12-02T06:26:32Z",
+    "note": "RDKit V2000 Molblock, 2D coordinates, wedge stereo",
+    "provenance": "rdkit",
+    "sha256": "d145833753647cbd0cdf4dca25fce0493f56349b14bef995d4410c4dc98294e3",
+    "versions": {
+      "indigo": "1.27.0.0-ge9b67c48c-x86_64-win-msvc-1942",
+      "rdkit": "2026.03.3"
+    }
+  },
+  "alanine.stereo.v3000.mol": {
+    "bytes": 539,
+    "expected": {
+      "atom_count": 6,
+      "canonical_smiles": "C[C@H](N)C(=O)O",
+      "has_2d_coordinates": true
+    },
+    "format": "molfile",
+    "generated_at": "2026-12-02T06:26:32Z",
+    "note": "RDKit V3000 Molblock, 2D coordinates, wedge stereo",
+    "provenance": "rdkit",
+    "sha256": "a0b9b81528f80f57145c11bbab591c13802e84a8d2727e839580e3ce2dfc6ef4",
+    "versions": {
+      "indigo": "1.27.0.0-ge9b67c48c-x86_64-win-msvc-1942",
+      "rdkit": "2026.03.3"
+    }
+  },
+  "constructed.multi.mdlct": {
+    "bytes": 886,
+    "expected": {
+      "atom_count": 6,
+      "canonical_smiles": "C[C@H](N)C(=O)O",
+      "has_2d_coordinates": true
+    },
+    "format": "mdlct",
+    "generated_at": "2026-12-02T06:26:32Z",
+    "note": "Two CTABs concatenated with pack_mdlct (Pascal records, no separators)",
+    "provenance": "constructed",
+    "sha256": "0cf4d46073adae7e35a56b10f409d4843111a3e44d8373ea496ac5d3c0c53975",
+    "versions": {
+      "indigo": "1.27.0.0-ge9b67c48c-x86_64-win-msvc-1942",
+      "rdkit": "2026.03.3"
+    }
+  },
+  "constructed.prefixed.mdlct": {
+    "bytes": 891,
+    "expected": {
+      "atom_count": 6,
+      "canonical_smiles": "C[C@H](N)C(=O)O",
+      "has_2d_coordinates": true
+    },
+    "format": "mdlct",
+    "generated_at": "2026-12-02T06:26:32Z",
+    "note": "Same two CTABs, with the optional literal 'MDLCT' prefix",
+    "provenance": "constructed",
+    "sha256": "e327381fcbdfafe7efc040cf444f4f938261edfcc6b42312cf0f6f0dbf0cc084",
+    "versions": {
+      "indigo": "1.27.0.0-ge9b67c48c-x86_64-win-msvc-1942",
+      "rdkit": "2026.03.3"
+    }
+  },
+  "indigo.alanine.cdx": {
+    "bytes": 657,
+    "expected": {
+      "atom_count": 6,
+      "canonical_smiles": "C[C@H](N)C(=O)O",
+      "has_2d_coordinates": true
+    },
+    "format": "cdx",
+    "generated_at": "2026-12-02T06:26:32Z",
+    "note": "CDX stream written by Indigo 1.27.0 b64cdx(); NOT captured from ChemDraw",
+    "provenance": "indigo-writer",
+    "sha256": "3eef06f611cf7e98e136f5fd6b76fa963ba01f30bfd4f401812dfee0f66092de",
+    "versions": {
+      "indigo": "1.27.0.0-ge9b67c48c-x86_64-win-msvc-1942",
+      "rdkit": "2026.03.3"
+    }
+  },
+  "indigo.alanine.cdxml": {
+    "bytes": 2091,
+    "expected": {
+      "atom_count": 6,
+      "canonical_smiles": "C[C@H](N)C(=O)O",
+      "has_2d_coordinates": true
+    },
+    "format": "cdxml",
+    "generated_at": "2026-12-02T06:26:32Z",
+    "note": "CDXML written by Indigo 1.27.0 cdxml(); NOT captured from ChemDraw",
+    "provenance": "indigo-writer",
+    "sha256": "8d11e6e56a174ae60edc9f15bd6028cdd20e2d10d509962db7412932a83c7197",
+    "versions": {
+      "indigo": "1.27.0.0-ge9b67c48c-x86_64-win-msvc-1942",
+      "rdkit": "2026.03.3"
+    }
+  },
+  "indigo.alanine.mdlct": {
+    "bytes": 544,
+    "expected": {
+      "atom_count": 6,
+      "canonical_smiles": "C[C@H](N)C(=O)O",
+      "has_2d_coordinates": true
+    },
+    "format": "mdlct",
+    "generated_at": "2026-12-02T06:26:32Z",
+    "note": "MDLCT container written by Indigo 1.27.0 saveMDLCT(); reference framing",
+    "provenance": "indigo-writer",
+    "sha256": "e48569f1e234176beba3260da0051803620f8df531ee749b16ea0f8c081fa22b",
+    "versions": {
+      "indigo": "1.27.0.0-ge9b67c48c-x86_64-win-msvc-1942",
+      "rdkit": "2026.03.3"
+    }
+  }
+}

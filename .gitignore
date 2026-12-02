@@ -62,10 +62,17 @@ apps/web/.vite/
 apps/web/test-results/
 apps/web/playwright-report/
 apps/web/.tsbuildinfo
+# Ketcher static assets are staged from node_modules by scripts/stage-ketcher.mjs
+# (~20 MB of Indigo WASM). They are build inputs, never committed.
+apps/web/public/ketcher/
+# Throwaway bundles the Ketcher build/e2e harnesses generate next to their specs.
+apps/web/tests/**/.e2e-dist/
+apps/web/tests/**/.probe-dist/
 apps/cloud/node_modules/
 apps/cloud/.wrangler/
 apps/cloud/dist/
 apps/clipboard/node_modules/
+apps/clipboard/.pytest_cache/
 .pnpm-store/
 # Human UAT output (screenshots, traces) stays local
 apps/web/e2e-artifacts/

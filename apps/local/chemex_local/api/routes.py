@@ -151,6 +151,20 @@ def register_routes(app: FastAPI, ws: Workspace | None = None) -> None:
     # Install the envelope handlers even without a workspace: a misconfigured
     # service must still answer `{ok:false,error:{...}}`, never a bare 404 body.
     install_error_handlers(app)
+
+    # W2-D: OCSR registers before the workspace check because the multipart
+    # "paste an image" entry needs no workspace at all; only the crop-box entry
+    # resolves one, and it degrades to a structured error when there is none.
+    from ..ocsr import register_ocsr_routes
+
+    register_ocsr_routes(app, workspace)
+
+    # W2-C: clipboard text parsing plus the Windows native bridge. Stateless and
+    # process-local, so it also registers before the workspace check.
+    from ..clipboard.routes import register_clipboard_routes
+
+    register_clipboard_routes(app, workspace)
+
     if workspace is None:
         app.state.features["workspace"] = False
         app.state.features["workspace_reason"] = (
@@ -170,6 +184,14 @@ def register_routes(app: FastAPI, ws: Workspace | None = None) -> None:
     from .review_routes import register_review_routes
 
     register_review_routes(app, workspace)
+
+    # W2-A: real depiction (native render + template alignment + pose). The stub
+    # POST /chem/render in content_routes answered 501 for alignment requests;
+    # register_depiction_routes replaces that path, so it must run last and
+    # before the SPA mount.
+    from ..depiction.routes import register_depiction_routes
+
+    register_depiction_routes(app, workspace)
 
 
 def _register_catalog(app: FastAPI, workspace: Workspace) -> None:

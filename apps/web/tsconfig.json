@@ -18,7 +18,9 @@
     "isolatedModules": true,
     "verbatimModuleSyntax": false,
     "noEmit": true,
-    "types": ["vitest/globals"]
+    // `node` is needed by the build/e2e harnesses (child_process, fs, path) and
+    // the asset-staging script; without it `tsc --noEmit` rejects those files.
+    "types": ["vitest/globals", "node"]
   },
   "include": ["src", "tests"],
   "exclude": ["node_modules", "dist"]

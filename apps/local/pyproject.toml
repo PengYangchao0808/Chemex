@@ -25,6 +25,11 @@ dependencies = [
   # contracts/review-package.schema.json, so this is a hard runtime dependency,
   # not a dev convenience.
   "jsonschema>=4",
+  # The OCSR layer (W2-D) depends on Pillow for pixel extraction/digests and
+  # RDKit to convert predicted molfiles to V3000. Both were present in the dev
+  # image before, but a clean install must pull them.
+  "Pillow>=10",
+  "rdkit>=2023.9",
 ]
 
 [project.optional-dependencies]
