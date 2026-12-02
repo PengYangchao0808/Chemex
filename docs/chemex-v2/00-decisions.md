@@ -136,6 +136,22 @@ $PY='C:\Users\彭扬超\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\pytho
 4. 交付 `docs/chemex-v2/STATUS.md` 追加一段：做了什么、跑通的命令与计数、阻塞项、下一步。
 5. 不留 TODO 占位实现、不留不可达代码。
 
+### D7.1 · 跑 benchmark 会打碎 V1 回归（Lead 实测的坑）
+
+`tests/regression/test_reports.py` 会扫描 `benchmark/runs/*` 与 `benchmark/reports/*`，并断言
+「已提交的报告 == 现在重新生成的结果」。因此**在本地多跑一次 `benchmark/run.py`（尤其用新的
+`--run-id`）就会让 V1 的 143 变成 141**。`benchmark/runs/*` 被 gitignore，所以这不是提交内容的问题，
+是本地状态的污染。
+
+纪律：任何任务在**最后**跑 benchmark 门禁时，必须
+
+1. 用 `--resume` 复用已有 run，或
+2. 跑完把新建的 `benchmark/runs/<新 run-id>` 删掉，或
+3. 重新生成 `benchmark/reports/*` 并接受报告改动（会改 V1 已提交产物，不推荐）。
+
+并在自己的报告里写明用了哪种。Lead 复核时一律重跑 `pytest tests/chemistry tests/skill tests/regression -q`
+确认回到 **143**。
+
 ## D8 · 代码约定
 
 - Node 侧 ESM（`.mjs`/`.js` 均 `type: module` 继承根 `package.json`）。浏览器侧 TSX。

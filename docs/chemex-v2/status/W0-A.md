@@ -97,7 +97,22 @@
 3. Python 侧原以为 `journal-chain.json` 是键值对象，实为 JSON 数组；已按数组解析并兼容两种形态。
 4. Python 侧不能断言 `next_version` 算术 —— JSON Schema 表达不了，改为断言 schema 能表达的 `actor` 缺失，并在测试注释里写明算术规则的归属。
 
-## 6. 遗留风险
+## 6. 集成修正（Lead，提交 51f53d7）
+
+**基线副本的字节稳定性**：`.gitattributes` 原本规定 `*.json text eol=lf`，而 `p05.baseline.review-package.json`
+在工作区里是 CRLF（与 `benchmark/fixtures/.../paper-p05.review-package.json` 逐字节相同，sha256 `310f4436…`）。
+若不做处理，新克隆会把 CRLF 归一成 LF，`legacy.baseline_sha256` 立刻对不上。已加规则：
+
+```
+contracts/v2/fixtures/*.baseline.review-package.json binary
+benchmark/fixtures/**/*.review-package.json binary
+```
+
+并补了一条测试 `p05: the archived baseline digest matches its own bytes` —— 它**重新计算**归档文件摘要再与
+`legacy.baseline_sha256` 比对，而不是信任字面量，所以换机器/换克隆也成立。
+JS 门禁因此从 28 增至 **29**。
+
+## 7. 遗留风险
 
 - `runtime.mjs` 77 kB 是**逐字段展开、无 `$ref` 依赖**的写法；功能正确但与 `schemas/` 有重复定义，将来改字段需同步两处。已在 `contracts/v2/README.md` 之外由 Lead 记录，W1-A 起一律以 `runtime.mjs` 为唯一运行时权威。
 - `canonicalJson` 对 `-0.0` 输出 `0`，与 JCS 一致；但 Python `json` 无法区分 `-0.0`，只影响哈希无关的展示。

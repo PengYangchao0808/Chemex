@@ -39,6 +39,7 @@ const CONFIG_DEFAULTS = Object.freeze({
   pythonPath: DEFAULT_PYTHON_PATH,
   chemdataRoot: '',
   workspaceRoot: '',
+  projectId: 'proj_public_demo',
   ocsrEndpointEnv: 'CHEMDATA_OCSR_ENDPOINT',
   ocsrApiKeyEnv: 'CHEMDATA_OCSR_KEY',
   maxConcurrency: 4,
@@ -50,6 +51,7 @@ const CONFIG_SPEC = Object.freeze({
   pythonPath: { type: 'string' },
   chemdataRoot: { type: 'string' },
   workspaceRoot: { type: 'string' },
+  projectId: { type: 'string' },
   ocsrEndpointEnv: { type: 'string' },
   ocsrApiKeyEnv: { type: 'string' },
   maxConcurrency: { type: 'integer', minimum: 1 },
@@ -109,7 +111,8 @@ export function resolvePaths(config) {
     ? join(config.chemdataRoot, 'skills', 'chemdata', 'scripts')
     : join(PACKAGE_DIR, 'skills', 'chemdata', 'scripts')
   const workspaceRoot = config.workspaceRoot || join(tmpdir(), 'chemdata-workspace')
-  return { packageDir: PACKAGE_DIR, scriptsDir, workspaceRoot }
+  const projectId = config.projectId || 'proj_public_demo'
+  return { packageDir: PACKAGE_DIR, scriptsDir, workspaceRoot, projectId }
 }
 
 /**

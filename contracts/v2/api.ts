@@ -7,7 +7,7 @@
  */
 
 import type {
-  Actor, Claim, ClipboardPayload, Counts, ExportFormat, Id, ISOTime, LiveEvent, Mol,
+  Claim, ClipboardPayload, Counts, ExportFormat, Id, ISOTime, LiveEvent, Mol,
   OcsrInput, Patch, PatchResult, Paper, Project, Proposal, Reaction, ReactionRef, Ref,
   RenderRequest, RenderResult, ReviewCommand, ReviewEvent, Session, Status,
   StructureCandidate,

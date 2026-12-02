@@ -1,0 +1,400 @@
+/**
+ * L4 — the audit deck.
+ *
+ * One card per entry: header (entry, status, abnormality count), white reaction
+ * scheme, fields + evidence, and a decision bar that never disappears. All input
+ * paths (keyboard, bar buttons, Motion swipe) call `dispatchCommand`, and
+ * `dispatchCommand` is the only function that talks to the adapter.
+ *
+ * Write protocol (§3.3 rules 1-3):
+ *  - one user action -> one `ReviewCommand` -> one `client_op_id`;
+ *  - a retry reuses the same `client_op_id` so the service can dedupe;
+ *  - nothing advances before the ACK; a failure keeps the draft and shows why;
+ *  - a late ACK only updates the reaction it belongs to (we navigate on ACK, and
+ *    every state write is keyed by this card's reaction id).
+ */
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import type { DataAdapter, ReactionQuery } from '../../../../contracts/v2/api'
+import type {
+  DecisionTag, Operation, Reaction, ReviewCommand,
+} from '../../../../contracts/v2/model'
+import { describeApiFailure, isChemexApiError } from '../adapters/local/errors'
+import { EvidencePanel } from '../evidence/EvidencePanel'
+import { FieldsPanel } from '../evidence/FieldsPanel'
+import { StatusChip, abnormalCount } from '../shell/StatusChip'
+import { useAsyncData } from '../shell/useAsyncData'
+import { DeckFigure } from './DeckFigure'
+import { DecisionBar } from './DecisionBar'
+import { FlagMenu, type FlagMenuChoice } from './FlagMenu'
+import { SwipeCard } from './SwipeCard'
+import { buildVerifyChecks, newClientOpId, type DeckIntent, type Overlay } from './commands'
+import {
+  clearDraft, defaultDraftStorage, loadDraft, saveDraft, type DeckDraft, type DraftIntent,
+} from './draft'
+import type { EditorSlot, EditorSlotContext } from './editorSlot'
+import { useClaim } from './useClaim'
+import { useDeckCommands } from './useDeckCommands'
+import './deck.css'
+
+export interface AuditDeckProps {
+  adapter: DataAdapter
+  projectId: string
+  paperId: string
+  reactionId: string
+  editorSlot?: EditorSlot
+  /** Route change out of the deck. Defaults to mutating `location.hash`. */
+  onExit?: (targetPath: string) => void
+  claimHeartbeatMs?: number
+  /** Injectable storage for the refresh-safe draft (`sessionStorage` by default). */
+  draftStorage?: Storage | null
+  /** Actor id recorded in the verify reason; defaults to the local reviewer. */
+  actorId?: string
+}
+
+type WriteIntent = Extract<DeckIntent, { kind: 'verify' | 'flag' | 'reject' | 'undo' }>
+
+const SIBLING_QUERY: ReactionQuery = {
+  cursor: null, limit: 200, status: null, abnormal_only: false, scope_label: null,
+}
+
+function entryPath(projectId: string, paperId: string, reactionId: string): string {
+  return `/p/${encodeURIComponent(projectId)}/paper/${encodeURIComponent(paperId)}/r/${encodeURIComponent(reactionId)}`
+}
+
+function toDraftIntent(intent: WriteIntent, reaction: Reaction, actorId: string): DraftIntent | null {
+  switch (intent.kind) {
+    case 'verify':
+      return { kind: 'verify', checks: buildVerifyChecks(reaction, actorId) }
+    case 'flag':
+      return { kind: 'flag', tag: intent.tag, note: null }
+    case 'reject':
+      return { kind: 'reject', tag: intent.tag, note: intent.note }
+    case 'undo':
+      return null // filled in by the caller, which knows the target event id
+  }
+}
+
+function toOperation(intent: DraftIntent): Operation {
+  switch (intent.kind) {
+    case 'verify':
+      return { kind: 'verify', checks: intent.checks }
+    case 'flag':
+      return { kind: 'flag', tag: intent.tag, note: intent.note }
+    case 'reject':
+      return { kind: 'reject', tag: intent.tag, note: intent.note }
+    case 'undo':
+      return { kind: 'undo', target_event_id: intent.target_event_id }
+  }
+}
+
+function sameDraftIntent(left: DraftIntent, right: DraftIntent): boolean {
+  return JSON.stringify(left) === JSON.stringify(right)
+}
+
+export function AuditDeck({
+  adapter, projectId, paperId, reactionId, editorSlot, onExit,
+  claimHeartbeatMs, draftStorage, actorId = 'local-dev',
+}: AuditDeckProps) {
+  const ref = useMemo(() => ({ project_id: projectId, paper_id: paperId }), [projectId, paperId])
+  const detail = useAsyncData(`deck:${reactionId}`, () =>
+    adapter.getReaction({ ...ref, reaction_id: reactionId }))
+  const paperState = useAsyncData(`deck-paper:${paperId}`, () => adapter.getPaper(ref))
+  const siblings = useAsyncData(`deck-siblings:${paperId}`, () => adapter.listReactions(ref, SIBLING_QUERY))
+  const claim = useClaim(adapter, ref, claimHeartbeatMs === undefined ? {} : { heartbeatMs: claimHeartbeatMs })
+  const storage = useMemo(() => (
+    draftStorage === undefined ? defaultDraftStorage() : draftStorage
+  ), [draftStorage])
+
+  const [optimistic, setOptimistic] = useState<Reaction | null>(null)
+  const [overlay, setOverlay] = useState<Overlay>('none')
+  const [zoomed, setZoomed] = useState(false)
+  const [pending, setPending] = useState<{ intent: DraftIntent; clientOpId: string } | null>(null)
+  const [draft, setDraft] = useState<DeckDraft | null>(() => loadDraft(storage, reactionId))
+  const [error, setError] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
+  const [lastEventId, setLastEventId] = useState<string | null>(null)
+  const [focusEvidenceIds, setFocusEvidenceIds] = useState<string[]>([])
+  const [focusedParticipantId, setFocusedParticipantId] = useState<string | null>(null)
+
+  const reaction = optimistic ?? detail.data?.reaction ?? null
+  const reactionRef = useRef<Reaction | null>(reaction)
+  reactionRef.current = reaction
+  const claimRef = useRef(claim.claim)
+  claimRef.current = claim.claim
+  const pendingRef = useRef(false)
+  const exitRef = useRef(onExit)
+  exitRef.current = onExit
+
+  useEffect(() => {
+    // A later card load (J/K) replaces the previous post-image.
+    setOptimistic(null)
+    setError(null)
+    setNotice(null)
+    setFocusEvidenceIds([])
+    setDraft(loadDraft(storage, reactionId))
+  }, [reactionId, storage])
+
+  const leaveTo = useCallback((path: string) => {
+    if (exitRef.current) exitRef.current(path)
+    else if (typeof window !== 'undefined') window.location.hash = `#${path}`
+  }, [])
+
+  const entries = siblings.data?.items ?? []
+  const advance = useCallback((direction: -1 | 1): void => {
+    const list = entries
+    const index = list.findIndex((entry) => entry.reaction_id === reactionId)
+    const target = index === -1 ? undefined : list[direction > 0 ? index + 1 : index - 1]
+    if (target) {
+      leaveTo(entryPath(projectId, paperId, target.reaction_id))
+      return
+    }
+    setNotice(direction > 0 ? 'Last entry in this paper.' : 'First entry in this paper.')
+  }, [entries, reactionId, projectId, paperId, leaveTo])
+
+  const submitIntent = useCallback(async (intent: WriteIntent, retryDraft: DeckDraft | null = null): Promise<void> => {
+    // One user action = one command: a second decision while an ACK is in flight
+    // is ignored rather than queued, so the operator cannot double-submit.
+    if (pendingRef.current) return
+    const current = reactionRef.current
+    const heldClaim = claimRef.current
+    if (!current) return
+    if (!heldClaim) {
+      setError('No review lease — re-claim the paper before submitting.')
+      return
+    }
+
+    const targetEventId = intent.kind === 'undo' ? lastEventId : null
+    if (intent.kind === 'undo' && !targetEventId) {
+      setError('Nothing to undo in this session.')
+      return
+    }
+    const built: DraftIntent | null = intent.kind === 'undo' && targetEventId
+      ? { kind: 'undo', target_event_id: targetEventId }
+      : toDraftIntent(intent, current, actorId)
+    if (!built) return
+
+    const reusable = retryDraft && sameDraftIntent(retryDraft.intent, built) ? retryDraft : null
+    const record: DeckDraft = {
+      reaction_id: reactionId,
+      client_op_id: reusable?.client_op_id ?? newClientOpId(),
+      expected_version: reusable?.expected_version ?? current.version,
+      intent: built,
+      created_at: new Date().toISOString(),
+      last_error: null,
+    }
+    // Persist before the request leaves: an offline submit must not lose the draft.
+    saveDraft(storage, record)
+    setDraft(record)
+    setPending({ intent: built, clientOpId: record.client_op_id })
+    pendingRef.current = true
+    setError(null)
+
+    const command: ReviewCommand = {
+      project_id: projectId,
+      paper_id: paperId,
+      reaction_id: reactionId,
+      client_op_id: record.client_op_id,
+      claim_id: heldClaim.claim_id,
+      expected_version: record.expected_version,
+      operation: toOperation(built),
+    }
+
+    try {
+      const ack = await adapter.submit(command)
+      clearDraft(storage, reactionId)
+      setDraft(null)
+      setPending(null)
+      pendingRef.current = false
+      setOptimistic(ack.event.after)
+      setError(null)
+      if (built.kind === 'undo') {
+        setLastEventId(null)
+        setNotice('Undo committed — the previous decision is compensated.')
+        return
+      }
+      setLastEventId(ack.event.event_id)
+      setNotice(`${built.kind} committed at v${ack.event.next_version}.`)
+      advance(1)
+    } catch (caught) {
+      const message = describeApiFailure(caught)
+      const kept: DeckDraft = { ...record, last_error: message }
+      saveDraft(storage, kept)
+      setDraft(kept)
+      setPending(null)
+      pendingRef.current = false
+      setError(message)
+      if (isChemexApiError(caught) && (caught.code === 'claim_expired' || caught.code === 'claim_required')) {
+        claim.reclaim()
+      }
+    }
+  }, [adapter, actorId, advance, claim, lastEventId, paperId, projectId, reactionId, storage])
+
+  const dispatchCommand = useCallback((intent: DeckIntent): void => {
+    switch (intent.kind) {
+      case 'close-overlay':
+        setOverlay('none')
+        return
+      case 'open-flag-menu':
+        setOverlay('flag-menu')
+        return
+      case 'edit':
+        setOverlay('editor')
+        return
+      case 'browse':
+        advance(intent.direction)
+        return
+      case 'skip':
+        // Browsing is not a decision: nothing is written, no draft is kept.
+        advance(1)
+        return
+      case 'verify':
+      case 'flag':
+      case 'reject':
+      case 'undo':
+        void submitIntent(intent)
+        return
+    }
+  }, [advance, submitIntent])
+
+  const effectiveOverlay: Overlay = overlay !== 'none' ? overlay : zoomed ? 'zoom' : 'none'
+  const { onSwipe, lastGesture } = useDeckCommands({
+    enabled: Boolean(reaction) && detail.status === 'ready',
+    overlay: effectiveOverlay,
+    onIntent: dispatchCommand,
+  })
+
+  const chooseFlag = useCallback((choice: FlagMenuChoice): void => {
+    setOverlay('none')
+    void submitIntent(choice.kind === 'flag'
+      ? { kind: 'flag', tag: choice.tag }
+      : { kind: 'reject', tag: choice.tag, note: choice.note })
+  }, [submitIntent])
+
+  const openEditor = useCallback((participantId: string | null): void => {
+    setFocusedParticipantId(participantId)
+    setOverlay('editor')
+  }, [])
+
+  if (detail.status === 'error') {
+    return (
+      <section className="deck" data-testid="audit-deck">
+        <div className="cx-error" role="alert" data-testid="deck-load-error">
+          <p>Could not open entry {reactionId}: {detail.error}</p>
+          <button type="button" className="cx-btn" onClick={detail.reload}>Retry</button>
+        </div>
+      </section>
+    )
+  }
+  if (!reaction) {
+    return (
+      <section className="deck" data-testid="audit-deck">
+        <p className="cx-muted" data-testid="deck-loading">Loading entry…</p>
+      </section>
+    )
+  }
+
+  const editorContext: EditorSlotContext = {
+    projectId,
+    paperId,
+    reactionId,
+    participantId: focusedParticipantId,
+    reaction,
+    close: () => setOverlay('none'),
+  }
+  const editorNode = typeof editorSlot === 'function' ? editorSlot(editorContext) : editorSlot
+
+  return (
+    <section className="deck" data-testid="audit-deck" data-overlay={effectiveOverlay} data-reaction-id={reactionId}>
+      <header className="deck-head" data-testid="deck-head">
+        <div className="deck-head-main">
+          <h2 className="deck-entry" data-testid="deck-entry">Entry {reaction.entry_label}</h2>
+          <StatusChip status={reaction.status} testId="deck-status-head" />
+          <span className="deck-abnormal" data-testid="deck-abnormal">
+            ⚑ {abnormalCount(reaction)} abnormalities
+          </span>
+          <span className="cx-muted" data-testid="deck-version">v{reaction.version}</span>
+        </div>
+        <div className="deck-head-meta">
+          <span className="cx-mono cx-subtle" data-testid="deck-reaction-id">{reaction.reaction_id}</span>
+          <button
+            type="button" className="cx-btn" data-testid="deck-back"
+            onClick={() => leaveTo(`/p/${encodeURIComponent(projectId)}/paper/${encodeURIComponent(paperId)}`)}
+          >
+            Back to entries
+          </button>
+        </div>
+      </header>
+
+      {notice ? <p className="deck-notice" role="status" data-testid="deck-notice">{notice}</p> : null}
+      {lastGesture ? <p className="cx-muted" data-testid="deck-last-gesture">gesture: {lastGesture}</p> : null}
+
+      <SwipeCard onSwipe={onSwipe} disabled={pending !== null}>
+        <DeckFigure
+          adapter={adapter} reaction={reaction} paper={paperState.data}
+          onZoomChange={(next) => setZoomed(next)}
+        />
+        <div className="deck-split" data-testid="deck-split">
+          <FieldsPanel
+            reaction={reaction}
+            onFocusEvidence={setFocusEvidenceIds}
+            onEditStructure={openEditor}
+          />
+          <EvidencePanel reaction={reaction} focusEvidenceIds={focusEvidenceIds} />
+        </div>
+      </SwipeCard>
+
+      <DecisionBar
+        status={reaction.status}
+        version={reaction.version}
+        entryLabel={reaction.entry_label}
+        pending={pending !== null}
+        canUndo={lastEventId !== null}
+        draft={draft}
+        error={error}
+        claimLost={claim.status === 'lost'}
+        claimReady={claim.status === 'held'}
+        onIntent={dispatchCommand}
+        onRetryDraft={() => {
+          const kept = draft
+          if (!kept) return
+          const restored = kept.intent
+          if (restored.kind === 'verify') void submitIntent({ kind: 'verify' }, kept)
+          else if (restored.kind === 'flag') void submitIntent({ kind: 'flag', tag: restored.tag as DecisionTag }, kept)
+          else if (restored.kind === 'reject') void submitIntent({ kind: 'reject', tag: restored.tag, note: restored.note }, kept)
+          else void submitIntent({ kind: 'undo' }, kept)
+        }}
+        onDiscardDraft={() => {
+          clearDraft(storage, reactionId)
+          setDraft(null)
+          setError(null)
+        }}
+        onReclaim={claim.reclaim}
+      />
+
+      {overlay === 'flag-menu' ? (
+        <FlagMenu
+          entryLabel={reaction.entry_label}
+          onChoose={chooseFlag}
+          onClose={() => setOverlay('none')}
+        />
+      ) : null}
+
+      {overlay === 'editor' && editorNode ? (
+        <div className="deck-overlay" data-testid="editor-overlay" role="presentation">
+          <div
+            className="deck-dialog" role="dialog" aria-modal="true"
+            aria-label="Focused molecule editor" data-testid="editor-slot"
+          >
+            <header className="deck-dialog-head">
+              <h3 className="deck-h3">Focused molecule</h3>
+              <button type="button" className="cx-btn" data-testid="editor-close" onClick={() => setOverlay('none')}>
+                Close (Esc)
+              </button>
+            </header>
+            {editorNode}
+          </div>
+        </div>
+      ) : null}
+    </section>
+  )
+}

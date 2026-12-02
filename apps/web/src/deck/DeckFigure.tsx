@@ -1,0 +1,195 @@
+/**
+ * Middle band of the deck card: the reaction scheme on **white**, plus the
+ * in-card source switch (main / SI), zoom, and a context page.
+ *
+ * The figure comes from `adapter.render()` (`/chem/render`, RDKit server-side).
+ * It is carried as a data-URI `<img>` so the SVG cannot script the workbench, and
+ * it sits on an explicitly white surface: a scheme drawn on a dark UI chrome is
+ * unreadable, and the migrated p05 entries have no scheme at all — which the card
+ * says out loud instead of showing an empty box.
+ */
+import { useState } from 'react'
+import type { DataAdapter } from '../../../../contracts/v2/api'
+import type { Paper, Reaction, Source } from '../../../../contracts/v2/model'
+import { pickStructure } from '../catalog/ReactionThumb'
+import { svgDataUri } from '../evidence/svgData'
+import { useAsyncData } from '../shell/useAsyncData'
+
+const ZOOM_STEPS = [1, 1.5, 2, 3] as const
+
+async function blobToDataUri(blob: Blob): Promise<string | null> {
+  const type = blob.type
+  if (type.includes('svg')) {
+    const text = await blob.text()
+    return svgDataUri(text)
+  }
+  if (typeof FileReader === 'undefined') return null
+  return new Promise((resolve) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : null)
+    reader.onerror = () => resolve(null)
+    reader.readAsDataURL(blob)
+  })
+}
+
+function sourceLabel(source: Source): string {
+  return source.kind === 'main' ? 'Main text' : source.kind === 'si' ? 'Supporting info' : source.kind
+}
+
+export function DeckFigure({
+  adapter, reaction, paper, onZoomChange,
+}: {
+  adapter: DataAdapter
+  reaction: Reaction
+  paper: Paper | null
+  onZoomChange: (zoomed: boolean) => void
+}) {
+  const sources = paper?.sources ?? []
+  const [sourceId, setSourceId] = useState<string | null>(sources[0]?.source_id ?? null)
+  const [zoomIndex, setZoomIndex] = useState(0)
+  const [showContext, setShowContext] = useState(false)
+  const [page, setPage] = useState(1)
+
+  const zoom = ZOOM_STEPS[zoomIndex] ?? 1
+  const activeSource = sources.find((source) => source.source_id === sourceId) ?? sources[0] ?? null
+  const picked = pickStructure(reaction)
+
+  const figure = useAsyncData(
+    `figure:${reaction.reaction_id}:${reaction.version}:${picked?.smiles ?? 'none'}`,
+    async () => {
+      if (!picked) return null
+      const rendered = await adapter.render({
+        project_id: reaction.project_id,
+        paper_id: reaction.paper_id,
+        structure: picked.participant.structure.value!,
+        alignment: null,
+        width: 640,
+        height: 240,
+      })
+      return svgDataUri(rendered.svg)
+    },
+  )
+
+  const contextPage = useAsyncData(
+    `context:${reaction.paper_id}:${sourceId ?? 'none'}:${page}:${showContext ? 'on' : 'off'}`,
+    async () => {
+      if (!showContext || !activeSource) return null
+      const blob = await adapter.readPage(
+        { project_id: reaction.project_id, paper_id: reaction.paper_id },
+        activeSource.source_id,
+        page,
+      )
+      return blobToDataUri(blob)
+    },
+  )
+
+  const applyZoom = (next: number): void => {
+    const clamped = Math.min(Math.max(next, 0), ZOOM_STEPS.length - 1)
+    setZoomIndex(clamped)
+    onZoomChange(clamped !== 0)
+  }
+
+  return (
+    <section className="deck-figure" data-testid="deck-figure" aria-label="Reaction scheme">
+      <div className="deck-figure-toolbar">
+        <div className="deck-source-switch" role="group" aria-label="Source">
+          {sources.length === 0 ? (
+            <span className="cx-muted" data-testid="source-none">No source file recorded</span>
+          ) : (
+            sources.map((source) => (
+              <button
+                key={source.source_id}
+                type="button"
+                className="cx-btn"
+                data-testid={`source-${source.kind}`}
+                aria-pressed={activeSource?.source_id === source.source_id}
+                onClick={() => {
+                  setSourceId(source.source_id)
+                  setPage(1)
+                }}
+              >
+                {sourceLabel(source)}
+              </button>
+            ))
+          )}
+        </div>
+        <div className="deck-zoom" role="group" aria-label="Zoom">
+          <button
+            type="button" className="cx-btn" data-testid="zoom-out" aria-label="Zoom out"
+            onClick={() => applyZoom(zoomIndex - 1)} disabled={zoomIndex === 0}
+          >
+            −          </button>
+          <span className="cx-muted" data-testid="zoom-level">{Math.round(zoom * 100)}%</span>
+          <button
+            type="button" className="cx-btn" data-testid="zoom-in" aria-label="Zoom in"
+            onClick={() => applyZoom(zoomIndex + 1)} disabled={zoomIndex === ZOOM_STEPS.length - 1}
+          >
+            +
+          </button>
+          <button
+            type="button" className="cx-btn" data-testid="context-toggle"
+            aria-pressed={showContext}
+            onClick={() => setShowContext((value) => !value)}
+            disabled={!activeSource}
+          >
+            Context page
+          </button>
+        </div>
+      </div>
+
+      <div
+        className="deck-figure-white"
+        data-testid="deck-figure-white"
+        // White surface is part of the contract: schemes are drawn for paper white.
+        style={{ background: '#ffffff' }}
+      >
+        {picked === null ? (
+          <p className="deck-figure-empty" data-testid="figure-unresolved">
+            No structure in the migrated entry — the source cell records SMILES text only.
+          </p>
+        ) : figure.status === 'error' ? (
+          <p className="deck-figure-empty" data-testid="figure-error">
+            Depiction unavailable: {figure.error}
+          </p>
+        ) : figure.status === 'loading' || !figure.data ? (
+          <p className="deck-figure-empty" data-testid="figure-loading" aria-busy="true">Rendering…</p>
+        ) : (
+          <img
+            className="deck-figure-img"
+            data-testid="figure-image"
+            alt={picked.smiles ? `Reaction scheme, product ${picked.smiles}` : 'Reaction scheme'}
+            src={figure.data}
+            style={{ width: `${Math.round(zoom * 100)}%` }}
+          />
+        )}
+      </div>
+
+      {showContext ? (
+        <div className="deck-context" data-testid="deck-context">
+          <div className="deck-context-head">
+            <span className="cx-muted" data-testid="context-label">
+              {activeSource ? `${sourceLabel(activeSource)} · page` : 'No source'} {page}
+            </span>
+            <button
+              type="button" className="cx-btn" data-testid="context-prev"
+              onClick={() => setPage((value) => Math.max(1, value - 1))} disabled={page <= 1}
+            >
+              ‹ prev
+            </button>
+            <button
+              type="button" className="cx-btn" data-testid="context-next" onClick={() => setPage((value) => value + 1)}
+            >
+              next ›            </button>
+          </div>
+          {contextPage.status === 'ready' && contextPage.data ? (
+            <img className="deck-context-img" data-testid="context-image" alt={`Context page ${page}`} src={contextPage.data} />
+          ) : (
+            <p className="cx-muted" data-testid="context-status">
+              {contextPage.status === 'error' ? `Page unavailable: ${contextPage.error}` : 'Loading context page…'}
+            </p>
+          )}
+        </div>
+      ) : null}
+    </section>
+  )
+}

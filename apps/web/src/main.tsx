@@ -1,22 +1,27 @@
 /**
  * main.tsx — browser entry of the ChemEx v0.2.0 review workbench.
  *
- * W0-B scope: this file only proves the shell boots. It renders a placeholder
- * skeleton (title, one Session line, a stable `data-testid="chemex-root"`).
- * The real ProjectCatalog -> PaperCatalog -> ReactionCatalog -> AuditDeck UI is
- * owned by W1-B and will replace <ChemexRoot>'s body.
- *
  * Two consumers import this module:
  *  - the standalone page (index.html -> #root, auto-mounted at the bottom), and
  *  - apps/web/src/mount.tsx (host embedding through `renderChemex`).
  *
- * The Session line reads `GET /api/v2/session` through the Vite same-origin
- * proxy (see vite.config.ts) and degrades to `offline` instead of throwing, so
- * the shell stays usable when the local FastAPI service is not running.
+ * W1-B landed the real four-level shell (`ProjectCatalog -> PaperCatalog ->
+ * ReactionCatalog -> AuditDeck`). This file no longer renders a placeholder: it
+ * owns the two things the shell must NOT own — the session *contract* (fetch +
+ * validate `GET /api/v2/session`, degrade to `offline` instead of throwing) and
+ * the concrete `LocalAdapter` instance handed to the shell.
+ *
+ * The session hook and the wire-payload validator stay exported because the
+ * workbench, the tests and host integrators all reuse them; the shell renders
+ * its own header, so there is exactly one <h1> on the page.
  */
-import { StrictMode, useEffect, useState } from 'react'
+import { StrictMode, useEffect, useMemo, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { createRoot, type Root } from 'react-dom/client'
+
+import type { DataAdapter } from '../../../contracts/v2/api'
+import { LocalAdapter } from './adapters/local/LocalAdapter'
+import { ChemexWorkbench } from './shell/ChemexWorkbench'
 
 /** Capability flags of the local/public session (D: `Session.capabilities`). */
 export interface SessionCapabilities {
@@ -134,65 +139,26 @@ export function useSession(endpoint: string = DEFAULT_SESSION_ENDPOINT): Session
   return state
 }
 
-function sessionLabel(state: SessionState): string {
-  if (state.status === 'loading') return 'Session: connecting…'
-  if (state.status === 'offline') return 'Session: offline'
-  const { actor, mode } = state.session
-  return `Session: ${mode} · ${actor.display_name} (${actor.actor_id})`
+/**
+ * Build the adapter per mount rather than at module scope.
+ *
+ * `LocalAdapter` captures its `fetch` implementation at construction time, so a
+ * module-level singleton would pin whatever `fetch` existed when the module was
+ * first imported — wrong under tests that stub `fetch` per case, and wrong if a
+ * host swaps in an instrumented fetch later. The adapter holds no state, so
+ * constructing one per mount costs nothing.
+ */
+function createAdapter(): DataAdapter {
+  return new LocalAdapter({ baseUrl: '/api/v2' })
 }
 
-const pageStyle = {
-  fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
-  margin: 0,
-  padding: '2rem',
-  color: '#1f2328',
-  background: '#f6f8fa',
-  minHeight: '100vh',
-  boxSizing: 'border-box',
-} as const
-
-const headerStyle = {
-  display: 'flex',
-  flexWrap: 'wrap',
-  alignItems: 'baseline',
-  gap: '0.75rem',
-} as const
-
-const titleStyle = { fontSize: '1.5rem', fontWeight: 600, margin: 0 } as const
-
-const sessionStyle = { margin: 0, fontSize: '0.875rem', color: '#57606a' } as const
-
-const panelStyle = {
-  marginTop: '1.5rem',
-  padding: '1.25rem',
-  border: '1px solid #d0d7de',
-  borderRadius: '8px',
-  background: '#ffffff',
-  fontSize: '0.9375rem',
-  lineHeight: 1.5,
-} as const
-
-/**
- * Placeholder shell. W1-B replaces the panel body with the audit deck; the
- * outer element and its test id stay stable for host embedding and e2e.
- */
-export function ChemexRoot({ sessionEndpoint = DEFAULT_SESSION_ENDPOINT }: ChemexRootProps) {
-  const session = useSession(sessionEndpoint)
+/** Element wrapper keeps the stable `chemex-root` id used by hosts and e2e. */
+export function ChemexRoot({ sessionEndpoint: _sessionEndpoint }: ChemexRootProps) {
+  const adapter = useMemo(createAdapter, [])
   return (
-    <main data-testid="chemex-root" data-chemex-version="0.2.0" style={pageStyle}>
-      <header style={headerStyle}>
-        <h1 style={titleStyle}>ChemEx v0.2.0</h1>
-        <p data-testid="chemex-session" data-session-status={session.status} style={sessionStyle}>
-          {sessionLabel(session)}
-        </p>
-      </header>
-      <section data-testid="chemex-placeholder" style={panelStyle}>
-        <p style={{ margin: 0 }}>Audit workbench scaffold (wave 0). Project → paper → reaction decks land in W1-B.</p>
-        <p style={{ margin: '0.5rem 0 0', color: '#57606a' }}>
-          Local service: http://127.0.0.1:8765 — same-origin proxy at /api and /ws.
-        </p>
-      </section>
-    </main>
+    <div data-testid="chemex-root" data-chemex-version="0.2.0">
+      <ChemexWorkbench adapter={adapter} title="ChemEx v0.2.0" />
+    </div>
   )
 }
 

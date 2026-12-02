@@ -30,6 +30,10 @@ export default defineConfig({
     },
   },
   preview: {
+    // Must be explicit: Vite's preview server defaults to `localhost`, which on
+    // Windows resolves to [::1] only, so Playwright's http://127.0.0.1:4173
+    // webServer probe would be refused and the e2e gate would time out.
+    host: '127.0.0.1',
     port: 4173,
     strictPort: true,
   },

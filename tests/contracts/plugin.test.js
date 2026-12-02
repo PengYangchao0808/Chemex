@@ -7,18 +7,22 @@ import { apply, Config, resolvePaths } from '../../src/index.js'
 import { createMemoryDomain } from '../helpers/memory-domain.js'
 import { REPO_ROOT } from '../helpers/fixtures.js'
 
+// 11 V1 tools + 2 v2→v1 bridge tools added by W1-C (chemdata_project_export,
+// chemdata_export_reviewed) = 13. See docs/chemex-v2/status/W1-C.md §4.
 const EXPECTED_TOOLS = [
   'chemdata_chem',
+  'chemdata_document',
+  'chemdata_export',
+  'chemdata_export_reviewed',
+  'chemdata_feedback',
+  'chemdata_import',
   'chemdata_normalize',
+  'chemdata_ocsr',
+  'chemdata_project_export',
   'chemdata_rgroup',
   'chemdata_render',
-  'chemdata_document',
-  'chemdata_ocsr',
-  'chemdata_import',
   'chemdata_review',
-  'chemdata_export',
   'chemdata_task',
-  'chemdata_feedback',
 ]
 
 function makeCtx({ storage = true, connection = true, skills = true } = {}) {
@@ -301,6 +305,14 @@ test('chemdata_import stores the demo package and chemdata_review reads it back'
   assert.equal(imported.experiments, 6)
   assert.equal(imported.outcomes, 6)
   assert.equal(imported.evidence, 6)
+
+  // W1-C: a validated import is also delivered to the local watcher inbox with a
+  // deterministic import id. Replaying the same fixture is `identical`, so the
+  // assertion accepts both states (the temp workspace survives between runs).
+  assert.equal(imported.inboxError, null)
+  assert.ok(['enqueued', 'identical'].includes(imported.inbox.state))
+  assert.match(imported.inbox.path, /inbox[\\/][a-f0-9]{32}\.json$/)
+  assert.equal(imported.inbox.import_id.length, 32)
 
   const list = await tools.get('chemdata_review').execute({ command: 'list' }, {})
   assert.equal(list.ok, true)

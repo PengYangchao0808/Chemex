@@ -4,9 +4,13 @@ import { ChemexRoot, parseSession } from '../src/main'
 import { mountChemex, unmountChemex } from '../src/mount'
 
 /**
- * W0-B gate evidence: the placeholder shell must render without a running
- * local service, must show the reviewer identity when the service answers, and
- * must be embeddable through mountChemex()/unmountChemex().
+ * Shell smoke gate.
+ *
+ * Originally W0-B evidence for the placeholder skeleton; after W1-B landed the
+ * real four-level workbench this asserts the same contract at the new shape:
+ * the shell renders without a running local service, shows the reviewer
+ * identity when `/api/v2/session` answers, and stays embeddable through
+ * mountChemex()/unmountChemex().
  */
 const SESSION_VALUE = {
   actor: { actor_id: 'local-dev', display_name: 'Local Reviewer' },
@@ -27,11 +31,18 @@ interface FakeResponse {
   json: () => Promise<unknown>
 }
 
-function okSession(): Promise<FakeResponse> {
-  return Promise.resolve({
-    ok: true,
-    status: 200,
-    json: () => Promise.resolve({ ok: true, value: SESSION_VALUE }),
+function envelope(value: unknown): Promise<FakeResponse> {
+  return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ ok: true, value }) })
+}
+
+const EMPTY_PAGE = { items: [], next_cursor: null }
+
+/** Routes by path so the workbench gets a valid Page where a Page is expected. */
+function routedFetch(): ReturnType<typeof vi.fn> {
+  return vi.fn((input: unknown) => {
+    const url = typeof input === 'string' ? input : String(input)
+    if (url.includes('/session')) return envelope(SESSION_VALUE)
+    return envelope(EMPTY_PAGE)
   })
 }
 
@@ -39,18 +50,19 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-describe('ChemEx placeholder shell', () => {
-  it('renders the skeleton and reports the session as offline when the service is down', async () => {
+describe('ChemEx shell', () => {
+  it('renders the workbench and degrades to offline when the service is down', async () => {
     const fetchMock = vi.fn(() => Promise.reject(new Error('connect ECONNREFUSED 127.0.0.1:8765')))
     vi.stubGlobal('fetch', fetchMock)
 
     render(<ChemexRoot />)
 
     expect(screen.getByTestId('chemex-root')).toBeInTheDocument()
+    expect(screen.getByTestId('chemex-workbench')).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('ChemEx v0.2.0')
-    expect(screen.getByTestId('chemex-placeholder')).toBeInTheDocument()
-    expect(await screen.findByText('Session: offline')).toBeInTheDocument()
-    expect(screen.getByTestId('chemex-session')).toHaveAttribute('data-session-status', 'offline')
+    await waitFor(() => {
+      expect(screen.getByTestId('workbench-session')).toHaveAttribute('data-session-status', 'error')
+    })
     expect(fetchMock).toHaveBeenCalledWith(
       '/api/v2/session',
       expect.objectContaining({ headers: { accept: 'application/json' } }),
@@ -58,22 +70,24 @@ describe('ChemEx placeholder shell', () => {
   })
 
   it('shows the reviewer identity once /api/v2/session answers', async () => {
-    vi.stubGlobal('fetch', vi.fn(okSession))
+    vi.stubGlobal('fetch', routedFetch())
 
     render(<ChemexRoot />)
 
     expect(await screen.findByText('Session: local · Local Reviewer (local-dev)')).toBeInTheDocument()
-    expect(screen.getByTestId('chemex-session')).toHaveAttribute('data-session-status', 'ready')
+    expect(screen.getByTestId('workbench-session')).toHaveAttribute('data-session-status', 'ready')
   })
 
   it('mountChemex() renders into a host container and unmountChemex() tears it down', async () => {
-    vi.stubGlobal('fetch', vi.fn(okSession))
+    vi.stubGlobal('fetch', routedFetch())
     const host = document.createElement('div')
     document.body.append(host)
 
     const handle = await mountChemex(host)
     expect(handle.container).toBe(host)
+    // flushSync in renderChemex means the panel is already mounted here.
     expect(host.querySelector('[data-testid="chemex-root"]')).not.toBeNull()
+    expect(host.querySelector('[data-testid="chemex-workbench"]')).not.toBeNull()
     await waitFor(() => {
       expect(host.textContent).toContain('Session: local · Local Reviewer')
     })

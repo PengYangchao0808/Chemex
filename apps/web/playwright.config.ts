@@ -40,7 +40,9 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `vite preview --port ${PREVIEW_PORT} --strictPort`,
+    // `--host 127.0.0.1` is required, not cosmetic: without it Vite preview
+    // binds [::1] only on Windows and the URL probe below is refused.
+    command: `vite preview --port ${PREVIEW_PORT} --strictPort --host 127.0.0.1`,
     url: PREVIEW_URL,
     reuseExistingServer: !isCi,
     timeout: 180_000,

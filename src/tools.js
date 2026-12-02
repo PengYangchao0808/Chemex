@@ -20,6 +20,10 @@ import { mkdir, readFile, readdir, stat, unlink } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, extname, join } from 'node:path'
 import { assertValid, clone, errorEnvelope, fail, loadContracts } from './schema.js'
+import { enqueueReviewPackage } from './chemex-v2/queue.js'
+import { buildSidecar, projectToLegacyPackage, writeProjection } from './chemex-v2/project.js'
+import { exportReviewedRun } from './chemex-v2/export.js'
+import { DEFAULT_PROJECT_ID, readJsonFile, resolveExportDir } from './chemex-v2/paths.js'
 
 const TOOL_TIMEOUT_MS = 120_000
 const OUTPUT_SCHEMA = { type: 'object', additionalProperties: true }
@@ -124,7 +128,31 @@ function taskIdFor(label, nowMs) {
  * @param {object} services
  */
 export function createToolDefinitions(services) {
-  const { config, python, store, review, feedback, exporter, storageState, logger, now = () => Date.now() } = services
+  const { config, python, store, review, feedback, exporter, storageState, logger, paths, now = () => Date.now() } = services
+  const workspaceRoot = paths?.workspaceRoot || config?.workspaceRoot || ''
+  const projectId = config?.projectId || paths?.projectId || DEFAULT_PROJECT_ID
+  const exporterConfig = { ...config, ...(paths ?? {}) }
+
+  /**
+   * Deliver the imported package bytes to the local watcher inbox. The import is
+   * already stored at this point, so a delivery failure is reported as
+   * `inboxError` instead of losing the stored revision.
+   */
+  async function deliverToInbox({ pkg, path }) {
+    if (!workspaceRoot) {
+      return { value: null, error: errorEnvelope(fail('invalid_input', 'the workspace root is not configured')) }
+    }
+    try {
+      const packageBytes = await readFile(path)
+      return {
+        value: enqueueReviewPackage({ workspace: workspaceRoot, packageJson: pkg, packageBytes, projectId }),
+        error: null,
+      }
+    } catch (error) {
+      logger?.warn?.(`chemdata import: inbox delivery failed: ${error?.message || error}`)
+      return { value: null, error: errorEnvelope(error, 'inbox_delivery_failed') }
+    }
+  }
 
   /** Tool body wrapper: turns any thrown error into the structured envelope. */
   const guard = handler => async (args, exec) => {
@@ -384,7 +412,11 @@ export function createToolDefinitions(services) {
         return bad(fail('invalid_input', `cannot parse ${args.path} as JSON: ${error.message}`, { path: args.path }))
       }
       assertValid(loadContracts().reviewPackage, pkg, 'review-package import')
+      // Store first: `putRevision` enforces the remaining package invariants (id
+      // uniqueness, reference resolution, seed-row declaration), so a package the
+      // store rejects is never delivered to the local inbox either.
       const stored = await store.putRevision(pkg, { actor: 'agent' })
+      const inbox = await deliverToInbox({ pkg, path: args.path })
       return ok({
         paperId: stored.paperId,
         runId: stored.runId,
@@ -394,6 +426,8 @@ export function createToolDefinitions(services) {
         evidence: stored.evidence.length,
         templates: stored.templates.length,
         importedFrom: args.path,
+        inbox: inbox.value,
+        inboxError: inbox.error,
       })
     }),
   })
@@ -607,6 +641,104 @@ export function createToolDefinitions(services) {
         return ok({ count: set.count, rows: set.rows, jsonl: set.jsonl })
       }
       return bad(fail('invalid_input', `unsupported feedback command '${args.command}'`))
+    }),
+  })
+
+  // v2 → v1 compatibility bridge (W1-C): DSH keeps owning machine extraction,
+  // humans keep reviewing in the Web app; these two tools only project and export.
+  tools.push({
+    name: 'chemdata_project_export',
+    description:
+      'Project ChemEx v2 Paper/Reaction JSON into a contract-valid V1 ReviewPackage plus a hash-listed sidecar, written under the workspace exports directory with a sha256 manifest.',
+    timeoutMs: TOOL_TIMEOUT_MS,
+    parameters: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        paperFile: { type: 'string', description: 'Path to a v2 Paper JSON file.' },
+        reactionsFile: { type: 'string', description: 'Path to a v2 ReactionFile JSON file (its reactions array is projected).' },
+        runId: { type: 'string', description: 'Run id to project; defaults to the legacy run id carried by the v2 records.' },
+        baselineSha256: { type: 'string', description: 'Expected baseline package sha256; a mismatch is rejected rather than re-labelled.' },
+        revision: { type: 'integer', minimum: 1, description: 'V1 package revision; defaults to the v2 legacy package revision (or 1).' },
+        outDir: { type: 'string', description: 'Output directory; relative paths resolve under <workspace>/exports.' },
+      },
+      required: ['paperFile', 'reactionsFile'],
+    },
+    output: { schema: OUTPUT_SCHEMA, render: textRender },
+    execute: guard(async args => {
+      if (!workspaceRoot) return bad(fail('invalid_input', 'the workspace root is not configured'))
+      const paper = readJsonFile(args.paperFile, 'v2 paper')
+      const reactionFile = readJsonFile(args.reactionsFile, 'v2 reactions')
+      const reactions = Array.isArray(reactionFile) ? reactionFile : reactionFile.reactions
+      const pkg = projectToLegacyPackage({
+        paper,
+        reactions,
+        runId: args.runId,
+        baselineSha256: args.baselineSha256,
+        revision: args.revision,
+      })
+      const sidecar = buildSidecar({ paper, reactions, legacyPackage: pkg, baselineSha256: args.baselineSha256 ?? null })
+      const outDir = resolveExportDir({ workspaceRoot, outDir: args.outDir, paperId: pkg.paperId, runId: pkg.runId })
+      const written = writeProjection({ outDir, legacyPackage: pkg, sidecar })
+      return ok({
+        paperId: pkg.paperId,
+        runId: pkg.runId,
+        revision: pkg.revision,
+        experiments: pkg.experiments.length,
+        outcomes: pkg.outcomes.length,
+        evidence: pkg.evidence.length,
+        flags: pkg.flags.length,
+        sidecar: { path: join(outDir, 'sidecar.json'), entries: sidecar.entryCount, sha256: sidecar.sha256, keyedBy: sidecar.keyedBy },
+        outDir,
+        manifestPath: written.manifestPath,
+        manifest: written.manifest,
+        files: written.files,
+      })
+    }),
+  })
+
+  tools.push({
+    name: 'chemdata_export_reviewed',
+    description:
+      'Export a reviewed run through the existing V1 exporter, optionally filtered to a verified-only projection, and write a bridge manifest whose sha256 values are re-read from the exported files.',
+    timeoutMs: TOOL_TIMEOUT_MS,
+    parameters: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        paperId: { type: 'string', description: 'Paper slug such as p05.' },
+        runId: { type: 'string', description: 'Run id; resolved through the store index and required (ambiguous run ids must name paperId).' },
+        format: {
+          type: 'string',
+          enum: ['review-package', 'experiments', 'ml-dataset', 'rph', 'xlsx'],
+          description: 'Export format (same formats as chemdata_export).',
+        },
+        outDir: { type: 'string', description: 'Output directory override (must stay under <workspace>/exports).' },
+        verifiedOnly: { type: 'boolean', description: 'Project to human_confirmed records only before exporting (default false).' },
+        sidecarFile: { type: 'string', description: 'Path to a sidecar JSON file to copy and hash next to the export.' },
+      },
+      required: ['runId'],
+    },
+    output: { schema: OUTPUT_SCHEMA, render: textRender },
+    execute: guard(async args => {
+      const storageError = requireStorage(store, storageState)
+      if (storageError) return { ok: false, error: storageError }
+      const result = await exportReviewedRun({
+        store,
+        exporter,
+        config: exporterConfig,
+        python,
+        paperId: args.paperId,
+        runId: args.runId,
+        outDir: args.outDir,
+        verifiedOnly: args.verifiedOnly === true,
+        format: args.format || 'review-package',
+        sidecar: args.sidecarFile ? readJsonFile(args.sidecarFile, 'sidecar') : undefined,
+      })
+      if (result.ok !== true) {
+        return { ok: false, error: result.xlsxError ?? errorEnvelope(fail('export_failed', 'the export did not complete')), result }
+      }
+      return ok(result)
     }),
   })
 
