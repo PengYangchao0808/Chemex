@@ -5,7 +5,9 @@
  * button) and *which* participant is focused. W2-B owns what is inside it, so the
  * deck takes an `editorSlot` node or render function and never imports Ketcher.
  */
-import type { Reaction } from '../../../../contracts/v2/model'
+import type { Edit, Reaction } from '../../../../contracts/v2/model'
+
+export type SubmitDeckEdit = (changes: [Edit, ...Edit[]], note?: string | null) => Promise<void>
 
 export interface EditorSlotContext {
   projectId: string
@@ -13,6 +15,8 @@ export interface EditorSlotContext {
   reactionId: string
   participantId: string | null
   reaction: Reaction | null
+  /** The deck's only mutation channel: claim + expected_version + ACK. */
+  submitEdit: SubmitDeckEdit
   close: () => void
 }
 

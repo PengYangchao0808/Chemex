@@ -21,6 +21,9 @@ import { createRoot, type Root } from 'react-dom/client'
 
 import type { DataAdapter } from '../../../contracts/v2/api'
 import { LocalAdapter } from './adapters/local/LocalAdapter'
+import { CloudAdapter } from './adapters/cloud/CloudAdapter'
+import { CloudWorkbench } from './collaboration/CloudWorkbench'
+import { createStructureEditorSlot } from './editor/editorSlot'
 import { ChemexWorkbench } from './shell/ChemexWorkbench'
 
 /** Capability flags of the local/public session (D: `Session.capabilities`). */
@@ -148,16 +151,34 @@ export function useSession(endpoint: string = DEFAULT_SESSION_ENDPOINT): Session
  * host swaps in an instrumented fetch later. The adapter holds no state, so
  * constructing one per mount costs nothing.
  */
-function createAdapter(): DataAdapter {
-  return new LocalAdapter({ baseUrl: '/api/v2' })
+function createAdapter(mode: string): DataAdapter {
+  return mode === 'cloud'
+    ? new CloudAdapter({ baseUrl: '/api/v2' })
+    : new LocalAdapter({ baseUrl: '/api/v2' })
 }
 
 /** Element wrapper keeps the stable `chemex-root` id used by hosts and e2e. */
-export function ChemexRoot({ sessionEndpoint: _sessionEndpoint }: ChemexRootProps) {
-  const adapter = useMemo(createAdapter, [])
+export function ChemexRoot({ sessionEndpoint = DEFAULT_SESSION_ENDPOINT }: ChemexRootProps) {
+  const session = useSession(sessionEndpoint)
+  const mode = session.status === 'ready' && session.session.mode === 'cloud' ? 'cloud' : 'local'
+  const adapter = useMemo(() => createAdapter(mode), [mode])
+  // The local workbench gets the same real Ketcher slot the cloud one builds
+  // internally: every structure edit goes through the deck's `edit` command
+  // (claim + expected_version + client_op_id), never a private write path.
+  const localEditor = useMemo(
+    () => (mode === 'cloud' ? null : createStructureEditorSlot({
+      adapter: adapter as LocalAdapter,
+      draftStorage: typeof window === 'undefined' ? null : window.sessionStorage,
+    })),
+    [adapter, mode],
+  )
   return (
-    <div data-testid="chemex-root" data-chemex-version="0.2.0">
-      <ChemexWorkbench adapter={adapter} title="ChemEx v0.2.0" />
+    <div data-testid="chemex-root" data-chemex-version="0.2.0" data-chemex-mode={mode}>
+      {mode === 'cloud' ? (
+        <CloudWorkbench adapter={adapter as CloudAdapter} title="ChemEx v0.2.0 · public review" />
+      ) : (
+        <ChemexWorkbench adapter={adapter} editorSlot={localEditor?.editorSlot} title="ChemEx v0.2.0" />
+      )}
     </div>
   )
 }

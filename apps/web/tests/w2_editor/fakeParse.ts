@@ -75,6 +75,20 @@ export function createFakeParse(): FakeParse {
         pendingError = null
         throw new Error(message)
       }
+      // SMILES paste: the real service canonicalises it through Indigo; this
+      // double only knows the fixture molecules and says so for anything else.
+      if (input.format === 'smiles') {
+        if (text.trim() !== ETHANOL_SMILES) {
+          throw new Error(`fake /chem/parse: SMILES ${JSON.stringify(text.trim())} is not a known fixture molecule`)
+        }
+        return {
+          structure: mol({ molblock_v3000: ETHANOL_V3000, canonical_smiles: ETHANOL_SMILES }),
+          provider: 'indigo',
+          input_sha256: 'b'.repeat(64),
+          confidence: null,
+          warnings: [],
+        }
+      }
       const block = /\bV2000\b/.test(text) ? v2000ToV3000(text) : text
       if (!/\bV3000\b/.test(block) || !/M\s+V30/.test(block)) {
         throw new Error('fake /chem/parse: input is not a molblock')

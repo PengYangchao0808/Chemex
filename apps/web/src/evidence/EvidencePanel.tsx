@@ -7,34 +7,29 @@
  *  2. the verbatim quote for each anchor, with the anchor's own state;
  *  3. an honest "no anchor" when the migration could not resolve one.
  */
-import type { Reaction } from '../../../../contracts/v2/model'
+import type { Checks, Reaction } from '../../../../contracts/v2/model'
 import { anchorDetail, anchorLabel, anchorState, hasQuote } from './anchors'
-
-const CHECK_KEYS = ['structures', 'conditions', 'outcomes', 'provenance'] as const
+import { ReviewChecksPanel } from './ReviewChecksPanel'
 
 export function EvidencePanel({
-  reaction, focusEvidenceIds,
+  reaction, focusEvidenceIds, checks, onChecksChange, onSaveChecks, checksDisabled = false,
 }: {
   reaction: Reaction
   /** When non-empty, only these evidence rows are emphasised (not hidden). */
   focusEvidenceIds: string[]
+  checks: Checks
+  onChecksChange: (checks: Checks) => void
+  onSaveChecks: (checks: Checks) => void
+  checksDisabled?: boolean
 }) {
   const focus = new Set(focusEvidenceIds)
   return (
     <section className="deck-panel" data-testid="evidence-panel" aria-label="Evidence">
       <h3 className="deck-h3">Checks</h3>
-      <ul className="check-list" data-testid="check-list">
-        {CHECK_KEYS.map((key) => {
-          const check = reaction.checks[key]
-          return (
-            <li key={key} className={`check-row check-${check.result}`} data-check={key} data-result={check.result}>
-              <span className="check-key">{key}</span>
-              <span className="check-result">{check.result}</span>
-              {check.reason ? <span className="check-reason">{check.reason}</span> : null}
-            </li>
-          )
-        })}
-      </ul>
+      <ReviewChecksPanel
+        reaction={reaction} checks={checks} onChange={onChecksChange}
+        onSave={onSaveChecks} disabled={checksDisabled}
+      />
 
       <h3 className="deck-h3">Abnormalities <span className="ev-count" data-testid="abnormal-count">{reaction.auto_flags.length}</span></h3>
       {reaction.auto_flags.length === 0 ? (

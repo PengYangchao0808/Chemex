@@ -16,7 +16,10 @@ import { AuditDeck } from '../../src/deck/AuditDeck'
 import { createStructureEditorSlot } from '../../src/editor/editorSlot'
 import { activeKeyboardScopes } from '../../src/editor/keyboardScope'
 import type { KetcherApi, KetcherLoader } from '../../src/editor/types'
-import { DEMO_PROJECT_ID, FakeAdapter } from '../w1_ui/fakeAdapter'
+import { createFakeParse } from '../w2_editor/fakeParse'
+import {
+  DEMO_PROJECT_ID, FakeAdapter, restoreFakeState, serializeFakeState,
+} from '../w1_ui/fakeAdapter'
 
 export interface HarnessProbe {
   ready: boolean
@@ -34,7 +37,9 @@ declare global {
   }
 }
 
-const adapter = new FakeAdapter()
+const adapter = new FakeAdapter({
+  state: restoreFakeState(window.sessionStorage.getItem('chemex.e2e.fake-state')),
+})
 const firstReaction = adapter.reactionsOf('p05')[0]
 if (!firstReaction) throw new Error('harness: the W1-B fixture has no p05 reactions')
 
@@ -47,6 +52,15 @@ const probe: HarnessProbe = {
   adapter,
 }
 window.__chemexHarness = probe
+
+const submit = adapter.submit.bind(adapter)
+adapter.submit = async (command) => {
+  probe.submits += 1
+  probe.lastSubmission = command
+  const ack = await submit(command)
+  window.sessionStorage.setItem('chemex.e2e.fake-state', serializeFakeState(adapter.state))
+  return ack
+}
 
 /**
  * Injected loader: identical to the dialog's default (`import('./ketcherCanvas')`)
@@ -66,13 +80,8 @@ const loadKetcher: KetcherLoader = async (host, options) => {
 }
 
 const controller = createStructureEditorSlot({
-  adapter: { parseStructure: adapter.parseStructure.bind(adapter), render: adapter.render.bind(adapter) },
-  // The deck owns the real write path in production; here the harness records the
-  // exact submission so the spec can assert what would have been written.
-  submitEdit: async (submission) => {
-    probe.submits += 1
-    probe.lastSubmission = submission
-  },
+  adapter: { parseStructure: createFakeParse().parse, render: adapter.render.bind(adapter) },
+  // No host override: saving must traverse AuditDeck.dispatchCommand.
   loadKetcher,
   draftStorage: null,
 })

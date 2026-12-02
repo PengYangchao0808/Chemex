@@ -20,7 +20,7 @@ import { createServer, type Server } from 'node:http'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { expect, test } from '@playwright/test'
-import { ETHANOL_V2000 } from '../w2_editor/fixtures'
+import { ETHANOL_V2000, ETHANOL_V3000 } from '../w2_editor/fixtures'
 
 const here = fileURLToPath(new URL('.', import.meta.url))
 const distDir = path.join(here, '.e2e-dist')
@@ -153,20 +153,13 @@ test('drawing shortcuts and Ctrl+Z never write a decision', async ({ page }) => 
   await expect(page.getByTestId('structure-editor')).toBeVisible()
 })
 
-// DEFERRED (Wave 2 exit item #1, see docs/chemex-v2/status/W2-B.md).
-//
-// `test.fixme` rather than a silent skip: the deferral shows up in every run.
-// Root cause found by the Lead: this test sets the canvas back to ETHANOL_V2000,
-// which is *the structure already stored on the card*, so the dialog never
-// becomes dirty and the discard prompt can never appear. The premise ("draw one
-// atom so the canvas differs") is right; the code does not implement it.
-test.fixme('Escape asks before discarding and closes without writing', async ({ page }) => {
+test('Escape asks before discarding and closes without writing', async ({ page }) => {
   await openEditor(page)
   await expect(page.getByTestId('editor-ketcher-status')).toHaveText('ready', { timeout: 90_000 })
   // Draw one atom so the canvas differs from the stored structure.
   await page.evaluate(async (v2000: string) => {
     await window.__chemexHarness?.ketcherApi?.setMolecule(v2000)
-  }, ETHANOL_V2000)
+  }, ETHANOL_V3000)
 
   await page.keyboard.press('Escape')
   await expect(page.getByTestId('editor-discard-prompt')).toBeVisible()
@@ -183,10 +176,7 @@ test.fixme('Escape asks before discarding and closes without writing', async ({ 
   expect(probe.scopes).toBe(0)
 })
 
-// DEFERRED (Wave 2 exit item #1). Same root cause as above: with a canvas that
-// never becomes dirty, the Escape branch under test is not exercised, so the
-// per-cycle close assertion races an unchanged state machine.
-test.fixme('20 open/close cycles leave no keyboard scope behind', async ({ page }) => {
+test('20 open/close cycles leave no keyboard scope behind', async ({ page }) => {
   test.setTimeout(240_000)
   await page.goto(`${baseUrl}/harness.html`)
   await expect(page.getByTestId('deck-entry')).toBeVisible()
@@ -194,7 +184,8 @@ test.fixme('20 open/close cycles leave no keyboard scope behind', async ({ page 
   for (let index = 0; index < 20; index += 1) {
     await page.keyboard.press('e')
     await expect(page.getByTestId('structure-editor')).toBeVisible()
-    console.log('cycle', index, 'scopes', await page.evaluate(() => window.__chemexHarness?.keyboardScopes() ?? -1))
+    await expect(page.getByTestId('editor-ketcher-status')).toHaveText('ready', { timeout: 90_000 })
+    expect(await page.evaluate(() => window.__chemexHarness?.keyboardScopes() ?? -1)).toBe(1)
     await page.keyboard.press('Escape')
     // Escape either closes straight away (nothing drawn) or asks first; both are
     // correct, so wait for whichever happens instead of racing the state update.
@@ -217,4 +208,33 @@ test.fixme('20 open/close cycles leave no keyboard scope behind', async ({ page 
   }))
   expect(leftovers.canvases).toBe(0)
   expect(leftovers.submits).toBe(0)
+})
+
+test('structure save uses the deck ACK and survives a hard refresh', async ({ page }) => {
+  await page.goto(`${baseUrl}/harness.html`)
+  await expect(page.getByTestId('deck-verify')).toBeEnabled()
+  await page.getByTestId('field-structure-edit').click()
+  await expect(page.getByTestId('editor-ketcher-status')).toHaveText('ready', { timeout: 90_000 })
+  await page.evaluate(async (v3000: string) => {
+    await window.__chemexHarness?.ketcherApi?.setMolecule(v3000)
+  }, ETHANOL_V3000)
+  await page.getByTestId('editor-save').click()
+  await expect(page.getByTestId('editor-slot')).toHaveCount(0)
+  await expect(page.getByTestId('deck-notice')).toContainText('edit committed at v2')
+  const command = await page.evaluate(() => window.__chemexHarness?.lastSubmission as {
+    operation?: { kind?: string }
+    expected_version?: number
+  })
+  expect(command.operation?.kind).toBe('edit')
+  expect(command.expected_version).toBe(1)
+  await expect(page.getByTestId('deck-version')).toHaveText('v2')
+
+  await page.reload()
+  await expect(page.getByTestId('deck-version')).toHaveText('v2')
+  const persisted = await page.evaluate(() => {
+    const reaction = window.__chemexHarness?.adapter.reactionsOf('p05')[0]
+    const participant = reaction?.products[0] ?? reaction?.reactants[0]
+    return participant?.structure.value?.canonical_smiles
+  })
+  expect(persisted).toBe('CCO')
 })

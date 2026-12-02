@@ -10,8 +10,9 @@
  */
 import { useState } from 'react'
 import type { DataAdapter } from '../../../../contracts/v2/api'
-import type { Paper, Reaction, Source } from '../../../../contracts/v2/model'
+import type { Mol, Paper, Reaction, Source } from '../../../../contracts/v2/model'
 import { pickStructure } from '../catalog/ReactionThumb'
+import { DepictionPreview } from '../depiction/DepictionPreview'
 import { svgDataUri } from '../evidence/svgData'
 import { useAsyncData } from '../shell/useAsyncData'
 
@@ -37,12 +38,14 @@ function sourceLabel(source: Source): string {
 }
 
 export function DeckFigure({
-  adapter, reaction, paper, onZoomChange,
+  adapter, reaction, paper, onZoomChange, onPose, poseDisabled = false,
 }: {
   adapter: DataAdapter
   reaction: Reaction
   paper: Paper | null
   onZoomChange: (zoomed: boolean) => void
+  onPose: (participantId: string, depiction: Mol['depiction']) => void
+  poseDisabled?: boolean
 }) {
   const sources = paper?.sources ?? []
   const [sourceId, setSourceId] = useState<string | null>(sources[0]?.source_id ?? null)
@@ -58,7 +61,7 @@ export function DeckFigure({
     `figure:${reaction.reaction_id}:${reaction.version}:${picked?.smiles ?? 'none'}`,
     async () => {
       if (!picked) return null
-      const rendered = await adapter.render({
+      return adapter.render({
         project_id: reaction.project_id,
         paper_id: reaction.paper_id,
         structure: picked.participant.structure.value!,
@@ -66,7 +69,6 @@ export function DeckFigure({
         width: 640,
         height: 240,
       })
-      return svgDataUri(rendered.svg)
     },
   )
 
@@ -135,6 +137,28 @@ export function DeckFigure({
             Context page
           </button>
         </div>
+        <div className="deck-pose" role="group" aria-label="Depiction pose">
+          <button
+            type="button" className="cx-btn" data-testid="pose-rotate"
+            disabled={!picked || poseDisabled}
+            onClick={() => {
+              if (!picked) return
+              const current = picked.participant.structure.value!.depiction
+              onPose(picked.participant.participant_id, {
+                ...current, rotate_quarters: ((current.rotate_quarters + 1) % 4) as 0 | 1 | 2 | 3,
+              })
+            }}
+          >Rotate 90°</button>
+          <button
+            type="button" className="cx-btn" data-testid="pose-flip-x"
+            disabled={!picked || poseDisabled}
+            onClick={() => {
+              if (!picked) return
+              const current = picked.participant.structure.value!.depiction
+              onPose(picked.participant.participant_id, { ...current, flip_x: !current.flip_x })
+            }}
+          >Flip X</button>
+        </div>
       </div>
 
       <div
@@ -154,13 +178,20 @@ export function DeckFigure({
         ) : figure.status === 'loading' || !figure.data ? (
           <p className="deck-figure-empty" data-testid="figure-loading" aria-busy="true">Rendering…</p>
         ) : (
-          <img
-            className="deck-figure-img"
-            data-testid="figure-image"
-            alt={picked.smiles ? `Reaction scheme, product ${picked.smiles}` : 'Reaction scheme'}
-            src={figure.data}
-            style={{ width: `${Math.round(zoom * 100)}%` }}
-          />
+          <div className="deck-figure-img" data-testid="figure-image" style={{ width: `${Math.round(zoom * 100)}%` }}>
+            <DepictionPreview
+              result={figure.data}
+              fallback={{
+                adapter,
+                request: {
+                  project_id: reaction.project_id, paper_id: reaction.paper_id,
+                  structure: picked.participant.structure.value!, alignment: null, width: 640, height: 240,
+                },
+              }}
+              width={640} height={240}
+              alt={picked.smiles ? `Reaction scheme, product ${picked.smiles}` : 'Reaction scheme'}
+            />
+          </div>
         )}
       </div>
 

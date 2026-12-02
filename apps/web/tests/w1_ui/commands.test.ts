@@ -8,8 +8,8 @@
 import { describe, expect, it } from 'vitest'
 import type { Reaction } from '../../../../contracts/v2/model'
 import {
-  SWIPE_MIN_PX, SWIPE_MIN_RATIO, buildVerifyChecks, classifySwipe, isTextInputTarget,
-  isWriteIntent, newClientOpId, resetClientOpIds, resolveDeckKey,
+  SWIPE_MIN_PX, SWIPE_MIN_RATIO, classifySwipe, isTextInputTarget,
+  isWriteIntent, newClientOpId, resetClientOpIds, resolveDeckKey, validateVerifyChecks,
 } from '../../src/deck/commands'
 import { FakeAdapter } from './fakeAdapter'
 
@@ -36,7 +36,7 @@ describe('deck keyboard map', () => {
   it('J / K browse, E opens the editor, Ctrl+Z undoes', () => {
     expect(key('j')).toEqual({ kind: 'browse', direction: 1 })
     expect(key('K')).toEqual({ kind: 'browse', direction: -1 })
-    expect(key('e')).toEqual({ kind: 'edit' })
+    expect(key('e')).toEqual({ kind: 'open-editor' })
     expect(key('z', { ctrlKey: true })).toEqual({ kind: 'undo' })
     expect(key('z', { metaKey: true })).toEqual({ kind: 'undo' })
     expect(key('Z', { ctrlKey: true, shiftKey: true })).toBeNull()
@@ -107,7 +107,8 @@ describe('deck write intents', () => {
     expect(isWriteIntent({ kind: 'undo' })).toBe(true)
     expect(isWriteIntent({ kind: 'skip' })).toBe(false)
     expect(isWriteIntent({ kind: 'browse', direction: 1 })).toBe(false)
-    expect(isWriteIntent({ kind: 'edit' })).toBe(false)
+    expect(isWriteIntent({ kind: 'open-editor' })).toBe(false)
+    expect(isWriteIntent({ kind: 'edit', changes: [{ kind: 'checks', value: new FakeAdapter().reactionsOf('p05')[0]!.checks }], note: null })).toBe(true)
     expect(isWriteIntent({ kind: 'open-flag-menu' })).toBe(false)
   })
 
@@ -119,16 +120,23 @@ describe('deck write intents', () => {
     expect(first).toMatch(/^op_/)
   })
 
-  it('builds a complete four-check verify payload from the migrated checks', async () => {
+  it('accepts only explicit, sourced human checks and never manufactures a decision', () => {
     const adapter = new FakeAdapter()
     const reaction = adapter.reactionsOf('p05')[0]! as Reaction
-    const checks = buildVerifyChecks(reaction, 'local-dev')
-    expect(Object.keys(checks).sort()).toEqual(['conditions', 'outcomes', 'provenance', 'structures'])
-    // outcomes was `not_reported` with a reason: an "absence verified" is preserved.
-    expect(checks.outcomes.result).toBe('not_reported')
-    expect(checks.outcomes.reason).toContain('n.r.')
-    for (const check of Object.values(checks)) {
-      expect(check.evidence_ids.length > 0 || check.reason !== null).toBe(true)
-    }
+    const evidence = reaction.evidence[0]!.evidence_id
+    const valid = Object.fromEntries(Object.keys(reaction.checks).map((key) => [key, {
+      result: 'matched', evidence_ids: [evidence], reason: null,
+    }])) as Reaction['checks']
+    expect(validateVerifyChecks(valid, new Set([evidence]))).toBeNull()
+    expect(valid.structures.result).toBe('matched')
+
+    const unchecked = { ...valid, structures: { result: 'unchecked', evidence_ids: [], reason: null } } as Reaction['checks']
+    expect(validateVerifyChecks(unchecked, new Set([evidence]))).toContain('Choose a result')
+    const needsFix = { ...valid, outcomes: { result: 'needs_fix', evidence_ids: [evidence], reason: null } } as Reaction['checks']
+    expect(validateVerifyChecks(needsFix, new Set([evidence]))).toContain('needs_fix')
+    const unsourced = { ...valid, provenance: { result: 'matched', evidence_ids: [], reason: ' ' } } as Reaction['checks']
+    expect(validateVerifyChecks(unsourced, new Set([evidence]))).toContain('explicit reason')
+    const foreign = { ...valid, structures: { result: 'matched', evidence_ids: ['ev_missing'], reason: null } } as Reaction['checks']
+    expect(validateVerifyChecks(foreign, new Set([evidence]))).toContain('not on this card')
   })
 })

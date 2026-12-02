@@ -15,7 +15,7 @@
  * `tests/w1_e2e` (jsdom has no layout engine and no pointer pipeline).
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { AuditDeck } from '../../src/deck/AuditDeck'
 import {
@@ -52,6 +52,14 @@ async function waitForLease(): Promise<void> {
   await waitFor(() => expect(screen.queryByTestId('deck-claiming')).toBeNull())
   const verify = screen.getByTestId('deck-verify')
   await waitFor(() => expect(verify).toBeEnabled())
+}
+
+async function resolveAllChecks(): Promise<void> {
+  for (const key of ['structures', 'conditions', 'outcomes', 'provenance']) {
+    await userEvent.selectOptions(screen.getByTestId(`check-result-${key}`), 'matched')
+    await userEvent.selectOptions(screen.getByTestId(`check-evidence-${key}`), ['ev_row13'])
+  }
+  ;(document.activeElement as HTMLElement | null)?.blur()
 }
 
 beforeEach(() => {
@@ -102,7 +110,7 @@ describe('W1-B audit deck', () => {
       />,
     )
     await waitForLease()
-    const image = await screen.findByTestId('figure-image')
+    const image = await screen.findByTestId('depiction-svg')
     expect(image.getAttribute('src')).toMatch(/^data:image\/svg\+xml/)
     expect(screen.getByTestId('evidence-item')).toHaveAttribute('data-evidence-state', 'page')
     // Main/SI switch and in-card context page live inside the card.
@@ -111,9 +119,32 @@ describe('W1-B audit deck', () => {
     expect(await screen.findByTestId('context-image')).toBeInTheDocument()
   })
 
+  it('routes depiction pose changes through edit with expected_version', async () => {
+    const adapter = new FakeAdapter()
+    const stereo = adapter.reactionsOf('paper_stereo_demo')[0]!
+    const submitSpy = vi.spyOn(adapter, 'submit')
+    render(
+      <AuditDeck
+        adapter={adapter} projectId={stereo.project_id} paperId="paper_stereo_demo"
+        reactionId={stereo.reaction_id} onExit={vi.fn()} claimHeartbeatMs={60_000}
+        draftStorage={window.sessionStorage}
+      />,
+    )
+    await waitForLease()
+    await screen.findByTestId('depiction-svg')
+    await userEvent.click(screen.getByTestId('pose-rotate'))
+    await waitFor(() => expect(submitSpy).toHaveBeenCalledTimes(1))
+    const command = submitSpy.mock.calls[0]![0]
+    expect(command.expected_version).toBe(1)
+    expect(command.operation).toMatchObject({ kind: 'edit', changes: [{ kind: 'pose' }] })
+    await waitFor(() => expect(adapter.state.reactions[stereo.reaction_id]!.version).toBe(2))
+    expect(adapter.state.reactions[stereo.reaction_id]!.status).toBe(stereo.status)
+  })
+
   it('verifies from the keyboard with exactly one command', async () => {
     const { adapter, submitSpy, first } = renderDeck()
     await waitForLease()
+    await resolveAllChecks()
     await userEvent.keyboard('d')
     await waitFor(() => expect(submitSpy).toHaveBeenCalledTimes(1))
     const command = submitSpy.mock.calls[0]![0]
@@ -130,6 +161,7 @@ describe('W1-B audit deck', () => {
   it('button and keyboard paths produce the same command shape', async () => {
     const first = renderDeck()
     await waitForLease()
+    await resolveAllChecks()
     await userEvent.click(screen.getByTestId('deck-verify'))
     await waitFor(() => expect(first.submitSpy).toHaveBeenCalledTimes(1))
     const viaButton = first.submitSpy.mock.calls[0]![0]
@@ -137,6 +169,7 @@ describe('W1-B audit deck', () => {
 
     const second = renderDeck()
     await waitForLease()
+    await resolveAllChecks()
     await userEvent.keyboard('d')
     await waitFor(() => expect(second.submitSpy).toHaveBeenCalledTimes(1))
     const viaKey = second.submitSpy.mock.calls[0]![0]
@@ -167,6 +200,7 @@ describe('W1-B audit deck', () => {
       />,
     )
     await waitForLease()
+    await resolveAllChecks()
     await userEvent.keyboard('d')
     await waitFor(() => expect(screen.getByTestId('deck-pending')).toBeInTheDocument())
     expect(onExit).not.toHaveBeenCalled()
@@ -181,6 +215,7 @@ describe('W1-B audit deck', () => {
     const { adapter, submitSpy, onExit, first } = renderDeck()
     await waitForLease()
     adapter.failNext('version_conflict')
+    await resolveAllChecks()
     await userEvent.keyboard('d')
 
     await waitFor(() => expect(screen.getByTestId('deck-error')).toBeInTheDocument())
@@ -201,6 +236,7 @@ describe('W1-B audit deck', () => {
     const { adapter, onExit, first } = renderDeck()
     await waitForLease()
     adapter.setOffline(true)
+    await resolveAllChecks()
     await userEvent.keyboard('d')
     await waitFor(() => expect(screen.getByTestId('deck-error')).toBeInTheDocument())
     expect(screen.getByTestId('deck-error').textContent).toContain('Offline')
@@ -212,6 +248,53 @@ describe('W1-B audit deck', () => {
     await userEvent.click(screen.getByTestId('deck-retry-draft'))
     await waitFor(() => expect(adapter.state.reactions[first]!.status).toBe('verified'))
     expect(window.sessionStorage.getItem(`chemex.deck.draft.${first}`)).toBeNull()
+  })
+
+  it('never auto-matches or invents reasons when D is pressed', async () => {
+    const { submitSpy, first, adapter } = renderDeck()
+    await waitForLease()
+    await userEvent.keyboard('d')
+    expect(submitSpy).not.toHaveBeenCalled()
+    expect(screen.getByTestId('deck-error')).toHaveTextContent('Choose a result')
+    expect(adapter.state.reactions[first]!.checks.structures.result).toBe('unchecked')
+    expect(adapter.state.reactions[first]!.checks.structures.reason).toBeNull()
+  })
+
+  it('blocks needs_fix and saves valid checks through claim/version', async () => {
+    const { submitSpy, first, adapter, onExit } = renderDeck()
+    await waitForLease()
+    await resolveAllChecks()
+    await userEvent.selectOptions(screen.getByTestId('check-result-conditions'), 'needs_fix')
+    ;(document.activeElement as HTMLElement | null)?.blur()
+    await userEvent.keyboard('d')
+    expect(submitSpy).not.toHaveBeenCalled()
+    expect(screen.getByTestId('deck-error')).toHaveTextContent('needs_fix')
+
+    await userEvent.selectOptions(screen.getByTestId('check-result-conditions'), 'matched')
+    await userEvent.click(screen.getByTestId('checks-save'))
+    await waitFor(() => expect(submitSpy).toHaveBeenCalledTimes(1))
+    const command = submitSpy.mock.calls[0]![0]
+    expect(command.expected_version).toBe(1)
+    expect(command.operation.kind).toBe('edit')
+    if (command.operation.kind === 'edit') expect(command.operation.changes[0]!.kind).toBe('checks')
+    await waitFor(() => expect(adapter.state.reactions[first]!.version).toBe(2))
+    expect(adapter.state.reactions[first]!.status).toBe('pending')
+    expect(onExit).not.toHaveBeenCalled()
+  })
+
+  it('saves condition edits through the same command channel', async () => {
+    const { submitSpy, first, adapter } = renderDeck()
+    await waitForLease()
+    await userEvent.click(screen.getByTestId('field-conditions-edit'))
+    const editor = screen.getByTestId('conditions-json')
+    const value = JSON.parse((editor as HTMLTextAreaElement).value) as { atmosphere: { value: string } }
+    value.atmosphere.value = 'argon'
+    fireEvent.change(editor, { target: { value: JSON.stringify(value) } })
+    await userEvent.click(screen.getByTestId('conditions-save'))
+    await waitFor(() => expect(submitSpy).toHaveBeenCalledTimes(1))
+    expect(submitSpy.mock.calls[0]![0].expected_version).toBe(1)
+    await waitFor(() => expect(adapter.state.reactions[first]!.conditions.atmosphere.value).toBe('argon'))
+    expect(adapter.state.reactions[first]!.checks.conditions.result).toBe('unchecked')
   })
 
   it('skip and J/K browse without writing anything', async () => {
@@ -292,6 +375,7 @@ describe('W1-B audit deck', () => {
   it('undoes its own decision with Ctrl+Z and the undo survives a reload', async () => {
     const { adapter, submitSpy, first } = renderDeck()
     await waitForLease()
+    await resolveAllChecks()
     await userEvent.keyboard('d')
     await waitFor(() => expect(adapter.state.reactions[first]!.status).toBe('verified'))
     const verifyCommand = submitSpy.mock.calls[0]![0]

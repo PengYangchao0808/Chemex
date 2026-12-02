@@ -95,7 +95,9 @@ def _validate_checks(checks: object, *, require_complete: bool) -> dict[str, Any
             raise _invalid(f"checks.{key}.reason must be a string or null")
         if require_complete:
             if check["result"] == "unchecked":
-                raise _invalid(f"verify requires checks.{key} to be resolved, not 'unchecked'")
+                raise _invalid(f"verify requires checks.{key} to be explicitly resolved, not 'unchecked'")
+            if check["result"] == "needs_fix":
+                raise _invalid(f"verify is blocked while checks.{key} is 'needs_fix'")
             if not evidence_ids and not (isinstance(reason, str) and reason.strip()):
                 raise _invalid(f"verify requires evidence or an explicit reason for checks.{key}")
     return copy.deepcopy(checks)
@@ -236,7 +238,19 @@ def apply_operation(
         after["last_decision"] = _decision(event_id, actor_id, at, None, operation.get("note"))
 
     elif kind == "verify":
-        after["checks"] = _validate_checks(operation["checks"], require_complete=True)
+        checks = _validate_checks(operation["checks"], require_complete=True)
+        known_evidence = {
+            item.get("evidence_id")
+            for item in reaction.get("evidence") or []
+            if isinstance(item, dict)
+        }
+        for check_key, check in checks.items():
+            unknown = set(check["evidence_ids"]) - known_evidence
+            if unknown:
+                raise _invalid(
+                    f"checks.{check_key} references evidence not present on this reaction: {sorted(unknown)}"
+                )
+        after["checks"] = checks
         after["status"] = "verified"
         after["last_decision"] = _decision(event_id, actor_id, at, None, None)
 

@@ -69,6 +69,10 @@ async function openDeckAndConflict(): Promise<void> {
   await screen.findByTestId('deck-entry')
   await waitFor(() => expect(screen.getByTestId('collab-lease')).toHaveAttribute('data-lease-status', 'held'))
   await commitAhead(REVIEWER_A)
+  for (const key of ['structures', 'conditions', 'outcomes', 'provenance']) {
+    await userEvent.selectOptions(screen.getByTestId(`check-result-${key}`), 'matched')
+    await userEvent.selectOptions(screen.getByTestId(`check-evidence-${key}`), ['ev_row13'])
+  }
   await userEvent.click(screen.getByTestId('deck-verify'))
   await screen.findByTestId('conflict-panel')
 }

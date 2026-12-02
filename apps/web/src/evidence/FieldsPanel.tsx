@@ -68,11 +68,12 @@ function participantSummary(reaction: Reaction): string {
 }
 
 export function FieldsPanel({
-  reaction, onFocusEvidence, onEditStructure,
+  reaction, onFocusEvidence, onEditStructure, onEditConditions,
 }: {
   reaction: Reaction
   onFocusEvidence: (evidenceIds: string[]) => void
   onEditStructure: (participantId: string) => void
+  onEditConditions: () => void
 }) {
   const firstStructureTarget = [...reaction.products, ...reaction.reactants][0] ?? null
   return (
@@ -97,6 +98,9 @@ export function FieldsPanel({
           </button>
         </span>
       </div>
+      <button type="button" className="cx-btn" data-testid="field-conditions-edit" onClick={onEditConditions}>
+        Edit conditions
+      </button>
       <FieldRow
         label="Temperature" field={reaction.conditions.temperature} testId="field-temperature"
         render={(qty) => `${qty.raw}${qty.unit ? ` ${qty.unit}` : ''}${qty.operator && qty.operator !== '=' ? ` (${qty.operator})` : ''}`}

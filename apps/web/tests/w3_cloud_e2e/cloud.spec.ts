@@ -89,6 +89,14 @@ async function openDeck(page: Page, actor: string, paperId: string, entryId: str
   await expect(page.getByTestId('deck-entry')).toHaveText(/Entry/)
 }
 
+async function resolveAllChecks(page: Page): Promise<void> {
+  for (const key of ['structures', 'conditions', 'outcomes', 'provenance']) {
+    await page.getByTestId(`check-result-${key}`).selectOption('matched')
+    await page.getByTestId(`check-evidence-${key}`).selectOption(['ev_row13'])
+  }
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+}
+
 test.describe('W3-B cloud e2e', () => {
   test('two contexts review different papers in parallel', async ({ browser }) => {
     const contextA = await browser.newContext()
@@ -104,6 +112,8 @@ test.describe('W3-B cloud e2e', () => {
     await expect(pageB.getByTestId('collab-lease')).toHaveAttribute('data-lease-status', 'held')
     await expect(pageA.getByTestId('collab-ttl')).toContainText('TTL')
 
+    await resolveAllChecks(pageA)
+    await resolveAllChecks(pageB)
     await pageA.keyboard.press('d')
     await pageB.keyboard.press('d')
     // The deck advances only after the ACK: entry 11 is on screen in both contexts.
@@ -139,6 +149,7 @@ test.describe('W3-B cloud e2e', () => {
     expect(await pageB.locator('[role="dialog"]').count()).toBe(0)
 
     // A can still decide; B never wrote anything.
+    await resolveAllChecks(pageA)
     await pageA.keyboard.press('d')
     await expect(pageA.getByTestId('deck-entry')).toHaveText('Entry 11')
     expect(api.store.events.filter((event) => event.actor.actor_id === 'cloud-reviewer-b')).toHaveLength(0)
@@ -149,6 +160,7 @@ test.describe('W3-B cloud e2e', () => {
 
   test('a reload keeps the reviewer identity, the version and the recovered lease', async ({ page }) => {
     await openDeck(page, 'cloud-reviewer-a', PAPER_A, ENTRY_A)
+    await resolveAllChecks(page)
     await page.keyboard.press('d')
     await expect(page.getByTestId('deck-entry')).toHaveText('Entry 11')
 

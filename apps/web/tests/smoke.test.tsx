@@ -78,6 +78,20 @@ describe('ChemEx shell', () => {
     expect(screen.getByTestId('workbench-session')).toHaveAttribute('data-session-status', 'ready')
   })
 
+  it('assembles the real CloudWorkbench only when the session declares cloud mode', async () => {
+    vi.stubGlobal('fetch', vi.fn((input: unknown) => {
+      const url = typeof input === 'string' ? input : String(input)
+      if (url.includes('/session')) return envelope({ ...SESSION_VALUE, mode: 'cloud' })
+      return envelope(EMPTY_PAGE)
+    }))
+
+    render(<ChemexRoot />)
+
+    expect(await screen.findByTestId('cloud-workbench')).toBeInTheDocument()
+    expect(screen.getByTestId('chemex-root')).toHaveAttribute('data-chemex-mode', 'cloud')
+    expect(screen.getByTestId('chemex-workbench')).toBeInTheDocument()
+  })
+
   it('mountChemex() renders into a host container and unmountChemex() tears it down', async () => {
     vi.stubGlobal('fetch', routedFetch())
     const host = document.createElement('div')

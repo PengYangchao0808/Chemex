@@ -96,7 +96,7 @@ export function StructureEditorDialog({
   const [startBlock, setStartBlock] = useState<string>(
     () => initialCandidate?.block || loadEditorDraft(storage, reactionId, participantId)?.block || baselineBlock || EMPTY_V3000_MOLBLOCK,
   )
-  const [banner] = useState<string | null>(() => {
+  const [banner, setBanner] = useState<string | null>(() => {
     if (initialCandidate && initialCandidate.block) {
       return `Loaded a candidate from the ${initialCandidate.source} flow —review it before saving.`
     }
@@ -116,12 +116,32 @@ export function StructureEditorDialog({
   const [previewAttempt, setPreviewAttempt] = useState(0)
 
   const hostRef = useRef<HTMLDivElement | null>(null)
+  const cleanCanvasBlock = useRef<string | null>(null)
   const [loader, setLoader] = useState<KetcherLoader | null>(() => loadKetcher ?? null)
   const [loaderError, setLoaderError] = useState<string | null>(null)
   const effectiveLoader = loadKetcher ?? loader
   const ketcher = useKetcherMount({
     hostRef, block: startBlock, loadKetcher: effectiveLoader, staticResourcesUrl,
   })
+
+  useEffect(() => {
+    if (!initialCandidate) return
+    setStartBlock(initialCandidate.block || EMPTY_V3000_MOLBLOCK)
+    setBanner(`Loaded a candidate from the ${initialCandidate.source} flow — review it before saving.`)
+  }, [initialCandidate?.loadedAt])
+
+  useEffect(() => {
+    if (!ketcher.api || ketcher.status !== 'ready') return
+    let cancelled = false
+    cleanCanvasBlock.current = null
+    void ketcher.api.getMolfile('v3000').then((block) => {
+      if (cancelled) return
+      // Indigo normalises molfiles on load. Capture that normalised clean image
+      // instead of comparing its formatting with the server's original bytes.
+      cleanCanvasBlock.current = initialCandidate || draft ? (baselineBlock ?? EMPTY_V3000_MOLBLOCK) : block
+    }).catch(() => undefined)
+    return () => { cancelled = true }
+  }, [ketcher.api, ketcher.status, startBlock])
 
   // Resolve the lazy Ketcher chunk (or the injected fake) once per open.
   const resolveLoader = useCallback((): void => {
@@ -196,7 +216,7 @@ export function StructureEditorDialog({
   /** Escape / Close button: ask before throwing a drawing away. */
   const requestClose = useCallback(async (): Promise<void> => {
     const block = await currentBlock()
-    const serverBlock = baselineBlock ?? ''
+    const serverBlock = cleanCanvasBlock.current ?? baselineBlock ?? EMPTY_V3000_MOLBLOCK
     if (block === null || block === serverBlock) {
       finishClose()
       return

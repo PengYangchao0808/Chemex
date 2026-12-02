@@ -204,6 +204,26 @@ def test_verify_allows_reason_instead_of_evidence(env):
     assert _reaction(env)["status"] == "verified"
 
 
+def test_verify_blocks_needs_fix_even_with_evidence(env):
+    checks = _complete_checks()
+    checks["conditions"] = {"result": "needs_fix", "evidence_ids": ["ev_row13"], "reason": "wrong temperature"}
+    with pytest.raises(ReviewError) as error:
+        _submit(env, {"kind": "verify", "checks": checks})
+    assert error.value.code == "invalid_payload"
+    assert "needs_fix" in str(error.value)
+    assert _reaction(env)["status"] == "pending"
+
+
+def test_verify_rejects_evidence_not_on_the_reaction(env):
+    checks = _complete_checks()
+    checks["provenance"]["evidence_ids"] = ["ev_from_another_reaction"]
+    with pytest.raises(ReviewError) as error:
+        _submit(env, {"kind": "verify", "checks": checks})
+    assert error.value.code == "invalid_payload"
+    assert "not present" in str(error.value)
+    assert _reaction(env)["version"] == 1
+
+
 # --------------------------------------------------------------------------- #
 # CAS and concurrency
 # --------------------------------------------------------------------------- #

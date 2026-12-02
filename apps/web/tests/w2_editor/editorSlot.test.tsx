@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import type { DataAdapter } from '../../../../contracts/v2/api'
 import type { EditorSlotContext } from '../../src/deck/editorSlot'
@@ -31,6 +31,7 @@ function context(overrides: Partial<EditorSlotContext> = {}): EditorSlotContext 
     reactionId: 'rxn-1',
     participantId: 'p-reactant-1',
     reaction: reaction(),
+    submitEdit: vi.fn(async () => undefined),
     close: vi.fn(),
     ...overrides,
   }
@@ -94,6 +95,29 @@ describe('createStructureEditorSlot', () => {
     })
     // The candidate was consumed, so reopening the dialog does not replay it.
     expect(controller.candidates.peek()).toBeNull()
+  })
+
+  it('runs OCSR against a real card crop and returns the candidate to the same editor', async () => {
+    const { adapter } = adapterStub()
+    const recognize = vi.fn(async () => candidate())
+    const fake = createFakeKetcher({ block: 'V3000 placeholder\nM  V30 BEGIN CTAB\n' })
+    const controller = createStructureEditorSlot({
+      adapter: { ...adapter, recognize }, submitEdit: vi.fn(async () => undefined),
+      loadKetcher: fake.load, draftStorage: null,
+    })
+    const crop = {
+      crop_id: 'crop-1', evidence_id: 'ev-1', source_id: 'src-1', page: 2,
+      bbox: [1, 2, 30, 40] as [number, number, number, number], media_id: 'media-1',
+      sha256: 'a'.repeat(64), width_px: 30, height_px: 40,
+    }
+    const node = controller.editorSlot
+    if (typeof node !== 'function') throw new Error('editorSlot must be a render function')
+    render(<>{node(context({ reaction: reaction({ source_crops: [crop] }) }))}</>)
+    fireEvent.click(screen.getByTestId('editor-ocsr-run'))
+    await screen.findByTestId('ocsr-load')
+    expect(recognize).toHaveBeenCalledWith(expect.objectContaining({ kind: 'crop', crop_id: 'crop-1' }))
+    fireEvent.click(screen.getByTestId('ocsr-load'))
+    await waitFor(() => expect(screen.getByTestId('editor-banner')).toHaveTextContent(/ocsr/))
   })
 
   it('leaves a candidate addressed to another participant untouched', async () => {

@@ -122,6 +122,14 @@ async function openDeck(page: Page, width: number, reactionId = ENTRY_10): Promi
   await expect(page.getByTestId('deck-verify')).toBeEnabled()
 }
 
+async function resolveAllChecks(page: Page): Promise<void> {
+  for (const key of ['structures', 'conditions', 'outcomes', 'provenance']) {
+    await page.getByTestId(`check-result-${key}`).selectOption('matched')
+    await page.getByTestId(`check-evidence-${key}`).selectOption(['ev_row13'])
+  }
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+}
+
 test.describe('W1-B deck e2e', () => {
   test('no horizontal overflow at 600 / 768 / 900 px, split follows the breakpoint', async ({ page }) => {
     const report: Record<number, Awaited<ReturnType<typeof measureOverflow>>> = {}
@@ -175,6 +183,7 @@ test.describe('W1-B deck e2e', () => {
 
   test('keyboard D submits exactly one verify command and advances only after the ACK', async ({ page }) => {
     await openDeck(page, 900)
+    await resolveAllChecks(page)
     await page.keyboard.press('d')
     await page.waitForFunction(() => (window.__W1_B__?.submits.length ?? 0) === 1)
     const commands = await submitted(page)
@@ -189,6 +198,7 @@ test.describe('W1-B deck e2e', () => {
 
   test('the on-screen Verify button produces the same command as the key', async ({ page }) => {
     await openDeck(page, 900)
+    await resolveAllChecks(page)
     await page.getByTestId('deck-verify').click()
     await page.waitForFunction(() => (window.__W1_B__?.submits.length ?? 0) === 1)
     const commands = await submitted(page)
@@ -198,6 +208,7 @@ test.describe('W1-B deck e2e', () => {
 
   test('a real right-drag on the grip verifies; a 40 px drag does nothing', async ({ page }) => {
     await openDeck(page, 900)
+    await resolveAllChecks(page)
     const grip = page.getByTestId('deck-grip')
     const box = await grip.boundingBox()
     expect(box).not.toBeNull()

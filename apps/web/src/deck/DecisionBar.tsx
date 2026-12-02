@@ -81,7 +81,7 @@ export function DecisionBar({
         <button
           type="button" className="cx-btn" data-testid="deck-edit"
           aria-label="Open the focused molecule editor (E)" disabled={blocked}
-          onClick={() => onIntent({ kind: 'edit' })}
+          onClick={() => onIntent({ kind: 'open-editor' })}
         >
           Edit molecule <Hint>E</Hint>
         </button>

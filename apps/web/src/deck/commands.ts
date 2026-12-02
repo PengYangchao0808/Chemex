@@ -6,10 +6,10 @@
  * intent into (at most) one `ReviewCommand`. Keeping the resolution pure is what
  * lets the gate assert "keyboard, button and swipe produce the same command".
  */
-import type { Checks, DecisionTag, Reaction } from '../../../../contracts/v2/model'
+import type { Checks, DecisionTag, Edit } from '../../../../contracts/v2/model'
 
 export type DeckIntent =
-  /** D / → / swipe right: approve all four checks. */
+  /** D / → / swipe right: approve the four explicitly reviewed checks. */
   | { kind: 'verify' }
   /** A / ← / swipe left: open the abnormality menu (needs_fix vs reject). */
   | { kind: 'open-flag-menu' }
@@ -22,7 +22,9 @@ export type DeckIntent =
   /** J / K: previous / next entry. Never writes. */
   | { kind: 'browse'; direction: -1 | 1 }
   /** E: open the injected focused-molecule editor. Never writes. */
-  | { kind: 'edit' }
+  | { kind: 'open-editor' }
+  /** Structure, pose, conditions, outcomes and checks share this write path. */
+  | { kind: 'edit'; changes: [Edit, ...Edit[]]; note: string | null }
   /** Ctrl+Z: compensating `undo` event for the reviewer's last decision. */
   | { kind: 'undo' }
   /** Escape: close a menu / editor / zoom. Never writes. */
@@ -30,10 +32,11 @@ export type DeckIntent =
 
 /** Intents that must reach the adapter as a `ReviewCommand`. */
 export function isWriteIntent(intent: DeckIntent): boolean {
-  return intent.kind === 'verify' || intent.kind === 'flag' || intent.kind === 'reject' || intent.kind === 'undo'
+  return intent.kind === 'verify' || intent.kind === 'flag' || intent.kind === 'reject'
+    || intent.kind === 'undo' || intent.kind === 'edit'
 }
 
-export type Overlay = 'none' | 'flag-menu' | 'editor' | 'zoom'
+export type Overlay = 'none' | 'flag-menu' | 'editor' | 'conditions' | 'zoom'
 
 export interface DeckKeyInput {
   key: string
@@ -99,7 +102,7 @@ export function resolveDeckKey(input: DeckKeyInput): DeckIntent | null {
     case 'k':
       return { kind: 'browse', direction: -1 }
     case 'e':
-      return { kind: 'edit' }
+      return { kind: 'open-editor' }
     case 'Escape':
       return { kind: 'close-overlay' }
     default:
@@ -145,26 +148,22 @@ export function resetClientOpIds(): void {
   opCounter = 0
 }
 
+export const CHECK_KEYS = ['structures', 'conditions', 'outcomes', 'provenance'] as const
+
 /**
- * `verify` requires all four checks to be present, each with evidence or an
- * explicit reason (TASKBOOK §3.2). The migrated p05 baseline leaves
- * `structures`/`conditions` unchecked and anchorless, so approving an entry is
- * itself a human assertion: it keeps every existing anchor and reason, and
- * records that the missing anchor was accepted by the reviewer.
+ * Validate only what the reviewer explicitly selected. This function never
+ * upgrades `unchecked`, invents `matched`, or writes a rationale on their behalf.
  */
-export function buildVerifyChecks(reaction: Reaction, actorId: string): Checks {
-  const keys = ['structures', 'conditions', 'outcomes', 'provenance'] as const
-  const build = (key: (typeof keys)[number]) => {
-    const current = reaction.checks[key]
-    const anchored = current.evidence_ids.length > 0 || current.reason !== null
-    if (current.result === 'not_reported') return { ...current }
-    return {
-      result: 'matched' as const,
-      evidence_ids: [...current.evidence_ids],
-      reason: anchored
-        ? current.reason
-        : `approved by ${actorId}: no per-check anchor in the migrated baseline`,
+export function validateVerifyChecks(checks: Checks, validEvidenceIds: ReadonlySet<string>): string | null {
+  for (const key of CHECK_KEYS) {
+    const check = checks[key]
+    if (!check || check.result === 'unchecked') return `Choose a result for ${key} before verifying.`
+    if (check.result === 'needs_fix') return `Resolve ${key} (currently needs_fix) before verifying.`
+    const unknown = check.evidence_ids.filter((id) => !validEvidenceIds.has(id))
+    if (unknown.length > 0) return `${key} references evidence that is not on this card: ${unknown.join(', ')}.`
+    if (check.evidence_ids.length === 0 && !check.reason?.trim()) {
+      return `${key} has no evidence selected; enter an explicit reason.`
     }
   }
-  return { structures: build('structures'), conditions: build('conditions'), outcomes: build('outcomes'), provenance: build('provenance') }
+  return null
 }

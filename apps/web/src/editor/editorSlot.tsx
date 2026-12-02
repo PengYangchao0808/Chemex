@@ -13,7 +13,9 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import type { DataAdapter } from '../../../../contracts/v2/api'
 import type { Participant, Reaction, StructureCandidate } from '../../../../contracts/v2/model'
+import { usePasteStructure } from '../clipboard/usePasteStructure'
 import type { EditorSlot, EditorSlotContext } from '../deck/editorSlot'
+import { OcsrCandidatePanel, type OcsrFailure } from '../ocsr/OcsrCandidatePanel'
 import './editor.css'
 import {
   createCandidateStore, type CandidateStore, type CandidateTarget, type LoadedCandidate,
@@ -23,9 +25,9 @@ import type { CandidateSource, KetcherLoader, SubmitStructureEdit } from './type
 
 export interface StructureEditorSlotOptions {
   /** Only the two endpoints the dialog needs: `/chem/parse` and `/chem/render`. */
-  adapter: Pick<DataAdapter, 'parseStructure' | 'render'>
-  /** W1-B's single write channel; the deck owns claim/version/client_op_id. */
-  submitEdit: SubmitStructureEdit
+  adapter: Pick<DataAdapter, 'parseStructure' | 'render'> & Partial<Pick<DataAdapter, 'recognize'>>
+  /** Legacy host override. Prefer the deck context's single write channel. */
+  submitEdit?: SubmitStructureEdit
   loadKetcher?: KetcherLoader
   staticResourcesUrl?: string
   draftStorage?: Storage | null
@@ -67,7 +69,7 @@ export function createStructureEditorSlot(
   options: StructureEditorSlotOptions,
 ): StructureEditorSlotController {
   const candidates = createCandidateStore()
-  const { adapter, submitEdit } = options
+  const { adapter, submitEdit: hostSubmitEdit } = options
 
   function StructureEditorHost({ context }: { context: EditorSlotContext }) {
     const participant = findParticipant(context.reaction, context.participantId)
@@ -80,6 +82,18 @@ export function createStructureEditorSlot(
     const pending = useSyncExternalStore(candidates.subscribe, candidates.peek, candidates.peek)
     const owned = pending && matchesTarget(pending, target) ? pending : null
     const [handedOver, setHandedOver] = useState<LoadedCandidate | null>(() => owned)
+    const [ocrCandidate, setOcrCandidate] = useState<StructureCandidate | null>(null)
+    const [ocrPending, setOcrPending] = useState(false)
+    const [ocrFailure, setOcrFailure] = useState<OcsrFailure | null>(null)
+    const paste = usePasteStructure({
+      parse: adapter.parseStructure,
+      onCandidate: (parsed) => {
+        const loaded = candidates.loadCandidate(parsed, 'paste', target)
+        candidates.take(target)
+        setHandedOver(loaded)
+      },
+      onError: (failure) => setOcrFailure({ code: failure.code, message: failure.message }),
+    })
 
     useEffect(() => {
       if (!owned) return
@@ -91,26 +105,73 @@ export function createStructureEditorSlot(
       return <p className="editor-muted">No entry loaded — close the editor and pick a card.</p>
     }
 
+    const crops = context.reaction.source_crops
     return (
-      <StructureEditorDialog
-        reaction={context.reaction}
-        participant={participant}
-        onClose={context.close}
-        parse={adapter.parseStructure}
-        submitEdit={submitEdit}
-        renderStructure={(structure) => adapter.render({
-          project_id: target.projectId,
-          paper_id: target.paperId,
-          structure,
-          alignment: null,
-          width: 420,
-          height: 300,
-        }).then((result) => result.svg)}
-        loadKetcher={options.loadKetcher}
-        staticResourcesUrl={options.staticResourcesUrl}
-        initialCandidate={handedOver}
-        draftStorage={options.draftStorage}
-      />
+      <div
+        className="editor-host" data-testid="editor-host" data-candidate-source={handedOver?.source ?? ''}
+        onPaste={(event) => { void paste.onPaste(event as unknown as ClipboardEvent) }}
+      >
+        {paste.busy ? <p role="status" data-testid="editor-paste-busy">Parsing pasted structure…</p> : null}
+        {paste.lastError ? <p role="alert" data-testid="editor-paste-error">{paste.lastError.message}</p> : null}
+        {adapter.recognize && crops.length > 0 ? (
+          <section className="editor-ocsr" data-testid="editor-ocsr">
+            <label htmlFor="editor-ocsr-crop">Recognize a source crop</label>
+            <select id="editor-ocsr-crop" data-testid="editor-ocsr-crop">
+              {crops.map((crop) => <option value={crop.crop_id} key={crop.crop_id}>{crop.crop_id}</option>)}
+            </select>
+            <button
+              type="button" className="cx-btn" data-testid="editor-ocsr-run" disabled={ocrPending}
+              onClick={() => {
+                const select = document.getElementById('editor-ocsr-crop') as HTMLSelectElement | null
+                const crop = crops.find((item) => item.crop_id === select?.value) ?? crops[0]
+                if (!crop || !adapter.recognize) return
+                setOcrPending(true)
+                setOcrFailure(null)
+                void adapter.recognize({
+                  kind: 'crop', paper: { project_id: target.projectId, paper_id: target.paperId },
+                  crop_id: crop.crop_id, bbox_in_crop: crop.bbox,
+                }).then(setOcrCandidate).catch((cause: unknown) => {
+                  const error = cause as { code?: string; message?: string }
+                  setOcrFailure({ code: error.code ?? 'provider_unavailable', message: error.message ?? String(cause) })
+                }).finally(() => setOcrPending(false))
+              }}
+            >Recognize</button>
+            <OcsrCandidatePanel
+              candidate={ocrCandidate} pending={ocrPending} failure={ocrFailure}
+              loadCandidate={(block) => {
+                if (!ocrCandidate) return
+                candidates.loadCandidate({ ...ocrCandidate, structure: { ...ocrCandidate.structure, molblock_v3000: block } }, 'ocsr', target)
+                const taken = candidates.take(target)
+                if (taken) setHandedOver(taken)
+                setOcrCandidate(null)
+              }}
+            />
+          </section>
+        ) : null}
+        <StructureEditorDialog
+          key={handedOver?.loadedAt ?? 'saved-card-baseline'}
+          reaction={context.reaction}
+          participant={participant}
+          onClose={context.close}
+          parse={adapter.parseStructure}
+          submitEdit={async (submission) => {
+            if (hostSubmitEdit) return hostSubmitEdit(submission)
+            return context.submitEdit([submission.edit], null)
+          }}
+          renderStructure={(structure) => adapter.render({
+            project_id: target.projectId,
+            paper_id: target.paperId,
+            structure,
+            alignment: null,
+            width: 420,
+            height: 300,
+          }).then((result) => result.svg)}
+          loadKetcher={options.loadKetcher}
+          staticResourcesUrl={options.staticResourcesUrl}
+          initialCandidate={handedOver}
+          draftStorage={options.draftStorage}
+        />
+      </div>
     )
   }
 

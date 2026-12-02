@@ -26,7 +26,6 @@ function mountDeck() {
   const parse = createFakeParse()
   const controller = createStructureEditorSlot({
     adapter: { parseStructure: parse.parse, render: adapter.render.bind(adapter) },
-    submitEdit: async () => undefined,
     loadKetcher: fake.load,
     draftStorage: null,
   })
@@ -53,6 +52,7 @@ function press(key: string, options: KeyboardEventInit = {}): void {
 
 async function openEditorFromDeck(): Promise<void> {
   await screen.findByTestId('deck-entry')
+  await waitFor(() => expect(screen.getByTestId('deck-edit')).toBeEnabled())
   press('e')
   await screen.findByTestId('structure-editor')
 }
@@ -80,9 +80,11 @@ describe('deck + structure editor integration', () => {
   it('Escape closes the dialog without writing', async () => {
     const { submitSpy, adapter } = mountDeck()
     await openEditorFromDeck()
+    const canvas = screen.getByTestId('ketcher-host').querySelector('textarea')
+    if (!canvas) throw new Error('fake Ketcher canvas is missing')
+    fireEvent.input(canvas, { target: { value: `${(canvas as HTMLTextAreaElement).value}\n` } })
     press('Escape')
-    // The mounted canvas reports a block that differs from the (absent) stored
-    // structure, so Escape must ask first instead of silently dropping a drawing.
+    // A real canvas edit differs from the clean image, so Escape must ask first.
     await waitFor(() => {
       expect(screen.getByTestId('editor-discard-prompt')).toBeInTheDocument()
     })
@@ -92,6 +94,35 @@ describe('deck + structure editor integration', () => {
     })
     expect(submitSpy).not.toHaveBeenCalled()
     expect(adapter.state.events).toHaveLength(0)
+  })
+
+  it('saves a structure through the deck claim/version channel and refreshes the card', async () => {
+    const { submitSpy, adapter, reactionId } = mountDeck()
+    await screen.findByTestId('deck-entry')
+    await waitFor(() => expect(screen.getByTestId('deck-edit')).toBeEnabled())
+    fireEvent.click(screen.getByTestId('field-structure-edit'))
+    await waitFor(() => expect(screen.getByTestId('editor-ketcher-status')).toHaveTextContent('ready'))
+    fireEvent.click(screen.getByTestId('editor-save'))
+    await waitFor(() => expect(submitSpy).toHaveBeenCalledTimes(1))
+    const command = submitSpy.mock.calls[0]![0]
+    expect(command.expected_version).toBe(1)
+    expect(command.operation.kind).toBe('edit')
+    if (command.operation.kind === 'edit') expect(command.operation.changes[0]!.kind).toBe('structure')
+    await waitFor(() => expect(screen.queryByTestId('editor-slot')).not.toBeInTheDocument())
+    expect(adapter.state.reactions[reactionId]!.version).toBe(2)
+    expect(screen.getByTestId('deck-version')).toHaveTextContent('v2')
+    expect(screen.getByTestId('deck-notice')).toHaveTextContent('edit committed at v2')
+  })
+
+  it('loads a real card-targeted structure paste into the open editor', async () => {
+    const { parse } = mountDeck()
+    await openEditorFromDeck()
+    fireEvent.paste(screen.getByTestId('editor-host'), {
+      clipboardData: { getData: (type: string) => type === 'text/plain' ? 'CCO' : '' },
+    })
+    await waitFor(() => expect(parse.calls()).toBe(1))
+    await waitFor(() => expect(screen.getByTestId('editor-host')).toHaveAttribute('data-candidate-source', 'paste'))
+    await waitFor(() => expect(screen.getByTestId('editor-banner')).toHaveTextContent(/paste/))
   })
 
   it('shows an OCSR candidate handed over before the editor opens', async () => {
