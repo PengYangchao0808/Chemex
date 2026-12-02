@@ -176,11 +176,51 @@ def _cmd_import(args: argparse.Namespace) -> int:
 
 
 def _cmd_publish(args: argparse.Namespace) -> int:
-    return _fail_not_implemented("publish", "W3-C", "wave 3")
+    """Freeze a consistent snapshot and publish it (W3-C)."""
+    from .publication import publish as publish_project
+    from .publication.cloud_stub import StubCloud
+    from .workspace import open_workspace
+
+    try:
+        workspace = open_workspace(args.workspace)
+        paper_ids = list(args.paper) if getattr(args, "paper", None) else None
+        result = publish_project(
+            workspace,
+            args.project,
+            paper_ids=paper_ids,
+            client=StubCloud(),
+            dry_run=bool(getattr(args, "dry_run", False)),
+        )
+    except Exception as error:
+        return _emit_error("publish", getattr(error, "code", "publish_failed"), str(error))
+
+    print(json.dumps({"ok": True, "value": result}, ensure_ascii=False), flush=True)
+    return 0
 
 
 def _cmd_apply_patch(args: argparse.Namespace) -> int:
-    return _fail_not_implemented("apply-patch", "W3-C", "wave 3")
+    """Replay a paper-level review patch into the local workspace (W3-C)."""
+    from .publication import apply_patch, preview_patch
+    from .workspace import open_workspace
+
+    try:
+        patch = json.loads(Path(args.patch).read_text(encoding="utf-8"))
+        if not isinstance(patch, dict):
+            raise ValueError("a Patch must be a JSON object")
+        project_id = args.project or patch.get("project_id")
+        paper_id = args.paper or patch.get("paper_id")
+        if not isinstance(project_id, str) or not isinstance(paper_id, str):
+            raise ValueError("a Patch must name its project_id and paper_id (or pass --project/--paper)")
+        workspace = open_workspace(args.workspace)
+        if getattr(args, "dry_run", False):
+            result = preview_patch(workspace, patch, project_id=project_id, paper_id=paper_id)
+        else:
+            result = apply_patch(workspace, patch, project_id=project_id, paper_id=paper_id)
+    except Exception as error:
+        return _emit_error("apply-patch", getattr(error, "code", "patch_failed"), str(error))
+
+    print(json.dumps({"ok": True, "value": result}, ensure_ascii=False), flush=True)
+    return 0
 
 
 def _cmd_export(args: argparse.Namespace) -> int:
@@ -271,7 +311,25 @@ def build_parser() -> argparse.ArgumentParser:
     )
     publish.add_argument("--workspace", type=Path, required=True, help="workspace directory")
     publish.add_argument("--project", required=True, help="project id to publish")
-    publish.add_argument("--publication", required=True, help="publication id (cloud-side)")
+    publish.add_argument(
+        "--publication",
+        required=False,
+        default=None,
+        help="publication id to record (default: derived from the content-addressed snapshot)",
+    )
+    publish.add_argument(
+        "--paper",
+        action="append",
+        default=None,
+        metavar="PAPER_ID",
+        help="publish only these papers (repeatable; default: the whole project)",
+    )
+    publish.add_argument(
+        "--dry-run",
+        action="store_true",
+        default=False,
+        help="build and validate the publication without committing it",
+    )
     publish.set_defaults(handler=_cmd_publish)
 
     apply_patch = subparsers.add_parser(
@@ -281,6 +339,14 @@ def build_parser() -> argparse.ArgumentParser:
     )
     apply_patch.add_argument("--workspace", type=Path, required=True, help="workspace directory")
     apply_patch.add_argument("--patch", type=Path, required=True, help="patch JSON file")
+    apply_patch.add_argument("--project", default=None, help="override the patch's project_id")
+    apply_patch.add_argument("--paper", default=None, help="override the patch's paper_id")
+    apply_patch.add_argument(
+        "--dry-run",
+        action="store_true",
+        default=False,
+        help="validate the whole patch and report conflicts without writing anything",
+    )
     apply_patch.set_defaults(handler=_cmd_apply_patch)
 
     export = subparsers.add_parser(

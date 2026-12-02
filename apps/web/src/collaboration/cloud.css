@@ -1,0 +1,142 @@
+/* Collaboration layer: everything below the workbench's own CSS. */
+.cx-cloud {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 8px;
+}
+
+.cx-cloud-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 12px;
+  margin: 0 12px;
+  border: 1px solid #d8dee9;
+  border-radius: 8px;
+  background: #f7f9fc;
+  font-size: 13px;
+  min-width: 0;
+}
+
+.cx-cloud-bar-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.cx-cloud-spacer {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.cx-cloud-papers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cx-cloud-paper {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #eef2f8;
+}
+
+.cx-cloud-paper[data-lease-state='held_by_me'] {
+  background: #e3f4e6;
+}
+
+.cx-cloud-paper[data-lease-state='held_by_other'] {
+  background: #fdf0e3;
+}
+
+.cx-cloud-lease {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+  padding: 4px 0;
+  border-top: 1px dashed #d8dee9;
+}
+
+.cx-cloud-notice {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  color: #7a4a00;
+}
+
+.cx-cloud-patch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.cx-cloud-conflict {
+  margin: 0 12px;
+  padding: 10px 12px;
+  border: 1px solid #e0b050;
+  border-radius: 8px;
+  background: #fffaf0;
+  min-width: 0;
+}
+
+.cx-cloud-conflict-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: baseline;
+  margin-bottom: 8px;
+}
+
+.cx-cloud-conflict-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.cx-cloud-conflict-grid h4 {
+  margin: 0 0 4px;
+  font-size: 13px;
+}
+
+.cx-cloud-conflict-grid ul {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+}
+
+.cx-cloud-conflict-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.cx-cloud-outage {
+  margin: 0 12px;
+  padding: 8px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  border: 1px solid #d9534f;
+  border-radius: 8px;
+  background: #fdf3f3;
+  color: #8a1f1b;
+}
+
+.cx-ok { color: #1f7a3a; }
+.cx-warn { color: #8a5a00; }
+.cx-error { color: #b3261e; }

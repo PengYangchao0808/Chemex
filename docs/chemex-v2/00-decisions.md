@@ -106,6 +106,24 @@ docs/chemex-v2/00-decisions.md docs/chemex-v2/STATUS.md   Lead（本文件）
 - JS 与 Python **必须对同一黄金样例产出同一摘要**；Python 侧实现放
   `apps/local/chemex_local/jcs.py`，被 W1-A 使用，W0-A 提供黄金样例并断言跨语言一致。
 
+### D5.1 · `paper_snapshot_sha256` 的唯一口径（W3-A/W3-C 分歧裁定）
+
+W3-C 报告 §7.3 提出：W0-A 的冻结夹具 `patch-conflict.json` 用的是
+`p05.reactions.json` **文件字节**摘要，而 W3-A 的云端 `commit` 用 **`sha256Hex(canonicalJson(paper))`**（RFC 8785 JCS）。
+两者在真实回流时会对不上。**裁定：以 W3-A 的 JCS 口径为准。**
+
+```
+paper_snapshot_sha256 = sha256Hex(canonicalJson(paper))     // JCS，不是原始文本哈希
+patch.baseline 校验与 publications/<id>/snapshot 均用这个值
+```
+
+理由：① 内容寻址必须与平台无关，文件字节摘要会被 CRLF/格式化改动打翻（参见 D5 与 `.gitattributes` 里基线副本的处理）；
+② 云端是发布的权威方，本地回流必须接受云端的基线值；③ JCS 已在两语言实现并被 29+22 条契约测试钉住。
+
+**遗留**：`contracts/v2/fixtures/patch-conflict.json` 的 `paper_snapshot_sha256` 仍是旧的字节摘要。
+它只作为**负例**（基线不符必须被拒）使用，取值本身不参与正向断言，故不修改；
+但任何**正向** Patch 夹具都必须用 JCS(Paper)。W3-C 的实现已在两侧按 JCS 对齐。
+
 ## D6 · 测试命令矩阵（本机可执行的真实命令）
 
 ```powershell

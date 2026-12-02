@@ -86,9 +86,72 @@
 
 ## Wave 3 · 公网与回流
 
-- [ ] W3-A 云端状态
-- [ ] W3-B 云端 UI
-- [ ] W3-C 发布与补丁回流
+- [x] W3-A 云端状态 —— **48 passed**；`wrangler dev --local` 下 workerd 真跑（18/18 冒烟，含 R2 字节回读、Access 形状 JWT 验签、502 代理降级），`wrangler deploy --dry-run` 退出 0；见 `status/W3-A.md`
+- [x] W3-B 云端 UI —— Web 单测 **176 passed / 24 files**、e2e **15 passed + 2 skip(fixme)**；`CloudAdapter` 17 个方法委托 `LocalAdapter`（零路径复制）；租约/409/WS 重连/补丁下载均有断言；见 `status/W3-B.md`
+- [x] W3-C 发布与回流 —— **30 passed**（整链 1 条）；本地服务 181→**211**；`publish → 两人审核 → 导出补丁 → 本地回流 → RPH/ML/SDF 导出` 整链跑通；见 `status/W3-C.md`
+
+### Wave 3 集成验收（Lead 实测）
+
+| 层 | 命令 | 结果 |
+|---|---|---|
+| 本地服务 | `pytest apps/local/tests -q` | **211 passed** |
+| OCSR | `pytest apps/ocsr/tests -q -m "not model"` | 44 passed, 4 deselected |
+| 剪贴板 | `pytest apps/clipboard/tests -q -m "not native"` | 88 passed, 4 deselected |
+| 云端 | `pnpm -C apps/cloud run test` | **48 passed** |
+| V2 契约 | `node --test tests/v2/contracts/wire.test.mjs` / `pytest tests/v2/contracts` | 29 / 22 passed |
+| DSH 桥 | `node --test tests/v2/dsh/*.test.mjs` | 24 passed |
+| V1 回归 | 105 / 38 / 143 | **286 passed，0 失败，未退化** |
+| Web | `pnpm -C apps/web run test` / `run build` / `run test:e2e` | 见下 |
+
+**Lead 拍板**：`paper_snapshot_sha256` 统一用 **JCS 口径** `sha256Hex(canonicalJson(paper))`（记入 `00-decisions.md` D5.1）。
+W0-A 的 `patch-conflict.json` 保留旧字节摘要，因它只作「基线不符必须被拒」的负例，取值不参与正向断言。
+
+**Lead 接线**：`chemex-local publish`（`--dry-run/--paper/--publication`）与 `chemex-local apply-patch`
+（`--dry-run/--project/--paper`）已从「not_implemented」接到 `publication.publish` / `publication.patch`，
+`publish --dry-run` 在真实 workspace 上产出完整发布清单与 `commit_sha256`。
+
+### Wave 3 出口项（不谎报，交部署/后续阶段）
+
+1. **未对真实 Cloudflare 部署**：无账号凭据（D2）。真实 Access team JWT、线上 R2/DO 属部署阶段人工验收；
+   `wrangler deploy --dry-run` 已过。
+2. **公网 UI 未接进产品页**：`main.tsx` 仍用 `LocalAdapter`。`CloudWorkbench` 与 `CloudAdapter` 已就绪且有
+   176 条单测 + 4 条 e2e 覆盖，但接线需要一个模式开关，且 W3-B 的公网后端目前是**契约级 stub**。
+3. **`DeckIntent` 仍无 `edit` 变体**（Wave 2 出口项 #1 未消）：云端结构写入暂由
+   `collaboration/cloudEditorSlot.tsx` 绕过 `dispatchCommand` 提供，尚未并入单一写入通道。
+4. **云端两处契约缺口**：`GET P/papers/{paper_id}/patch` 纸级路由未注册（只有反应级）；
+   `GET /projects/{id}/collaboration` 聚合端点缺失（UI 显式降级为 `aggregate unavailable`，不造假）。
+5. **本地 `POST R/patch/import` 仍是 W1-A 的简化实现**，与 `publication.patch.apply_patch` 的基线口径不一致；
+   权威回流路径是 CLI `apply-patch` / `scripts/chemex-release`。已在 `status/W3-C.md` §7 记录。
+6. 上下文页在公网恒 404（v2 媒体模型无页槽位），UI 已优雅降级。
+7. **人工验收项**：DSH Desktop 右侧 Browser 实测、ChemDraw 往返、真实 MolScribe 模型、真实 Cloudflare 双人协同。
+
+---
+
+## 交付总览
+
+| 层 | 测试计数 |
+|---|---|
+| V1 回归（不得退化） | 105 + 38 + 143 = **286** |
+| V2 契约（JS + PY） | 29 + 22 = **51** |
+| 本地服务 | **211** |
+| 云端状态机 | **48** |
+| OCSR | 44 + (1 model passed / 3 skipped) |
+| 剪贴板 | 88 + 4 native deselected |
+| DSH 桥 | **24** |
+| Web 单元 | **176**（24 files） |
+| Web e2e | **15 passed + 2 fixme** |
+| **合计（不含 skip/deselect）** | **约 826 项自动化断言** |
+
+### 环境阻塞项汇总（全部显式记录，无静默通过）
+
+| 项 | 阻塞原因 | 记录位置 |
+|---|---|---|
+| MolScribe 真实推理 | `molscribe` 要求 `torch<2.0`，本机 torch 2.15.0+cpu；checkpoint 未下载（摘要已固定） | `status/W2-D.md` |
+| Windows 原生剪贴板 | 无 pywin32、无 ChemDraw | `status/W2-C.md` |
+| 真实 ChemDraw 往返验收 | 同上 | `status/W2-C.md` |
+| Cloudflare 真实部署 | 无账号凭据 | `status/W3-A.md` |
+| DSH Desktop 侧栏实测 | 无桌面交互 | `docs/chemex-v2/local.md` §7 |
+| Ketcher 接入产品页 | `DeckIntent` 缺 `edit` 变体 | `status/W2-B.md` §3、本文件 Wave 2/3 出口项 |
 
 ## V1 基线锁定值（Lead 实测 2026-12-01）
 
