@@ -334,16 +334,20 @@ def test_unknown_media_and_unattached_source_are_not_found(api, imported):
 
 
 def test_export_is_a_zip_with_a_sha256_manifest(api, imported):
+    reaction_id = _reactions(api)[0]["reaction_id"]
+    claim_id = _claim(api)
+    _review(api, reaction_id, claim_id, {"kind": "verify", "checks": _checks()}, expected_version=1, op_id="op_export")
     response = api.get(f"/api/v2/projects/{PROJECT}/exports/review-package")
     assert response.status_code == 200, response.text
     assert response.headers["content-type"] == "application/zip"
     archive = zipfile.ZipFile(BytesIO(response.content))
     names = set(archive.namelist())
     assert "manifest.json" in names
-    assert f"papers/{PAPER}/reactions.json" in names
+    package_name = next(name for name in names if name.endswith(".review-package.json"))
     manifest = json.loads(archive.read("manifest.json"))
     assert manifest["format"] == "review-package"
     assert manifest["verified_only"] is True
+    assert manifest["journal_archive"] == "excluded"
     assert manifest["files"]
     import hashlib
 
@@ -351,20 +355,33 @@ def test_export_is_a_zip_with_a_sha256_manifest(api, imported):
         payload = archive.read(entry["path"])
         assert hashlib.sha256(payload).hexdigest() == entry["sha256"]
         assert len(payload) == entry["bytes"]
-    # Nothing is verified yet, so the verified-only export carries no reactions.
-    reactions = json.loads(archive.read(f"papers/{PAPER}/reactions.json"))
-    assert reactions["reactions"] == []
+    package = json.loads(archive.read(package_name))
+    assert [item["experimentId"] for item in package["experiments"]] == ["exp_10"]
+    assert all(item["status"] == "human_confirmed" for item in package["experiments"])
+    assert not any(name.endswith("review_log.jsonl") for name in names)
 
 
-def test_export_formats_that_need_other_waves_are_unsupported(api, imported):
+def test_all_frozen_export_formats_use_real_implementations(api, imported):
+    reaction_id = _reactions(api)[0]["reaction_id"]
+    claim_id = _claim(api)
+    _review(api, reaction_id, claim_id, {"kind": "verify", "checks": _checks()}, expected_version=1, op_id="op_sdf")
     response = api.get(f"/api/v2/projects/{PROJECT}/exports/verified-sdf")
-    assert response.status_code == 501
-    assert response.json()["error"]["code"] == "unsupported"
+    assert response.status_code == 200, response.text
+    archive = zipfile.ZipFile(BytesIO(response.content))
+    assert any(name.endswith(".verified-sdf") for name in archive.namelist())
     response = api.get(f"/api/v2/projects/{PROJECT}/exports/nonsense")
     assert response.status_code == 400
 
 
-def test_patch_round_trip_is_idempotent(api, imported):
+def _publish_baseline(app_env):
+    from chemex_local.publication import StubCloud, publish
+
+    app, _client = app_env
+    return publish(app.state.chemex_workspace, PROJECT, client=StubCloud())
+
+
+def test_patch_round_trip_is_idempotent(api, app_env, imported):
+    _publish_baseline(app_env)
     reaction_id = _reactions(api)[0]["reaction_id"]
     claim_id = _claim(api)
     _review(api, reaction_id, claim_id, {"kind": "verify", "checks": _checks()}, expected_version=1, op_id="op_v")
@@ -380,7 +397,8 @@ def test_patch_round_trip_is_idempotent(api, imported):
     assert first.json()["value"]["seq"] == 2
 
 
-def test_patch_conflict_lists_the_offending_events(api, imported):
+def test_patch_conflict_lists_the_offending_events(api, app_env, imported):
+    _publish_baseline(app_env)
     reaction_id = _reactions(api)[0]["reaction_id"]
     claim_id = _claim(api)
     _review(api, reaction_id, claim_id, {"kind": "verify", "checks": _checks()}, expected_version=1, op_id="op_v")
@@ -457,10 +475,10 @@ def test_full_chain_session_import_list_claim_review_undo_export(api):
     export = api.get(f"/api/v2/projects/{PROJECT}/exports/experiments?verified_only=true")
     assert export.status_code == 200, export.text
     archive = zipfile.ZipFile(BytesIO(export.content))
-    document = json.loads(archive.read(f"papers/{PAPER}/reactions.json"))
-    assert [reaction["reaction_id"] for reaction in document["reactions"]] == [reaction_id]
-    assert document["reactions"][0]["status"] == "verified"
-    assert document["seq"] == 4
+    jsonl_name = next(name for name in archive.namelist() if name.endswith(".experiments.jsonl"))
+    rows = [json.loads(line) for line in archive.read(jsonl_name).decode("utf-8").splitlines()]
+    assert [row["experimentId"] for row in rows] == ["exp_10"]
+    assert rows[0]["status"] == "human_confirmed"
     manifest = json.loads(archive.read("manifest.json"))
     assert manifest["format"] == "experiments"
     assert manifest["verified_only"] is True

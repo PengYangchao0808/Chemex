@@ -163,6 +163,27 @@ def test_wrong_baseline_digest_is_rejected_before_any_commit(p05_workspace, clou
     assert len(_journal_lines(p05_workspace)) == len(lines)
 
 
+def test_missing_publication_snapshot_is_a_baseline_conflict(p05_workspace, cloud):
+    published = publish(p05_workspace, REF["project_id"], client=cloud)
+    reaction_id = sorted(p05_workspace.paper_state(REF).reactions)[0]
+    review_verify(cloud, published["publication_id"], REF["paper_id"], actor=REVIEWER_A, reaction_id=reaction_id)
+    patch = cloud.export_patch(published["publication_id"], REF["paper_id"])
+    snapshot = (
+        p05_workspace.root
+        / "publications"
+        / published["publication_id"]
+        / "snapshots"
+        / "p05.paper.json"
+    )
+    snapshot.rename(snapshot.with_suffix(".missing"))
+    before = p05_workspace.journal_path(**REF).read_bytes()
+    with pytest.raises(PublicationError) as caught:
+        apply_patch(p05_workspace, patch, **REF)
+    assert caught.value.code == "baseline_mismatch"
+    assert caught.value.details["baseline"]["local_snapshot_missing"] is True
+    assert p05_workspace.journal_path(**REF).read_bytes() == before
+
+
 def test_unknown_publication_is_rejected(p05_workspace, cloud):
     _, patch = _two_reviewer_patch(p05_workspace, cloud)
     versions = _reaction_versions(p05_workspace)

@@ -1,6 +1,6 @@
 """Reviewed exports of the post-patch snapshot (W3-C).
 
-``rph`` and ``ml-dataset`` are produced by **W1-C's bridge + the existing V1
+The five V1 formats are produced by **W1-C's bridge + the existing V1
 exporter** (`src/chemex-v2/project.js#projectToLegacyPackage` →
 `src/export.js#createExporter`), driven through ``export_bridge.mjs``. The
 Python side never re-implements the V1 contract; it verifies the digests and
@@ -20,6 +20,7 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
@@ -34,8 +35,8 @@ BRIDGE = Path(__file__).with_name("export_bridge.mjs")
 DEFAULT_NODE = (
     r"C:\Users\彭扬超\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\node\bin\node.exe"
 )
-V1_FORMATS = ("rph", "ml-dataset")
-ALL_FORMATS = ("rph", "ml-dataset", "verified-sdf")
+V1_FORMATS = ("review-package", "experiments", "ml-dataset", "rph", "xlsx")
+ALL_FORMATS = (*V1_FORMATS, "verified-sdf")
 
 
 def node_executable() -> str:
@@ -230,13 +231,12 @@ def export_reviewed(
     node: str | None = None,
     now: Any = None,
 ) -> dict[str, Any]:
-    """Export ``rph`` / ``ml-dataset`` / ``verified-sdf`` from the local projection."""
+    """Export any contract format from one consistent local projection."""
     unknown = [name for name in formats if name not in ALL_FORMATS]
     if unknown:
         raise PublicationError("invalid_payload", f"unknown export format(s): {unknown}", supported=list(ALL_FORMATS))
     state = _export_state(workspace, project_id, paper_id)
     reactions = state["reactions"]
-    resolved_run, revision, baseline = _resolve_run(reactions, run_id)
     selected = [reaction for reaction in reactions if not verified_only or reaction.get("status") == "verified"]
     if verified_only and not selected:
         raise PublicationError(
@@ -244,16 +244,40 @@ def export_reviewed(
             "no verified reaction on this paper; nothing may be exported as reviewed",
             paper_id=paper_id,
         )
+    resolved_run, revision, baseline = _resolve_run(selected, run_id)
     generated_at = (now or utc_now)
     generated_at = generated_at() if callable(generated_at) else generated_at
 
-    exports_root = Path(workspace.root) / "exports"
+    exports_root = (Path(workspace.root) / "exports").resolve()
     relative_dir = out_dir or f"publication/{publication_id or 'local'}/{paper_id}/{resolved_run}"
-    target = exports_root / relative_dir if not Path(relative_dir).is_absolute() else Path(relative_dir)
+    target = (exports_root / relative_dir).resolve() if not Path(relative_dir).is_absolute() else Path(relative_dir).resolve()
+    if target != exports_root and exports_root not in target.parents:
+        raise PublicationError(
+            "invalid_payload",
+            f"export directory {str(target)!r} must stay under {str(exports_root)!r}",
+        )
     target.mkdir(parents=True, exist_ok=True)
-    trace = build_trace(state, publication_id=publication_id)
+
+    # A reviewed export carries only the provenance needed by its selected
+    # reactions. In particular, verified_only must not leak decisions for
+    # pending/rejected reactions through an otherwise-correct data file.
+    selected_ids = {reaction.get("reaction_id") for reaction in selected}
+    selected_events = {
+        event_id: event
+        for event_id, event in state["events"].items()
+        if event.get("reaction_id") in selected_ids
+    }
+    selected_patches = []
+    for patch in state["patches"]:
+        event_ids = [event_id for event_id in patch["event_ids"] if event_id in selected_events]
+        if event_ids:
+            selected_patches.append({**patch, "event_ids": event_ids})
+    trace = build_trace(
+        {**state, "reactions": selected, "events": selected_events, "patches": selected_patches},
+        publication_id=publication_id,
+    )
     trace_by_reaction = {entry["reaction_id"]: entry for entry in trace["reactions"]}
-    node_path = node or node_executable()
+    node_path = node or (node_executable() if any(format in V1_FORMATS for format in formats) else None)
     package_dir = Path(__file__).resolve().parents[4]
 
     records: dict[str, Any] = {}
@@ -266,6 +290,7 @@ def export_reviewed(
                 "outDir": str(target / format),
                 "packageDir": str(package_dir),
                 "generatedAt": generated_at,
+                "pythonExecutable": sys.executable,
                 "runId": resolved_run,
                 "revision": revision,
                 "baselineSha256": baseline,

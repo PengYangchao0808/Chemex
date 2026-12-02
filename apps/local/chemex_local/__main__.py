@@ -217,6 +217,16 @@ def _cmd_apply_patch(args: argparse.Namespace) -> int:
         else:
             result = apply_patch(workspace, patch, project_id=project_id, paper_id=paper_id)
     except Exception as error:
+        if hasattr(error, "to_body"):
+            body = error.to_body()
+            return _emit_error(
+                "apply-patch",
+                body["code"],
+                body["message"],
+                current_version=body.get("current_version"),
+                conflict_event_ids=body.get("conflict_event_ids") or [],
+                details=body.get("details") or {},
+            )
         return _emit_error("apply-patch", getattr(error, "code", "patch_failed"), str(error))
 
     print(json.dumps({"ok": True, "value": result}, ensure_ascii=False), flush=True)

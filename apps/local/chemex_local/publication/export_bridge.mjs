@@ -16,6 +16,7 @@
 import { readFileSync } from 'node:fs'
 import { projectToLegacyPackage } from '../../../../src/chemex-v2/project.js'
 import { createExporter } from '../../../../src/export.js'
+import { createPython } from '../../../../src/python.js'
 
 function serialise(error) {
   return {
@@ -48,7 +49,11 @@ async function main() {
         package: legacyPackage,
       }),
     },
-    python: null,
+    python: createPython({
+      config: { pythonPath: request.pythonExecutable },
+      scriptsDir: request.packageDir,
+      logger: { warn: () => {} },
+    }),
     config: { packageDir: request.packageDir, workspaceRoot: request.workspaceRoot },
     now: () => request.generatedAt,
     logger: { warn: () => {} },
@@ -59,6 +64,7 @@ async function main() {
     format: request.format,
     outDir: request.outDir,
   })
+  if (!result.ok) return { ok: false, error: result.error }
   return {
     ok: true,
     format: request.format,

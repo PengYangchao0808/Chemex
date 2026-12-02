@@ -166,8 +166,17 @@ export async function exportReviewedRun({
 
   let sidecarInfo = null
   if (sidecar !== undefined && sidecar !== null) {
-    const payload = sidecar.sidecar ?? sidecar
+    let payload = sidecar.sidecar ?? sidecar
     if (typeof payload !== 'object' || Array.isArray(payload)) throw fail('invalid_input', 'sidecar must be an object keyed by V1 id')
+    if (projection) {
+      // The sidecar is provenance for the exported rows, not a second full
+      // journal. Never leak unconfirmed experiments through this optional file.
+      const retainedIds = new Set([
+        ...projection.package.experiments.map(item => item.experimentId),
+        ...projection.package.templates.map(item => item.templateId),
+      ])
+      payload = Object.fromEntries(Object.entries(payload).filter(([id]) => retainedIds.has(id)))
+    }
     const path = join(outDirectory, 'sidecar.json')
     writeJsonAtomic(path, payload)
     sidecarInfo = {

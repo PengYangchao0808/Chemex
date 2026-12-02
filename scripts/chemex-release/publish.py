@@ -62,13 +62,18 @@ class HttpPublicationClient:
         request = urllib.request.Request(url, data=payload, method="POST")
         request.add_header("content-type", content_type)
         if self.token:
-            request.add_header("authorization", f"Bearer {self.token}")
+            # Cloudflare Access service auth is the Worker contract. A Bearer
+            # Authorization header is not a substitute and is rejected as 401.
+            request.add_header("Cf-Access-Jwt-Assertion", self.token)
         with urllib.request.urlopen(request, timeout=self.timeout) as response:  # noqa: S310
             return json.loads(response.read().decode("utf-8"))
 
     def put_asset(self, publication_id: str, media_id: str, digest: str, payload: bytes) -> dict:
+        import urllib.parse
+
+        query = urllib.parse.urlencode({"media_id": media_id})
         return self._request(
-            f"{self.endpoint}/publications/{publication_id}/assets/{digest}",
+            f"{self.endpoint}/publications/{publication_id}/assets/{digest}?{query}",
             payload,
             content_type="application/octet-stream",
         )
@@ -232,7 +237,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--formats",
         nargs="+",
         default=["rph", "ml-dataset", "verified-sdf"],
-        choices=["rph", "ml-dataset", "verified-sdf"],
+        choices=["review-package", "experiments", "ml-dataset", "rph", "xlsx", "verified-sdf"],
     )
     export_parser.add_argument("--include-unverified", action="store_true")
     export_parser.set_defaults(handler=cmd_export)

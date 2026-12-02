@@ -122,6 +122,28 @@ test('verifiedOnly drops every record a human did not confirm', async () => {
   assert.equal(filtered.manifest.files[0].rows, 1)
 })
 
+test('verifiedOnly RPH rows keep the real downstream shape and exclude unconfirmed experiments', async () => {
+  const services = await seeded(synPackage())
+  const result = await exportReviewedRun({
+    store: services.store,
+    exporter: services.exporter,
+    config: services.config,
+    runId: RUN,
+    format: 'rph',
+    verifiedOnly: true,
+  })
+
+  const rows = jsonl(result.files[0].path)
+  assert.equal(rows.length, 1)
+  assert.equal(rows[0].experimentId, 'exp_s01')
+  assert.equal(rows[0].experimentStatus, 'human_confirmed')
+  assert.ok(Array.isArray(rows[0].outcomes))
+  assert.ok(Array.isArray(rows[0].evidence))
+  assert.equal(rows[0].conditions.temperature.raw, '25')
+  assert.equal(rows[0].conditions.temperature.unit, '°C')
+  assert.equal(rows.some(row => row.experimentId === 'exp_s02'), false)
+})
+
 test('verifiedOnly on a run with no confirmations exports an empty, honest dataset', async () => {
   const services = await seeded(p05Package())
   const result = await exportReviewedRun({
@@ -158,11 +180,12 @@ test('the sidecar is written next to the export and its digest is in the bridge 
   })
 
   assert.equal(result.sidecar.name, 'sidecar.json')
-  assert.equal(result.sidecar.entries, 3)
+  assert.equal(result.sidecar.entries, 2)
   assert.equal(result.sidecar.sha256, sha256File(join(result.outDir, 'sidecar.json')))
   assert.equal(result.bridgeManifest.sidecar.sha256, result.sidecar.sha256)
   const payload = JSON.parse(readFileSync(join(result.outDir, 'sidecar.json'), 'utf8'))
-  assert.deepEqual(Object.keys(payload).sort(), ['exp_s01', 'exp_s02', 'tpl_syn_alanine'])
+  assert.deepEqual(Object.keys(payload).sort(), ['exp_s01', 'tpl_syn_alanine'])
+  assert.equal(payload.exp_s02, undefined, 'unconfirmed sidecar provenance must not be exported')
 
   // The exported V1 package itself is the verified projection (one experiment).
   const exported = JSON.parse(readFileSync(result.files[0].path, 'utf8'))

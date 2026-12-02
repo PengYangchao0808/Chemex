@@ -6,8 +6,8 @@ Public surface — the Lead wires these into ``chemex_local/api`` (see
 * :func:`publish` — consistent snapshot → content-addressed assets → commit.
 * :func:`preview_patch` / :func:`apply_patch` — paper-level patch replay
   (``POST R/patch/import``) with whole-patch validation.
-* :func:`export_reviewed` — ``rph`` / ``ml-dataset`` / ``verified-sdf`` export of
-  the post-patch snapshot through W1-C's V2→V1 bridge and the V1 exporter.
+* :func:`export_reviewed` — all six contract formats from the post-patch
+  snapshot through W1-C's V2→V1 bridge, the V1 exporter, and RDKit SDF.
 * :class:`StubCloud` — a DO-equivalent stub used until W3-A's ``apps/cloud``
   implementation is available; it is **not** the production cloud.
 """

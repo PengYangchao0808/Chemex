@@ -134,12 +134,20 @@ def _baseline_check(publication: PublishedRecord, patch: dict[str, Any], paper_i
     # Recompute the record's digest from the snapshot bytes stored at publish
     # time (sha256(JCS(paper))): a locally tampered record must not be trusted.
     paper_path = publication.directory / "snapshots" / f"{paper_id}.paper.json"
-    if paper_path.is_file():
+    if not paper_path.is_file():
+        baseline["match"] = False
+        baseline["local_snapshot_missing"] = True
+        return baseline
+    try:
         stored = json.loads(paper_path.read_text(encoding="utf-8"))
         baseline["local_snapshot_sha256"] = paper_digest(stored)
-        if baseline["local_snapshot_sha256"] != recorded:
-            baseline["match"] = False
-            baseline["local_snapshot_stale"] = True
+    except (OSError, UnicodeError, json.JSONDecodeError, TypeError, ValueError):
+        baseline["match"] = False
+        baseline["local_snapshot_invalid"] = True
+        return baseline
+    if baseline["local_snapshot_sha256"] != recorded:
+        baseline["match"] = False
+        baseline["local_snapshot_stale"] = True
     return baseline
 
 
@@ -286,12 +294,15 @@ def preview_patch(workspace: Any, patch: dict[str, Any], *, project_id: str, pap
     """Dry run: validate the whole patch, write nothing."""
     validated = validate_patch(patch, project_id=project_id, paper_id=paper_id)
     publication = _load_publication(workspace, validated, paper_id)
-    state = workspace.paper_state({"project_id": project_id, "paper_id": paper_id})
-    plan = plan_patch(state, validated, publication)
-    result = plan.as_dict()
-    result["committed"] = False
-    result["current_seq"] = state.seq
-    return result
+    # Preview and commit use the same committed-state snapshot discipline. A
+    # concurrent review cannot change a version halfway through the dry run.
+    with workspace.lock:
+        state = workspace._state_locked(project_id, paper_id)  # noqa: SLF001
+        plan = plan_patch(state, validated, publication)
+        result = plan.as_dict()
+        result["committed"] = False
+        result["current_seq"] = state.seq
+        return result
 
 
 def apply_patch(

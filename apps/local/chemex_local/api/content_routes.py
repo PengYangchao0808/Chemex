@@ -1,23 +1,28 @@
 """Import, media, source-page, export and patch routes (TASKBOOK 3.3).
 
 Media and downloads use native HTTP bodies (``FileResponse`` / ZIP), everything
-else uses the ``{ok:true,value}`` envelope. Export formats that need the V1
-downstream exporters or RDKit (``xlsx``, ``verified-sdf``) answer
-``501 unsupported`` instead of emitting a look-alike file.
+else uses the ``{ok:true,value}`` envelope. Every export format uses the same
+V1 exporter / RDKit implementation as the CLI and DSH bridge; no route emits a
+look-alike dataset or silently includes unreviewed proposals/journal entries.
 """
 
 from __future__ import annotations
 
 import io
 import json
+import tempfile
 import zipfile
+from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, File, Request, UploadFile
-from fastapi.responses import FileResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, Response
 
+from ..publication import PublicationError, apply_patch, export_reviewed, preview_patch
+from ..publication.manifest import read_publication
+from ..publication.snapshot import paper_digest
 from ..review.errors import ReviewError
-from ..workspace import TransactionNoop, append_guarded, canonical_json, sha256_hex, utc_now
+from ..workspace import canonical_json, sha256_hex, utc_now
 from ..workspace.import_v1 import ImportValidationError, import_v1_package_bytes
 from ..workspace.paths import PathEscapeError, safe_segment
 from .errors import ok
@@ -26,13 +31,10 @@ from .routes import API_PREFIX, _ref, _require_paper, _require_project
 
 __all__ = ["SUPPORTED_EXPORTS", "UNSUPPORTED_EXPORTS", "export_archive", "register_content_routes"]
 
-#: Export formats the local service can honestly produce today. The other two
-#: are chemistry/V1-specific and owned by W2-A (SDF) and W3-C (xlsx exporter).
-SUPPORTED_EXPORTS = ("review-package", "experiments", "ml-dataset", "rph")
-UNSUPPORTED_EXPORTS = {
-    "xlsx": "the xlsx export is produced by the V1 exporter (W3-C); the local service does not re-implement it",
-    "verified-sdf": "verified SDF needs RDKit depiction (W2-A); the local service does not fabricate structures",
-}
+#: The single frozen ExportFormat list shared by Web, CLI and the DSH bridge.
+SUPPORTED_EXPORTS = ("review-package", "experiments", "ml-dataset", "rph", "xlsx", "verified-sdf")
+#: Kept as a public compatibility name; no frozen format is rejected as unsupported.
+UNSUPPORTED_EXPORTS: dict[str, str] = {}
 
 _MEDIA_TYPES = {
     ".pdf": "application/pdf",
@@ -43,6 +45,10 @@ _MEDIA_TYPES = {
 
 
 def register_content_routes(app: FastAPI, workspace) -> None:
+    @app.exception_handler(PublicationError)
+    async def _publication_error(_request: Request, error: PublicationError) -> JSONResponse:
+        return JSONResponse({"ok": False, "error": error.to_body()}, status_code=error.status)
+
     @app.post(f"{API_PREFIX}/projects/{{project_id}}/imports")
     async def import_package(project_id: str, package: UploadFile = File(...)):
         try:
@@ -130,23 +136,28 @@ def register_content_routes(app: FastAPI, workspace) -> None:
         return ok(render_request(body))
 
     @app.get(f"{API_PREFIX}/projects/{{project_id}}/papers/{{paper_id}}/patch")
-    async def export_patch(project_id: str, paper_id: str):
+    async def export_patch(project_id: str, paper_id: str, publication_id: str | None = None):
+        """Export local decisions against a real published JCS paper baseline."""
         ref = _ref(project_id, paper_id)
         state = workspace.paper_state(ref)
         _require_paper(workspace, ref)
-        events = [
-            line["body"]["payload"]
-            for line in state.journal_lines
-            if (line.get("body") or {}).get("kind") == "review"
-        ]
-        snapshot = sha256_hex(canonical_json(_reactions_document(state)))
+        publication = _resolve_patch_publication(workspace, paper_id, publication_id)
+        entry = publication.paper_entry(paper_id)
+        snapshot = entry["paper_snapshot_sha256"]
+        stored_paper = publication.directory / "snapshots" / f"{paper_id}.paper.json"
+        if not stored_paper.is_file() or paper_digest(json.loads(stored_paper.read_text(encoding="utf-8"))) != snapshot:
+            raise PublicationError("baseline_mismatch", "the local publication snapshot digest cannot be verified")
+        events = list(state.events.values())
+        patch_identity = canonical_json(
+            {"publication_id": publication.publication_id, "paper_snapshot_sha256": snapshot, "events": events}
+        )
         return ok(
             {
                 "project_id": ref["project_id"],
                 "paper_id": ref["paper_id"],
                 "schema_version": "2.0.0",
-                "patch_id": f"pat_{snapshot[:16]}",
-                "publication_id": "local-unpublished",
+                "patch_id": f"pat_{sha256_hex(patch_identity)[:16]}",
+                "publication_id": publication.publication_id,
                 "paper_snapshot_sha256": snapshot,
                 "exported_at": utc_now(),
                 "events": events,
@@ -154,86 +165,16 @@ def register_content_routes(app: FastAPI, workspace) -> None:
         )
 
     @app.post(f"{API_PREFIX}/projects/{{project_id}}/papers/{{paper_id}}/patch/import")
-    async def import_patch(project_id: str, paper_id: str, request: Request):
+    async def import_patch(project_id: str, paper_id: str, request: Request, dry_run: bool = False):
+        """Preview or atomically apply exactly the CLI publication.patch path."""
         ref = _ref(project_id, paper_id)
         _require_paper(workspace, ref)
-        patch = await request.json()
-        if not isinstance(patch, dict):
-            raise ReviewError("invalid_payload", "Patch must be a JSON object")
-        events = patch.get("events")
-        if not isinstance(events, list):
-            raise ReviewError("invalid_payload", "Patch.events must be a list")
-        if patch.get("project_id") not in (None, ref["project_id"]) or patch.get("paper_id") not in (
-            None,
-            ref["paper_id"],
-        ):
-            raise ReviewError("invalid_payload", "Patch does not belong to this project/paper")
-        patch_id = patch.get("patch_id")
-        if not isinstance(patch_id, str) or not patch_id:
-            raise ReviewError("invalid_payload", "Patch.patch_id is required")
-
-        holder: dict[str, Any] = {}
-
-        def builder(state):
-            conflicts: list[str] = []
-            duplicates: list[str] = []
-            to_apply: list[dict[str, Any]] = []
-            versions = {rid: reaction.get("version") for rid, reaction in state.reactions.items()}
-            for event in events:
-                if not isinstance(event, dict):
-                    raise ReviewError("invalid_payload", "Patch.events must contain ReviewEvent objects")
-                event_id = event.get("event_id")
-                reaction_id = event.get("reaction_id")
-                if not isinstance(event_id, str) or not isinstance(reaction_id, str):
-                    raise ReviewError("invalid_payload", "every patch event needs event_id and reaction_id")
-                if event.get("project_id") != ref["project_id"] or event.get("paper_id") != ref["paper_id"]:
-                    conflicts.append(event_id)
-                    continue
-                existing = state.events.get(event_id)
-                if existing is not None:
-                    if canonical_json(existing) == canonical_json(event):
-                        duplicates.append(event_id)
-                    else:
-                        conflicts.append(event_id)
-                    continue
-                if reaction_id not in versions:
-                    conflicts.append(event_id)
-                    continue
-                if event.get("base_version") != versions[reaction_id]:
-                    conflicts.append(event_id)
-                    continue
-                before = event.get("before") or {}
-                after = event.get("after") or {}
-                if before.get("version") != event.get("base_version") or after.get("version") != event.get(
-                    "next_version"
-                ):
-                    conflicts.append(event_id)
-                    continue
-                if after.get("reaction_id") != reaction_id:
-                    conflicts.append(event_id)
-                    continue
-                versions[reaction_id] = after["version"]
-                to_apply.append(event)
-            if conflicts:
-                raise ReviewError(
-                    "patch_conflict",
-                    "the patch cannot be applied as a whole; nothing was committed",
-                    conflict_event_ids=conflicts,
-                )
-            holder["result"] = {
-                "patch_id": patch_id,
-                "committed_event_ids": [event["event_id"] for event in to_apply],
-                "duplicate_event_ids": duplicates,
-                "seq": state.seq,
-            }
-            if not to_apply:
-                raise TransactionNoop(holder["result"])
-            return {"kind": "apply_patch", "patch_id": patch_id, "events": to_apply}
-
-        outcome = append_guarded(workspace, ref, builder)
-        result = holder["result"]
-        if outcome.line is not None:
-            result["seq"] = outcome.line["seq"]
+        try:
+            patch = await request.json()
+        except (json.JSONDecodeError, UnicodeDecodeError):
+            raise PublicationError("invalid_payload", "Patch must be a JSON object") from None
+        operation = preview_patch if dry_run else apply_patch
+        result = operation(workspace, patch, project_id=ref["project_id"], paper_id=ref["paper_id"])
         return ok(result)
 
 
@@ -267,15 +208,28 @@ def _media_path(workspace, ref: dict[str, str], media_id: str):
     raise ReviewError("not_found", f"media {media_id!r} is not attached to this paper")
 
 
-def _reactions_document(state) -> dict[str, Any]:
-    return {
-        "project_id": state.project_id,
-        "paper_id": state.paper_id,
-        "schema_version": "2.0.0",
-        "seq": state.seq,
-        "reactions": list(state.reactions.values()),
-        "proposals": list(state.proposals.values()),
-    }
+def _resolve_patch_publication(workspace, paper_id: str, publication_id: str | None):
+    """Resolve one committed publication that actually contains this paper."""
+    if publication_id:
+        publication = read_publication(workspace, publication_id)
+        publication.paper_entry(paper_id)
+        return publication
+    candidates = []
+    root = Path(workspace.root) / "publications"
+    if root.is_dir():
+        for record_path in root.glob("*/publication.json"):
+            try:
+                publication = read_publication(workspace, record_path.parent.name)
+                publication.paper_entry(paper_id)
+            except PublicationError:
+                continue
+            candidates.append(publication)
+    if not candidates:
+        raise PublicationError(
+            "baseline_mismatch",
+            "no committed publication contains this paper; publish before exporting a patch",
+        )
+    return max(candidates, key=lambda item: (item.committed_at or item.captured_at, item.publication_id))
 
 
 def export_archive(
@@ -286,59 +240,70 @@ def export_archive(
     verified_only: bool = True,
     cursor: str | None = None,
     limit: str | None = None,
+    archive_journal: bool = False,
 ) -> bytes:
-    """Reviewed-projection snapshot ZIP for a project (used by the HTTP route and CLI).
+    """ZIP the real downstream export for Web and ``chemex-local export``.
 
-    Raises :class:`ReviewError` for an unknown format (``invalid_payload``) or a
-    format owned by another wave (``unsupported``).
+    Full journals are never implicit provenance. They are archived only when an
+    internal caller explicitly requests ``archive_journal=True``; proposals are
+    not part of any downstream dataset export.
     """
     try:
         project_id = safe_segment(project_id, kind="project_id")
     except PathEscapeError as error:
         raise ReviewError("invalid_payload", str(error)) from None
     project = _require_project(workspace, project_id)
-    if format in UNSUPPORTED_EXPORTS:
-        raise ReviewError("unsupported", UNSUPPORTED_EXPORTS[format])
     if format not in SUPPORTED_EXPORTS:
-        raise ReviewError("invalid_payload", f"unknown export format {format!r}")
-    return _export_archive(workspace, project, format, verified_only, cursor, limit)
+        raise PublicationError(
+            "invalid_payload", f"unknown export format {format!r}", supported=list(SUPPORTED_EXPORTS)
+        )
+    return _export_archive(
+        workspace, project, format, verified_only, cursor, limit, archive_journal=archive_journal
+    )
 
 
-def _export_archive(workspace, project: dict[str, Any], format: str, verified_only: bool, cursor, limit) -> bytes:
-    """Reviewed-projection snapshot ZIP with a SHA-256 manifest.
-
-    This is deliberately *not* a look-alike of the V1 exporters: it contains the
-    V2 documents as they are committed locally, so a consumer can verify the
-    digest of exactly what was reviewed.
-    """
+def _export_archive(
+    workspace,
+    project: dict[str, Any],
+    format: str,
+    verified_only: bool,
+    cursor,
+    limit,
+    *,
+    archive_journal: bool = False,
+) -> bytes:
     project_id = project["project_id"]
     papers = paginate(workspace.list_papers(project_id), cursor, parse_limit(limit))["items"]
     files: dict[str, bytes] = {}
+    exports_root = Path(workspace.root) / "exports"
+    exports_root.mkdir(parents=True, exist_ok=True)
+    # Keep the real V1 output beside the ZIP so absolute paths in its native
+    # manifests remain valid after the HTTP response has been sent.
+    archive_root = Path(tempfile.mkdtemp(prefix=f"archive-{format}-", dir=exports_root))
     for paper in papers:
-        ref = {"project_id": project_id, "paper_id": paper["paper_id"]}
-        state = workspace.paper_state(ref)
-        base = f"papers/{paper['paper_id']}"
-        files[f"{base}/paper.json"] = _json_bytes(paper)
-        reactions = list(state.reactions.values())
-        if verified_only:
-            reactions = [reaction for reaction in reactions if reaction.get("status") == "verified"]
-        document = {
-            "project_id": project_id,
-            "paper_id": paper["paper_id"],
-            "schema_version": "2.0.0",
-            "seq": state.seq,
-            "reactions": reactions,
-            "proposals": list(state.proposals.values()),
-        }
-        files[f"{base}/reactions.json"] = _json_bytes(document)
-        journal = workspace.journal_path(project_id, paper["paper_id"])
-        if journal.is_file():
-            files[f"{base}/review_log.jsonl"] = journal.read_bytes()
+        paper_id = paper["paper_id"]
+        exported = export_reviewed(
+            workspace,
+            project_id,
+            paper_id,
+            formats=(format,),
+            verified_only=verified_only,
+            out_dir=str(archive_root / paper_id),
+        )
+        output = Path(exported["out_dir"])
+        for path in sorted(output.rglob("*")):
+            if path.is_file():
+                files[f"papers/{paper_id}/{path.relative_to(output).as_posix()}"] = path.read_bytes()
+        if archive_journal:
+            journal = workspace.journal_path(project_id, paper_id)
+            if journal.is_file():
+                files[f"papers/{paper_id}/review_log.jsonl"] = journal.read_bytes()
     manifest = {
         "schema_version": "2.0.0",
         "format": format,
         "project_id": project_id,
         "verified_only": verified_only,
+        "journal_archive": "full" if archive_journal else "excluded",
         "exported_at": utc_now(),
         "files": [
             {"path": path, "sha256": sha256_hex(payload), "bytes": len(payload)}
