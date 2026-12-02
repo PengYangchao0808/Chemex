@@ -201,6 +201,37 @@ describe('CloudAdapter 路 lease (423 read-only)', () => {
     expect(cloud.lease().status).toBe('idle')
   })
 
+  it('keeps the renewed lease when an older acquisition of the same claim id is released late', async () => {
+    // The same subject resumes one claim id, so a deck remount / page refresh
+    // produces a second acquisition of the *same* id. The previous owner's
+    // "release on leave" answers after that and must not blank the live lease.
+    const cloud = adapter(REVIEWER_A)
+    const ref = { project_id: 'proj_public_demo', paper_id: PAPER_B }
+    const first = await cloud.acquireClaim(ref)
+    const renewed = await cloud.renewClaim(first)
+    await cloud.acquireClaim(ref) // the refreshed page / remounted deck
+    await cloud.releaseClaim(first)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(cloud.lease().status).toBe('held')
+    expect(cloud.lease().claim?.claim_id).toBe(first.claim_id)
+    expect(Date.parse(cloud.lease().expires_at as string)).toBeGreaterThanOrEqual(Date.parse(renewed.expires_at))
+  })
+
+  it('releasing the previous paper never blanks the lease state of the paper now shown', async () => {
+    const other = adapter(REVIEWER_B)
+    await other.acquireClaim({ project_id: 'proj_public_demo', paper_id: PAPER_A }) // A is busy
+    const cloud = adapter(REVIEWER_A)
+    const leftBehind = await cloud.acquireClaim({ project_id: 'proj_public_demo', paper_id: PAPER_B })
+    // The reviewer moves to paper A: 423, read-only.
+    await cloud.acquireClaim({ project_id: 'proj_public_demo', paper_id: PAPER_A }).catch(() => undefined)
+    expect(cloud.lease().status).toBe('other')
+    // The deferred release of paper B answers afterwards.
+    await cloud.releaseClaim(leftBehind)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(cloud.lease().status).toBe('other')
+    expect(cloud.lease().ref?.paper_id).toBe(PAPER_A)
+  })
+
   it('marks a lease lost when the server no longer honours it', async () => {
     const cloud = adapter(REVIEWER_A)
     const ref = { project_id: 'proj_public_demo', paper_id: PAPER_A }

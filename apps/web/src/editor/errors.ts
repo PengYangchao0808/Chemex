@@ -14,6 +14,7 @@ export type EditorErrorCode =
   | 'submit_failed'
   | 'ketcher_failed'
   | 'unsupported'
+  | 'evidence_required'
 
 export class EditorError extends Error {
   readonly code: EditorErrorCode

@@ -1,0 +1,2948 @@
+{
+  "started_at": "2026-12-02T11:44:30.266Z",
+  "project_id": "proj_w3c_media",
+  "steps": [],
+  "checks": [
+    {
+      "name": "local workspace ingested",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "local service session is local mode",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "value": {
+          "actor": {
+            "actor_id": "local-dev",
+            "display_name": "Local Reviewer"
+          },
+          "mode": "local",
+          "capabilities": {
+            "workspace_write": true,
+            "review": true,
+            "native_clipboard": false,
+            "ocsr": true,
+            "export_patch": true,
+            "publish": true
+          }
+        }
+      }
+    },
+    {
+      "name": "local service serves the production SPA",
+      "ok": true
+    },
+    {
+      "name": "worker session is cloud mode with workspace_write=false",
+      "ok": true
+    },
+    {
+      "name": "worker refuses an anonymous API call with JSON 401",
+      "ok": true
+    },
+    {
+      "name": "worker chemistry proxy reaches the real RDKit service",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "value": {
+          "structure": {
+            "canonical_smiles": "CCO",
+            "molblock_v3000": "chemex-clipboard\n     RDKit          2D\n\n  0  0  0  0  0  0  0  0  0  0999 V3000\nM  V30 BEGIN CTAB\nM  V30 COUNTS 3 2 0 0 0\nM  V30 BEGIN ATOM\nM  V30 1 C -1.299038 -0.250000 0.000000 0\nM  V30 2 C 0.000000 0.500000 0.000000 0\nM  V30 3 O 1.299038 -0.250000 0.000000 0\nM  V30 END ATOM\nM  V30 BEGIN BOND\nM  V30 1 1 1 2\nM  V30 2 1 2 3\nM  V30 END BOND\nM  V30 END CTAB\nM  END\n",
+            "coordinate_origin": "generated",
+            "source_crop_id": null,
+            "depiction": {
+              "basis": "native",
+              "template_id": null,
+              "template_revision": null,
+              "aligned_molblock_v3000": null,
+              "rotate_quarters": 0,
+              "flip_x": false,
+              "flip_y": false
+            }
+          },
+          "provider": "rdkit",
+          "input_sha256": "ab1de819ede91df490e6441934decfa9041b49f91d6bbadbba4df634ccff57fa",
+          "confidence": null,
+          "warnings": [
+            "smiles:2d-coordinates-generated"
+          ]
+        }
+      }
+    },
+    {
+      "name": "publish CLI exited 0 against the real Worker",
+      "ok": true,
+      "detail": "ted\": true,\r\n  \"already_published\": false,\r\n  \"paper_count\": 2,\r\n  \"asset_count\": 4,\r\n  \"asset_bytes\": 12179,\r\n  \"commit_sha256\": \"8f1dcbd651100f3e24c6b03d1f3f777d36d303d132a98d7708231b77bba2402d\",\r\n  \"snapshot_sha256\": {\r\n    \"p05\": \"c05c0a757ecd7d6eccdcfb860a5c86e2457c8e5466217434bc546d471467c10d\",\r\n    \"paper_w3c_media\": \"efde3e8b462cee64b31ddcdbac896454759b62c6f6459c123dfe620d29f20504\"\r\n  },\r\n  \"warnings\": [\r\n    \"context page src_si#5: render failed (ReviewError)\"\r\n  ],\r\n  \"out\": \"E:\\\\Calculations\\\\AI4S_ML_Studys\\\\Phobol\\\\dsh-plugin-chemdata\\\\.chemex-closure-run\\\\publish-result.json\"\r\n}\r\n"
+    },
+    {
+      "name": "publication committed with uploaded assets",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "mode": "http",
+        "publication_id": "pub_9ed4c60555ee7d70",
+        "committed": true,
+        "already_published": false,
+        "paper_count": 2,
+        "asset_count": 4,
+        "asset_bytes": 12179,
+        "commit_sha256": "8f1dcbd651100f3e24c6b03d1f3f777d36d303d132a98d7708231b77bba2402d",
+        "snapshot_sha256": {
+          "p05": "c05c0a757ecd7d6eccdcfb860a5c86e2457c8e5466217434bc546d471467c10d",
+          "paper_w3c_media": "efde3e8b462cee64b31ddcdbac896454759b62c6f6459c123dfe620d29f20504"
+        },
+        "warnings": [
+          "context page src_si#5: render failed (ReviewError)"
+        ],
+        "out": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\dsh-plugin-chemdata\\.chemex-closure-run\\publish-result.json"
+      }
+    },
+    {
+      "name": "both papers are listed with baseline counts",
+      "ok": true,
+      "detail": {
+        "papers": 2,
+        "reactions": 8,
+        "pending": 7,
+        "verified": 1,
+        "flagged": 0,
+        "rejected": 0
+      }
+    },
+    {
+      "name": "context page is served from R2 by source/page",
+      "ok": true
+    },
+    {
+      "name": "published context page bytes equal the local render",
+      "ok": true,
+      "detail": {
+        "sha256": "83b65ea0a13563529bbc567ac473007e14abb88b25f04d0506c8e56a796c40a7"
+      }
+    },
+    {
+      "name": "reviewer A holds the synthetic paper lease in the real Durable Object",
+      "ok": true
+    },
+    {
+      "name": "reviewer A's structure edit is ACKed at v2 via the cloud chemistry proxy",
+      "ok": true
+    },
+    {
+      "name": "reviewer A's explicit checks verify through claim/CAS and the deck advances on the ACK",
+      "ok": true
+    },
+    {
+      "name": "the edited structure survives a hard reload on the Worker",
+      "ok": true,
+      "detail": {
+        "smiles": "CCO"
+      }
+    },
+    {
+      "name": "the deck's context-page panel loads the published page in the browser",
+      "ok": true,
+      "detail": {
+        "url": "http://127.0.0.1:8799/api/v2/projects/proj_w3c_media/papers/paper_w3c_media/sources/src_main/pages/3",
+        "status": 200,
+        "type": "image/png"
+      }
+    },
+    {
+      "name": "two reviewers hold different papers at the same time",
+      "ok": true
+    },
+    {
+      "name": "bare 'd' on an unchecked p05 baseline is refused and the card stays at v1",
+      "ok": true
+    },
+    {
+      "name": "reviewer B verifies a p05 entry at v2 in parallel (read back from the Durable Object)",
+      "ok": true
+    },
+    {
+      "name": "reviewer B is read-only on the paper reviewer A holds (423 lease)",
+      "ok": true
+    },
+    {
+      "name": "collaboration aggregate reports real leases and reviewers",
+      "ok": true,
+      "detail": {
+        "project": {
+          "papers": 2,
+          "reactions": 8,
+          "pending": 6,
+          "verified": 2,
+          "flagged": 0,
+          "rejected": 0,
+          "project_id": "proj_w3c_media",
+          "title": "W3-C media fixture",
+          "reviewers": 2
+        },
+        "papers": [
+          {
+            "paper_id": "p05",
+            "title": "Paper p05",
+            "state": "free",
+            "holder": null,
+            "expires_at": null,
+            "pending": 5,
+            "verified": 1,
+            "total": 6
+          },
+          {
+            "paper_id": "paper_w3c_media",
+            "title": "Synthetic main-text + SI paper (contract fixture, not a real publication)",
+            "state": "held_by_other",
+            "holder": {
+              "actor_id": "closure_reviewer_a",
+              "display_name": "closure_reviewer_a"
+            },
+            "expires_at": "2026-12-02T11:46:35Z",
+            "pending": 1,
+            "verified": 1,
+            "total": 2
+          }
+        ],
+        "seq": 2,
+        "generated_at": "2026-12-02T11:44:36Z"
+      }
+    },
+    {
+      "name": "the local production page edits a structure, gets the ACK and keeps it after reload",
+      "ok": true
+    },
+    {
+      "name": "no uncaught browser errors in the three contexts",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "paper-level patch routes export the Durable Object events",
+      "ok": true,
+      "detail": {
+        "syn": {
+          "ok": true,
+          "value": {
+            "project_id": "proj_w3c_media",
+            "paper_id": "paper_w3c_media",
+            "schema_version": "2.0.0",
+            "patch_id": "pat_8f7b9a6ff0c5a2f96616",
+            "publication_id": "pub_9ed4c60555ee7d70",
+            "paper_snapshot_sha256": "efde3e8b462cee64b31ddcdbac896454759b62c6f6459c123dfe620d29f20504",
+            "exported_at": "2026-12-02T11:44:38Z",
+            "events": [
+              {
+                "project_id": "proj_w3c_media",
+                "paper_id": "paper_w3c_media",
+                "reaction_id": "rx.proj_w3c_media.paper_w3c_media.SYN%2Drun%2D01.exp_s01",
+                "event_id": "evt_74710ee4dbad49a084a9",
+                "client_op_id": "f1fd6316-269a-4bab-871e-d96d0e09f24f",
+                "actor": {
+                  "actor_id": "closure_reviewer_a",
+                  "display_name": "closure_reviewer_a@example.org"
+                },
+                "created_at": "2026-12-02T11:44:35Z",
+                "base_version": 1,
+                "next_version": 2,
+                "baseline_sha256": null,
+                "operation": {
+                  "kind": "edit",
+                  "changes": [
+                    {
+                      "kind": "structure",
+                      "participant_id": "pt_syn_s01_product",
+                      "value": {
+                        "state": "reported",
+                        "value": {
+                          "canonical_smiles": "CCO",
+                          "molblock_v3000": "chemex-clipboard\n     RDKit          2D\n\n  0  0  0  0  0  0  0  0  0  0999 V3000\nM  V30 BEGIN CTAB\nM  V30 COUNTS 3 2 0 0 0\nM  V30 BEGIN ATOM\nM  V30 1 C 2.066990 -3.468750 0.000000 0\nM  V30 2 C 2.933020 -2.968750 0.000000 0\nM  V30 3 O 3.799040 -3.468750 0.000000 0\nM  V30 END ATOM\nM  V30 BEGIN BOND\nM  V30 1 1 1 2\nM  V30 2 1 2 3\nM  V30 END BOND\nM  V30 END CTAB\nM  END\n",
+                          "coordinate_origin": "document",
+                          "source_crop_id": null,
+                          "depiction": {
+                            "basis": "native",
+                            "template_id": null,
+                            "template_revision": null,
+                            "aligned_molblock_v3000": null,
+                            "rotate_quarters": 0,
+                            "flip_x": false,
+                            "flip_y": false
+                          }
+                        },
+                        "evidence_ids": [
+                          "ev_syn_s01"
+                        ],
+                        "origin": "human"
+                      }
+                    }
+                  ],
+                  "note": null
+                },
+                "before": {
+                  "auto_flags": [
+                    {
+                      "code": "PAGE_ANCHOR",
+                      "evidence_ids": [
+                        "ev_syn_s01"
+                      ],
+                      "field_path": "evidence[0].anchor",
+                      "flag_id": "flag_syn_page_anchor",
+                      "message": "page-level anchor with a legal bbox; the crop below is the rendered evidence region",
+                      "rule_version": "synthetic-fixture/1.0.0",
+                      "severity": "info"
+                    }
+                  ],
+                  "checks": {
+                    "conditions": {
+                      "evidence_ids": [
+                        "ev_syn_s01"
+                      ],
+                      "reason": "structure and yield checked against the synthetic scheme",
+                      "result": "matched"
+                    },
+                    "outcomes": {
+                      "evidence_ids": [
+                        "ev_syn_s01"
+                      ],
+                      "reason": "structure and yield checked against the synthetic scheme",
+                      "result": "matched"
+                    },
+                    "provenance": {
+                      "evidence_ids": [
+                        "ev_syn_s01"
+                      ],
+                      "reason": "structure and yield checked against the synthetic scheme",
+                      "result": "matched"
+                    },
+                    "structures": {
+                      "evidence_ids": [
+                        "ev_syn_s01"
+                      ],
+                      "reason": "structure and yield checked against the synthetic scheme",
+                      "result": "matched"
+                    }
+                  },
+                  "conditions": {
+                    "additives": {
+                      "evidence_ids": [
+                        "ev_syn_s01"
+                      ],
+                      "origin": "experiment",
+                      "state": "not_reported",
+                      "value": null
+                    },
+                    "atmosphere": {
+                      "evidence_ids": [
+                        "ev_syn_s01"
+                      ],
+                      "origin": "experiment",
+                      "state": "reported",
+                      "value": "N2"
+                    },
+                    "catalysts": {
+                      "evidence_ids": [
+                        "ev_syn_s01"
+                      ],
+                      "origin": "experiment",
+                      "state": "reported",
+                      "value": [
+                        "H2SO4 (cat.)"
+                      ]
+                    },
+                    "concentration": {
+                      "evidence_ids": [
+                        "ev_syn_s01"
+                      ],
+                      "origin": "experiment",
+                      "state": "reported",
+                      "value": {
+                        "operator": "=",
+                        "range": null,
+                        "raw": "0.1M",
+                        "unit": "mol/L",
+                        "value": 0.1
+                      }
+                    },
+                    "equivalents": {
+                      "evidence_ids": [
+                        "ev_syn_s01"
+                      ],
+                      "origin": "experiment",
+                      "state": "reported",
+                      "value": [
+                        {
+                          "amount": {
+                            "operator": "=",
+                            "range": null,
+                            "raw": "1.0 equiv",
+                            "unit": "equiv",
+                            "value": 1
+                          },
+                          "label": "L-alanine",
+                          "participant_id": "pt_syn_s01_substrate"
+                        }
+                      ]
+                    },
+                    "other": {
+                      "evidence_ids": [
+                        "ev_syn_s01"
+                      ],
+                      "origin": "experiment",
+                      "state": "reported",
+                      "value": [
+                        {
+                          "name": "fixture_note",
+                          "reported_text": "synthetic row, not a real experiment"
+                        }
+                      ]
+                    },
+                    "scale": {
+                      "evidence_ids": [
+                        "ev_syn_s01"
+                      ],
+                      "origin": "experiment",
+                      "state": "not_reported",
+                      "value": null
+                    },
+                    "solvents": {
+                      "evidence_ids": [
+                        "ev_syn_s01"
+                      ],
+                      "origin": "experiment",
+                      "state": "reported",
+                      "value": [
+                        {
+                          "name": "MeOH",
+                          "ratio": null,
+                          "volume": null
+                        }
+                      ]
+                    },
+                    "temperature": {
+                      "evidence_ids": [
+                        "ev_syn_s01"
+                      ],
+                      "origin": "experiment",
+                      "state": "reported",
+                      "value": {
+                        "operator": "=",
+                        "range": null,
+                        "raw": "25",
+                        "unit": "°C",
+                        "value": 25
+                      }
+                    },
+                    "time": {
+                      "evidence_ids": [
+                        "ev_syn_s01"
+                      ],
+                      "origin": "experiment",
+                      "state": "reported",
+                      "value": {
+                        "operator": "=",
+                        "range": null,
+                        "raw": "12 h",
+                        "unit": "h",
+                        "value": 12
+                      }
+                    }
+                  },
+                  "description": {
+                    "evidence_ids": [
+                      "ev_syn_s01"
+                    ],
+                    "origin": "experiment",
+                    "state": "reported",
+                    "value": "Synthetic fixture: esterification of L-alanine (not a real published experiment)."
+                  },
+                  "entry_label": "1",
+                  "evidence": [
+                    {
+                      "anchor": {
+                        "bbox": [
+                          0.1,
+                          0.2,
+                          0.9,
+                          0.6
+                        ],
+                        "kind": "page",
+                        "page": 3
+                      },
+                      "entry_label": "1",
+                      "evidence_id": "ev_syn_s01",
+                      "quote": "Scheme 1 (synthetic fixture text): L-alanine + MeOH, H2SO4 cat., 25 °C, 12 h, 88%.",
+                      "source_id": "src_main"
+                    }
+                  ],
+                  "last_decision": {
+                    "actor_id": "actor_human_01",
+                    "at": "2026-12-01T00:00:00Z",
+                    "event_id": "evt_syn_0001",
+                    "note": "structure confirmed against the scheme crop",
+                    "tag": "structure"
+                  },
+                  "legacy": null,
+                  "outcomes": [
+                    {
+                      "outcome_id": "out_syn_s01",
+                      "product_id": "pt_syn_s01_product",
+                      "role": "desired",
+                      "selectivity": {
+                        "evidence_ids": [
+                          "ev_syn_s01"
+                        ],
+                        "origin": "experiment",
+                        "state": "reported",
+                        "value": [
+                          {
+                            "assignment": "S",
+                            "kind": "ee",
+                            "percent": 99,
+                            "ratio_parts": null,
+                            "raw": "≥99% ee"
+                          }
+                        ]
+                      },
+                      "yield": {
+                        "evidence_ids": [
+                          "ev_syn_s01"
+                        ],
+                        "origin": "experiment",
+                        "state": "reported",
+                        "value": {
+                          "basis": "isolated",
+                          "measure": {
+                            "operator": "=",
+                            "range": null,
+                            "raw": "88%",
+                            "unit": "%",
+                            "value": 88
+                          },
+                          "scope": "single_step"
+                        }
+                      }
+                    }
+                  ],
+                  "paper_id": "paper_w3c_media",
+                  "products": [
+                    {
+                      "equivalents": {
+                        "evidence_ids": [
+                          "ev_syn_s01"
+                        ],
+                        "origin": "experiment",
+                        "state": "not_reported",
+                        "value": null
+                      },
+                      "label": "L-alanine methyl ester",
+                      "participant_id": "pt_syn_s01_product",
+                      "role": "product",
+                      "structure": {
+                        "evidence_ids": [
+                          "ev_syn_s01"
+                        ],
+                        "origin": "experiment",
+                        "state": "reported",
+                        "value": {
+                          "canonical_smiles": "COC(=O)[C@H](C)N",
+                          "coordinate_origin": "generated",
+                          "depiction": {
+                            "aligned_molblock_v3000": null,
+                            "basis": "native",
+                            "flip_x": false,
+                            "flip_y": false,
+                            "rotate_quarters": 0,
+                            "template_id": null,
+                            "template_revision": null
+                          },
+                          "molblock_v3000": "\n     RDKit          2D\n\n  0  0  0  0  0  0  0  0  0  0999 V3000\nM  V30 BEGIN CTAB\nM  V30 COUNTS 7 6 0 0 0\nM  V30 BEGIN ATOM\nM  V30 1 C -0.617371 1.500543 0.000000 0\nM  V30 2 C -0.618171 0.500543 0.000000 0\nM  V30 3 N -1.484571 0.001143 0.000000 0\nM  V30 4 C 0.247429 -0.000257 0.000000 0\nM  V30 5 O 1.113829 0.499143 0.000000 0\nM  V30 6 O 0.246629 -1.000257 0.000000 0\nM  V30 7 C 1.112229 -1.500857 0.000000 0\nM  V30 END ATOM\nM  V30 BEGIN BOND\nM  V30 1 1 2 1 CFG=1\nM  V30 2 1 2 3\nM  V30 3 1 2 4\nM  V30 4 2 4 5\nM  V30 5 1 4 6\nM  V30 6 1 6 7\nM  V30 END BOND\nM  V30 END CTAB\nM  END\n",
+                          "source_crop_id": null
+                        }
+                      }
+                    }
+                  ],
+                  "project_id": "proj_w3c_media",
+                  "reactants": [
+                    {
+                      "equivalents": {
+                        "evidence_ids": [
+                          "ev_syn_s01"
+                        ],
+                        "origin": "experiment",
+                        "state": "reported",
+                        "value": {
+                          "operator": "=",
+                          "range": null,
+                          "raw": "1.0 equiv",
+                          "unit": "equiv",
+                          "value": 1
+                        }
+                      },
+                      "label": "L-alanine",
+                      "participant_id": "pt_syn_s01_substrate",
+                      "role": "substrate",
+                      "structure": {
+                        "evidence_ids": [
+                          "ev_syn_s01"
+                        ],
+                        "origin": "experiment",
+                        "state": "reported",
+                        "value": {
+                          "canonical_smiles": "C[C@H](N)C(=O)O",
+                          "coordinate_origin": "generated",
+                          "depiction": {
+                            "aligned_molblock_v3000": null,
+                            "basis": "native",
+                            "flip_x": false,
+                            "flip_y": false,
+                            "rotate_quarters": 0,
+                            "template_id": null,
+                            "template_revision": null
+                          },
+                          "molblock_v3000": "\n     RDKit          2D\n\n  0  0  0  0  0  0  0  0  0  0999 V3000\nM  V30 BEGIN CTAB\nM  V30 COUNTS 6 5 0 0 0\nM  V30 BEGIN ATOM\nM  V30 1 C -0.432000 1.250400 0.000000 0\nM  V30 2 C -0.432800 0.250400 0.000000 0\nM  V30 3 N -1.299200 -0.249000 0.000000 0\nM  V30 4 C 0.432800 -0.250400 0.000000 0\nM  V30 5 O 1.299200 0.249000 0.000000 0\nM  V30 6 O 0.432000 -1.250400 0.000000 0\nM  V30 END ATOM\nM  V30 BEGIN BOND\nM  V30 1 1 2 1 CFG=1\nM  V30 2 1 2 3\nM  V30 3 1 2 4\nM  V30 4 2 4 5\nM  V30 5 1 4 6\nM  V30 END BOND\nM  V30 END CTAB\nM  END\n",
+                          "source_crop_id": "crop_syn_s01"
+                        }
+                      }
+                    }
+                  ],
+                  "reaction_id": "rx.proj_w3c_media.paper_w3c_media.SYN%2Drun%2D01.exp_s01",
+                  "reagents": [
+                    {
+                      "equivalents": {
+                        "evidence_ids": [
+                          "ev_syn_s01"
+                        ],
+                        "origin": "experiment",
+                        "state": "reported",
+                        "value": {
+                          "operator": null,
+                          "range": null,
+                          "raw": "excess",
+                          "unit": null,
+                          "value": null
+                        }
+                      },
+                      "label": "methanol",
+                      "participant_id": "pt_syn_s01_reagent",
+                      "role": "reagent",
+                      "structure": {
+                        "evidence_ids": [
+                          "ev_syn_s01"
+                        ],
+                        "origin": "unknown",
+                        "state": "unresolved",
+                        "value": null
+                      }
+                    }
+                  ],
+                  "schema_version": "2.0.0",
+                  "scheme_label": "Scheme 1",
+                  "source_crops": [
+                    {
+                      "bbox": [
+                        0.1,
+                        0.2,
+                        0.6,
+                        0.45
+                      ],
+                      "crop_id": "crop_syn_s01",
+                      "evidence_id": "ev_syn_s01",
+                      "height_px": 421,
+                      "media_id": "med_crop_syn_s01",
+                      "page": 3,
+                      "sha256": "125fc942440e10a81097296483be6d18e666f2fbffbacc1f64d4d546fe7f0d2e",
+                      "source_id": "src_main",
+                      "width_px": 595
+                    }
+                  ],
+                  "status": "verified",
+                  "template_ref": "tpl_syn_alanine",
+                  "updated_at": "2026-12-01T00:00:00Z",
+                  "version": 1
+                },
+                "after": {
+                  "auto_flags": [
+                    {
+                      "code": "PAGE_ANCHOR",
+                      "evidence_ids": [
+                        "ev_syn_s01"
+                      ],
+                      "field_path": "evidence[0].anchor",
+                      "flag_id": "flag_syn_page_anchor",
+                      "message": "page-level anchor with a legal bbox; the crop below is the rendered evidence region",
+                      "rule_version": "synthetic-fixture/1.0.0",
+                      "severity": "info"
+                    }
+                  ],
+                  "checks": {
+                    "conditions": {
+                      "evidence_ids": [
+                        "ev_syn_s01"
+                      ],
+                      "reason": "structure and yield checked against the synthetic scheme",
+                      "result": "matched"
+                    },
+                    "outcomes": {
+                      "evidence_ids": [
+                        "ev_syn_s01"
+                      ],
+                      "reason": "structure and yield checked against the synthetic scheme",
+                      "result": "matched"
+                    },
+                    "provenance": {
+                      "evidence_ids": [
+                        "ev_syn_s01"
+                      ],
+                      "reason": "structure and yield checked against the synthetic scheme",
+                      "result": "matched"
+                    },
+                    "structures": {
+                      "result": "unchecked",
+                      "evidence_ids": [],
+                      "reason": null
+                    }
+                  },
+                  "conditions": {
+                    "additives": {
+                      "evidence_ids": [
+                        "ev_syn_s01"
+                      ],
+                      "origin": "experiment",
+                      "state": "not_reported",
+                      "value": null
+                    },
+                    "atmosphere": {
+                      "evidence_ids": [
+                        "ev_syn_s01"
+                      ],
+                      "origin": "experiment",
+                      "state": "reported",
+                      "value": "N2"
+                    },
+                    "catalysts": {
+                      "evidence_ids": [
+                        "ev_syn_s01"
+                      ],
+                      "origin": "experiment",
+                      "state": "reported",
+                      "value": [
+                        "H2SO4 (cat.)"
+                      ]
+                    },
+                    "concentration": {
+                      "evidence_ids": [
+                        "ev_syn_s01"
+                      ],
+                      "origin": "experiment",
+                      "state": "reported",
+                      "value": {
+                        "operator": "=",
+                        "range": null,
+                        "raw": "0.1M",
+                        "unit": "mol/L",
+                        "value": 0.1
+                      }
+                    },
+                    "equivalents": {
+                      "evidence_ids": [
+                        "ev_syn_s01"
+                      ],
+                      "origin": "experiment",
+                      "state": "reported",
+                      "value": [
+                        {
+                          "amount": {
+                            "operator": "=",
+                            "range": null,
+                            "raw": "1.0 equiv",
+                            "unit": "equiv",
+                            "value": 1
+                          },
+                          "label": "L-alanine",
+                          "participant_id": "pt_syn_s01_substrate"
+                        }
+                      ]
+                    },
+                    "other": {
+                      "evidence_ids": [
+                        "ev_syn_s01"
+                      ],
+                      "origin": "experiment",
+                      "state": "reported",
+                      "value": [
+                        {
+                          "name": "fixture_note",
+                          "reported_text": "synthetic row, not a real experiment"
+                        }
+                      ]
+                    },
+                    "scale": {
+                      "evidence_ids": [
+                        "ev_syn_s01"
+                      ],
+                      "origin": "experiment",
+                      "state": "not_reported",
+                      "value": null
+                    },
+                    "solvents": {
+                      "evidence_ids": [
+                        "ev_syn_s01"
+                      ],
+                      "origin": "experiment",
+                      "state": "reported",
+                      "value": [
+                        {
+                          "name": "MeOH",
+                          "ratio": null,
+                          "volume": null
+                        }
+                      ]
+                    },
+                    "temperature": {
+                      "evidence_ids": [
+                        "ev_syn_s01"
+                      ],
+                      "origin": "experiment",
+                      "state": "reported",
+                      "value": {
+                        "operator": "=",
+                        "range": null,
+                        "raw": "25",
+                        "unit": "°C",
+                        "value": 25
+                      }
+                    },
+                    "time": {
+                      "evidence_ids": [
+                        "ev_syn_s01"
+                      ],
+                      "origin": "experiment",
+                      "state": "reported",
+                      "value": {
+                        "operator": "=",
+                        "range": null,
+                        "raw": "12 h",
+                        "unit": "h",
+                        "value": 12
+                      }
+                    }
+                  },
+                  "description": {
+                    "evidence_ids": [
+                      "ev_syn_s01"
+                    ],
+                    "origin": "experiment",
+                    "state": "reported",
+                    "value": "Synthetic fixture: esterification of L-alanine (not a real published experiment)."
+                  },
+                  "entry_label": "1",
+                  "evidence": [
+                    {
+                      "anchor": {
+                        "bbox": [
+                          0.1,
+                          0.2,
+                          0.9,
+                          0.6
+                        ],
+                        "kind": "page",
+                        "page": 3
+                      },
+                      "entry_label": "1",
+                      "evidence_id": "ev_syn_s01",
+                      "quote": "Scheme 1 (synthetic fixture text): L-alanine + MeOH, H2SO4 cat., 25 °C, 12 h, 88%.",
+                      "source_id": "src_main"
+                    }
+                  ],
+                  "last_decision": {
+                    "event_id": "evt_74710ee4dbad49a084a9",
+                    "actor_id": "closure_reviewer_a",
+                    "at": "2026-12-02T11:44:35Z",
+                    "tag": null,
+                    "note": null
+                  },
+                  "legacy": null,
+                  "outcomes": [
+                    {
+                      "outcome_id": "out_syn_s01",
+                      "product_id": "pt_syn_s01_product",
+                      "role": "desired",
+                      "selectivity": {
+                        "evidence_ids": [
+                          "ev_syn_s01"
+                        ],
+                        "origin": "experiment",
+                        "state": "reported",
+                        "value": [
+                          {
+                            "assignment": "S",
+                            "kind": "ee",
+                            "percent": 99,
+                            "ratio_parts": null,
+                            "raw": "≥99% ee"
+                          }
+                        ]
+                      },
+                      "yield": {
+                        "evidence_ids": [
+                          "ev_syn_s01"
+                        ],
+                        "origin": "experiment",
+                        "state": "reported",
+                        "value": {
+                          "basis": "isolated",
+                          "measure": {
+                            "operator": "=",
+                            "range": null,
+                            "raw": "88%",
+                            "unit": "%",
+                            "value": 88
+                          },
+                          "scope": "single_step"
+                        }
+                      }
+                    }
+                  ],
+                  "paper_id": "paper_w3c_media",
+                  "products": [
+                    {
+                      "equivalents": {
+                        "evidence_ids": [
+                          "ev_syn_s01"
+                        ],
+                        "origin": "experiment",
+                        "state": "not_reported",
+                        "value": null
+                      },
+                      "label": "L-alanine methyl ester",
+                      "participant_id": "pt_syn_s01_product",
+                      "role": "product",
+                      "structure": {
+                        "state": "reported",
+                        "value": {
+                          "canonical_smiles": "CCO",
+                          "molblock_v3000": "chemex-clipboard\n     RDKit          2D\n\n  0  0  0  0  0  0  0  0  0  0999 V3000\nM  V30 BEGIN CTAB\nM  V30 COUNTS 3 2 0 0 0\nM  V30 BEGIN ATOM\nM  V30 1 C 2.066990 -3.468750 0.000000 0\nM  V30 2 C 2.933020 -2.968750 0.000000 0\nM  V30 3 O 3.799040 -3.468750 0.000000 0\nM  V30 END ATOM\nM  V30 BEGIN BOND\nM  V30 1 1 1 2\nM  V30 2 1 2 3\nM  V30 END BOND\nM  V30 END CTAB\nM  END\n",
+                          "coordinate_origin": "document",
+                          "source_crop_id": null,
+                          "depiction": {
+                            "basis": "native",
+                            "template_id": null,
+                            "template_revision": null,
+                            "aligned_molblock_v3000": null,
+                            "rotate_quarters": 0,
+                            "flip_x": false,
+                            "flip_y": false
+                          }
+                        },
+                        "evidence_ids": [
+                          "ev_syn_s01"
+                        ],
+                        "origin": "human"
+                      }
+                    }
+                  ],
+                  "project_id": "proj_w3c_media",
+                  "reactants": [
+                    {
+                      "equivalents": {
+                        "evidence_ids": [
+                          "ev_syn_s01"
+                        ],
+                        "origin": "experiment",
+                        "state": "reported",
+                        "value": {
+                          "operator": "=",
+                          "range": null,
+                          "raw": "1.0 equiv",
+                          "unit": "equiv",
+                          "value": 1
+                        }
+                      },
+                      "label": "L-alanine",
+                      "participant_id": "pt_syn_s01_substrate",
+                      "role": "substrate",
+                      "structure": {
+                        "evidence_ids": [
+                          "ev_syn_s01"
+                        ],
+                        "origin": "experiment",
+                        "state": "reported",
+                        "value": {
+                          "canonical_smiles": "C[C@H](N)C(=O)O",
+                          "coordinate_origin": "generated",
+                          "depiction": {
+                            "aligned_molblock_v3000": null,
+                            "basis": "native",
+                            "flip_x": false,
+                            "flip_y": false,
+                            "rotate_quarters": 0,
+                            "template_id": null,
+                            "template_revision": null
+                          },
+                          "molblock_v3000": "\n     RDKit          2D\n\n  0  0  0  0  0  0  0  0  0  0999 V3000\nM  V30 BEGIN CTAB\nM  V30 COUNTS 6 5 0 0 0\nM  V30 BEGIN ATOM\nM  V30 1 C -0.432000 1.250400 0.000000 0\nM  V30 2 C -0.432800 0.250400 0.000000 0\nM  V30 3 N -1.299200 -0.249000 0.000000 0\nM  V30 4 C 0.432800 -0.250400 0.000000 0\nM  V30 5 O 1.299200 0.249000 0.000000 0\nM  V30 6 O 0.432000 -1.250400 0.000000 0\nM  V30 END ATOM\nM  V30 BEGIN BOND\nM  V30 1 1 2 1 CFG=1\nM  V30 2 1 2 3\nM  V30 3 1 2 4\nM  V30 4 2 4 5\nM  V30 5 1 4 6\nM  V30 END BOND\nM  V30 END CTAB\nM  END\n",
+                          "source_crop_id": "crop_syn_s01"
+                        }
+                      }
+                    }
+                  ],
+                  "reaction_id": "rx.proj_w3c_media.paper_w3c_media.SYN%2Drun%2D01.exp_s01",
+                  "reagents": [
+                    {
+                      "equivalents": {
+                        "evidence_ids": [
+                          "ev_syn_s01"
+                        ],
+                        "origin": "experiment",
+                        "state": "reported",
+                        "value": {
+                          "operator": null,
+                          "range": null,
+                          "raw": "excess",
+                          "unit": null,
+                          "value": null
+                        }
+                      },
+                      "label": "methanol",
+                      "participant_id": "pt_syn_s01_reagent",
+                      "role": "reagent",
+                      "structure": {
+                        "evidence_ids": [
+                          "ev_syn_s01"
+                        ],
+                        "origin": "unknown",
+                        "state": "unresolved",
+                        "value": null
+                      }
+                    }
+                  ],
+                  "schema_version": "2.0.0",
+                  "scheme_label": "Scheme 1",
+                  "source_crops": [
+                    {
+                      "bbox": [
+                        0.1,
+                        0.2,
+                        0.6,
+                        0.45
+                      ],
+                      "crop_id": "crop_syn_s01",
+                      "evidence_id": "ev_syn_s01",
+                      "height_px": 421,
+                      "media_id": "med_crop_syn_s01",
+                      "page": 3,
+                      "sha256": "125fc942440e10a81097296483be6d18e666f2fbffbacc1f64d4d546fe7f0d2e",
+                      "source_id": "src_main",
+                      "width_px": 595
+                    }
+                  ],
+                  "status": "pending",
+                  "template_ref": "tpl_syn_alanine",
+                  "updated_at": "2026-12-02T11:44:35Z",
+                  "version": 2
+                },
+                "template_added": null
+              },
+              {
+                "project_id": "proj_w3c_media",
+                "paper_id": "paper_w3c_media",
+                "reaction_id": "rx.proj_w3c_media.paper_w3c_media.SYN%2Drun%2D01.exp_s01",
+                "event_id": "evt_ae8a261f61de4c1cab99",
+                "client_op_id": "op_mx6269s0_1",
+                "actor": {
+                  "actor_id": "closure_reviewer_a",
+                  "display_name": "closure_reviewer_a@example.org"
+                },
+                "created_at": "2026-12-02T11:44:36Z",
+                "base_version": 2,
+                "next_version": 3,
+                "baseline_sha256": null,
+                "operation": {
+                  "kind": "verify",
+                  "checks": {
+                    "conditions": {
+                      "evidence_ids": [
+                        "ev_syn_s01"
+                      ],
+                      "reason": "structure and yield checked against the synthetic scheme",
+                      "result": "matched"
+                    },
+                    "outcomes": {
+                      "evidence_ids": [
+                        "ev_syn_s01"
+                      ],
+                      "reason": "structure and yield checked against the synthetic scheme",
+                      "result": "matched"
+                    },
+                    "provenance": {
+                      "evidence_ids": [
+                        "ev_syn_s01"
+                      ],
+                      "reason": "structure and yield checked against the synthetic scheme",
+                      "result": "matched"
+                    },
+                    "structures": {
+                      "result": "matched",
+                      "evidence_ids": [
+                        "ev_syn_s01"
+                      ],
+                      "reason": null
+                    }
+                  }
+                },
+                "before": {
+                  "auto_flags": [
+                    {
+                      "code": "PAGE_ANCHOR",
+                      "evidence_ids": [
+                        "ev_syn_s01"
+                      ],
+                      "field_path": "evidence[0].anchor",
+                      "flag_id": "flag_syn_page_anchor",
+                      "message": "page-level anchor with a legal bbox; the crop below is the rendered evidence region",
+                      "rule_version": "synthetic-fixture/1.0.0",
+                      "severity": "info"
+                    }
+                  ],
+                  "checks": {
+                    "conditions": {
+                      "evidence_ids": [
+                        "ev_syn_s01"
+                      ],
+                      "reason": "structure and yield checked against the synthetic scheme",
+                      "result": "matched"
+                    },
+                    "outcomes": {
+                      "evidence_ids": [
+                        "ev_syn_s01"
+                      ],
+                      "reason": "structure and yield checked against the synthetic scheme",
+                      "result": "matched"
+                    },
+                    "provenance": {
+                      "evidence_ids": [
+                        "ev_syn_s01"
+                      ],
+                      "reason": "structure and yield checked against the synthetic scheme",
+                      "result": "matched"
+                    },
+                    "structures": {
+                      "result": "unchecked",
+                      "evidence_ids": [],
+                      "reason": null
+                    }
+                  },
+                  "conditions": {
+                    "additives": {
+                      "evidence_ids": [
+                        "ev_syn_s01"
+                      ],
+                      "origin": "experiment",
+                      "state": "not_reported",
+                      "value": null
+                    },
+                    "atmosphere": {
+                      "evidence_ids": [
+                        "ev_syn_s01"
+                      ],
+                      "origin": "experiment",
+                      "state": "reported",
+                      "value": "N2"
+                    },
+                    "catalysts": {
+                      "evidence_ids": [
+                        "ev_syn_s01"
+                      ],
+                      "origin": "experiment",
+                      "state": "reported",
+                      "value": [
+                        "H2SO4 (cat.)"
+                      ]
+                    },
+                    "concentration": {
+                      "evidence_ids": [
+                        "ev_syn_s01"
+                      ],
+                      "origin": "experiment",
+                      "state": "reported",
+                      "value": {
+                        "operator": "=",
+                        "range": null,
+                        "raw": "0.1M",
+                        "unit": "mol/L",
+                        "value": 0.1
+                      }
+                    },
+                    "equivalents": {
+                      "evidence_ids": [
+                        "ev_syn_s01"
+                      ],
+                      "origin": "experiment",
+                      "state": "reported",
+                      "value": [
+                        {
+                          "amount": {
+                            "operator": "=",
+                            "range": null,
+                            "raw": "1.0 equiv",
+                            "unit": "equiv",
+                            "value": 1
+                          },
+                          "label": "L-alanine",
+                          "participant_id": "pt_syn_s01_substrate"
+                        }
+                      ]
+                    },
+                    "other": {
+                      "evidence_ids": [
+                        "ev_syn_s01"
+                      ],
+                      "origin": "experiment",
+                      "state": "reported",
+                      "value": [
+                        {
+                          "name": "fixture_note",
+                          "reported_text": "synthetic row, not a real experiment"
+                        }
+                      ]
+                    },
+                    "scale": {
+                      "evidence_ids": [
+                        "ev_syn_s01"
+                      ],
+                      "origin": "experiment",
+                      "state": "not_reported",
+                      "value": null
+                    },
+                    "solvents": {
+                      "evidence_ids": [
+                        "ev_syn_s01"
+                      ],
+                      "origin": "experiment",
+                      "state": "reported",
+                      "value": [
+                        {
+                          "name": "MeOH",
+                          "ratio": null,
+                          "volume": null
+                        }
+                      ]
+                    },
+                    "temperature": {
+                      "evidence_ids": [
+                        "ev_syn_s01"
+                      ],
+                      "origin": "experiment",
+                      "state": "reported",
+                      "value": {
+                        "operator": "=",
+                        "range": null,
+                        "raw": "25",
+                        "unit": "°C",
+                        "value": 25
+                      }
+                    },
+                    "time": {
+                      "evidence_ids": [
+                        "ev_syn_s01"
+                      ],
+                      "origin": "experiment",
+                      "state": "reported",
+                      "value": {
+                        "operator": "=",
+                        "range": null,
+                        "raw": "12 h",
+                        "unit": "h",
+                        "value": 12
+                      }
+                    }
+                  },
+                  "description": {
+                    "evidence_ids": [
+                      "ev_syn_s01"
+                    ],
+                    "origin": "experiment",
+                    "state": "reported",
+                    "value": "Synthetic fixture: esterification of L-alanine (not a real published experiment)."
+                  },
+                  "entry_label": "1",
+                  "evidence": [
+                    {
+                      "anchor": {
+                        "bbox": [
+                          0.1,
+                          0.2,
+                          0.9,
+                          0.6
+                        ],
+                        "kind": "page",
+                        "page": 3
+                      },
+                      "entry_label": "1",
+                      "evidence_id": "ev_syn_s01",
+                      "quote": "Scheme 1 (synthetic fixture text): L-alanine + MeOH, H2SO4 cat., 25 °C, 12 h, 88%.",
+                      "source_id": "src_main"
+                    }
+                  ],
+                  "last_decision": {
+                    "event_id": "evt_74710ee4dbad49a084a9",
+                    "actor_id": "closure_reviewer_a",
+                    "at": "2026-12-02T11:44:35Z",
+                    "tag": null,
+                    "note": null
+                  },
+                  "legacy": null,
+                  "outcomes": [
+                    {
+                      "outcome_id": "out_syn_s01",
+                      "product_id": "pt_syn_s01_product",
+                      "role": "desired",
+                      "selectivity": {
+                        "evidence_ids": [
+                          "ev_syn_s01"
+                        ],
+                        "origin": "experiment",
+                        "state": "reported",
+                        "value": [
+                          {
+                            "assignment": "S",
+                            "kind": "ee",
+                            "percent": 99,
+                            "ratio_parts": null,
+                            "raw": "≥99% ee"
+                          }
+                        ]
+                      },
+                      "yield": {
+                        "evidence_ids": [
+                          "ev_syn_s01"
+                        ],
+                        "origin": "experiment",
+                        "state": "reported",
+                        "value": {
+                          "basis": "isolated",
+                          "measure": {
+                            "operator": "=",
+                            "range": null,
+                            "raw": "88%",
+                            "unit": "%",
+                            "value": 88
+                          },
+                          "scope": "single_step"
+                        }
+                      }
+                    }
+                  ],
+                  "paper_id": "paper_w3c_media",
+                  "products": [
+                    {
+                      "equivalents": {
+                        "evidence_ids": [
+                          "ev_syn_s01"
+                        ],
+                        "origin": "experiment",
+                        "state": "not_reported",
+                        "value": null
+                      },
+                      "label": "L-alanine methyl ester",
+                      "participant_id": "pt_syn_s01_product",
+                      "role": "product",
+                      "structure": {
+                        "state": "reported",
+                        "value": {
+                          "canonical_smiles": "CCO",
+                          "molblock_v3000": "chemex-clipboard\n     RDKit          2D\n\n  0  0  0  0  0  0  0  0  0  0999 V3000\nM  V30 BEGIN CTAB\nM  V30 COUNTS 3 2 0 0 0\nM  V30 BEGIN ATOM\nM  V30 1 C 2.066990 -3.468750 0.000000 0\nM  V30 2 C 2.933020 -2.968750 0.000000 0\nM  V30 3 O 3.799040 -3.468750 0.000000 0\nM  V30 END ATOM\nM  V30 BEGIN BOND\nM  V30 1 1 1 2\nM  V30 2 1 2 3\nM  V30 END BOND\nM  V30 END CTAB\nM  END\n",
+                          "coordinate_origin": "document",
+                          "source_crop_id": null,
+                          "depiction": {
+                            "basis": "native",
+                            "template_id": null,
+                            "template_revision": null,
+                            "aligned_molblock_v3000": null,
+                            "rotate_quarters": 0,
+                            "flip_x": false,
+                            "flip_y": false
+                          }
+                        },
+                        "evidence_ids": [
+                          "ev_syn_s01"
+                        ],
+                        "origin": "human"
+                      }
+                    }
+                  ],
+                  "project_id": "proj_w3c_media",
+                  "reactants": [
+                    {
+                      "equivalents": {
+                        "evidence_ids": [
+                          "ev_syn_s01"
+                        ],
+                        "origin": "experiment",
+                        "state": "reported",
+                        "value": {
+                          "operator": "=",
+                          "range": null,
+                          "raw": "1.0 equiv",
+                          "unit": "equiv",
+                          "value": 1
+                        }
+                      },
+                      "label": "L-alanine",
+                      "participant_id": "pt_syn_s01_substrate",
+                      "role": "substrate",
+                      "structure": {
+                        "evidence_ids": [
+                          "ev_syn_s01"
+                        ],
+                        "origin": "experiment",
+                        "state": "reported",
+                        "value": {
+                          "canonical_smiles": "C[C@H](N)C(=O)O",
+                          "coordinate_origin": "generated",
+                          "depiction": {
+                            "aligned_molblock_v3000": null,
+                            "basis": "native",
+                            "flip_x": false,
+                            "flip_y": false,
+                            "rotate_quarters": 0,
+                            "template_id": null,
+                            "template_revision": null
+                          },
+                          "molblock_v3000": "\n     RDKit          2D\n\n  0  0  0  0  0  0  0  0  0  0999 V3000\nM  V30 BEGIN CTAB\nM  V30 COUNTS 6 5 0 0 0\nM  V30 BEGIN ATOM\nM  V30 1 C -0.432000 1.250400 0.000000 0\nM  V30 2 C -0.432800 0.250400 0.000000 0\nM  V30 3 N -1.299200 -0.249000 0.000000 0\nM  V30 4 C 0.432800 -0.250400 0.000000 0\nM  V30 5 O 1.299200 0.249000 0.000000 0\nM  V30 6 O 0.432000 -1.250400 0.000000 0\nM  V30 END ATOM\nM  V30 BEGIN BOND\nM  V30 1 1 2 1 CFG=1\nM  V30 2 1 2 3\nM  V30 3 1 2 4\nM  V30 4 2 4 5\nM  V30 5 1 4 6\nM  V30 END BOND\nM  V30 END CTAB\nM  END\n",
+                          "source_crop_id": "crop_syn_s01"
+                        }
+                      }
+                    }
+                  ],
+                  "reaction_id": "rx.proj_w3c_media.paper_w3c_media.SYN%2Drun%2D01.exp_s01",
+                  "reagents": [
+                    {
+                      "equivalents": {
+                        "evidence_ids": [
+                          "ev_syn_s01"
+                        ],
+                        "origin": "experiment",
+                        "state": "reported",
+                        "value": {
+                          "operator": null,
+                          "range": null,
+                          "raw": "excess",
+                          "unit": null,
+                          "value": null
+                        }
+                      },
+                      "label": "methanol",
+                      "participant_id": "pt_syn_s01_reagent",
+                      "role": "reagent",
+                      "structure": {
+                        "evidence_ids": [
+                          "ev_syn_s01"
+                        ],
+                        "origin": "unknown",
+                        "state": "unresolved",
+                        "value": null
+                      }
+                    }
+                  ],
+                  "schema_version": "2.0.0",
+                  "scheme_label": "Scheme 1",
+                  "source_crops": [
+                    {
+                      "bbox": [
+                        0.1,
+                        0.2,
+                        0.6,
+                        0.45
+                      ],
+                      "crop_id": "crop_syn_s01",
+                      "evidence_id": "ev_syn_s01",
+                      "height_px": 421,
+                      "media_id": "med_crop_syn_s01",
+                      "page": 3,
+                      "sha256": "125fc942440e10a81097296483be6d18e666f2fbffbacc1f64d4d546fe7f0d2e",
+                      "source_id": "src_main",
+                      "width_px": 595
+                    }
+                  ],
+                  "status": "pending",
+                  "template_ref": "tpl_syn_alanine",
+                  "updated_at": "2026-12-02T11:44:35Z",
+                  "version": 2
+                },
+                "after": {
+                  "auto_flags": [
+                    {
+                      "code": "PAGE_ANCHOR",
+                      "evidence_ids": [
+                        "ev_syn_s01"
+                      ],
+                      "field_path": "evidence[0].anchor",
+                      "flag_id": "flag_syn_page_anchor",
+                      "message": "page-level anchor with a legal bbox; the crop below is the rendered evidence region",
+                      "rule_version": "synthetic-fixture/1.0.0",
+                      "severity": "info"
+                    }
+                  ],
+                  "checks": {
+                    "conditions": {
+                      "evidence_ids": [
+                        "ev_syn_s01"
+                      ],
+                      "reason": "structure and yield checked against the synthetic scheme",
+                      "result": "matched"
+                    },
+                    "outcomes": {
+                      "evidence_ids": [
+                        "ev_syn_s01"
+                      ],
+                      "reason": "structure and yield checked against the synthetic scheme",
+                      "result": "matched"
+                    },
+                    "provenance": {
+                      "evidence_ids": [
+                        "ev_syn_s01"
+                      ],
+                      "reason": "structure and yield checked against the synthetic scheme",
+                      "result": "matched"
+                    },
+                    "structures": {
+                      "result": "matched",
+                      "evidence_ids": [
+                        "ev_syn_s01"
+                      ],
+                      "reason": null
+                    }
+                  },
+                  "conditions": {
+                    "additives": {
+                      "evidence_ids": [
+                        "ev_syn_s01"
+                      ],
+                      "origin": "experiment",
+                      "state": "not_reported",
+                      "value": null
+                    },
+                    "atmosphere": {
+                      "evidence_ids": [
+                        "ev_syn_s01"
+                      ],
+                      "origin": "experiment",
+                      "state": "reported",
+                      "value": "N2"
+                    },
+                    "catalysts": {
+                      "evidence_ids": [
+                        "ev_syn_s01"
+                      ],
+                      "origin": "experiment",
+                      "state": "reported",
+                      "value": [
+                        "H2SO4 (cat.)"
+                      ]
+                    },
+                    "concentration": {
+                      "evidence_ids": [
+                        "ev_syn_s01"
+                      ],
+                      "origin": "experiment",
+                      "state": "reported",
+                      "value": {
+                        "operator": "=",
+                        "range": null,
+                        "raw": "0.1M",
+                        "unit": "mol/L",
+                        "value": 0.1
+                      }
+                    },
+                    "equivalents": {
+                      "evidence_ids": [
+                        "ev_syn_s01"
+                      ],
+                      "origin": "experiment",
+                      "state": "reported",
+                      "value": [
+                        {
+                          "amount": {
+                            "operator": "=",
+                            "range": null,
+                            "raw": "1.0 equiv",
+                            "unit": "equiv",
+                            "value": 1
+                          },
+                          "label": "L-alanine",
+                          "participant_id": "pt_syn_s01_substrate"
+                        }
+                      ]
+                    },
+                    "other": {
+                      "evidence_ids": [
+                        "ev_syn_s01"
+                      ],
+                      "origin": "experiment",
+                      "state": "reported",
+                      "value": [
+                        {
+                          "name": "fixture_note",
+                          "reported_text": "synthetic row, not a real experiment"
+                        }
+                      ]
+                    },
+                    "scale": {
+                      "evidence_ids": [
+                        "ev_syn_s01"
+                      ],
+                      "origin": "experiment",
+                      "state": "not_reported",
+                      "value": null
+                    },
+                    "solvents": {
+                      "evidence_ids": [
+                        "ev_syn_s01"
+                      ],
+                      "origin": "experiment",
+                      "state": "reported",
+                      "value": [
+                        {
+                          "name": "MeOH",
+                          "ratio": null,
+                          "volume": null
+                        }
+                      ]
+                    },
+                    "temperature": {
+                      "evidence_ids": [
+                        "ev_syn_s01"
+                      ],
+                      "origin": "experiment",
+                      "state": "reported",
+                      "value": {
+                        "operator": "=",
+                        "range": null,
+                        "raw": "25",
+                        "unit": "°C",
+                        "value": 25
+                      }
+                    },
+                    "time": {
+                      "evidence_ids": [
+                        "ev_syn_s01"
+                      ],
+                      "origin": "experiment",
+                      "state": "reported",
+                      "value": {
+                        "operator": "=",
+                        "range": null,
+                        "raw": "12 h",
+                        "unit": "h",
+                        "value": 12
+                      }
+                    }
+                  },
+                  "description": {
+                    "evidence_ids": [
+                      "ev_syn_s01"
+                    ],
+                    "origin": "experiment",
+                    "state": "reported",
+                    "value": "Synthetic fixture: esterification of L-alanine (not a real published experiment)."
+                  },
+                  "entry_label": "1",
+                  "evidence": [
+                    {
+                      "anchor": {
+                        "bbox": [
+                          0.1,
+                          0.2,
+                          0.9,
+                          0.6
+                        ],
+                        "kind": "page",
+                        "page": 3
+                      },
+                      "entry_label": "1",
+                      "evidence_id": "ev_syn_s01",
+                      "quote": "Scheme 1 (synthetic fixture text): L-alanine + MeOH, H2SO4 cat., 25 °C, 12 h, 88%.",
+                      "source_id": "src_main"
+                    }
+                  ],
+                  "last_decision": {
+                    "event_id": "evt_ae8a261f61de4c1cab99",
+                    "actor_id": "closure_reviewer_a",
+                    "at": "2026-12-02T11:44:36Z",
+                    "tag": null,
+                    "note": null
+                  },
+                  "legacy": null,
+                  "outcomes": [
+                    {
+                      "outcome_id": "out_syn_s01",
+                      "product_id": "pt_syn_s01_product",
+                      "role": "desired",
+                      "selectivity": {
+                        "evidence_ids": [
+                          "ev_syn_s01"
+                        ],
+                        "origin": "experiment",
+                        "state": "reported",
+                        "value": [
+                          {
+                            "assignment": "S",
+                            "kind": "ee",
+                            "percent": 99,
+                            "ratio_parts": null,
+                            "raw": "≥99% ee"
+                          }
+                        ]
+                      },
+                      "yield": {
+                        "evidence_ids": [
+                          "ev_syn_s01"
+                        ],
+                        "origin": "experiment",
+                        "state": "reported",
+                        "value": {
+                          "basis": "isolated",
+                          "measure": {
+                            "operator": "=",
+                            "range": null,
+                            "raw": "88%",
+                            "unit": "%",
+                            "value": 88
+                          },
+                          "scope": "single_step"
+                        }
+                      }
+                    }
+                  ],
+                  "paper_id": "paper_w3c_media",
+                  "products": [
+                    {
+                      "equivalents": {
+                        "evidence_ids": [
+                          "ev_syn_s01"
+                        ],
+                        "origin": "experiment",
+                        "state": "not_reported",
+                        "value": null
+                      },
+                      "label": "L-alanine methyl ester",
+                      "participant_id": "pt_syn_s01_product",
+                      "role": "product",
+                      "structure": {
+                        "state": "reported",
+                        "value": {
+                          "canonical_smiles": "CCO",
+                          "molblock_v3000": "chemex-clipboard\n     RDKit          2D\n\n  0  0  0  0  0  0  0  0  0  0999 V3000\nM  V30 BEGIN CTAB\nM  V30 COUNTS 3 2 0 0 0\nM  V30 BEGIN ATOM\nM  V30 1 C 2.066990 -3.468750 0.000000 0\nM  V30 2 C 2.933020 -2.968750 0.000000 0\nM  V30 3 O 3.799040 -3.468750 0.000000 0\nM  V30 END ATOM\nM  V30 BEGIN BOND\nM  V30 1 1 1 2\nM  V30 2 1 2 3\nM  V30 END BOND\nM  V30 END CTAB\nM  END\n",
+                          "coordinate_origin": "document",
+                          "source_crop_id": null,
+                          "depiction": {
+                            "basis": "native",
+                            "template_id": null,
+                            "template_revision": null,
+                            "aligned_molblock_v3000": null,
+                            "rotate_quarters": 0,
+                            "flip_x": false,
+                            "flip_y": false
+                          }
+                        },
+                        "evidence_ids": [
+                          "ev_syn_s01"
+                        ],
+                        "origin": "human"
+                      }
+                    }
+                  ],
+                  "project_id": "proj_w3c_media",
+                  "reactants": [
+                    {
+                      "equivalents": {
+                        "evidence_ids": [
+                          "ev_syn_s01"
+                        ],
+                        "origin": "experiment",
+                        "state": "reported",
+                        "value": {
+                          "operator": "=",
+                          "range": null,
+                          "raw": "1.0 equiv",
+                          "unit": "equiv",
+                          "value": 1
+                        }
+                      },
+                      "label": "L-alanine",
+                      "participant_id": "pt_syn_s01_substrate",
+                      "role": "substrate",
+                      "structure": {
+                        "evidence_ids": [
+                          "ev_syn_s01"
+                        ],
+                        "origin": "experiment",
+                        "state": "reported",
+                        "value": {
+                          "canonical_smiles": "C[C@H](N)C(=O)O",
+                          "coordinate_origin": "generated",
+                          "depiction": {
+                            "aligned_molblock_v3000": null,
+                            "basis": "native",
+                            "flip_x": false,
+                            "flip_y": false,
+                            "rotate_quarters": 0,
+                            "template_id": null,
+                            "template_revision": null
+                          },
+                          "molblock_v3000": "\n     RDKit          2D\n\n  0  0  0  0  0  0  0  0  0  0999 V3000\nM  V30 BEGIN CTAB\nM  V30 COUNTS 6 5 0 0 0\nM  V30 BEGIN ATOM\nM  V30 1 C -0.432000 1.250400 0.000000 0\nM  V30 2 C -0.432800 0.250400 0.000000 0\nM  V30 3 N -1.299200 -0.249000 0.000000 0\nM  V30 4 C 0.432800 -0.250400 0.000000 0\nM  V30 5 O 1.299200 0.249000 0.000000 0\nM  V30 6 O 0.432000 -1.250400 0.000000 0\nM  V30 END ATOM\nM  V30 BEGIN BOND\nM  V30 1 1 2 1 CFG=1\nM  V30 2 1 2 3\nM  V30 3 1 2 4\nM  V30 4 2 4 5\nM  V30 5 1 4 6\nM  V30 END BOND\nM  V30 END CTAB\nM  END\n",
+                          "source_crop_id": "crop_syn_s01"
+                        }
+                      }
+                    }
+                  ],
+                  "reaction_id": "rx.proj_w3c_media.paper_w3c_media.SYN%2Drun%2D01.exp_s01",
+                  "reagents": [
+                    {
+                      "equivalents": {
+                        "evidence_ids": [
+                          "ev_syn_s01"
+                        ],
+                        "origin": "experiment",
+                        "state": "reported",
+                        "value": {
+                          "operator": null,
+                          "range": null,
+                          "raw": "excess",
+                          "unit": null,
+                          "value": null
+                        }
+                      },
+                      "label": "methanol",
+                      "participant_id": "pt_syn_s01_reagent",
+                      "role": "reagent",
+                      "structure": {
+                        "evidence_ids": [
+                          "ev_syn_s01"
+                        ],
+                        "origin": "unknown",
+                        "state": "unresolved",
+                        "value": null
+                      }
+                    }
+                  ],
+                  "schema_version": "2.0.0",
+                  "scheme_label": "Scheme 1",
+                  "source_crops": [
+                    {
+                      "bbox": [
+                        0.1,
+                        0.2,
+                        0.6,
+                        0.45
+                      ],
+                      "crop_id": "crop_syn_s01",
+                      "evidence_id": "ev_syn_s01",
+                      "height_px": 421,
+                      "media_id": "med_crop_syn_s01",
+                      "page": 3,
+                      "sha256": "125fc942440e10a81097296483be6d18e666f2fbffbacc1f64d4d546fe7f0d2e",
+                      "source_id": "src_main",
+                      "width_px": 595
+                    }
+                  ],
+                  "status": "verified",
+                  "template_ref": "tpl_syn_alanine",
+                  "updated_at": "2026-12-02T11:44:36Z",
+                  "version": 3
+                },
+                "template_added": null
+              }
+            ]
+          }
+        },
+        "p05": {
+          "ok": true,
+          "value": {
+            "project_id": "proj_w3c_media",
+            "paper_id": "p05",
+            "schema_version": "2.0.0",
+            "patch_id": "pat_e551f72264cfbfc55a62",
+            "publication_id": "pub_9ed4c60555ee7d70",
+            "paper_snapshot_sha256": "c05c0a757ecd7d6eccdcfb860a5c86e2457c8e5466217434bc546d471467c10d",
+            "exported_at": "2026-12-02T11:44:38Z",
+            "events": [
+              {
+                "project_id": "proj_w3c_media",
+                "paper_id": "p05",
+                "reaction_id": "rx.proj_w3c_media.p05.B02%2Dp05%2Dr1.exp_10",
+                "event_id": "evt_8542515b1bb54a2b8bbf",
+                "client_op_id": "op_mx626a65_1",
+                "actor": {
+                  "actor_id": "closure_reviewer_b",
+                  "display_name": "closure_reviewer_b@example.org"
+                },
+                "created_at": "2026-12-02T11:44:36Z",
+                "base_version": 1,
+                "next_version": 2,
+                "baseline_sha256": "310f4436fffa82326b603a479dfbb4306d65657fe3ebfbd95ade6f4fbbe8d3e2",
+                "operation": {
+                  "kind": "verify",
+                  "checks": {
+                    "conditions": {
+                      "evidence_ids": [
+                        "ev_row13"
+                      ],
+                      "reason": null,
+                      "result": "matched"
+                    },
+                    "outcomes": {
+                      "evidence_ids": [
+                        "ev_row13"
+                      ],
+                      "reason": null,
+                      "result": "matched"
+                    },
+                    "provenance": {
+                      "evidence_ids": [
+                        "ev_row13"
+                      ],
+                      "reason": null,
+                      "result": "matched"
+                    },
+                    "structures": {
+                      "evidence_ids": [
+                        "ev_row13"
+                      ],
+                      "reason": null,
+                      "result": "matched"
+                    }
+                  }
+                },
+                "before": {
+                  "auto_flags": [
+                    {
+                      "code": "SEED_ROW_ANCHOR",
+                      "evidence_ids": [
+                        "ev_row13"
+                      ],
+                      "field_path": null,
+                      "flag_id": "flag_seed_row_anchor",
+                      "message": "All 14 evidence entries are seed-row anchors (sourcePath + sheet + row + entry) into the user's XLSX, not page-level evidence. They are provenance evidence only: no PDF/SI exists locally, so no page or quote can be cited. Replace with page anchors after the paper PDF is attached.",
+                      "rule_version": "v1-migration/1.0.0",
+                      "severity": "warning"
+                    },
+                    {
+                      "code": "MISSING_EVIDENCE",
+                      "evidence_ids": [
+                        "ev_row13"
+                      ],
+                      "field_path": null,
+                      "flag_id": "flag_missing_evidence_page",
+                      "message": "Fields the source row genuinely does not record: page-level anchor/quote (no PDF), dr (the dr column is filled only for entries 25-28, not 10-23), yield basis (isolated/NMR is not stated), and the SI. These are recorded as absent/not_reported, never guessed.",
+                      "rule_version": "v1-migration/1.0.0",
+                      "severity": "warning"
+                    },
+                    {
+                      "code": "OUTCOME_NOT_REPORTED",
+                      "evidence_ids": [
+                        "ev_row13"
+                      ],
+                      "field_path": null,
+                      "flag_id": "flag_yield_nr",
+                      "message": "Entry 10 records 'n.r.' in 产率: no yield value is invented.",
+                      "rule_version": "v1-migration/1.0.0",
+                      "severity": "warning"
+                    }
+                  ],
+                  "checks": {
+                    "conditions": {
+                      "evidence_ids": [],
+                      "reason": null,
+                      "result": "unchecked"
+                    },
+                    "outcomes": {
+                      "evidence_ids": [],
+                      "reason": null,
+                      "result": "unchecked"
+                    },
+                    "provenance": {
+                      "evidence_ids": [],
+                      "reason": null,
+                      "result": "unchecked"
+                    },
+                    "structures": {
+                      "evidence_ids": [],
+                      "reason": null,
+                      "result": "unchecked"
+                    }
+                  },
+                  "conditions": {
+                    "additives": {
+                      "evidence_ids": [
+                        "ev_row13"
+                      ],
+                      "origin": "experiment",
+                      "state": "not_reported",
+                      "value": null
+                    },
+                    "atmosphere": {
+                      "evidence_ids": [
+                        "ev_row13"
+                      ],
+                      "origin": "experiment",
+                      "state": "not_reported",
+                      "value": null
+                    },
+                    "catalysts": {
+                      "evidence_ids": [
+                        "ev_row13"
+                      ],
+                      "origin": "experiment",
+                      "state": "not_reported",
+                      "value": null
+                    },
+                    "concentration": {
+                      "evidence_ids": [
+                        "ev_row13"
+                      ],
+                      "origin": "experiment",
+                      "state": "reported",
+                      "value": {
+                        "operator": "=",
+                        "range": null,
+                        "raw": "0.0025M",
+                        "unit": "mol/L",
+                        "value": 0.0025
+                      }
+                    },
+                    "equivalents": {
+                      "evidence_ids": [
+                        "ev_row13"
+                      ],
+                      "origin": "experiment",
+                      "state": "not_reported",
+                      "value": null
+                    },
+                    "other": {
+                      "evidence_ids": [
+                        "ev_row13"
+                      ],
+                      "origin": "experiment",
+                      "state": "not_reported",
+                      "value": null
+                    },
+                    "scale": {
+                      "evidence_ids": [
+                        "ev_row13"
+                      ],
+                      "origin": "experiment",
+                      "state": "not_reported",
+                      "value": null
+                    },
+                    "solvents": {
+                      "evidence_ids": [
+                        "ev_row13"
+                      ],
+                      "origin": "experiment",
+                      "state": "reported",
+                      "value": [
+                        {
+                          "name": "1,2-Dichlorobenzene",
+                          "ratio": null,
+                          "volume": null
+                        }
+                      ]
+                    },
+                    "temperature": {
+                      "evidence_ids": [
+                        "ev_row13"
+                      ],
+                      "origin": "experiment",
+                      "state": "reported",
+                      "value": {
+                        "operator": "=",
+                        "range": null,
+                        "raw": "145",
+                        "unit": "°C",
+                        "value": 145
+                      }
+                    },
+                    "time": {
+                      "evidence_ids": [
+                        "ev_row13"
+                      ],
+                      "origin": "experiment",
+                      "state": "reported",
+                      "value": {
+                        "operator": "=",
+                        "range": null,
+                        "raw": "10 h",
+                        "unit": "h",
+                        "value": 10
+                      }
+                    }
+                  },
+                  "description": {
+                    "evidence_ids": [
+                      "ev_row13"
+                    ],
+                    "origin": "experiment",
+                    "state": "reported",
+                    "value": "Source Sheet1 row 13 verbatim in gold-seed.json; evidence ev_row13 anchors that row."
+                  },
+                  "entry_label": "10",
+                  "evidence": [
+                    {
+                      "anchor": {
+                        "cell": null,
+                        "kind": "seed_row",
+                        "row": 13,
+                        "sheet": "Sheet1"
+                      },
+                      "entry_label": "10",
+                      "evidence_id": "ev_row13",
+                      "quote": "A13=\"[doi withheld]\" | B13=10 | C13=\"C=C[C@@]1(C(C[C@@H]2C3)=O)[C@@]2(CCC[N+]([O-])=C)C4(OCCO4)CC3C1\" | D13=\"[H][C@@]12CC[N@](O2)CCCC3(C4(OCCO4)C5)[C@@]16CC5C[C@H]3CC6=O\" | E13=145 | F13=\"1,2-Dichlorobenzene\" | G13=\"0.0025M\" | I13=\"10 h\" | J13=\"n.r.\"",
+                      "source_id": "src_workbook"
+                    }
+                  ],
+                  "last_decision": null,
+                  "legacy": {
+                    "baseline_sha256": "310f4436fffa82326b603a479dfbb4306d65657fe3ebfbd95ade6f4fbbe8d3e2",
+                    "experiment_id": "exp_10",
+                    "package_revision": 1,
+                    "paper_id": "p05",
+                    "run_id": "B02-p05-r1"
+                  },
+                  "outcomes": [
+                    {
+                      "outcome_id": "out_10",
+                      "product_id": "pt_product",
+                      "role": "desired",
+                      "selectivity": {
+                        "evidence_ids": [
+                          "ev_row13"
+                        ],
+                        "origin": "experiment",
+                        "state": "not_reported",
+                        "value": null
+                      },
+                      "yield": {
+                        "evidence_ids": [
+                          "ev_row13"
+                        ],
+                        "origin": "experiment",
+                        "state": "reported",
+                        "value": {
+                          "basis": "not_reported",
+                          "measure": {
+                            "operator": "not_reported",
+                            "range": null,
+                            "raw": "n.r.",
+                            "unit": null,
+                            "value": null
+                          },
+                          "scope": "not_reported"
+                        }
+                      }
+                    }
+                  ],
+                  "paper_id": "p05",
+                  "products": [
+                    {
+                      "equivalents": {
+                        "evidence_ids": [
+                          "ev_row13"
+                        ],
+                        "origin": "experiment",
+                        "state": "not_reported",
+                        "value": null
+                      },
+                      "label": null,
+                      "participant_id": "pt_product",
+                      "role": "product",
+                      "structure": {
+                        "evidence_ids": [
+                          "ev_row13"
+                        ],
+                        "origin": "unknown",
+                        "state": "unresolved",
+                        "value": null
+                      }
+                    }
+                  ],
+                  "project_id": "proj_w3c_media",
+                  "reactants": [
+                    {
+                      "equivalents": {
+                        "evidence_ids": [
+                          "ev_row13"
+                        ],
+                        "origin": "experiment",
+                        "state": "not_reported",
+                        "value": null
+                      },
+                      "label": null,
+                      "participant_id": "pt_substrate",
+                      "role": "substrate",
+                      "structure": {
+                        "evidence_ids": [
+                          "ev_row13"
+                        ],
+                        "origin": "unknown",
+                        "state": "unresolved",
+                        "value": null
+                      }
+                    }
+                  ],
+                  "reaction_id": "rx.proj_w3c_media.p05.B02%2Dp05%2Dr1.exp_10",
+                  "reagents": [],
+                  "schema_version": "2.0.0",
+                  "scheme_label": null,
+                  "source_crops": [],
+                  "status": "pending",
+                  "template_ref": null,
+                  "updated_at": "2026-11-30T00:00:00Z",
+                  "version": 1
+                },
+                "after": {
+                  "auto_flags": [
+                    {
+                      "code": "SEED_ROW_ANCHOR",
+                      "evidence_ids": [
+                        "ev_row13"
+                      ],
+                      "field_path": null,
+                      "flag_id": "flag_seed_row_anchor",
+                      "message": "All 14 evidence entries are seed-row anchors (sourcePath + sheet + row + entry) into the user's XLSX, not page-level evidence. They are provenance evidence only: no PDF/SI exists locally, so no page or quote can be cited. Replace with page anchors after the paper PDF is attached.",
+                      "rule_version": "v1-migration/1.0.0",
+                      "severity": "warning"
+                    },
+                    {
+                      "code": "MISSING_EVIDENCE",
+                      "evidence_ids": [
+                        "ev_row13"
+                      ],
+                      "field_path": null,
+                      "flag_id": "flag_missing_evidence_page",
+                      "message": "Fields the source row genuinely does not record: page-level anchor/quote (no PDF), dr (the dr column is filled only for entries 25-28, not 10-23), yield basis (isolated/NMR is not stated), and the SI. These are recorded as absent/not_reported, never guessed.",
+                      "rule_version": "v1-migration/1.0.0",
+                      "severity": "warning"
+                    },
+                    {
+                      "code": "OUTCOME_NOT_REPORTED",
+                      "evidence_ids": [
+                        "ev_row13"
+                      ],
+                      "field_path": null,
+                      "flag_id": "flag_yield_nr",
+                      "message": "Entry 10 records 'n.r.' in 产率: no yield value is invented.",
+                      "rule_version": "v1-migration/1.0.0",
+                      "severity": "warning"
+                    }
+                  ],
+                  "checks": {
+                    "conditions": {
+                      "evidence_ids": [
+                        "ev_row13"
+                      ],
+                      "reason": null,
+                      "result": "matched"
+                    },
+                    "outcomes": {
+                      "evidence_ids": [
+                        "ev_row13"
+                      ],
+                      "reason": null,
+                      "result": "matched"
+                    },
+                    "provenance": {
+                      "evidence_ids": [
+                        "ev_row13"
+                      ],
+                      "reason": null,
+                      "result": "matched"
+                    },
+                    "structures": {
+                      "evidence_ids": [
+                        "ev_row13"
+                      ],
+                      "reason": null,
+                      "result": "matched"
+                    }
+                  },
+                  "conditions": {
+                    "additives": {
+                      "evidence_ids": [
+                        "ev_row13"
+                      ],
+                      "origin": "experiment",
+                      "state": "not_reported",
+                      "value": null
+                    },
+                    "atmosphere": {
+                      "evidence_ids": [
+                        "ev_row13"
+                      ],
+                      "origin": "experiment",
+                      "state": "not_reported",
+                      "value": null
+                    },
+                    "catalysts": {
+                      "evidence_ids": [
+                        "ev_row13"
+                      ],
+                      "origin": "experiment",
+                      "state": "not_reported",
+                      "value": null
+                    },
+                    "concentration": {
+                      "evidence_ids": [
+                        "ev_row13"
+                      ],
+                      "origin": "experiment",
+                      "state": "reported",
+                      "value": {
+                        "operator": "=",
+                        "range": null,
+                        "raw": "0.0025M",
+                        "unit": "mol/L",
+                        "value": 0.0025
+                      }
+                    },
+                    "equivalents": {
+                      "evidence_ids": [
+                        "ev_row13"
+                      ],
+                      "origin": "experiment",
+                      "state": "not_reported",
+                      "value": null
+                    },
+                    "other": {
+                      "evidence_ids": [
+                        "ev_row13"
+                      ],
+                      "origin": "experiment",
+                      "state": "not_reported",
+                      "value": null
+                    },
+                    "scale": {
+                      "evidence_ids": [
+                        "ev_row13"
+                      ],
+                      "origin": "experiment",
+                      "state": "not_reported",
+                      "value": null
+                    },
+                    "solvents": {
+                      "evidence_ids": [
+                        "ev_row13"
+                      ],
+                      "origin": "experiment",
+                      "state": "reported",
+                      "value": [
+                        {
+                          "name": "1,2-Dichlorobenzene",
+                          "ratio": null,
+                          "volume": null
+                        }
+                      ]
+                    },
+                    "temperature": {
+                      "evidence_ids": [
+                        "ev_row13"
+                      ],
+                      "origin": "experiment",
+                      "state": "reported",
+                      "value": {
+                        "operator": "=",
+                        "range": null,
+                        "raw": "145",
+                        "unit": "°C",
+                        "value": 145
+                      }
+                    },
+                    "time": {
+                      "evidence_ids": [
+                        "ev_row13"
+                      ],
+                      "origin": "experiment",
+                      "state": "reported",
+                      "value": {
+                        "operator": "=",
+                        "range": null,
+                        "raw": "10 h",
+                        "unit": "h",
+                        "value": 10
+                      }
+                    }
+                  },
+                  "description": {
+                    "evidence_ids": [
+                      "ev_row13"
+                    ],
+                    "origin": "experiment",
+                    "state": "reported",
+                    "value": "Source Sheet1 row 13 verbatim in gold-seed.json; evidence ev_row13 anchors that row."
+                  },
+                  "entry_label": "10",
+                  "evidence": [
+                    {
+                      "anchor": {
+                        "cell": null,
+                        "kind": "seed_row",
+                        "row": 13,
+                        "sheet": "Sheet1"
+                      },
+                      "entry_label": "10",
+                      "evidence_id": "ev_row13",
+                      "quote": "A13=\"[doi withheld]\" | B13=10 | C13=\"C=C[C@@]1(C(C[C@@H]2C3)=O)[C@@]2(CCC[N+]([O-])=C)C4(OCCO4)CC3C1\" | D13=\"[H][C@@]12CC[N@](O2)CCCC3(C4(OCCO4)C5)[C@@]16CC5C[C@H]3CC6=O\" | E13=145 | F13=\"1,2-Dichlorobenzene\" | G13=\"0.0025M\" | I13=\"10 h\" | J13=\"n.r.\"",
+                      "source_id": "src_workbook"
+                    }
+                  ],
+                  "last_decision": {
+                    "event_id": "evt_8542515b1bb54a2b8bbf",
+                    "actor_id": "closure_reviewer_b",
+                    "at": "2026-12-02T11:44:36Z",
+                    "tag": null,
+                    "note": null
+                  },
+                  "legacy": {
+                    "baseline_sha256": "310f4436fffa82326b603a479dfbb4306d65657fe3ebfbd95ade6f4fbbe8d3e2",
+                    "experiment_id": "exp_10",
+                    "package_revision": 1,
+                    "paper_id": "p05",
+                    "run_id": "B02-p05-r1"
+                  },
+                  "outcomes": [
+                    {
+                      "outcome_id": "out_10",
+                      "product_id": "pt_product",
+                      "role": "desired",
+                      "selectivity": {
+                        "evidence_ids": [
+                          "ev_row13"
+                        ],
+                        "origin": "experiment",
+                        "state": "not_reported",
+                        "value": null
+                      },
+                      "yield": {
+                        "evidence_ids": [
+                          "ev_row13"
+                        ],
+                        "origin": "experiment",
+                        "state": "reported",
+                        "value": {
+                          "basis": "not_reported",
+                          "measure": {
+                            "operator": "not_reported",
+                            "range": null,
+                            "raw": "n.r.",
+                            "unit": null,
+                            "value": null
+                          },
+                          "scope": "not_reported"
+                        }
+                      }
+                    }
+                  ],
+                  "paper_id": "p05",
+                  "products": [
+                    {
+                      "equivalents": {
+                        "evidence_ids": [
+                          "ev_row13"
+                        ],
+                        "origin": "experiment",
+                        "state": "not_reported",
+                        "value": null
+                      },
+                      "label": null,
+                      "participant_id": "pt_product",
+                      "role": "product",
+                      "structure": {
+                        "evidence_ids": [
+                          "ev_row13"
+                        ],
+                        "origin": "unknown",
+                        "state": "unresolved",
+                        "value": null
+                      }
+                    }
+                  ],
+                  "project_id": "proj_w3c_media",
+                  "reactants": [
+                    {
+                      "equivalents": {
+                        "evidence_ids": [
+                          "ev_row13"
+                        ],
+                        "origin": "experiment",
+                        "state": "not_reported",
+                        "value": null
+                      },
+                      "label": null,
+                      "participant_id": "pt_substrate",
+                      "role": "substrate",
+                      "structure": {
+                        "evidence_ids": [
+                          "ev_row13"
+                        ],
+                        "origin": "unknown",
+                        "state": "unresolved",
+                        "value": null
+                      }
+                    }
+                  ],
+                  "reaction_id": "rx.proj_w3c_media.p05.B02%2Dp05%2Dr1.exp_10",
+                  "reagents": [],
+                  "schema_version": "2.0.0",
+                  "scheme_label": null,
+                  "source_crops": [],
+                  "status": "verified",
+                  "template_ref": null,
+                  "updated_at": "2026-12-02T11:44:36Z",
+                  "version": 2
+                },
+                "template_added": null
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "HTTP dry-run previews both events and writes nothing",
+      "ok": true,
+      "detail": {
+        "patch_id": "pat_8f7b9a6ff0c5a2f96616",
+        "publication_id": "pub_9ed4c60555ee7d70",
+        "project_id": "proj_w3c_media",
+        "paper_id": "paper_w3c_media",
+        "baseline": {
+          "publication_snapshot_sha256": "efde3e8b462cee64b31ddcdbac896454759b62c6f6459c123dfe620d29f20504",
+          "patch_snapshot_sha256": "efde3e8b462cee64b31ddcdbac896454759b62c6f6459c123dfe620d29f20504",
+          "match": true,
+          "local_snapshot_sha256": "efde3e8b462cee64b31ddcdbac896454759b62c6f6459c123dfe620d29f20504"
+        },
+        "duplicates": [],
+        "duplicate_event_ids": [],
+        "would_commit": [
+          "evt_74710ee4dbad49a084a9",
+          "evt_ae8a261f61de4c1cab99"
+        ],
+        "committed_event_ids": [],
+        "conflicts": [],
+        "conflict_event_ids": [],
+        "local_versions": {
+          "rx.proj_w3c_media.paper_w3c_media.SYN%2Drun%2D01.exp_s01": 1,
+          "rx.proj_w3c_media.paper_w3c_media.SYN%2Drun%2D01.exp_s02": 2
+        },
+        "committed": false,
+        "current_seq": 2
+      }
+    },
+    {
+      "name": "a tampered `before` is rejected with 409 and leaves the journal byte-identical",
+      "ok": true,
+      "detail": "patch_conflict"
+    },
+    {
+      "name": "the CLI rejects the same tampered patch with exit 1 and no journal change",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "HTTP import commits both cloud events as one paper-level journal line",
+      "ok": true,
+      "detail": {
+        "patch_id": "pat_8f7b9a6ff0c5a2f96616",
+        "committed_event_ids": [
+          "evt_74710ee4dbad49a084a9",
+          "evt_ae8a261f61de4c1cab99"
+        ],
+        "duplicate_event_ids": [],
+        "seq": 3,
+        "publication_id": "pub_9ed4c60555ee7d70",
+        "created": true,
+        "duplicate_count": 0,
+        "committed_count": 2,
+        "local_versions": {
+          "rx.proj_w3c_media.paper_w3c_media.SYN%2Drun%2D01.exp_s01": 3,
+          "rx.proj_w3c_media.paper_w3c_media.SYN%2Drun%2D01.exp_s02": 2
+        },
+        "paper_snapshot_sha256": "efde3e8b462cee64b31ddcdbac896454759b62c6f6459c123dfe620d29f20504"
+      }
+    },
+    {
+      "name": "replaying the same patch over HTTP adds nothing",
+      "ok": true,
+      "detail": {
+        "patch_id": "pat_8f7b9a6ff0c5a2f96616",
+        "committed_event_ids": [],
+        "duplicate_event_ids": [
+          "evt_74710ee4dbad49a084a9",
+          "evt_ae8a261f61de4c1cab99"
+        ],
+        "seq": 3,
+        "publication_id": "pub_9ed4c60555ee7d70",
+        "created": false,
+        "duplicate_count": 2,
+        "committed_count": 0,
+        "local_versions": {
+          "rx.proj_w3c_media.paper_w3c_media.SYN%2Drun%2D01.exp_s01": 3,
+          "rx.proj_w3c_media.paper_w3c_media.SYN%2Drun%2D01.exp_s02": 2
+        },
+        "paper_snapshot_sha256": "efde3e8b462cee64b31ddcdbac896454759b62c6f6459c123dfe620d29f20504"
+      }
+    },
+    {
+      "name": "CLI apply-patch commits the p05 cloud event",
+      "ok": true,
+      "detail": "{\"ok\": true, \"value\": {\"patch_id\": \"pat_e551f72264cfbfc55a62\", \"committed_event_ids\": [\"evt_8542515b1bb54a2b8bbf\"], \"duplicate_event_ids\": [], \"seq\": 2, \"publication_id\": \"pub_9ed4c60555ee7d70\", \"created\": true, \"duplicate_count\": 0, \"committed_count\": 1, \"local_versions\": {\"rx.proj_w3c_media.p05.B0"
+    },
+    {
+      "name": "replaying over the CLI adds nothing",
+      "ok": true,
+      "detail": "{\"ok\": true, \"value\": {\"patch_id\": \"pat_e551f72264cfbfc55a62\", \"committed_event_ids\": [], \"duplicate_event_ids\": [\"evt_8542515b1bb54a2b8bbf\"], \"seq\": 2, \"publication_id\": \"pub_9ed4c60555ee7d70\", \"created\": false, \"duplicate_count\": 1, \"committed_count\": 0, \"local_versions\": {\"rx.proj_w3c_media.p05.B"
+    },
+    {
+      "name": "HTTP export rph answers a ZIP",
+      "ok": true
+    },
+    {
+      "name": "HTTP export ml-dataset answers a ZIP",
+      "ok": true
+    },
+    {
+      "name": "HTTP export verified-sdf answers a ZIP",
+      "ok": true
+    },
+    {
+      "name": "every exported file matches its manifest sha256; no journal or proposals leak",
+      "ok": true,
+      "detail": [
+        {
+          "zip": "ml-dataset.zip",
+          "mismatches": [],
+          "rows": 2
+        },
+        {
+          "zip": "rph.zip",
+          "mismatches": [],
+          "rows": 2
+        },
+        {
+          "zip": "verified-sdf.zip",
+          "mismatches": [],
+          "rows": 0
+        }
+      ]
+    },
+    {
+      "name": "RPH and ML carry the same reviewed experiments from both papers (synthetic s01 + p05 exp_10)",
+      "ok": true,
+      "detail": {
+        "rph": [
+          "exp_10",
+          "exp_s01"
+        ],
+        "ml": [
+          "exp_10",
+          "exp_s01"
+        ],
+        "csv": 2
+      }
+    },
+    {
+      "name": "verified SDF carries the edited synthetic structure with its reaction id",
+      "ok": true,
+      "detail": {
+        "records": 2,
+        "reactions": [
+          "rx.proj_w3c_media.paper_w3c_media.SYN%2Drun%2D01.exp_s01"
+        ]
+      }
+    },
+    {
+      "name": "CLI export of the same format succeeds",
+      "ok": true,
+      "detail": "{\"ok\": true, \"value\": {\"path\": \"E:\\\\Calculations\\\\AI4S_ML_Studys\\\\Phobol\\\\dsh-plugin-chemdata\\\\.chemex-closure-run\\\\cli-rph.zip\", \"bytes\": 5750}}\r\n"
+    }
+  ],
+  "paper_ids": {
+    "synthetic": "paper_w3c_media",
+    "p05": "p05"
+  },
+  "publication": {
+    "publication_id": "pub_9ed4c60555ee7d70",
+    "commit_sha256": "8f1dcbd651100f3e24c6b03d1f3f777d36d303d132a98d7708231b77bba2402d",
+    "snapshot_sha256": {
+      "p05": "c05c0a757ecd7d6eccdcfb860a5c86e2457c8e5466217434bc546d471467c10d",
+      "paper_w3c_media": "efde3e8b462cee64b31ddcdbac896454759b62c6f6459c123dfe620d29f20504"
+    },
+    "asset_count": 4,
+    "warnings": [
+      "context page src_si#5: render failed (ReviewError)"
+    ]
+  },
+  "context_page": {
+    "sha256": "83b65ea0a13563529bbc567ac473007e14abb88b25f04d0506c8e56a796c40a7",
+    "bytes": 10203
+  },
+  "review_responses": [
+    {
+      "status": 200,
+      "body": "{\"ok\":true,\"value\":{\"event\":{\"project_id\":\"proj_w3c_media\",\"paper_id\":\"paper_w3c_media\",\"reaction_id\":\"rx.proj_w3c_media.paper_w3c_media.SYN%2Drun%2D01.exp_s01\",\"event_id\":\"evt_74710ee4dbad49a084a9\",\"client_op_id\":\"f1fd6316-269a-4bab-871e-d96d0e09f24f\",\"actor\":{\"actor_id\":\"closure_reviewer_a\",\"display_name\":\"closure_reviewer_a@example.org\"},\"created_at\":\"2026-12-02T11:44:35Z\",\"base_version\":1,\"next_version\":2,\"baseline_sha256\":null,\"operation\":{\"kind\":\"edit\",\"changes\":[{\"kind\":\"structure\",\"participant_id\":\"pt_syn_s01_product\",\"value\":{\"state\":\"reported\",\"value\":{\"canonical_smiles\":\"CCO\",\"molblock_v3000\":\"chemex-clipboard\\n     RDKit          2D\\n\\n  0  0  0  0  0  0  0  0  0  0999 V3000\\nM  V30 BEGIN CTAB\\nM  V30 COUNTS 3 2 0 0 0\\nM  V30 BEGIN ATOM\\nM  V30 1 C 2.066990 -3.468750 0.000000 0\\nM  V30 2 C 2.933020 -2.968750 0.000000 0\\nM  V30 3 O 3.799040 -3.468750 0.000000 0\\nM  V30 END ATOM\\nM  V30 BEGIN BOND\\nM  V30 1 1 1 2\\nM  V30 2 1 2 3\\nM  V30 END BOND\\nM  V30 END CTAB\\nM  END\\n\",\"coordinate_origin\":\"document\",\"source_crop_id\":null,\"depiction\":{\"basis\":\"native\",\"template_id\":null,\"template_revision\":null,\"aligned_molblock_v3000\":null,\"rotate_quarters\":0,\"flip_x\":false,\"flip_y\":false}},\"evidence_ids\":[\"ev_syn_s01\"],\"origin\":\"human\"}}],\"note\":null},\"before\":{\"auto_flags\":[{\"code\":\"PAGE_ANCHOR\",\"evidence_ids\":[\"ev_syn_s01\"],\"field_path\":\"evidence[0].anchor\",\"flag_id\":\"flag_syn_page_anchor\",\"message\":\"page-level anchor with a legal bbox; the crop below is the rendered evidence region\",\"rule_version\":\"synthetic-fixture/1.0.0\",\"severity\":\"info\"}],\"checks\":{\"conditions\":{\"evidence_ids\":[\"ev_syn_s01\"],\"reason\":\"structure and yield checked against the synthetic scheme\",\"result\":\"matched\"},\"outcomes\":{\"evidence_ids\":[\"ev_syn_s01\"],\"reason\":\"structure and yield checked against the synthetic scheme\",\"result\":\"matched\"},\"provenance\":{\"evidence_ids\":[\"ev_syn_s01\"],\"reason\":\"structure and yield checked against the synthetic scheme\",\"result\":\"matched\"},\"structures\":{\"evidence_id"
+    },
+    {
+      "status": 200,
+      "body": "{\"ok\":true,\"value\":{\"event\":{\"project_id\":\"proj_w3c_media\",\"paper_id\":\"paper_w3c_media\",\"reaction_id\":\"rx.proj_w3c_media.paper_w3c_media.SYN%2Drun%2D01.exp_s01\",\"event_id\":\"evt_ae8a261f61de4c1cab99\",\"client_op_id\":\"op_mx6269s0_1\",\"actor\":{\"actor_id\":\"closure_reviewer_a\",\"display_name\":\"closure_reviewer_a@example.org\"},\"created_at\":\"2026-12-02T11:44:36Z\",\"base_version\":2,\"next_version\":3,\"baseline_sha256\":null,\"operation\":{\"kind\":\"verify\",\"checks\":{\"conditions\":{\"evidence_ids\":[\"ev_syn_s01\"],\"reason\":\"structure and yield checked against the synthetic scheme\",\"result\":\"matched\"},\"outcomes\":{\"evidence_ids\":[\"ev_syn_s01\"],\"reason\":\"structure and yield checked against the synthetic scheme\",\"result\":\"matched\"},\"provenance\":{\"evidence_ids\":[\"ev_syn_s01\"],\"reason\":\"structure and yield checked against the synthetic scheme\",\"result\":\"matched\"},\"structures\":{\"result\":\"matched\",\"evidence_ids\":[\"ev_syn_s01\"],\"reason\":null}}},\"before\":{\"auto_flags\":[{\"code\":\"PAGE_ANCHOR\",\"evidence_ids\":[\"ev_syn_s01\"],\"field_path\":\"evidence[0].anchor\",\"flag_id\":\"flag_syn_page_anchor\",\"message\":\"page-level anchor with a legal bbox; the crop below is the rendered evidence region\",\"rule_version\":\"synthetic-fixture/1.0.0\",\"severity\":\"info\"}],\"checks\":{\"conditions\":{\"evidence_ids\":[\"ev_syn_s01\"],\"reason\":\"structure and yield checked against the synthetic scheme\",\"result\":\"matched\"},\"outcomes\":{\"evidence_ids\":[\"ev_syn_s01\"],\"reason\":\"structure and yield checked against the synthetic scheme\",\"result\":\"matched\"},\"provenance\":{\"evidence_ids\":[\"ev_syn_s01\"],\"reason\":\"structure and yield checked against the synthetic scheme\",\"result\":\"matched\"},\"structures\":{\"result\":\"unchecked\",\"evidence_ids\":[],\"reason\":null}},\"conditions\":{\"additives\":{\"evidence_ids\":[\"ev_syn_s01\"],\"origin\":\"experiment\",\"state\":\"not_reported\",\"value\":null},\"atmosphere\":{\"evidence_ids\":[\"ev_syn_s01\"],\"origin\":\"experiment\",\"state\":\"reported\",\"value\":\"N2\"},\"catalysts\":{\"evidence_ids\":[\"ev_syn_s01\"],\"origin\":\"experiment\",\"state\":\"reported\",\"v"
+    },
+    {
+      "status": 200,
+      "body": "{\"ok\":true,\"value\":{\"event\":{\"project_id\":\"proj_w3c_media\",\"paper_id\":\"p05\",\"reaction_id\":\"rx.proj_w3c_media.p05.B02%2Dp05%2Dr1.exp_10\",\"event_id\":\"evt_8542515b1bb54a2b8bbf\",\"client_op_id\":\"op_mx626a65_1\",\"actor\":{\"actor_id\":\"closure_reviewer_b\",\"display_name\":\"closure_reviewer_b@example.org\"},\"created_at\":\"2026-12-02T11:44:36Z\",\"base_version\":1,\"next_version\":2,\"baseline_sha256\":\"310f4436fffa82326b603a479dfbb4306d65657fe3ebfbd95ade6f4fbbe8d3e2\",\"operation\":{\"kind\":\"verify\",\"checks\":{\"conditions\":{\"evidence_ids\":[\"ev_row13\"],\"reason\":null,\"result\":\"matched\"},\"outcomes\":{\"evidence_ids\":[\"ev_row13\"],\"reason\":null,\"result\":\"matched\"},\"provenance\":{\"evidence_ids\":[\"ev_row13\"],\"reason\":null,\"result\":\"matched\"},\"structures\":{\"evidence_ids\":[\"ev_row13\"],\"reason\":null,\"result\":\"matched\"}}},\"before\":{\"auto_flags\":[{\"code\":\"SEED_ROW_ANCHOR\",\"evidence_ids\":[\"ev_row13\"],\"field_path\":null,\"flag_id\":\"flag_seed_row_anchor\",\"message\":\"All 14 evidence entries are seed-row anchors (sourcePath + sheet + row + entry) into the user's XLSX, not page-level evidence. They are provenance evidence only: no PDF/SI exists locally, so no page or quote can be cited. Replace with page anchors after the paper PDF is attached.\",\"rule_version\":\"v1-migration/1.0.0\",\"severity\":\"warning\"},{\"code\":\"MISSING_EVIDENCE\",\"evidence_ids\":[\"ev_row13\"],\"field_path\":null,\"flag_id\":\"flag_missing_evidence_page\",\"message\":\"Fields the source row genuinely does not record: page-level anchor/quote (no PDF), dr (the dr column is filled only for entries 25-28, not 10-23), yield basis (isolated/NMR is not stated), and the SI. These are recorded as absent/not_reported, never guessed.\",\"rule_version\":\"v1-migration/1.0.0\",\"severity\":\"warning\"},{\"code\":\"OUTCOME_NOT_REPORTED\",\"evidence_ids\":[\"ev_row13\"],\"field_path\":null,\"flag_id\":\"flag_yield_nr\",\"message\":\"Entry 10 records 'n.r.' in 产率: no yield value is invented.\",\"rule_version\":\"v1-migration/1.0.0\",\"severity\":\"warning\"}],\"checks\":{\"conditions\":{\"evidence_ids\":[],\"reason\":nu"
+    },
+    {
+      "status": 200,
+      "body": "{\"ok\":true,\"value\":{\"event\":{\"project_id\":\"proj_w3c_media\",\"paper_id\":\"paper_w3c_media\",\"reaction_id\":\"rx.proj_w3c_media.paper_w3c_media.SYN%2Drun%2D01.exp_s02\",\"event_id\":\"evt_53b38c8066824b0ebd60\",\"client_op_id\":\"op_mx626bcw_1\",\"actor\":{\"actor_id\":\"local-dev\",\"display_name\":\"Local Reviewer\"},\"created_at\":\"2026-12-02T11:44:38Z\",\"base_version\":1,\"next_version\":2,\"baseline_sha256\":null,\"operation\":{\"kind\":\"edit\",\"changes\":[{\"kind\":\"structure\",\"participant_id\":\"pt_syn_s02_product\",\"value\":{\"state\":\"reported\",\"value\":{\"canonical_smiles\":\"CCO\",\"molblock_v3000\":\"chemex-clipboard\\n     RDKit          2D\\n\\n  0  0  0  0  0  0  0  0  0  0999 V3000\\nM  V30 BEGIN CTAB\\nM  V30 COUNTS 3 2 0 0 0\\nM  V30 BEGIN ATOM\\nM  V30 1 C 2.066990 -3.468750 0.000000 0\\nM  V30 2 C 2.933020 -2.968750 0.000000 0\\nM  V30 3 O 3.799040 -3.468750 0.000000 0\\nM  V30 END ATOM\\nM  V30 BEGIN BOND\\nM  V30 1 1 1 2\\nM  V30 2 1 2 3\\nM  V30 END BOND\\nM  V30 END CTAB\\nM  END\\n\",\"coordinate_origin\":\"document\",\"source_crop_id\":null,\"depiction\":{\"basis\":\"native\",\"template_id\":null,\"template_revision\":null,\"aligned_molblock_v3000\":null,\"rotate_quarters\":0,\"flip_x\":false,\"flip_y\":false}},\"evidence_ids\":[\"ev_syn_s02\"],\"origin\":\"human\"}}],\"note\":null},\"before\":{\"auto_flags\":[{\"code\":\"SI_FIELD_ABSENT\",\"evidence_ids\":[\"ev_syn_s02\"],\"field_path\":\"outcomes[0].yield\",\"flag_id\":\"flag_syn_si_not_reported\",\"message\":\"the SI table does not record a yield for this row; the field stays not_reported\",\"rule_version\":\"synthetic-fixture/1.0.0\",\"severity\":\"info\"}],\"checks\":{\"conditions\":{\"evidence_ids\":[],\"reason\":null,\"result\":\"unchecked\"},\"outcomes\":{\"evidence_ids\":[],\"reason\":null,\"result\":\"unchecked\"},\"provenance\":{\"evidence_ids\":[],\"reason\":null,\"result\":\"unchecked\"},\"structures\":{\"evidence_ids\":[],\"reason\":null,\"result\":\"unchecked\"}},\"conditions\":{\"additives\":{\"evidence_ids\":[\"ev_syn_s02\"],\"origin\":\"experiment\",\"state\":\"not_reported\",\"value\":null},\"atmosphere\":{\"evidence_ids\":[\"ev_syn_s02\"],\"origin\":\"experiment\",\"state\":\"not"
+    }
+  ],
+  "patches": {
+    "synthetic": {
+      "patch_id": "pat_8f7b9a6ff0c5a2f96616",
+      "paper_snapshot_sha256": "efde3e8b462cee64b31ddcdbac896454759b62c6f6459c123dfe620d29f20504",
+      "sha256": "577815945dd1e9d812fdb9802469d99d2c10b2ffac301b305dc142b3e3338b3c",
+      "events": [
+        {
+          "event_id": "evt_74710ee4dbad49a084a9",
+          "kind": "edit",
+          "next_version": 2,
+          "actor": "closure_reviewer_a"
+        },
+        {
+          "event_id": "evt_ae8a261f61de4c1cab99",
+          "kind": "verify",
+          "next_version": 3,
+          "actor": "closure_reviewer_a"
+        }
+      ]
+    },
+    "p05": {
+      "patch_id": "pat_e551f72264cfbfc55a62",
+      "paper_snapshot_sha256": "c05c0a757ecd7d6eccdcfb860a5c86e2457c8e5466217434bc546d471467c10d",
+      "sha256": "f585372b8845fb7ed91b4c8ba6ee338940d509ad353573b04f4972c27f7d4a2f",
+      "events": [
+        {
+          "event_id": "evt_8542515b1bb54a2b8bbf",
+          "kind": "verify",
+          "next_version": 2,
+          "actor": "closure_reviewer_b"
+        }
+      ]
+    }
+  },
+  "local_after": [
+    {
+      "paper_id": "p05",
+      "journal_lines": 2,
+      "journal_sha256": "8d1417b0fe06c4a7c3797e9e950f6bfc27c00f240f7eceea7da4449295b775a7",
+      "events": [
+        {
+          "event_id": "evt_8542515b1bb54a2b8bbf",
+          "reaction_id": "rx.proj_w3c_media.p05.B02%2Dp05%2Dr1.exp_10",
+          "kind": "verify",
+          "next_version": 2,
+          "actor": "closure_reviewer_b"
+        }
+      ]
+    },
+    {
+      "paper_id": "paper_w3c_media",
+      "journal_lines": 3,
+      "journal_sha256": "c39334fd78efc705594d93f46220d09f037d480997ca5c2d49dbc7eec6c401eb",
+      "events": [
+        {
+          "event_id": "evt_53b38c8066824b0ebd60",
+          "reaction_id": "rx.proj_w3c_media.paper_w3c_media.SYN%2Drun%2D01.exp_s02",
+          "kind": "edit",
+          "next_version": 2,
+          "actor": "local-dev"
+        },
+        {
+          "event_id": "evt_74710ee4dbad49a084a9",
+          "reaction_id": "rx.proj_w3c_media.paper_w3c_media.SYN%2Drun%2D01.exp_s01",
+          "kind": "edit",
+          "next_version": 2,
+          "actor": "closure_reviewer_a"
+        },
+        {
+          "event_id": "evt_ae8a261f61de4c1cab99",
+          "reaction_id": "rx.proj_w3c_media.paper_w3c_media.SYN%2Drun%2D01.exp_s01",
+          "kind": "verify",
+          "next_version": 3,
+          "actor": "closure_reviewer_a"
+        }
+      ]
+    }
+  ],
+  "exports": [
+    {
+      "zip": "ml-dataset.zip",
+      "sha256": "5fd64f65231a1174a9e20cf0ed0f52048820c0390952cc27422dd5a25526256f",
+      "bytes": 6443,
+      "verified_only": true,
+      "journal_archive": "excluded",
+      "files": 9,
+      "manifest_digest_mismatches": [],
+      "contains_review_log": false,
+      "contains_proposals": false,
+      "data_files": [
+        "papers/p05/ml-dataset/p05__B02-p05-r1__r1.ml-dataset.jsonl",
+        "papers/paper_w3c_media/ml-dataset/paper_w3c_media__v2-paper_w3c_media__r1.ml-dataset.jsonl"
+      ],
+      "rows": 2,
+      "experiment_ids": [
+        "exp_10",
+        "exp_s01"
+      ],
+      "papers": [
+        "p05",
+        "paper_w3c_media"
+      ],
+      "columns": [
+        "concentrationOperator",
+        "concentrationRaw",
+        "concentrationUnit",
+        "concentrationValue",
+        "entryLabel",
+        "equivalents",
+        "experimentId",
+        "experimentRevision",
+        "experimentStatus",
+        "outcomeId",
+        "outcomeRole",
+        "outcomeStatus",
+        "paperId",
+        "revision",
+        "runId",
+        "solvent",
+        "temperatureOperator",
+        "temperatureRaw",
+        "temperatureUnit",
+        "temperatureValue",
+        "templateId",
+        "timeOperator",
+        "timeRaw",
+        "timeUnit",
+        "timeValue",
+        "verified",
+        "yieldBasis",
+        "yieldOperator",
+        "yieldRaw",
+        "yieldScope",
+        "yieldUnit",
+        "yieldValue"
+      ],
+      "all_verified": true,
+      "csv_rows": 2,
+      "csv_header": [
+        "paperId",
+        "runId",
+        "revision",
+        "experimentId",
+        "entryLabel",
+        "templateId",
+        "experimentStatus",
+        "experimentRevision",
+        "temperatureRaw",
+        "temperatureValue",
+        "temperatureOperator",
+        "temperatureUnit",
+        "timeRaw",
+        "timeValue",
+        "timeOperator",
+        "timeUnit",
+        "solvent",
+        "concentrationRaw",
+        "concentrationValue",
+        "concentrationOperator",
+        "concentrationUnit",
+        "equivalents",
+        "outcomeId",
+        "outcomeRole",
+        "outcomeStatus",
+        "yieldRaw",
+        "yieldValue",
+        "yieldOperator",
+        "yieldUnit",
+        "yieldBasis",
+        "yieldScope",
+        "verified"
+      ]
+    },
+    {
+      "zip": "rph.zip",
+      "sha256": "61fbff1f30ca7834a3b1f085bb0a2fd443566e7cd0ed9d131b7af16cd2ef24dc",
+      "bytes": 5274,
+      "verified_only": true,
+      "journal_archive": "excluded",
+      "files": 7,
+      "manifest_digest_mismatches": [],
+      "contains_review_log": false,
+      "contains_proposals": false,
+      "data_files": [
+        "papers/p05/rph/p05__B02-p05-r1__r1.rph.jsonl",
+        "papers/paper_w3c_media/rph/paper_w3c_media__v2-paper_w3c_media__r1.rph.jsonl"
+      ],
+      "rows": 2,
+      "experiment_ids": [
+        "exp_10",
+        "exp_s01"
+      ],
+      "papers": [
+        "p05",
+        "paper_w3c_media"
+      ],
+      "columns": [
+        "conditions",
+        "entryLabel",
+        "evidence",
+        "experimentId",
+        "experimentStatus",
+        "outcomes",
+        "paperId",
+        "revision",
+        "runId",
+        "template"
+      ],
+      "all_verified": true
+    },
+    {
+      "zip": "verified-sdf.zip",
+      "sha256": "6d276d9951c5bea33f43cab35ffad9cb0f109ba1626f58ce26146e51b8a45581",
+      "bytes": 3227,
+      "verified_only": true,
+      "journal_archive": "excluded",
+      "files": 5,
+      "manifest_digest_mismatches": [],
+      "contains_review_log": false,
+      "contains_proposals": false,
+      "data_files": [
+        "papers/p05/verified-sdf/p05__B02-p05-r1__r1.verified-sdf",
+        "papers/paper_w3c_media/verified-sdf/paper_w3c_media__v2-paper_w3c_media__r1.verified-sdf"
+      ],
+      "rows": 0,
+      "experiment_ids": [],
+      "papers": [],
+      "columns": [],
+      "all_verified": true,
+      "sdf_records": 2,
+      "sdf_reaction_props": [
+        "rx.proj_w3c_media.paper_w3c_media.SYN%2Drun%2D01.exp_s01"
+      ]
+    }
+  ],
+  "cli_export_sha256": "f930ede23b6f0ab870cb124b69c581d2af3488fafb6e3ff66968c2eafe7d2e50",
+  "finished_at": "2026-12-02T11:44:45.846Z",
+  "passed": 38
+}

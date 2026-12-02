@@ -91,13 +91,29 @@ export function useKetcherMount(options: UseKetcherMountOptions): KetcherMountSt
 
     return () => {
       cancelled = true
-      try {
-        handle?.destroy()
-      } catch {
-        // Unmounting a half-initialised Ketcher root can throw; the host is
-        // cleared below either way, so the dialog cannot keep a zombie canvas.
+      const owned = handle
+      const mountedHost = host
+      const teardown = (): void => {
+        try {
+          owned?.destroy()
+        } catch {
+          // Unmounting a half-initialised Ketcher root can throw; the host is
+          // cleared below either way, so the dialog cannot keep a zombie canvas.
+        }
+        mountedHost.replaceChildren()
       }
-      host.replaceChildren()
+      if (mountedHost.isConnected) {
+        // The dialog stays mounted (block change / retry): the host is reused
+        // right away, so the previous root must go *now* and synchronously.
+        teardown()
+        return
+      }
+      // The dialog itself is being unmounted. Its host is already detached, but
+      // the parent tree is still in its commit: unmounting Ketcher's nested
+      // React root inside it makes two roots mutate one subtree and surfaces as
+      // "The node to be removed is not a child of this node". Tear it down right
+      // after the commit instead.
+      setTimeout(teardown, 0)
     }
   }, [hostRef, block, loadKetcher, staticResourcesUrl, attempt])
 

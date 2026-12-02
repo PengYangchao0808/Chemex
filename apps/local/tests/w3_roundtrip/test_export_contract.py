@@ -121,6 +121,28 @@ def test_http_supports_every_frozen_format_with_real_files(p05_workspace, cloud)
             assert not any(name.endswith("review_log.jsonl") for name in archive.namelist())
 
 
+def test_v2_native_paper_without_a_legacy_run_exports_under_a_deterministic_run(media_workspace):
+    """A paper ingested as Paper/Reaction JSON has no V1 ``legacy.run_id``. The
+    real closure hit this: the project-level HTTP export answered 409
+    ``run_ambiguous`` for the whole project. The V1 exporter needs one stable run
+    id, so a deterministic one is derived instead of refusing the export."""
+    from chemex_local.workspace.hashing import decode_reaction_id
+
+    from fixtures import ingest_synthetic
+
+    bundle = ingest_synthetic(media_workspace, project_id="proj_v2_native")
+    paper_id = bundle["paper_id"]
+    exported = export_reviewed(
+        media_workspace, "proj_v2_native", paper_id, formats=("rph",), verified_only=False
+    )
+    assert exported["run_id"] == f"v2-{paper_id}"
+    rph_path = next(Path(exported["out_dir"]).rglob("*.rph.jsonl"))
+    rows = _jsonl(rph_path.read_bytes())
+    assert {row["experimentId"] for row in rows} == {
+        decode_reaction_id(reaction["reaction_id"])["experiment_id"] for reaction in bundle["reactions"]
+    }
+
+
 def test_xlsx_is_a_real_workbook_with_filtered_ml_and_experiment_sheets(p05_workspace, cloud):
     _patch, _unreviewed = _reviewed_p05(p05_workspace, cloud)
     payload = export_archive(p05_workspace, REF["project_id"], "xlsx", verified_only=True)

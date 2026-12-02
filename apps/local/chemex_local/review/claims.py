@@ -82,6 +82,19 @@ class ClaimStore:
             claim_expires_at=_iso(claim.expires_at),
         )
 
+    def _extended(self, current: Claim, now: datetime) -> datetime:
+        """A later expiry for a resumed/renewed lease.
+
+        Wire timestamps have second resolution, so a lease resumed within the
+        same second would otherwise carry an *identical* ``expires_at`` and the
+        compare-and-release in :meth:`release` could not tell the previous page's
+        stale release from the live one. The expiry therefore strictly increases.
+        """
+        candidate = now + timedelta(seconds=self.ttl_seconds)
+        if candidate <= current.expires_at:
+            candidate = current.expires_at + timedelta(seconds=1)
+        return candidate
+
     # -- operations -------------------------------------------------------
     def acquire(self, ref: dict[str, str], actor_id: str) -> dict[str, str]:
         """Create or resume the claim for *actor_id*."""
@@ -95,7 +108,7 @@ class ClaimStore:
                 if current.actor_id != actor_id:
                     raise self._claim_held(current)
                 # Refresh by the same subject resumes the same claim id.
-                current.expires_at = now + timedelta(seconds=self.ttl_seconds)
+                current.expires_at = self._extended(current, now)
                 return current.to_wire()
             claim = Claim(
                 project_id=key[0],
@@ -130,11 +143,24 @@ class ClaimStore:
                     "this claim id is no longer the active claim for the paper",
                     claim_expires_at=_iso(current.expires_at),
                 )
-            current.expires_at = now + timedelta(seconds=self.ttl_seconds)
+            current.expires_at = self._extended(current, now)
             return current.to_wire()
 
-    def release(self, ref: dict[str, str], claim_id: str, actor_id: str) -> None:
-        """Drop the claim. Releasing an already-gone claim is a no-op."""
+    def release(
+        self,
+        ref: dict[str, str],
+        claim_id: str,
+        actor_id: str,
+        expected_expires_at: str | None = None,
+    ) -> None:
+        """Drop the claim. Releasing an already-gone claim is a no-op.
+
+        *expected_expires_at* makes the release a compare-and-release. A refresh
+        by the same subject **resumes the same claim id** (see :meth:`acquire`),
+        so the old page's "release on leave" can arrive after the new page has
+        already renewed the lease. With the old page's last known ``expires_at``
+        the server recognises that stale release and leaves the live lease alone.
+        """
         now = self.clock()
         key = self._key(ref)
         with self._lock:
@@ -150,6 +176,9 @@ class ClaimStore:
                     "this claim id is no longer the active claim for the paper",
                     claim_expires_at=_iso(current.expires_at),
                 )
+            if expected_expires_at is not None and _iso(current.expires_at) != expected_expires_at:
+                # The lease was renewed by a newer page of the same subject.
+                return
             self._claims.pop(key, None)
 
     def require(self, ref: dict[str, str], claim_id: str, actor_id: str) -> dict[str, str]:

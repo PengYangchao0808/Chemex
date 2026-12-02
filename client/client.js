@@ -3062,6 +3062,53 @@ var WORKBENCH_CSS = [
       },host: { createRpcHost: createRpcHost, normalizePaperList: normalizePaperList, normalizeChemResult: normalizeChemResult },
       queue: { classifyWriteFailure: classifyWriteFailure },css: WORKBENCH_CSS,endpoints: RPC_ENDPOINTS,
     };
+    /* ------------------------------------------------------------------------
+     * V0.2.0 workbench entry (opt-in, explicit, reversible).
+     *
+     * The default `main` panel below is the V1 workbench and stays the default
+     * until the V0.2.0 sidebar has passed its Windows DSH acceptance. Switching
+     * is an explicit host-side flag — never automatic:
+     *
+     *   window.__CHEMEX_WORKBENCH__ = 'v2'                       (or)
+     *   localStorage.setItem('chemdata.workbench', 'v2')
+     *
+     * and the workbench URL (served by `chemex_local serve`, default :8765) is
+     *   window.__CHEMEX_V2_URL__ / localStorage['chemdata.v2url'].
+     *
+     * Clearing the flag (or the panel's own "Back to V1" button) returns to V1
+     * on the next mount; nothing of V1 is removed or altered by the switch.
+     * --------------------------------------------------------------------- */
+    var V2_FLAG = 'chemdata.workbench';
+    var V2_URL_KEY = 'chemdata.v2url';
+    var V2_DEFAULT_URL = 'http://127.0.0.1:8765/';
+    function readFlag(key) {
+      try { return window.localStorage.getItem(key); } catch (_err) { return null; }
+    }
+    function v2Requested() {
+      if (typeof window === 'undefined') return false;
+      return window.__CHEMEX_WORKBENCH__ === 'v2' || readFlag(V2_FLAG) === 'v2';
+    }
+    function v2Url() {
+      return (typeof window !== 'undefined' && (window.__CHEMEX_V2_URL__ || readFlag(V2_URL_KEY))) || V2_DEFAULT_URL;
+    }
+    function exitV2() {
+      try { window.localStorage.removeItem(V2_FLAG); } catch (_err) { /* storage unavailable */ }
+      window.__CHEMEX_WORKBENCH__ = 'v1';
+      window.location.reload();
+    }
+    function V2Workbench() {
+      return h('div', { className: 'cdw-v2-host', style: { display: 'flex', flexDirection: 'column', height: '100%', minHeight: '0' } },
+        h('div', { className: 'cdw-v2-bar', style: { display: 'flex', gap: '8px', alignItems: 'center', padding: '4px 8px', fontSize: '12px' } },
+          h('span', null, 'ChemEx v0.2.0 workbench (V0.2.0 sidebar preview)'),
+          h('button', { type: 'button', className: 'cdw-btn', onClick: exitV2 }, 'Back to V1 workbench')
+        ),
+        h('iframe', {
+          title: 'ChemEx v0.2.0 review workbench',
+          src: v2Url(),
+          style: { flex: '1 1 auto', width: '100%', border: '0', minHeight: '0' },
+        })
+      );
+    }
     if (typeof globalThis !== 'undefined' && typeof globalThis.__CHEMDATA_TEST_HOOK__ === 'function') {
       globalThis.__CHEMDATA_TEST_HOOK__(internals);
     }
@@ -3069,6 +3116,10 @@ var WORKBENCH_CSS = [
       inject: ['slots', 'connection'],apply: function (ctx) {
         moduleContext.current = ctx;
         ctx.slots.inject('main', function () {
+          // Explicit, reversible switch to the V0.2.0 workbench; V1 stays the default.
+          if (v2Requested()) {
+            return ctx.slots.register({ name: 'main', key: PANEL_ID + '-v2' }, V2Workbench);
+          }
           return ctx.slots.register({ name: 'main', key: PANEL_ID }, Workbench);
         });
         ctx.slots.inject('sidebar.panellist', function () {

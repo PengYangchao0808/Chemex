@@ -148,6 +148,22 @@ def test_release_removes_the_claim(env, claims):
     claims.release(env["ref"], env["claim"]["claim_id"], ACTOR["actor_id"])  # idempotent no-op
 
 
+def test_stale_release_from_a_refreshed_page_keeps_the_renewed_lease(env, claims, clock):
+    """A refresh by the same subject resumes the claim id; the old page's late
+    'release on leave' (carrying its last known expiry) must not drop it."""
+    first = claims.peek(env["ref"])
+    clock.advance(30)
+    # The refreshed page acquires: same claim id, a later expiry.
+    resumed = claims.acquire(env["ref"], ACTOR["actor_id"])
+    assert resumed["claim_id"] == first["claim_id"]
+    assert resumed["expires_at"] > first["expires_at"]
+    claims.release(env["ref"], first["claim_id"], ACTOR["actor_id"], expected_expires_at=first["expires_at"])
+    assert claims.peek(env["ref"]) is not None
+    # The page that actually holds the lease can still release it.
+    claims.release(env["ref"], resumed["claim_id"], ACTOR["actor_id"], expected_expires_at=resumed["expires_at"])
+    assert claims.peek(env["ref"]) is None
+
+
 def test_command_without_claim_is_rejected(env, claims):
     claims.release(env["ref"], env["claim"]["claim_id"], ACTOR["actor_id"])
     with pytest.raises(ReviewError) as error:

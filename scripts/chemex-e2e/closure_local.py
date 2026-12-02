@@ -18,6 +18,7 @@ import csv
 import hashlib
 import io
 import json
+import re
 import sys
 import zipfile
 from pathlib import Path
@@ -62,33 +63,30 @@ def cmd_snapshot(args) -> int:
             continue
         state = workspace.paper_state({"project_id": args.project, "paper_id": paper.name})
         journal = _journal_lines(workspace.journal_path(args.project, paper.name))
-        papers.append(
-            {
-                "paper_id": paper.name,
-                "journal_lines": len(journal),
-                "journal_sha256": hashlib.sha256(workspace.journal_path(args.project, paper.name).read_bytes()).hexdigest()
-                if journal
-                else None,
+        journal = _journal_lines(workspace.journal_path(args.project, paper.name))
+        reactions = []
         for reaction in state.reactions.values():
             products = reaction.get("products") or []
             structure = products[0].get("structure") if products else None
             value = (structure or {}).get("value") if isinstance(structure, dict) else None
-            papers[-1]["reactions"].append(
-                {
-                    "reaction_id": reaction.get("reaction_id"),
-                    "version": reaction.get("version"),
-                    "status": reaction.get("status"),
-                    "product_smiles": value.get("canonical_smiles") if isinstance(value, dict) else None,
-                }
-            )
-                "events": [
-                    {"event_id": event.get("event_id"), "reaction_id": event.get("reaction_id"), "kind": (event.get("operation") or {}).get("kind"),
-                     "next_version": event.get("next_version"), "actor": (event.get("actor") or {}).get("actor_id")}
-                    for event in state.events.values()
-                ],
-                "apply_patch_lines": sum(1 for line in journal if (line.get("body") or {}).get("kind") == "apply_patch"),
-            }
-        )
+            reactions.append({
+                "reaction_id": reaction.get("reaction_id"),
+                "version": reaction.get("version"),
+                "status": reaction.get("status"),
+                "product_smiles": value.get("canonical_smiles") if isinstance(value, dict) else None,
+            })
+        papers.append({
+            "paper_id": paper.name,
+            "journal_lines": len(journal),
+            "journal_sha256": hashlib.sha256(workspace.journal_path(args.project, paper.name).read_bytes()).hexdigest() if journal else None,
+            "reactions": reactions,
+            "events": [
+                {"event_id": event.get("event_id"), "reaction_id": event.get("reaction_id"), "kind": (event.get("operation") or {}).get("kind"),
+                 "next_version": event.get("next_version"), "actor": (event.get("actor") or {}).get("actor_id")}
+                for event in state.events.values()
+            ],
+            "apply_patch_lines": sum(1 for line in journal if (line.get("body") or {}).get("kind") == "apply_patch"),
+        })
     return _emit({"ok": True, "project_id": args.project, "papers": papers})
 
 
@@ -132,21 +130,37 @@ def verify_zip(path: Path) -> dict:
         ) if rows else None
         csv_names = [name for name in names if name.endswith(".ml-dataset.csv")]
         if csv_names:
-            reader = csv.DictReader(io.StringIO(archive.read(csv_names[0]).decode("utf-8")))
-            csv_rows = list(reader)
-            result["csv_rows"] = len(csv_rows)
-            result["csv_header"] = reader.fieldnames
+            csv_total = 0
+            header: list[str] | None = None
+            for name in csv_names:
+                reader = csv.DictReader(io.StringIO(archive.read(name).decode("utf-8")))
+                csv_total += len(list(reader))
+                header = header or reader.fieldnames
+            result["csv_rows"] = csv_total
+            result["csv_header"] = header
+        sdf_names = [name for name in names if name.endswith(".verified-sdf")]
+        if sdf_names:
+            text = "\n".join(archive.read(name).decode("utf-8", errors="replace") for name in sdf_names)
+            result["data_files"] = sdf_names
+            result["sdf_records"] = text.count("$$$$")
+            result["sdf_reaction_props"] = sorted({
+                match for match in re.findall(r">\s+<reaction_id>[^\n]*\n\s*(\S+)", text)
+            })
+            result["all_verified"] = result["sdf_records"] > 0 and bool(result["sdf_reaction_props"])
     return result
 
 
 def cmd_verify_exports(args) -> int:
     directory = Path(args.zip_dir)
     results = [verify_zip(path) for path in sorted(directory.glob("*.zip"))]
-    ok = bool(results) and all(
-        not item["manifest_digest_mismatches"] and not item["contains_review_log"] and not item["contains_proposals"]
-        and item["rows"] > 0 and item["all_verified"] is True
-        for item in results
-    )
+    def healthy(item: dict) -> bool:
+        if item["manifest_digest_mismatches"] or item["contains_review_log"] or item["contains_proposals"]:
+            return False
+        if item["zip"].endswith("verified-sdf.zip"):
+            return item.get("sdf_records", 0) > 0 and item["all_verified"] is True
+        return item["rows"] > 0 and item["all_verified"] is True
+
+    ok = bool(results) and all(healthy(item) for item in results)
     return _emit({"ok": ok, "exports": results}, 0 if ok else 1)
 
 

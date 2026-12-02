@@ -183,6 +183,13 @@ export function reactionResponse(store: StubStore, paperId: string, reactionId: 
 
 /* ----------------------------------- claims -------------------------------- */
 
+/** A later expiry than `previous` (second-resolution wire timestamps), like both real servers. */
+function laterExpiry(previous: string | undefined): string {
+  const candidate = isoIn(CLAIM_TTL_SECONDS)
+  if (previous === undefined || candidate > previous) return candidate
+  return new Date(Date.parse(previous) + 1000).toISOString().replace(/\.\d{3}Z$/, 'Z')
+}
+
 export function acquireClaimResponse(store: StubStore, paperId: string, actor: string): StubResponse {
   store.claimAttempts += 1
   const existing = store.claims[paperId]
@@ -197,7 +204,7 @@ export function acquireClaimResponse(store: StubStore, paperId: string, actor: s
   const claim: Claim = claimModel(paperId, {
     claim_id: existing?.claim_id ?? `claim_${paperId}_${actor}`,
     actor_id: actor,
-    expires_at: isoIn(CLAIM_TTL_SECONDS),
+    expires_at: laterExpiry(existing?.expires_at),
   })
   store.claims[paperId] = { claim_id: claim.claim_id, actor_id: actor, expires_at: claim.expires_at }
   return ok(claim, 201)
@@ -218,16 +225,23 @@ export function renewClaimResponse(store: StubStore, paperId: string, claimId: s
     return fail(410, 'claim_expired', 'The review lease expired — re-claim the paper.', {})
   }
   const renewed: Claim = claimModel(paperId, {
-    claim_id: existing.claim_id, actor_id: actor, expires_at: isoIn(CLAIM_TTL_SECONDS),
+    claim_id: existing.claim_id, actor_id: actor, expires_at: laterExpiry(existing.expires_at),
   })
   store.claims[paperId] = { claim_id: renewed.claim_id, actor_id: actor, expires_at: renewed.expires_at }
   return ok(renewed)
 }
 
-export function releaseClaimResponse(store: StubStore, paperId: string, claimId: string, actor: string): StubResponse {
+export function releaseClaimResponse(
+  store: StubStore, paperId: string, claimId: string, actor: string, expectedExpiresAt: string | null = null,
+): StubResponse {
   const existing = store.claims[paperId]
   if (!existing || existing.claim_id !== claimId || existing.actor_id !== actor) {
     return fail(410, 'claim_expired', 'The review lease was already released or reassigned.', {})
+  }
+  // Compare-and-release, like both real servers: the same subject resumes one
+  // claim id, so a stale "release on leave" carrying an older expiry is a no-op.
+  if (expectedExpiresAt !== null && expectedExpiresAt !== existing.expires_at) {
+    return { status: 204, body: null, as: 'void' }
   }
   delete store.claims[paperId]
   return { status: 204, body: null, as: 'void' }

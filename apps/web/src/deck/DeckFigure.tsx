@@ -91,6 +91,18 @@ export function DeckFigure({
     onZoomChange(clamped !== 0)
   }
 
+  // The page this reaction's own evidence points at in `source` (else page 1).
+  // Opening the context panel there is what a reviewer wants to see, and on the
+  // public deployment it is exactly the page the publisher pre-rendered — page 1
+  // may not have been published at all.
+  const evidencePageFor = (source: Paper['sources'][number] | null | undefined): number => {
+    if (!source) return 1
+    const anchored = reaction.evidence.find(
+      (item) => item.source_id === source.source_id && item.anchor?.kind === 'page' && item.anchor.page !== null,
+    )
+    return anchored?.anchor?.kind === 'page' ? anchored.anchor.page ?? 1 : 1
+  }
+
   return (
     <section className="deck-figure" data-testid="deck-figure" aria-label="Reaction scheme">
       <div className="deck-figure-toolbar">
@@ -107,7 +119,7 @@ export function DeckFigure({
                 aria-pressed={activeSource?.source_id === source.source_id}
                 onClick={() => {
                   setSourceId(source.source_id)
-                  setPage(1)
+                  setPage(evidencePageFor(source))
                 }}
               >
                 {sourceLabel(source)}
@@ -131,7 +143,11 @@ export function DeckFigure({
           <button
             type="button" className="cx-btn" data-testid="context-toggle"
             aria-pressed={showContext}
-            onClick={() => setShowContext((value) => !value)}
+            onClick={() => {
+              const next = !showContext
+              if (next) setPage(evidencePageFor(activeSource))
+              setShowContext(next)
+            }}
             disabled={!activeSource}
           >
             Context page

@@ -12,7 +12,7 @@
  */
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import type { DataAdapter } from '../../../../contracts/v2/api'
-import type { Participant, Reaction, StructureCandidate } from '../../../../contracts/v2/model'
+import type { ClipboardPayload, Participant, Reaction, StructureCandidate } from '../../../../contracts/v2/model'
 import { usePasteStructure } from '../clipboard/usePasteStructure'
 import type { EditorSlot, EditorSlotContext } from '../deck/editorSlot'
 import { OcsrCandidatePanel, type OcsrFailure } from '../ocsr/OcsrCandidatePanel'
@@ -85,8 +85,12 @@ export function createStructureEditorSlot(
     const [ocrCandidate, setOcrCandidate] = useState<StructureCandidate | null>(null)
     const [ocrPending, setOcrPending] = useState(false)
     const [ocrFailure, setOcrFailure] = useState<OcsrFailure | null>(null)
+    // Never hand a detached method to the hook/children: both real adapters read
+    // `this` (LocalAdapter's context, CloudAdapter's chemistry gate), so an
+    // unbound `adapter.parseStructure` throws on the first real paste.
+    const parseStructure = (input: ClipboardPayload) => adapter.parseStructure(input)
     const paste = usePasteStructure({
-      parse: adapter.parseStructure,
+      parse: parseStructure,
       onCandidate: (parsed) => {
         const loaded = candidates.loadCandidate(parsed, 'paste', target)
         candidates.take(target)
@@ -148,12 +152,13 @@ export function createStructureEditorSlot(
             />
           </section>
         ) : null}
+        {/* No key on the dialog: a handed-over candidate is loaded into the live
+            canvas through `initialCandidate`, so one open keeps one Indigo root. */}
         <StructureEditorDialog
-          key={handedOver?.loadedAt ?? 'saved-card-baseline'}
           reaction={context.reaction}
           participant={participant}
           onClose={context.close}
-          parse={adapter.parseStructure}
+          parse={parseStructure}
           submitEdit={async (submission) => {
             if (hostSubmitEdit) return hostSubmitEdit(submission)
             return context.submitEdit([submission.edit], null)

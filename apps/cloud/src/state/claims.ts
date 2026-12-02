@@ -48,6 +48,22 @@ function newClaimId(): string {
   return `clm_${crypto.randomUUID().replace(/-/g, "").slice(0, 20)}`;
 }
 
+/**
+ * A later expiry for a resumed or renewed lease.
+ *
+ * Wire timestamps have second resolution, so a lease resumed within the same
+ * second would carry an *identical* `expires_at`, and the compare-and-release in
+ * `claimRelease` could not tell the previous page's stale release from the live
+ * one. The expiry therefore strictly increases.
+ */
+function extendedExpiry(current: ClaimRow, settings: ClaimClock): string {
+  const candidate = expiresAt(settings.clock, ttl(settings));
+  if (candidate <= current.expires_at) {
+    return expiresAt(() => new Date(Date.parse(current.expires_at) + 1000), 0);
+  }
+  return candidate;
+}
+
 function held(row: ClaimRow): ApiError {
   return new ApiError("claim_held", `paper is claimed by ${row.actor_id} until ${row.expires_at}`, {
     claimExpiresAt: row.expires_at,
@@ -60,7 +76,7 @@ export function claimAcquire(sql: SqlStorage, ref: Ref, actorId: string, setting
   const current = readClaimRow(sql);
   if (current !== null && !isExpired(current.expires_at, settings.clock)) {
     if (current.actor_id !== actorId) throw held(current);
-    const renewed = { ...current, expires_at: expiresAt(settings.clock, ttl(settings)) };
+    const renewed = { ...current, expires_at: extendedExpiry(current, settings) };
     sql.exec("UPDATE claims SET expires_at = ?", renewed.expires_at);
     return toWire(ref, renewed);
   }
@@ -93,13 +109,28 @@ export function claimRenew(sql: SqlStorage, ref: Ref, claimId: string, actorId: 
       claimExpiresAt: current.expires_at,
     });
   }
-  const renewed = { ...current, expires_at: expiresAt(settings.clock, ttl(settings)) };
+  const renewed = { ...current, expires_at: extendedExpiry(current, settings) };
   sql.exec("UPDATE claims SET expires_at = ?", renewed.expires_at);
   return toWire(ref, renewed);
 }
 
-/** Drop the claim. Releasing an already-gone claim is a no-op. */
-export function claimRelease(sql: SqlStorage, _ref: Ref, claimId: string, actorId: string, settings: ClaimClock): void {
+/**
+ * Drop the claim. Releasing an already-gone claim is a no-op.
+ *
+ * `expectedExpiresAt` turns this into a compare-and-release: a refresh by the
+ * same subject resumes the same claim id (`claimAcquire`), so the old page's
+ * "release on leave" may arrive *after* the new page renewed the lease. When the
+ * caller's last known expiry no longer matches, the lease belongs to a newer
+ * page and is left alone.
+ */
+export function claimRelease(
+  sql: SqlStorage,
+  _ref: Ref,
+  claimId: string,
+  actorId: string,
+  settings: ClaimClock,
+  expectedExpiresAt?: string | null,
+): void {
   const current = readClaimRow(sql);
   if (current === null || isExpired(current.expires_at, settings.clock)) {
     sql.exec("DELETE FROM claims");
@@ -111,6 +142,7 @@ export function claimRelease(sql: SqlStorage, _ref: Ref, claimId: string, actorI
       claimExpiresAt: current.expires_at,
     });
   }
+  if (expectedExpiresAt !== undefined && expectedExpiresAt !== null && expectedExpiresAt !== current.expires_at) return;
   sql.exec("DELETE FROM claims");
 }
 

@@ -105,6 +105,11 @@ export function StructureEditorDialog({
   })
 
   const [saving, setSaving] = useState(false)
+  // Evidence the edited structure cites. Defaults to what the participant already
+  // cites; the reviewer can change it, and a reported field cannot be saved with
+  // none (the contract rejects it, so the dialog says so before the request).
+  const evidenceOptions = reaction.evidence.map((item) => item.evidence_id)
+  const [evidenceIds, setEvidenceIds] = useState<string[]>(() => participant?.structure.evidence_ids ?? [])
   const [saveError, setSaveError] = useState<string | null>(null)
   const [savedCandidate, setSavedCandidate] = useState<StructureCandidate | null>(null)
   const [pendingBlock, setPendingBlock] = useState<string | null>(null)
@@ -126,8 +131,18 @@ export function StructureEditorDialog({
 
   useEffect(() => {
     if (!initialCandidate) return
-    setStartBlock(initialCandidate.block || EMPTY_V3000_MOLBLOCK)
+    const block = initialCandidate.block || EMPTY_V3000_MOLBLOCK
     setBanner(`Loaded a candidate from the ${initialCandidate.source} flow — review it before saving.`)
+    if (ketcher.api && ketcher.status === 'ready' && startBlock !== null) {
+      // The canvas is already up: load the candidate into it instead of
+      // remounting Indigo (and instead of re-keying this dialog, which used to
+      // unmount one Ketcher root while React was committing the next one).
+      void ketcher.api.setMolecule(block).catch((cause: unknown) => {
+        setSaveError(describeEditorError(cause, 'The pasted structure could not be loaded into the editor.'))
+      })
+      return
+    }
+    setStartBlock(block)
   }, [initialCandidate?.loadedAt])
 
   useEffect(() => {
@@ -260,7 +275,7 @@ export function StructureEditorDialog({
       // Persist *before* the write: a rejected submit must not lose the drawing.
       keepDraft(block)
       await submitEdit({
-        edit: buildStructureEdit({ participantId, candidate }),
+        edit: buildStructureEdit({ participantId, candidate, evidenceIds }),
         candidate,
         sourceBlock: block,
         expectedVersion,
@@ -278,7 +293,7 @@ export function StructureEditorDialog({
       setSaving(false)
     }
   }, [
-    actorId, expectedVersion, finishClose, keepDraft, ketcher.api, parse, participantId,
+    actorId, evidenceIds, expectedVersion, finishClose, keepDraft, ketcher.api, parse, participantId,
     reactionId, storage, submitEdit,
   ])
 
@@ -296,6 +311,18 @@ export function StructureEditorDialog({
         <span className="editor-muted" data-testid="editor-draft-state">
           {draft ? 'draft kept' : 'no draft'}
         </span>
+        <label className="editor-evidence" data-testid="editor-evidence-label">
+          {' cites '}
+          <select
+            multiple
+            data-testid="editor-evidence"
+            value={evidenceIds}
+            onChange={(event) => setEvidenceIds(Array.from(event.target.selectedOptions, (option) => option.value))}
+          >
+            {evidenceOptions.map((id) => <option value={id} key={id}>{id}</option>)}
+          </select>
+          {evidenceIds.length === 0 ? <span className="editor-banner editor-banner-warn">no evidence cited — the save will be refused</span> : null}
+        </label>
       </div>
 
       {banner ? (

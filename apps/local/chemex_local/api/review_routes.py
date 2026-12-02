@@ -44,10 +44,16 @@ def register_review_routes(app: FastAPI, workspace: Workspace) -> None:
         f"{API_PREFIX}/projects/{{project_id}}/papers/{{paper_id}}/claim/{{claim_id}}",
         status_code=204,
     )
-    async def release_claim(project_id: str, paper_id: str, claim_id: str, request: Request):
+    async def release_claim(
+        project_id: str,
+        paper_id: str,
+        claim_id: str,
+        request: Request,
+        expires_at: str | None = None,
+    ):
         ref = _ref(project_id, paper_id)
         actor = session_actor(request)
-        claims.release(ref, claim_id, actor["actor_id"])
+        claims.release(ref, claim_id, actor["actor_id"], expected_expires_at=expires_at)
         return Response(status_code=204)
 
     @app.post(

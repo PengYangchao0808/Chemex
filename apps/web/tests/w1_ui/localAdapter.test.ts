@@ -128,6 +128,10 @@ describe('W1-B LocalAdapter', () => {
 
     await expect(adapter.releaseClaim(claim)).resolves.toBeUndefined()
     expect(calls[2]!.init.method).toBe('DELETE')
+    // Compare-and-release: the page's last known expiry travels with the DELETE.
+    expect(calls[2]!.url).toBe(
+      '/api/v2/projects/proj_public_demo/papers/p05/claim/claim_1?expires_at=2026-12-01T00%3A02%3A00Z',
+    )
   })
 
   it('posts the ReviewCommand verbatim and returns {event,seq}', async () => {

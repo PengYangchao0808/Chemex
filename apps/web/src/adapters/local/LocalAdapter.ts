@@ -139,8 +139,12 @@ export class LocalAdapter implements DataAdapter {
 
   async releaseClaim(claim: ClaimType): Promise<void> {
     const ref = { project_id: claim.project_id, paper_id: claim.paper_id }
+    // Compare-and-release: a refresh by the same subject resumes the same claim
+    // id, so this page's last known expiry tells the server whether the lease
+    // it is releasing is still *its* lease or one a newer page already renewed.
     await request<void>(this.context, {
-      path: `${paperPath(ref)}/claim/${segment(claim.claim_id)}`, method: 'DELETE', expect: 'void',
+      path: `${paperPath(ref)}/claim/${segment(claim.claim_id)}${queryString({ expires_at: claim.expires_at })}`,
+      method: 'DELETE', expect: 'void',
     })
   }
 

@@ -355,10 +355,10 @@ export class ReviewState {
     });
   }
 
-  releaseClaim(claimId: string, actorId: string): void {
+  releaseClaim(claimId: string, actorId: string, expectedExpiresAt?: string | null): void {
     this.storage.transactionSync(() => {
       const ref = this.ref();
-      claimRelease(this.storage.sql, ref, claimId, actorId, this.claimSettings());
+      claimRelease(this.storage.sql, ref, claimId, actorId, this.claimSettings(), expectedExpiresAt);
     });
   }
 

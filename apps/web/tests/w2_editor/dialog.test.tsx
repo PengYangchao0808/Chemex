@@ -301,7 +301,11 @@ describe('StructureEditorDialog', () => {
       expect(activeKeyboardScopes()).toBe(0)
     }
     expect(fake.mounts).toBe(20)
-    expect(fake.destroys).toBe(20)
+    // Ketcher's root is torn down right after React's commit (never inside it),
+    // so the destroy count settles one macrotask after the last unmount.
+    await waitFor(() => {
+      expect(fake.destroys).toBe(20)
+    })
     expect(document.querySelectorAll('textarea')).toHaveLength(0)
   })
 })

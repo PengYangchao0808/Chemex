@@ -86,6 +86,40 @@ test('the client registers a keyed main panel and a matching sidebar panellist e
   assert.equal(typeof registered[1].component, 'function');
 });
 
+test('the V0.2.0 workbench is an explicit, reversible opt-in; V1 stays the default', async () => {
+  const collect = (node, type, found = []) => {
+    if (!node || typeof node !== 'object') return found;
+    if (node.type === type) found.push(node);
+    for (const child of (Array.isArray(node.children) ? node.children : [])) collect(child, type, found);
+    return found;
+  };
+  const register = (loaded) => {
+    const registered = [];
+    loaded.plugin.apply({
+      slots: { inject: (_key, callback) => callback(), register: (options, component) => (registered.push({ options, component }), () => {}) },
+    });
+    return registered;
+  };
+
+  // Default (no flag): exactly the V1 registration the test above asserts.
+  const v1 = register(await loadClient());
+  assert.deepEqual(v1[0].options, { name: 'main', key: 'chemdata-review' });
+
+  // Opt-in: the main slot embeds the V0.2.0 workbench served by the local service.
+  const v2 = await loadClient({ workbench: 'v2', workbenchUrl: 'http://127.0.0.1:8765/' });
+  const switched = register(v2)[0];
+  assert.deepEqual(switched.options, { name: 'main', key: 'chemdata-review-v2' });
+  const tree = switched.component();
+  assert.match(textOf(tree), /ChemEx v0\.2\.0 workbench/);
+  const frames = collect(tree, 'iframe');
+  assert.equal(frames.length, 1);
+  assert.equal(frames[0].props.src, 'http://127.0.0.1:8765/');
+  const back = collect(tree, 'button').find((node) => textOf(node) === 'Back to V1 workbench');
+  assert.ok(back, 'the V0.2.0 panel offers an explicit way back');
+  back.props.onClick();
+  assert.equal(v2.reloads(), 1, 'leaving V0.2.0 reloads the host once');
+});
+
 test('preview.html loads the real client half with a local hook and no network references', async () => {
   const html = await readFile(PREVIEW_PATH, 'utf8');
   const hookIndex = html.indexOf('__CHEMDATA_H__');

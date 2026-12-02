@@ -132,6 +132,21 @@ describe("claims", () => {
     expect(engine.activeClaim()).toBeNull();
     expect(engine.acquireClaim(OTHER_REVIEWER.actor_id).actor_id).toBe(OTHER_REVIEWER.actor_id);
   });
+
+  it("ignores a stale release from a refreshed page and keeps the renewed lease", () => {
+    const first = engine.acquireClaim(REVIEWER.actor_id);
+    advance(30);
+    // Same subject, same claim id, later expiry: this is the refreshed page.
+    const resumed = engine.acquireClaim(REVIEWER.actor_id);
+    expect(resumed.claim_id).toBe(first.claim_id);
+    expect(resumed.expires_at).not.toBe(first.expires_at);
+    engine.releaseClaim(first.claim_id, REVIEWER.actor_id, first.expires_at);
+    expect(engine.activeClaim()?.claim_id).toBe(first.claim_id);
+    expect(engine.activeClaim()?.expires_at).toBe(resumed.expires_at);
+    // The current holder's release still works.
+    engine.releaseClaim(resumed.claim_id, REVIEWER.actor_id, resumed.expires_at);
+    expect(engine.activeClaim()).toBeNull();
+  });
 });
 
 describe("review command CAS and idempotency", () => {

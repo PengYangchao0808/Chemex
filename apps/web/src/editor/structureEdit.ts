@@ -62,13 +62,16 @@ export function assertSaveableMolfile(block: string): void {
  *
  * `origin` is `human` because a reviewer confirmed the structure through the
  * dialog; the candidate's own provenance (`provider`) stays inside the payload
- * the deck may log, and `evidence_ids` are carried over so the edit keeps its
- * link to the source crop/page.
+ * the deck may log. `evidence_ids` must be chosen by the reviewer: the contract
+ * (`field_state_violation`) requires a reported field to cite at least one
+ * evidence entry, and a `source_crop_id` is a crop locator, not an evidence id,
+ * so it is never substituted here. Callers pass the dialog's selection (which
+ * defaults to the participant's current evidence).
  */
 export function buildStructureEdit(options: {
   participantId: string
   candidate: StructureCandidate
-  evidenceIds?: string[]
+  evidenceIds: string[]
 }): StructureEdit {
   const { participantId, candidate } = options
   if (participantId.trim() === '') {
@@ -77,8 +80,13 @@ export function buildStructureEdit(options: {
   if (!candidate.structure) {
     throw new EditorError('parse_failed', 'The structure service returned no structure for this molfile.')
   }
-  const cropId = candidate.structure.source_crop_id
-  const evidenceIds = options.evidenceIds ?? (cropId ? [cropId] : [])
+  const evidenceIds = [...new Set(options.evidenceIds.filter((id) => id.trim() !== ''))]
+  if (evidenceIds.length === 0) {
+    throw new EditorError(
+      'evidence_required',
+      'Cite at least one evidence entry for the edited structure before saving.',
+    )
+  }
   return {
     kind: 'structure',
     participant_id: participantId,

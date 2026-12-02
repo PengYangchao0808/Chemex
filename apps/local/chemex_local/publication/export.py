@@ -18,6 +18,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -126,7 +127,9 @@ def build_trace(state: dict[str, Any], *, publication_id: str | None) -> dict[st
     }
 
 
-def _resolve_run(reactions: list[dict[str, Any]], run_id: str | None) -> tuple[str, int, str | None]:
+def _resolve_run(
+    reactions: list[dict[str, Any]], run_id: str | None, paper_id: str | None = None
+) -> tuple[str, int, str | None]:
     runs = sorted({(reaction.get("legacy") or {}).get("run_id") for reaction in reactions if (reaction.get("legacy") or {}).get("run_id")})
     revisions = sorted(
         {
@@ -144,11 +147,19 @@ def _resolve_run(reactions: list[dict[str, Any]], run_id: str | None) -> tuple[s
     )
     resolved = run_id or (runs[0] if len(runs) == 1 else None)
     if resolved is None:
-        raise PublicationError(
-            "run_ambiguous",
-            "cannot infer one run id for this paper; pass run_id explicitly",
-            runs=runs,
-        )
+        if not runs and paper_id:
+            # A v2-native paper (ingested as Paper/Reaction JSON, not through a
+            # V1 package) has no legacy run to inherit. The V1 exporter still
+            # needs one stable run id, so it gets a deterministic one instead of
+            # the whole project export failing as `run_ambiguous`.
+            fallback = re.sub(r"[^A-Za-z0-9_.:-]", "-", f"v2-{paper_id}")
+            resolved = fallback if re.match(r"^[A-Za-z0-9]", fallback) else f"v2-{fallback}"
+        else:
+            raise PublicationError(
+                "run_ambiguous",
+                "cannot infer one run id for this paper; pass run_id explicitly",
+                runs=runs,
+            )
     if len(baselines) > 1:
         raise PublicationError("invalid_payload", "reactions disagree about the baseline package", baselines=baselines)
     return resolved, (revisions[-1] if revisions else 1), (baselines[0] if baselines else None)
@@ -244,7 +255,7 @@ def export_reviewed(
             "no verified reaction on this paper; nothing may be exported as reviewed",
             paper_id=paper_id,
         )
-    resolved_run, revision, baseline = _resolve_run(selected, run_id)
+    resolved_run, revision, baseline = _resolve_run(selected, run_id, paper_id)
     generated_at = (now or utc_now)
     generated_at = generated_at() if callable(generated_at) else generated_at
 

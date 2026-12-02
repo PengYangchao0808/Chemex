@@ -44,8 +44,8 @@ export async function handleDoRequest(
       return okEnvelope(state.renewClaim(claimId, body.actor_id));
     }
     if (request.method === "DELETE") {
-      const body = (await readJsonBody(request)) as { actor_id: string };
-      state.releaseClaim(claimId, body.actor_id);
+      const body = (await readJsonBody(request)) as { actor_id: string; expires_at?: string | null };
+      state.releaseClaim(claimId, body.actor_id, body.expires_at ?? null);
       return new Response(null, { status: 204 });
     }
   }

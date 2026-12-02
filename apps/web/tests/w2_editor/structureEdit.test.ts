@@ -45,32 +45,34 @@ describe('structureEdit', () => {
   })
 
   it('builds the frozen `structure` edit and keeps provenance', () => {
-    const edit = buildStructureEdit({ participantId: 'p-reactant-1', candidate: candidate() })
+    const edit = buildStructureEdit({ participantId: 'p-reactant-1', candidate: candidate(), evidenceIds: ['ev-1'] })
     expect(edit.kind).toBe('structure')
     expect(edit.participant_id).toBe('p-reactant-1')
     expect(edit.value.state).toBe('reported')
     expect(edit.value.origin).toBe('human')
     expect(edit.value.value?.canonical_smiles).toBe(ETHANOL_SMILES)
-    expect(edit.value.evidence_ids).toEqual([])
+    expect(edit.value.evidence_ids).toEqual(['ev-1'])
 
-    const withCrop = buildStructureEdit({
+    // A crop locator is not an evidence id: the real contract rejects it, so the
+    // edit never substitutes one for the reviewer's citation.
+    expect(() => buildStructureEdit({
       participantId: 'p-reactant-1',
       candidate: candidate({ structure: mol({ source_crop_id: 'crop-9' }) }),
-    })
-    expect(withCrop.value.evidence_ids).toEqual(['crop-9'])
+      evidenceIds: [],
+    })).toThrowError(/Cite at least one evidence/i)
 
     const explicit = buildStructureEdit({
       participantId: 'p-reactant-1',
       candidate: candidate(),
-      evidenceIds: ['ev-1', 'ev-2'],
+      evidenceIds: ['ev-1', 'ev-2', 'ev-1'],
     })
     expect(explicit.value.evidence_ids).toEqual(['ev-1', 'ev-2'])
   })
 
   it('rejects a missing participant and a structureless candidate', () => {
-    expect(() => buildStructureEdit({ participantId: '  ', candidate: candidate() })).toThrowError(/No participant/i)
+    expect(() => buildStructureEdit({ participantId: '  ', candidate: candidate(), evidenceIds: ['ev-1'] })).toThrowError(/No participant/i)
     const broken = { structure: null } as unknown as StructureCandidate
-    expect(() => buildStructureEdit({ participantId: 'p1', candidate: broken })).toThrowError(/no structure/i)
+    expect(() => buildStructureEdit({ participantId: 'p1', candidate: broken, evidenceIds: ['ev-1'] })).toThrowError(/no structure/i)
   })
 
   it('describes what is about to be saved', () => {
@@ -90,7 +92,7 @@ describe('structureEdit', () => {
     expect(saved).toMatch(/M {2}V30 COUNTS 3 2 0 0 0/)
     expect(saved).toMatch(/M {2}V30 3 O /)
 
-    const edit = buildStructureEdit({ participantId: 'p-reactant-1', candidate: candidateFromPaste })
+    const edit = buildStructureEdit({ participantId: 'p-reactant-1', candidate: candidateFromPaste, evidenceIds: ['ev-1'] })
     expect(edit.value.value?.molblock_v3000).toBe(ETHANOL_V3000)
     // Same molecule in, same molecule out: the canonical SMILES the server derives
     // from the V3000 block equals the one from the original V2000 paste.

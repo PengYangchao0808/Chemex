@@ -230,8 +230,19 @@ export class CloudAdapter implements DataAdapter {
 
   async releaseClaim(claim: Claim): Promise<void> {
     await this.transport.releaseClaim(claim)
-    const held = this.hub.state().lease.claim
-    if (!held || held.claim_id === claim.claim_id) this.hub.leaseIdle()
+    // Only *our* lease on the *same paper* goes idle. The deck shares one lease
+    // per paper and releases it a tick after the last card unmounts, so this
+    // answer can arrive while the reviewer is already on another paper (whose
+    // state may legitimately be `other`), and the same subject resumes the same
+    // claim id, so a late response for an older acquisition must not clear a
+    // newer, renewed lease either.
+    const current = this.hub.state().lease
+    const samePaper = current.ref !== null
+      && current.ref.project_id === claim.project_id
+      && current.ref.paper_id === claim.paper_id
+    if (!samePaper) return
+    const held = current.claim
+    if (!held || (held.claim_id === claim.claim_id && held.expires_at === claim.expires_at)) this.hub.leaseIdle()
   }
 
   /**

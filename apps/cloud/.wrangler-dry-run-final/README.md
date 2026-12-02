@@ -1,0 +1,1 @@
+This folder contains the built output assets for the worker "chemex-cloud" generated at 2026-12-02T11:51:18.503Z.

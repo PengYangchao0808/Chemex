@@ -53,6 +53,11 @@ export async function loadClient(options = {}) {
     window: {},
   };
   if (options.hOverride) sandbox.window.__CHEMDATA_H__ = React.createElement;
+  // Opt-in V0.2.0 workbench switch (see client.js `apply`); off by default.
+  if (options.workbench) sandbox.window.__CHEMEX_WORKBENCH__ = options.workbench;
+  if (options.workbenchUrl) sandbox.window.__CHEMEX_V2_URL__ = options.workbenchUrl;
+  let reloads = 0;
+  sandbox.window.location = { reload() { reloads += 1; } };
   sandbox.window.__ModuleLoader__ = {
     load: function (options) {
       if (!options || options.id !== 'dsh-plugin-chemdata') {
@@ -70,7 +75,7 @@ export async function loadClient(options = {}) {
   if (!plugin || typeof plugin.apply !== 'function' || !Array.isArray(plugin.inject)) {
     throw new Error('client half did not return a DSH plugin object');
   }
-  return { api: captured, plugin };
+  return { api: captured, plugin, reloads: () => reloads };
 }
 
 /** A minimal ReviewPackage skeleton for evidence/state tests. */

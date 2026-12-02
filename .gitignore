@@ -84,3 +84,4 @@ benchmark/fixtures/recorded/
 benchmark/manifests/dev.json
 benchmark/manifests/release.json
 
+.chemex-closure-run/

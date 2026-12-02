@@ -1,4 +1,4 @@
-﻿/**
+/**
  * W3-B unit gate 3 閳?collaboration levels, lease UX, patch hand-back, outage.
  *
  * The whole four-level workbench is mounted against the contract-level stub, so
@@ -28,7 +28,10 @@ afterAll(async () => {
   await server.close()
 })
 
-beforeEach(() => {
+beforeEach(async () => {
+  // The previous test's deck released its lease one macrotask after unmount
+  // (useClaim defers the final release); flush it before resetting the store.
+  await new Promise((resolve) => setTimeout(resolve, 0))
   resetStubStore(server.store)
   window.sessionStorage.clear()
 })

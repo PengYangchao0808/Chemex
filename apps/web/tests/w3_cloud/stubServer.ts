@@ -101,7 +101,9 @@ function route(store: StubStore, actor: string, method: string, rawSegments: str
     const claimId = tail[1]
     if (claimId === undefined) return notFound('claim')
     if (method === 'PATCH') return renewClaimResponse(store, paperId, claimId, actor)
-    if (method === 'DELETE') return releaseClaimResponse(store, paperId, claimId, actor)
+    if (method === 'DELETE') {
+      return releaseClaimResponse(store, paperId, claimId, actor, new URLSearchParams(search).get('expires_at'))
+    }
     return notFound(`claim/${claimId}`)
   }
   if (tail[0] === 'reactions') {

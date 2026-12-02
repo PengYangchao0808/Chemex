@@ -1,8 +1,9 @@
 # ChemEx v0.2.0 CI — independent, count-asserted quality gates.
 #
-# The V1 286 floor applies to the full local corpus: 105 JS contract/review + 38
-# UI + 143 Python. A public clone intentionally has 19 corpus-only Python skips,
-# so its asserted result is 267 passed + 19 skipped (the same 286 collected
+# The V1 287 floor applies to the full local corpus: 105 JS contract/review + 39
+# UI (38 + the opt-in V0.2.0 workbench switch) + 143 Python. A public clone
+# intentionally has 19 corpus-only Python skips,
+# so its asserted result is 268 passed + 19 skipped (the same 287 collected
 # tests), never a silently reduced suite. Browser skipped and fixme counts are
 # reported separately from passed tests.
 name: chemex-ci
@@ -24,7 +25,7 @@ env:
 
 jobs:
   v1-regression:
-    name: V1 regression (full 286 / public 267+19 skip)
+    name: V1 regression (full 287 / public 268+19 skip)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -51,11 +52,11 @@ jobs:
           grep -Eq '^(#|ℹ) pass 105[[:space:]]*$' "$RUNNER_TEMP/v1-js.tap"
           grep -Eq '^(#|ℹ) fail 0[[:space:]]*$' "$RUNNER_TEMP/v1-js.tap"
 
-      - name: V1 UI unit (assert 38)
+      - name: V1 UI unit (assert 39)
         run: |
           set -o pipefail
           node --test "tests/ui/*.test.mjs" | tee "$RUNNER_TEMP/v1-ui.tap"
-          grep -Eq '^(#|ℹ) pass 38[[:space:]]*$' "$RUNNER_TEMP/v1-ui.tap"
+          grep -Eq '^(#|ℹ) pass 39[[:space:]]*$' "$RUNNER_TEMP/v1-ui.tap"
           grep -Eq '^(#|ℹ) fail 0[[:space:]]*$' "$RUNNER_TEMP/v1-ui.tap"
 
       - name: V1 Python full-corpus/public-clone count assertion
@@ -74,10 +75,10 @@ jobs:
               assert re.search(rf'\b{skipped} skipped\b', output), (passed, skipped, output[-2000:])
           else:
               assert not re.search(r'\b[1-9]\d* skipped\b', output), output[-2000:]
-          total = 105 + 38 + passed
+          total = 105 + 39 + passed
           mode = 'full corpus' if HAS_CORPUS else 'public clone'
-          print(f'V1 {mode}: JS=105, UI=38, Python passed={passed}, skipped={skipped}; total passed={total}')
-          assert (total, skipped) == ((286, 0) if HAS_CORPUS else (267, 19))
+          print(f'V1 {mode}: JS=105, UI=39, Python passed={passed}, skipped={skipped}; total passed={total}')
+          assert (total, skipped) == ((287, 0) if HAS_CORPUS else (268, 19))
           PY
 
       - name: V1 frozen schema bytes unchanged

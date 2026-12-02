@@ -9,6 +9,7 @@
  */
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
+import type { ClipboardPayload } from '../../../../contracts/v2/model'
 import { AuditDeck } from '../../src/deck/AuditDeck'
 import { createStructureEditorSlot } from '../../src/editor/editorSlot'
 import { DEMO_PROJECT_ID, FakeAdapter } from '../w1_ui/fakeAdapter'
@@ -122,6 +123,44 @@ describe('deck + structure editor integration', () => {
     })
     await waitFor(() => expect(parse.calls()).toBe(1))
     await waitFor(() => expect(screen.getByTestId('editor-host')).toHaveAttribute('data-candidate-source', 'paste'))
+    await waitFor(() => expect(screen.getByTestId('editor-banner')).toHaveTextContent(/paste/))
+  })
+
+  it('keeps the adapter bound: a class-style parseStructure that reads `this` works', async () => {
+    // Regression for the real-production crash: both LocalAdapter and
+    // CloudAdapter implement parseStructure as a method that reads `this`
+    // (request context / chemistry gate). Handing the detached method to the
+    // paste hook threw "Cannot read properties of undefined" on the first paste.
+    const adapter = new FakeAdapter()
+    const reactionId = adapter.reactionsOf(PAPER_ID)[0]!.reaction_id
+    const backing = createFakeParse()
+    let calls = 0
+    const classStyle = {
+      calls: 0,
+      async parseStructure(input: ClipboardPayload) {
+        this.calls += 1
+        calls = this.calls
+        return backing.parse(input)
+      },
+      render: adapter.render.bind(adapter),
+    }
+    const fake = createFakeKetcher({ block: 'stored\n  0  0  0  0  0  0  0  0  0  0999 V3000\nM  V30 BEGIN CTAB\nM  V30 END CTAB\nM  END\n' })
+    const controller = createStructureEditorSlot({ adapter: classStyle, loadKetcher: fake.load, draftStorage: null })
+    render(
+      <AuditDeck
+        adapter={adapter} projectId={DEMO_PROJECT_ID} paperId={PAPER_ID} reactionId={reactionId}
+        editorSlot={controller.editorSlot} onExit={vi.fn()} claimHeartbeatMs={60_000} draftStorage={window.sessionStorage}
+      />,
+    )
+    await screen.findByTestId('deck-entry')
+    await waitFor(() => expect(screen.getByTestId('deck-edit')).toBeEnabled())
+    press('e')
+    await screen.findByTestId('structure-editor')
+    fireEvent.paste(screen.getByTestId('editor-host'), {
+      clipboardData: { getData: (type: string) => type === 'text/plain' ? 'CCO' : '' },
+    })
+    await waitFor(() => expect(calls).toBe(1))
+    expect(screen.queryByTestId('editor-paste-error')).not.toBeInTheDocument()
     await waitFor(() => expect(screen.getByTestId('editor-banner')).toHaveTextContent(/paste/))
   })
 

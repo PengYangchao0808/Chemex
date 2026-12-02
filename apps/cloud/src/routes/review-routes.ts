@@ -36,7 +36,11 @@ export async function claimRenewRoute(context: RouteContext): Promise<Response> 
 
 export async function claimReleaseRoute(context: RouteContext): Promise<Response> {
   const ref = await paperRef(context);
-  await releaseClaim(context.deps.env, ref, param(context, "claim_id"), context.identity.actor_id);
+  // Optional compare-and-release: the caller's last known expiry. A refresh by
+  // the same subject resumes the same claim id, so a stale "release on leave"
+  // from the previous page must not drop the lease the new page renewed.
+  const expiresAt = context.url.searchParams.get("expires_at");
+  await releaseClaim(context.deps.env, ref, param(context, "claim_id"), context.identity.actor_id, expiresAt);
   return new Response(null, { status: 204 });
 }
 

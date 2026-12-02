@@ -106,9 +106,18 @@ export function renewClaim(env: Env, ref: PaperRef, claimId: string, actorId: st
   return callJson<Claim>(env, ref, `/internal/claim/${encodeURIComponent(claimId)}`, jsonInit("PATCH", { actor_id: actorId }));
 }
 
-export async function releaseClaim(env: Env, ref: PaperRef, claimId: string, actorId: string): Promise<void> {
+export async function releaseClaim(
+  env: Env,
+  ref: PaperRef,
+  claimId: string,
+  actorId: string,
+  expectedExpiresAt: string | null = null,
+): Promise<void> {
   const response = await doStub(env, ref).fetch(
-    new Request(`https://paper-review-object/internal/claim/${encodeURIComponent(claimId)}`, jsonInit("DELETE", { actor_id: actorId })),
+    new Request(
+      `https://paper-review-object/internal/claim/${encodeURIComponent(claimId)}`,
+      jsonInit("DELETE", { actor_id: actorId, expires_at: expectedExpiresAt }),
+    ),
   );
   if (!response.ok && response.status !== 204) throw await apiErrorFromResponse(response);
 }
