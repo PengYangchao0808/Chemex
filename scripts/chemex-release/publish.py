@@ -57,6 +57,7 @@ class HttpPublicationClient:
         self.timeout = timeout
 
     def _request(self, url: str, payload: bytes, *, content_type: str) -> dict:
+        import urllib.error
         import urllib.request
 
         request = urllib.request.Request(url, data=payload, method="POST")
@@ -65,8 +66,25 @@ class HttpPublicationClient:
             # Cloudflare Access service auth is the Worker contract. A Bearer
             # Authorization header is not a substitute and is rejected as 401.
             request.add_header("Cf-Access-Jwt-Assertion", self.token)
-        with urllib.request.urlopen(request, timeout=self.timeout) as response:  # noqa: S310
-            return json.loads(response.read().decode("utf-8"))
+        try:
+            with urllib.request.urlopen(request, timeout=self.timeout) as response:  # noqa: S310
+                return json.loads(response.read().decode("utf-8"))
+        except urllib.error.HTTPError as error:
+            # The Worker answers a structured {ok:false,error} envelope; surface it
+            # verbatim so a refused publish says *why* instead of "Bad Request".
+            body = error.read().decode("utf-8", errors="replace")
+            try:
+                envelope = json.loads(body)
+            except json.JSONDecodeError:
+                envelope = {"ok": False, "error": {"code": "http_error", "message": body[:2000]}}
+            detail = envelope.get("error") or {}
+            raise PublicationError(
+                str(detail.get("code") or "commit_failed"),
+                f"Worker refused POST {url.split(self.endpoint, 1)[-1]} (HTTP {error.code}): "
+                f"{detail.get('message', body[:500])}",
+                http_status=error.code,
+                worker=detail,
+            ) from error
 
     def put_asset(self, publication_id: str, media_id: str, digest: str, payload: bytes) -> dict:
         import urllib.parse
