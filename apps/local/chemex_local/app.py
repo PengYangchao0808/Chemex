@@ -148,6 +148,11 @@ def create_app(workspace: Path | None = None) -> FastAPI:
     app.state.version = VERSION
     app.state.workspace = Path(workspace).expanduser().resolve() if workspace is not None else None
     app.state.workspace_opener = None
+    # The acting subject for every review command. W1-A's ``session_actor()``
+    # prefers this slot, so tests and multi-reviewer demos can inject a second
+    # identity without patching a module constant; the cloud build injects an
+    # Access JWT identity into the same field.
+    app.state.actor = dict(LOCAL_ACTOR)
     app.state.features = {
         "session": True,
         "health": True,

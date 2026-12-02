@@ -21,6 +21,10 @@ dependencies = [
   "watchfiles>=0.21",
   "pypdfium2>=4.30",
   "python-multipart>=0.0.9",
+  # import_v1 validates every incoming V1 ReviewPackage against the frozen
+  # contracts/review-package.schema.json, so this is a hard runtime dependency,
+  # not a dev convenience.
+  "jsonschema>=4",
 ]
 
 [project.optional-dependencies]
