@@ -51,7 +51,7 @@ export async function proxyChem(
     upstream = await fetchFn(`${base}/api/v2/chem/${operation}`, {
       method: "POST",
       headers,
-      body,
+      body: body ?? null,
       signal: AbortSignal.timeout(options.timeoutMs ?? 30_000),
     });
   } catch (error) {

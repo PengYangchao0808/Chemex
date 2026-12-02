@@ -8,7 +8,7 @@
  * the live command path and any replay path share one implementation.
  */
 
-import type { Reaction, ReviewEvent, Template } from "../contracts";
+import type { Proposal, Reaction, ReviewEvent, Template } from "../contracts";
 import { ApiError } from "../errors";
 
 export const CHECK_KEYS = ["structures", "conditions", "outcomes", "provenance"] as const;
@@ -134,7 +134,7 @@ export interface ApplyOperationContext {
   actorId: string;
   eventId: string;
   at: string;
-  proposal: Reaction | null;
+  proposal: Proposal | null;
 }
 
 /**
@@ -181,7 +181,7 @@ export function applyOperation(
     if (context.proposal === null) {
       throw new ApiError("not_found", `proposal ${JSON.stringify(operation.proposal_id)} does not exist`);
     }
-    const candidate = clone(context.proposal) as unknown as Record<string, unknown>;
+    const candidate = clone(context.proposal.candidate) as unknown as Record<string, unknown>;
     // Keep identity/version of the live row; the candidate supplies content.
     candidate.reaction_id = reaction.reaction_id;
     candidate.project_id = reaction.project_id;

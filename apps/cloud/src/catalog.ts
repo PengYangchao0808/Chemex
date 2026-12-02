@@ -6,7 +6,7 @@
 
 import type { Counts, Snapshot } from "./state/engine";
 import type { Paper, Reaction } from "./contracts";
-import { exportPatch, paperSnapshot, paperSummary } from "./do-client";
+import { exportPatch, paperCollaboration, paperSnapshot, paperSummary } from "./do-client";
 import type { Env } from "./env";
 import { ApiError } from "./errors";
 import { paginate, readPageQuery, type PageQuery } from "./http";
@@ -78,6 +78,59 @@ export async function getProject(env: Env, projectId: string): Promise<ProjectVi
 
 export interface PaperView extends Paper {
   counts: Counts;
+}
+
+export interface CollaborationView {
+  project: Counts & { project_id: string; title: string; reviewers: number };
+  papers: Array<{
+    paper_id: string;
+    title: string;
+    state: "free" | "held_by_me" | "held_by_other";
+    holder: { actor_id: string; display_name: string } | null;
+    expires_at: string | null;
+    pending: number;
+    verified: number;
+    total: number;
+  }>;
+  seq: number;
+  generated_at: string;
+}
+
+/** Aggregate real DO claims, counts, sequences and event actors for one project. */
+export async function getCollaboration(
+  env: Env,
+  projectId: string,
+  actorId: string,
+  now: () => Date = () => new Date(),
+): Promise<CollaborationView> {
+  const { index, manifest } = await resolveProject(env.MEDIA, projectId);
+  const total = emptyCounts();
+  const reviewers = new Set<string>();
+  const papers: CollaborationView["papers"] = [];
+  let seq = 0;
+  for (const published of index.papers) {
+    const paper = await paperCollaboration(env, refOf(index, published.paper_id));
+    addCounts(total, paper.counts);
+    for (const reviewer of paper.reviewers) reviewers.add(reviewer);
+    seq = Math.max(seq, paper.seq);
+    const claim = paper.claim;
+    papers.push({
+      paper_id: paper.paper_id,
+      title: paper.title,
+      state: claim === null ? "free" : claim.actor_id === actorId ? "held_by_me" : "held_by_other",
+      holder: claim === null ? null : { actor_id: claim.actor_id, display_name: claim.actor_id },
+      expires_at: claim?.expires_at ?? null,
+      pending: paper.counts.pending,
+      verified: paper.counts.verified,
+      total: paper.counts.reactions,
+    });
+  }
+  return {
+    project: { ...total, project_id: projectId, title: manifest.project.title, reviewers: reviewers.size },
+    papers,
+    seq,
+    generated_at: now().toISOString().replace(/\.\d{3}Z$/, "Z"),
+  };
 }
 
 function matchesPaperQuery(paper: Paper, counts: Counts, url: URL): boolean {

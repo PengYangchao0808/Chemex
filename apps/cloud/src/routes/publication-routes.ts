@@ -13,7 +13,7 @@ import { param, type RouteContext } from "../context";
 import { ApiError } from "../errors";
 import { okEnvelope, readJsonBody } from "../http";
 import { putMedia } from "../media";
-import { commitPublication } from "../publications";
+import { commitPublication, contextPageRef, stageContextPage } from "../publications";
 
 export async function assetUploadRoute(context: RouteContext): Promise<Response> {
   requireRole(context.identity, "publisher");
@@ -27,7 +27,17 @@ export async function assetUploadRoute(context: RouteContext): Promise<Response>
     throw new ApiError("invalid_payload", "an asset upload must not be empty");
   }
   const contentType = context.request.headers.get("content-type") ?? "application/octet-stream";
+  const mediaId = context.url.searchParams.get("media_id") ?? context.request.headers.get("x-chemex-media-id");
+  const page = mediaId === null ? null : contextPageRef(mediaId);
+  if (page !== null) {
+    const signature = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+    const bytes = new Uint8Array(body);
+    if (!signature.every((byte, index) => bytes[index] === byte)) {
+      throw new ApiError("invalid_payload", "a mapped context page must contain PNG bytes");
+    }
+  }
   const uploaded = await putMedia(context.deps.env.MEDIA, declared, body, contentType);
+  if (page !== null) await stageContextPage(context.deps.env.MEDIA, publicationId, page, uploaded.sha256);
   return okEnvelope({
     publication_id: publicationId,
     media_key: `media/${uploaded.sha256}`,
@@ -47,7 +57,7 @@ export async function commitRoute(context: RouteContext): Promise<Response> {
     context.deps.env,
     body,
     { actor_id: context.identity.actor_id, email: context.identity.email },
-    { now: context.deps.now },
+    context.deps.now === undefined ? {} : { now: context.deps.now },
   );
   // Keep the serializer honest: the result type is frozen in contracts/v2/api.ts.
   const checked = result as { publication_id: string; committed_at: string };

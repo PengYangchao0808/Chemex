@@ -71,7 +71,7 @@ export class MemoryR2 implements R2BucketLike {
     return {
       objects: slice.map((key) => ({ key })),
       truncated: next < keys.length,
-      cursor: next < keys.length ? String(next) : undefined,
+      ...(next < keys.length ? { cursor: String(next) } : {}),
     };
   }
 }
@@ -204,6 +204,7 @@ export interface PublishableFixture {
   reactions: unknown[];
   snapshotSha256: string;
   media: Array<{ media_id: string; sha256: string; bytes: Uint8Array; contentType: string }>;
+  pages: Array<{ media_id: string; source_id: string; page: number; sha256: string; bytes: Uint8Array; contentType: string }>;
 }
 
 /**
@@ -239,7 +240,36 @@ export function makePublishable(fixture: { paper: Paper; reactions: unknown[] })
   for (const reaction of reactions) {
     for (const crop of reaction.source_crops) crop.sha256 = byId.get(crop.media_id)?.sha256 ?? crop.sha256;
   }
-  return { paper, reactions, snapshotSha256: digestJson(paper), media };
+  const pages: PublishableFixture["pages"] = [];
+  const wanted = new Map<string, { source_id: string; page: number }>();
+  const addPage = (sourceId: string | null, page: number | null): void => {
+    if (sourceId === null || page === null || !Number.isInteger(page) || page < 1) return;
+    wanted.set(`${sourceId}\u0000${page}`, { source_id: sourceId, page });
+  };
+  for (const reaction of reactions as unknown as Array<{
+    source_crops: Array<{ source_id: string | null; page: number | null }>;
+    evidence: Array<{ source_id: string | null; anchor?: { kind: string; page: number | null } }>;
+  }>) {
+    for (const crop of reaction.source_crops) addPage(crop.source_id, crop.page);
+    for (const evidence of reaction.evidence) {
+      if (evidence.anchor?.kind === "page") addPage(evidence.source_id, evidence.anchor.page);
+    }
+  }
+  const sourceIds = new Set(paper.sources.map((source) => source.source_id));
+  for (const wantedPage of [...wanted.values()].filter((entry) => sourceIds.has(entry.source_id))) {
+    const bytes = Uint8Array.from(Buffer.from(
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
+      "base64",
+    ));
+    pages.push({
+      media_id: `page__${wantedPage.source_id}__${wantedPage.page}`,
+      ...wantedPage,
+      sha256: sha256Hex(bytes),
+      bytes,
+      contentType: "image/png",
+    });
+  }
+  return { paper, reactions, snapshotSha256: digestJson(paper), media, pages };
 }
 
 export function buildCommitRequest(fixture: PublishableFixture, publicationId = "pub_test_01", seq = 4) {

@@ -126,6 +126,20 @@ for (const source of paper.sources) if (source.media_id !== null) source.sha256 
 for (const reaction of reactionFile.reactions) {
   for (const crop of reaction.source_crops) crop.sha256 = digestByMediaId.get(crop.media_id);
 }
+const pages = [];
+const wantedPages = new Map();
+const addPage = (sourceId, page) => {
+  if (typeof sourceId === "string" && Number.isInteger(page) && page >= 1) wantedPages.set(`${sourceId}\u0000${page}`, { source_id: sourceId, page });
+};
+for (const reaction of reactionFile.reactions) {
+  for (const crop of reaction.source_crops) addPage(crop.source_id, crop.page);
+  for (const evidence of reaction.evidence) if (evidence.anchor?.kind === "page") addPage(evidence.source_id, evidence.anchor.page);
+}
+const sourceIds = new Set(paper.sources.map((source) => source.source_id));
+for (const wanted of [...wantedPages.values()].filter((entry) => sourceIds.has(entry.source_id))) {
+  const bytes = Uint8Array.from(Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=", "base64"));
+  pages.push({ media_id: `page__${wanted.source_id}__${wanted.page}`, ...wanted, sha256: sha256Hex(bytes), bytes, contentType: "image/png" });
+}
 const snapshotSha256 = sha256Hex(canonicalJson(paper));
 const project = {
   schema_version: "2.0.0",
@@ -183,6 +197,15 @@ for (const entry of media) {
   check(`asset ${entry.media_id} uploaded`, upload.status === 200, `${upload.status} ${JSON.stringify(upload.body)}`);
 }
 
+for (const page of pages) {
+  const upload = await api(`/api/v2/publications/${publicationId}/assets/${page.sha256}?media_id=${encodeURIComponent(page.media_id)}`, {
+    method: "POST",
+    headers: { "content-type": page.contentType },
+    body: page.bytes,
+  });
+  check(`context page ${page.media_id} uploaded with mapping`, upload.status === 200, `${upload.status} ${JSON.stringify(upload.body)}`);
+}
+
 const badUpload = await api(`/api/v2/publications/${publicationId}/assets/${"0".repeat(64)}`, {
   method: "POST",
   headers: { "content-type": "text/plain" },
@@ -231,13 +254,23 @@ const papers = await api(`/api/v2/projects/${paper.project_id}/papers`);
 const counts = papers.body?.value?.items?.[0]?.counts;
 check("paper counts aggregate the DO projection", counts?.papers === 1 && counts?.verified === 1, JSON.stringify(counts));
 
+const collaboration = await api(`/api/v2/projects/${paper.project_id}/collaboration`);
+check("collaboration aggregates the real DO claim, counts and reviewer", collaboration.status === 200 && collaboration.body?.value?.papers?.[0]?.state === "held_by_me" && collaboration.body?.value?.project?.reviewers === 1 && collaboration.body?.value?.project?.verified === 1, JSON.stringify(collaboration.body));
+
 const patch = await api(`${paperPath}/reactions/${encodeURIComponent(reactionId)}/patch`);
-check("paper-level patch exported from the DO", patch.status === 200 && patch.body?.value?.events?.length === 1 && patch.body?.value?.paper_snapshot_sha256 === snapshotSha256, `${patch.status} ${JSON.stringify(patch.body?.value?.patch_id)}`);
+check("reaction-scoped route exports the paper patch", patch.status === 200 && patch.body?.value?.events?.length === 1 && patch.body?.value?.paper_snapshot_sha256 === snapshotSha256, `${patch.status} ${JSON.stringify(patch.body?.value?.patch_id)}`);
+const paperPatch = await api(`${paperPath}/patch`);
+check("paper-level patch route exports the same DO events", paperPatch.status === 200 && paperPatch.body?.value?.patch_id === patch.body?.value?.patch_id && paperPatch.body?.value?.events?.length === 1, `${paperPatch.status} ${JSON.stringify(paperPatch.body)}`);
 
 const firstMedia = media[0];
 const stored = await fetch(`${WORKER}${paperPath}/media/${firstMedia.media_id}`, { headers: { "Cf-Access-Jwt-Assertion": token } });
 const storedBytes = new Uint8Array(await stored.arrayBuffer());
 check("published media served byte-identically from R2", stored.status === 200 && Buffer.compare(Buffer.from(storedBytes), Buffer.from(firstMedia.bytes)) === 0 && (stored.headers.get("content-type") ?? "").includes(firstMedia.contentType), `${stored.status} ${stored.headers.get("content-type")}`);
+
+const firstPage = pages[0];
+const contextPage = await fetch(`${WORKER}${paperPath}/sources/${firstPage.source_id}/pages/${firstPage.page}`, { headers: { "Cf-Access-Jwt-Assertion": token } });
+const contextBytes = new Uint8Array(await contextPage.arrayBuffer());
+check("committed context page read by source/page from R2", contextPage.status === 200 && Buffer.compare(Buffer.from(contextBytes), Buffer.from(firstPage.bytes)) === 0 && contextPage.headers.get("content-type") === "image/png", `${contextPage.status} ${contextPage.headers.get("content-type")} actual=${contextBytes.length}/${sha256Hex(contextBytes)} expected=${firstPage.bytes.length}/${firstPage.sha256}`);
 
 const chem = await api("/api/v2/chem/render", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
 check("chemistry proxy forwards to the tunnel backend", chem.status === 200 && chem.body?.value?.stub === "/api/v2/chem/render", `${chem.status} ${JSON.stringify(chem.body)}`);

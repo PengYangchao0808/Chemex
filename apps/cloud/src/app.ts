@@ -14,6 +14,7 @@ import { ApiError } from "./errors";
 import { failureResponse, matchPath, withJsonErrors, API_PREFIX } from "./http";
 import { chemRoute } from "./routes/chem-routes";
 import {
+  collaborationRoute,
   mediaRoute,
   paperRoute,
   papersRoute,
@@ -41,8 +42,10 @@ export const ROUTES: readonly Route[] = [
   { method: "GET", pattern: `${P}/session`, handler: sessionRoute },
   { method: "GET", pattern: `${P}/projects`, handler: projectsRoute },
   { method: "GET", pattern: `${P}/projects/:project_id`, handler: projectRoute },
+  { method: "GET", pattern: `${P}/projects/:project_id/collaboration`, handler: collaborationRoute },
   { method: "GET", pattern: `${P}/projects/:project_id/papers`, handler: papersRoute },
   { method: "GET", pattern: `${P}/projects/:project_id/papers/:paper_id`, handler: paperRoute },
+  { method: "GET", pattern: `${P}/projects/:project_id/papers/:paper_id/patch`, handler: patchRoute },
   { method: "GET", pattern: `${P}/projects/:project_id/papers/:paper_id/reactions`, handler: reactionsRoute },
   {
     method: "GET",
@@ -150,9 +153,9 @@ export function accessAuthenticator(env: Env) {
   const options = {
     teamDomain: env.ACCESS_TEAM_DOMAIN,
     audience: env.ACCESS_AUD,
-    publisherGroup: env.CHEMEX_PUBLISHER_GROUP,
-    reviewerGroup: env.CHEMEX_REVIEWER_GROUP,
-    jwksUrl: env.ACCESS_JWKS_URL,
+    ...(env.CHEMEX_PUBLISHER_GROUP === undefined ? {} : { publisherGroup: env.CHEMEX_PUBLISHER_GROUP }),
+    ...(env.CHEMEX_REVIEWER_GROUP === undefined ? {} : { reviewerGroup: env.CHEMEX_REVIEWER_GROUP }),
+    ...(env.ACCESS_JWKS_URL === undefined ? {} : { jwksUrl: env.ACCESS_JWKS_URL }),
   };
   const verifier = new AccessVerifier(options);
   return async (request: Request): Promise<Identity> => {

@@ -61,6 +61,16 @@ async function publishFixture(
     );
     expect(response.status).toBe(200);
   }
+  for (const page of fixture.pages) {
+    const response = await app(
+      new Request(`${BASE}/publications/${publicationId}/assets/${page.sha256}?media_id=${encodeURIComponent(page.media_id)}`, {
+        method: "POST",
+        headers: { "Cf-Access-Jwt-Assertion": "token-alice", "content-type": page.contentType },
+        body: page.bytes,
+      }),
+    );
+    expect(response.status).toBe(200);
+  }
   const commit = await app(
     new Request(`${BASE}/publications/${publicationId}/commit`, {
       method: "POST",
@@ -217,6 +227,32 @@ describe("media assets", () => {
     expect(unknown.status).toBe(404);
     await expectJson(unknown);
   });
+
+  it("serves mapped context pages by source/page without widening media_ids", async () => {
+    const harness = createHarness();
+    const published = await publishFixture(harness);
+    const page = published.fixture.pages[0];
+    if (page === undefined) throw new Error("fixture needs a context page");
+    const response = await call(
+      harness,
+      `/projects/${published.projectId}/papers/${published.paperId}/sources/${page.source_id}/pages/${page.page}`,
+    );
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-type")).toBe("image/png");
+    expect(new Uint8Array(await response.arrayBuffer())).toEqual(page.bytes);
+
+    // Context pages are a separate, validated map, not undeclared Source/Crop media.
+    const direct = await call(
+      harness,
+      `/projects/${published.projectId}/papers/${published.paperId}/media/${page.media_id}`,
+    );
+    expect(direct.status).toBe(404);
+    const missing = await call(
+      harness,
+      `/projects/${published.projectId}/papers/${published.paperId}/sources/${page.source_id}/pages/999`,
+    );
+    expect(missing.status).toBe(404);
+  });
 });
 
 describe("chemistry proxy", () => {
@@ -340,6 +376,46 @@ describe("collaboration over HTTP", () => {
     expect(release.status).toBe(204);
     const reacquired = await call(harness, claimPath, { method: "POST" }, "token-bob");
     expect(reacquired.status).toBe(200);
+  });
+
+  it("aggregates real claims, review actors, counts and paper patches", async () => {
+    const harness = createHarness();
+    const published = await publishFixture(harness);
+    const paperPath = `/projects/${published.projectId}/papers/${published.paperId}`;
+    const claimResponse = await call(harness, `${paperPath}/claim`, { method: "POST" });
+    const claim = ((await expectJson(claimResponse)) as { value: { claim_id: string } }).value;
+
+    const mine = await call(harness, `/projects/${published.projectId}/collaboration`);
+    const mineBody = (await expectJson(mine)) as {
+      value: { papers: Array<{ state: string; holder: { actor_id: string } | null }>; project: { reviewers: number } };
+    };
+    expect(mineBody.value.papers[0]).toMatchObject({ state: "held_by_me", holder: { actor_id: "user_alice" } });
+    expect(mineBody.value.project.reviewers).toBe(0);
+
+    const other = await call(harness, `/projects/${published.projectId}/collaboration`, {}, "token-bob");
+    const otherBody = (await expectJson(other)) as { value: { papers: Array<{ state: string }> } };
+    expect(otherBody.value.papers[0]?.state).toBe("held_by_other");
+
+    const ref = { project_id: published.projectId, paper_id: published.paperId, reaction_id: published.reactionId };
+    const review = await call(harness, `${paperPath}/reactions/${encodeURIComponent(published.reactionId)}/review`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(flagCommand(ref, claim.claim_id, 1, "op_collaboration")),
+    });
+    expect(review.status).toBe(200);
+    const aggregate = await call(harness, `/projects/${published.projectId}/collaboration`, {}, "token-bob");
+    const aggregateBody = (await expectJson(aggregate)) as {
+      value: { project: { reviewers: number; flagged: number }; papers: Array<{ total: number }>; seq: number };
+    };
+    expect(aggregateBody.value.project).toMatchObject({ reviewers: 1, flagged: 1 });
+    expect(aggregateBody.value.papers[0]?.total).toBe(published.fixture.reactions.length);
+    expect(aggregateBody.value.seq).toBe(1);
+
+    const patch = await call(harness, `${paperPath}/patch`);
+    expect(patch.status).toBe(200);
+    const patchBody = (await expectJson(patch)) as { value: { events: unknown[]; paper_snapshot_sha256: string } };
+    expect(patchBody.value.events).toHaveLength(1);
+    expect(patchBody.value.paper_snapshot_sha256).toBe(published.fixture.snapshotSha256);
   });
 
   it("rejects a malformed page cursor instead of silently showing page one", async () => {

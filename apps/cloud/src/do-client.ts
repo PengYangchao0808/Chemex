@@ -7,7 +7,7 @@
 import type { Claim, Patch, Reaction, ReviewEvent } from "./contracts";
 import { objectName, type Env } from "./env";
 import { ApiError } from "./errors";
-import type { Counts, Snapshot } from "./state/engine";
+import type { Counts, PaperCollaboration, Snapshot } from "./state/engine";
 
 export const DO_ROUTES = {
   seed: "/internal/seed",
@@ -17,6 +17,7 @@ export const DO_ROUTES = {
   snapshot: "/internal/snapshot",
   reaction: "/internal/reaction/:reaction_id",
   summary: "/internal/summary",
+  collaboration: "/internal/collaboration",
   patch: "/internal/patch",
   events: "/internal/events",
   live: "/internal/live",
@@ -135,6 +136,10 @@ export function reactionDetail(env: Env, ref: PaperRef, reactionId: string) {
 
 export function paperSummary(env: Env, ref: PaperRef): Promise<Counts> {
   return callJson<Counts>(env, ref, DO_ROUTES.summary);
+}
+
+export function paperCollaboration(env: Env, ref: PaperRef): Promise<PaperCollaboration> {
+  return callJson<PaperCollaboration>(env, ref, DO_ROUTES.collaboration);
 }
 
 export function exportPatch(env: Env, ref: PaperRef): Promise<Patch> {

@@ -1,13 +1,10 @@
-# ChemEx v0.2.0 CI — five independent jobs.
+# ChemEx v0.2.0 CI — independent, count-asserted quality gates.
 #
-# Design notes:
-#  * V1 regression is the hard floor: 105 JS contract/review + 38 UI + 143 Python = 286.
-#    Any wave that regresses it fails the build.
-#  * V2 contracts are their own job so a broken contract fails before anything builds on it.
-#  * `apps/*` jobs install with pnpm (the local dev box has no npm binary; pnpm is the
-#    single package manager for this repo).
-#  * Local-only corpus tests self-skip (see tests/regression/corpus.py); the clean-clone
-#    numbers are reported separately from the local full-corpus numbers.
+# The V1 286 floor applies to the full local corpus: 105 JS contract/review + 38
+# UI + 143 Python. A public clone intentionally has 19 corpus-only Python skips,
+# so its asserted result is 267 passed + 19 skipped (the same 286 collected
+# tests), never a silently reduced suite. Browser skipped and fixme counts are
+# reported separately from passed tests.
 name: chemex-ci
 
 on:
@@ -22,17 +19,17 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # Pinned majors the repo actually targets (see docs/chemex-v2/00-decisions.md D2).
-  NODE_VERSION: '22'
-  PYTHON_VERSION: '3.11'
+  NODE_VERSION: '24.21.0'
+  PYTHON_VERSION: '3.12.14'
 
 jobs:
-  # ── 1. V1 regression: must stay at ≥ 286 passing ────────────────────────────
   v1-regression:
-    name: V1 regression (286 floor)
+    name: V1 regression (full 286 / public 267+19 skip)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-node@v4
         with:
@@ -47,14 +44,41 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install rdkit pypdfium2 pyyaml jinja2 pytest
 
-      - name: V1 JS contracts + review
-        run: node --test tests/contracts tests/review
+      - name: V1 JS contracts + review (assert 105)
+        run: |
+          set -o pipefail
+          node --test tests/contracts tests/review | tee "$RUNNER_TEMP/v1-js.tap"
+          grep -Eq '^(#|ℹ) pass 105[[:space:]]*$' "$RUNNER_TEMP/v1-js.tap"
+          grep -Eq '^(#|ℹ) fail 0[[:space:]]*$' "$RUNNER_TEMP/v1-js.tap"
 
-      - name: V1 UI unit
-        run: node --test "tests/ui/*.test.mjs"
+      - name: V1 UI unit (assert 38)
+        run: |
+          set -o pipefail
+          node --test "tests/ui/*.test.mjs" | tee "$RUNNER_TEMP/v1-ui.tap"
+          grep -Eq '^(#|ℹ) pass 38[[:space:]]*$' "$RUNNER_TEMP/v1-ui.tap"
+          grep -Eq '^(#|ℹ) fail 0[[:space:]]*$' "$RUNNER_TEMP/v1-ui.tap"
 
-      - name: V1 Python chemistry + skill + regression
-        run: python -m pytest tests/chemistry tests/skill tests/regression -q
+      - name: V1 Python full-corpus/public-clone count assertion
+        run: |
+          set -o pipefail
+          python -m pytest tests/chemistry tests/skill tests/regression -q -rs | tee "$RUNNER_TEMP/v1-python.txt"
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          from tests.regression.corpus import HAS_CORPUS
+          output = Path(__import__('os').environ['RUNNER_TEMP'], 'v1-python.txt').read_text()
+          passed = 143 if HAS_CORPUS else 124
+          skipped = 0 if HAS_CORPUS else 19
+          assert re.search(rf'\b{passed} passed\b', output), (passed, skipped, output[-2000:])
+          if skipped:
+              assert re.search(rf'\b{skipped} skipped\b', output), (passed, skipped, output[-2000:])
+          else:
+              assert not re.search(r'\b[1-9]\d* skipped\b', output), output[-2000:]
+          total = 105 + 38 + passed
+          mode = 'full corpus' if HAS_CORPUS else 'public clone'
+          print(f'V1 {mode}: JS=105, UI=38, Python passed={passed}, skipped={skipped}; total passed={total}')
+          assert (total, skipped) == ((286, 0) if HAS_CORPUS else (267, 19))
+          PY
 
       - name: V1 frozen schema bytes unchanged
         run: |
@@ -64,56 +88,59 @@ jobs:
             contracts/review-event.schema.json \
             skills/chemdata/schemas/review-package.schema.json
 
-  # ── 2. V2 contracts: JS and Python must agree byte-for-byte ────────────────
   v2-contracts:
     name: V2 contracts
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ env.PYTHON_VERSION }}
-
-      - name: Node wire tests
+      - name: Node wire tests (29)
         run: node --test tests/v2/contracts/wire.test.mjs
-
-      - name: Python contract goldens
+      - name: Python contract goldens (22)
         run: |
           python -m pip install --upgrade pip
           python -m pip install pytest
           python -m pytest tests/v2/contracts -q
 
-  # ── 3. Web workbench: build + design-deck unit tests ───────────────────────
-  web:
-    name: Web (build + unit)
+  dsh-bridge:
+    name: DSH bridge (25 asserted)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Inbox + V2/V1 bridge + reviewed export
+        run: |
+          set -o pipefail
+          node --test tests/v2/dsh/*.test.mjs | tee "$RUNNER_TEMP/dsh-bridge.tap"
+          grep -Eq '^(#|ℹ) pass 25[[:space:]]*$' "$RUNNER_TEMP/dsh-bridge.tap"
+          grep -Eq '^(#|ℹ) fail 0[[:space:]]*$' "$RUNNER_TEMP/dsh-bridge.tap"
 
+  web:
+    name: Web (typecheck + build + unit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
         with:
           version: 11
-
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
           cache-dependency-path: apps/web/pnpm-lock.yaml
-
       - name: Install
         run: pnpm -C apps/web install --frozen-lockfile
-
-      - name: Build
+      - name: Typecheck + build
         run: pnpm -C apps/web run build
-
       - name: Unit tests
         run: pnpm -C apps/web run test
-
       - name: Upload built assets
         uses: actions/upload-artifact@v4
         with:
@@ -121,57 +148,149 @@ jobs:
           path: apps/web/dist
           if-no-files-found: error
 
-  # ── 4. Local service: FastAPI/CLI skeleton + workspace/review tests ────────
+  web-e2e:
+    name: Real Chromium E2E (passed/skipped/fixme)
+    runs-on: ubuntu-latest
+    needs: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+          cache-dependency-path: apps/web/pnpm-lock.yaml
+      - name: Install
+        run: pnpm -C apps/web install --frozen-lockfile
+      - name: Download production assets
+        uses: actions/download-artifact@v4
+        with:
+          name: chemex-web-dist
+          path: apps/web/dist
+      - name: Install Playwright Chromium and OS dependencies
+        run: pnpm -C apps/web exec playwright install --with-deps chromium
+      - name: Run real Chromium E2E
+        run: pnpm -C apps/web exec playwright test --reporter=json > "$RUNNER_TEMP/chemex-e2e.json"
+      - name: Assert and itemize Chromium results
+        env:
+          E2E_JSON: ${{ runner.temp }}/chemex-e2e.json
+        run: |
+          node <<'JS'
+          const fs = require('node:fs');
+          const report = JSON.parse(fs.readFileSync(process.env.E2E_JSON, 'utf8'));
+          const counts = { passed: 0, skipped: 0, fixme: 0 };
+          const projects = new Set();
+          function visit(suite) {
+            for (const spec of suite.specs ?? []) {
+              for (const test of spec.tests ?? []) {
+                const annotations = [...(test.annotations ?? []), ...(spec.annotations ?? [])];
+                const fixme = annotations.some((item) => item.type === 'fixme');
+                const result = test.results?.at(-1);
+                if (test.projectName) projects.add(test.projectName);
+                if (fixme) counts.fixme += 1;
+                else if (result?.status === 'passed') counts.passed += 1;
+                else if (result?.status === 'skipped') counts.skipped += 1;
+              }
+            }
+            for (const child of suite.suites ?? []) visit(child);
+          }
+          for (const suite of report.suites ?? []) visit(suite);
+          console.log(`Chromium E2E itemized: passed=${counts.passed}, skipped=${counts.skipped}, fixme=${counts.fixme}`);
+          console.log(`Playwright stats: ${JSON.stringify(report.stats)}`);
+          if (projects.size !== 1 || !projects.has('chromium')) throw new Error(`wrong browser projects: ${[...projects]}`);
+          if (counts.passed !== 18 || counts.skipped !== 0 || counts.fixme !== 0) throw new Error(JSON.stringify(counts));
+          if (report.stats.unexpected !== 0) throw new Error(`unexpected E2E failures: ${report.stats.unexpected}`);
+          JS
+      - name: Upload Chromium JSON report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chemex-chromium-e2e
+          path: ${{ runner.temp }}/chemex-e2e.json
+          if-no-files-found: error
+
   local-service:
     name: Local service
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ env.PYTHON_VERSION }}
-
       - name: Install editable with dev extras
         run: |
           python -m pip install --upgrade pip
           python -m pip install -e "apps/local[dev]"
           python -m pip install rdkit pypdfium2 pyyaml jinja2
-
       - name: CLI subcommand contract
         run: python -m chemex_local --help
-
-      - name: W1 core / W2 depiction / W3 roundtrip suites (when present)
-        run: |
-          for d in apps/local/tests/w1_core apps/local/tests/w2_depiction apps/local/tests/w3_roundtrip; do
-            if [ -d "$d" ]; then python -m pytest "$d" -q; else echo "skip (absent): $d"; fi
-          done
-
+      - name: Local W1 core (isolated pytest process)
+        run: python -m pytest apps/local/tests/w1_core -q
+      - name: Local W2 depiction (isolated pytest process)
+        run: python -m pytest apps/local/tests/w2_depiction -q
+      - name: Local W3 publication roundtrip (isolated pytest process)
+        run: python -m pytest apps/local/tests/w3_roundtrip -q
       - name: V1 chemistry floor
         run: python -m pytest tests/chemistry -q
 
-  # ── 5. Cloud: Worker routing, DO state machine, publication gate ───────────
-  cloud:
-    name: Cloud (Worker + DO)
+  clipboard:
+    name: Clipboard (independent, non-native)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install clipboard dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e "apps/local[dev]"
+      - name: Clipboard byte fixtures and route tests
+        run: python -m pytest apps/clipboard/tests -q -m "not native" -rs
 
+  ocsr:
+    name: OCSR (independent, non-model)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install OCSR dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e "apps/local[dev]"
+      - name: Pixel, provider and route tests
+        run: python -m pytest apps/ocsr/tests -q -m "not model" -rs
+
+  cloud:
+    name: Cloud (typecheck + unit + contracts + workerd)
+    runs-on: ubuntu-latest
+    needs: [web, v2-contracts]
+    steps:
+      - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
         with:
           version: 11
-
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
           cache-dependency-path: apps/cloud/pnpm-lock.yaml
-
       - name: Install
         run: pnpm -C apps/cloud install --frozen-lockfile
-
-      - name: Typecheck
+      - name: Download production assets for workerd
+        uses: actions/download-artifact@v4
+        with:
+          name: chemex-web-dist
+          path: apps/web/dist
+      - name: Strict TypeScript typecheck
         run: pnpm -C apps/cloud run typecheck
-
-      - name: Worker + Durable Object tests
+      - name: Worker + Durable Object unit/HTTP tests
         run: pnpm -C apps/cloud run test
+      - name: Real workerd publish/collaboration/context-page smoke
+        run: pnpm -C apps/cloud run smoke:workerd
+      - name: Wrangler deployment bundle dry-run (not an online deploy)
+        run: pnpm -C apps/cloud exec wrangler deploy --dry-run --outdir "$RUNNER_TEMP/chemex-dry-run"

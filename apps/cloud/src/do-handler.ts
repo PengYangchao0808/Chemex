@@ -64,6 +64,9 @@ export async function handleDoRequest(
   if (url.pathname === DO_ROUTES.summary && request.method === "GET") {
     return okEnvelope(state.summary());
   }
+  if (url.pathname === DO_ROUTES.collaboration && request.method === "GET") {
+    return okEnvelope(state.collaboration());
+  }
   if (url.pathname === DO_ROUTES.patch && request.method === "GET") {
     return okEnvelope(state.exportPatch());
   }

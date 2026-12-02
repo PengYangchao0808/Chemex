@@ -11,7 +11,7 @@
 import type { Claim } from "../contracts";
 import { ApiError } from "../errors";
 import type { SqlStorage } from "./sql";
-import { expiresAt, isExpired, one, type Ref, type PaperRow } from "./rows";
+import { expiresAt, isExpired, one, type Ref } from "./rows";
 
 export const CLAIM_TTL_SECONDS = 120;
 
@@ -99,7 +99,7 @@ export function claimRenew(sql: SqlStorage, ref: Ref, claimId: string, actorId: 
 }
 
 /** Drop the claim. Releasing an already-gone claim is a no-op. */
-export function claimRelease(sql: SqlStorage, ref: Ref, claimId: string, actorId: string, settings: ClaimClock): void {
+export function claimRelease(sql: SqlStorage, _ref: Ref, claimId: string, actorId: string, settings: ClaimClock): void {
   const current = readClaimRow(sql);
   if (current === null || isExpired(current.expires_at, settings.clock)) {
     sql.exec("DELETE FROM claims");

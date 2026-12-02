@@ -84,6 +84,15 @@ export interface Backlog {
   seq: number;
 }
 
+export interface PaperCollaboration {
+  paper_id: string;
+  title: string;
+  counts: Counts;
+  claim: Claim | null;
+  seq: number;
+  reviewers: string[];
+}
+
 /** Re-throw a `ContractError` as the wire-level `invalid_payload`. */
 export function asContractInvalid<T>(fn: () => T): T {
   try {
@@ -236,6 +245,35 @@ export class ReviewState {
         }
       }
       return counts;
+    });
+  }
+
+  /** One transactional view for the project-level collaboration aggregate. */
+  collaboration(): PaperCollaboration {
+    return this.storage.transactionSync(() => {
+      const row = requirePaperRow(this.storage.sql);
+      const counts: Counts = { papers: 1, reactions: 0, pending: 0, verified: 0, flagged: 0, rejected: 0 };
+      for (const status of this.storage.sql.exec<{ status: string; n: number }>(
+        "SELECT status, COUNT(*) AS n FROM projection GROUP BY status",
+      ).toArray()) {
+        counts.reactions += status.n;
+        if (status.status === "pending" || status.status === "verified" || status.status === "flagged" || status.status === "rejected") {
+          counts[status.status] += status.n;
+        }
+      }
+      const reviewers = new Set<string>();
+      for (const event of this.eventRows()) {
+        reviewers.add((JSON.parse(event.event_json) as ReviewEvent).actor.actor_id);
+      }
+      const paper = JSON.parse(row.paper_json) as Paper;
+      return {
+        paper_id: row.paper_id,
+        title: paper.title ?? row.paper_id,
+        counts,
+        claim: claimPeek(this.storage.sql, row, this.claimSettings()),
+        seq: row.seq,
+        reviewers: [...reviewers].sort(),
+      };
     });
   }
 

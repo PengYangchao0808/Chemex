@@ -6,7 +6,7 @@
 import { describe, expect, it } from "vitest";
 import { createApp } from "../src/app";
 import { buildCommitRequest, createHarness, makePublishable, tokenAuthenticator, type TestHarness } from "./helpers/fakes";
-import { digestJson } from "../src/contracts";
+import { digestJson, sha256Hex } from "../src/contracts";
 import { p05, synthetic } from "./helpers/fixtures";
 
 const BASE = "https://chemex.example/api/v2";
@@ -30,7 +30,7 @@ async function post(
     new Request(`${BASE}${path}`, {
       method: "POST",
       headers: { "Cf-Access-Jwt-Assertion": token, "content-type": contentType },
-      body,
+      body: body ?? null,
     }),
   );
 }
@@ -43,6 +43,16 @@ async function uploadAssets(harness: TestHarness, data = fixture(), publicationI
       media.bytes,
       "token-alice",
       media.contentType,
+    );
+    expect(response.status).toBe(200);
+  }
+  for (const page of data.pages) {
+    const response = await post(
+      harness,
+      `/publications/${publicationId}/assets/${page.sha256}?media_id=${encodeURIComponent(page.media_id)}`,
+      page.bytes,
+      "token-alice",
+      page.contentType,
     );
     expect(response.status).toBe(200);
   }
@@ -102,6 +112,50 @@ describe("commit validation", () => {
     extra.papers[0]!.media_ids = [...extra.papers[0]!.media_ids, "med_not_referenced"];
     expect((await commit(harness, extra)).status).toBe(400);
 
+    expect(await listProjects(harness)).toEqual([]);
+  });
+
+  it("refuses non-PNG bytes presented as a mapped context page", async () => {
+    const harness = createHarness();
+    const payload = new TextEncoder().encode("not a png");
+    const response = await post(
+      harness,
+      `/publications/pub_test_01/assets/${sha256Hex(payload)}?media_id=page__src_main__3`,
+      payload,
+    );
+    expect(response.status).toBe(400);
+    expect(harness.media.objects.size).toBe(0);
+  });
+
+  it("refuses ambiguous cross-paper page versions instead of misattributing bytes", async () => {
+    const harness = createHarness();
+    const data = fixture();
+    await uploadAssets(harness, data);
+    const page = data.pages[0];
+    if (page === undefined) throw new Error("fixture needs a context page");
+    const other = new Uint8Array(page.bytes);
+    other[other.length - 1] = (other[other.length - 1] ?? 0) ^ 1;
+    expect((await post(
+      harness,
+      `/publications/pub_test_01/assets/${sha256Hex(other)}?media_id=${encodeURIComponent(page.media_id)}`,
+      other,
+    )).status).toBe(200);
+    const response = await commit(harness, buildCommitRequest(data));
+    expect(response.status).toBe(400);
+    const body = await response.json() as { error: { message: string } };
+    expect(body.error.message).toContain("multiple uploaded byte versions");
+    expect(await listProjects(harness)).toEqual([]);
+  });
+
+  it("refuses a mapped context page whose verified bytes disappeared", async () => {
+    const harness = createHarness();
+    const data = fixture();
+    await uploadAssets(harness, data);
+    const page = data.pages[0];
+    if (page === undefined) throw new Error("fixture needs a context page");
+    harness.media.objects.delete(`media/${page.sha256}`);
+    const response = await commit(harness, buildCommitRequest(data));
+    expect(response.status).toBe(400);
     expect(await listProjects(harness)).toEqual([]);
   });
 
@@ -193,6 +247,21 @@ describe("immutable publication", () => {
     expect(body.error.code).toBe("version_conflict");
     const listed = await listProjects(harness);
     expect(listed).toHaveLength(1);
+  });
+
+  it("keeps legacy unmapped uploads compatible without inventing page mappings", async () => {
+    const harness = createHarness();
+    const data = fixture();
+    for (const media of data.media) {
+      expect((await post(harness, `/publications/pub_test_01/assets/${media.sha256}`, media.bytes)).status).toBe(200);
+    }
+    for (const page of data.pages) {
+      // Existing clients upload page bytes but omit media_id; they remain valid commits.
+      expect((await post(harness, `/publications/pub_test_01/assets/${page.sha256}`, page.bytes)).status).toBe(200);
+    }
+    expect((await commit(harness, buildCommitRequest(data))).status).toBe(200);
+    const manifest = JSON.parse(new TextDecoder().decode(harness.media.objects.get("publications/pub_test_01/manifest.json")!.bytes));
+    expect(manifest.papers[0].pages).toEqual([]);
   });
 
   it("publishes a paper without media (p05 has no media ids) and seeds the baseline", async () => {

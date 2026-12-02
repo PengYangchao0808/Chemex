@@ -9,5 +9,10 @@ import { proxyChem, type ChemOperation } from "../chem-proxy";
 
 export function chemRoute(operation: ChemOperation): Handler {
   return (context) =>
-    proxyChem(context.deps.env, operation, context.request, { fetchFn: context.deps.chemFetch });
+    proxyChem(
+      context.deps.env,
+      operation,
+      context.request,
+      context.deps.chemFetch === undefined ? {} : { fetchFn: context.deps.chemFetch },
+    );
 }

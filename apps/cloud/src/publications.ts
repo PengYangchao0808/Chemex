@@ -27,11 +27,21 @@ export interface PublicationMediaEntry {
   sha256: string;
 }
 
+export interface PublicationPageEntry {
+  media_id: string;
+  source_id: string;
+  page: number;
+  sha256: string;
+  content_type: string;
+}
+
 export interface PublicationPaperEntry {
   paper_id: string;
   paper_snapshot_sha256: string;
   snapshot_seq: number;
   media: PublicationMediaEntry[];
+  /** Optional for manifests committed before context-page mapping was added. */
+  pages?: PublicationPageEntry[];
 }
 
 export interface PublicationManifest {
@@ -61,6 +71,75 @@ export function aclKey(publicationId: string): string {
 
 export function projectIndexKey(projectId: string): string {
   return `projects/${projectId}.json`;
+}
+
+export interface ContextPageRef {
+  media_id: string;
+  source_id: string;
+  page: number;
+}
+
+/** Parse snapshot.py's deterministic `page__<source_id>__<page>` media id. */
+export function contextPageRef(mediaId: string): ContextPageRef | null {
+  if (!mediaId.startsWith("page__")) return null;
+  const match = /^page__(.+)__([1-9]\d*)$/.exec(mediaId);
+  const sourceId = match?.[1];
+  const page = Number(match?.[2]);
+  if (match === null || sourceId === undefined || !/^[A-Za-z0-9][A-Za-z0-9._%-]*$/.test(sourceId) || !Number.isSafeInteger(page)) {
+    throw new ApiError("invalid_payload", "context page media_id must be page__<source_id>__<positive page>");
+  }
+  return { media_id: mediaId, source_id: sourceId, page };
+}
+
+function stagedPagePrefix(publicationId: string, page: ContextPageRef): string {
+  return `publications/${publicationId}/pages/${page.source_id}/${page.page}/`;
+}
+
+function stagedPageKey(publicationId: string, page: ContextPageRef, sha256: string): string {
+  return `${stagedPagePrefix(publicationId, page)}${sha256}.json`;
+}
+
+/** Record page metadata only after its content-addressed bytes passed validation. */
+export async function stageContextPage(
+  bucket: R2BucketLike,
+  publicationId: string,
+  page: ContextPageRef,
+  sha256: string,
+): Promise<void> {
+  const entry: PublicationPageEntry = {
+    ...page,
+    sha256,
+    content_type: "image/png",
+  };
+  await writeJson(bucket, stagedPageKey(publicationId, page, sha256), entry);
+}
+
+async function readStagedContextPage(
+  bucket: R2BucketLike,
+  publicationId: string,
+  page: ContextPageRef,
+): Promise<PublicationPageEntry | null> {
+  const candidates = new Map<string, PublicationPageEntry>();
+  let cursor: string | undefined;
+  do {
+    const listing = await bucket.list({
+      prefix: stagedPagePrefix(publicationId, page),
+      ...(cursor === undefined ? {} : { cursor }),
+    });
+    for (const object of listing.objects) {
+      const entry = await readJson<PublicationPageEntry>(bucket, object.key);
+      if (entry !== null) candidates.set(entry.sha256, entry);
+    }
+    cursor = listing.truncated ? listing.cursor : undefined;
+  } while (cursor !== undefined);
+  if (candidates.size === 0) return null;
+  if (candidates.size > 1) {
+    throw new ApiError(
+      "invalid_payload",
+      `context page ${page.media_id} has multiple uploaded byte versions; the legacy upload protocol cannot disambiguate papers`,
+    );
+  }
+  return candidates.values().next().value as PublicationPageEntry;
 }
 
 export async function readJson<T>(bucket: R2BucketLike, key: string): Promise<T | null> {
@@ -130,6 +209,25 @@ export function referencedMedia(paper: Paper, reactions: Reaction[]): Map<string
   return referenced;
 }
 
+function expectedContextPages(paper: Paper, reactions: Reaction[]): ContextPageRef[] {
+  const wanted = new Map<string, ContextPageRef>();
+  const add = (sourceId: string | null, page: number | null): void => {
+    if (sourceId === null || page === null || !Number.isInteger(page) || page < 1) return;
+    const mediaId = `page__${sourceId}__${page}`;
+    wanted.set(`${sourceId}\u0000${page}`, { media_id: mediaId, source_id: sourceId, page });
+  };
+  for (const reaction of reactions) {
+    for (const crop of reaction.source_crops) add(crop.source_id, crop.page);
+    for (const evidence of reaction.evidence) {
+      if (evidence.anchor?.kind === "page") add(evidence.source_id, evidence.anchor.page);
+    }
+  }
+  const sourceIds = new Set(paper.sources.map((source) => source.source_id));
+  return [...wanted.values()].filter((page) => sourceIds.has(page.source_id)).sort(
+    (left, right) => left.media_id.localeCompare(right.media_id),
+  );
+}
+
 export interface CommitOptions {
   now?: () => Date;
   /** Publication ACL recorded for this publication (publisher membership). */
@@ -193,11 +291,23 @@ export async function commitPublication(
         throw new ApiError("invalid_payload", `referenced media_id ${JSON.stringify(mediaId)} is missing from media_ids`);
       }
     }
+    const pages: PublicationPageEntry[] = [];
+    for (const expectedPage of expectedContextPages(committedPaper.paper, committedPaper.reactions)) {
+      const staged = await readStagedContextPage(env.MEDIA, request.publication_id, expectedPage);
+      // Old publishers did not send media_id on upload. Their commit remains valid,
+      // but only explicitly mapped pages become public; no page bytes are guessed.
+      if (staged === null) continue;
+      if (staged.media_id !== expectedPage.media_id || !(await hasMedia(env.MEDIA, staged.sha256))) {
+        throw new ApiError("invalid_payload", `context page ${expectedPage.media_id} has no verified uploaded bytes`);
+      }
+      pages.push(staged);
+    }
     entries.push({
       paper_id: committedPaper.paper.paper_id,
       paper_snapshot_sha256: committedPaper.paper_snapshot_sha256,
       snapshot_seq: committedPaper.seq,
       media: [...referenced.entries()].map(([media_id, sha256]) => ({ media_id, sha256 })),
+      pages,
     });
   }
 
