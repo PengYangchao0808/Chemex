@@ -11,6 +11,8 @@ import type { ApiErrorBody, ErrorCode } from '../../../../../contracts/v2/api'
 import type { Id } from '../../../../../contracts/v2/model'
 
 /** Error thrown by `LocalAdapter` and by the contract fake used in tests. */
+import { t } from '../../i18n'
+
 export class ChemexApiError extends Error {
   readonly code: ErrorCode | 'network_error' | 'malformed_response'
   readonly currentVersion: number | null
@@ -50,18 +52,18 @@ export function describeApiFailure(error: unknown): string {
   }
   switch (error.code) {
     case 'version_conflict':
-      return `Another reviewer committed first (server version ${
-        error.currentVersion ?? '?'
-      }). Your draft is kept — compare, then re-apply.`
+      return t('Another reviewer committed first (server version {version}). Your draft is kept — compare, then re-apply.', {
+        version: error.currentVersion ?? '?',
+      })
     case 'claim_expired':
     case 'claim_required':
-      return 'Your review lease was lost. The draft is kept; re-claim the paper to submit it.'
+      return t('Your review lease was lost. The draft is kept; re-claim the paper to submit it.')
     case 'claim_held':
-      return `This paper is leased by another reviewer${
-        error.claimExpiresAt ? ` until ${error.claimExpiresAt}` : ''
-      }. You can still browse.`
+      return t('This paper is leased by another reviewer{until}. You can still browse.', {
+        until: error.claimExpiresAt ? t(' until {time}', { time: error.claimExpiresAt }) : '',
+      })
     case 'network_error':
-      return `Offline — the decision is queued locally (${error.message}). Refresh-safe draft kept.`
+      return t('Offline — the decision is queued locally ({message}). Refresh-safe draft kept.', { message: error.message })
     default:
       return error.message
   }

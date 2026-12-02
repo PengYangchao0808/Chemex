@@ -19,6 +19,7 @@ import type {
   Checks, DecisionTag, Edit, Operation, Reaction, ReviewCommand,
 } from '../../../../contracts/v2/model'
 import { describeApiFailure, isChemexApiError } from '../adapters/local/errors'
+import { t, useLang } from '../i18n'
 import { EvidencePanel } from '../evidence/EvidencePanel'
 import { ConditionsEditor } from '../evidence/ConditionsEditor'
 import { FieldsPanel } from '../evidence/FieldsPanel'
@@ -103,6 +104,7 @@ export function AuditDeck({
   adapter, projectId, paperId, reactionId, editorSlot, onExit,
   claimHeartbeatMs, draftStorage,
 }: AuditDeckProps) {
+  useLang() // re-render on language change
   const ref = useMemo(() => ({ project_id: projectId, paper_id: paperId }), [projectId, paperId])
   const detail = useAsyncData(`deck:${reactionId}`, () =>
     adapter.getReaction({ ...ref, reaction_id: reactionId }))
@@ -160,25 +162,25 @@ export function AuditDeck({
       leaveTo(entryPath(projectId, paperId, target.reaction_id))
       return
     }
-    setNotice(direction > 0 ? 'Last entry in this paper.' : 'First entry in this paper.')
+    setNotice(direction > 0 ? t('Last entry in this paper.') : t('First entry in this paper.'))
   }, [entries, reactionId, projectId, paperId, leaveTo])
 
   const submitIntent = useCallback(async (intent: WriteIntent, retryDraft: DeckDraft | null = null): Promise<void> => {
     // One user action = one command: a second decision while an ACK is in flight
     // is ignored rather than queued, so the operator cannot double-submit.
     if (pendingRef.current) {
-      if (intent.kind === 'edit') throw new Error('Another edit is awaiting ACK; retry after it finishes.')
+      if (intent.kind === 'edit') throw new Error(t('Another edit is awaiting ACK; retry after it finishes.'))
       return
     }
     const current = reactionRef.current
     const heldClaim = claimRef.current
     if (!current) {
-      if (intent.kind === 'edit') throw new Error('The card is not loaded; reopen the editor.')
+      if (intent.kind === 'edit') throw new Error(t('The card is not loaded; reopen the editor.'))
       return
     }
     if (!heldClaim) {
-      setError('No review lease — re-claim the paper before submitting.')
-      if (intent.kind === 'edit') throw new Error('No review lease — re-claim the paper before submitting.')
+      setError(t('No review lease — re-claim the paper before submitting.'))
+      if (intent.kind === 'edit') throw new Error(t('No review lease — re-claim the paper before submitting.'))
       return
     }
 
@@ -195,7 +197,7 @@ export function AuditDeck({
 
     const targetEventId = intent.kind === 'undo' ? lastEventId : null
     if (intent.kind === 'undo' && !targetEventId) {
-      setError('Nothing to undo in this session.')
+      setError(t('Nothing to undo in this session.'))
       return
     }
     const built: PendingIntent | null = intent.kind === 'undo' && targetEventId
@@ -241,11 +243,11 @@ export function AuditDeck({
       setError(null)
       if (built.kind === 'undo') {
         setLastEventId(null)
-        setNotice('Undo committed — the previous decision is compensated.')
+        setNotice(t('Undo committed — the previous decision is compensated.'))
         return
       }
       setLastEventId(ack.event.event_id)
-      setNotice(`${built.kind} committed at v${ack.event.next_version}.`)
+      setNotice(t('{kind} committed at v{version}.', { kind: built.kind, version: ack.event.next_version }))
       if (built.kind === 'edit') {
         setOverlay('none')
         setReviewChecks(ack.event.after.checks)
@@ -320,8 +322,8 @@ export function AuditDeck({
     return (
       <section className="deck" data-testid="audit-deck">
         <div className="cx-error" role="alert" data-testid="deck-load-error">
-          <p>Could not open entry {reactionId}: {detail.error}</p>
-          <button type="button" className="cx-btn" onClick={detail.reload}>Retry</button>
+          <p>{t('Could not open entry {id}: {error}', { id: reactionId, error: detail.error })}</p>
+          <button type="button" className="cx-btn" onClick={detail.reload}>{t('Retry')}</button>
         </div>
       </section>
     )
@@ -329,7 +331,7 @@ export function AuditDeck({
   if (!reaction) {
     return (
       <section className="deck" data-testid="audit-deck">
-        <p className="cx-muted" data-testid="deck-loading">Loading entry…</p>
+        <p className="cx-muted" data-testid="deck-loading">{t('Loading entry…')}</p>
       </section>
     )
   }
@@ -349,10 +351,10 @@ export function AuditDeck({
     <section className="deck" data-testid="audit-deck" data-overlay={effectiveOverlay} data-reaction-id={reactionId}>
       <header className="deck-head" data-testid="deck-head">
         <div className="deck-head-main">
-          <h2 className="deck-entry" data-testid="deck-entry">Entry {reaction.entry_label}</h2>
+          <h2 className="deck-entry" data-testid="deck-entry">{t('Entry {label}', { label: reaction.entry_label })}</h2>
           <StatusChip status={reaction.status} testId="deck-status-head" />
           <span className="deck-abnormal" data-testid="deck-abnormal">
-            ⚑ {abnormalCount(reaction)} abnormalities
+            ⚑ {t('{n} abnormalities', { n: abnormalCount(reaction) })}
           </span>
           <span className="cx-muted" data-testid="deck-version">v{reaction.version}</span>
         </div>
@@ -362,13 +364,13 @@ export function AuditDeck({
             type="button" className="cx-btn" data-testid="deck-back"
             onClick={() => leaveTo(`/p/${encodeURIComponent(projectId)}/paper/${encodeURIComponent(paperId)}`)}
           >
-            Back to entries
+            {t('Back to entries')}
           </button>
         </div>
       </header>
 
       {notice ? <p className="deck-notice" role="status" data-testid="deck-notice">{notice}</p> : null}
-      {lastGesture ? <p className="cx-muted" data-testid="deck-last-gesture">gesture: {lastGesture}</p> : null}
+      {lastGesture ? <p className="cx-muted" data-testid="deck-last-gesture">{t('gesture: {gesture}', { gesture: lastGesture })}</p> : null}
 
       <SwipeCard onSwipe={onSwipe} disabled={pending !== null}>
         <DeckFigure
@@ -426,7 +428,7 @@ export function AuditDeck({
 
       {overlay === 'conditions' ? (
         <div className="deck-overlay" data-testid="conditions-overlay" role="presentation">
-          <div className="deck-dialog" role="dialog" aria-modal="true" aria-label="Conditions editor">
+          <div className="deck-dialog" role="dialog" aria-modal="true" aria-label={t('Conditions editor')}>
             <ConditionsEditor
               value={reaction.conditions} pending={pending !== null}
               onCancel={() => setOverlay('none')}
@@ -448,11 +450,11 @@ export function AuditDeck({
         <div className="deck-overlay" data-testid="editor-overlay" role="presentation">
           <div
             className="deck-dialog" role="dialog" aria-modal="true"
-            aria-label="Focused molecule editor" data-testid="editor-slot"
+            aria-label={t('Focused molecule editor')} data-testid="editor-slot"
           >
             <header className="deck-dialog-head">
-              <h3 className="deck-h3">Focused molecule</h3>
-              <span className="cx-muted">Use the editor’s Close button so unsaved changes are checked.</span>
+              <h3 className="deck-h3">{t('Focused molecule')}</h3>
+              <span className="cx-muted">{t('Use the editor’s Close button so unsaved changes are checked.')}</span>
             </header>
             {editorNode}
           </div>

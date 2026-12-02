@@ -9,6 +9,7 @@
  * rather than the browser pretending it is compatible.
  */
 import type { Id, ISOTime, Patch } from '../../../../../contracts/v2/model'
+import { t } from '../../i18n'
 
 export interface PatchSummary {
   patch_id: Id
@@ -99,5 +100,8 @@ export function createPatchDownload(
 /** One-line headline for the collaboration panel ("3 events · pub_… · exported …"). */
 export function describePatch(summary: PatchSummary): string {
   const exported = summary.exported_at.replace('T', ' ').replace(/\.\d{3}Z$/, 'Z')
-  return `${summary.events} event${summary.events === 1 ? '' : 's'} · publication ${summary.publication_id} · exported ${exported}`
+  const events = summary.events === 1
+    ? t('{n} event', { n: summary.events })
+    : t('{n} events', { n: summary.events })
+  return t('{events} · publication {id} · exported {at}', { events, id: summary.publication_id, at: exported })
 }

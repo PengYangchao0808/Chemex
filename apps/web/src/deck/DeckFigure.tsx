@@ -15,6 +15,7 @@ import { pickStructure } from '../catalog/ReactionThumb'
 import { DepictionPreview } from '../depiction/DepictionPreview'
 import { svgDataUri } from '../evidence/svgData'
 import { useAsyncData } from '../shell/useAsyncData'
+import { t, useLang } from '../i18n'
 
 const ZOOM_STEPS = [1, 1.5, 2, 3] as const
 
@@ -34,7 +35,7 @@ async function blobToDataUri(blob: Blob): Promise<string | null> {
 }
 
 function sourceLabel(source: Source): string {
-  return source.kind === 'main' ? 'Main text' : source.kind === 'si' ? 'Supporting info' : source.kind
+  return source.kind === 'main' ? t('Main text') : source.kind === 'si' ? t('Supporting info') : t('workbook')
 }
 
 export function DeckFigure({
@@ -47,6 +48,7 @@ export function DeckFigure({
   onPose: (participantId: string, depiction: Mol['depiction']) => void
   poseDisabled?: boolean
 }) {
+  useLang() // re-render on language change
   const sources = paper?.sources ?? []
   const [sourceId, setSourceId] = useState<string | null>(sources[0]?.source_id ?? null)
   const [zoomIndex, setZoomIndex] = useState(0)
@@ -104,11 +106,11 @@ export function DeckFigure({
   }
 
   return (
-    <section className="deck-figure" data-testid="deck-figure" aria-label="Reaction scheme">
+    <section className="deck-figure" data-testid="deck-figure" aria-label={t('Reaction scheme')}>
       <div className="deck-figure-toolbar">
-        <div className="deck-source-switch" role="group" aria-label="Source">
+        <div className="deck-source-switch" role="group" aria-label={t('Source')}>
           {sources.length === 0 ? (
-            <span className="cx-muted" data-testid="source-none">No source file recorded</span>
+            <span className="cx-muted" data-testid="source-none">{t('No source file recorded')}</span>
           ) : (
             sources.map((source) => (
               <button
@@ -127,15 +129,15 @@ export function DeckFigure({
             ))
           )}
         </div>
-        <div className="deck-zoom" role="group" aria-label="Zoom">
+        <div className="deck-zoom" role="group" aria-label={t('Zoom')}>
           <button
-            type="button" className="cx-btn" data-testid="zoom-out" aria-label="Zoom out"
+            type="button" className="cx-btn" data-testid="zoom-out" aria-label={t('Zoom out')}
             onClick={() => applyZoom(zoomIndex - 1)} disabled={zoomIndex === 0}
           >
             −          </button>
           <span className="cx-muted" data-testid="zoom-level">{Math.round(zoom * 100)}%</span>
           <button
-            type="button" className="cx-btn" data-testid="zoom-in" aria-label="Zoom in"
+            type="button" className="cx-btn" data-testid="zoom-in" aria-label={t('Zoom in')}
             onClick={() => applyZoom(zoomIndex + 1)} disabled={zoomIndex === ZOOM_STEPS.length - 1}
           >
             +
@@ -150,10 +152,10 @@ export function DeckFigure({
             }}
             disabled={!activeSource}
           >
-            Context page
+            {t('Context page')}
           </button>
         </div>
-        <div className="deck-pose" role="group" aria-label="Depiction pose">
+        <div className="deck-pose" role="group" aria-label={t('Depiction pose')}>
           <button
             type="button" className="cx-btn" data-testid="pose-rotate"
             disabled={!picked || poseDisabled}
@@ -164,7 +166,7 @@ export function DeckFigure({
                 ...current, rotate_quarters: ((current.rotate_quarters + 1) % 4) as 0 | 1 | 2 | 3,
               })
             }}
-          >Rotate 90°</button>
+          >{t('Rotate 90°')}</button>
           <button
             type="button" className="cx-btn" data-testid="pose-flip-x"
             disabled={!picked || poseDisabled}
@@ -173,7 +175,7 @@ export function DeckFigure({
               const current = picked.participant.structure.value!.depiction
               onPose(picked.participant.participant_id, { ...current, flip_x: !current.flip_x })
             }}
-          >Flip X</button>
+          >{t('Flip X')}</button>
         </div>
       </div>
 
@@ -185,14 +187,14 @@ export function DeckFigure({
       >
         {picked === null ? (
           <p className="deck-figure-empty" data-testid="figure-unresolved">
-            No structure in the migrated entry — the source cell records SMILES text only.
+            {t('No structure in the migrated entry — the source cell records SMILES text only.')}
           </p>
         ) : figure.status === 'error' ? (
           <p className="deck-figure-empty" data-testid="figure-error">
-            Depiction unavailable: {figure.error}
+            {t('Depiction unavailable: {error}', { error: figure.error })}
           </p>
         ) : figure.status === 'loading' || !figure.data ? (
-          <p className="deck-figure-empty" data-testid="figure-loading" aria-busy="true">Rendering…</p>
+          <p className="deck-figure-empty" data-testid="figure-loading" aria-busy="true">{t('Rendering…')}</p>
         ) : (
           <div className="deck-figure-img" data-testid="figure-image" style={{ width: `${Math.round(zoom * 100)}%` }}>
             <DepictionPreview
@@ -205,7 +207,7 @@ export function DeckFigure({
                 },
               }}
               width={640} height={240}
-              alt={picked.smiles ? `Reaction scheme, product ${picked.smiles}` : 'Reaction scheme'}
+              alt={picked.smiles ? t('Reaction scheme, product {smiles}', { smiles: picked.smiles }) : t('Reaction scheme')}
             />
           </div>
         )}
@@ -215,24 +217,24 @@ export function DeckFigure({
         <div className="deck-context" data-testid="deck-context">
           <div className="deck-context-head">
             <span className="cx-muted" data-testid="context-label">
-              {activeSource ? `${sourceLabel(activeSource)} · page` : 'No source'} {page}
+              {activeSource ? t('{source} · page {page}', { source: sourceLabel(activeSource), page }) : t('No source {page}', { page })}
             </span>
             <button
               type="button" className="cx-btn" data-testid="context-prev"
               onClick={() => setPage((value) => Math.max(1, value - 1))} disabled={page <= 1}
             >
-              ‹ prev
+              ‹ {t('prev')}
             </button>
             <button
               type="button" className="cx-btn" data-testid="context-next" onClick={() => setPage((value) => value + 1)}
             >
-              next ›            </button>
+              {t('next')} ›            </button>
           </div>
           {contextPage.status === 'ready' && contextPage.data ? (
-            <img className="deck-context-img" data-testid="context-image" alt={`Context page ${page}`} src={contextPage.data} />
+            <img className="deck-context-img" data-testid="context-image" alt={t('Context page {page}', { page })} src={contextPage.data} />
           ) : (
             <p className="cx-muted" data-testid="context-status">
-              {contextPage.status === 'error' ? `Page unavailable: ${contextPage.error}` : 'Loading context page…'}
+              {contextPage.status === 'error' ? t('Page unavailable: {error}', { error: contextPage.error }) : t('Loading context page…')}
             </p>
           )}
         </div>

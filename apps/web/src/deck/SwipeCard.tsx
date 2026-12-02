@@ -9,6 +9,7 @@
  */
 import { useState, type ReactNode } from 'react'
 import { motion, useDragControls } from 'motion/react'
+import { t, useLang } from '../i18n'
 
 export function SwipeCard({
   onSwipe,
@@ -19,6 +20,7 @@ export function SwipeCard({
   disabled?: boolean
   children: ReactNode
 }) {
+  useLang() // re-render on language change
   const controls = useDragControls()
   const [dragging, setDragging] = useState(false)
 
@@ -42,8 +44,8 @@ export function SwipeCard({
         type="button"
         className="deck-grip"
         data-testid="deck-grip"
-        aria-label="Drag handle: drag right to verify, left to open the abnormality menu, up to skip"
-        title="Drag right = verify · left = abnormality menu · up = skip"
+        aria-label={t('Drag handle: drag right to verify, left to open the abnormality menu, up to skip')}
+        title={t('Drag right = verify · left = abnormality menu · up = skip')}
         disabled={disabled}
         onPointerDown={(event) => {
           if (!disabled) controls.start(event)

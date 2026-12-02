@@ -15,6 +15,7 @@ import type { DataAdapter } from '../../../../contracts/v2/api'
 import type { ClipboardPayload, Participant, Reaction, StructureCandidate } from '../../../../contracts/v2/model'
 import { usePasteStructure } from '../clipboard/usePasteStructure'
 import type { EditorSlot, EditorSlotContext } from '../deck/editorSlot'
+import { t, useLang } from '../i18n'
 import { OcsrCandidatePanel, type OcsrFailure } from '../ocsr/OcsrCandidatePanel'
 import './editor.css'
 import {
@@ -72,6 +73,7 @@ export function createStructureEditorSlot(
   const { adapter, submitEdit: hostSubmitEdit } = options
 
   function StructureEditorHost({ context }: { context: EditorSlotContext }) {
+    useLang() // re-render on language change
     const participant = findParticipant(context.reaction, context.participantId)
     const target: CandidateTarget = {
       projectId: context.projectId,
@@ -106,7 +108,7 @@ export function createStructureEditorSlot(
     }, [owned, target.projectId, target.paperId, target.reactionId, target.participantId])
 
     if (!context.reaction) {
-      return <p className="editor-muted">No entry loaded — close the editor and pick a card.</p>
+      return <p className="editor-muted">{t('No entry loaded — close the editor and pick a card.')}</p>
     }
 
     const crops = context.reaction.source_crops
@@ -115,11 +117,11 @@ export function createStructureEditorSlot(
         className="editor-host" data-testid="editor-host" data-candidate-source={handedOver?.source ?? ''}
         onPaste={(event) => { void paste.onPaste(event as unknown as ClipboardEvent) }}
       >
-        {paste.busy ? <p role="status" data-testid="editor-paste-busy">Parsing pasted structure…</p> : null}
+        {paste.busy ? <p role="status" data-testid="editor-paste-busy">{t('Parsing pasted structure…')}</p> : null}
         {paste.lastError ? <p role="alert" data-testid="editor-paste-error">{paste.lastError.message}</p> : null}
         {adapter.recognize && crops.length > 0 ? (
           <section className="editor-ocsr" data-testid="editor-ocsr">
-            <label htmlFor="editor-ocsr-crop">Recognize a source crop</label>
+            <label htmlFor="editor-ocsr-crop">{t('Recognize a source crop')}</label>
             <select id="editor-ocsr-crop" data-testid="editor-ocsr-crop">
               {crops.map((crop) => <option value={crop.crop_id} key={crop.crop_id}>{crop.crop_id}</option>)}
             </select>
@@ -139,7 +141,7 @@ export function createStructureEditorSlot(
                   setOcrFailure({ code: error.code ?? 'provider_unavailable', message: error.message ?? String(cause) })
                 }).finally(() => setOcrPending(false))
               }}
-            >Recognize</button>
+            >{t('Recognize')}</button>
             <OcsrCandidatePanel
               candidate={ocrCandidate} pending={ocrPending} failure={ocrFailure}
               loadCandidate={(block) => {

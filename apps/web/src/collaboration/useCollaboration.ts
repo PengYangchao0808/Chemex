@@ -17,6 +17,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Page as DataPage } from '../../../../contracts/v2/api'
 import type { Counts, Project, Reaction, Session } from '../../../../contracts/v2/model'
 import { useHashRoute, type Route } from '../shell/router'
+import { t, useLang } from '../i18n'
 import type { PatchDownload } from '../adapters/cloud/patch'
 import { heldByOthers, type CollabSnapshot, type PaperLeaseView } from '../adapters/cloud/collab'
 import type {
@@ -85,6 +86,7 @@ export function useCollaboration(
   options: { tickMs?: number; pollMs?: number } = {},
 ): CollaborationModel {
   const route = useHashRoute()
+  useLang() // re-render on language change
   const projectId = route.kind === 'projects' ? '' : route.projectId
   const paperId = route.kind === 'reactions' || route.kind === 'deck' ? route.paperId : null
   const reactionId = route.kind === 'deck' ? route.reactionId : null
@@ -139,7 +141,7 @@ export function useCollaboration(
     if (signal.kind === 'resync') {
       // Refetch the paper snapshot, keep the card/draft/zoom (搂3.3 rule 5).
       setSnapshotNonce((value) => value + 1)
-      setNotice('Live resync: the paper snapshot was refreshed. Your card, draft and zoom are untouched.')
+      setNotice(t('Live resync: the paper snapshot was refreshed. Your card, draft and zoom are untouched.'))
       return
     }
     if (signal.kind === 'live_event') {
@@ -181,7 +183,7 @@ export function useCollaboration(
         if (value === null) {
           setSnapshot(null)
           setSnapshotStatus('unavailable')
-          setSnapshotError('this deployment does not serve the collaboration aggregate (W3-A alignment pending)')
+          setSnapshotError(t('this deployment does not serve the collaboration aggregate (W3-A alignment pending)'))
           return
         }
         setSnapshot(value)
@@ -302,12 +304,17 @@ export function useCollaboration(
 
 /** `3 papers waiting 路 held by Reviewer B until 12:01:30Z`. */
 export function describeLeaseView(paper: PaperLeaseView | null): string {
-  if (!paper) return 'no lease information'
-  if (paper.state === 'held_by_me') return `you hold this paper until ${paper.expires_at ?? '?'}`
-  if (paper.state === 'held_by_other') {
-    return `${paper.holder?.display_name ?? 'another reviewer'} holds this paper until ${paper.expires_at ?? '?'}`
+  if (!paper) return t('no lease information')
+  if (paper.state === 'held_by_me') {
+    return t('you hold this paper until {time}', { time: paper.expires_at ?? '?' })
   }
-  return 'free to review'
+  if (paper.state === 'held_by_other') {
+    return t('{name} holds this paper until {time}', {
+      name: paper.holder?.display_name ?? t('another reviewer'),
+      time: paper.expires_at ?? '?',
+    })
+  }
+  return t('free to review')
 }
 
 /** Papers another reviewer currently holds (L2 roster). */

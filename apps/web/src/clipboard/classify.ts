@@ -12,6 +12,7 @@
  * a miss is explainable in the UI instead of "paste did nothing".
  */
 import type { ClipboardFormat } from '../../../../contracts/v2/model'
+import { t } from '../i18n'
 
 /** Formats that can travel over the standard text clipboard channel. */
 export type ClipboardTextFormat = 'cdxml' | 'molfile' | 'smiles'
@@ -49,7 +50,7 @@ const SMILES_HAS_ELEMENT = /[A-Z][a-z]?|\[[A-Za-z]/
 export function classifyClipboardText(text: string): TextClassification {
   const stripped = text.replace(BOM, '').trim()
   if (stripped === '') {
-    return { format: null, evidence: 'empty', reason: 'clipboard text is empty' }
+    return { format: null, evidence: 'empty', reason: t('clipboard text is empty') }
   }
 
   // 1. CDXML first: a ChemDraw XML document may embed a Molfile-looking text
@@ -69,20 +70,20 @@ export function classifyClipboardText(text: string): TextClassification {
   return {
     format: null,
     evidence: 'unrecognised',
-    reason: 'text is not CDXML, a V2000/V3000 Molfile or a SMILES string',
+    reason: t('text is not CDXML, a V2000/V3000 Molfile or a SMILES string'),
   }
 }
 
 function classifyCdxml(text: string): TextClassification | null {
   if (!text.startsWith('<')) return null
   if (CDXML_ELEMENT.test(text)) {
-    return { format: 'cdxml', evidence: 'xml_cdxml_element', reason: 'CDXML document element found' }
+    return { format: 'cdxml', evidence: 'xml_cdxml_element', reason: t('CDXML document element found') }
   }
   if (/^<[A-Za-z?!]/.test(text)) {
     return {
       format: null,
       evidence: 'xml_not_cdxml',
-      reason: 'XML document, but its root is not CDXML',
+      reason: t('XML document, but its root is not CDXML'),
     }
   }
   return null
@@ -105,14 +106,14 @@ function classifyMolfile(text: string): TextClassification | null {
     const match = COUNTS_LINE.exec(counts)
     if (!match) continue
     if (match[1] === '2000') {
-      return { format: 'molfile', evidence: 'counts_line_v2000', reason: 'V2000 counts line' }
+      return { format: 'molfile', evidence: 'counts_line_v2000', reason: t('V2000 counts line') }
     }
     const body = lines.slice(offset).join('\n')
     if (body.split(/\r?\n/).some((line) => V3000_CTAB.test(line))) {
       return {
         format: 'molfile',
         evidence: 'counts_line_v3000_with_m_v30',
-        reason: 'V3000 counts line with a M  V30 CTAB block',
+        reason: t('V3000 counts line with a M  V30 CTAB block'),
       }
     }
     // A V3000 counts line without its CTAB is broken, not a Molfile.
@@ -126,7 +127,7 @@ function classifySmiles(text: string): TextClassification | null {
   return {
     format: 'smiles',
     evidence: 'smiles_heuristic',
-    reason: 'SMILES-shaped text (server re-parses with RDKit)',
+    reason: t('SMILES-shaped text (server re-parses with RDKit)'),
   }
 }
 

@@ -5,30 +5,46 @@
  * only vocabulary the wire has, so the UI never invents a fifth label.
  */
 import type { Counts, Status } from '../../../../contracts/v2/model'
+import { t, useLang } from '../i18n'
 
-export const STATUS_LABELS: Record<Status, string> = {
-  pending: 'pending',
-  verified: 'verified',
-  flagged: 'flagged',
-  rejected: 'rejected',
+/** The frozen status values; the wire vocabulary, not UI text. */
+export const STATUSES: Status[] = ['pending', 'verified', 'flagged', 'rejected']
+
+/**
+ * Display label of a status in the current language. English is the wire value
+ * itself, so the frozen tests keep asserting on `pending`, `verified`, …
+ */
+export function statusLabel(status: Status): string {
+  switch (status) {
+    case 'pending':
+      return t('pending')
+    case 'verified':
+      return t('verified')
+    case 'flagged':
+      return t('flagged')
+    case 'rejected':
+      return t('rejected')
+  }
 }
 
 export function StatusChip({ status, testId }: { status: Status; testId?: string }) {
+  useLang() // re-render on language change
   return (
     <span className={`cx-chip cx-chip-${status}`} data-status={status} data-testid={testId}>
-      {STATUS_LABELS[status]}
+      {statusLabel(status)}
     </span>
   )
 }
 
 /** `12 entries · 6 pending · 3 verified` … null counts stay silent. */
 export function CountsLine({ counts, testId }: { counts: Counts; testId?: string }) {
+  useLang() // re-render on language change
   const parts = [
-    `${counts.reactions} entries`,
-    counts.pending > 0 ? `${counts.pending} pending` : null,
-    counts.verified > 0 ? `${counts.verified} verified` : null,
-    counts.flagged > 0 ? `${counts.flagged} flagged` : null,
-    counts.rejected > 0 ? `${counts.rejected} rejected` : null,
+    t('{n} entries', { n: counts.reactions }),
+    counts.pending > 0 ? t('{n} pending', { n: counts.pending }) : null,
+    counts.verified > 0 ? t('{n} verified', { n: counts.verified }) : null,
+    counts.flagged > 0 ? t('{n} flagged', { n: counts.flagged }) : null,
+    counts.rejected > 0 ? t('{n} rejected', { n: counts.rejected }) : null,
   ].filter((part): part is string => part !== null)
   return (
     <span className="cx-counts" data-testid={testId}>

@@ -26,6 +26,7 @@ import type {
   Patch, PatchResult, Project, Proposal, Reaction, ReactionRef, Ref, RenderRequest,
   RenderResult, ReviewCommand, Session, StructureCandidate,
 } from '../../../../../contracts/v2/model'
+import { t } from '../../i18n'
 import { ChemexApiError, isChemexApiError } from '../local/errors'
 import type { HttpContext } from '../local/http'
 import { LocalAdapter } from '../local/LocalAdapter'
@@ -192,7 +193,7 @@ export class CloudAdapter implements DataAdapter {
   async importPackage(_projectId: Id, _file: Blob): Promise<{ import_id: Id; paper_id: Id; seq: number }> {
     throw new ChemexApiError(
       'unsupported',
-      'The public workspace does not accept V1 packages: import locally, then publish a release.',
+      t('The public workspace does not accept V1 packages: import locally, then publish a release.'),
     )
   }
 

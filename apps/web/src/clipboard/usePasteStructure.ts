@@ -17,6 +17,7 @@ import type {
   ClipboardPayload,
   StructureCandidate,
 } from '../../../../contracts/v2/model'
+import { t, useLang } from '../i18n'
 import { classifyClipboardText, type TextClassification } from './classify'
 
 export type PasteErrorCode = 'empty_clipboard' | 'parse_failed'
@@ -64,12 +65,13 @@ export function usePasteStructure(options: PasteStructureOptions): PasteStructur
   const [busy, setBusy] = useState(false)
   const [lastError, setLastError] = useState<PasteStructureError | null>(null)
   const { parse, onCandidate, onError, onUnrecognised } = options
+  useLang() // re-render on language change
 
   const onPaste = useCallback(
     async (event: ClipboardEvent): Promise<boolean> => {
       const text = readClipboardEventText(event)
       if (text.trim() === '') {
-        const empty: PasteStructureError = { code: 'empty_clipboard', message: 'paste event carries no text/plain data' }
+        const empty: PasteStructureError = { code: 'empty_clipboard', message: t('paste event carries no text/plain data') }
         setLastError(empty)
         onError?.(empty)
         return false

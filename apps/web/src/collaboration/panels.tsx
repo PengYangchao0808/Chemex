@@ -22,6 +22,7 @@ import { describePatch, type PatchDownload } from '../adapters/cloud/patch'
 import { describeProgress, type PaperLeaseView } from '../adapters/cloud/collab'
 import { clearDraft, defaultDraftStorage, loadDraft, type DeckDraft, type DraftIntent } from '../deck/draft'
 import { newClientOpId } from '../deck/commands'
+import { t, useLang } from '../i18n'
 import { describeLeaseView, type CollaborationModel } from './useCollaboration'
 
 /** Draft intent -> wire operation, mirroring the deck's own mapping. */
@@ -41,15 +42,28 @@ export function operationFromDraft(intent: DraftIntent): Operation {
 function levelLabel(model: CollaborationModel): string {
   switch (model.route.kind) {
     case 'projects':
-      return 'L1 · project'
+      return t('L1 · project')
     case 'papers':
-      return 'L2 · papers'
+      return t('L2 · papers')
     case 'reactions':
-      return 'L3 · entries'
+      return t('L3 · entries')
     case 'deck':
-      return 'L4 · review'
+      return t('L4 · review')
   }
 }
+
+/**
+ * Live-channel status as one phrase per state. Whole phrases are the keys so a
+ * bare `open`/`closed` can never collide with another area's dictionary.
+ */
+const LIVE_STATUS_PHRASES = {
+  idle: 'live: idle',
+  connecting: 'live: connecting',
+  open: 'live: open',
+  reconnecting: 'live: reconnecting',
+  resyncing: 'live: resyncing',
+  closed: 'live: closed',
+} as const
 
 function PaperLeaseLine({ paper, actorId }: { paper: PaperLeaseView; actorId: string | null }) {
   const mine = paper.state === 'held_by_me'
@@ -58,9 +72,9 @@ function PaperLeaseLine({ paper, actorId }: { paper: PaperLeaseView; actorId: st
   return (
     <li className="cx-cloud-paper" data-testid={`collab-paper-${paper.paper_id}`} data-lease-state={state}>
       <span className="cx-mono">{paper.paper_id}</span>
-      <span>{paper.holder?.display_name ?? (paper.state === 'free' ? 'free' : 'unknown')}</span>
-      <span className="cx-muted">{paper.pending} pending</span>
-      <span className="cx-muted">{paper.verified}/{paper.total} verified</span>
+      <span>{paper.holder?.display_name ?? (paper.state === 'free' ? t('free') : t('unknown'))}</span>
+      <span className="cx-muted">{t('{n} pending', { n: paper.pending })}</span>
+      <span className="cx-muted">{t('{verified}/{total} verified', { verified: paper.verified, total: paper.total })}</span>
     </li>
   )
 }
@@ -71,6 +85,7 @@ export function CollaborationBar({
   model: CollaborationModel
   onDownloadPatch: (download: PatchDownload) => void
 }) {
+  useLang() // re-render on language change
   const actorId = model.session?.actor.actor_id ?? null
   const currentPaper = model.paperId && model.snapshot
     ? model.snapshot.papers.find((paper) => paper.paper_id === model.paperId) ?? null
@@ -92,28 +107,28 @@ export function CollaborationBar({
         ) : null}
         {model.snapshotStatus === 'unavailable' ? (
           <span className="cx-warn" data-testid="collab-progress-unavailable">
-            collaboration aggregate unavailable — plain counts only
+            {t('collaboration aggregate unavailable — plain counts only')}
           </span>
         ) : null}
         {model.snapshotStatus === 'error' ? (
           <span className="cx-warn" data-testid="collab-progress-error">
-            collaboration aggregate failed: {model.snapshotError}
+            {t('collaboration aggregate failed: {error}', { error: model.snapshotError })}
             <button type="button" className="cx-btn" data-testid="collab-refresh" onClick={model.refreshSnapshot}>
-              Retry
+              {t('Retry')}
             </button>
           </span>
         ) : null}
         <span className="cx-cloud-spacer" />
         <span className="cx-muted" data-testid="collab-live" data-live-status={model.live.status}>
-          live: {model.live.status}
-          {model.live.attempt > 0 ? ` (attempt ${model.live.attempt})` : ''}
-          {` · after_seq ${model.live.after_seq}`}
+          {t(LIVE_STATUS_PHRASES[model.live.status])}
+          {model.live.attempt > 0 ? t(' (attempt {n})', { n: model.live.attempt }) : ''}
+          {t(' · after_seq {n}', { n: model.live.after_seq })}
         </span>
       </div>
 
       {(model.route.kind === 'papers' || model.route.kind === 'reactions' || model.route.kind === 'deck')
         && model.snapshot ? (
-          <ul className="cx-cloud-papers" data-testid="collab-leases" aria-label="Paper leases">
+          <ul className="cx-cloud-papers" data-testid="collab-leases" aria-label={t('Paper leases')}>
             {model.snapshot.papers.map((paper) => (
               <PaperLeaseLine key={paper.paper_id} paper={paper} actorId={actorId} />
             ))}
@@ -124,29 +139,31 @@ export function CollaborationBar({
         <div className="cx-cloud-lease" data-testid="collab-lease" data-lease-status={leaseStatus}>
           {leaseStatus === 'held' ? (
             <>
-              <span className="cx-ok" data-testid="collab-lease-label">you hold this paper</span>
-              <span className="cx-mono" data-testid="collab-ttl">TTL {model.lease.ttl_seconds}s</span>
+              <span className="cx-ok" data-testid="collab-lease-label">{t('you hold this paper')}</span>
+              <span className="cx-mono" data-testid="collab-ttl">{t('TTL {n}s', { n: model.lease.ttl_seconds })}</span>
             </>
           ) : null}
           {leaseStatus === 'other' ? (
             <>
               <span className="cx-warn" data-testid="collab-lease-label">
-                other reviewer holds this paper — read-only（{currentPaper?.holder?.display_name ?? 'another reviewer'}）
+                {t('other reviewer holds this paper — read-only（{name}）', {
+                  name: currentPaper?.holder?.display_name ?? t('another reviewer'),
+                })}
               </span>
-              <span className="cx-muted">browsing and evidence stay available; decisions are disabled</span>
+              <span className="cx-muted">{t('browsing and evidence stay available; decisions are disabled')}</span>
             </>
           ) : null}
           {leaseStatus === 'lost' ? (
             <>
               <span className="cx-error" data-testid="collab-lease-label">
-                lease lost — submissions stopped, re-claim the paper
+                {t('lease lost — submissions stopped, re-claim the paper')}
               </span>
               <span className="cx-muted">{model.lease.error}</span>
             </>
           ) : null}
           {leaseStatus === 'idle' ? (
             <span className="cx-muted" data-testid="collab-lease-label">
-              no lease yet · {describeLeaseView(currentPaper)}
+              {t('no lease yet · {lease}', { lease: describeLeaseView(currentPaper) })}
             </span>
           ) : null}
         </div>
@@ -156,10 +173,10 @@ export function CollaborationBar({
         <p className="cx-cloud-notice" role="status" data-testid="collab-notice">
           {model.notice}
           <button type="button" className="cx-btn" data-testid="collab-reload-card" onClick={model.reloadCard}>
-            Reload this card
+            {t('Reload this card')}
           </button>
           <button type="button" className="cx-btn" data-testid="collab-dismiss-notice" onClick={model.clearNotice}>
-            Dismiss
+            {t('Dismiss')}
           </button>
         </p>
       ) : null}
@@ -177,6 +194,7 @@ export function PatchRow({
   model: CollaborationModel
   onDownloadPatch: (download: PatchDownload) => void
 }) {
+  useLang() // re-render on language change
   const [download, setDownload] = useState<PatchDownload | null>(null)
   const [error, setError] = useState<string | null>(null)
   const run = useCallback(() => {
@@ -193,7 +211,7 @@ export function PatchRow({
   return (
     <div className="cx-cloud-patch" data-testid="patch-panel">
       <button type="button" className="cx-btn" data-testid="patch-download" onClick={run}>
-        Paper patch…
+        {t('Paper patch…')}
       </button>
       {download ? (
         <span data-testid="patch-summary" data-events={download.summary.events}>
@@ -205,7 +223,7 @@ export function PatchRow({
           type="button" className="cx-btn" data-testid="patch-save"
           onClick={() => void download.download()}
         >
-          Save for local apply-patch
+          {t('Save for local apply-patch')}
         </button>
       ) : null}
       {error ? <span className="cx-error" data-testid="patch-error">{error}</span> : null}
@@ -229,6 +247,7 @@ export function ConflictCompare({
 }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  useLang() // re-render on language change
   const conflict = model.conflict
   const reactionId = conflict?.ref.reaction_id ?? ''
   const draftStorage = storage ?? defaultDraftStorage()
@@ -253,7 +272,7 @@ export function ConflictCompare({
     const claim = cloud.lease().claim
     if (!claim) {
       setBusy(false)
-      setError('No review lease — re-claim the paper, then compare again.')
+      setError(t('No review lease — re-claim the paper, then compare again.'))
       return
     }
     const command: ReviewCommand = {
@@ -284,50 +303,51 @@ export function ConflictCompare({
   return (
     <section
       className="cx-cloud-conflict" role="dialog" aria-modal="false"
-      aria-label="Version conflict" data-testid="conflict-panel"
+      aria-label={t('Version conflict')} data-testid="conflict-panel"
       data-server-version={serverVersion ?? ''}
     >
       <header className="cx-cloud-conflict-head">
-        <strong>Version conflict · your draft was kept</strong>
-        <span className="cx-muted">nothing was overwritten</span>
+        <strong>{t('Version conflict · your draft was kept')}</strong>
+        <span className="cx-muted">{t('nothing was overwritten')}</span>
       </header>
       <div className="cx-cloud-conflict-grid">
         <div data-testid="conflict-local">
-          <h4>Local version (unsubmitted draft)</h4>
+          <h4>{t('Local version (unsubmitted draft)')}</h4>
           <ul>
-            <li>operation: {conflict.command.operation}</li>
-            <li>expected_version: {conflict.command.expected_version}</li>
+            <li>{t('operation: {operation}', { operation: conflict.command.operation })}</li>
+            <li>{t('expected_version: {version}', { version: conflict.command.expected_version })}</li>
             <li>client_op_id: <span className="cx-mono">{conflict.command.client_op_id}</span></li>
             <li>created_at: {draft?.created_at ?? conflict.occurred_at}</li>
           </ul>
         </div>
         <div data-testid="conflict-server">
-          <h4>Server version</h4>
+          <h4>{t('Server version')}</h4>
           <ul>
-            <li>version: {serverVersion ?? '?'}</li>
-            <li>status: {model.conflictServer?.status ?? 'loading…'}</li>
+            <li>{t('version: {version}', { version: serverVersion ?? '?' })}</li>
+            <li>{t('status: {status}', { status: model.conflictServer?.status ?? t('loading…') })}</li>
             <li>
-              last_decision:{' '}
-              {model.conflictServer?.last_decision
-                ? `${model.conflictServer.last_decision.actor_id} / ${model.conflictServer.last_decision.tag ?? 'n/a'}`
-                : 'none'}
+              {t('last_decision: {decision}', {
+                decision: model.conflictServer?.last_decision
+                  ? `${model.conflictServer.last_decision.actor_id} / ${model.conflictServer.last_decision.tag ?? 'n/a'}`
+                  : t('none'),
+              })}
             </li>
           </ul>
         </div>
       </div>
       <footer className="cx-cloud-conflict-actions">
         <button type="button" className="cx-btn" data-testid="conflict-keep" onClick={keep}>
-          Keep my draft (retry later)
+          {t('Keep my draft (retry later)')}
         </button>
         <button type="button" className="cx-btn" data-testid="conflict-discard" onClick={discard}>
-          Discard local draft · reload server image
+          {t('Discard local draft · reload server image')}
         </button>
         <button
           type="button" className="cx-btn cx-btn-primary" data-testid="conflict-retry"
           disabled={busy || draft === null || serverVersion === null}
           onClick={retry}
         >
-          Re-apply on v{serverVersion ?? '?'}
+          {t('Re-apply on v{version}', { version: serverVersion ?? '?' })}
         </button>
         {error ? <span className="cx-error" data-testid="conflict-error">{error}</span> : null}
       </footer>
@@ -336,13 +356,16 @@ export function ConflictCompare({
 }
 
 export function ChemistryRetryBanner({ model, cloud }: { model: CollaborationModel; cloud: CloudAdapter }) {
+  useLang() // re-render on language change
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   if (model.chemistry.status !== 'down') return null
   return (
     <div className="cx-cloud-outage" role="status" data-testid="chemistry-outage">
       <span>
-        chemistry service unavailable ({model.chemistry.operation}) — your unsubmitted edit draft is kept.
+        {t('chemistry service unavailable ({operation}) — your unsubmitted edit draft is kept.', {
+          operation: model.chemistry.operation,
+        })}
       </span>
       <button
         type="button" className="cx-btn" data-testid="chemistry-retry-button"
@@ -359,7 +382,7 @@ export function ChemistryRetryBanner({ model, cloud }: { model: CollaborationMod
           )
         }}
       >
-        Retry this operation
+        {t('Retry this operation')}
       </button>
       {error ? <span className="cx-error" data-testid="chemistry-retry-error">{error}</span> : null}
     </div>

@@ -16,6 +16,7 @@
  *     accidentally save anything.
  */
 import type { StructureCandidate } from '../../../../contracts/v2/model'
+import { t, useLang } from '../i18n'
 import './ocsr.css'
 
 /** Must match `apps/ocsr/provider.py::STUB_WARNING` (frozen string). */
@@ -43,14 +44,14 @@ export interface OcsrCandidatePanelProps {
 }
 
 function formatConfidence(confidence: number | null): string {
-  if (confidence === null) return 'not reported'
+  if (confidence === null) return t('not reported')
   return `${Math.round(confidence * 100)}%`
 }
 
 export function OcsrCandidatePanel({
   candidate,
   imageSrc = null,
-  imageAlt = 'Source crop',
+  imageAlt,
   candidateSvg = null,
   failure = null,
   pending = false,
@@ -58,16 +59,18 @@ export function OcsrCandidatePanel({
   onBackToEditor,
   onRetry,
 }: OcsrCandidatePanelProps) {
+  useLang() // re-render on language change
+  const alt = imageAlt ?? t('Source crop')
   if (pending) {
     return (
       <section className="ocsr-panel" data-testid="ocsr-panel" data-state="pending" aria-label="OCSR">
         <p className="ocsr-status" role="status" data-testid="ocsr-pending">
-          Recognizing structure…
+          {t('Recognizing structure…')}
         </p>
         {onBackToEditor ? (
           <div className="ocsr-actions">
             <button type="button" onClick={onBackToEditor} data-testid="ocsr-back">
-              Back to editor
+              {t('Back to editor')}
             </button>
           </div>
         ) : null}
@@ -77,9 +80,9 @@ export function OcsrCandidatePanel({
 
   if (failure) {
     return (
-      <section className="ocsr-panel" data-testid="ocsr-panel" data-state="error" role="alert" aria-label="OCSR error">
+      <section className="ocsr-panel" data-testid="ocsr-panel" data-state="error" role="alert" aria-label={t('OCSR error')}>
         <header className="ocsr-header">
-          <h3 className="ocsr-title">Recognition failed</h3>
+          <h3 className="ocsr-title">{t('Recognition failed')}</h3>
           <code className="ocsr-code" data-testid="ocsr-error-code">
             {failure.code}
           </code>
@@ -88,17 +91,17 @@ export function OcsrCandidatePanel({
           {failure.message}
         </p>
         <p className="ocsr-hint">
-          The reaction is unchanged. Adjust the selection or return to the editor — nothing was saved.
+          {t('The reaction is unchanged. Adjust the selection or return to the editor — nothing was saved.')}
         </p>
         <div className="ocsr-actions">
           {onRetry ? (
             <button type="button" onClick={onRetry} data-testid="ocsr-retry">
-              Try again
+              {t('Try again')}
             </button>
           ) : null}
           {onBackToEditor ? (
             <button type="button" className="ocsr-primary" onClick={onBackToEditor} data-testid="ocsr-back">
-              Back to editor
+              {t('Back to editor')}
             </button>
           ) : null}
         </div>
@@ -110,12 +113,12 @@ export function OcsrCandidatePanel({
     return (
       <section className="ocsr-panel" data-testid="ocsr-panel" data-state="empty" aria-label="OCSR">
         <p className="ocsr-status" data-testid="ocsr-empty">
-          No candidate yet. Paste a screenshot or select a box on the crop.
+          {t('No candidate yet. Paste a screenshot or select a box on the crop.')}
         </p>
         {onBackToEditor ? (
           <div className="ocsr-actions">
             <button type="button" onClick={onBackToEditor} data-testid="ocsr-back">
-              Back to editor
+              {t('Back to editor')}
             </button>
           </div>
         ) : null}
@@ -127,25 +130,24 @@ export function OcsrCandidatePanel({
   const molblock = candidate.structure.molblock_v3000
 
   return (
-    <section className="ocsr-panel" data-testid="ocsr-panel" data-state="candidate" aria-label="OCSR candidate">
+    <section className="ocsr-panel" data-testid="ocsr-panel" data-state="candidate" aria-label={t('OCSR candidate')}>
       {isStub ? (
         <p className="ocsr-stub-banner" role="alert" data-testid="ocsr-stub-warning">
-          STUB RESULT — no real model was run. This structure is a deterministic placeholder; do not treat it as a
-          recognition result.
+          {t('STUB RESULT — no real model was run. This structure is a deterministic placeholder; do not treat it as a recognition result.')}
         </p>
       ) : null}
 
       <div className="ocsr-columns">
         <figure className="ocsr-figure" data-testid="ocsr-source">
-          <figcaption>Source image</figcaption>
+          <figcaption>{t('Source image')}</figcaption>
           {imageSrc ? (
-            <img className="ocsr-image" src={imageSrc} alt={imageAlt} />
+            <img className="ocsr-image" src={imageSrc} alt={alt} />
           ) : (
-            <p className="ocsr-missing">No image attached</p>
+            <p className="ocsr-missing">{t('No image attached')}</p>
           )}
         </figure>
         <figure className="ocsr-figure" data-testid="ocsr-candidate">
-          <figcaption>Candidate</figcaption>
+          <figcaption>{t('Candidate')}</figcaption>
           {candidateSvg ? (
             <div
               className="ocsr-svg"
@@ -158,26 +160,26 @@ export function OcsrCandidatePanel({
               {molblock}
             </pre>
           ) : (
-            <p className="ocsr-missing">No structure returned</p>
+            <p className="ocsr-missing">{t('No structure returned')}</p>
           )}
         </figure>
       </div>
 
       <dl className="ocsr-meta">
         <div>
-          <dt>Provider</dt>
+          <dt>{t('Provider')}</dt>
           <dd data-testid="ocsr-provider">{candidate.provider}</dd>
         </div>
         <div>
-          <dt>Confidence</dt>
+          <dt>{t('Confidence')}</dt>
           <dd data-testid="ocsr-confidence">{formatConfidence(candidate.confidence)}</dd>
         </div>
         <div>
-          <dt>Coordinates</dt>
+          <dt>{t('Coordinates')}</dt>
           <dd data-testid="ocsr-coordinate-origin">{candidate.structure.coordinate_origin}</dd>
         </div>
         <div>
-          <dt>Input SHA-256</dt>
+          <dt>{t('Input SHA-256')}</dt>
           <dd className="ocsr-digest" data-testid="ocsr-input-sha256">
             {candidate.input_sha256}
           </dd>
@@ -185,7 +187,7 @@ export function OcsrCandidatePanel({
       </dl>
 
       <div className="ocsr-warnings" data-testid="ocsr-warnings">
-        <h4 className="ocsr-h4">Warnings ({candidate.warnings.length})</h4>
+        <h4 className="ocsr-h4">{t('Warnings ({n})', { n: candidate.warnings.length })}</h4>
         {candidate.warnings.length > 0 ? (
           <ul>
             {candidate.warnings.map((warning, index) => (
@@ -193,7 +195,7 @@ export function OcsrCandidatePanel({
             ))}
           </ul>
         ) : (
-          <p className="ocsr-missing">None</p>
+          <p className="ocsr-missing">{t('None')}</p>
         )}
       </div>
 
@@ -207,17 +209,16 @@ export function OcsrCandidatePanel({
             if (molblock) loadCandidate(molblock)
           }}
         >
-          Load into editor
+          {t('Load into editor')}
         </button>
         {onBackToEditor ? (
           <button type="button" onClick={onBackToEditor} data-testid="ocsr-back">
-            Back to editor
+            {t('Back to editor')}
           </button>
         ) : null}
       </div>
       <p className="ocsr-hint">
-        Loading only puts the candidate into the editor. Nothing is saved until a reviewer saves the structure, so the
-        reaction version does not change.
+        {t('Loading only puts the candidate into the editor. Nothing is saved until a reviewer saves the structure, so the reaction version does not change.')}
       </p>
     </section>
   )

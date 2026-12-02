@@ -10,6 +10,7 @@
  * retry button and swallows nothing else.
  */
 import { svgDataUri } from '../evidence/svgData'
+import { t, useLang } from '../i18n'
 
 export type PreviewStatus = 'idle' | 'loading' | 'ready' | 'error'
 
@@ -23,21 +24,22 @@ export interface StructurePreviewProps {
 }
 
 export function StructurePreview({ status, svg, smiles, error, onRetry }: StructurePreviewProps) {
+  useLang() // re-render on language change
   return (
-    <section className="editor-pane" data-testid="editor-preview" aria-label="Current structure in the database">
+    <section className="editor-pane" data-testid="editor-preview" aria-label={t('Current structure in the database')}>
       <header className="editor-pane-head">
-        <h4 className="editor-h4">In the card</h4>
+        <h4 className="editor-h4">{t('In the card')}</h4>
         <span className="editor-muted" data-testid="editor-preview-smiles">
-          {smiles ?? 'no SMILES'}
+          {smiles ?? t('no SMILES')}
         </span>
       </header>
       <div className="editor-preview-body" data-testid="editor-preview-body">
-        {status === 'loading' ? <p className="editor-muted">Rendering the stored structure…</p> : null}
+        {status === 'loading' ? <p className="editor-muted">{t('Rendering the stored structure…')}</p> : null}
         {status === 'error' ? (
           <div className="editor-error" role="alert" data-testid="editor-preview-error">
-            <p>{error ?? 'The stored structure could not be rendered.'}</p>
+            <p>{error ?? t('The stored structure could not be rendered.')}</p>
             <button type="button" className="cx-btn" data-testid="editor-preview-retry" onClick={onRetry}>
-              Retry
+              {t('Retry')}
             </button>
           </div>
         ) : null}
@@ -45,13 +47,13 @@ export function StructurePreview({ status, svg, smiles, error, onRetry }: Struct
           <img
             className="editor-preview-img"
             data-testid="editor-preview-img"
-            alt="Server depiction of the stored structure"
+            alt={t('Server depiction of the stored structure')}
             src={svgDataUri(svg)}
           />
         ) : null}
         {status === 'idle' ? (
           <p className="editor-muted" data-testid="editor-preview-idle">
-            No stored structure to compare against.
+            {t('No stored structure to compare against.')}
           </p>
         ) : null}
       </div>

@@ -13,6 +13,7 @@ import { useState } from 'react'
 import type { DecisionTag } from '../../../../contracts/v2/model'
 import { DECISION_TAGS } from '../../../../contracts/v2/model'
 import type { DeckIntent } from './commands'
+import { t, useLang } from '../i18n'
 
 const NEEDS_FIX_TAGS: DecisionTag[] = ['structure', 'conditions', 'outcome', 'evidence']
 const REJECT_TAGS: DecisionTag[] = [...DECISION_TAGS]
@@ -28,6 +29,7 @@ export function FlagMenu({
   onChoose: (choice: FlagMenuChoice) => void
   onClose: () => void
 }) {
+  useLang() // re-render on language change
   const [note, setNote] = useState('')
   const trimmed = note.trim()
 
@@ -37,30 +39,30 @@ export function FlagMenu({
         className="deck-dialog"
         role="dialog"
         aria-modal="true"
-        aria-label={`Abnormality menu for entry ${entryLabel}`}
+        aria-label={t('Abnormality menu for entry {label}', { label: entryLabel })}
         data-testid="flag-menu"
       >
         <header className="deck-dialog-head">
-          <h3 className="deck-h3">Entry {entryLabel} — what is wrong?</h3>
+          <h3 className="deck-h3">{t('Entry {label} — what is wrong?', { label: entryLabel })}</h3>
           <button type="button" className="cx-btn" data-testid="flag-menu-close" onClick={onClose}>
-            Close (Esc)
+            {t('Close (Esc)')}
           </button>
         </header>
 
         <label className="cx-field">
-          <span className="cx-label">Note (optional)</span>
+          <span className="cx-label">{t('Note (optional)')}</span>
           <input
             className="cx-input"
             data-testid="flag-note"
             value={note}
-            placeholder="What exactly needs fixing?"
+            placeholder={t('What exactly needs fixing?')}
             onChange={(event) => setNote(event.target.value)}
           />
         </label>
 
         <section className="flag-group" data-testid="flag-group-needs-fix">
-          <h4 className="deck-h4">needs_fix (待修) — stays in the queue</h4>
-          <p className="cx-muted">Marks the entry `flagged` so the extraction can be repaired and re-reviewed.</p>
+          <h4 className="deck-h4">{t('needs_fix (待修) — stays in the queue')}</h4>
+          <p className="cx-muted">{t('Marks the entry `flagged` so the extraction can be repaired and re-reviewed.')}</p>
           <div className="flag-buttons">
             {NEEDS_FIX_TAGS.map((tag) => (
               <button
@@ -77,8 +79,8 @@ export function FlagMenu({
         </section>
 
         <section className="flag-group" data-testid="flag-group-reject">
-          <h4 className="deck-h4">reject (排除) — out of scope</h4>
-          <p className="cx-muted">Marks the entry `rejected`; it no longer counts as pending work.</p>
+          <h4 className="deck-h4">{t('reject (排除) — out of scope')}</h4>
+          <p className="cx-muted">{t('Marks the entry `rejected`; it no longer counts as pending work.')}</p>
           <div className="flag-buttons">
             {REJECT_TAGS.map((tag) => (
               <button

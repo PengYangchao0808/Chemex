@@ -7,6 +7,7 @@
  * lets the gate assert "keyboard, button and swipe produce the same command".
  */
 import type { Checks, DecisionTag, Edit } from '../../../../contracts/v2/model'
+import { t } from '../i18n'
 
 export type DeckIntent =
   /** D / → / swipe right: approve the four explicitly reviewed checks. */
@@ -157,12 +158,12 @@ export const CHECK_KEYS = ['structures', 'conditions', 'outcomes', 'provenance']
 export function validateVerifyChecks(checks: Checks, validEvidenceIds: ReadonlySet<string>): string | null {
   for (const key of CHECK_KEYS) {
     const check = checks[key]
-    if (!check || check.result === 'unchecked') return `Choose a result for ${key} before verifying.`
-    if (check.result === 'needs_fix') return `Resolve ${key} (currently needs_fix) before verifying.`
+    if (!check || check.result === 'unchecked') return t('Choose a result for {key} before verifying.', { key })
+    if (check.result === 'needs_fix') return t('Resolve {key} (currently needs_fix) before verifying.', { key })
     const unknown = check.evidence_ids.filter((id) => !validEvidenceIds.has(id))
-    if (unknown.length > 0) return `${key} references evidence that is not on this card: ${unknown.join(', ')}.`
+    if (unknown.length > 0) return t('{key} references evidence that is not on this card: {ids}.', { key, ids: unknown.join(', ') })
     if (check.evidence_ids.length === 0 && !check.reason?.trim()) {
-      return `${key} has no evidence selected; enter an explicit reason.`
+      return t('{key} has no evidence selected; enter an explicit reason.', { key })
     }
   }
   return null

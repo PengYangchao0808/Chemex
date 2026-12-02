@@ -9,6 +9,7 @@
  * feature — the two paths share the contract `Mol`, not code.
  */
 import type { Mol } from '../../../../contracts/v2/model'
+import { t } from '../i18n'
 
 export type TextCopyTarget = 'smiles' | 'molfile'
 
@@ -49,8 +50,8 @@ export function buildCopyText(mol: Mol, target: TextCopyTarget): string {
     throw new ClipboardTextError(
       'structure_has_no_text',
       target === 'smiles'
-        ? 'structure carries no canonical_smiles to copy'
-        : 'structure carries no molblock_v3000 to copy',
+        ? t('structure carries no canonical_smiles to copy')
+        : t('structure carries no molblock_v3000 to copy'),
     )
   }
   return target === 'smiles' ? text.trim() : text
@@ -80,7 +81,7 @@ export async function copyStructureAsText(
   if (!clipboard || typeof clipboard.writeText !== 'function') {
     throw new ClipboardTextError(
       'clipboard_unavailable',
-      'navigator.clipboard.writeText is unavailable (requires a secure context and clipboard permission)',
+      t('navigator.clipboard.writeText is unavailable (requires a secure context and clipboard permission)'),
     )
   }
   try {
@@ -88,7 +89,7 @@ export async function copyStructureAsText(
   } catch (error) {
     throw new ClipboardTextError(
       'write_failed',
-      `clipboard write rejected: ${error instanceof Error ? error.message : String(error)}`,
+      t('clipboard write rejected: {reason}', { reason: error instanceof Error ? error.message : String(error) }),
     )
   }
   return { text, target, bytes: new TextEncoder().encode(text).length }

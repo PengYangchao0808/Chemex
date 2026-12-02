@@ -11,6 +11,7 @@
  */
 import type { ErrorCode } from '../../../../../contracts/v2/api'
 import type { Claim, Id, Ref } from '../../../../../contracts/v2/model'
+import { t } from '../../i18n'
 
 /** How many events a live stream applied before the last reconnect. */
 export type LiveStatus = {
@@ -211,7 +212,7 @@ export class CloudSignalHub {
   tick(): void {
     if (this.lease.status !== 'held' && this.lease.status !== 'other') return
     if (this.lease.status === 'held' && this.remainingSeconds(this.lease.expires_at) <= 0) {
-      this.leaseLost('The review lease expired locally — re-claim the paper to submit.')
+      this.leaseLost(t('The review lease expired locally — re-claim the paper to submit.'))
       return
     }
     this.emitState()

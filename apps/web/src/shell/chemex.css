@@ -183,3 +183,7 @@ html, body {
   background: #ffebe9; color: #82071e; font-size: 0.84rem; overflow-wrap: anywhere;
 }
 .cx-error p { margin: 0; }
+
+.cx-lang { margin-left: auto; font-size: 12px; color: #555; white-space: nowrap; }
+.cx-lang-select { font: inherit; padding: 1px 4px; }
+.cx-header { flex-wrap: wrap; gap: 4px 12px; }

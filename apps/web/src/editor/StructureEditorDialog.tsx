@@ -17,6 +17,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ClipboardPayload, Mol, Participant, Reaction, StructureCandidate } from '../../../../contracts/v2/model'
+import { t, useLang } from '../i18n'
 import {
   clearEditorDraft, defaultEditorDraftStorage, loadEditorDraft, saveEditorDraft, type EditorDraft,
 } from './draft'
@@ -77,6 +78,7 @@ export function StructureEditorDialog({
   loadKetcher, staticResourcesUrl = '/ketcher/', initialCandidate = null,
   draftStorage, actorId = 'local-dev',
 }: StructureEditorDialogProps) {
+  useLang() // re-render on language change
   const reactionId = reaction.reaction_id
   const participantId = participant?.participant_id ?? null
   // The version the reviewer was looking at when the dialog opened. The deck owns
@@ -98,10 +100,10 @@ export function StructureEditorDialog({
   )
   const [banner, setBanner] = useState<string | null>(() => {
     if (initialCandidate && initialCandidate.block) {
-      return `Loaded a candidate from the ${initialCandidate.source} flow —review it before saving.`
+      return t('Loaded a candidate from the {source} flow —review it before saving.', { source: initialCandidate.source })
     }
     const restored = loadEditorDraft(storage, reactionId, participantId)
-    return restored ? 'Draft restored from this session. It is not saved until you press “Save structure”' : null
+    return restored ? t('Draft restored from this session. It is not saved until you press “Save structure”') : null
   })
 
   const [saving, setSaving] = useState(false)
@@ -132,13 +134,13 @@ export function StructureEditorDialog({
   useEffect(() => {
     if (!initialCandidate) return
     const block = initialCandidate.block || EMPTY_V3000_MOLBLOCK
-    setBanner(`Loaded a candidate from the ${initialCandidate.source} flow — review it before saving.`)
+    setBanner(t('Loaded a candidate from the {source} flow — review it before saving.', { source: initialCandidate.source }))
     if (ketcher.api && ketcher.status === 'ready' && startBlock !== null) {
       // The canvas is already up: load the candidate into it instead of
       // remounting Indigo (and instead of re-keying this dialog, which used to
       // unmount one Ketcher root while React was committing the next one).
       void ketcher.api.setMolecule(block).catch((cause: unknown) => {
-        setSaveError(describeEditorError(cause, 'The pasted structure could not be loaded into the editor.'))
+        setSaveError(describeEditorError(cause, t('The pasted structure could not be loaded into the editor.')))
       })
       return
     }
@@ -165,7 +167,7 @@ export function StructureEditorDialog({
     void importKetcher()
       .then((resolved) => setLoader(() => resolved))
       .catch((cause: unknown) => {
-        setLoaderError(describeEditorError(cause, 'The structure editor bundle could not be downloaded.'))
+        setLoaderError(describeEditorError(cause, t('The structure editor bundle could not be downloaded.')))
       })
   }, [effectiveLoader])
 
@@ -193,7 +195,7 @@ export function StructureEditorDialog({
       .catch((cause: unknown) => {
         if (cancelled) return
         setPreviewSvg(null)
-        setPreviewError(describeEditorError(cause, 'The stored structure could not be rendered.'))
+        setPreviewError(describeEditorError(cause, t('The stored structure could not be rendered.')))
         setPreviewStatus('error')
       })
     return () => {
@@ -253,11 +255,11 @@ export function StructureEditorDialog({
 
   const save = useCallback(async (): Promise<void> => {
     if (!ketcher.api) {
-      setSaveError('The editor is still starting —try again in a moment.')
+      setSaveError(t('The editor is still starting —try again in a moment.'))
       return
     }
     if (participantId === null) {
-      setSaveError('No participant is focused, so there is nothing to attach this structure to.')
+      setSaveError(t('No participant is focused, so there is nothing to attach this structure to.'))
       return
     }
     setSaving(true)
@@ -287,7 +289,7 @@ export function StructureEditorDialog({
       if (block) keepDraft(block)
       const fallback = cause instanceof EditorError
         ? cause.message
-        : `The structure was not saved (${actorId}). Your draft is kept; retry when the service is back.`
+        : t('The structure was not saved ({actor}). Your draft is kept; retry when the service is back.', { actor: actorId })
       setSaveError(describeEditorError(cause, fallback))
     } finally {
       setSaving(false)
@@ -305,14 +307,14 @@ export function StructureEditorDialog({
     <div className="editor-dialog" data-testid="structure-editor" data-ketcher-status={ketcher.status}>
       <div className="editor-toolbar">
         <span className="editor-muted" data-testid="editor-target">
-          {participantId ? `participant ${participantId}` : 'no participant focused'}
+          {participantId ? t('participant {id}', { id: participantId }) : t('no participant focused')}
         </span>
-        <span className="editor-muted" data-testid="editor-version">card v{reaction.version}</span>
+        <span className="editor-muted" data-testid="editor-version">{t('card v{version}', { version: reaction.version })}</span>
         <span className="editor-muted" data-testid="editor-draft-state">
-          {draft ? 'draft kept' : 'no draft'}
+          {draft ? t('draft kept') : t('no draft')}
         </span>
         <label className="editor-evidence" data-testid="editor-evidence-label">
-          {' cites '}
+          {` ${t('cites')} `}
           <select
             multiple
             data-testid="editor-evidence"
@@ -321,7 +323,7 @@ export function StructureEditorDialog({
           >
             {evidenceOptions.map((id) => <option value={id} key={id}>{id}</option>)}
           </select>
-          {evidenceIds.length === 0 ? <span className="editor-banner editor-banner-warn">no evidence cited — the save will be refused</span> : null}
+          {evidenceIds.length === 0 ? <span className="editor-banner editor-banner-warn">{t('no evidence cited — the save will be refused')}</span> : null}
         </label>
       </div>
 
@@ -330,13 +332,12 @@ export function StructureEditorDialog({
       ) : null}
       {stale ? (
         <p className="editor-banner editor-banner-warn" role="alert" data-testid="editor-stale">
-          This card moved to v{reaction.version} while you were drawing. Your draft is kept — reload the
-          server structure to compare, or save again to retry against the new version.
+          {t('This card moved to v{version} while you were drawing. Your draft is kept — reload the server structure to compare, or save again to retry against the new version.', { version: reaction.version })}
         </p>
       ) : null}
       {savedCandidate ? (
         <p className="editor-muted" data-testid="editor-candidate">
-          parsed: {describeStructure(savedCandidate)}
+          {t('parsed: {structure}', { structure: describeStructure(savedCandidate) })}
         </p>
       ) : null}
 
@@ -348,9 +349,9 @@ export function StructureEditorDialog({
           error={previewError}
           onRetry={() => setPreviewAttempt((value) => value + 1)}
         />
-        <section className="editor-pane" data-testid="editor-canvas-pane" aria-label="Structure editor">
+        <section className="editor-pane" data-testid="editor-canvas-pane" aria-label={t('Structure editor')}>
           <header className="editor-pane-head">
-            <h4 className="editor-h4">Editing</h4>
+            <h4 className="editor-h4">{t('Editing')}</h4>
             <span className="editor-muted" data-testid="editor-ketcher-status">{ketcher.status}</span>
           </header>
           <div className="editor-canvas-body">
@@ -364,13 +365,14 @@ export function StructureEditorDialog({
                     ketcher.retry()
                   }}
                 >
-                  Retry
+                  {t('Retry')}
                 </button>
               </div>
             ) : null}
             {ketcher.status === 'mounting' ? (
               <p className="editor-muted" data-testid="editor-loading">
-                Loading the structure editor (Indigo WASM)…              </p>
+                {t('Loading the structure editor (Indigo WASM)…')}
+              </p>
             ) : null}
             <div className="editor-canvas-host" ref={hostRef} data-testid="ketcher-host" />
           </div>
@@ -386,19 +388,19 @@ export function StructureEditorDialog({
           type="button" className="cx-btn cx-btn-primary" data-testid="editor-save"
           disabled={saving || !editorReady} onClick={() => void save()}
         >
-          {saving ? 'Saving…' : 'Save structure'}
+          {saving ? t('Saving…') : t('Save structure')}
         </button>
         <button
           type="button" className="cx-btn" data-testid="editor-close"
           onClick={() => void requestClose()}
         >
-          Close (Esc)
+          {t('Close (Esc)')}
         </button>
       </footer>
 
       {pendingBlock !== null ? (
         <div className="editor-confirm" role="dialog" aria-modal="true" data-testid="editor-discard-prompt">
-          <p>You have unsaved changes to this structure.</p>
+          <p>{t('You have unsaved changes to this structure.')}</p>
           <div className="editor-confirm-actions">
             <button
               type="button" className="cx-btn cx-btn-primary" data-testid="editor-keep-draft"
@@ -407,7 +409,7 @@ export function StructureEditorDialog({
                 finishClose()
               }}
             >
-              Keep draft
+              {t('Keep draft')}
             </button>
             <button
               type="button" className="cx-btn" data-testid="editor-discard"
@@ -418,7 +420,7 @@ export function StructureEditorDialog({
                 finishClose()
               }}
             >
-              Discard
+              {t('Discard')}
             </button>
           </div>
         </div>

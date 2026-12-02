@@ -8,6 +8,7 @@
  * version. Keeping that boundary means W2-B cannot invent a second write path.
  */
 import type { Mol, Participant, StructureCandidate } from '../../../../contracts/v2/model'
+import { t } from '../i18n'
 import { EditorError } from './errors'
 import type { StructureEdit } from './types'
 
@@ -47,12 +48,12 @@ export function isV3000Molfile(block: string): boolean {
 
 export function assertSaveableMolfile(block: string): void {
   if (typeof block !== 'string' || block.trim() === '') {
-    throw new EditorError('empty_structure', 'The editor returned an empty structure — draw or paste a molecule first.')
+    throw new EditorError('empty_structure', t('The editor returned an empty structure — draw or paste a molecule first.'))
   }
   if (!isV3000Molfile(block)) {
     throw new EditorError(
       'not_v3000',
-      'The editor returned a V2000 molfile. Save again after reopening the structure editor.',
+      t('The editor returned a V2000 molfile. Save again after reopening the structure editor.'),
     )
   }
 }
@@ -75,16 +76,16 @@ export function buildStructureEdit(options: {
 }): StructureEdit {
   const { participantId, candidate } = options
   if (participantId.trim() === '') {
-    throw new EditorError('empty_structure', 'No participant is focused — choose a participant before editing its structure.')
+    throw new EditorError('empty_structure', t('No participant is focused — choose a participant before editing its structure.'))
   }
   if (!candidate.structure) {
-    throw new EditorError('parse_failed', 'The structure service returned no structure for this molfile.')
+    throw new EditorError('parse_failed', t('The structure service returned no structure for this molfile.'))
   }
   const evidenceIds = [...new Set(options.evidenceIds.filter((id) => id.trim() !== ''))]
   if (evidenceIds.length === 0) {
     throw new EditorError(
       'evidence_required',
-      'Cite at least one evidence entry for the edited structure before saving.',
+      t('Cite at least one evidence entry for the edited structure before saving.'),
     )
   }
   return {
@@ -104,6 +105,6 @@ export function describeStructure(candidate: StructureCandidate): string {
   const smiles = candidate.structure.canonical_smiles
   if (smiles && smiles.trim() !== '') return smiles
   const mol = candidate.structure.molblock_v3000
-  if (mol) return `${mol.split('\n').length} lines of V3000 molfile`
-  return 'unresolved structure'
+  if (mol) return t('{n} lines of V3000 molfile', { n: mol.split('\n').length })
+  return t('unresolved structure')
 }

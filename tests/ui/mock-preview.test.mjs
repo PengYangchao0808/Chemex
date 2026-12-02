@@ -110,12 +110,12 @@ test('the V0.2.0 workbench is an explicit, reversible opt-in; V1 stays the defau
   const switched = register(v2)[0];
   assert.deepEqual(switched.options, { name: 'main', key: 'chemdata-review-v2' });
   const tree = switched.component();
-  assert.match(textOf(tree), /ChemEx v0\.2\.0 workbench/);
+  assert.match(textOf(tree), /ChemEx v0\.2\.0 工作台/);
   const frames = collect(tree, 'iframe');
   assert.equal(frames.length, 1);
   assert.equal(frames[0].props.src, 'http://127.0.0.1:8765/');
-  const back = collect(tree, 'button').find((node) => textOf(node) === 'Back to V1 workbench');
-  assert.ok(back, 'the V0.2.0 panel offers an explicit way back');
+  const back = collect(tree, 'button').find((node) => textOf(node) === '返回 V1 工作台');
+  assert.ok(back, 'the V0.2.0 panel offers an explicit way back (in Chinese)');
   back.props.onClick();
   assert.equal(v2.reloads(), 1, 'leaving V0.2.0 reloads the host once');
 });

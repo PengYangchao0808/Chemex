@@ -8,6 +8,7 @@
  */
 import type { Field, Reaction } from '../../../../contracts/v2/model'
 import { fieldOriginLabel, fieldStateLabel } from './anchors'
+import { t, useLang } from '../i18n'
 
 function stateClass<T>(field: Field<T>): string {
   return `ev-state ev-state-${field.state}`
@@ -32,7 +33,7 @@ function FieldRow<T>({
         </span>
         <span className="field-text">
           {field.value === null
-            ? (field.origin === 'unknown' ? '—' : `— (origin: ${fieldOriginLabel(field)})`)
+            ? (field.origin === 'unknown' ? '—' : t('— (origin: {origin})', { origin: fieldOriginLabel(field) }))
             : render
               ? render(field.value)
               : JSON.stringify(field.value)}
@@ -43,13 +44,13 @@ function FieldRow<T>({
           type="button"
           className="ev-link"
           data-testid={`${testId}-evidence`}
-          aria-label={`${label}: ${evidenceCount} evidence item(s)`}
+          aria-label={t('{label}: {n} evidence item(s)', { label, n: evidenceCount })}
           onClick={() => onFocusEvidence?.(field.evidence_ids)}
         >
-          ⚑ {evidenceCount} evidence
+          ⚑ {t('{n} evidence', { n: evidenceCount })}
         </button>
       ) : (
-        <span className="ev-link ev-link-empty" title="no evidence reference recorded">no evidence</span>
+        <span className="ev-link ev-link-empty" title={t('no evidence reference recorded')}>{t('no evidence')}</span>
       )}
     </div>
   )
@@ -57,14 +58,17 @@ function FieldRow<T>({
 
 function participantSummary(reaction: Reaction): string {
   const describe = (bucket: Reaction['products']) => bucket
-    .map((participant) => `${participant.label ?? participant.participant_id} (${participant.structure.state})`)
+    .map((participant) => t('{name} ({state})', {
+      name: participant.label ?? participant.participant_id,
+      state: t(participant.structure.state),
+    }))
     .join(', ')
   const parts = [
-    describe(reaction.reactants) ? `substrates: ${describe(reaction.reactants)}` : null,
-    describe(reaction.reagents) ? `reagents: ${describe(reaction.reagents)}` : null,
-    describe(reaction.products) ? `products: ${describe(reaction.products)}` : null,
+    describe(reaction.reactants) ? t('substrates: {list}', { list: describe(reaction.reactants) }) : null,
+    describe(reaction.reagents) ? t('reagents: {list}', { list: describe(reaction.reagents) }) : null,
+    describe(reaction.products) ? t('products: {list}', { list: describe(reaction.products) }) : null,
   ].filter((part): part is string => part !== null)
-  return parts.length > 0 ? parts.join(' · ') : 'no participants recorded'
+  return parts.length > 0 ? parts.join(' · ') : t('no participants recorded')
 }
 
 export function FieldsPanel({
@@ -75,70 +79,71 @@ export function FieldsPanel({
   onEditStructure: (participantId: string) => void
   onEditConditions: () => void
 }) {
+  useLang() // re-render on language change
   const firstStructureTarget = [...reaction.products, ...reaction.reactants][0] ?? null
   return (
-    <section className="deck-panel" data-testid="fields-panel" aria-label="Fields">
-      <h3 className="deck-h3">Fields</h3>
+    <section className="deck-panel" data-testid="fields-panel" aria-label={t('Fields')}>
+      <h3 className="deck-h3">{t('Fields')}</h3>
       <FieldRow
-        label="Description" field={reaction.description} testId="field-description"
+        label={t('Description')} field={reaction.description} testId="field-description"
         render={(value) => value} onFocusEvidence={onFocusEvidence}
       />
       <div className="field-row" data-testid="field-participants">
-        <span className="field-label">Participants</span>
+        <span className="field-label">{t('Participants')}</span>
         <span className="field-value">
           <span className="field-text">{participantSummary(reaction)}</span>
           <button
             type="button"
             className="cx-btn ev-edit"
             data-testid="field-structure-edit"
-            aria-label="Open the focused molecule editor (E)"
+            aria-label={t('Open the focused molecule editor (E)')}
             onClick={() => onEditStructure(firstStructureTarget?.participant_id ?? '')}
           >
-            Edit molecule (E)
+            {t('Edit molecule (E)')}
           </button>
         </span>
       </div>
       <button type="button" className="cx-btn" data-testid="field-conditions-edit" onClick={onEditConditions}>
-        Edit conditions
+        {t('Edit conditions')}
       </button>
       <FieldRow
-        label="Temperature" field={reaction.conditions.temperature} testId="field-temperature"
+        label={t('Temperature')} field={reaction.conditions.temperature} testId="field-temperature"
         render={(qty) => `${qty.raw}${qty.unit ? ` ${qty.unit}` : ''}${qty.operator && qty.operator !== '=' ? ` (${qty.operator})` : ''}`}
         onFocusEvidence={onFocusEvidence}
       />
       <FieldRow
-        label="Time" field={reaction.conditions.time} testId="field-time"
+        label={t('Time')} field={reaction.conditions.time} testId="field-time"
         render={(qty) => `${qty.raw}${qty.unit ? ` ${qty.unit}` : ''}`}
         onFocusEvidence={onFocusEvidence}
       />
       <FieldRow
-        label="Concentration" field={reaction.conditions.concentration} testId="field-concentration"
+        label={t('Concentration')} field={reaction.conditions.concentration} testId="field-concentration"
         render={(qty) => `${qty.raw}${qty.unit ? ` ${qty.unit}` : ''}`}
         onFocusEvidence={onFocusEvidence}
       />
       <FieldRow
-        label="Solvents" field={reaction.conditions.solvents} testId="field-solvents"
+        label={t('Solvents')} field={reaction.conditions.solvents} testId="field-solvents"
         render={(solvents) => solvents.map((solvent) => solvent.name).join(', ')}
         onFocusEvidence={onFocusEvidence}
       />
       <FieldRow
-        label="Equivalents" field={reaction.conditions.equivalents} testId="field-equivalents"
+        label={t('Equivalents')} field={reaction.conditions.equivalents} testId="field-equivalents"
         render={(items) => items
           .map((item) => `${item.label}${item.amount ? ` ${item.amount.raw}${item.amount.unit ? ` ${item.amount.unit}` : ''}` : ''}`)
           .join(', ')}
         onFocusEvidence={onFocusEvidence}
       />
       <FieldRow
-        label="Atmosphere" field={reaction.conditions.atmosphere} testId="field-atmosphere"
+        label={t('Atmosphere')} field={reaction.conditions.atmosphere} testId="field-atmosphere"
         render={(value) => value} onFocusEvidence={onFocusEvidence}
       />
       {reaction.outcomes.map((outcome) => (
         <FieldRow
           key={outcome.outcome_id}
-          label={`Outcome (${outcome.role})`}
+          label={t('Outcome ({role})', { role: outcome.role })}
           field={outcome.yield}
           testId={`field-outcome-${outcome.outcome_id}`}
-          render={(value) => `${value.measure.raw} · basis ${value.basis} · scope ${value.scope}`}
+          render={(value) => t('{raw} · basis {basis} · scope {scope}', { raw: value.measure.raw, basis: value.basis, scope: value.scope })}
           onFocusEvidence={onFocusEvidence}
         />
       ))}

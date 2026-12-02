@@ -3099,11 +3099,11 @@ var WORKBENCH_CSS = [
     function V2Workbench() {
       return h('div', { className: 'cdw-v2-host', style: { display: 'flex', flexDirection: 'column', height: '100%', minHeight: '0' } },
         h('div', { className: 'cdw-v2-bar', style: { display: 'flex', gap: '8px', alignItems: 'center', padding: '4px 8px', fontSize: '12px' } },
-          h('span', null, 'ChemEx v0.2.0 workbench (V0.2.0 sidebar preview)'),
-          h('button', { type: 'button', className: 'cdw-btn', onClick: exitV2 }, 'Back to V1 workbench')
+          h('span', null, 'ChemEx v0.2.0 工作台（V0.2.0 侧栏预览）'),
+          h('button', { type: 'button', className: 'cdw-btn', onClick: exitV2 }, '返回 V1 工作台')
         ),
         h('iframe', {
-          title: 'ChemEx v0.2.0 review workbench',
+          title: 'ChemEx v0.2.0 审核工作台',
           src: v2Url(),
           style: { flex: '1 1 auto', width: '100%', border: '0', minHeight: '0' },
         })

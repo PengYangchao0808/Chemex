@@ -8,6 +8,7 @@
  * starting block, with cancel-before-resolve guards on every async hop.
  */
 import { useCallback, useEffect, useState } from 'react'
+import { t, useLang } from '../i18n'
 import { describeEditorError } from './errors'
 import type { KetcherApi, KetcherHandle, KetcherLoader } from './types'
 
@@ -32,6 +33,7 @@ export interface UseKetcherMountOptions {
 
 export function useKetcherMount(options: UseKetcherMountOptions): KetcherMountState {
   const { hostRef, block, loadKetcher, staticResourcesUrl } = options
+  useLang() // re-render on language change
   const [attempt, setAttempt] = useState(0)
   const [status, setStatus] = useState<KetcherMountStatus>('mounting')
   const [api, setApi] = useState<KetcherApi | null>(null)
@@ -45,13 +47,13 @@ export function useKetcherMount(options: UseKetcherMountOptions): KetcherMountSt
     if (block === null) {
       setStatus('error')
       setApi(null)
-      setError('This participant has no structure yet — paste a molfile or SMILES to start one.')
+      setError(t('This participant has no structure yet — paste a molfile or SMILES to start one.'))
       return
     }
     const host = hostRef.current
     if (!host) {
       setStatus('error')
-      setError('The editor container is not mounted.')
+      setError(t('The editor container is not mounted.'))
       return
     }
 
@@ -74,7 +76,7 @@ export function useKetcherMount(options: UseKetcherMountOptions): KetcherMountSt
           onError: (cause) => {
             if (cancelled) return
             setApi(null)
-            setError(describeEditorError(cause, 'The structure editor failed to start.'))
+            setError(describeEditorError(cause, t('The structure editor failed to start.')))
             setStatus('error')
           },
         })
@@ -83,7 +85,7 @@ export function useKetcherMount(options: UseKetcherMountOptions): KetcherMountSt
       } catch (cause) {
         if (cancelled) return
         setApi(null)
-        setError(describeEditorError(cause, 'The structure editor could not be loaded.'))
+        setError(describeEditorError(cause, t('The structure editor could not be loaded.')))
         setStatus('error')
       }
     }

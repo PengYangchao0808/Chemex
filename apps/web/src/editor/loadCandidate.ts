@@ -14,6 +14,7 @@
  * host, a debug console) can use it too.
  */
 import type { StructureCandidate } from '../../../../contracts/v2/model'
+import { t } from '../i18n'
 import { EditorError } from './errors'
 import { molblockOf } from './structureEdit'
 import type { CandidateSource } from './types'
@@ -48,14 +49,14 @@ export function toLoadedCandidate(
   target: CandidateTarget | null = null,
 ): LoadedCandidate {
   if (!candidate || typeof candidate !== 'object' || !candidate.structure) {
-    throw new EditorError('parse_failed', 'The structure service returned no structure.')
+    throw new EditorError('parse_failed', t('The structure service returned no structure.'))
   }
   const block = molblockOf(candidate.structure) ?? ''
   const smiles = candidate.structure.canonical_smiles
   if (block.trim() === '' && (smiles === null || smiles.trim() === '')) {
     throw new EditorError(
       'parse_failed',
-      'The structure service returned a candidate without a molblock or SMILES — nothing to edit.',
+      t('The structure service returned a candidate without a molblock or SMILES — nothing to edit.'),
     )
   }
   return {

@@ -4,6 +4,7 @@
  * Links are real anchors with hash hrefs: middle-click, "open in new tab" and a
  * hard refresh all keep working without any router middleware.
  */
+import { t, useLang } from '../i18n'
 import type { Route } from './router'
 import { routeToPath } from './router'
 
@@ -13,8 +14,9 @@ export interface Crumb {
 }
 
 export function Breadcrumbs({ crumbs, testId = 'cx-breadcrumbs' }: { crumbs: Crumb[]; testId?: string }) {
+  useLang() // re-render on language change
   return (
-    <nav className="cx-crumbs" data-testid={testId} aria-label="Breadcrumb">
+    <nav className="cx-crumbs" data-testid={testId} aria-label={t('Breadcrumb')}>
       {crumbs.map((crumb, index) => {
         const last = index === crumbs.length - 1
         return (

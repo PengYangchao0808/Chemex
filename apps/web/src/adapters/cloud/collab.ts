@@ -15,6 +15,7 @@
  * holders. That fallback is visible in `W3-B.md` as the open W3-A alignment item.
  */
 import type { Counts, Id, ISOTime } from '../../../../../contracts/v2/model'
+import { t } from '../../i18n'
 import { ChemexApiError } from '../local/errors'
 import { request, type HttpContext } from '../local/http'
 
@@ -162,9 +163,11 @@ export function heldByOthers(snapshot: CollabSnapshot): PaperLeaseView[] {
 
 /** `12 entries pending · 3 verified · 2 reviewers`. */
 export function describeProgress(progress: ProjectProgress): string {
-  const parts = [`${progress.pending} pending`, `${progress.verified} verified`]
-  if (progress.flagged > 0) parts.push(`${progress.flagged} flagged`)
-  if (progress.rejected > 0) parts.push(`${progress.rejected} rejected`)
-  parts.push(`${progress.reviewers} reviewer${progress.reviewers === 1 ? '' : 's'}`)
+  const parts = [t('{n} pending', { n: progress.pending }), t('{n} verified', { n: progress.verified })]
+  if (progress.flagged > 0) parts.push(t('{n} flagged', { n: progress.flagged }))
+  if (progress.rejected > 0) parts.push(t('{n} rejected', { n: progress.rejected }))
+  parts.push(progress.reviewers === 1
+    ? t('{n} reviewer', { n: progress.reviewers })
+    : t('{n} reviewers', { n: progress.reviewers }))
   return parts.join(' · ')
 }

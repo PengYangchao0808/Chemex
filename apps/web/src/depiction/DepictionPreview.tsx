@@ -17,6 +17,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { DataAdapter } from '../../../../contracts/v2/api'
 import type { RenderRequest, RenderResult } from '../../../../contracts/v2/model'
 import { svgDataUri } from '../evidence/svgData'
+import { t, useLang } from '../i18n'
 
 export interface DepictionPreviewProps {
   /** A result already fetched by the caller (catalogue, deck, editor…). */
@@ -53,9 +54,11 @@ export function DepictionPreview({
   fallback = null,
   width = 320,
   height = 240,
-  alt = 'structure depiction',
+  alt,
   className,
 }: DepictionPreviewProps) {
+  useLang() // re-render on language change
+  const imageAlt = alt ?? t('structure depiction')
   const [status, setStatus] = useState<Status>('loading')
   const [resolved, setResolved] = useState<RenderResult | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -78,7 +81,7 @@ export function DepictionPreview({
     setResolved(null)
     if (!current) {
       setStatus('error')
-      setError('no depiction result and no render fallback was provided')
+      setError(t('no depiction result and no render fallback was provided'))
       return
     }
     let cancelled = false
@@ -88,7 +91,7 @@ export function DepictionPreview({
         if (cancelled) return
         if (!isUsableSvg(fresh.svg)) {
           setStatus('error')
-          setError('server render returned no usable SVG')
+          setError(t('server render returned no usable SVG'))
           return
         }
         setResolved(fresh)
@@ -98,7 +101,7 @@ export function DepictionPreview({
       (failure: unknown) => {
         if (cancelled) return
         setStatus('error')
-        setError(`server render failed: ${reason(failure)}`)
+        setError(t('server render failed: {reason}', { reason: reason(failure) }))
       },
     )
     return () => {
@@ -109,7 +112,7 @@ export function DepictionPreview({
   const handleImageError = () => {
     if (fallbackUsed || !fallbackRef.current) {
       setStatus('error')
-      setError('depiction cannot be drawn in this browser')
+      setError(t('depiction cannot be drawn in this browser'))
       return
     }
     setServerAttempt((value) => value + 1)
@@ -121,7 +124,7 @@ export function DepictionPreview({
   if (status === 'error' || !resolved) {
     return (
       <span className={`cx-depiction cx-depiction-error${className ? ` ${className}` : ''}`} data-testid="depiction-error" role="alert">
-        {error ?? 'depiction unavailable'}
+        {error ?? t('depiction unavailable')}
       </span>
     )
   }
@@ -132,7 +135,7 @@ export function DepictionPreview({
       data-fallback={fallbackUsed ? 'true' : 'false'}
       data-basis={resolved.depiction.basis}
       data-alignment={resolved.alignment}
-      alt={alt}
+      alt={imageAlt}
       width={width}
       height={height}
       src={svgDataUri(resolved.svg)}

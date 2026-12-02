@@ -22,6 +22,7 @@ import type { EditorSlot, EditorSlotContext } from '../deck/editorSlot'
 import { createStructureEditorSlot } from '../editor/editorSlot'
 import type { StructureEditorSlotController } from '../editor/editorSlot'
 import type { SubmitStructureEdit } from '../editor/types'
+import { t } from '../i18n'
 
 function randomOpId(): string {
   const cryptoImpl = globalThis.crypto
@@ -53,11 +54,11 @@ export function createCloudEditorSlot(
   const submitEdit: SubmitStructureEdit = async (submission) => {
     const context = opened.context
     if (!context) {
-      throw new ChemexApiError('invalid_payload', 'The structure editor lost its card context; reopen it from the card.')
+      throw new ChemexApiError('invalid_payload', t('The structure editor lost its card context; reopen it from the card.'))
     }
     const lease = cloud.lease()
     if (lease.status !== 'held' || !lease.claim) {
-      throw new ChemexApiError('claim_required', 'No review lease on this paper — re-claim it before saving a structure.')
+      throw new ChemexApiError('claim_required', t('No review lease on this paper — re-claim it before saving a structure.'))
     }
     const key = `${context.reactionId}|${submission.edit.participant_id}|${submission.expectedVersion}`
     const clientOpId = pendingStructureOps.get(key) ?? randomOpId()

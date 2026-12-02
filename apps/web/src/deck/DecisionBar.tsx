@@ -9,6 +9,7 @@
 import type { Status } from '../../../../contracts/v2/model'
 import type { DeckIntent } from './commands'
 import type { DeckDraft } from './draft'
+import { t, useLang } from '../i18n'
 import { StatusChip } from '../shell/StatusChip'
 
 function Hint({ children }: { children: string }) {
@@ -33,81 +34,82 @@ export function DecisionBar({
   onDiscardDraft: () => void
   onReclaim: () => void
 }) {
+  useLang() // re-render on language change
   // A decision needs a lease: submitting while the claim is still in flight would
   // fail on the server round-trip instead of here.
   const blocked = pending || !claimReady
   return (
-    <footer className="deck-decision-bar" data-testid="deck-decision-bar" aria-label="Decisions">
+    <footer className="deck-decision-bar" data-testid="deck-decision-bar" aria-label={t('Decisions')}>
       <div className="deck-decisions">
         <button
           type="button" className="cx-btn cx-btn-primary" data-testid="deck-verify"
-          aria-label="Verify this entry (D or right arrow)"
+          aria-label={t('Verify this entry (D or right arrow)')}
           disabled={blocked}
           onClick={() => onIntent({ kind: 'verify' })}
         >
-          Verify <Hint>D</Hint>
+          {t('Verify')} <Hint>D</Hint>
         </button>
         <button
           type="button" className="cx-btn" data-testid="deck-open-flag-menu"
-          aria-label="Open the abnormality menu (A or left arrow)"
+          aria-label={t('Open the abnormality menu (A or left arrow)')}
           disabled={blocked}
           onClick={() => onIntent({ kind: 'open-flag-menu' })}
         >
-          Abnormality <Hint>A</Hint>
+          {t('Abnormality')} <Hint>A</Hint>
         </button>
         <button
           type="button" className="cx-btn" data-testid="deck-skip"
-          aria-label="Skip this entry without writing anything (W or up arrow)"
+          aria-label={t('Skip this entry without writing anything (W or up arrow)')}
           disabled={pending}
           onClick={() => onIntent({ kind: 'skip' })}
         >
-          Skip <Hint>W</Hint>
+          {t('Skip')} <Hint>W</Hint>
         </button>
         <span className="deck-divider" aria-hidden="true" />
         <button
           type="button" className="cx-btn" data-testid="deck-prev"
-          aria-label="Previous entry (K)" disabled={pending}
+          aria-label={t('Previous entry (K)')} disabled={pending}
           onClick={() => onIntent({ kind: 'browse', direction: -1 })}
         >
-          ‹ Prev <Hint>K</Hint>
+          ‹ {t('Prev')} <Hint>K</Hint>
         </button>
         <button
           type="button" className="cx-btn" data-testid="deck-next"
-          aria-label="Next entry (J)" disabled={pending}
+          aria-label={t('Next entry (J)')} disabled={pending}
           onClick={() => onIntent({ kind: 'browse', direction: 1 })}
         >
-          Next › <Hint>J</Hint>
+          {t('Next')} › <Hint>J</Hint>
         </button>
         <button
           type="button" className="cx-btn" data-testid="deck-edit"
-          aria-label="Open the focused molecule editor (E)" disabled={blocked}
+          aria-label={t('Open the focused molecule editor (E)')} disabled={blocked}
           onClick={() => onIntent({ kind: 'open-editor' })}
         >
-          Edit molecule <Hint>E</Hint>
+          {t('Edit molecule')} <Hint>E</Hint>
         </button>
         <button
           type="button" className="cx-btn" data-testid="deck-undo"
-          aria-label="Undo my last decision (Ctrl+Z)" disabled={blocked || !canUndo}
+          aria-label={t('Undo my last decision (Ctrl+Z)')} disabled={blocked || !canUndo}
           onClick={() => onIntent({ kind: 'undo' })}
         >
-          Undo <Hint>Ctrl+Z</Hint>
+          {t('Undo')} <Hint>Ctrl+Z</Hint>
         </button>
       </div>
 
       <div className="deck-statusline">
         <StatusChip status={status} testId="deck-status" />
-        <span className="cx-muted">entry {entryLabel} · v{version}</span>
+        <span className="cx-muted">{t('entry {label} · v{version}', { label: entryLabel, version })}</span>
         {pending ? (
-          <span className="deck-saving" role="status" data-testid="deck-pending">saving… awaiting ACK</span>
+          <span className="deck-saving" role="status" data-testid="deck-pending">{t('saving… awaiting ACK')}</span>
         ) : null}
         {!claimReady && !claimLost ? (
-          <span className="cx-muted" data-testid="deck-claiming">acquiring review lease…</span>
+          <span className="cx-muted" data-testid="deck-claiming">{t('acquiring review lease…')}</span>
         ) : null}
         {claimLost ? (
           <span className="deck-failure" role="alert" data-testid="deck-claim-lost">
-            review lease lost
+            {t('review lease lost')}
             <button type="button" className="cx-btn" data-testid="deck-reclaim" onClick={onReclaim}>
-              Re-claim paper
+              {t('Re-claim paper')}
             </button>
           </span>
         ) : null}
@@ -116,12 +118,12 @@ export function DecisionBar({
         ) : null}
         {draft && !pending ? (
           <span className="deck-draft" data-testid="deck-draft">
-            draft kept ({draft.intent.kind})
+            {t('draft kept ({kind})', { kind: draft.intent.kind })}
             <button type="button" className="cx-btn" data-testid="deck-retry-draft" onClick={onRetryDraft}>
-              Retry
+              {t('Retry')}
             </button>
             <button type="button" className="cx-btn" data-testid="deck-discard-draft" onClick={onDiscardDraft}>
-              Discard
+              {t('Discard')}
             </button>
           </span>
         ) : null}

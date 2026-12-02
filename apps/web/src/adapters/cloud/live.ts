@@ -11,6 +11,7 @@
  * refetch; the reviewer's unsubmitted draft is not this layer's business.
  */
 import type { LiveEvent, Ref } from '../../../../../contracts/v2/model'
+import { t } from '../../i18n'
 
 /** The subset of `WebSocket` this client uses (satisfied by the browser and by fakes). */
 export interface LiveSocketLike {
@@ -186,7 +187,7 @@ export class LiveStream {
       closedOnce = true
       const reason = isRecord(event) && typeof event['reason'] === 'string' && event['reason'] !== ''
         ? event['reason'] as string
-        : 'the live connection closed'
+        : t('the live connection closed')
       this.teardownSocket()
       if (this.stopped) return
       this.scheduleReconnect(reason)
@@ -196,7 +197,7 @@ export class LiveStream {
       if (closedOnce || this.stopped) return
       closedOnce = true
       this.teardownSocket()
-      this.scheduleReconnect('the live connection errored')
+      this.scheduleReconnect(t('the live connection errored'))
     }
 
     socket.addEventListener('open', onOpen)

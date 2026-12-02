@@ -8,6 +8,7 @@
 import type { DataAdapter } from '../../../../contracts/v2/api'
 import type { Participant, Reaction } from '../../../../contracts/v2/model'
 import { svgDataUri } from '../evidence/svgData'
+import { t, useLang } from '../i18n'
 import { useAsyncData } from '../shell/useAsyncData'
 
 /** First participant with a resolved `Mol`, preferring the product. */
@@ -32,6 +33,7 @@ export function ReactionThumb({
   width?: number
   height?: number
 }) {
+  useLang() // re-render on language change
   const picked = pickStructure(reaction)
   const state = useAsyncData(
     `thumb:${reaction.reaction_id}:${reaction.version}:${width}x${height}`,
@@ -54,15 +56,15 @@ export function ReactionThumb({
   if (!picked) {
     return (
       <span className="cx-thumb cx-thumb-empty" data-testid="thumb-unresolved">
-        structure unresolved
-        <span className="cx-thumb-note">no molblock in the migrated entry</span>
+        {t('structure unresolved')}
+        <span className="cx-thumb-note">{t('no molblock in the migrated entry')}</span>
       </span>
     )
   }
   if (state.status === 'error') {
     return (
       <span className="cx-thumb cx-thumb-empty" data-testid="thumb-error">
-        render failed
+        {t('render failed')}
         <span className="cx-thumb-note">{state.error}</span>
       </span>
     )
@@ -73,7 +75,9 @@ export function ReactionThumb({
   return (
     <img
       className="cx-thumb" data-testid="thumb-image"
-      alt={picked.smiles ? `Scheme for entry ${reaction.entry_label}: ${picked.smiles}` : `Scheme for entry ${reaction.entry_label}`}
+      alt={picked.smiles
+        ? t('Scheme for entry {label}: {smiles}', { label: reaction.entry_label, smiles: picked.smiles })
+        : t('Scheme for entry {label}', { label: reaction.entry_label })}
       width={width} height={height}
       src={svgDataUri(state.data)}
     />

@@ -15,6 +15,7 @@ import { ProjectCatalog } from '../catalog/ProjectCatalog'
 import { ReactionCatalog } from '../catalog/ReactionCatalog'
 import { AuditDeck } from '../deck/AuditDeck'
 import type { EditorSlot } from '../deck/editorSlot'
+import { getLang, LANG_NAMES, setLang, t, useLang, type Lang } from '../i18n'
 import { Breadcrumbs, type Crumb } from './Breadcrumbs'
 import { currentRoute, routeKey, useHashRoute } from './router'
 import { EMPTY_VIEW, recallView, type CatalogView } from './scrollMemory'
@@ -37,6 +38,7 @@ export interface ChemexWorkbenchProps {
 }
 
 export function ChemexWorkbench({ adapter, editorSlot, title = 'ChemEx v0.2.0' }: ChemexWorkbenchProps) {
+  useLang() // re-render on language change
   const route = useHashRoute()
   const session = useAsyncData('session', () => adapter.session())
 
@@ -57,7 +59,7 @@ export function ChemexWorkbench({ adapter, editorSlot, title = 'ChemEx v0.2.0' }
     setReactionView(reactionViewKey ? recallView(reactionViewKey) : EMPTY_VIEW)
   }, [reactionViewKey])
 
-  const crumbs: Crumb[] = [{ label: 'Projects', route: { kind: 'projects' } }]
+  const crumbs: Crumb[] = [{ label: t('Projects'), route: { kind: 'projects' } }]
   if (projectId) crumbs.push({ label: projectId, route: { kind: 'papers', projectId } })
   if (paperId) crumbs.push({ label: paperId, route: { kind: 'reactions', projectId, paperId } })
   if (route.kind === 'deck') {
@@ -69,12 +71,27 @@ export function ChemexWorkbench({ adapter, editorSlot, title = 'ChemEx v0.2.0' }
       <header className="cx-header">
         <h1 className="cx-h1">{title}</h1>
         <p className="cx-session" data-testid="workbench-session" data-session-status={session.status}>
-          {session.status === 'loading' ? 'Session: connecting…' : null}
-          {session.status === 'error' ? `Session: offline (${session.error})` : null}
+          {session.status === 'loading' ? t('Session: connecting…') : null}
+          {session.status === 'error' ? t('Session: offline ({error})', { error: session.error ?? '' }) : null}
           {session.status === 'ready' && session.data
-            ? `Session: ${session.data.mode} · ${session.data.actor.display_name} (${session.data.actor.actor_id})`
+            ? t('Session: {mode} · {name} ({id})', {
+              mode: session.data.mode, name: session.data.actor.display_name, id: session.data.actor.actor_id,
+            })
             : null}
         </p>
+        <label className="cx-lang" data-testid="lang-switch-label">
+          {t('Language')}
+          {' '}
+          <select
+            className="cx-lang-select"
+            data-testid="lang-switch"
+            value={getLang()}
+            onChange={(event) => setLang(event.target.value as Lang)}
+          >
+            <option value="zh">{LANG_NAMES.zh}</option>
+            <option value="en">{LANG_NAMES.en}</option>
+          </select>
+        </label>
         <Breadcrumbs crumbs={crumbs} />
       </header>
 

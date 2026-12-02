@@ -10,6 +10,7 @@
 import type { Checks, Reaction } from '../../../../contracts/v2/model'
 import { anchorDetail, anchorLabel, anchorState, hasQuote } from './anchors'
 import { ReviewChecksPanel } from './ReviewChecksPanel'
+import { t, useLang } from '../i18n'
 
 export function EvidencePanel({
   reaction, focusEvidenceIds, checks, onChecksChange, onSaveChecks, checksDisabled = false,
@@ -22,18 +23,19 @@ export function EvidencePanel({
   onSaveChecks: (checks: Checks) => void
   checksDisabled?: boolean
 }) {
+  useLang() // re-render on language change
   const focus = new Set(focusEvidenceIds)
   return (
-    <section className="deck-panel" data-testid="evidence-panel" aria-label="Evidence">
-      <h3 className="deck-h3">Checks</h3>
+    <section className="deck-panel" data-testid="evidence-panel" aria-label={t('Evidence')}>
+      <h3 className="deck-h3">{t('Checks')}</h3>
       <ReviewChecksPanel
         reaction={reaction} checks={checks} onChange={onChecksChange}
         onSave={onSaveChecks} disabled={checksDisabled}
       />
 
-      <h3 className="deck-h3">Abnormalities <span className="ev-count" data-testid="abnormal-count">{reaction.auto_flags.length}</span></h3>
+      <h3 className="deck-h3">{t('Abnormalities')} <span className="ev-count" data-testid="abnormal-count">{reaction.auto_flags.length}</span></h3>
       {reaction.auto_flags.length === 0 ? (
-        <p className="cx-muted" data-testid="flags-empty">No machine flag on this entry.</p>
+        <p className="cx-muted" data-testid="flags-empty">{t('No machine flag on this entry.')}</p>
       ) : (
         <ul className="flag-list" data-testid="flag-list">
           {reaction.auto_flags.map((flag) => (
@@ -46,7 +48,7 @@ export function EvidencePanel({
         </ul>
       )}
 
-      <h3 className="deck-h3">Evidence <span className="ev-count" data-testid="evidence-count">{reaction.evidence.length}</span></h3>
+      <h3 className="deck-h3">{t('Evidence')} <span className="ev-count" data-testid="evidence-count">{reaction.evidence.length}</span></h3>
       <ul className="evidence-list" data-testid="evidence-list">
         {reaction.evidence.map((evidence) => {
           const state = anchorState(evidence)
@@ -61,33 +63,33 @@ export function EvidencePanel({
               <span className="evidence-head">
                 <span className="anchor-badge" data-testid="evidence-anchor">{state}</span>
                 <span className="anchor-label" data-testid="evidence-anchor-label">{anchorLabel(evidence)}</span>
-                {evidence.entry_label ? <span className="cx-muted">entry {evidence.entry_label}</span> : null}
+                {evidence.entry_label ? <span className="cx-muted">{t('entry {label}', { label: evidence.entry_label })}</span> : null}
               </span>
               <span className="cx-muted evidence-detail">{anchorDetail(evidence)}</span>
               {hasQuote(evidence) ? (
                 <blockquote className="evidence-quote" data-testid="evidence-quote">{evidence.quote}</blockquote>
               ) : (
-                <span className="cx-muted" data-testid="evidence-no-quote">no verbatim quote recorded</span>
+                <span className="cx-muted" data-testid="evidence-no-quote">{t('no verbatim quote recorded')}</span>
               )}
             </li>
           )
         })}
         {reaction.evidence.length === 0 ? (
-          <li className="cx-muted" data-testid="evidence-empty">This entry has no evidence anchor.</li>
+          <li className="cx-muted" data-testid="evidence-empty">{t('This entry has no evidence anchor.')}</li>
         ) : null}
       </ul>
 
-      <h3 className="deck-h3">Source crops</h3>
+      <h3 className="deck-h3">{t('Source crops')}</h3>
       {reaction.source_crops.length === 0 ? (
         <p className="cx-muted" data-testid="crops-empty">
-          No crop recorded — the migrated baseline has workbook seed rows only.
+          {t('No crop recorded — the migrated baseline has workbook seed rows only.')}
         </p>
       ) : (
         <ul className="crop-list" data-testid="crop-list">
           {reaction.source_crops.map((crop) => (
             <li key={crop.crop_id} className="crop-row">
               <span className="cx-mono">{crop.crop_id}</span>
-              <span className="cx-muted">page {crop.page} · bbox [{crop.bbox.join(', ')}]</span>
+              <span className="cx-muted">{t('page {page} · bbox [{bbox}]', { page: crop.page, bbox: crop.bbox.join(', ') })}</span>
             </li>
           ))}
         </ul>
