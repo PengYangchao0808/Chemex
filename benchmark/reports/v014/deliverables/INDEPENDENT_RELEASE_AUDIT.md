@@ -1,6 +1,6 @@
 # ChemEx V0.1.4 — Independent Release Audit
 
-Generated: 2026-12-03T18:25:45.466576Z
+Generated: 2026-12-03T18:26:43.439916Z
 **Verdict: `pass_with_findings`** — 0 blockers, 0 findings.
 
 This audit is mechanical: it re-reads the raw run records and rebuilds the reported numbers
@@ -38,7 +38,7 @@ from the recorded tool-call traces. It does not trust the report prose.
 | A9 | gold/reference access audit over recorded tool calls | pass | {"rawRecordsScanned": 150, "hits": [], "hitCount": 0} |
 | A10 | per-task workspace isolation and input integrity | pass | {"workspacesChecked": 150, "problems": []} |
 | A11 | V0.1.4 freeze and V0.1.2/V0.1.3 baseline integrity | pass | {"files": 126, "problems": []} |
-| A12 | working tree contains only planned V0.1.4 changes (no repo clobber) | pending | {"stage": "pre_commit", "dirtyEntries": 36, "unexpected": [" M benchmark/fixtures/nitrone-3plus2/paper-p05.review-package.json", " M benchmark/reports/baseline-report.json", " M benchmark/reports/capability-report.jso… |
+| A12 | working tree contains only planned V0.1.4 changes (no repo clobber) | pass | {"stage": "post_commit", "dirtyEntries": 0, "unexpected": [], "head": "a1519fa", "tags": ["v0.1.3", "v0.1.4"]} |
 | A13 | regression suites green | pass | {"suites": [{"name": "python-pytest", "command": "python -m pytest tests -q", "passed": 241, "failed": 0, "skipped": 0, "notes": "pytest is invoked on tests/ (not the repo root) so the local pyarrow bundle under tmp/ … |
 
 ## Findings

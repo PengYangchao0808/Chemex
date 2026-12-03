@@ -57,10 +57,10 @@
       "source": "benchmark/reports/v014/wave0/PATCH_ACCEPT_REJECT_LEDGER.jsonl"
     },
     {
-      "bytes": 6879,
+      "bytes": 6766,
       "path": "INDEPENDENT_RELEASE_AUDIT.md",
       "required": true,
-      "sha256": "c61ae63dbd3a92fccfc537058d0c3ef1f64abcc2fb73c60a73f5dd27d2b7ac74",
+      "sha256": "9ecd2b015c3708f5c68cf034a82c26b66403dfd6a73f2dc9deddceb77d21ed11",
       "source": "benchmark/reports/v014/audit/INDEPENDENT_RELEASE_AUDIT.md"
     },
     {
@@ -99,14 +99,14 @@
       "source": "benchmark/reports/v014/freeze/BASELINE_INTEGRITY.json"
     },
     {
-      "bytes": 11733,
+      "bytes": 11238,
       "path": "AUDIT.json",
       "required": false,
-      "sha256": "6ee2f2ba30c99d2fa0389982297cf1296363a90fea006e8824fa8e71a26e8962",
+      "sha256": "d14f701006a9745a3ec15916b817f980645f36585510c64134f8908e0d156699",
       "source": "benchmark/reports/v014/audit/AUDIT.json"
     }
   ],
-  "generatedAt": "2026-12-03T18:25:45.640895Z",
+  "generatedAt": "2026-12-03T18:27:01.629527Z",
   "generatedBy": "benchmark/v014/assemble_deliverables.py",
   "notes": [
     "Required deliverables are copied byte-for-byte from their scored source; sha256 is re-read from the copy.",

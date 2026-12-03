@@ -302,29 +302,19 @@
     },
     {
       "detail": {
-        "dirtyEntries": 36,
-        "head": "aa5b2fb",
-        "stage": "pre_commit",
+        "dirtyEntries": 0,
+        "head": "a1519fa",
+        "stage": "post_commit",
         "tags": [
-          "v0.1.3"
+          "v0.1.3",
+          "v0.1.4"
         ],
-        "unexpected": [
-          " M benchmark/fixtures/nitrone-3plus2/paper-p05.review-package.json",
-          " M benchmark/reports/baseline-report.json",
-          " M benchmark/reports/capability-report.json",
-          " M benchmark/reports/pipeline-validation.json",
-          " M client/client.js",
-          " M skills/chemdata/references/package-skeleton.md",
-          " M skills/chemdata/references/stereo-audit.md",
-          " M tests/skill/test_skill_bundle.py",
-          "?? .tmp-chemu-0027/",
-          "?? .tmp_chemu0004/"
-        ]
+        "unexpected": []
       },
       "id": "A12",
       "name": "working tree contains only planned V0.1.4 changes (no repo clobber)",
       "severity": "info",
-      "status": "pending"
+      "status": "pass"
     },
     {
       "detail": {
@@ -397,12 +387,13 @@
   ],
   "evidence": {
     "deliverableManifest": "benchmark/reports/v014/deliverables/deliverable-manifest.json",
-    "head": "aa5b2fb",
+    "head": "a1519fa",
     "tags": [
-      "v0.1.3"
+      "v0.1.3",
+      "v0.1.4"
     ]
   },
-  "generatedAt": "2026-12-03T18:25:46.841915Z",
+  "generatedAt": "2026-12-03T18:26:43.438913Z",
   "schemaVersion": "chemex-v014-audit/1.0.0",
   "verdict": "pass_with_findings",
   "version": "0.1.4"
