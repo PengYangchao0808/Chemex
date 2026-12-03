@@ -21,6 +21,7 @@ import type {
 import { describeApiFailure, isChemexApiError } from '../adapters/local/errors'
 import { t, useLang } from '../i18n'
 import { EvidencePanel } from '../evidence/EvidencePanel'
+import { ReviewChecksPanel } from '../evidence/ReviewChecksPanel'
 import { ConditionsEditor } from '../evidence/ConditionsEditor'
 import { FieldsPanel } from '../evidence/FieldsPanel'
 import { StatusChip, abnormalCount } from '../shell/StatusChip'
@@ -126,6 +127,7 @@ export function AuditDeck({
   const [focusEvidenceIds, setFocusEvidenceIds] = useState<string[]>([])
   const [focusedParticipantId, setFocusedParticipantId] = useState<string | null>(null)
   const [reviewChecks, setReviewChecks] = useState<Checks | null>(null)
+  const [mobilePanel, setMobilePanel] = useState<'fields' | 'evidence'>('fields')
 
   const reaction = optimistic ?? detail.data?.reaction ?? null
   const reactionRef = useRef<Reaction | null>(reaction)
@@ -351,50 +353,51 @@ export function AuditDeck({
     <section className="deck" data-testid="audit-deck" data-overlay={effectiveOverlay} data-reaction-id={reactionId}>
       <header className="deck-head" data-testid="deck-head">
         <div className="deck-head-main">
+          <button type="button" className="cx-btn cx-btn-quiet" data-testid="deck-back"
+            onClick={() => leaveTo(`/p/${encodeURIComponent(projectId)}/paper/${encodeURIComponent(paperId)}`)}>← {t('Back to entries')}</button>
           <h2 className="deck-entry" data-testid="deck-entry">{t('Entry {label}', { label: reaction.entry_label })}</h2>
-          <StatusChip status={reaction.status} testId="deck-status-head" />
-          <span className="deck-abnormal" data-testid="deck-abnormal">
-            ⚑ {t('{n} abnormalities', { n: abnormalCount(reaction) })}
-          </span>
-          <span className="cx-muted" data-testid="deck-version">v{reaction.version}</span>
+          <span className="deck-position">{Math.max(1, entries.findIndex((entry) => entry.reaction_id === reactionId) + 1)} / {entries.length || 1}</span>
+          <button type="button" className="cx-btn cx-btn-icon" data-testid="deck-head-prev" aria-label={t('Previous entry (K)')} disabled={pending !== null} onClick={() => advance(-1)}>‹</button>
+          <button type="button" className="cx-btn cx-btn-icon" data-testid="deck-head-next" aria-label={t('Next entry (J)')} disabled={pending !== null} onClick={() => advance(1)}>›</button>
         </div>
         <div className="deck-head-meta">
-          <span className="cx-mono cx-subtle" data-testid="deck-reaction-id">{reaction.reaction_id}</span>
-          <button
-            type="button" className="cx-btn" data-testid="deck-back"
-            onClick={() => leaveTo(`/p/${encodeURIComponent(projectId)}/paper/${encodeURIComponent(paperId)}`)}
-          >
-            {t('Back to entries')}
-          </button>
+          <StatusChip status={reaction.status} testId="deck-status-head" />
+          <span className="deck-abnormal" data-testid="deck-abnormal">{t('{n} abnormalities', { n: abnormalCount(reaction) })}</span>
+          <span className="cx-muted" data-testid="deck-version">v{reaction.version}</span>
+          <button type="button" className="cx-btn" data-testid="deck-head-edit" aria-label={t('Open the focused molecule editor (E)')}
+            disabled={pending !== null || claim.status !== 'held'} onClick={() => openEditor(null)}>{t('Edit molecule (E)')}</button>
+          <span className="cx-mono cx-subtle deck-id" data-testid="deck-reaction-id">{reaction.reaction_id}</span>
         </div>
       </header>
 
       {notice ? <p className="deck-notice" role="status" data-testid="deck-notice">{notice}</p> : null}
       {lastGesture ? <p className="cx-muted" data-testid="deck-last-gesture">{t('gesture: {gesture}', { gesture: lastGesture })}</p> : null}
 
+      <div className="deck-mobile-tabs" role="tablist" aria-label={t('Audit panels')} onKeyDown={(event) => {
+        if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
+        event.preventDefault()
+        const next = event.key === 'Home' ? 'fields' : event.key === 'End' ? 'evidence' : mobilePanel === 'fields' ? 'evidence' : 'fields'
+        setMobilePanel(next)
+        document.getElementById(`audit-tab-${next}`)?.focus()
+      }}>
+        <button id="audit-tab-fields" type="button" role="tab" aria-controls="audit-fields-panel" aria-selected={mobilePanel === 'fields'} tabIndex={mobilePanel === 'fields' ? 0 : -1} onClick={() => setMobilePanel('fields')}>{t('Fields & checks')}</button>
+        <button id="audit-tab-evidence" type="button" role="tab" aria-controls="audit-evidence-panel" aria-selected={mobilePanel === 'evidence'} tabIndex={mobilePanel === 'evidence' ? 0 : -1} onClick={() => setMobilePanel('evidence')}>{t('Evidence & abnormalities')}</button>
+      </div>
       <SwipeCard onSwipe={onSwipe} disabled={pending !== null}>
-        <DeckFigure
-          adapter={adapter} reaction={reaction} paper={paperState.data}
-          onZoomChange={(next) => setZoomed(next)}
-          poseDisabled={pending !== null || claim.status !== 'held'}
-          onPose={(participantId, depiction) => void submitIntent({
-            kind: 'edit', changes: [{ kind: 'pose', participant_id: participantId, value: depiction }], note: null,
-          })}
-        />
-        <div className="deck-split" data-testid="deck-split">
-          <FieldsPanel
-            reaction={reaction}
-            onFocusEvidence={setFocusEvidenceIds}
-            onEditStructure={openEditor}
-            onEditConditions={() => setOverlay('conditions')}
-          />
-          <EvidencePanel
-            reaction={reaction} focusEvidenceIds={focusEvidenceIds}
-            checks={reviewChecks ?? reaction.checks}
-            onChecksChange={setReviewChecks}
-            onSaveChecks={(checks) => void submitIntent({ kind: 'edit', changes: [{ kind: 'checks', value: checks }], note: null })}
-            checksDisabled={pending !== null || claim.status !== 'held'}
-          />
+        <div className={`deck-split deck-mobile-${mobilePanel}`} data-testid="deck-split">
+          <div id="audit-fields-panel" className="deck-column deck-fields-column" role="tabpanel" aria-labelledby="audit-tab-fields">
+            <DeckFigure adapter={adapter} reaction={reaction} paper={paperState.data}
+              onZoomChange={(next) => setZoomed(next)} poseDisabled={pending !== null || claim.status !== 'held'}
+              onPose={(participantId, depiction) => void submitIntent({ kind: 'edit', changes: [{ kind: 'pose', participant_id: participantId, value: depiction }], note: null })} />
+            <FieldsPanel reaction={reaction} onFocusEvidence={(ids) => { setFocusEvidenceIds(ids); setMobilePanel('evidence') }}
+              onEditStructure={openEditor} onEditConditions={() => setOverlay('conditions')} />
+            <section className="deck-panel desktop-checks">
+              <ReviewChecksPanel reaction={reaction} checks={reviewChecks ?? reaction.checks} onChange={setReviewChecks}
+                onSave={(checks) => void submitIntent({ kind: 'edit', changes: [{ kind: 'checks', value: checks }], note: null })}
+                disabled={pending !== null || claim.status !== 'held'} />
+            </section>
+          </div>
+          <EvidencePanel reaction={reaction} focusEvidenceIds={focusEvidenceIds} />
         </div>
       </SwipeCard>
 
@@ -424,6 +427,7 @@ export function AuditDeck({
           setError(null)
         }}
         onReclaim={claim.reclaim}
+        onSaveRevision={() => void submitIntent({ kind: 'edit', changes: [{ kind: 'checks', value: reviewChecks ?? reaction.checks }], note: null })}
       />
 
       {overlay === 'conditions' ? (

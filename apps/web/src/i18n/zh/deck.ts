@@ -29,6 +29,7 @@ export const Deck: Dictionary = {
   'Use the editor’s Close button so unsaved changes are checked.': '请使用编辑器的“关闭”按钮，以便检查未保存的更改。',
   // Decision bar
   'Decisions': '审核操作',
+  'Save revision': '保存修订',
   'Verify': '通过',
   'Verify this entry (D or right arrow)': '通过此条目（D 或右方向键）',
   'Skip': '跳过',

@@ -1,12 +1,7 @@
 /**
- * L3 — Reaction catalogue.
- *
- * Two presentations of the same filtered set:
- *  - `grid`: thumbnails, for scanning a scheme page quickly;
- *  - `table`: compact rows, for going through eighty entries.
- * Both keep the grouping (`scheme_label`, falling back to `ungrouped`) and both
- * remember the scroll offset per presentation, so L3 -> L4 -> back returns the
- * reviewer to the exact row they left.
+ * Reaction detail catalogue, shared by grid and compact-table presentations.
+ * Both views expose the same review triage facts: core conditions, yield and
+ * abnormalities. Grouping and per-paper scroll/filter memory remain unchanged.
  */
 import type { DataAdapter, ReactionQuery } from '../../../../contracts/v2/api'
 import type { Reaction, Status } from '../../../../contracts/v2/model'
@@ -50,6 +45,35 @@ function entryHref(projectId: string, paperId: string, reactionId: string): stri
   return `#/p/${encodeURIComponent(projectId)}/paper/${encodeURIComponent(paperId)}/r/${encodeURIComponent(reactionId)}`
 }
 
+/** A concise, lossless-as-reported summary; quantities keep their raw operators. */
+export function conditionSummary(reaction: Reaction): string {
+  const { conditions } = reaction
+  const solvents = conditions.solvents.state === 'reported'
+    ? conditions.solvents.value?.map((solvent) => `${solvent.name}${solvent.ratio ? ` (${solvent.ratio})` : ''}`).join(', ')
+    : null
+  const catalysts = conditions.catalysts.state === 'reported' ? conditions.catalysts.value?.join(', ') : null
+  const temperature = conditions.temperature.state === 'reported' ? conditions.temperature.value?.raw : null
+  const time = conditions.time.state === 'reported' ? conditions.time.value?.raw : null
+  const atmosphere = conditions.atmosphere.state === 'reported' ? conditions.atmosphere.value : null
+  const parts = [solvents, catalysts, temperature, time, atmosphere].filter((part): part is string => Boolean(part))
+  return parts.length > 0 ? parts.join(' · ') : t('Conditions not reported')
+}
+
+/** Prefer the desired product, falling back to the first reported outcome. */
+export function yieldSummary(reaction: Reaction): string {
+  const hasYield = (candidate: Reaction['outcomes'][number]): boolean => (
+    candidate.yield.state === 'reported' && Boolean(candidate.yield.value?.measure.raw)
+  )
+  const outcome = reaction.outcomes.find((candidate) => candidate.role === 'desired' && hasYield(candidate))
+    ?? reaction.outcomes.find(hasYield)
+  return outcome?.yield.value?.measure.raw ?? t('Yield not reported')
+}
+
+function abnormalityTitle(reaction: Reaction): string | undefined {
+  const messages = reaction.auto_flags.map((flag) => flag.message).filter(Boolean)
+  return messages.length > 0 ? messages.join('\n') : undefined
+}
+
 export function ReactionCatalog({
   adapter, projectId, paperId, view, onViewChange,
 }: {
@@ -79,9 +103,9 @@ export function ReactionCatalog({
   const leavePosition = (): void => rememberScroll(scrollKey, scrollRef.current?.scrollTop ?? 0)
 
   return (
-    <section className="cx-panel" data-testid="reaction-catalog">
+    <section className="cx-panel cx-reaction-catalog" data-testid="reaction-catalog">
       <header className="cx-section-head">
-        <div>
+        <div className="cx-catalog-heading">
           <h2 className="cx-h2">{t('Entries')}</h2>
           <p className="cx-muted cx-mono" data-testid="reaction-paper-title">
             {paperState.data?.title ?? paperId}
@@ -121,7 +145,7 @@ export function ReactionCatalog({
           />
           <span>{t('Abnormal only')}</span>
         </label>
-        <span className="cx-muted" data-testid="reaction-count">{t('{n} entries', { n: reactions.length })}</span>
+        <span className="cx-muted cx-result-count" data-testid="reaction-count">{t('{n} entries', { n: reactions.length })}</span>
       </div>
 
       <div className="cx-scroll" ref={scrollRef} data-testid="reaction-scroll">
@@ -141,56 +165,85 @@ export function ReactionCatalog({
             <div className="cx-group" key={group} data-testid="reaction-group">
               <h3 className="cx-h3">{groupLabel(group)}</h3>
               <ul className="cx-grid">
-                {items.map((reaction) => (
-                  <li key={reaction.reaction_id}>
-                    <a
-                      className="cx-entry-card" data-testid="reaction-item" data-reaction-id={reaction.reaction_id}
-                      href={entryHref(projectId, paperId, reaction.reaction_id)} onClick={leavePosition}
-                    >
-                      <ReactionThumb adapter={adapter} reaction={reaction} />
-                      <span className="cx-entry-line">
-                        <span className="cx-entry-label">{reaction.entry_label}</span>
-                        <StatusChip status={reaction.status} testId="reaction-status" />
-                        <span className="cx-muted">{t('{n} flags', { n: abnormalCount(reaction) })}</span>
-                      </span>
-                    </a>
-                  </li>
-                ))}
+                {items.map((reaction) => {
+                  const flags = abnormalCount(reaction)
+                  return (
+                    <li key={reaction.reaction_id}>
+                      <a
+                        className="cx-entry-card" data-testid="reaction-item" data-reaction-id={reaction.reaction_id}
+                        href={entryHref(projectId, paperId, reaction.reaction_id)} onClick={leavePosition}
+                      >
+                        <ReactionThumb adapter={adapter} reaction={reaction} />
+                        <span className="cx-entry-line">
+                          <span className="cx-entry-label">{reaction.entry_label}</span>
+                          <StatusChip status={reaction.status} testId="reaction-status" />
+                        </span>
+                        <span className="cx-entry-conditions">{conditionSummary(reaction)}</span>
+                        <span className="cx-entry-bottom">
+                          <span className="cx-entry-yield">
+                            <span className="cx-entry-meta-label">{t('Yield')}</span>
+                            <strong>{yieldSummary(reaction)}</strong>
+                          </span>
+                          <span
+                            className={flags > 0 ? 'cx-entry-flags cx-entry-flags-active' : 'cx-entry-flags'}
+                            title={abnormalityTitle(reaction)}
+                          >
+                            {t('{n} flags', { n: flags })}
+                          </span>
+                        </span>
+                      </a>
+                    </li>
+                  )
+                })}
               </ul>
             </div>
           ))
           : (
-            <table className="cx-table" data-testid="reaction-table">
+            <table className="cx-table cx-reaction-table" data-testid="reaction-table">
               <thead>
                 <tr>
                   <th scope="col">{t('Entry')}</th>
-                  <th scope="col">{t('Status')}</th>
-                  <th scope="col">{t('Flags')}</th>
-                  <th scope="col">{t('Version')}</th>
-                  <th scope="col">{t('Updated')}</th>
+                  <th scope="col">{t('Core conditions')}</th>
+                  <th scope="col">{t('Result')}</th>
+                  <th scope="col">{t('Status / abnormalities')}</th>
                 </tr>
               </thead>
               <tbody>
                 {groups.map(({ group, items }) => [
                   <tr className="cx-group-row" key={`group-${group}`}>
-                    <th scope="colgroup" colSpan={5}>{groupLabel(group)}</th>
+                    <th scope="colgroup" colSpan={4}>{groupLabel(group)}</th>
                   </tr>,
-                  ...items.map((reaction) => (
-                    <tr key={reaction.reaction_id} data-testid="reaction-row">
-                      <td>
-                        <a
-                          href={entryHref(projectId, paperId, reaction.reaction_id)}
-                          data-testid="reaction-row-link" onClick={leavePosition}
-                        >
-                          {reaction.entry_label}
-                        </a>
-                      </td>
-                      <td><StatusChip status={reaction.status} /></td>
-                      <td>{abnormalCount(reaction)}</td>
-                      <td>{reaction.version}</td>
-                      <td className="cx-mono cn-nowrap">{reaction.updated_at}</td>
-                    </tr>
-                  )),
+                  ...items.map((reaction) => {
+                    const flags = abnormalCount(reaction)
+                    return (
+                      <tr key={reaction.reaction_id} data-testid="reaction-row">
+                        <td>
+                          <a
+                            href={entryHref(projectId, paperId, reaction.reaction_id)}
+                            data-testid="reaction-row-link" onClick={leavePosition}
+                          >
+                            {reaction.entry_label}
+                          </a>
+                          <span className="cx-table-entry-meta">
+                            {t('Version')} {reaction.version} · {reaction.updated_at}
+                          </span>
+                        </td>
+                        <td><span className="cx-table-conditions" title={conditionSummary(reaction)}>{conditionSummary(reaction)}</span></td>
+                        <td><strong className="cx-table-yield">{yieldSummary(reaction)}</strong></td>
+                        <td>
+                          <span className="cx-table-status">
+                            <StatusChip status={reaction.status} />
+                            <span
+                              className={flags > 0 ? 'cx-table-flags cx-table-flags-active' : 'cx-table-flags'}
+                              title={abnormalityTitle(reaction)}
+                            >
+                              {t('{n} flags', { n: flags })}
+                            </span>
+                          </span>
+                        </td>
+                      </tr>
+                    )
+                  }),
                 ])}
               </tbody>
             </table>

@@ -29,47 +29,26 @@ afterEach(() => {
 })
 
 describe('W1-B four-level navigation', () => {
-  it('L1 shows projects with counts and links into the paper catalogue', async () => {
+  it('opens the first project and paper directly in the unified workspace', async () => {
     const { adapter } = renderWorkbench()
     expect(screen.getByTestId('chemex-workbench')).toHaveAttribute('data-route', '/')
     const items = await screen.findAllByTestId('project-item')
     expect(items).toHaveLength(2)
     expect(items[0]!.textContent).toContain('6 entries')
     expect(adapter.state.events).toHaveLength(0)
-
-    await userEvent.click(items[0]!)
-    await waitFor(() => expect(window.location.hash).toBe(`#/p/${DEMO_PROJECT_ID}`))
-    expect(await screen.findByTestId('paper-catalog')).toBeInTheDocument()
+    await screen.findByTestId('reaction-catalog')
+    await waitFor(() => expect(window.location.hash).toBe(`#/p/${DEMO_PROJECT_ID}/paper/p05`))
+    expect(screen.getByTestId('paper-catalog')).toBeInTheDocument()
   })
 
-  it('L2 filters by journal, year, corresponding author, DOI text and status', async () => {
+  it('keeps the paper directory in the sidebar and switches papers by URL', async () => {
     renderWorkbench(new FakeAdapter(), `#/p/${DEMO_PROJECT_ID}`)
     await screen.findByTestId('paper-catalog')
     await waitFor(() => expect(screen.getAllByTestId('paper-item')).toHaveLength(3))
-
-    await userEvent.type(screen.getByTestId('filter-journal'), 'organic')
-    await waitFor(() => expect(screen.getAllByTestId('paper-item')).toHaveLength(1))
-    expect(screen.getByTestId('paper-item')).toHaveAttribute('data-paper-id', 'p07')
-    await userEvent.clear(screen.getByTestId('filter-journal'))
-
-    await userEvent.type(screen.getByTestId('filter-year'), '2024')
-    await waitFor(() => expect(screen.getAllByTestId('paper-item')).toHaveLength(1))
-    expect(screen.getByTestId('paper-item')).toHaveAttribute('data-paper-id', 'p06')
-    await userEvent.clear(screen.getByTestId('filter-year'))
-
-    await userEvent.type(screen.getByTestId('filter-author'), 'lovelace')
-    await waitFor(() => expect(screen.getAllByTestId('paper-item')).toHaveLength(2))
-
-    await userEvent.clear(screen.getByTestId('filter-author'))
-    await userEvent.type(screen.getByTestId('filter-doi'), 'demo.0006')
-    await waitFor(() => expect(screen.getAllByTestId('paper-item')).toHaveLength(1))
-
-    await userEvent.clear(screen.getByTestId('filter-doi'))
-    await userEvent.selectOptions(screen.getByTestId('filter-status'), 'verified')
-    await waitFor(() => expect(screen.getByTestId('paper-empty')).toBeInTheDocument())
-    await userEvent.selectOptions(screen.getByTestId('filter-status'), 'pending')
-    await waitFor(() => expect(screen.getAllByTestId('paper-item')).toHaveLength(1))
-    expect(screen.getByTestId('paper-item')).toHaveAttribute('data-paper-id', 'p05')
+    await screen.findByTestId('reaction-catalog')
+    expect(screen.getAllByTestId('paper-item')[0]).toHaveAttribute('data-paper-id', 'p05')
+    await userEvent.click(screen.getAllByTestId('paper-item')[1]!)
+    await waitFor(() => expect(window.location.hash).toBe(`#/p/${DEMO_PROJECT_ID}/paper/p06`))
   })
 
   it('L3 toggles thumbnails and compact table while keeping the filtered set', async () => {

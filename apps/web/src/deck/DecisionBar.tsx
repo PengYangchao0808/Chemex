@@ -18,7 +18,7 @@ function Hint({ children }: { children: string }) {
 
 export function DecisionBar({
   status, version, entryLabel, pending, canUndo, draft, error, claimLost, claimReady, onIntent, onRetryDraft,
-  onDiscardDraft, onReclaim,
+  onDiscardDraft, onReclaim, onSaveRevision,
 }: {
   status: Status
   version: number
@@ -33,6 +33,7 @@ export function DecisionBar({
   onRetryDraft: () => void
   onDiscardDraft: () => void
   onReclaim: () => void
+  onSaveRevision: () => void
 }) {
   useLang() // re-render on language change
   // A decision needs a lease: submitting while the claim is still in flight would
@@ -97,6 +98,7 @@ export function DecisionBar({
       </div>
 
       <div className="deck-statusline">
+        <button type="button" className="cx-btn cx-btn-primary" data-testid="save-revision" disabled={blocked} onClick={onSaveRevision}>{t('Save revision')}</button>
         <StatusChip status={status} testId="deck-status" />
         <span className="cx-muted">{t('entry {label} · v{version}', { label: entryLabel, version })}</span>
         {pending ? (

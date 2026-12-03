@@ -131,26 +131,28 @@ async function resolveAllChecks(page: Page): Promise<void> {
 }
 
 test.describe('W1-B deck e2e', () => {
-  test('no horizontal overflow at 600 / 768 / 900 px, split follows the breakpoint', async ({ page }) => {
+  test('no overflow at 800 / 1440 px, split follows the breakpoint and decisions stay visible', async ({ page }) => {
     const report: Record<number, Awaited<ReturnType<typeof measureOverflow>>> = {}
-    for (const width of [600, 768, 900]) {
+    for (const width of [800, 1440]) {
       await openDeck(page, width)
       const measured = await measureOverflow(page)
       report[width] = measured
-      expect(measured.rootScroll, `600/768/900 gate: root scrollWidth at ${width}px`).toBeLessThanOrEqual(
+      expect(measured.rootScroll, `800/1440 gate: root scrollWidth at ${width}px`).toBeLessThanOrEqual(
         measured.rootClient,
       )
       expect(measured.bodyScroll, `body scrollWidth at ${width}px`).toBeLessThanOrEqual(measured.bodyClient)
       expect(measured.worst.over, `widest element at ${width}px (${measured.worst.tag})`).toBeLessThanOrEqual(0)
 
       const columns = await splitColumns(page)
-      if (width < 720) {
-        // 600-719 px: fields and evidence stack in one column.
+      if (width < 960) {
+        // Narrow DSH split: explicit top tabs select one independently scrolling panel.
         expect(columns, `split columns at ${width}px`).toHaveLength(1)
+        await expect(page.getByRole('tab', { name: '审核与字段' })).toBeVisible()
       } else {
-        // 720-900 px: fields and evidence sit side by side.
         expect(columns, `split columns at ${width}px`).toHaveLength(2)
       }
+      await expect(page.getByTestId('deck-decision-bar')).toBeInViewport()
+      await expect(page.getByTestId('deck-verify')).toBeInViewport()
       // The scheme really is on white, not on UI chrome.
       expect(await page.getByTestId('deck-figure-white').evaluate(
         (element) => getComputedStyle(element).backgroundColor,

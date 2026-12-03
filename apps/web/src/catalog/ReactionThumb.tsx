@@ -11,13 +11,13 @@ import { svgDataUri } from '../evidence/svgData'
 import { t, useLang } from '../i18n'
 import { useAsyncData } from '../shell/useAsyncData'
 
-/** First participant with a resolved `Mol`, preferring the product. */
+/** First product/reactant with a molblock; SMILES-only records use the honest placeholder. */
 export function pickStructure(reaction: Reaction): { participant: Participant; smiles: string | null } | null {
   const buckets = [reaction.products, reaction.reactants, reaction.reagents]
   for (const bucket of buckets) {
     for (const participant of bucket) {
       const value = participant.structure.value
-      if (participant.structure.state === 'reported' && value && (value.canonical_smiles || value.molblock_v3000)) {
+      if (participant.structure.state === 'reported' && value?.molblock_v3000) {
         return { participant, smiles: value.canonical_smiles }
       }
     }

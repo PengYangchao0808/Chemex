@@ -56,13 +56,13 @@ async function holdPaper(actor: string): Promise<void> {
 }
 
 describe('collaboration levels', () => {
-  it('L1 shows the project progress and the pending count', async () => {
+  it('the root route opens the first paper and retains project progress', async () => {
     mountCloudWorkbench(server, REVIEWER_A, '#/')
     const progress = await screen.findByTestId('collab-progress')
     expect(progress.textContent).toContain('12 pending')
     expect(progress.textContent).toContain('0 verified')
     expect(progress.textContent).toContain('0 reviewers')
-    expect(screen.getByTestId('collab-level').textContent).toContain('L1')
+    await waitFor(() => expect(screen.getByTestId('collab-level').textContent).toContain('L2'))
   })
 
   it('L2 lists who holds each paper', async () => {

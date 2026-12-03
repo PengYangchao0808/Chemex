@@ -44,6 +44,8 @@ export async function mountChemex(
 
   const { renderChemex, unmountChemexFrom } = await import('./main')
 
+  // Embedded hosts own the available height; standalone uses 100dvh.
+  element.dataset.chemexHost = 'true'
   const props: ChemexRootProps = {}
   if (options.sessionEndpoint !== undefined) props.sessionEndpoint = options.sessionEndpoint
   renderChemex(element, props)

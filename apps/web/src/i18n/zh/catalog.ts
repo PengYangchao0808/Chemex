@@ -36,6 +36,12 @@ export const Catalog: Dictionary = {
   'Flags': '标记',
   'Version': '版本',
   'Updated': '更新时间',
+  'Core conditions': '核心条件',
+  'Yield': '产率',
+  'Result': '结果',
+  'Status / abnormalities': '状态 / 异常',
+  'Conditions not reported': '未报告条件',
+  'Yield not reported': '未报告产率',
   // shared
   'Retry': '重试',
   // ReactionThumb
