@@ -1,6 +1,6 @@
 # ChemEx V0.1.1 — External Benchmark & Agent Validation
 
-Generated **2026-12-03T07:43:02Z** by `benchmark/report_v011.py` from the run artefacts on disk. Every number below is derived from a named run directory; nothing is typed by hand.
+Generated **2026-12-03T07:48:08Z** by `benchmark/report_v011.py` from the run artefacts on disk. Every number below is derived from a named run directory; nothing is typed by hand.
 
 ## 1. What this report is, and what it is not
 
@@ -85,7 +85,7 @@ These are the published ChemRxn-Bench public-snapshot values for the same model 
 |---|---|---|---|---|
 | reactionseek-chemu-chemU | available | dev, release | human_annotated | Reference answers are the human .ann annotations |
 | chemrxn-bench-rxnminer | blocked | (no tier) | human_annotated | Public reference numbers only; they are NOT counted in any ChemEx aggregate because the underlying figures and reference reactions were never inspecte |
-| rxnminer-silver-dataset | blocked | (no tier) | machine_extracted | Machine-extracted silver corpus (129,778 reactions / 15,950 templates from 15,000 figures, no human review) |
+| rxnminer-silver-dataset | streaming | (no tier) | machine_extracted | Machine-extracted silver corpus (129,778 reactions / 15,950 templates from 15,000 figures, no human review) |
 | rph-3plus2-local | available | dev, release, smoke | candidate_gold | 15 papers / 47 experiments imported from the user workbook; status candidate_gold and sourceVerified=false because independent PDF/SI verification (pa |
 
 ## 8. Error -> Skill/Tool loop
@@ -106,7 +106,7 @@ What closed and what did not:
 
 ## 9. Regression
 
-`python -m pytest tests/regression -q` -> **128 passed, 0 skipped, 0 failed, 0 errors** (128 collected, 3.473 s).
+`python -m pytest tests/regression -q` -> **128 passed, 0 skipped, 0 failed, 0 errors** (128 collected, 2.977 s).
 
 ## 10. Reproducible commands
 

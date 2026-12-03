@@ -1,0 +1,43 @@
+{
+  "checkedAt": "2026-12-03T07:45:17Z",
+  "config": "default",
+  "dataset": "UniParser/RxnMiner-Dataset",
+  "endpoint": "https://datasets-server.huggingface.co/rows?dataset=UniParser%2FRxnMiner-Dataset&config=default&split=train&offset=0&length=1",
+  "error": null,
+  "extractionField": {
+    "characters": 55365,
+    "present": true,
+    "topLevelKeys": [
+      "_extractor",
+      "has_reaction_template",
+      "is_multistep",
+      "reaction_graph",
+      "reaction_templates",
+      "selected_examples"
+    ],
+    "type": "json-string"
+  },
+  "note": "Metadata only: no row content is written to disk. Streaming is the intended access mode because the full corpus is ~5.2 GB.",
+  "ok": true,
+  "rowKeys": [
+    "answer_complete",
+    "elapsed_sec",
+    "extraction",
+    "id",
+    "image",
+    "input_tokens",
+    "is_multistep",
+    "llm_calls",
+    "model",
+    "num_reactions",
+    "num_templates",
+    "output_tokens",
+    "plan",
+    "reasoning_tokens",
+    "source_dataset",
+    "tool_calls"
+  ],
+  "rowsReturned": 1,
+  "schemaVersion": "silver-stream-check/0.1.0",
+  "split": "train"
+}

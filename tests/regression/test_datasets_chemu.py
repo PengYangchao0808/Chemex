@@ -228,12 +228,21 @@ def test_registry_parses_with_required_fields_for_all_four_datasets():
     assert len(chemrxn["access"]["enableSteps"]) >= 5
     assert chemrxn["referenceOnly"]["countedInAggregates"] is False
 
-    # RxnMiner silver: machine_extracted, never gold; the failed streaming probe is recorded verbatim.
+    # RxnMiner silver: machine_extracted, never gold, and its access status must match the last
+    # measured streaming check (scripts/benchmark/verify_silver_stream.py), whichever way it went.
     silver = datasets["rxnminer-silver-dataset"]
     assert silver["referenceConfidence"] == "machine_extracted"
-    assert silver["access"]["status"] == "blocked"
-    assert silver["access"]["streamingAttempt"]["result"] == "failed"
-    assert "10060" in silver["access"]["streamingAttempt"]["error"]
+    attempt = silver["access"]["streamingAttempt"]
+    assert attempt["method"] == "python scripts/benchmark/verify_silver_stream.py"
+    if silver["access"]["status"] == "streaming":
+        assert attempt["result"] == "ok"
+        assert attempt["rowsReturned"] >= 1
+        assert "selected_examples" in attempt["extractionField"]["topLevelKeys"]
+    else:
+        assert silver["access"]["status"] == "blocked"
+        assert attempt["result"] == "failed"
+        assert attempt.get("error")
+    # Streaming is metadata-only in both cases: no row content is ever committed.
     assert silver["hashes"]["samplesDownloaded"] == 0
 
     # Local nitrone corpus: candidate_gold, not source verified.

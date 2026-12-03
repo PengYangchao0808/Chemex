@@ -1,11 +1,11 @@
 {
   "schemaVersion": "chemex-v011-report/1.0.0",
-  "generatedAt": "2026-12-03T07:43:02Z",
+  "generatedAt": "2026-12-03T07:48:08Z",
   "generatedBy": "benchmark/report_v011.py",
   "headline": {
     "realModelRuns": 3,
     "datasetsIntegrated": 2,
-    "datasetsBlocked": 2,
+    "datasetsBlocked": 1,
     "toolsProvenAvailable": [
       "chemdata_chem",
       "chemdata_document",

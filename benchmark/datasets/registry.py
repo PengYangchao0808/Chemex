@@ -202,8 +202,9 @@ def chemrxn_entry() -> dict:
         "access": {
             "status": "blocked",
             "detail": (
-                "HuggingFace dataset is gated ('manual' approval required) and this build host has no "
-                "outbound network, so neither the gate nor the content could be verified here."
+                "The HuggingFace dataset API reports gated=\"manual\" (CC BY-NC-SA-4.0 licence review), so no "
+                "file was downloaded and the official scorer inside the archive was not inspected. The gate "
+                "itself was verified from the public API; the content was not. No sample, no score."
             ),
             "gated": RXNMINER_BENCH["gated"],
             "evidenceUrl": RXNMINER_BENCH["apiUrl"],
@@ -286,40 +287,7 @@ def rxnminer_silver_entry() -> dict:
             "templates": RXNMINER_SILVER["templates"],
             "figures": RXNMINER_SILVER["figures"],
         },
-        "access": {
-            "status": "blocked",
-            "detail": (
-                "Intended streaming access, but the streaming rows endpoint could not be reached from this "
-                "offline build host. Nothing was downloaded (the full corpus is ~5.2 GB) and no sample is "
-                "committed."
-            ),
-            "intendedStatus": "streaming",
-            "streamingEndpoint": RXNMINER_SILVER["streamingEndpoint"],
-            "streamingAttempt": {
-                "method": RXNMINER_SILVER["attemptMethod"],
-                "result": "failed",
-                "error": RXNMINER_SILVER["attemptError"],
-            },
-            "evidenceUrl": RXNMINER_SILVER["streamingEndpoint"],
-            "samplesDownloaded": 0,
-            "enableSteps": [
-                {
-                    "step": 1,
-                    "action": "Restore outbound network access",
-                    "detail": "The endpoint must answer HTTP 200 before any streaming sample is recorded.",
-                },
-                {
-                    "step": 2,
-                    "action": "Probe one row",
-                    "detail": f"GET {RXNMINER_SILVER['streamingEndpoint']} and record status + a tiny sample manifest note (no data committed).",
-                },
-                {
-                    "step": 3,
-                    "action": "Pin the dataset revision",
-                    "detail": "Resolve the current commit via the HF API and store it in revision.gitCommit.",
-                },
-            ],
-        },
+        "access": _silver_access(),
         "licence": {
             "id": "unknown (HF dataset card licence not reachable at build time)",
             "redistributable": False,
@@ -329,12 +297,71 @@ def rxnminer_silver_entry() -> dict:
         "hashes": {"artifacts": {}, "sourceFiles": {}, "samplesDownloaded": 0},
         "referenceConfidence": "machine_extracted",
         "taskTiers": [],
-        "notCommittedReason": "~5.2 GB streaming-only source, no network on the build host, no sample committed.",
+        "notCommittedReason": "~5.2 GB streaming-only source; only the measured streaming check ships, no row content.",
         "notes": (
             "Machine-extracted silver corpus (129,778 reactions / 15,950 templates from 15,000 figures, no "
             "human review). It may be used for pretraining/weak supervision only and must never be scored as "
-            "gold reference answers."
+            "gold reference answers. The streamed sample's `extraction` JSON carries exactly the V2 keys the "
+            "official projection emits (selected_examples / reaction_templates / reaction_graph / is_multistep), "
+            "which is independent evidence that benchmark/adapters/chemdata_to_official.py targets the real format."
         ),
+    }
+
+
+SILVER_CHECK_PATH = REPO_ROOT / "benchmark" / "reports" / "silver-stream-check.json"
+
+
+def _silver_access() -> dict:
+    """Streaming status from the last measured check (scripts/benchmark/verify_silver_stream.py)."""
+    check = load_json(SILVER_CHECK_PATH) if SILVER_CHECK_PATH.is_file() else None
+    base = {
+        "streamingEndpoint": RXNMINER_SILVER["streamingEndpoint"],
+        "evidenceUrl": RXNMINER_SILVER["streamingEndpoint"],
+        "samplesDownloaded": 0,
+    }
+    if check and check.get("ok"):
+        extraction = check.get("extractionField") or {}
+        return {
+            **base,
+            "status": "streaming",
+            "detail": (
+                "Streaming access verified: the HF datasets-server returned one row without downloading the "
+                "~5.2 GB corpus. No data is committed; only this check's metadata ships."
+            ),
+            "streamingAttempt": {
+                "method": "python scripts/benchmark/verify_silver_stream.py",
+                "checkedAt": check.get("checkedAt"),
+                "result": "ok",
+                "rowsReturned": check.get("rowsReturned"),
+                "rowKeys": check.get("rowKeys"),
+                "extractionField": extraction,
+                "report": "benchmark/reports/silver-stream-check.json",
+            },
+            "enableSteps": [
+                {"step": 1, "action": "Stream one page", "detail": "Already verified; use offset/length on the same endpoint."},
+                {"step": 2, "action": "Pin the dataset revision", "detail": "Resolve the commit via https://huggingface.co/api/datasets/UniParser/RxnMiner-Dataset and store it in revision.gitCommit before sampling."},
+                {"step": 3, "action": "Pick task-relevant slices", "detail": "Prefer cycloaddition / R-group / stereo / condition-optimisation rows; the corpus is weak supervision, never gold."},
+            ],
+        }
+    return {
+        **base,
+        "status": "blocked",
+        "detail": (
+            "Intended streaming access, but the streaming rows endpoint did not answer from the build host. "
+            "Nothing was downloaded and no sample is committed."
+        ),
+        "intendedStatus": "streaming",
+        "streamingAttempt": {
+            "method": "python scripts/benchmark/verify_silver_stream.py",
+            "result": "failed",
+            "error": (check or {}).get("error") or RXNMINER_SILVER["attemptError"],
+            "report": "benchmark/reports/silver-stream-check.json" if check else None,
+        },
+        "enableSteps": [
+            {"step": 1, "action": "Restore outbound network access", "detail": "The endpoint must answer HTTP 200 before any streaming sample is recorded."},
+            {"step": 2, "action": "Probe one row", "detail": f"Run scripts/benchmark/verify_silver_stream.py, which records metadata only."},
+            {"step": 3, "action": "Pin the dataset revision", "detail": "Resolve the current commit via the HF API and store it in revision.gitCommit."},
+        ],
     }
 
 

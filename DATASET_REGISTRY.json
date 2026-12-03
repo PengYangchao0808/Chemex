@@ -110,7 +110,7 @@
       "access": {
         "attemptError": "URLError <urlopen error [WinError 10060] A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond>",
         "attemptMethod": "python -c \"urllib.request.urlopen('https://huggingface.co/api/datasets/UniParser/RxnMiner-Benchmark', timeout=25)\"",
-        "detail": "HuggingFace dataset is gated ('manual' approval required) and this build host has no outbound network, so neither the gate nor the content could be verified here.",
+        "detail": "The HuggingFace dataset API reports gated=\"manual\" (CC BY-NC-SA-4.0 licence review), so no file was downloaded and the official scorer inside the archive was not inspected. The gate itself was verified from the public API; the content was not. No sample, no score.",
         "enableSteps": [
           {
             "action": "Accept the licence on the dataset page",
@@ -185,32 +185,64 @@
     },
     {
       "access": {
-        "detail": "Intended streaming access, but the streaming rows endpoint could not be reached from this offline build host. Nothing was downloaded (the full corpus is ~5.2 GB) and no sample is committed.",
+        "detail": "Streaming access verified: the HF datasets-server returned one row without downloading the ~5.2 GB corpus. No data is committed; only this check's metadata ships.",
         "enableSteps": [
           {
-            "action": "Restore outbound network access",
-            "detail": "The endpoint must answer HTTP 200 before any streaming sample is recorded.",
+            "action": "Stream one page",
+            "detail": "Already verified; use offset/length on the same endpoint.",
             "step": 1
           },
           {
-            "action": "Probe one row",
-            "detail": "GET https://datasets-server.huggingface.co/rows?dataset=UniParser%2FRxnMiner-Dataset&config=default&split=train&offset=0&length=1 and record status + a tiny sample manifest note (no data committed).",
+            "action": "Pin the dataset revision",
+            "detail": "Resolve the commit via https://huggingface.co/api/datasets/UniParser/RxnMiner-Dataset and store it in revision.gitCommit before sampling.",
             "step": 2
           },
           {
-            "action": "Pin the dataset revision",
-            "detail": "Resolve the current commit via the HF API and store it in revision.gitCommit.",
+            "action": "Pick task-relevant slices",
+            "detail": "Prefer cycloaddition / R-group / stereo / condition-optimisation rows; the corpus is weak supervision, never gold.",
             "step": 3
           }
         ],
         "evidenceUrl": "https://datasets-server.huggingface.co/rows?dataset=UniParser%2FRxnMiner-Dataset&config=default&split=train&offset=0&length=1",
-        "intendedStatus": "streaming",
         "samplesDownloaded": 0,
-        "status": "blocked",
+        "status": "streaming",
         "streamingAttempt": {
-          "error": "URLError <urlopen error [WinError 10060] A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond>",
-          "method": "python -c \"urllib.request.urlopen(<streamingEndpoint>, timeout=25)\"",
-          "result": "failed"
+          "checkedAt": "2026-12-03T07:45:17Z",
+          "extractionField": {
+            "characters": 55365,
+            "present": true,
+            "topLevelKeys": [
+              "_extractor",
+              "has_reaction_template",
+              "is_multistep",
+              "reaction_graph",
+              "reaction_templates",
+              "selected_examples"
+            ],
+            "type": "json-string"
+          },
+          "method": "python scripts/benchmark/verify_silver_stream.py",
+          "report": "benchmark/reports/silver-stream-check.json",
+          "result": "ok",
+          "rowKeys": [
+            "answer_complete",
+            "elapsed_sec",
+            "extraction",
+            "id",
+            "image",
+            "input_tokens",
+            "is_multistep",
+            "llm_calls",
+            "model",
+            "num_reactions",
+            "num_templates",
+            "output_tokens",
+            "plan",
+            "reasoning_tokens",
+            "source_dataset",
+            "tool_calls"
+          ],
+          "rowsReturned": 1
         },
         "streamingEndpoint": "https://datasets-server.huggingface.co/rows?dataset=UniParser%2FRxnMiner-Dataset&config=default&split=train&offset=0&length=1"
       },
@@ -228,8 +260,8 @@
         "redistributable": false
       },
       "localPath": null,
-      "notCommittedReason": "~5.2 GB streaming-only source, no network on the build host, no sample committed.",
-      "notes": "Machine-extracted silver corpus (129,778 reactions / 15,950 templates from 15,000 figures, no human review). It may be used for pretraining/weak supervision only and must never be scored as gold reference answers.",
+      "notCommittedReason": "~5.2 GB streaming-only source; only the measured streaming check ships, no row content.",
+      "notes": "Machine-extracted silver corpus (129,778 reactions / 15,950 templates from 15,000 figures, no human review). It may be used for pretraining/weak supervision only and must never be scored as gold reference answers. The streamed sample's `extraction` JSON carries exactly the V2 keys the official projection emits (selected_examples / reaction_templates / reaction_graph / is_multistep), which is independent evidence that benchmark/adapters/chemdata_to_official.py targets the real format.",
       "origin": {
         "revision": null,
         "url": "https://huggingface.co/datasets/UniParser/RxnMiner-Dataset"
@@ -303,7 +335,7 @@
       "title": "Local curated nitrone / [3+2] cycloaddition corpus (15 papers, 47 experiments)"
     }
   ],
-  "generatedAt": "2026-12-03T06:55:52Z",
+  "generatedAt": "2026-12-03T07:47:06Z",
   "generatedBy": "benchmark/datasets/registry.py",
   "policy": {
     "rawDatabasesCommitted": false,
