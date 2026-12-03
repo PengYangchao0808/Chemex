@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "chemex-v012-report/1.0.0",
+  "generatedAt": "2026-12-03T12:50:32Z",
+  "generatedBy": "benchmark/report_v012.py",
+  "v011Baseline": {
+    "path": "REGRESSION_REPORT.json",
+    "sha256": "70402124a38ff9918147634c7cd28e7be560a8af059f840959d01ece2a3a2353"
+  },
+  "v012Fragments": [],
+  "status": "open_no_v012_skill_revision_or_paired_reevaluation",
+  "policy": "A Skill edit or a generated script is not evolution until paired dev re-evaluation, independent generalization, regression, and reuse efficiency are measured."
+}

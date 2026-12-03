@@ -1,0 +1,135 @@
+{
+  "schemaVersion": "chemex-v012-report/1.0.0",
+  "generatedAt": "2026-12-03T12:50:31Z",
+  "generatedBy": "benchmark/report_v012.py",
+  "datasets": [
+    {
+      "datasetId": "chemrxn-bench-rxnminer",
+      "access": "blocked",
+      "referenceConfidence": "human_annotated",
+      "sampleCount": 0,
+      "origin": "https://huggingface.co/datasets/UniParser/RxnMiner-Benchmark",
+      "revision": "a05c367a1c1545b8a01efb495ab36cda316f0459",
+      "license": "cc-by-nc-sa-4.0",
+      "accessCheck": "benchmark/reports/v012/access/chemrxn-bench.json",
+      "trackId": "T7",
+      "evidenceRef": "benchmark/reports/v012/access/TRACK_REPORT.json"
+    },
+    {
+      "datasetId": "ocsr-benchmarks-keylab",
+      "access": "available",
+      "referenceConfidence": "human_annotated",
+      "revision": "2fdcdc59067acb36d84ddc82c1ace24c91d5ad71",
+      "sampleCount": 200,
+      "configs": {
+        "ACS": 80,
+        "CLEF": 60,
+        "JPO": 60
+      },
+      "license": "mixed-see-sources (dataset card)",
+      "note": "Public OCSR-Benchmarks; each image scored against its reference SMILES.",
+      "trackId": "T3",
+      "evidenceRef": "benchmark/reports/v012/molecule/TRACK_REPORT.json"
+    },
+    {
+      "datasetId": "reactionseek-chemu-chemU",
+      "access": "available",
+      "referenceConfidence": "human_annotated",
+      "tier": "chemex-v012-chemu dev/holdout",
+      "pairsAvailable": 900,
+      "devDocuments": 20,
+      "holdoutDocuments": 100,
+      "revision": {
+        "zenodoDoi": "10.5281/zenodo.18523416",
+        "archiveMd5": "020544ecb175ddd9302b3fc6b4d13357"
+      },
+      "goldRef": "benchmark/fixtures/chemu-v012/gold-seed.json",
+      "goldSha256": "72b634d026e8a517a8d4e947b2b122b2ea3e70c027fec048e430e62ea85ce2ac",
+      "isolation": "no source id or byte-identical text in both tiers; original release ids 0008-0023 excluded from both new tiers",
+      "trackId": "T1",
+      "evidenceRef": "benchmark/reports/v012/text/TRACK_REPORT.json"
+    },
+    {
+      "datasetId": "reactionseek-organic-syntheses-subset",
+      "access": "blocked",
+      "referenceConfidence": "unavailable",
+      "tier": "T2",
+      "sampleCount": 0,
+      "accessEvidence": "benchmark/reports/v012/access/reactionseek-zenodo.json",
+      "note": "The cited Zenodo record publishes exactly one file (ReactionSeek-v1.0.1-nc.zip, 117,928,373 bytes, md5 020544ecb175ddd9302b3fc6b4d13357). The extracted archive contains only examples/ChEMU plus code: no Organic Syntheses 50-paper/50-SI tier exists in it, so no reference answers could be verified.",
+      "trackId": "T1",
+      "evidenceRef": "benchmark/reports/v012/text/TRACK_REPORT.json"
+    },
+    {
+      "datasetId": "reactionseek-organic-syntheses-subset",
+      "access": "blocked",
+      "referenceConfidence": "unavailable",
+      "sampleCount": 0,
+      "revision": "10.5281/zenodo.18523416",
+      "accessEvidence": "benchmark/reports/v012/access/reactionseek-zenodo.json",
+      "note": "The cited Zenodo record exposes exactly one file and the extracted archive contains only examples/ChEMU plus source code; no Organic Syntheses tier exists in it.",
+      "trackId": "T2",
+      "evidenceRef": "benchmark/reports/v012/text-t2/TRACK_REPORT.json"
+    },
+    {
+      "datasetId": "rph-3plus2-local",
+      "access": "available",
+      "referenceConfidence": "candidate_gold",
+      "sampleCount": 15,
+      "experimentCount": 47,
+      "note": "Workbook-derived candidate gold; still sourceVerified=false.",
+      "trackId": "T6",
+      "evidenceRef": "benchmark/reports/v012/rph/TRACK_REPORT.json"
+    },
+    {
+      "datasetId": "rxnminer-silver-complex-scope-v012",
+      "access": "available",
+      "referenceConfidence": "machine_extracted",
+      "revision": "7ae6716ee4770ca5095afbc5b5ecbef8f5bfd05b",
+      "sampleCount": 76,
+      "note": "Silver data only: never scored as gold accuracy; 65 candidate representatives flagged for human verification.",
+      "trackId": "T5",
+      "evidenceRef": "benchmark/reports/v012/autonomous/TRACK_REPORT.json"
+    },
+    {
+      "datasetId": "rxnscribe-github",
+      "access": "available",
+      "revision": null,
+      "entries": [
+        ".gitignore",
+        "LICENSE",
+        "README.md",
+        "assets",
+        "data",
+        "evaluate.py",
+        "main.py",
+        "notebook",
+        "predict.py",
+        "requirements.txt",
+        "rxnscribe",
+        "scripts",
+        "setup.py"
+      ],
+      "referenceConfidence": "human_annotated",
+      "note": "data access verified; no reaction-diagram model was run",
+      "trackId": "T4",
+      "evidenceRef": "benchmark/reports/v012/diagram/TRACK_REPORT.json"
+    },
+    {
+      "datasetId": "u-rxndiagram-15k",
+      "access": "available",
+      "revision": "7c25a3d9b1d67f315b1edc296f16480cd5e01f58",
+      "entries": 5,
+      "referenceConfidence": "human_annotated",
+      "note": "data access verified; no reaction-diagram model was run",
+      "trackId": "T4",
+      "evidenceRef": "benchmark/reports/v012/diagram/TRACK_REPORT.json"
+    }
+  ],
+  "baselineRegistry": {
+    "path": "DATASET_REGISTRY.json",
+    "sha256": "efbb3179860df60d096c3aaeff5aa37bb9fe00d24a7bde7b0b256f98cfc777e3",
+    "entries": 4
+  },
+  "policy": "Silver/machine-extracted references are consistency/stress data only and are never promoted to human Gold."
+}

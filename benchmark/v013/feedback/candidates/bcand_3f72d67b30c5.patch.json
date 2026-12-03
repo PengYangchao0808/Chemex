@@ -1,0 +1,121 @@
+{
+  "candidateId": "bcand_3f72d67b30c5",
+  "category": "skill",
+  "createdAt": "2026-12-03T11:25:07Z",
+  "evidence": {
+    "datasetSplit": "dev",
+    "distinctImpactUnits": 7,
+    "entryLabels": [
+      "15A",
+      "16.8",
+      "194",
+      "2",
+      "51-5",
+      "8"
+    ],
+    "exampleTickets": [
+      {
+        "entryLabel": "2",
+        "runId": "v012-B01-dev20",
+        "summary": "solvent mismatch on experiment 2: ['thf'] != gold ['thf', 'thf']",
+        "taskId": "task_chemu-0004",
+        "ticketId": "ET-07c7a86b57ba"
+      },
+      {
+        "entryLabel": "51-5",
+        "runId": "v012-B02-dfa-dev20",
+        "summary": "solvent mismatch on experiment 51-5: spurious_value",
+        "taskId": "task_chemu-0003",
+        "ticketId": "ET-2b8781e11944"
+      },
+      {
+        "entryLabel": "16.8",
+        "runId": "v012-B02-dfa-dev20",
+        "summary": "solvent mismatch on experiment 16.8: ['tetrahydrofuran', 'water'] != gold ['tetrahydrofuran']",
+        "taskId": "task_chemu-0001",
+        "ticketId": "ET-4595c9a1cbb7"
+      },
+      {
+        "entryLabel": "2",
+        "runId": "v012-B02-dfa-dev20",
+        "summary": "solvent mismatch on experiment 2: ['thf'] != gold ['thf', 'thf']",
+        "taskId": "task_chemu-0004",
+        "ticketId": "ET-4f88a2a9a924"
+      },
+      {
+        "entryLabel": "16.8",
+        "runId": "v012-B00C-dev20",
+        "summary": "solvent mismatch on experiment 16.8: ['tetrahydrofuran', 'water'] != gold ['tetrahydrofuran']",
+        "taskId": "task_chemu-0001",
+        "ticketId": "ET-8105e8176a1d"
+      }
+    ],
+    "holdoutUsed": false,
+    "impactFieldCounts": {
+      "solvent": 13
+    },
+    "impactTotal": 13,
+    "mechanism": "benchmark/errors.py#extract_run",
+    "papers": [
+      "chemu-0000",
+      "chemu-0001",
+      "chemu-0003",
+      "chemu-0004",
+      "chemu-0005",
+      "chemu-0007",
+      "chemu-0026"
+    ],
+    "runIds": [
+      "v012-B00-dev20",
+      "v012-B00C-dev20",
+      "v012-B01-dev20",
+      "v012-B01-dfa-dev20",
+      "v012-B02-dfa-dev20"
+    ],
+    "tasks": [
+      "task_chemu-0000",
+      "task_chemu-0001",
+      "task_chemu-0003",
+      "task_chemu-0004",
+      "task_chemu-0005",
+      "task_chemu-0007",
+      "task_chemu-0026"
+    ],
+    "ticketIds": [
+      "ET-07c7a86b57ba",
+      "ET-2b8781e11944",
+      "ET-4595c9a1cbb7",
+      "ET-4f88a2a9a924",
+      "ET-8105e8176a1d",
+      "ET-8b8497d09708",
+      "ET-9c0678febd27",
+      "ET-b3bba19b3435",
+      "ET-d73ae8415348",
+      "ET-d9aecda065ef",
+      "ET-e72143789625",
+      "ET-efddbf4f8003",
+      "ET-f7e14d508f49"
+    ],
+    "topReasons": [
+      {
+        "count": 13,
+        "reason": "solvent"
+      }
+    ]
+  },
+  "generatedBy": "benchmark/v013/feedback/build_benchmark_feedback.py",
+  "kind": "skill_reference_update",
+  "newFile": false,
+  "policy": "Suggestion only. Source is a benchmark run; no human review event was read or created and no human_confirmed status is asserted. A human must apply and verify any change.",
+  "proposedChange": "State that the solvent set is per reported entry (no copying from neighbouring rows) and that mixtures are stored as an ordered name list; add a regression case for the observed forms. Observed reasons: solvent x13.",
+  "regression": null,
+  "rejectionReason": null,
+  "rootCauseId": "RC-62135dc896f9",
+  "schemaVersion": "chemex-benchmark-candidate/1.0.0",
+  "source": "benchmark",
+  "status": "candidate",
+  "subcategory": "solvent",
+  "summary": "Solvent set mismatch on the dev split",
+  "targetFile": "skills/chemdata/references/experimental-conditions.md",
+  "targetFileExists": true
+}

@@ -1,0 +1,21 @@
+{
+  "attempts": [
+    {
+      "paperId": "p02",
+      "pmcid": "PMC4477012",
+      "error": "HTTPError: HTTP Error 500: "
+    },
+    {
+      "paperId": "p14",
+      "pmcid": "PMC11913742",
+      "status": 200,
+      "bytes": 79386,
+      "isXml": true
+    },
+    {
+      "paperId": "p15",
+      "pmcid": "PMC12000000",
+      "error": "HTTPError: HTTP Error 500: "
+    }
+  ]
+}

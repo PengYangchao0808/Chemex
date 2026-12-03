@@ -1,0 +1,180 @@
+{
+  "runId": "v012-B02-dev20",
+  "tasks": 19,
+  "tasksWithChemdataSkill": 0,
+  "tasksWithChemdataToolCalls": 0,
+  "aggregate": {},
+  "rows": [
+    {
+      "taskId": "task_chemu-0000",
+      "modelCalled": true,
+      "skills": [],
+      "toolNames": [],
+      "chemdataToolCalls": [],
+      "chemdataSkillLoaded": false,
+      "reviewPackage": false
+    },
+    {
+      "taskId": "task_chemu-0001",
+      "modelCalled": true,
+      "skills": [],
+      "toolNames": [],
+      "chemdataToolCalls": [],
+      "chemdataSkillLoaded": false,
+      "reviewPackage": false
+    },
+    {
+      "taskId": "task_chemu-0002",
+      "modelCalled": false,
+      "skills": [],
+      "toolNames": [],
+      "chemdataToolCalls": [],
+      "chemdataSkillLoaded": false,
+      "reviewPackage": false
+    },
+    {
+      "taskId": "task_chemu-0003",
+      "modelCalled": false,
+      "skills": [],
+      "toolNames": [],
+      "chemdataToolCalls": [],
+      "chemdataSkillLoaded": false,
+      "reviewPackage": false
+    },
+    {
+      "taskId": "task_chemu-0004",
+      "modelCalled": false,
+      "skills": [],
+      "toolNames": [],
+      "chemdataToolCalls": [],
+      "chemdataSkillLoaded": false,
+      "reviewPackage": false
+    },
+    {
+      "taskId": "task_chemu-0005",
+      "modelCalled": false,
+      "skills": [],
+      "toolNames": [],
+      "chemdataToolCalls": [],
+      "chemdataSkillLoaded": false,
+      "reviewPackage": false
+    },
+    {
+      "taskId": "task_chemu-0006",
+      "modelCalled": false,
+      "skills": [],
+      "toolNames": [],
+      "chemdataToolCalls": [],
+      "chemdataSkillLoaded": false,
+      "reviewPackage": false
+    },
+    {
+      "taskId": "task_chemu-0007",
+      "modelCalled": false,
+      "skills": [],
+      "toolNames": [],
+      "chemdataToolCalls": [],
+      "chemdataSkillLoaded": false,
+      "reviewPackage": false
+    },
+    {
+      "taskId": "task_chemu-0024",
+      "modelCalled": false,
+      "skills": [],
+      "toolNames": [],
+      "chemdataToolCalls": [],
+      "chemdataSkillLoaded": false,
+      "reviewPackage": false
+    },
+    {
+      "taskId": "task_chemu-0025",
+      "modelCalled": false,
+      "skills": [],
+      "toolNames": [],
+      "chemdataToolCalls": [],
+      "chemdataSkillLoaded": false,
+      "reviewPackage": false
+    },
+    {
+      "taskId": "task_chemu-0026",
+      "modelCalled": false,
+      "skills": [],
+      "toolNames": [],
+      "chemdataToolCalls": [],
+      "chemdataSkillLoaded": false,
+      "reviewPackage": false
+    },
+    {
+      "taskId": "task_chemu-0027",
+      "modelCalled": false,
+      "skills": [],
+      "toolNames": [],
+      "chemdataToolCalls": [],
+      "chemdataSkillLoaded": false,
+      "reviewPackage": false
+    },
+    {
+      "taskId": "task_chemu-0028",
+      "modelCalled": false,
+      "skills": [],
+      "toolNames": [],
+      "chemdataToolCalls": [],
+      "chemdataSkillLoaded": false,
+      "reviewPackage": false
+    },
+    {
+      "taskId": "task_chemu-0029",
+      "modelCalled": false,
+      "skills": [],
+      "toolNames": [],
+      "chemdataToolCalls": [],
+      "chemdataSkillLoaded": false,
+      "reviewPackage": false
+    },
+    {
+      "taskId": "task_chemu-0030",
+      "modelCalled": false,
+      "skills": [],
+      "toolNames": [],
+      "chemdataToolCalls": [],
+      "chemdataSkillLoaded": false,
+      "reviewPackage": false
+    },
+    {
+      "taskId": "task_chemu-0031",
+      "modelCalled": false,
+      "skills": [],
+      "toolNames": [],
+      "chemdataToolCalls": [],
+      "chemdataSkillLoaded": false,
+      "reviewPackage": false
+    },
+    {
+      "taskId": "task_chemu-0032",
+      "modelCalled": false,
+      "skills": [],
+      "toolNames": [],
+      "chemdataToolCalls": [],
+      "chemdataSkillLoaded": false,
+      "reviewPackage": false
+    },
+    {
+      "taskId": "task_chemu-0033",
+      "modelCalled": false,
+      "skills": [],
+      "toolNames": [],
+      "chemdataToolCalls": [],
+      "chemdataSkillLoaded": false,
+      "reviewPackage": false
+    },
+    {
+      "taskId": "task_chemu-0034",
+      "modelCalled": false,
+      "skills": [],
+      "toolNames": [],
+      "chemdataToolCalls": [],
+      "chemdataSkillLoaded": false,
+      "reviewPackage": false
+    }
+  ]
+}

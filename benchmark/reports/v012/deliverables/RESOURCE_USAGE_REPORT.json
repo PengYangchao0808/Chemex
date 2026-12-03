@@ -1,0 +1,220 @@
+{
+  "schemaVersion": "chemex-v012-report/1.0.0",
+  "generatedAt": "2026-12-03T12:50:32Z",
+  "generatedBy": "benchmark/report_v012.py",
+  "scope": "Shared-Harness ledger rows plus unaggregated track-reported resource usage; custom local-model runs may appear only in trackReported.",
+  "runs": [
+    {
+      "runId": "v012-B00-dev20",
+      "configId": "B00",
+      "tasks": 20,
+      "modelCalls": 20,
+      "cumulativeTaskSeconds": 1345.488697,
+      "timedTasks": 20,
+      "promptTokens": 26904,
+      "completionTokens": 177188,
+      "totalTokens": 204092,
+      "tokenReportingTasks": 20,
+      "failedTasks": 0
+    },
+    {
+      "runId": "v012-B00-holdout100",
+      "configId": "B00",
+      "tasks": 100,
+      "modelCalls": 100,
+      "cumulativeTaskSeconds": 8323.523564999998,
+      "timedTasks": 100,
+      "promptTokens": 118046,
+      "completionTokens": 732666,
+      "totalTokens": 850712,
+      "tokenReportingTasks": 85,
+      "failedTasks": 22
+    },
+    {
+      "runId": "v012-B00C-dev20",
+      "configId": "B00-C",
+      "tasks": 20,
+      "modelCalls": 20,
+      "cumulativeTaskSeconds": 1157.7756579999998,
+      "timedTasks": 20,
+      "promptTokens": 27146,
+      "completionTokens": 153454,
+      "totalTokens": 180600,
+      "tokenReportingTasks": 20,
+      "failedTasks": 3
+    },
+    {
+      "runId": "v012-B01-dev20",
+      "configId": "B01",
+      "tasks": 20,
+      "modelCalls": 20,
+      "cumulativeTaskSeconds": 2692.346963,
+      "timedTasks": 20,
+      "promptTokens": 25861,
+      "completionTokens": 24924,
+      "totalTokens": 374113,
+      "tokenReportingTasks": 11,
+      "failedTasks": 9
+    },
+    {
+      "runId": "v012-B01-dfa-dev20",
+      "configId": "B01",
+      "tasks": 12,
+      "modelCalls": 12,
+      "cumulativeTaskSeconds": 1307.5374330000002,
+      "timedTasks": 12,
+      "promptTokens": 7924,
+      "completionTokens": 7525,
+      "totalTokens": 129625,
+      "tokenReportingTasks": 6,
+      "failedTasks": 6
+    },
+    {
+      "runId": "v012-B02-dev20",
+      "configId": "B02",
+      "tasks": 20,
+      "modelCalls": 20,
+      "cumulativeTaskSeconds": 3814.3760490000004,
+      "timedTasks": 20,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0,
+      "tokenReportingTasks": 0,
+      "failedTasks": 20
+    },
+    {
+      "runId": "v012-B02-dev20r2",
+      "configId": "B02",
+      "tasks": 20,
+      "modelCalls": 20,
+      "cumulativeTaskSeconds": 3457.807553,
+      "timedTasks": 20,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0,
+      "tokenReportingTasks": 0,
+      "failedTasks": 20
+    },
+    {
+      "runId": "v012-B02-dfa-dev20",
+      "configId": "B02",
+      "tasks": 12,
+      "modelCalls": 12,
+      "cumulativeTaskSeconds": 1663.0383479999998,
+      "timedTasks": 12,
+      "promptTokens": 9952,
+      "completionTokens": 15053,
+      "totalTokens": 416301,
+      "tokenReportingTasks": 12,
+      "failedTasks": 0
+    },
+    {
+      "runId": "v012-B02-dfa-probe3",
+      "configId": "B02",
+      "tasks": 3,
+      "modelCalls": 3,
+      "cumulativeTaskSeconds": 357.51019599999995,
+      "timedTasks": 3,
+      "promptTokens": 5686,
+      "completionTokens": 3415,
+      "totalTokens": 86413,
+      "tokenReportingTasks": 3,
+      "failedTasks": 0
+    },
+    {
+      "runId": "v012-autonomous-b01-smoke",
+      "configId": "B01",
+      "tasks": 1,
+      "modelCalls": 1,
+      "cumulativeTaskSeconds": 1.373358,
+      "timedTasks": 1,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0,
+      "tokenReportingTasks": 0,
+      "failedTasks": 1
+    },
+    {
+      "runId": "v012-autonomous-b02-smoke",
+      "configId": "B02",
+      "tasks": 1,
+      "modelCalls": 1,
+      "cumulativeTaskSeconds": 1.36713,
+      "timedTasks": 1,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0,
+      "tokenReportingTasks": 0,
+      "failedTasks": 1
+    },
+    {
+      "runId": "v012-autonomous-b03-smoke",
+      "configId": "B03",
+      "tasks": 1,
+      "modelCalls": 1,
+      "cumulativeTaskSeconds": 1.346758,
+      "timedTasks": 1,
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0,
+      "tokenReportingTasks": 0,
+      "failedTasks": 1
+    },
+    {
+      "runId": "v012-smoke-B00",
+      "configId": "B00",
+      "tasks": 2,
+      "modelCalls": 2,
+      "cumulativeTaskSeconds": 119.97760199999999,
+      "timedTasks": 2,
+      "promptTokens": 2638,
+      "completionTokens": 16664,
+      "totalTokens": 19302,
+      "tokenReportingTasks": 2,
+      "failedTasks": 0
+    }
+  ],
+  "totals": {
+    "runs": 13,
+    "tasks": 232,
+    "modelCalls": 232,
+    "cumulativeTaskSeconds": 24243.469309999997,
+    "promptTokens": 224157,
+    "completionTokens": 1130889,
+    "totalTokens": 2261158,
+    "tokenReportingTasks": 159
+  },
+  "trackReported": [
+    {
+      "trackId": "T1",
+      "resourceUsage": {
+        "totalTasks": 164,
+        "totalTokens": 1781330.0
+      },
+      "source": "benchmark/reports/v012/text/TRACK_REPORT.json"
+    },
+    {
+      "trackId": "T3",
+      "resourceUsage": {
+        "images": 200,
+        "averageAttempts": 1.01,
+        "averageWallTimeSeconds": 13.4255,
+        "promptTokens": 237469,
+        "completionTokens": 6593
+      },
+      "source": "benchmark/reports/v012/molecule/TRACK_REPORT.json"
+    },
+    {
+      "trackId": "T5",
+      "resourceUsage": {
+        "rowsScanned": 200,
+        "imagesDownloaded": 76,
+        "concreteReactions": 950,
+        "templates": 124
+      },
+      "source": "benchmark/reports/v012/autonomous/TRACK_REPORT.json"
+    }
+  ],
+  "pricing": null,
+  "pricingNote": "No currency cost is inferred without provider input/output/cache prices."
+}

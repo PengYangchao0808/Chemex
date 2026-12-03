@@ -1,0 +1,32 @@
+{
+  "configId": "B01",
+  "title": "V0.1.2 general agent control (ChemData bundle disabled) under danger-full-access",
+  "description": "Real Baum-free control: the ChemData plugin row is disabled at the launcher layer (the CLI rejects --patch as an app flag; the A4 launcher moves it before --profile), so neither the skill nor the chemdata_* Host tools exist. General tools remain. DSH_PERMISSION_MODE=danger-full-access avoids the failing NTFS ACL grant that aborted agent runs before model output.",
+  "mode": "live",
+  "status": "ready",
+  "executable": true,
+  "blockedBy": null,
+  "runner": {
+    "type": "dsh",
+    "cliPath": "scripts/benchmark/v012-autonomous-dsh-wrapper.cmd",
+    "profile": "headless",
+    "approvalPolicy": "never",
+    "timeoutSeconds": 1200,
+    "retries": 0,
+    "extraArgs": ["--patch", "benchmark/v012/autonomous/b01-no-chemdata.patch.yml"],
+    "env": {"DSH_PERMISSION_MODE": "danger-full-access"}
+  },
+  "capabilities": {
+    "directLlm": false,
+    "skill": false,
+    "fixedTools": true,
+    "generatedTools": false,
+    "validatedToolReuse": false,
+    "humanFeedback": false,
+    "toolsAllowed": []
+  },
+  "model": {"provider": "opencode-go", "modelId": "deepseek-v4.1-flash", "temperature": 0, "reasoningEffort": "low"},
+  "execution": {"budgetTokens": 200000, "timeoutSeconds": 1200, "retries": 0, "concurrency": 1},
+  "manifests": ["benchmark/manifests/v012/text/chemu-dev.json"],
+  "outputs": {"keepRaw": true, "writePredictions": true, "requireContractValid": true}
+}

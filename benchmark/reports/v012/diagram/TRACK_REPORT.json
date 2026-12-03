@@ -1,0 +1,70 @@
+{
+  "schemaVersion": "chemex-v012-track-report/1.0.0",
+  "trackId": "T4",
+  "status": "open",
+  "generatedAt": "2026-12-03T10:50:00Z",
+  "target": {
+    "requestedSamples": 100,
+    "completedSamples": 0,
+    "scoredSamples": 0,
+    "unit": "reaction diagrams"
+  },
+  "datasets": [
+    {
+      "datasetId": "rxnscribe-github",
+      "access": "available",
+      "revision": null,
+      "entries": [
+        ".gitignore",
+        "LICENSE",
+        "README.md",
+        "assets",
+        "data",
+        "evaluate.py",
+        "main.py",
+        "notebook",
+        "predict.py",
+        "requirements.txt",
+        "rxnscribe",
+        "scripts",
+        "setup.py"
+      ],
+      "referenceConfidence": "human_annotated",
+      "note": "data access verified; no reaction-diagram model was run"
+    },
+    {
+      "datasetId": "u-rxndiagram-15k",
+      "access": "available",
+      "revision": "7c25a3d9b1d67f315b1edc296f16480cd5e01f58",
+      "entries": 5,
+      "referenceConfidence": "human_annotated",
+      "note": "data access verified; no reaction-diagram model was run"
+    }
+  ],
+  "runs": [],
+  "capabilities": [
+    {
+      "capabilityId": "reaction_topology",
+      "status": "open",
+      "metrics": {},
+      "evidenceRefs": [
+        "benchmark/reports/v012/access/vision-datasets.json"
+      ],
+      "note": "RxnScribe and U-RxnDiagram-15k are publicly reachable and pin-able, and the model route accepts image input (verified in benchmark/reports/v012/molecule/vision-model-probe.json), but no reaction-diagram task/annotations were downloaded or scored in V0.1.2."
+    }
+  ],
+  "blockers": [
+    {
+      "code": "T4_NOT_EXECUTED",
+      "reason": "Execution budget was spent on T1 (100-document text benchmark) and T3 (200-image OCSR). T4 has data access evidence and a verified vision channel, but zero scored diagrams, so it stays OPEN rather than reported as a result.",
+      "evidence": "benchmark/reports/v012/access/vision-datasets.json",
+      "affectedTasks": [
+        "T4"
+      ]
+    }
+  ],
+  "notes": [
+    "No bounding-box or topology metric is claimed.",
+    "No ChemRxn-Bench access was used."
+  ]
+}

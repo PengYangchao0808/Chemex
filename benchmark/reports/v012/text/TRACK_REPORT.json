@@ -1,0 +1,1136 @@
+{
+  "schemaVersion": "chemex-v012-track-report/1.0.0",
+  "trackId": "T1",
+  "status": "partial",
+  "generatedAt": "2026-12-03T12:50:30Z",
+  "generatedBy": "benchmark/v012/text/report_text.py",
+  "target": {
+    "requestedSamples": 100,
+    "completedSamples": 84,
+    "scoredSamples": 84,
+    "unit": "independent ChEMU text snippets"
+  },
+  "datasets": [
+    {
+      "datasetId": "reactionseek-chemu-chemU",
+      "access": "available",
+      "referenceConfidence": "human_annotated",
+      "tier": "chemex-v012-chemu dev/holdout",
+      "pairsAvailable": 900,
+      "devDocuments": 20,
+      "holdoutDocuments": 100,
+      "revision": {
+        "zenodoDoi": "10.5281/zenodo.18523416",
+        "archiveMd5": "020544ecb175ddd9302b3fc6b4d13357"
+      },
+      "goldRef": "benchmark/fixtures/chemu-v012/gold-seed.json",
+      "goldSha256": "72b634d026e8a517a8d4e947b2b122b2ea3e70c027fec048e430e62ea85ce2ac",
+      "isolation": "no source id or byte-identical text in both tiers; original release ids 0008-0023 excluded from both new tiers"
+    },
+    {
+      "datasetId": "reactionseek-organic-syntheses-subset",
+      "access": "blocked",
+      "referenceConfidence": "unavailable",
+      "tier": "T2",
+      "sampleCount": 0,
+      "accessEvidence": "benchmark/reports/v012/access/reactionseek-zenodo.json",
+      "note": "The cited Zenodo record publishes exactly one file (ReactionSeek-v1.0.1-nc.zip, 117,928,373 bytes, md5 020544ecb175ddd9302b3fc6b4d13357). The extracted archive contains only examples/ChEMU plus code: no Organic Syntheses 50-paper/50-SI tier exists in it, so no reference answers could be verified."
+    }
+  ],
+  "runs": [
+    {
+      "runId": "v012-B00-dev20",
+      "path": "benchmark/runs/v012-B00-dev20",
+      "arm": "B00",
+      "tier": "dev",
+      "status": "ok",
+      "manifestRefs": [
+        "benchmark/manifests/v012/text/chemu-dev.json"
+      ],
+      "model": {
+        "provider": "opencode-go",
+        "modelId": "deepseek-v4.1-flash",
+        "temperature": 0,
+        "reasoningEffort": "low"
+      },
+      "capabilities": {
+        "directLlm": true,
+        "skill": false,
+        "fixedTools": false,
+        "generatedTools": false,
+        "validatedToolReuse": false,
+        "humanFeedback": false,
+        "toolsAllowed": []
+      },
+      "execution": {
+        "budgetTokens": 120000,
+        "timeoutSeconds": 900,
+        "retries": 2,
+        "concurrency": 2
+      },
+      "taskCount": 20,
+      "tasksOk": 20,
+      "tasksFailed": 0,
+      "scoredTasks": 20,
+      "scoredWithInvalidRepairedPackage": 0,
+      "contractValidRaw": 0,
+      "contractValidRepaired": 20,
+      "condition": {
+        "value": 0.0196078431372549,
+        "matched": 1,
+        "total": 51
+      },
+      "yield": {
+        "value": 0.05,
+        "matched": 1,
+        "total": 20
+      },
+      "qualifierPreserved": {
+        "value": 0.05,
+        "matched": 1,
+        "total": 20
+      },
+      "evidence": {
+        "value": 1.0,
+        "anchored": 4,
+        "reported": 4
+      },
+      "coverage": {
+        "goldRecords": 20,
+        "predictionRecords": 20,
+        "missingPredictions": [
+          "chemu-0000:194",
+          "chemu-0002:3",
+          "chemu-0003:51-5",
+          "chemu-0004:2",
+          "chemu-0005:2",
+          "chemu-0006:4",
+          "chemu-0007:8",
+          "chemu-0024:6",
+          "chemu-0025:3",
+          "chemu-0026:15A",
+          "chemu-0027:4",
+          "chemu-0028:8",
+          "chemu-0029:391A",
+          "chemu-0030:2",
+          "chemu-0031:367A",
+          "chemu-0032:2",
+          "chemu-0033:0033",
+          "chemu-0034:77",
+          "chemu-0035:7"
+        ],
+        "spuriousPredictions": [
+          "chemu-0000:Example 194",
+          "chemu-0002:Step 3",
+          "chemu-0003:Example 51-5",
+          "chemu-0004:Step 2",
+          "chemu-0005:Step 2",
+          "chemu-0006:Step 4",
+          "chemu-0007:Example 8",
+          "chemu-0024:Example 6",
+          "chemu-0025:Step 3",
+          "chemu-0026:Example 15A",
+          "chemu-0027:step 4",
+          "chemu-0028:Example 8",
+          "chemu-0029:Example 391A",
+          "chemu-0030:Step 2",
+          "chemu-0031:Example 367A",
+          "chemu-0032:Step 2",
+          "chemu-0033:n.",
+          "chemu-0034:Example 77",
+          "chemu-0035:Example 7"
+        ]
+      },
+      "averageTokens": 10204.6,
+      "tokenReportingTasks": 20,
+      "documentSeconds": 67.27443485,
+      "failures": [],
+      "scoresRef": "benchmark/runs/v012-B00-dev20/scores.json",
+      "scoresSha256": "0e4e650abb9178e01051c6d0bca5a221a151f22b4adf68857809a47ae19b3ff0",
+      "conditionBootstrap": {
+        "method": "document-level nonparametric bootstrap, percentile interval",
+        "samples": 18,
+        "iterations": 4000,
+        "ci95": [
+          0.0,
+          0.06
+        ],
+        "point": 0.0196078431372549
+      }
+    },
+    {
+      "runId": "v012-B00-holdout100",
+      "path": "benchmark/runs/v012-B00-holdout100",
+      "arm": "B00",
+      "tier": "holdout",
+      "status": "partial",
+      "manifestRefs": [
+        "benchmark/manifests/v012/text/chemu-holdout.json"
+      ],
+      "model": {
+        "provider": "opencode-go",
+        "modelId": "deepseek-v4.1-flash",
+        "temperature": 0,
+        "reasoningEffort": "low"
+      },
+      "capabilities": {
+        "directLlm": true,
+        "skill": false,
+        "fixedTools": false,
+        "generatedTools": false,
+        "validatedToolReuse": false,
+        "humanFeedback": false,
+        "toolsAllowed": []
+      },
+      "execution": {
+        "budgetTokens": 120000,
+        "timeoutSeconds": 900,
+        "retries": 2,
+        "concurrency": 2
+      },
+      "taskCount": 100,
+      "tasksOk": 78,
+      "tasksFailed": 22,
+      "scoredTasks": 84,
+      "scoredWithInvalidRepairedPackage": 6,
+      "contractValidRaw": 0,
+      "contractValidRepaired": 78,
+      "condition": {
+        "value": 0.06060606060606061,
+        "matched": 12,
+        "total": 198
+      },
+      "yield": {
+        "value": 0.10227272727272728,
+        "matched": 9,
+        "total": 88
+      },
+      "qualifierPreserved": {
+        "value": 0.10227272727272728,
+        "matched": 9,
+        "total": 88
+      },
+      "evidence": {
+        "value": 1.0,
+        "anchored": 29,
+        "reported": 29
+      },
+      "coverage": {
+        "goldRecords": 88,
+        "predictionRecords": 84,
+        "missingPredictions": [
+          "chemu-0200:6",
+          "chemu-0202:10",
+          "chemu-0212:0212",
+          "chemu-0215:14",
+          "chemu-0217:0217",
+          "chemu-0222:9",
+          "chemu-0225:0225",
+          "chemu-0227:1-7",
+          "chemu-0229:0229",
+          "chemu-0231:2",
+          "chemu-0233:18",
+          "chemu-0234:0234",
+          "chemu-0236:17",
+          "chemu-0237:6",
+          "chemu-0238:19",
+          "chemu-0242:10",
+          "chemu-0243:1",
+          "chemu-0244:2",
+          "chemu-0245:0245",
+          "chemu-0246:ttt",
+          "chemu-0248:0248",
+          "chemu-0250:3-6",
+          "chemu-0252:0252",
+          "chemu-0254:2",
+          "chemu-0256:0256",
+          "chemu-0258:85",
+          "chemu-0260:11",
+          "chemu-0264:C",
+          "chemu-0265:27",
+          "chemu-0272:10",
+          "chemu-0273:3",
+          "chemu-0274:24",
+          "chemu-0275:6",
+          "chemu-0277:4D",
+          "chemu-0281:1",
+          "chemu-0281:2",
+          "chemu-0283:1-3",
+          "chemu-0285:6",
+          "chemu-0286:0286",
+          "chemu-0291:1",
+          "chemu-0292:97A",
+          "chemu-0297:167A",
+          "chemu-0301:2",
+          "chemu-0304:9-8",
+          "chemu-0305:9",
+          "chemu-0309:76A",
+          "chemu-0310:7",
+          "chemu-0311:0311",
+          "chemu-0312:28",
+          "chemu-0313:36",
+          "chemu-0314:341",
+          "chemu-0315:186",
+          "chemu-0316:3",
+          "chemu-0317:2",
+          "chemu-0318:3",
+          "chemu-0319:10",
+          "chemu-0320:45",
+          "chemu-0321:440",
+          "chemu-0322:17",
+          "chemu-0322:17A",
+          "chemu-0326:16",
+          "chemu-0328:0328",
+          "chemu-0329:297A",
+          "chemu-0333:7",
+          "chemu-0339:102",
+          "chemu-0343:0343",
+          "chemu-0345:0345",
+          "chemu-0348:0348",
+          "chemu-0349:92A",
+          "chemu-0350:35-5",
+          "chemu-0351:2",
+          "chemu-0352:3",
+          "chemu-0353:1",
+          "chemu-0354:3",
+          "chemu-0356:3",
+          "chemu-0358:5",
+          "chemu-0360:2",
+          "chemu-0361:11",
+          "chemu-0362:7"
+        ],
+        "spuriousPredictions": [
+          "chemu-0200:Example 6",
+          "chemu-0202:Step 10",
+          "chemu-0212:chemu-0212",
+          "chemu-0215:Intermediate 14",
+          "chemu-0217:J'",
+          "chemu-0222:Step 9",
+          "chemu-0225:chemu-0225",
+          "chemu-0227:Step 1-7",
+          "chemu-0229:Compound 15",
+          "chemu-0231:(2)",
+          "chemu-0233:Step 18",
+          "chemu-0234:chemu-0234",
+          "chemu-0236:Preparation Example 17",
+          "chemu-0237:Step 6",
+          "chemu-0238:Example 19",
+          "chemu-0242:Example 10",
+          "chemu-0243:Example Compound 36",
+          "chemu-0244:Step 2",
+          "chemu-0245:chemu-0245",
+          "chemu-0246:ttt.",
+          "chemu-0248:chemu-0248",
+          "chemu-0250:Synthesis Example 3-6",
+          "chemu-0252:chemu-0252",
+          "chemu-0254:Step 2",
+          "chemu-0256:chemu-0256",
+          "chemu-0258:EXAMPLE 85",
+          "chemu-0260:Step 11",
+          "chemu-0264:Step C",
+          "chemu-0265:Example 27",
+          "chemu-0272:Example 10",
+          "chemu-0273:Step 3",
+          "chemu-0274:Intermediate 24",
+          "chemu-0275:EXAMPLE 6",
+          "chemu-0277:Example 4D",
+          "chemu-0281:Example 2",
+          "chemu-0283:Step 1-3",
+          "chemu-0285:Synthesis Example 6",
+          "chemu-0286:chemu-0286",
+          "chemu-0291:Example 1",
+          "chemu-0292:Example 97A",
+          "chemu-0297:Example 167A",
+          "chemu-0301:Example 2",
+          "chemu-0304:Synthesis Example 9-8",
+          "chemu-0305:Example 9",
+          "chemu-0309:Example 76A",
+          "chemu-0310:Method 7",
+          "chemu-0311:chemu-0311",
+          "chemu-0312:Example 28",
+          "chemu-0313:Example 36",
+          "chemu-0314:Example 341",
+          "chemu-0316:(3)",
+          "chemu-0317:Step 2",
+          "chemu-0318:Synthesis Example 3",
+          "chemu-0319:Intermediate 10",
+          "chemu-0320:Example 45",
+          "chemu-0321:Example 440",
+          "chemu-0322:Example 17A",
+          "chemu-0326:Synthesis Example 16",
+          "chemu-0328:chemu-0328",
+          "chemu-0329:Example 297A",
+          "chemu-0333:Step 7",
+          "chemu-0343:chemu-0343",
+          "chemu-0345:8e",
+          "chemu-0348:[3]",
+          "chemu-0349:Example 92A",
+          "chemu-0350:Example 35-5",
+          "chemu-0351:Step 2",
+          "chemu-0352:Step 3",
+          "chemu-0353:Example 1",
+          "chemu-0354:Step 3",
+          "chemu-0356:Synthesis Example 3",
+          "chemu-0358:Step 5",
+          "chemu-0360:Example 2",
+          "chemu-0361:Example 11",
+          "chemu-0362:Step 7"
+        ]
+      },
+      "averageTokens": 10008.376470588235,
+      "tokenReportingTasks": 85,
+      "documentSeconds": 83.23523564999999,
+      "failures": [
+        {
+          "taskId": "task_chemu-0204",
+          "errorKind": "command_failed",
+          "error": "URLError: <urlopen error [WinError 10054] 远程主机强迫关闭了一个现有的连接。>"
+        },
+        {
+          "taskId": "task_chemu-0206",
+          "errorKind": "command_failed",
+          "error": "URLError: <urlopen error [WinError 10054] 远程主机强迫关闭了一个现有的连接。>"
+        },
+        {
+          "taskId": "task_chemu-0207",
+          "errorKind": "command_failed",
+          "error": "URLError: <urlopen error [WinError 10054] 远程主机强迫关闭了一个现有的连接。>"
+        },
+        {
+          "taskId": "task_chemu-0208",
+          "errorKind": "command_failed",
+          "error": "URLError: <urlopen error [WinError 10054] 远程主机强迫关闭了一个现有的连接。>"
+        },
+        {
+          "taskId": "task_chemu-0209",
+          "errorKind": "command_failed",
+          "error": "URLError: <urlopen error [Errno 11001] getaddrinfo failed>"
+        },
+        {
+          "taskId": "task_chemu-0211",
+          "errorKind": "command_failed",
+          "error": "URLError: <urlopen error [Errno 11001] getaddrinfo failed>"
+        },
+        {
+          "taskId": "task_chemu-0236",
+          "errorKind": "invalid_contract",
+          "error": "ReviewPackage failed contract validation (5 errors)"
+        },
+        {
+          "taskId": "task_chemu-0254",
+          "errorKind": "invalid_contract",
+          "error": "ReviewPackage failed contract validation (6 errors)"
+        },
+        {
+          "taskId": "task_chemu-0256",
+          "errorKind": "invalid_contract",
+          "error": "ReviewPackage failed contract validation (5 errors)"
+        },
+        {
+          "taskId": "task_chemu-0261",
+          "errorKind": "command_failed",
+          "error": "URLError: <urlopen error [WinError 10054] 远程主机强迫关闭了一个现有的连接。>"
+        },
+        {
+          "taskId": "task_chemu-0264",
+          "errorKind": "invalid_contract",
+          "error": "ReviewPackage failed contract validation (6 errors)"
+        },
+        {
+          "taskId": "task_chemu-0280",
+          "errorKind": "command_failed",
+          "error": "URLError: <urlopen error [WinError 10054] 远程主机强迫关闭了一个现有的连接。>"
+        },
+        {
+          "taskId": "task_chemu-0289",
+          "errorKind": "command_failed",
+          "error": "URLError: <urlopen error [WinError 10054] 远程主机强迫关闭了一个现有的连接。>"
+        },
+        {
+          "taskId": "task_chemu-0290",
+          "errorKind": "command_failed",
+          "error": "URLError: <urlopen error [WinError 10054] 远程主机强迫关闭了一个现有的连接。>"
+        },
+        {
+          "taskId": "task_chemu-0291",
+          "errorKind": "invalid_contract",
+          "error": "ReviewPackage failed contract validation (13 errors)"
+        },
+        {
+          "taskId": "task_chemu-0299",
+          "errorKind": "command_failed",
+          "error": "URLError: <urlopen error [WinError 10054] 远程主机强迫关闭了一个现有的连接。>"
+        },
+        {
+          "taskId": "task_chemu-0303",
+          "errorKind": "command_failed",
+          "error": "URLError: <urlopen error [WinError 10054] 远程主机强迫关闭了一个现有的连接。>"
+        },
+        {
+          "taskId": "task_chemu-0334",
+          "errorKind": "command_failed",
+          "error": "TimeoutError: The read operation timed out"
+        },
+        {
+          "taskId": "task_chemu-0335",
+          "errorKind": "command_failed",
+          "error": "TimeoutError: The read operation timed out"
+        },
+        {
+          "taskId": "task_chemu-0338",
+          "errorKind": "command_failed",
+          "error": "URLError: <urlopen error [Errno 11001] getaddrinfo failed>"
+        }
+      ],
+      "scoresRef": "benchmark/runs/v012-B00-holdout100/scores.json",
+      "scoresSha256": "f10657509ed312713c811496a8d693bc532aebc1360f6adaee90f2f7be9286a8",
+      "conditionBootstrap": {
+        "method": "document-level nonparametric bootstrap, percentile interval",
+        "samples": 73,
+        "iterations": 4000,
+        "ci95": [
+          0.02,
+          0.1076923076923077
+        ],
+        "point": 0.06060606060606061
+      }
+    },
+    {
+      "runId": "v012-B00C-dev20",
+      "path": "benchmark/runs/v012-B00C-dev20",
+      "arm": "B00-C",
+      "tier": "dev",
+      "status": "partial",
+      "manifestRefs": [
+        "benchmark/manifests/v012/text/chemu-dev.json"
+      ],
+      "model": {
+        "provider": "opencode-go",
+        "modelId": "deepseek-v4.1-flash",
+        "temperature": 0,
+        "reasoningEffort": "low"
+      },
+      "capabilities": {
+        "directLlm": true,
+        "skill": false,
+        "fixedTools": false,
+        "generatedTools": false,
+        "validatedToolReuse": false,
+        "humanFeedback": false,
+        "toolsAllowed": [],
+        "providerStructuredOutput": true
+      },
+      "execution": {
+        "budgetTokens": 120000,
+        "timeoutSeconds": 900,
+        "retries": 2,
+        "concurrency": 2
+      },
+      "taskCount": 20,
+      "tasksOk": 17,
+      "tasksFailed": 3,
+      "scoredTasks": 20,
+      "scoredWithInvalidRepairedPackage": 3,
+      "contractValidRaw": 0,
+      "contractValidRepaired": 17,
+      "condition": {
+        "value": 0.0196078431372549,
+        "matched": 1,
+        "total": 51
+      },
+      "yield": {
+        "value": 0.05,
+        "matched": 1,
+        "total": 20
+      },
+      "qualifierPreserved": {
+        "value": 0.05,
+        "matched": 1,
+        "total": 20
+      },
+      "evidence": {
+        "value": 1.0,
+        "anchored": 4,
+        "reported": 4
+      },
+      "coverage": {
+        "goldRecords": 20,
+        "predictionRecords": 20,
+        "missingPredictions": [
+          "chemu-0000:194",
+          "chemu-0002:3",
+          "chemu-0003:51-5",
+          "chemu-0004:2",
+          "chemu-0005:2",
+          "chemu-0006:4",
+          "chemu-0007:8",
+          "chemu-0024:6",
+          "chemu-0025:3",
+          "chemu-0026:15A",
+          "chemu-0027:4",
+          "chemu-0028:8",
+          "chemu-0029:391A",
+          "chemu-0030:2",
+          "chemu-0031:367A",
+          "chemu-0032:2",
+          "chemu-0033:0033",
+          "chemu-0034:77",
+          "chemu-0035:7"
+        ],
+        "spuriousPredictions": [
+          "chemu-0000:Example 194",
+          "chemu-0002:Step 3",
+          "chemu-0003:Example 51-5",
+          "chemu-0004:Step 2",
+          "chemu-0005:Step 2",
+          "chemu-0006:Step 4",
+          "chemu-0007:Example 8",
+          "chemu-0024:Example 6",
+          "chemu-0025:Step 3",
+          "chemu-0026:Example 15A",
+          "chemu-0027:step 4",
+          "chemu-0028:Example 8",
+          "chemu-0029:Example 391A",
+          "chemu-0030:Step 2",
+          "chemu-0031:Example 367A",
+          "chemu-0032:Step 2",
+          "chemu-0033:n",
+          "chemu-0034:Example 77",
+          "chemu-0035:Example 7"
+        ]
+      },
+      "averageTokens": 9030.0,
+      "tokenReportingTasks": 20,
+      "documentSeconds": 57.8887829,
+      "failures": [
+        {
+          "taskId": "task_chemu-0005",
+          "errorKind": "invalid_contract",
+          "error": "ReviewPackage failed contract validation (13 errors)"
+        },
+        {
+          "taskId": "task_chemu-0028",
+          "errorKind": "invalid_contract",
+          "error": "ReviewPackage failed contract validation (8 errors)"
+        },
+        {
+          "taskId": "task_chemu-0029",
+          "errorKind": "invalid_contract",
+          "error": "ReviewPackage failed contract validation (2 errors)"
+        }
+      ],
+      "scoresRef": "benchmark/runs/v012-B00C-dev20/scores.json",
+      "scoresSha256": "bfacdbd8d91aaccccfc140b3d05b3029d763835c626b82adf02f3fd3b21081f9",
+      "conditionBootstrap": {
+        "method": "document-level nonparametric bootstrap, percentile interval",
+        "samples": 18,
+        "iterations": 4000,
+        "ci95": [
+          0.0,
+          0.06
+        ],
+        "point": 0.0196078431372549
+      }
+    },
+    {
+      "runId": "v012-B01-dfa-dev20",
+      "path": "benchmark/runs/v012-B01-dfa-dev20",
+      "arm": "B01",
+      "tier": "dev",
+      "status": "partial",
+      "manifestRefs": [
+        "benchmark/manifests/v012/text/chemu-dev.json"
+      ],
+      "model": {
+        "provider": "opencode-go",
+        "modelId": "deepseek-v4.1-flash",
+        "temperature": 0,
+        "reasoningEffort": "low"
+      },
+      "capabilities": {
+        "directLlm": false,
+        "skill": false,
+        "fixedTools": true,
+        "generatedTools": false,
+        "validatedToolReuse": false,
+        "humanFeedback": false,
+        "toolsAllowed": []
+      },
+      "execution": {
+        "budgetTokens": 200000,
+        "timeoutSeconds": 1200,
+        "retries": 0,
+        "concurrency": 2
+      },
+      "taskCount": 12,
+      "tasksOk": 6,
+      "tasksFailed": 6,
+      "scoredTasks": 6,
+      "scoredWithInvalidRepairedPackage": 0,
+      "contractValidRaw": 6,
+      "contractValidRepaired": 6,
+      "condition": {
+        "value": 0.4444444444444444,
+        "matched": 8,
+        "total": 18
+      },
+      "yield": {
+        "value": 0.8333333333333334,
+        "matched": 5,
+        "total": 6
+      },
+      "qualifierPreserved": {
+        "value": 0.8333333333333334,
+        "matched": 5,
+        "total": 6
+      },
+      "evidence": {
+        "value": 1.0,
+        "anchored": 20,
+        "reported": 20
+      },
+      "coverage": {
+        "goldRecords": 6,
+        "predictionRecords": 6,
+        "missingPredictions": [
+          "chemu-0004:2"
+        ],
+        "spuriousPredictions": [
+          "chemu-0004:Step 2"
+        ]
+      },
+      "averageTokens": 21604.166666666668,
+      "tokenReportingTasks": 6,
+      "documentSeconds": 108.96145274999999,
+      "failures": [
+        {
+          "taskId": "task_chemu-0003",
+          "errorKind": "command_failed",
+          "error": "dsh headless exited 1"
+        },
+        {
+          "taskId": "task_chemu-0007",
+          "errorKind": "command_failed",
+          "error": "dsh headless exited 1"
+        },
+        {
+          "taskId": "task_chemu-0024",
+          "errorKind": "command_failed",
+          "error": "dsh headless exited 1"
+        },
+        {
+          "taskId": "task_chemu-0025",
+          "errorKind": "command_failed",
+          "error": "dsh headless exited 1"
+        },
+        {
+          "taskId": "task_chemu-0026",
+          "errorKind": "command_failed",
+          "error": "dsh headless reported TIMEOUT: Request timed out."
+        },
+        {
+          "taskId": "task_chemu-0027",
+          "errorKind": "command_failed",
+          "error": "dsh headless reported TIMEOUT: Request timed out."
+        }
+      ],
+      "scoresRef": "benchmark/runs/v012-B01-dfa-dev20/scores.json",
+      "scoresSha256": "2d0b5afd7eec4834e867e4e8e57efa7b118c9c9bd84505d7858df9777b63f5a8",
+      "conditionBootstrap": {
+        "method": "document-level nonparametric bootstrap, percentile interval",
+        "samples": 6,
+        "iterations": 4000,
+        "ci95": [
+          0.2222222222222222,
+          0.6111111111111112
+        ],
+        "point": 0.4444444444444444
+      }
+    },
+    {
+      "runId": "v012-B02-dfa-dev20",
+      "path": "benchmark/runs/v012-B02-dfa-dev20",
+      "arm": "B02",
+      "tier": "dev",
+      "status": "ok",
+      "manifestRefs": [
+        "benchmark/manifests/v012/text/chemu-dev.json"
+      ],
+      "model": {
+        "provider": "opencode-go",
+        "modelId": "deepseek-v4.1-flash",
+        "temperature": 0,
+        "reasoningEffort": "low"
+      },
+      "capabilities": {
+        "directLlm": false,
+        "skill": true,
+        "fixedTools": true,
+        "generatedTools": false,
+        "validatedToolReuse": false,
+        "humanFeedback": false,
+        "toolsAllowed": [
+          "chemdata_chem",
+          "chemdata_normalize",
+          "chemdata_render",
+          "chemdata_rgroup",
+          "chemdata_document",
+          "chemdata_ocsr",
+          "chemdata_import",
+          "chemdata_review",
+          "chemdata_export",
+          "chemdata_task"
+        ]
+      },
+      "execution": {
+        "budgetTokens": 200000,
+        "timeoutSeconds": 1200,
+        "retries": 0,
+        "concurrency": 2
+      },
+      "taskCount": 12,
+      "tasksOk": 12,
+      "tasksFailed": 0,
+      "scoredTasks": 12,
+      "scoredWithInvalidRepairedPackage": 0,
+      "contractValidRaw": 12,
+      "contractValidRepaired": 12,
+      "condition": {
+        "value": 0.53125,
+        "matched": 17,
+        "total": 32
+      },
+      "yield": {
+        "value": 0.8333333333333334,
+        "matched": 10,
+        "total": 12
+      },
+      "qualifierPreserved": {
+        "value": 0.8333333333333334,
+        "matched": 10,
+        "total": 12
+      },
+      "evidence": {
+        "value": 1.0,
+        "anchored": 40,
+        "reported": 40
+      },
+      "coverage": {
+        "goldRecords": 12,
+        "predictionRecords": 12,
+        "missingPredictions": [
+          "chemu-0025:3",
+          "chemu-0027:4"
+        ],
+        "spuriousPredictions": [
+          "chemu-0025:Step 3",
+          "chemu-0027:step 4"
+        ]
+      },
+      "averageTokens": 34691.75,
+      "tokenReportingTasks": 12,
+      "documentSeconds": 138.586529,
+      "failures": [],
+      "scoresRef": "benchmark/runs/v012-B02-dfa-dev20/scores.json",
+      "scoresSha256": "c3f2ab06fe27cc27292c28513e420b365500b12c3fd3f1396dbec5128bfbdc12",
+      "conditionBootstrap": {
+        "method": "document-level nonparametric bootstrap, percentile interval",
+        "samples": 11,
+        "iterations": 4000,
+        "ci95": [
+          0.36363636363636365,
+          0.7
+        ],
+        "point": 0.53125
+      }
+    }
+  ],
+  "pairedComparisons": [
+    {
+      "tier": "dev",
+      "from": "B00",
+      "to": "B00-C",
+      "runA": "v012-B00-dev20",
+      "runB": "v012-B00C-dev20",
+      "pairedConditionDelta": {
+        "method": "paired document bootstrap on micro condition accuracy (B minus A)",
+        "samples": 18,
+        "pointDelta": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "tier": "dev",
+      "from": "B00",
+      "to": "B01",
+      "runA": "v012-B00-dev20",
+      "runB": "v012-B01-dfa-dev20",
+      "pairedConditionDelta": {
+        "method": "paired document bootstrap on micro condition accuracy (B minus A)",
+        "samples": 6,
+        "pointDelta": 0.42483660130718953,
+        "ci95": [
+          0.16666666666666666,
+          0.6111111111111112
+        ]
+      }
+    },
+    {
+      "tier": "dev",
+      "from": "B00",
+      "to": "B02",
+      "runA": "v012-B00-dev20",
+      "runB": "v012-B02-dfa-dev20",
+      "pairedConditionDelta": {
+        "method": "paired document bootstrap on micro condition accuracy (B minus A)",
+        "samples": 11,
+        "pointDelta": 0.5116421568627451,
+        "ci95": [
+          0.30303030303030304,
+          0.6875
+        ]
+      }
+    },
+    {
+      "tier": "dev",
+      "from": "B00-C",
+      "to": "B01",
+      "runA": "v012-B00C-dev20",
+      "runB": "v012-B01-dfa-dev20",
+      "pairedConditionDelta": {
+        "method": "paired document bootstrap on micro condition accuracy (B minus A)",
+        "samples": 6,
+        "pointDelta": 0.42483660130718953,
+        "ci95": [
+          0.16666666666666666,
+          0.6111111111111112
+        ]
+      }
+    },
+    {
+      "tier": "dev",
+      "from": "B00-C",
+      "to": "B02",
+      "runA": "v012-B00C-dev20",
+      "runB": "v012-B02-dfa-dev20",
+      "pairedConditionDelta": {
+        "method": "paired document bootstrap on micro condition accuracy (B minus A)",
+        "samples": 11,
+        "pointDelta": 0.5116421568627451,
+        "ci95": [
+          0.30303030303030304,
+          0.6875
+        ]
+      }
+    },
+    {
+      "tier": "dev",
+      "from": "B01",
+      "to": "B02",
+      "runA": "v012-B01-dfa-dev20",
+      "runB": "v012-B02-dfa-dev20",
+      "pairedConditionDelta": {
+        "method": "paired document bootstrap on micro condition accuracy (B minus A)",
+        "samples": 6,
+        "pointDelta": 0.08680555555555558,
+        "ci95": [
+          -0.16666666666666669,
+          0.33333333333333337
+        ]
+      }
+    }
+  ],
+  "capabilities": [
+    {
+      "capabilityId": "text_conditions_B00_dev",
+      "status": "measured",
+      "metrics": {
+        "conditionAccuracy": 0.0196078431372549,
+        "conditionMatched": 1,
+        "conditionTotal": 51,
+        "yieldAccuracy": 0.05,
+        "yieldMatched": 1,
+        "yieldTotal": 20,
+        "qualifierPreservedRate": 0.05,
+        "evidenceQuoteGrounding": 1.0,
+        "rawContractValid": 0,
+        "repairedContractValid": 20,
+        "scoredTasks": 20,
+        "scoredWithInvalidRepairedPackage": 0,
+        "documentBootstrap95CI": [
+          0.0,
+          0.06
+        ],
+        "averageTokens": 10204.6,
+        "documentSeconds": 67.27443485
+      },
+      "evidenceRefs": [
+        "benchmark/runs/v012-B00-dev20/scores.json",
+        "benchmark/runs/v012-B00-dev20/run.json"
+      ],
+      "note": "arm B00 on dev tier; denominators are gold records, not attempts"
+    },
+    {
+      "capabilityId": "text_conditions_B00-C_dev",
+      "status": "measured",
+      "metrics": {
+        "conditionAccuracy": 0.0196078431372549,
+        "conditionMatched": 1,
+        "conditionTotal": 51,
+        "yieldAccuracy": 0.05,
+        "yieldMatched": 1,
+        "yieldTotal": 20,
+        "qualifierPreservedRate": 0.05,
+        "evidenceQuoteGrounding": 1.0,
+        "rawContractValid": 0,
+        "repairedContractValid": 17,
+        "scoredTasks": 20,
+        "scoredWithInvalidRepairedPackage": 3,
+        "documentBootstrap95CI": [
+          0.0,
+          0.06
+        ],
+        "averageTokens": 9030.0,
+        "documentSeconds": 57.8887829
+      },
+      "evidenceRefs": [
+        "benchmark/runs/v012-B00C-dev20/scores.json",
+        "benchmark/runs/v012-B00C-dev20/run.json"
+      ],
+      "note": "arm B00-C on dev tier; denominators are gold records, not attempts"
+    },
+    {
+      "capabilityId": "text_conditions_B01_dev",
+      "status": "measured",
+      "metrics": {
+        "conditionAccuracy": 0.4444444444444444,
+        "conditionMatched": 8,
+        "conditionTotal": 18,
+        "yieldAccuracy": 0.8333333333333334,
+        "yieldMatched": 5,
+        "yieldTotal": 6,
+        "qualifierPreservedRate": 0.8333333333333334,
+        "evidenceQuoteGrounding": 1.0,
+        "rawContractValid": 6,
+        "repairedContractValid": 6,
+        "scoredTasks": 6,
+        "scoredWithInvalidRepairedPackage": 0,
+        "documentBootstrap95CI": [
+          0.2222222222222222,
+          0.6111111111111112
+        ],
+        "averageTokens": 21604.166666666668,
+        "documentSeconds": 108.96145274999999
+      },
+      "evidenceRefs": [
+        "benchmark/runs/v012-B01-dfa-dev20/scores.json",
+        "benchmark/runs/v012-B01-dfa-dev20/run.json"
+      ],
+      "note": "arm B01 on dev tier; denominators are gold records, not attempts"
+    },
+    {
+      "capabilityId": "text_conditions_B02_dev",
+      "status": "measured",
+      "metrics": {
+        "conditionAccuracy": 0.53125,
+        "conditionMatched": 17,
+        "conditionTotal": 32,
+        "yieldAccuracy": 0.8333333333333334,
+        "yieldMatched": 10,
+        "yieldTotal": 12,
+        "qualifierPreservedRate": 0.8333333333333334,
+        "evidenceQuoteGrounding": 1.0,
+        "rawContractValid": 12,
+        "repairedContractValid": 12,
+        "scoredTasks": 12,
+        "scoredWithInvalidRepairedPackage": 0,
+        "documentBootstrap95CI": [
+          0.36363636363636365,
+          0.7
+        ],
+        "averageTokens": 34691.75,
+        "documentSeconds": 138.586529
+      },
+      "evidenceRefs": [
+        "benchmark/runs/v012-B02-dfa-dev20/scores.json",
+        "benchmark/runs/v012-B02-dfa-dev20/run.json"
+      ],
+      "note": "arm B02 on dev tier; denominators are gold records, not attempts"
+    },
+    {
+      "capabilityId": "text_conditions_B00_holdout",
+      "status": "measured",
+      "metrics": {
+        "conditionAccuracy": 0.06060606060606061,
+        "conditionMatched": 12,
+        "conditionTotal": 198,
+        "yieldAccuracy": 0.10227272727272728,
+        "yieldMatched": 9,
+        "yieldTotal": 88,
+        "qualifierPreservedRate": 0.10227272727272728,
+        "evidenceQuoteGrounding": 1.0,
+        "rawContractValid": 0,
+        "repairedContractValid": 78,
+        "scoredTasks": 84,
+        "scoredWithInvalidRepairedPackage": 6,
+        "documentBootstrap95CI": [
+          0.02,
+          0.1076923076923077
+        ],
+        "averageTokens": 10008.376470588235,
+        "documentSeconds": 83.23523564999999
+      },
+      "evidenceRefs": [
+        "benchmark/runs/v012-B00-holdout100/scores.json",
+        "benchmark/runs/v012-B00-holdout100/run.json"
+      ],
+      "note": "arm B00 on holdout tier; denominators are gold records, not attempts"
+    }
+  ],
+  "blockers": [
+    {
+      "code": "T2_SOURCE_NOT_PUBLISHED",
+      "reason": "The cited ReactionSeek Zenodo archive contains only examples/ChEMU; no Organic Syntheses 50+50 tier exists to verify.",
+      "evidence": "benchmark/reports/v012/access/reactionseek-zenodo.json",
+      "affectedTasks": [
+        "T2"
+      ]
+    }
+  ],
+  "resourceUsage": {
+    "totalTasks": 164,
+    "totalTokens": 1781330.0
+  },
+  "limits": [
+    "ChEMU annotates compound names, not structures: no structure-level metric exists on this corpus.",
+    "The holdout tier was scored once; it was never used for iteration in V0.1.2.",
+    "Document-level bootstrap treats each ChEMU snippet as one cluster; it does not model parent-patent clustering (no parent map in the archive).",
+    "A scored task whose deterministic projection still failed contract validation is flagged in scoredWithInvalidRepairedPackage; its fields are scored but its package shape is not certified.",
+    "Agent arms ran with DSH_PERMISSION_MODE=danger-full-access because the default workspace-write sandbox aborts every agent start on this machine (NTFS ACL grant, Win32 5). The same mode applies to every agent arm, so it is not an arm-specific advantage."
+  ],
+  "supersededRuns": [
+    {
+      "runId": "v012-B01-dev20",
+      "reason": "aborted by the Windows ACL sandbox failure before the danger-full-access fix; superseded by v012-B01-dfa-dev20"
+    },
+    {
+      "runId": "v012-B02-dev20",
+      "reason": "all 20 tasks exited 1 with no events (ACL sandbox grant failure); superseded by v012-B02-dfa-dev20"
+    },
+    {
+      "runId": "v012-B02-dev20r2",
+      "reason": "same ACL failure; superseded by v012-B02-dfa-dev20"
+    },
+    {
+      "runId": "v012-B02-dfa-probe3",
+      "reason": "3-task smoke of the fixed configuration, folded into the dev20 arm run"
+    },
+    {
+      "runId": "v012-B02-probe3",
+      "reason": "exploratory probe, superseded by v012-B02-dfa-dev20"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "schemaVersion": "chemex-v012-track-report/1.0.0",
+  "trackId": "T5",
+  "status": "blocked",
+  "generatedAt": "2026-12-03T10:50:00Z",
+  "target": {
+    "requestedSamples": 100,
+    "completedSamples": 76,
+    "scoredSamples": 0,
+    "unit": "complex scope / R-group figures"
+  },
+  "datasets": [
+    {
+      "datasetId": "rxnminer-silver-complex-scope-v012",
+      "access": "available",
+      "referenceConfidence": "machine_extracted",
+      "revision": "7ae6716ee4770ca5095afbc5b5ecbef8f5bfd05b",
+      "sampleCount": 76,
+      "note": "Silver data only: never scored as gold accuracy; 65 candidate representatives flagged for human verification."
+    }
+  ],
+  "runs": [],
+  "capabilities": [
+    {
+      "capabilityId": "rgroup_reconstruction",
+      "status": "open",
+      "metrics": {},
+      "evidenceRefs": [
+        "benchmark/fixtures/rxnminer-silver-v012/manifest.json"
+      ],
+      "note": "54 candidate figures carry explicit Markush/dummy evidence, but no extraction was run."
+    },
+    {
+      "capabilityId": "autonomous_tool_generation",
+      "status": "blocked",
+      "metrics": {},
+      "evidenceRefs": [
+        "benchmark/runs/v012-autonomous-b03-smoke/raw/task_chemu-0000.json"
+      ],
+      "note": "The B03 arm never reached a model: its first three live attempts were rejected by the CLI (unknown option '--patch', returncode 1, ~1.35 s/task). After the launcher fix no further B03 run was executed."
+    },
+    {
+      "capabilityId": "validated_tool_reuse",
+      "status": "blocked",
+      "metrics": {},
+      "evidenceRefs": [
+        "benchmark/tool-registry/v012"
+      ],
+      "note": "No B03-generated tool passed a validation/regression cycle, so B04 remains blocked."
+    }
+  ],
+  "blockers": [
+    {
+      "code": "B03_NO_MODEL_RUN",
+      "reason": "All recorded B03 attempts failed before any model call (CLI argv error); the corrected launcher produced no B03 execution before the run budget ended.",
+      "evidence": "benchmark/runs/v012-autonomous-b03-smoke/raw/task_chemu-0000.json"
+    },
+    {
+      "code": "SILVER_IS_NOT_GOLD",
+      "reason": "The 76 downloaded silver figures have machine-extracted references only; human verification was not performed, so no gold accuracy can be reported.",
+      "evidence": "benchmark/fixtures/rxnminer-silver-v012/manifest.json"
+    }
+  ],
+  "resourceUsage": {
+    "rowsScanned": 200,
+    "imagesDownloaded": 76,
+    "concreteReactions": 950,
+    "templates": 124
+  },
+  "notes": [
+    "Representative candidates are enumerated for a later human-verification pass; none was marked verified."
+  ]
+}

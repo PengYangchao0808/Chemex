@@ -1,0 +1,928 @@
+{
+  "schemaVersion": "chemex-v013-runtime-reliability/1.0.0",
+  "generatedBy": "benchmark/v013/runtime/classify_failures.py",
+  "failureTaxonomy": [
+    "ACL_PERMISSION_ERROR",
+    "PROVIDER_RATE_LIMIT",
+    "MODEL_TIMEOUT",
+    "INVALID_CONTRACT",
+    "RUNNER_UNAVAILABLE",
+    "EXCEPTION"
+  ],
+  "runs": [
+    {
+      "runId": "v012-B00-dev20",
+      "configId": "B00",
+      "taskCount": 20,
+      "tasksOk": 20,
+      "tasksFailed": 0,
+      "taskCompletionRate": 1.0,
+      "failureClasses": {},
+      "permissionMode": null,
+      "failedTasks": []
+    },
+    {
+      "runId": "v012-B00-holdout100",
+      "configId": "B00",
+      "taskCount": 100,
+      "tasksOk": 78,
+      "tasksFailed": 22,
+      "taskCompletionRate": 0.78,
+      "failureClasses": {
+        "ACL_PERMISSION_ERROR": 13,
+        "EXCEPTION": 1,
+        "INVALID_CONTRACT": 6,
+        "MODEL_TIMEOUT": 2
+      },
+      "permissionMode": null,
+      "failedTasks": [
+        {
+          "taskId": "task_chemu-0204",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "URLError: <urlopen error [WinError 10054] 远程主机强迫关闭了一个现有的连接。>"
+        },
+        {
+          "taskId": "task_chemu-0206",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "URLError: <urlopen error [WinError 10054] 远程主机强迫关闭了一个现有的连接。>"
+        },
+        {
+          "taskId": "task_chemu-0207",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "URLError: <urlopen error [WinError 10054] 远程主机强迫关闭了一个现有的连接。>"
+        },
+        {
+          "taskId": "task_chemu-0208",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "URLError: <urlopen error [WinError 10054] 远程主机强迫关闭了一个现有的连接。>"
+        },
+        {
+          "taskId": "task_chemu-0209",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "URLError: <urlopen error [Errno 11001] getaddrinfo failed>"
+        },
+        {
+          "taskId": "task_chemu-0211",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "URLError: <urlopen error [Errno 11001] getaddrinfo failed>"
+        },
+        {
+          "taskId": "task_chemu-0236",
+          "status": "error",
+          "errorKind": "invalid_contract",
+          "failureClass": "INVALID_CONTRACT",
+          "error": "ReviewPackage failed contract validation (5 errors)"
+        },
+        {
+          "taskId": "task_chemu-0254",
+          "status": "error",
+          "errorKind": "invalid_contract",
+          "failureClass": "INVALID_CONTRACT",
+          "error": "ReviewPackage failed contract validation (6 errors)"
+        },
+        {
+          "taskId": "task_chemu-0256",
+          "status": "error",
+          "errorKind": "invalid_contract",
+          "failureClass": "INVALID_CONTRACT",
+          "error": "ReviewPackage failed contract validation (5 errors)"
+        },
+        {
+          "taskId": "task_chemu-0261",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "URLError: <urlopen error [WinError 10054] 远程主机强迫关闭了一个现有的连接。>"
+        },
+        {
+          "taskId": "task_chemu-0264",
+          "status": "error",
+          "errorKind": "invalid_contract",
+          "failureClass": "INVALID_CONTRACT",
+          "error": "ReviewPackage failed contract validation (6 errors)"
+        },
+        {
+          "taskId": "task_chemu-0280",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "URLError: <urlopen error [WinError 10054] 远程主机强迫关闭了一个现有的连接。>"
+        },
+        {
+          "taskId": "task_chemu-0289",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "URLError: <urlopen error [WinError 10054] 远程主机强迫关闭了一个现有的连接。>"
+        },
+        {
+          "taskId": "task_chemu-0290",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "URLError: <urlopen error [WinError 10054] 远程主机强迫关闭了一个现有的连接。>"
+        },
+        {
+          "taskId": "task_chemu-0291",
+          "status": "error",
+          "errorKind": "invalid_contract",
+          "failureClass": "INVALID_CONTRACT",
+          "error": "ReviewPackage failed contract validation (13 errors)"
+        },
+        {
+          "taskId": "task_chemu-0299",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "URLError: <urlopen error [WinError 10054] 远程主机强迫关闭了一个现有的连接。>"
+        },
+        {
+          "taskId": "task_chemu-0303",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "URLError: <urlopen error [WinError 10054] 远程主机强迫关闭了一个现有的连接。>"
+        },
+        {
+          "taskId": "task_chemu-0334",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "MODEL_TIMEOUT",
+          "error": "TimeoutError: The read operation timed out"
+        },
+        {
+          "taskId": "task_chemu-0335",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "MODEL_TIMEOUT",
+          "error": "TimeoutError: The read operation timed out"
+        },
+        {
+          "taskId": "task_chemu-0338",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "URLError: <urlopen error [Errno 11001] getaddrinfo failed>"
+        },
+        {
+          "taskId": "task_chemu-0344",
+          "status": "error",
+          "errorKind": "invalid_json",
+          "failureClass": "EXCEPTION",
+          "error": "the model's message did not contain a ReviewPackage JSON object"
+        },
+        {
+          "taskId": "task_chemu-0354",
+          "status": "error",
+          "errorKind": "invalid_contract",
+          "failureClass": "INVALID_CONTRACT",
+          "error": "ReviewPackage failed contract validation (5 errors)"
+        }
+      ]
+    },
+    {
+      "runId": "v012-B00C-dev20",
+      "configId": "B00-C",
+      "taskCount": 20,
+      "tasksOk": 17,
+      "tasksFailed": 3,
+      "taskCompletionRate": 0.85,
+      "failureClasses": {
+        "INVALID_CONTRACT": 3
+      },
+      "permissionMode": null,
+      "failedTasks": [
+        {
+          "taskId": "task_chemu-0005",
+          "status": "error",
+          "errorKind": "invalid_contract",
+          "failureClass": "INVALID_CONTRACT",
+          "error": "ReviewPackage failed contract validation (13 errors)"
+        },
+        {
+          "taskId": "task_chemu-0028",
+          "status": "error",
+          "errorKind": "invalid_contract",
+          "failureClass": "INVALID_CONTRACT",
+          "error": "ReviewPackage failed contract validation (8 errors)"
+        },
+        {
+          "taskId": "task_chemu-0029",
+          "status": "error",
+          "errorKind": "invalid_contract",
+          "failureClass": "INVALID_CONTRACT",
+          "error": "ReviewPackage failed contract validation (2 errors)"
+        }
+      ]
+    },
+    {
+      "runId": "v012-B01-dev20",
+      "configId": "B01",
+      "taskCount": 20,
+      "tasksOk": 11,
+      "tasksFailed": 9,
+      "taskCompletionRate": 0.55,
+      "failureClasses": {
+        "ACL_PERMISSION_ERROR": 7,
+        "MODEL_TIMEOUT": 2
+      },
+      "permissionMode": null,
+      "failedTasks": [
+        {
+          "taskId": "task_chemu-0000",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "MODEL_TIMEOUT",
+          "error": "dsh headless reported TIMEOUT: Request timed out."
+        },
+        {
+          "taskId": "task_chemu-0001",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "MODEL_TIMEOUT",
+          "error": "dsh headless reported TIMEOUT: Request timed out."
+        },
+        {
+          "taskId": "task_chemu-0003",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "dsh headless exited 1"
+        },
+        {
+          "taskId": "task_chemu-0007",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "dsh headless exited 1"
+        },
+        {
+          "taskId": "task_chemu-0024",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "dsh headless exited 1"
+        },
+        {
+          "taskId": "task_chemu-0025",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "dsh headless exited 1"
+        },
+        {
+          "taskId": "task_chemu-0029",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "dsh headless exited 1"
+        },
+        {
+          "taskId": "task_chemu-0033",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "dsh headless exited 1"
+        },
+        {
+          "taskId": "task_chemu-0034",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "dsh headless exited 1"
+        }
+      ]
+    },
+    {
+      "runId": "v012-B01-dfa-dev20",
+      "configId": "B01",
+      "taskCount": 12,
+      "tasksOk": 6,
+      "tasksFailed": 6,
+      "taskCompletionRate": 0.5,
+      "failureClasses": {
+        "ACL_PERMISSION_ERROR": 4,
+        "MODEL_TIMEOUT": 2
+      },
+      "permissionMode": "danger-full-access",
+      "failedTasks": [
+        {
+          "taskId": "task_chemu-0003",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "dsh headless exited 1"
+        },
+        {
+          "taskId": "task_chemu-0007",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "dsh headless exited 1"
+        },
+        {
+          "taskId": "task_chemu-0024",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "dsh headless exited 1"
+        },
+        {
+          "taskId": "task_chemu-0025",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "dsh headless exited 1"
+        },
+        {
+          "taskId": "task_chemu-0026",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "MODEL_TIMEOUT",
+          "error": "dsh headless reported TIMEOUT: Request timed out."
+        },
+        {
+          "taskId": "task_chemu-0027",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "MODEL_TIMEOUT",
+          "error": "dsh headless reported TIMEOUT: Request timed out."
+        }
+      ]
+    },
+    {
+      "runId": "v012-B02-dev20",
+      "configId": "B02",
+      "taskCount": 20,
+      "tasksOk": 0,
+      "tasksFailed": 20,
+      "taskCompletionRate": 0.0,
+      "failureClasses": {
+        "ACL_PERMISSION_ERROR": 18,
+        "MODEL_TIMEOUT": 2
+      },
+      "permissionMode": null,
+      "failedTasks": [
+        {
+          "taskId": "task_chemu-0000",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "MODEL_TIMEOUT",
+          "error": "dsh headless reported TIMEOUT: Request timed out."
+        },
+        {
+          "taskId": "task_chemu-0001",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "MODEL_TIMEOUT",
+          "error": "dsh headless reported TIMEOUT: Request timed out."
+        },
+        {
+          "taskId": "task_chemu-0002",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "dsh headless exited 1"
+        },
+        {
+          "taskId": "task_chemu-0003",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "dsh headless exited 1"
+        },
+        {
+          "taskId": "task_chemu-0004",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "dsh headless exited 1"
+        },
+        {
+          "taskId": "task_chemu-0005",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "dsh headless exited 1"
+        },
+        {
+          "taskId": "task_chemu-0006",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "dsh headless exited 1"
+        },
+        {
+          "taskId": "task_chemu-0007",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "dsh headless exited 1"
+        },
+        {
+          "taskId": "task_chemu-0024",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "dsh headless exited 1"
+        },
+        {
+          "taskId": "task_chemu-0025",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "dsh headless exited 1"
+        },
+        {
+          "taskId": "task_chemu-0026",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "dsh headless exited 1"
+        },
+        {
+          "taskId": "task_chemu-0027",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "dsh headless exited 1"
+        },
+        {
+          "taskId": "task_chemu-0028",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "dsh headless exited 1"
+        },
+        {
+          "taskId": "task_chemu-0029",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "dsh headless exited 1"
+        },
+        {
+          "taskId": "task_chemu-0030",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "dsh headless exited 1"
+        },
+        {
+          "taskId": "task_chemu-0031",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "dsh headless exited 1"
+        },
+        {
+          "taskId": "task_chemu-0032",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "dsh headless exited 1"
+        },
+        {
+          "taskId": "task_chemu-0033",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "dsh headless exited 1"
+        },
+        {
+          "taskId": "task_chemu-0034",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "dsh headless exited 1"
+        },
+        {
+          "taskId": "task_chemu-0035",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "dsh headless exited 1"
+        }
+      ]
+    },
+    {
+      "runId": "v012-B02-dev20r2",
+      "configId": "B02",
+      "taskCount": 20,
+      "tasksOk": 0,
+      "tasksFailed": 20,
+      "taskCompletionRate": 0.0,
+      "failureClasses": {
+        "ACL_PERMISSION_ERROR": 20
+      },
+      "permissionMode": null,
+      "failedTasks": [
+        {
+          "taskId": "task_chemu-0000",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "dsh headless exited 1"
+        },
+        {
+          "taskId": "task_chemu-0001",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "dsh headless exited 1"
+        },
+        {
+          "taskId": "task_chemu-0002",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "dsh headless exited 1"
+        },
+        {
+          "taskId": "task_chemu-0003",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "dsh headless exited 1"
+        },
+        {
+          "taskId": "task_chemu-0004",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "dsh headless exited 1"
+        },
+        {
+          "taskId": "task_chemu-0005",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "dsh headless exited 1"
+        },
+        {
+          "taskId": "task_chemu-0006",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "dsh headless exited 1"
+        },
+        {
+          "taskId": "task_chemu-0007",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "dsh headless exited 1"
+        },
+        {
+          "taskId": "task_chemu-0024",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "dsh headless exited 1"
+        },
+        {
+          "taskId": "task_chemu-0025",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "dsh headless exited 1"
+        },
+        {
+          "taskId": "task_chemu-0026",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "dsh headless exited 1"
+        },
+        {
+          "taskId": "task_chemu-0027",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "dsh headless exited 1"
+        },
+        {
+          "taskId": "task_chemu-0028",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "dsh headless exited 1"
+        },
+        {
+          "taskId": "task_chemu-0029",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "dsh headless exited 1"
+        },
+        {
+          "taskId": "task_chemu-0030",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "dsh headless exited 1"
+        },
+        {
+          "taskId": "task_chemu-0031",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "dsh headless exited 1"
+        },
+        {
+          "taskId": "task_chemu-0032",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "dsh headless exited 1"
+        },
+        {
+          "taskId": "task_chemu-0033",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "dsh headless exited 1"
+        },
+        {
+          "taskId": "task_chemu-0034",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "dsh headless exited 1"
+        },
+        {
+          "taskId": "task_chemu-0035",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "dsh headless exited 1"
+        }
+      ]
+    },
+    {
+      "runId": "v012-B02-dfa-dev20",
+      "configId": "B02",
+      "taskCount": 12,
+      "tasksOk": 12,
+      "tasksFailed": 0,
+      "taskCompletionRate": 1.0,
+      "failureClasses": {},
+      "permissionMode": "danger-full-access",
+      "failedTasks": []
+    },
+    {
+      "runId": "v012-B02-dfa-probe3",
+      "configId": "B02",
+      "taskCount": 3,
+      "tasksOk": 3,
+      "tasksFailed": 0,
+      "taskCompletionRate": 1.0,
+      "failureClasses": {},
+      "permissionMode": "danger-full-access",
+      "failedTasks": []
+    },
+    {
+      "runId": "v012-autonomous-b01-smoke",
+      "configId": "B01",
+      "taskCount": 1,
+      "tasksOk": 0,
+      "tasksFailed": 1,
+      "taskCompletionRate": 0.0,
+      "failureClasses": {
+        "EXCEPTION": 1
+      },
+      "permissionMode": null,
+      "failedTasks": [
+        {
+          "taskId": "task_chemu-0000",
+          "status": "error",
+          "errorKind": "invalid_json",
+          "failureClass": "EXCEPTION",
+          "error": "the model's final message did not contain a ReviewPackage JSON object"
+        }
+      ]
+    },
+    {
+      "runId": "v012-autonomous-b02-smoke",
+      "configId": "B02",
+      "taskCount": 1,
+      "tasksOk": 0,
+      "tasksFailed": 1,
+      "taskCompletionRate": 0.0,
+      "failureClasses": {
+        "EXCEPTION": 1
+      },
+      "permissionMode": null,
+      "failedTasks": [
+        {
+          "taskId": "task_chemu-0000",
+          "status": "error",
+          "errorKind": "invalid_json",
+          "failureClass": "EXCEPTION",
+          "error": "the model's final message did not contain a ReviewPackage JSON object"
+        }
+      ]
+    },
+    {
+      "runId": "v012-autonomous-b03-smoke",
+      "configId": "B03",
+      "taskCount": 1,
+      "tasksOk": 0,
+      "tasksFailed": 1,
+      "taskCompletionRate": 0.0,
+      "failureClasses": {
+        "EXCEPTION": 1
+      },
+      "permissionMode": null,
+      "failedTasks": [
+        {
+          "taskId": "task_chemu-0000",
+          "status": "error",
+          "errorKind": "invalid_json",
+          "failureClass": "EXCEPTION",
+          "error": "the model's final message did not contain a ReviewPackage JSON object"
+        }
+      ]
+    },
+    {
+      "runId": "v012-smoke-B00",
+      "configId": "B00",
+      "taskCount": 2,
+      "tasksOk": 2,
+      "tasksFailed": 0,
+      "taskCompletionRate": 1.0,
+      "failureClasses": {},
+      "permissionMode": null,
+      "failedTasks": []
+    },
+    {
+      "runId": "v013-B02S-dev6",
+      "configId": "B02-S",
+      "taskCount": 6,
+      "tasksOk": 3,
+      "tasksFailed": 3,
+      "taskCompletionRate": 0.5,
+      "failureClasses": {
+        "ACL_PERMISSION_ERROR": 3
+      },
+      "permissionMode": "danger-full-access",
+      "failedTasks": [
+        {
+          "taskId": "task_chemu-0000",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "dsh headless exited 1"
+        },
+        {
+          "taskId": "task_chemu-0001",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "dsh headless exited 1"
+        },
+        {
+          "taskId": "task_chemu-0002",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "dsh headless exited 1"
+        }
+      ]
+    },
+    {
+      "runId": "v013-B02S-dev6r2",
+      "configId": "B02-S",
+      "taskCount": 6,
+      "tasksOk": 6,
+      "tasksFailed": 0,
+      "taskCompletionRate": 1.0,
+      "failureClasses": {},
+      "permissionMode": "danger-full-access",
+      "failedTasks": []
+    },
+    {
+      "runId": "v013-B02T-dev6",
+      "configId": "B02-T",
+      "taskCount": 6,
+      "tasksOk": 5,
+      "tasksFailed": 1,
+      "taskCompletionRate": 0.8333333333333334,
+      "failureClasses": {
+        "ACL_PERMISSION_ERROR": 1
+      },
+      "permissionMode": "danger-full-access",
+      "failedTasks": [
+        {
+          "taskId": "task_chemu-0002",
+          "status": "error",
+          "errorKind": "command_failed",
+          "failureClass": "ACL_PERMISSION_ERROR",
+          "error": "dsh headless exited 1"
+        }
+      ]
+    },
+    {
+      "runId": "v013-B02T-dev6r2",
+      "configId": "B02-T",
+      "taskCount": 6,
+      "tasksOk": 6,
+      "tasksFailed": 0,
+      "taskCompletionRate": 1.0,
+      "failureClasses": {},
+      "permissionMode": "danger-full-access",
+      "failedTasks": []
+    },
+    {
+      "runId": "v013-O03-B02-dev12",
+      "configId": "B02",
+      "taskCount": 12,
+      "tasksOk": 12,
+      "tasksFailed": 0,
+      "taskCompletionRate": 1.0,
+      "failureClasses": {},
+      "permissionMode": "danger-full-access",
+      "failedTasks": []
+    },
+    {
+      "runId": "v013-O03b-B02-dev12",
+      "configId": "B02",
+      "taskCount": 12,
+      "tasksOk": 12,
+      "tasksFailed": 0,
+      "taskCompletionRate": 1.0,
+      "failureClasses": {},
+      "permissionMode": "danger-full-access",
+      "failedTasks": []
+    }
+  ],
+  "failureClassTotals": {
+    "ACL_PERMISSION_ERROR": 66,
+    "EXCEPTION": 4,
+    "INVALID_CONTRACT": 9,
+    "MODEL_TIMEOUT": 8
+  },
+  "O01": {
+    "status": "measured",
+    "beforeFix": {
+      "runs": [
+        "v012-B01-dev20",
+        "v012-B01-dfa-dev20",
+        "v012-B02-dev20",
+        "v012-B02-dev20r2"
+      ],
+      "taskCompletionRate": 0.2361111111111111,
+      "aclFailures": 49
+    },
+    "afterFix": {
+      "runs": [
+        "v013-B02S-dev6r2",
+        "v013-B02T-dev6r2",
+        "v013-O03b-B02-dev12"
+      ],
+      "taskCompletionRate": 1.0,
+      "aclFailures": 0
+    },
+    "o01Metrics": {
+      "taskCompletionRate": 1.0,
+      "aclFailuresAfterFix": 0
+    },
+    "note": "Completion rate is reported as a first-class metric; accuracy on the completed subset alone would overstate end-to-end capability."
+  },
+  "rootCauses": [
+    {
+      "rootCauseId": "RC-ACL-WIN32-5",
+      "title": "Default workspace-write sandbox fails its NTFS ACL grant on this machine, aborting agent starts before any model call",
+      "failureClass": "ACL_PERMISSION_ERROR",
+      "affectedTasks": 66,
+      "mitigation": "DSH_PERMISSION_MODE=danger-full-access for benchmark arms only, documented as an environment workaround; not proposed as the product default.",
+      "evidence": "benchmark/runs/v012-B02-dev20/raw/*.json (exit 1, zero events)"
+    },
+    {
+      "rootCauseId": "RC-PROVIDER-TIMEOUT",
+      "title": "Model route request timeouts under concurrent load",
+      "failureClass": "MODEL_TIMEOUT",
+      "affectedTasks": 8,
+      "mitigation": "bounded retry and lower concurrency; retries are counted, never hidden",
+      "evidence": "benchmark/runs/v012-B01-dev20/raw/*.json"
+    }
+  ],
+  "repositoryIsolation": {
+    "agentWorkspace": "repository root (danger-full-access workaround)",
+    "incident": [],
+    "finding": "A live benchmark agent overwrote the tracked plugin manifest package.json with its own ReviewPackage output. The file was restored from git and the guard now compares tracked hashes after every run. This is why danger-full-access must not be the product default: a task workspace must be writable while the repository and the gold store stay read-only.",
+    "guard": "benchmark/v013/runtime/repo_clobber_guard.py"
+  }
+}

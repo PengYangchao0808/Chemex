@@ -1,0 +1,105 @@
+{
+  "schemaVersion": "chemex-v013-isolation/2.0.0",
+  "status": "measured",
+  "arms": [
+    {
+      "arm": "B02-S",
+      "found": true,
+      "auditArtifact": "benchmark/v012/autonomous/runtime-audit-b02s.json",
+      "observedAt": "2026-12-03T14:55:39.612Z",
+      "toolsBefore": 42,
+      "chemdataToolsBefore": 13,
+      "chemdataToolsAfter": 0,
+      "chemdataSkillVisible": true,
+      "generalToolsRetained": true,
+      "restrictionError": null,
+      "checks": {
+        "chemdataToolsAbsent": true,
+        "chemdataToolsPresent": false,
+        "chemdataSkillAbsent": false,
+        "chemdataSkillPresent": true,
+        "generalToolsRetained": true
+      },
+      "expected": {
+        "chemdataToolsAbsent": true,
+        "chemdataSkillPresent": true
+      },
+      "valid": true,
+      "runId": "v013-B02S-dev6r2"
+    },
+    {
+      "arm": "B02-T",
+      "found": true,
+      "auditArtifact": "benchmark/v012/autonomous/runtime-audit-b02t.json",
+      "observedAt": "2026-12-03T14:55:18.923Z",
+      "toolsBefore": 41,
+      "chemdataToolsBefore": 13,
+      "chemdataToolsAfter": 13,
+      "chemdataSkillVisible": false,
+      "generalToolsRetained": true,
+      "restrictionError": null,
+      "checks": {
+        "chemdataToolsAbsent": false,
+        "chemdataToolsPresent": true,
+        "chemdataSkillAbsent": true,
+        "chemdataSkillPresent": false,
+        "generalToolsRetained": true
+      },
+      "expected": {
+        "chemdataToolsAbsent": false,
+        "chemdataSkillAbsent": true
+      },
+      "valid": true,
+      "runId": "v013-B02T-dev6r2"
+    }
+  ],
+  "runs": {
+    "B02-S": {
+      "runId": "v013-B02S-dev6r2",
+      "metrics": {
+        "strictReactionF1": null,
+        "connectivityF1": null,
+        "reactionRecall": null,
+        "conditionAccuracy": 0.4117647058823529,
+        "yieldAccuracy": 0.6666666666666666,
+        "failedReactionRecall": null,
+        "evidenceAccuracy": 1.0,
+        "validJsonRate": 1.0,
+        "averageTokens": 35870.333333333336,
+        "timePerFigureSeconds": 144.811996,
+        "vrph": null
+      },
+      "tasks": 6,
+      "scored": 6
+    },
+    "B02-T": {
+      "runId": "v013-B02T-dev6r2",
+      "metrics": {
+        "strictReactionF1": null,
+        "connectivityF1": null,
+        "reactionRecall": null,
+        "conditionAccuracy": 0.35294117647058826,
+        "yieldAccuracy": 0.6666666666666666,
+        "failedReactionRecall": null,
+        "evidenceAccuracy": 1.0,
+        "validJsonRate": 1.0,
+        "averageTokens": 31748.333333333332,
+        "timePerFigureSeconds": 133.551994,
+        "vrph": null
+      },
+      "tasks": 6,
+      "scored": 6
+    }
+  },
+  "criterion": {
+    "B02-S": "at agent creation: zero chemdata_* tools remain AND the chemdata skill is listed",
+    "B02-T": "at agent creation: all chemdata_* tools remain AND the chemdata skill is not listed",
+    "whyNotProfileEnv": "the headless child inherits DSH_PROFILE=desktop from the launcher shell, and the headless profile also mounts agent-team tools, so neither field identifies the arm"
+  },
+  "evidenceRule": "A config declaration is not isolation; the recorded tool and skill lists at agent creation are.",
+  "blockers": [],
+  "notes": [
+    "The three earlier B03 attempts still failed before any model call (CLI argv error); B03 stays blocked.",
+    "A launcher encoding defect (GBK console vs UTF-8 output) aborted the first B02-S/B02-T attempts after the model had answered; it is fixed and the reruns are the recorded evidence."
+  ]
+}

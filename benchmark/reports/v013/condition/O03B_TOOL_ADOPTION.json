@@ -1,0 +1,70 @@
+{
+  "schemaVersion": "chemex-v013-tool-adoption/1.0.0",
+  "runId": "v013-O03b-B02-dev12",
+  "arm": "B02 ChemEx skill + fixed tools, after registering scan-text/batch/stereo-audit/stereo-diff in src/tools.js",
+  "observedToolCalls": {
+    "chemdata_import": 4,
+    "chemdata_normalize": 40
+  },
+  "observedCommandCalls": {
+    "amount": 2,
+    "scan-text": 2,
+    "temperature": 13,
+    "time": 11,
+    "yield": 12
+  },
+  "tasks": 12,
+  "tasksThatCalledScanText": 2,
+  "tasksThatCalledBatch": 0,
+  "perTask": {
+    "task_chemu-0000": {
+      "scanTextCalls": 0,
+      "batchCalls": 0
+    },
+    "task_chemu-0001": {
+      "scanTextCalls": 0,
+      "batchCalls": 0
+    },
+    "task_chemu-0002": {
+      "scanTextCalls": 0,
+      "batchCalls": 0
+    },
+    "task_chemu-0003": {
+      "scanTextCalls": 0,
+      "batchCalls": 0
+    },
+    "task_chemu-0004": {
+      "scanTextCalls": 0,
+      "batchCalls": 0
+    },
+    "task_chemu-0005": {
+      "scanTextCalls": 0,
+      "batchCalls": 0
+    },
+    "task_chemu-0006": {
+      "scanTextCalls": 0,
+      "batchCalls": 0
+    },
+    "task_chemu-0007": {
+      "scanTextCalls": 0,
+      "batchCalls": 0
+    },
+    "task_chemu-0024": {
+      "scanTextCalls": 1,
+      "batchCalls": 0
+    },
+    "task_chemu-0025": {
+      "scanTextCalls": 1,
+      "batchCalls": 0
+    },
+    "task_chemu-0026": {
+      "scanTextCalls": 0,
+      "batchCalls": 0
+    },
+    "task_chemu-0027": {
+      "scanTextCalls": 0,
+      "batchCalls": 0
+    }
+  },
+  "note": "Counts come from recorded tool-call events; skill text mentions are excluded. Adoption is real but partial, which is why the O03 accuracy change is small."
+}

@@ -1,0 +1,24 @@
+{
+  "attempts": [
+    {
+      "paperId": "p02",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4477012/pdf/",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "bytes": 1817,
+      "isPdf": false,
+      "saved": null,
+      "sha256": null
+    },
+    {
+      "paperId": "p14",
+      "url": "https://nagoya.repo.nii.ac.jp/records/2011244",
+      "error": "URLError: <urlopen error _ssl.c:983: The handshake operation timed out>"
+    },
+    {
+      "paperId": "p15",
+      "url": "https://onlinelibrary.wiley.com/doi/pdfdirect/10.1002/anie.202508062",
+      "error": "HTTPError: HTTP Error 403: Forbidden"
+    }
+  ]
+}

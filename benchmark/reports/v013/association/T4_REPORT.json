@@ -1,0 +1,41 @@
+{
+  "schemaVersion": "chemex-v013-association/1.0.0",
+  "trackId": "T4",
+  "status": "open",
+  "target": {
+    "requestedSamples": 20,
+    "completedSamples": 0,
+    "scoredSamples": 0,
+    "unit": "annotated reaction diagrams"
+  },
+  "access": {
+    "rxnscribe": [
+      ".gitignore",
+      "LICENSE",
+      "README.md",
+      "assets",
+      "data",
+      "evaluate.py",
+      "main.py",
+      "notebook",
+      "predict.py",
+      "requirements.txt",
+      "rxnscribe",
+      "scripts",
+      "setup.py"
+    ],
+    "uRxnDiagram": "7c25a3d9b1d67f315b1edc296f16480cd5e01f58",
+    "visionChannelVerified": true,
+    "probe": "benchmark/reports/v012/molecule/vision-model-probe.json"
+  },
+  "blockers": [
+    {
+      "code": "T4_NOT_EXECUTED",
+      "reason": "The V0.1.3 run budget was spent on the Condition Guard (O03) and the Stereo Guard (S00-S03). Reaction-diagram annotation download/parsing was not completed, so there are zero scored diagrams.",
+      "evidence": "benchmark/reports/v012/access/vision-datasets.json"
+    }
+  ],
+  "claims": [
+    "No bounding-box, role or topology F1 is claimed for this version."
+  ]
+}

@@ -1,0 +1,643 @@
+{
+  "schemaVersion": "chemex-v013-report/1.0.0",
+  "generatedAt": "2026-12-03T15:04:01Z",
+  "baselineFreeze": {
+    "sha256": "a3dd5805044134f51d3eb9bc9b7ab3456234ed9405fd2903823f9c60292d52c6",
+    "files": 47
+  },
+  "files": [
+    {
+      "path": "OPTIMIZATION_V013_REPORT.md",
+      "sha256": "49f4e009ad6271101689f96ff7fe7936250be30ab0fad4fb54d2b23e6c5e1c52",
+      "bytes": 10970
+    },
+    {
+      "path": "ERROR_ROOT_CAUSES.jsonl",
+      "sha256": "4d7be347b0934a43b0c82f28efe4c4f15a0fb50be237cef7e4c0074e98927335",
+      "bytes": 803
+    },
+    {
+      "path": "OPTIMIZATION_BACKLOG.json",
+      "sha256": "529ec0da08e06fc175cbff7fd0586f131f19729528bd04ce4e144a77d304e81b",
+      "bytes": 32184
+    },
+    {
+      "path": "PATCH_LEDGER.jsonl",
+      "sha256": "fb6740ca6d21268dc833b7b7fadd284f1fde4962a92e01ed292bd6a6b2cb07d7",
+      "bytes": 28434
+    },
+    {
+      "path": "PAIRED_EVALUATION.json",
+      "sha256": "0a29093c1d58ebc5fa94a851dac8de920501bc0969ce4f5873d4be0867a67507",
+      "bytes": 78189
+    },
+    {
+      "path": "STEREO_ERROR_REPORT.json",
+      "sha256": "3f9f842e170a92e3d85d78682f2f377c61c98fa4e7da8d3591a4675596db4428",
+      "bytes": 22190
+    },
+    {
+      "path": "CONDITION_ERROR_REPORT.json",
+      "sha256": "1982dc97c2be0f8fac3b8da1f1ecbc99b0e40110d09484a1c81a7e703d9634fc",
+      "bytes": 136224
+    },
+    {
+      "path": "SEMANTIC_PROJECTION_AUDIT.json",
+      "sha256": "ec5ab527e30b6af896a5e5e585501d7b2f7711a20453b0e3acb72ffc777ad97d",
+      "bytes": 50515
+    },
+    {
+      "path": "RUNTIME_RELIABILITY_REPORT.json",
+      "sha256": "a0a019382ec0d4cbc9661f4e49928b8855f92d8daf4dd7fa6d6dd3454bb42e15",
+      "bytes": 29991
+    },
+    {
+      "path": "INDEPENDENT_RELEASE_AUDIT.md",
+      "sha256": "a847655c0fabe038e976bac74cecdce529b6a6cbfa07c5a4760e1298dffa87ef",
+      "bytes": 5801
+    }
+  ],
+  "scorecard": {
+    "schemaVersion": "chemex-v013-report/1.0.0",
+    "generatedAt": "2026-12-03T15:04:01Z",
+    "targets": [
+      {
+        "metric": "conditionAccuracy",
+        "label": "文本条件准确率",
+        "target": 0.75,
+        "direction": "at_least",
+        "achieved": 0.53125,
+        "status": "not_met",
+        "baselineV012": 0.53125,
+        "baselineV012Corrected": 0.5625,
+        "baselineNote": "frozen rule 0.5312; scorer-corrected rule 0.5625 (both arms compared under the corrected rule)"
+      },
+      {
+        "metric": "yieldAccuracy",
+        "label": "文本产率准确率",
+        "target": 0.95,
+        "direction": "at_least",
+        "achieved": 0.75,
+        "status": "not_met",
+        "baselineV012": 0.8333333333333334,
+        "baselineV012Corrected": null,
+        "baselineNote": null
+      },
+      {
+        "metric": "connectivityExactMatch",
+        "label": "分子连通性精确匹配",
+        "target": 0.93,
+        "direction": "at_least",
+        "achieved": 0.9130434782608695,
+        "status": "not_met",
+        "baselineV012": 0.9130434782608695,
+        "baselineV012Corrected": null,
+        "baselineNote": null
+      },
+      {
+        "metric": "stereoAwareExactMatch",
+        "label": "立体感知精确匹配",
+        "target": 0.88,
+        "direction": "at_least",
+        "achieved": 0.8152173913043478,
+        "status": "not_met",
+        "baselineV012": 0.7934782608695652,
+        "baselineV012Corrected": null,
+        "baselineNote": null
+      },
+      {
+        "metric": "taskCompletionRate",
+        "label": "任务完成率",
+        "target": 0.98,
+        "direction": "at_least",
+        "achieved": 1.0,
+        "status": "met",
+        "baselineV012": null,
+        "baselineV012Corrected": null,
+        "baselineNote": null
+      },
+      {
+        "metric": "projectionSemanticRegressions",
+        "label": "投影语义污染回归失败数",
+        "target": 0.0,
+        "direction": "at_most",
+        "achieved": 0,
+        "status": "met",
+        "baselineV012": null,
+        "baselineV012Corrected": null,
+        "baselineNote": null
+      },
+      {
+        "metric": "invalidSmilesRate",
+        "label": "非法 SMILES 率",
+        "target": 0.005,
+        "direction": "at_most",
+        "achieved": 0.015,
+        "status": "not_met",
+        "baselineV012": 0.015000000000000013,
+        "baselineV012Corrected": null,
+        "baselineNote": null
+      },
+      {
+        "metric": "goldLeakage",
+        "label": "正式评测 Gold 泄漏",
+        "target": 0.0,
+        "direction": "at_most",
+        "achieved": 0,
+        "status": "met",
+        "baselineV012": null,
+        "baselineV012Corrected": null,
+        "baselineNote": null
+      }
+    ],
+    "met": 3,
+    "notMet": 5,
+    "open": 0,
+    "policy": "Targets are evaluated on the same reference set and scoring rules as V0.1.2; a target without a measurement is OPEN."
+  },
+  "scorerFixImpact": {
+    "schemaVersion": "chemex-v013-scorer-fix-impact/1.0.0",
+    "generatedBy": "benchmark/v013/scorers/recompute_condition_secondary.py",
+    "defect": "measure_equal required a numeric value on both sides once operators agreed, so gold fields with operator '~' and value null (room temperature) were unmatchable by any honest prediction.",
+    "fix": "benchmark/scorers/fields.py compares whitespace/case-normalised raw text only when both values are absent and the operator is '~' or '='.",
+    "regressionTest": "tests/regression/test_scorer_raw_equivalence.py",
+    "policy": "The frozen V0.1.2 numbers stay the primary baseline; these corrected numbers are a labelled secondary metric and both arms are reported under both rules.",
+    "runs": [
+      {
+        "runId": "v012-B00-dev20",
+        "runPath": "benchmark/runs/v012-B00-dev20",
+        "scoredTasks": 20,
+        "frozenScorer": {
+          "conditionAccuracy": 0.0196078431372549,
+          "conditionMatched": 1,
+          "conditionTotal": 51,
+          "yieldAccuracy": 0.05,
+          "yieldMatched": 1,
+          "yieldTotal": 20,
+          "qualifierPreservedRate": 0.05
+        },
+        "correctedScorer": {
+          "conditionAccuracy": 0.0196078431372549,
+          "conditionMatched": 1,
+          "conditionTotal": 51,
+          "yieldAccuracy": 0.05,
+          "yieldMatched": 1,
+          "yieldTotal": 20,
+          "qualifierPreservedRate": 0.05
+        },
+        "goldUnmatchableFields": {
+          "count": 8,
+          "fields": [
+            {
+              "key": "chemu-0000:194",
+              "field": "temperature",
+              "raw": "RT",
+              "operator": "~"
+            },
+            {
+              "key": "chemu-0001:16.8",
+              "field": "temperature",
+              "raw": "room temperature",
+              "operator": "~"
+            },
+            {
+              "key": "chemu-0002:3",
+              "field": "temperature",
+              "raw": "room temperature",
+              "operator": "~"
+            },
+            {
+              "key": "chemu-0005:2",
+              "field": "temperature",
+              "raw": "room temperature",
+              "operator": "~"
+            },
+            {
+              "key": "chemu-0006:4",
+              "field": "temperature",
+              "raw": "room temperature",
+              "operator": "~"
+            },
+            {
+              "key": "chemu-0025:3",
+              "field": "temperature",
+              "raw": "room temperature",
+              "operator": "~"
+            },
+            {
+              "key": "chemu-0026:15A",
+              "field": "temperature",
+              "raw": "RT",
+              "operator": "~"
+            },
+            {
+              "key": "chemu-0030:2",
+              "field": "temperature",
+              "raw": "room temperature",
+              "operator": "~"
+            }
+          ]
+        },
+        "conditionDelta": 0.0
+      },
+      {
+        "runId": "v012-B00C-dev20",
+        "runPath": "benchmark/runs/v012-B00C-dev20",
+        "scoredTasks": 20,
+        "frozenScorer": {
+          "conditionAccuracy": 0.0196078431372549,
+          "conditionMatched": 1,
+          "conditionTotal": 51,
+          "yieldAccuracy": 0.05,
+          "yieldMatched": 1,
+          "yieldTotal": 20,
+          "qualifierPreservedRate": 0.05
+        },
+        "correctedScorer": {
+          "conditionAccuracy": 0.0196078431372549,
+          "conditionMatched": 1,
+          "conditionTotal": 51,
+          "yieldAccuracy": 0.05,
+          "yieldMatched": 1,
+          "yieldTotal": 20,
+          "qualifierPreservedRate": 0.05
+        },
+        "goldUnmatchableFields": {
+          "count": 8,
+          "fields": [
+            {
+              "key": "chemu-0000:194",
+              "field": "temperature",
+              "raw": "RT",
+              "operator": "~"
+            },
+            {
+              "key": "chemu-0001:16.8",
+              "field": "temperature",
+              "raw": "room temperature",
+              "operator": "~"
+            },
+            {
+              "key": "chemu-0002:3",
+              "field": "temperature",
+              "raw": "room temperature",
+              "operator": "~"
+            },
+            {
+              "key": "chemu-0005:2",
+              "field": "temperature",
+              "raw": "room temperature",
+              "operator": "~"
+            },
+            {
+              "key": "chemu-0006:4",
+              "field": "temperature",
+              "raw": "room temperature",
+              "operator": "~"
+            },
+            {
+              "key": "chemu-0025:3",
+              "field": "temperature",
+              "raw": "room temperature",
+              "operator": "~"
+            },
+            {
+              "key": "chemu-0026:15A",
+              "field": "temperature",
+              "raw": "RT",
+              "operator": "~"
+            },
+            {
+              "key": "chemu-0030:2",
+              "field": "temperature",
+              "raw": "room temperature",
+              "operator": "~"
+            }
+          ]
+        },
+        "conditionDelta": 0.0
+      },
+      {
+        "runId": "v012-B01-dfa-dev20",
+        "runPath": "benchmark/runs/v012-B01-dfa-dev20",
+        "scoredTasks": 12,
+        "frozenScorer": {
+          "conditionAccuracy": 0.4444444444444444,
+          "conditionMatched": 8,
+          "conditionTotal": 18,
+          "yieldAccuracy": 0.8333333333333334,
+          "yieldMatched": 5,
+          "yieldTotal": 6,
+          "qualifierPreservedRate": 0.8333333333333334
+        },
+        "correctedScorer": {
+          "conditionAccuracy": 0.4444444444444444,
+          "conditionMatched": 8,
+          "conditionTotal": 18,
+          "yieldAccuracy": 0.8333333333333334,
+          "yieldMatched": 5,
+          "yieldTotal": 6,
+          "qualifierPreservedRate": 0.8333333333333334
+        },
+        "goldUnmatchableFields": {
+          "count": 5,
+          "fields": [
+            {
+              "key": "chemu-0000:194",
+              "field": "temperature",
+              "raw": "RT",
+              "operator": "~"
+            },
+            {
+              "key": "chemu-0001:16.8",
+              "field": "temperature",
+              "raw": "room temperature",
+              "operator": "~"
+            },
+            {
+              "key": "chemu-0002:3",
+              "field": "temperature",
+              "raw": "room temperature",
+              "operator": "~"
+            },
+            {
+              "key": "chemu-0005:2",
+              "field": "temperature",
+              "raw": "room temperature",
+              "operator": "~"
+            },
+            {
+              "key": "chemu-0006:4",
+              "field": "temperature",
+              "raw": "room temperature",
+              "operator": "~"
+            }
+          ]
+        },
+        "conditionDelta": 0.0
+      },
+      {
+        "runId": "v012-B02-dfa-dev20",
+        "runPath": "benchmark/runs/v012-B02-dfa-dev20",
+        "scoredTasks": 12,
+        "frozenScorer": {
+          "conditionAccuracy": 0.53125,
+          "conditionMatched": 17,
+          "conditionTotal": 32,
+          "yieldAccuracy": 0.8333333333333334,
+          "yieldMatched": 10,
+          "yieldTotal": 12,
+          "qualifierPreservedRate": 0.8333333333333334
+        },
+        "correctedScorer": {
+          "conditionAccuracy": 0.5625,
+          "conditionMatched": 18,
+          "conditionTotal": 32,
+          "yieldAccuracy": 0.8333333333333334,
+          "yieldMatched": 10,
+          "yieldTotal": 12,
+          "qualifierPreservedRate": 0.8333333333333334
+        },
+        "goldUnmatchableFields": {
+          "count": 7,
+          "fields": [
+            {
+              "key": "chemu-0000:194",
+              "field": "temperature",
+              "raw": "RT",
+              "operator": "~"
+            },
+            {
+              "key": "chemu-0001:16.8",
+              "field": "temperature",
+              "raw": "room temperature",
+              "operator": "~"
+            },
+            {
+              "key": "chemu-0002:3",
+              "field": "temperature",
+              "raw": "room temperature",
+              "operator": "~"
+            },
+            {
+              "key": "chemu-0005:2",
+              "field": "temperature",
+              "raw": "room temperature",
+              "operator": "~"
+            },
+            {
+              "key": "chemu-0006:4",
+              "field": "temperature",
+              "raw": "room temperature",
+              "operator": "~"
+            },
+            {
+              "key": "chemu-0025:3",
+              "field": "temperature",
+              "raw": "room temperature",
+              "operator": "~"
+            },
+            {
+              "key": "chemu-0026:15A",
+              "field": "temperature",
+              "raw": "RT",
+              "operator": "~"
+            }
+          ]
+        },
+        "conditionDelta": 0.03125
+      },
+      {
+        "runId": "v012-B00-holdout100",
+        "runPath": "benchmark/runs/v012-B00-holdout100",
+        "scoredTasks": 100,
+        "frozenScorer": {
+          "conditionAccuracy": 0.06060606060606061,
+          "conditionMatched": 12,
+          "conditionTotal": 198,
+          "yieldAccuracy": 0.10227272727272728,
+          "yieldMatched": 9,
+          "yieldTotal": 88,
+          "qualifierPreservedRate": 0.10227272727272728
+        },
+        "correctedScorer": {
+          "conditionAccuracy": 0.06060606060606061,
+          "conditionMatched": 12,
+          "conditionTotal": 198,
+          "yieldAccuracy": 0.10227272727272728,
+          "yieldMatched": 9,
+          "yieldTotal": 88,
+          "qualifierPreservedRate": 0.10227272727272728
+        },
+        "goldUnmatchableFields": {
+          "count": 27,
+          "fields": [
+            {
+              "key": "chemu-0200:6",
+              "field": "temperature",
+              "raw": "room temperature",
+              "operator": "~"
+            },
+            {
+              "key": "chemu-0215:14",
+              "field": "temperature",
+              "raw": "reflux",
+              "operator": "~"
+            },
+            {
+              "key": "chemu-0227:1-7",
+              "field": "temperature",
+              "raw": "room temperature",
+              "operator": "~"
+            },
+            {
+              "key": "chemu-0229:0229",
+              "field": "temperature",
+              "raw": "room temperature",
+              "operator": "~"
+            },
+            {
+              "key": "chemu-0240:4a",
+              "field": "temperature",
+              "raw": "room temperature",
+              "operator": "~"
+            },
+            {
+              "key": "chemu-0244:2",
+              "field": "temperature",
+              "raw": "r.t.",
+              "operator": "~"
+            },
+            {
+              "key": "chemu-0245:0245",
+              "field": "temperature",
+              "raw": "reflux",
+              "operator": "~"
+            },
+            {
+              "key": "chemu-0264:C",
+              "field": "temperature",
+              "raw": "rt",
+              "operator": "~"
+            },
+            {
+              "key": "chemu-0265:27",
+              "field": "temperature",
+              "raw": "room temperature",
+              "operator": "~"
+            },
+            {
+              "key": "chemu-0267:45-1",
+              "field": "temperature",
+              "raw": "room temperature",
+              "operator": "~"
+            },
+            {
+              "key": "chemu-0278:11",
+              "field": "temperature",
+              "raw": "room temperature",
+              "operator": "~"
+            },
+            {
+              "key": "chemu-0292:97A",
+              "field": "temperature",
+              "raw": "RT",
+              "operator": "~"
+            },
+            {
+              "key": "chemu-0297:167A",
+              "field": "temperature",
+              "raw": "RT",
+              "operator": "~"
+            },
+            {
+              "key": "chemu-0301:2",
+              "field": "temperature",
+              "raw": "room temperature",
+              "operator": "~"
+            },
+            {
+              "key": "chemu-0305:9",
+              "field": "temperature",
+              "raw": "room temperature",
+              "operator": "~"
+            },
+            {
+              "key": "chemu-0309:76A",
+              "field": "temperature",
+              "raw": "RT",
+              "operator": "~"
+            },
+            {
+              "key": "chemu-0312:28",
+              "field": "temperature",
+              "raw": "room temperature",
+              "operator": "~"
+            },
+            {
+              "key": "chemu-0314:341",
+              "field": "temperature",
+              "raw": "RT",
+              "operator": "~"
+            },
+            {
+              "key": "chemu-0315:186.1",
+              "field": "temperature",
+              "raw": "room temperature",
+              "operator": "~"
+            },
+            {
+              "key": "chemu-0317:2",
+              "field": "temperature",
+              "raw": "room temperature",
+              "operator": "~"
+            },
+            {
+              "key": "chemu-0321:440",
+              "field": "temperature",
+              "raw": "RT",
+              "operator": "~"
+            },
+            {
+              "key": "chemu-0322:17A",
+              "field": "temperature",
+              "raw": "ambient temperature",
+              "operator": "~"
+            },
+            {
+              "key": "chemu-0329:297A",
+              "field": "temperature",
+              "raw": "RT",
+              "operator": "~"
+            },
+            {
+              "key": "chemu-0345:0345",
+              "field": "temperature",
+              "raw": "room temperature",
+              "operator": "~"
+            },
+            {
+              "key": "chemu-0349:92A",
+              "field": "temperature",
+              "raw": "RT",
+              "operator": "~"
+            },
+            {
+              "key": "chemu-0353:1",
+              "field": "temperature",
+              "raw": "room temperature",
+              "operator": "~"
+            },
+            {
+              "key": "chemu-0360:2",
+              "field": "temperature",
+              "raw": "room temperature",
+              "operator": "~"
+            }
+          ]
+        },
+        "conditionDelta": 0.0
+      }
+    ]
+  }
+}

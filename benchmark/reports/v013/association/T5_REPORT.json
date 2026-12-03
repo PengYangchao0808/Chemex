@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "chemex-v013-association/1.0.0",
+  "trackId": "T5",
+  "status": "blocked",
+  "target": {
+    "requestedSamples": 76,
+    "completedSamples": 0,
+    "scoredSamples": 0,
+    "unit": "complex scope / R-group figures"
+  },
+  "dataset": {
+    "datasetId": "rxnminer-silver-complex-scope-v012",
+    "revision": "7ae6716ee4770ca5095afbc5b5ecbef8f5bfd05b",
+    "referenceConfidence": "machine_extracted",
+    "imagesDownloaded": 76,
+    "markushOrDummyFigures": 54,
+    "conditionExpansionFigures": 58
+  },
+  "blockers": [
+    {
+      "code": "T5_NO_VERIFIED_REFERENCE",
+      "reason": "Silver references are machine-extracted and no human verification was performed, so R-group accuracy cannot be reported; no ChemEx extraction run was executed on these figures in V0.1.3 either.",
+      "evidence": "benchmark/fixtures/rxnminer-silver-v012/manifest.json"
+    }
+  ],
+  "rgroupToolStatus": {
+    "expand": "available (deterministic)",
+    "reverse_rgroup": "available (deterministic)",
+    "reverse_assemble": "available for acyclic single-bond cuts only; not usable for ring-forming [3+2] reactants",
+    "detect_dummies": "available",
+    "measuredOnRealFigures": false
+  },
+  "claims": [
+    "No R-group accuracy is claimed; Silver consistency was not scored in this version."
+  ]
+}

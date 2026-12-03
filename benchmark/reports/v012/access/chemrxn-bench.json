@@ -1,0 +1,54 @@
+{
+  "schemaVersion": "chemex-access-check/1.0",
+  "checkedAt": "2026-12-03T08:13:00.685580+00:00",
+  "url": "https://huggingface.co/api/datasets/UniParser/RxnMiner-Benchmark",
+  "credentialsUsed": false,
+  "httpStatus": 200,
+  "gated": "manual",
+  "private": false,
+  "sha": "a05c367a1c1545b8a01efb495ab36cda316f0459",
+  "siblings": 9,
+  "cardData": {
+    "pretty_name": "ChemRxn-Bench (RxnMiner Benchmark)",
+    "license": "cc-by-nc-sa-4.0",
+    "language": [
+      "en"
+    ],
+    "tags": [
+      "chemistry",
+      "reaction-extraction",
+      "optical-chemical-structure-recognition",
+      "multimodal",
+      "benchmark"
+    ],
+    "task_categories": [
+      "image-to-text"
+    ],
+    "size_categories": [
+      "n<1K"
+    ],
+    "configs": [
+      {
+        "config_name": "default",
+        "data_files": [
+          {
+            "split": "test",
+            "path": "data/test-*.parquet"
+          }
+        ]
+      }
+    ],
+    "extra_gated_heading": "Request access to ChemRxn-Bench",
+    "extra_gated_description": "The figures come from published articles and remain the property of their publishers. Access is granted for non-commercial research after review by the dataset maintainers.",
+    "extra_gated_button_content": "Submit request",
+    "extra_gated_fields": {
+      "Full name": "text",
+      "Affiliation": "text",
+      "Email (institutional)": "text",
+      "Intended use": "text",
+      "I will use this dataset only for non-commercial research under its CC BY-NC-SA license": "checkbox",
+      "I will cite the RxnMiner paper in work that uses this dataset": "checkbox"
+    }
+  },
+  "status": "blocked"
+}

@@ -1,0 +1,737 @@
+{
+  "schemaVersion": "chemex-v013-stereo-error-report/1.0.0",
+  "generatedBy": "benchmark/v013/stereo/classify_errors.py",
+  "source": "benchmark/runs/v012-molecule-vision-200/samples.jsonl",
+  "taxonomy": [
+    "STEREO_MISSING",
+    "STEREO_INVERTED",
+    "EZ_MISSING",
+    "EZ_INVERTED",
+    "STEREO_OVERASSIGNED",
+    "RELATIVE_ABSOLUTE",
+    "STEREO_CONVERSION_LOSS",
+    "GOLD_AMBIGUOUS"
+  ],
+  "counts": {
+    "connectivityCorrectStereoWrong": 22,
+    "EZ_INVERTED": 3,
+    "EZ_MISSING": 3,
+    "STEREO_INVERTED": 11,
+    "STEREO_MISSING": 1,
+    "STEREO_OVERASSIGNED": 4
+  },
+  "denominators": {
+    "attempted": 200,
+    "goldParseable": 184,
+    "goldUnparseable": 16,
+    "connectivityMatched": 168,
+    "stereoMatched": 146,
+    "connectivityEndToEnd": 0.84,
+    "stereoEndToEnd": 0.73,
+    "connectivityScoreableOnly": 0.9130434782608695,
+    "stereoScoreableOnly": 0.7934782608695652
+  },
+  "cases": [
+    {
+      "sampleId": "ACS-0017",
+      "config": "ACS",
+      "goldSmiles": "BrC1=CSC([C@H]2[C@H]3[C@@](CCCC3)(OCC4)[C@@H]4CO2)=C1",
+      "predictedSmiles": "Brc1csc([C@H]2OC[C@@H]3CCO[C@@]34CCCC[C@H]24)c1",
+      "label": "STEREO_INVERTED",
+      "goldCounts": {
+        "assignedTetrahedral": 4,
+        "unassignedTetrahedral": 0,
+        "assignedDoubleBonds": 0,
+        "unassignedDoubleBonds": 0
+      },
+      "predictedCounts": {
+        "assignedTetrahedral": 4,
+        "unassignedTetrahedral": 0,
+        "assignedDoubleBonds": 0,
+        "unassignedDoubleBonds": 0
+      },
+      "differences": [
+        {
+          "type": "tetrahedral",
+          "atomIndexA": 5,
+          "atomIndexB": 5,
+          "assignmentA": "S",
+          "assignmentB": "R",
+          "status": "inverted"
+        },
+        {
+          "type": "tetrahedral",
+          "atomIndexA": 17,
+          "atomIndexB": 6,
+          "assignmentA": "R",
+          "assignmentB": "S",
+          "status": "inverted"
+        }
+      ],
+      "sameConnectivity": true
+    },
+    {
+      "sampleId": "ACS-0040",
+      "config": "ACS",
+      "goldSmiles": "O[C@@H]([C@](C1=C(C=C(C=C1)O[Si](C(C)(C)C)(C)C)OCC2=CC=CC=C2)(CO3)O)C(C=C4)=C3C=C4OCC5=CC=CC=C5",
+      "predictedSmiles": "CC(C)(C)[Si](C)(C)Oc1ccc([C@@]2(O)COc3cc(OCc4ccccc4)ccc3[C@H]2O)c(OCc2ccccc2)c1",
+      "label": "STEREO_INVERTED",
+      "goldCounts": {
+        "assignedTetrahedral": 2,
+        "unassignedTetrahedral": 0,
+        "assignedDoubleBonds": 0,
+        "unassignedDoubleBonds": 0
+      },
+      "predictedCounts": {
+        "assignedTetrahedral": 2,
+        "unassignedTetrahedral": 0,
+        "assignedDoubleBonds": 0,
+        "unassignedDoubleBonds": 0
+      },
+      "differences": [
+        {
+          "type": "tetrahedral",
+          "atomIndexA": 12,
+          "atomIndexB": 2,
+          "assignmentA": "R",
+          "assignmentB": "S",
+          "status": "inverted"
+        }
+      ],
+      "sameConnectivity": true
+    },
+    {
+      "sampleId": "ACS-0042",
+      "config": "ACS",
+      "goldSmiles": "O=C(C1=NC=CC=C1)N[C@H](C2OC(C)=O)[C@H](OC(C)=O)O[C@@H]([C@H]2OC(C)=O)COC(C)=O",
+      "predictedSmiles": "CC(=O)OCC1OC(OC(C)=O)C(NC(=O)c2ccccn2)C(OC(C)=O)C1OC(C)=O",
+      "label": "STEREO_MISSING",
+      "goldCounts": {
+        "assignedTetrahedral": 4,
+        "unassignedTetrahedral": 1,
+        "assignedDoubleBonds": 0,
+        "unassignedDoubleBonds": 0
+      },
+      "predictedCounts": {
+        "assignedTetrahedral": 0,
+        "unassignedTetrahedral": 5,
+        "assignedDoubleBonds": 0,
+        "unassignedDoubleBonds": 0
+      },
+      "differences": [
+        {
+          "type": "tetrahedral",
+          "atomIndexA": 5,
+          "atomIndexB": 21,
+          "assignmentA": null,
+          "assignmentB": "R",
+          "status": "extra"
+        },
+        {
+          "type": "tetrahedral",
+          "atomIndexA": 7,
+          "atomIndexB": 15,
+          "assignmentA": null,
+          "assignmentB": "S",
+          "status": "extra"
+        },
+        {
+          "type": "tetrahedral",
+          "atomIndexA": 12,
+          "atomIndexB": 9,
+          "assignmentA": null,
+          "assignmentB": "R",
+          "status": "extra"
+        },
+        {
+          "type": "tetrahedral",
+          "atomIndexA": 27,
+          "atomIndexB": 22,
+          "assignmentA": null,
+          "assignmentB": "S",
+          "status": "extra"
+        }
+      ],
+      "sameConnectivity": true
+    },
+    {
+      "sampleId": "ACS-0043",
+      "config": "ACS",
+      "goldSmiles": "S=C(N(CCC1)C(C(C(OCC)=O)=[N+]=[N-])=O)[C@@]1(CC/C=C\\C2=C(C=CC=C2)[N+]([O-])=O)CC",
+      "predictedSmiles": "CCOC(=O)C(=[N+]=[N-])C(=O)N1CCC[C@](CC)(CC/C=C\\c2ccccc2[N+](=O)[O-])C1=S",
+      "label": "STEREO_INVERTED",
+      "goldCounts": {
+        "assignedTetrahedral": 1,
+        "unassignedTetrahedral": 0,
+        "assignedDoubleBonds": 1,
+        "unassignedDoubleBonds": 1
+      },
+      "predictedCounts": {
+        "assignedTetrahedral": 1,
+        "unassignedTetrahedral": 0,
+        "assignedDoubleBonds": 1,
+        "unassignedDoubleBonds": 1
+      },
+      "differences": [
+        {
+          "type": "tetrahedral",
+          "atomIndexA": 14,
+          "atomIndexB": 16,
+          "assignmentA": "S",
+          "assignmentB": "R",
+          "status": "inverted"
+        }
+      ],
+      "sameConnectivity": true
+    },
+    {
+      "sampleId": "ACS-0044",
+      "config": "ACS",
+      "goldSmiles": "C=CCOC1OC(CO)[C@H](O)[C@H](O)[C@H]1O",
+      "predictedSmiles": "C=CCO[C@H]1O[C@H](CO)[C@H](O)[C@H](O)[C@H]1O",
+      "label": "STEREO_OVERASSIGNED",
+      "goldCounts": {
+        "assignedTetrahedral": 3,
+        "unassignedTetrahedral": 2,
+        "assignedDoubleBonds": 0,
+        "unassignedDoubleBonds": 0
+      },
+      "predictedCounts": {
+        "assignedTetrahedral": 5,
+        "unassignedTetrahedral": 0,
+        "assignedDoubleBonds": 0,
+        "unassignedDoubleBonds": 0
+      },
+      "differences": [
+        {
+          "type": "tetrahedral",
+          "atomIndexA": 4,
+          "atomIndexB": 4,
+          "assignmentA": "S",
+          "assignmentB": null,
+          "status": "missing"
+        },
+        {
+          "type": "tetrahedral",
+          "atomIndexA": 6,
+          "atomIndexB": 6,
+          "assignmentA": "R",
+          "assignmentB": null,
+          "status": "missing"
+        }
+      ],
+      "sameConnectivity": true
+    },
+    {
+      "sampleId": "ACS-0051",
+      "config": "ACS",
+      "goldSmiles": "[2H][C@@](P(=O)(OCC)OCC)(N)c1ccccc1",
+      "predictedSmiles": "CCOP(=O)(OCC)[C@@]([2H])(N)c1ccccc1",
+      "label": "STEREO_INVERTED",
+      "goldCounts": {
+        "assignedTetrahedral": 1,
+        "unassignedTetrahedral": 0,
+        "assignedDoubleBonds": 0,
+        "unassignedDoubleBonds": 0
+      },
+      "predictedCounts": {
+        "assignedTetrahedral": 1,
+        "unassignedTetrahedral": 0,
+        "assignedDoubleBonds": 0,
+        "unassignedDoubleBonds": 0
+      },
+      "differences": [
+        {
+          "type": "tetrahedral",
+          "atomIndexA": 8,
+          "atomIndexB": 1,
+          "assignmentA": "R",
+          "assignmentB": "S",
+          "status": "inverted"
+        }
+      ],
+      "sameConnectivity": true
+    },
+    {
+      "sampleId": "ACS-0054",
+      "config": "ACS",
+      "goldSmiles": "C=CCOC1OC(COCc2ccccc2)[C@H](O)[C@H](OCc2ccccc2)[C@H]1O",
+      "predictedSmiles": "C=CCO[C@H]1O[C@H](COCc2ccccc2)[C@H](O)[C@H](OCc2ccccc2)[C@H]1O",
+      "label": "STEREO_OVERASSIGNED",
+      "goldCounts": {
+        "assignedTetrahedral": 3,
+        "unassignedTetrahedral": 2,
+        "assignedDoubleBonds": 0,
+        "unassignedDoubleBonds": 0
+      },
+      "predictedCounts": {
+        "assignedTetrahedral": 5,
+        "unassignedTetrahedral": 0,
+        "assignedDoubleBonds": 0,
+        "unassignedDoubleBonds": 0
+      },
+      "differences": [
+        {
+          "type": "tetrahedral",
+          "atomIndexA": 4,
+          "atomIndexB": 4,
+          "assignmentA": "S",
+          "assignmentB": null,
+          "status": "missing"
+        },
+        {
+          "type": "tetrahedral",
+          "atomIndexA": 6,
+          "atomIndexB": 6,
+          "assignmentA": "R",
+          "assignmentB": null,
+          "status": "missing"
+        }
+      ],
+      "sameConnectivity": true
+    },
+    {
+      "sampleId": "ACS-0059",
+      "config": "ACS",
+      "goldSmiles": "O[C@@H](C(OC)=O)CC1=CC=CC=C1",
+      "predictedSmiles": "COC(=O)[C@@H](O)Cc1ccccc1",
+      "label": "STEREO_INVERTED",
+      "goldCounts": {
+        "assignedTetrahedral": 1,
+        "unassignedTetrahedral": 0,
+        "assignedDoubleBonds": 0,
+        "unassignedDoubleBonds": 0
+      },
+      "predictedCounts": {
+        "assignedTetrahedral": 1,
+        "unassignedTetrahedral": 0,
+        "assignedDoubleBonds": 0,
+        "unassignedDoubleBonds": 0
+      },
+      "differences": [
+        {
+          "type": "tetrahedral",
+          "atomIndexA": 4,
+          "atomIndexB": 1,
+          "assignmentA": "S",
+          "assignmentB": "R",
+          "status": "inverted"
+        }
+      ],
+      "sameConnectivity": true
+    },
+    {
+      "sampleId": "ACS-0061",
+      "config": "ACS",
+      "goldSmiles": "C/C([N+]([O-])=O)=C\\C1=C(O/C=C/C(OCC)=O)C=CC=C1",
+      "predictedSmiles": "CCOC(=O)/C=C/Oc1ccccc1/C=C(/C)[N+](=O)[O-]",
+      "label": "EZ_INVERTED",
+      "goldCounts": {
+        "assignedTetrahedral": 0,
+        "unassignedTetrahedral": 0,
+        "assignedDoubleBonds": 2,
+        "unassignedDoubleBonds": 0
+      },
+      "predictedCounts": {
+        "assignedTetrahedral": 0,
+        "unassignedTetrahedral": 0,
+        "assignedDoubleBonds": 2,
+        "unassignedDoubleBonds": 0
+      },
+      "differences": [
+        {
+          "type": "doubleBond",
+          "atomIndexA": 14,
+          "atomIndexB": 5,
+          "bondIndexA": 14,
+          "bondIndexB": 4,
+          "assignmentA": "CIS",
+          "assignmentB": "TRANS",
+          "status": "inverted"
+        }
+      ],
+      "sameConnectivity": true
+    },
+    {
+      "sampleId": "ACS-0064",
+      "config": "ACS",
+      "goldSmiles": "C(=CC(Cc1cnc(-c2ccccc2)o1)c1ccccc1)c1ccccc1",
+      "predictedSmiles": "c1ccc(cc1)/C=C/C(Cc2cnc(o2)c3ccccc3)c4ccccc4",
+      "label": "STEREO_OVERASSIGNED",
+      "goldCounts": {
+        "assignedTetrahedral": 0,
+        "unassignedTetrahedral": 1,
+        "assignedDoubleBonds": 0,
+        "unassignedDoubleBonds": 1
+      },
+      "predictedCounts": {
+        "assignedTetrahedral": 0,
+        "unassignedTetrahedral": 1,
+        "assignedDoubleBonds": 1,
+        "unassignedDoubleBonds": 0
+      },
+      "differences": [
+        {
+          "type": "doubleBond",
+          "atomIndexA": 6,
+          "atomIndexB": 0,
+          "bondIndexA": 6,
+          "bondIndexB": 0,
+          "assignmentA": "TRANS",
+          "assignmentB": null,
+          "status": "missing"
+        }
+      ],
+      "sameConnectivity": true
+    },
+    {
+      "sampleId": "ACS-0073",
+      "config": "ACS",
+      "goldSmiles": "O=C(/C(CC1)=C/C[C@H](C(OCC)=O)NC2=CC(Cl)=CC=C2I)N1C3=CC=CC=C3",
+      "predictedSmiles": "CCOC(=O)[C@@H](C/C=C\\1/CCN(c2ccccc2)C1=O)Nc1cc(Cl)ccc1I",
+      "label": "EZ_INVERTED",
+      "goldCounts": {
+        "assignedTetrahedral": 1,
+        "unassignedTetrahedral": 0,
+        "assignedDoubleBonds": 1,
+        "unassignedDoubleBonds": 0
+      },
+      "predictedCounts": {
+        "assignedTetrahedral": 1,
+        "unassignedTetrahedral": 0,
+        "assignedDoubleBonds": 1,
+        "unassignedDoubleBonds": 0
+      },
+      "differences": [
+        {
+          "type": "doubleBond",
+          "atomIndexA": 7,
+          "atomIndexB": 5,
+          "bondIndexA": 7,
+          "bondIndexB": 4,
+          "assignmentA": "CIS",
+          "assignmentB": "TRANS",
+          "status": "inverted"
+        }
+      ],
+      "sameConnectivity": true
+    },
+    {
+      "sampleId": "CLEF-0008",
+      "config": "CLEF",
+      "goldSmiles": "C[Si](C)(C)C1=C(Br)C=C(N2C[C@@]3(CN4CCC3CC4)OC2=O)O1",
+      "predictedSmiles": "C[Si](C)(C)c1oc(N2C[C@]3(CN4CCC3CC4)OC2=O)cc1Br",
+      "label": "STEREO_INVERTED",
+      "goldCounts": {
+        "assignedTetrahedral": 1,
+        "unassignedTetrahedral": 2,
+        "assignedDoubleBonds": 0,
+        "unassignedDoubleBonds": 0
+      },
+      "predictedCounts": {
+        "assignedTetrahedral": 1,
+        "unassignedTetrahedral": 2,
+        "assignedDoubleBonds": 0,
+        "unassignedDoubleBonds": 0
+      },
+      "differences": [
+        {
+          "type": "tetrahedral",
+          "atomIndexA": 9,
+          "atomIndexB": 11,
+          "assignmentA": "S",
+          "assignmentB": "R",
+          "status": "inverted"
+        }
+      ],
+      "sameConnectivity": true
+    },
+    {
+      "sampleId": "CLEF-0019",
+      "config": "CLEF",
+      "goldSmiles": "O=C1O[C@]2(CN3CCC2CC3)CN1C1=CC=CO1",
+      "predictedSmiles": "O=C1N(C[C@]2(CN3CCC2CC3)O1)c1ccco1",
+      "label": "STEREO_INVERTED",
+      "goldCounts": {
+        "assignedTetrahedral": 1,
+        "unassignedTetrahedral": 2,
+        "assignedDoubleBonds": 0,
+        "unassignedDoubleBonds": 0
+      },
+      "predictedCounts": {
+        "assignedTetrahedral": 1,
+        "unassignedTetrahedral": 2,
+        "assignedDoubleBonds": 0,
+        "unassignedDoubleBonds": 0
+      },
+      "differences": [
+        {
+          "type": "tetrahedral",
+          "atomIndexA": 4,
+          "atomIndexB": 3,
+          "assignmentA": "S",
+          "assignmentB": "R",
+          "status": "inverted"
+        }
+      ],
+      "sameConnectivity": true
+    },
+    {
+      "sampleId": "CLEF-0032",
+      "config": "CLEF",
+      "goldSmiles": "C[C@H](C1=CC=C(F)C=C1)N1CCNCC1",
+      "predictedSmiles": "C[C@H](N1CCNCC1)c1ccc(F)cc1",
+      "label": "STEREO_INVERTED",
+      "goldCounts": {
+        "assignedTetrahedral": 1,
+        "unassignedTetrahedral": 0,
+        "assignedDoubleBonds": 0,
+        "unassignedDoubleBonds": 0
+      },
+      "predictedCounts": {
+        "assignedTetrahedral": 1,
+        "unassignedTetrahedral": 0,
+        "assignedDoubleBonds": 0,
+        "unassignedDoubleBonds": 0
+      },
+      "differences": [
+        {
+          "type": "tetrahedral",
+          "atomIndexA": 1,
+          "atomIndexB": 1,
+          "assignmentA": "S",
+          "assignmentB": "R",
+          "status": "inverted"
+        }
+      ],
+      "sameConnectivity": true
+    },
+    {
+      "sampleId": "CLEF-0035",
+      "config": "CLEF",
+      "goldSmiles": "O=C(O)C1=CC=C(CCN2C(=O)CC[C@@H]2/C=C/[C@@H](O)C2(CC3CC3)CCC2)C=C1",
+      "predictedSmiles": "O=C(O)c1ccc(CCN2C(=O)CC[C@H]2/C=C/[C@@H](O)C2(CC3CC3)CCC2)cc1",
+      "label": "STEREO_INVERTED",
+      "goldCounts": {
+        "assignedTetrahedral": 2,
+        "unassignedTetrahedral": 0,
+        "assignedDoubleBonds": 1,
+        "unassignedDoubleBonds": 0
+      },
+      "predictedCounts": {
+        "assignedTetrahedral": 2,
+        "unassignedTetrahedral": 0,
+        "assignedDoubleBonds": 1,
+        "unassignedDoubleBonds": 0
+      },
+      "differences": [
+        {
+          "type": "tetrahedral",
+          "atomIndexA": 14,
+          "atomIndexB": 14,
+          "assignmentA": "S",
+          "assignmentB": "R",
+          "status": "inverted"
+        }
+      ],
+      "sameConnectivity": true
+    },
+    {
+      "sampleId": "CLEF-0041",
+      "config": "CLEF",
+      "goldSmiles": "O=C(O)C1=CC=C(CCN2C(=O)CC[C@@H]2/C=C/C(O)C2(C3=CC=C(F)C=C3)CCCC2)C=C1",
+      "predictedSmiles": "O=C(O)c1ccc(CCN2C(=O)CC[C@H]2/C=C/C(O)C2(c3ccc(F)cc3)CCCC2)cc1",
+      "label": "STEREO_INVERTED",
+      "goldCounts": {
+        "assignedTetrahedral": 1,
+        "unassignedTetrahedral": 1,
+        "assignedDoubleBonds": 1,
+        "unassignedDoubleBonds": 0
+      },
+      "predictedCounts": {
+        "assignedTetrahedral": 1,
+        "unassignedTetrahedral": 1,
+        "assignedDoubleBonds": 1,
+        "unassignedDoubleBonds": 0
+      },
+      "differences": [
+        {
+          "type": "tetrahedral",
+          "atomIndexA": 14,
+          "atomIndexB": 14,
+          "assignmentA": "S",
+          "assignmentB": "R",
+          "status": "inverted"
+        }
+      ],
+      "sameConnectivity": true
+    },
+    {
+      "sampleId": "CLEF-0048",
+      "config": "CLEF",
+      "goldSmiles": "C[C@H]1CN(CCC2=CC=C(OC(F)(F)F)C=C2)C[C@@H](C)N1S(=O)(=O)C1=CC=CC2=C1CC(C(=O)O)C2",
+      "predictedSmiles": "C[C@@H]1CN(CCc2ccc(OC(F)(F)F)cc2)C[C@@H](C)N1S(=O)(=O)c1cccc2c1CC(C(=O)O)C2",
+      "label": "STEREO_INVERTED",
+      "goldCounts": {
+        "assignedTetrahedral": 2,
+        "unassignedTetrahedral": 1,
+        "assignedDoubleBonds": 0,
+        "unassignedDoubleBonds": 0
+      },
+      "predictedCounts": {
+        "assignedTetrahedral": 2,
+        "unassignedTetrahedral": 1,
+        "assignedDoubleBonds": 0,
+        "unassignedDoubleBonds": 0
+      },
+      "differences": [
+        {
+          "type": "tetrahedral",
+          "atomIndexA": 1,
+          "atomIndexB": 1,
+          "assignmentA": "R",
+          "assignmentB": "S",
+          "status": "inverted"
+        }
+      ],
+      "sameConnectivity": true
+    },
+    {
+      "sampleId": "CLEF-0058",
+      "config": "CLEF",
+      "goldSmiles": "COC1=CC=C(C2=NC(COC3CCCC(OC4=C(C(=O)O)C(C)=CC=C4)C3)=CO2)C=C1",
+      "predictedSmiles": "COc1ccc(-c2nc(CO[C@@H]3CCC[C@@H](Oc4cccc(C)c4C(=O)O)C3)co2)cc1",
+      "label": "STEREO_OVERASSIGNED",
+      "goldCounts": {
+        "assignedTetrahedral": 0,
+        "unassignedTetrahedral": 2,
+        "assignedDoubleBonds": 0,
+        "unassignedDoubleBonds": 0
+      },
+      "predictedCounts": {
+        "assignedTetrahedral": 2,
+        "unassignedTetrahedral": 0,
+        "assignedDoubleBonds": 0,
+        "unassignedDoubleBonds": 0
+      },
+      "differences": [
+        {
+          "type": "tetrahedral",
+          "atomIndexA": 11,
+          "atomIndexB": 11,
+          "assignmentA": "R",
+          "assignmentB": null,
+          "status": "missing"
+        },
+        {
+          "type": "tetrahedral",
+          "atomIndexA": 15,
+          "atomIndexB": 15,
+          "assignmentA": "R",
+          "assignmentB": null,
+          "status": "missing"
+        }
+      ],
+      "sameConnectivity": true
+    },
+    {
+      "sampleId": "JPO-0005",
+      "config": "JPO",
+      "goldSmiles": "Cc1ccc(/C(=C/c2ccc(N(c3ccc(C)cc3)c3ccc(/C=C(\\c4ccccc4)c4ccc(C)cc4)cc3)cc2)c2ccccc2)cc1",
+      "predictedSmiles": "Cc1ccc(C(c2ccccc2)=Cc2ccc(N(c3ccc(C)cc3)c3ccc(C=C(c4ccccc4)c4ccc(C)cc4)cc3)cc2)cc1",
+      "label": "EZ_MISSING",
+      "goldCounts": {
+        "assignedTetrahedral": 0,
+        "unassignedTetrahedral": 0,
+        "assignedDoubleBonds": 2,
+        "unassignedDoubleBonds": 0
+      },
+      "predictedCounts": {
+        "assignedTetrahedral": 0,
+        "unassignedTetrahedral": 0,
+        "assignedDoubleBonds": 0,
+        "unassignedDoubleBonds": 2
+      },
+      "differences": [],
+      "sameConnectivity": true
+    },
+    {
+      "sampleId": "JPO-0011",
+      "config": "JPO",
+      "goldSmiles": "Nc1c(/N=N\\c2ccc3c(O)cc(S(=O)(=O)O)cc3c2S(=O)(=O)O)cc(S(=O)(=O)O)c2cc(S(=O)(=O)O)c(/N=N\\c3ccc([N+](=O)[O-])cc3S(=O)(=O)O)c(O)c12",
+      "predictedSmiles": "Nc1c(N=Nc2ccc3c(O)cc(S(=O)(=O)O)cc3c2S(=O)(=O)O)cc(S(=O)(=O)O)c2cc(S(=O)(=O)O)c(N=Nc3ccc([N+](=O)[O-])cc3S(=O)(=O)O)c(O)c12",
+      "label": "EZ_MISSING",
+      "goldCounts": {
+        "assignedTetrahedral": 0,
+        "unassignedTetrahedral": 0,
+        "assignedDoubleBonds": 2,
+        "unassignedDoubleBonds": 0
+      },
+      "predictedCounts": {
+        "assignedTetrahedral": 0,
+        "unassignedTetrahedral": 0,
+        "assignedDoubleBonds": 0,
+        "unassignedDoubleBonds": 2
+      },
+      "differences": [],
+      "sameConnectivity": true
+    },
+    {
+      "sampleId": "JPO-0033",
+      "config": "JPO",
+      "goldSmiles": "C(/C=C/c1ccc(Nc2cccc(Cc3cccc(Nc4ccc(/C=C/C=C/c5ccccc5)cc4)c3)c2)cc1)=C\\c1ccccc1",
+      "predictedSmiles": "C(/C=C/c1ccc(Nc2cccc(Cc3cccc(Nc4ccc(/C=C/C=C/c5ccccc5)cc4)c3)c2)cc1)=C/c1ccccc1",
+      "label": "EZ_INVERTED",
+      "goldCounts": {
+        "assignedTetrahedral": 0,
+        "unassignedTetrahedral": 0,
+        "assignedDoubleBonds": 4,
+        "unassignedDoubleBonds": 0
+      },
+      "predictedCounts": {
+        "assignedTetrahedral": 0,
+        "unassignedTetrahedral": 0,
+        "assignedDoubleBonds": 4,
+        "unassignedDoubleBonds": 0
+      },
+      "differences": [
+        {
+          "type": "doubleBond",
+          "atomIndexA": 0,
+          "atomIndexB": 0,
+          "bondIndexA": 39,
+          "bondIndexB": 39,
+          "assignmentA": "CIS",
+          "assignmentB": "TRANS",
+          "status": "inverted"
+        }
+      ],
+      "sameConnectivity": true
+    },
+    {
+      "sampleId": "JPO-0046",
+      "config": "JPO",
+      "goldSmiles": "COc1ccc(/C=N\\c2ccc(OC)cc2)cc1",
+      "predictedSmiles": "COc1ccc(C=Nc2ccc(OC)cc2)cc1",
+      "label": "EZ_MISSING",
+      "goldCounts": {
+        "assignedTetrahedral": 0,
+        "unassignedTetrahedral": 0,
+        "assignedDoubleBonds": 1,
+        "unassignedDoubleBonds": 0
+      },
+      "predictedCounts": {
+        "assignedTetrahedral": 0,
+        "unassignedTetrahedral": 0,
+        "assignedDoubleBonds": 0,
+        "unassignedDoubleBonds": 1
+      },
+      "differences": [],
+      "sameConnectivity": true
+    }
+  ],
+  "interpretation": {
+    "stereoGap": -22,
+    "note": "A gap of -22 means 22 molecules had the right connectivity and the wrong stereochemistry; the label distribution says whether the failure is absence (missing) or inversion."
+  }
+}

@@ -1,0 +1,1682 @@
+{
+  "schemaVersion": "chemex-v013-projection-audit/1.0.0",
+  "generatedAt": "2026-12-03T14:00:26Z",
+  "generatedBy": "benchmark/v013/projection/replay_rescore.py",
+  "status": "measured",
+  "o02Status": "closed_offline",
+  "semanticChangesDetected": 0,
+  "o02Metrics": {
+    "runsReplayed": 5,
+    "runsRequested": 5,
+    "tasksReplayed": 142,
+    "semanticChangesDetected": 0,
+    "unexplainedChangedFields": 0,
+    "changedFields": 2,
+    "equivalentChangedFields": 2,
+    "projectionSemanticRegressions": 0,
+    "conditionAccuracyStoredBefore": 0.11142857142857143,
+    "conditionAccuracyReplayed": 0.11428571428571428,
+    "conditionMatchedStoredBefore": 39,
+    "conditionMatchedReplayed": 40,
+    "conditionTotal": 350,
+    "conditionAccuracyControl": 0.11428571428571428,
+    "conditionMatchedControl": 40,
+    "conditionAccuracyProjectionDelta": 0.0,
+    "conditionMatchedProjectionDelta": 0.0,
+    "yieldAccuracyStoredBefore": 0.1780821917808219,
+    "yieldAccuracyReplayed": 0.1780821917808219,
+    "yieldMatchedStoredBefore": 26,
+    "yieldMatchedReplayed": 26,
+    "yieldTotal": 146,
+    "yieldAccuracyControl": 0.1780821917808219,
+    "yieldAccuracyProjectionDelta": 0.0,
+    "yieldMatchedProjectionDelta": 0.0,
+    "qualifierPreservedRateStoredBefore": 0.1780821917808219,
+    "qualifierPreservedRateReplayed": 0.1780821917808219,
+    "qualifierMatchedStoredBefore": 26,
+    "qualifierMatchedReplayed": 26,
+    "qualifierTotal": 146,
+    "qualifierPreservedRateControl": 0.1780821917808219,
+    "qualifierPreservedRateProjectionDelta": 0.0,
+    "qualifierMatchedProjectionDelta": 0.0,
+    "evidenceAccuracyStoredBefore": 1.0,
+    "evidenceAccuracyReplayed": 1.0,
+    "evidenceAnchoredStoredBefore": 97,
+    "evidenceAnchoredReplayed": 97,
+    "evidenceReportedTotal": 97,
+    "evidenceAccuracyProjectionDelta": 0.0,
+    "contractRawValidTasksBefore": 18,
+    "contractRawValidTasksAfter": 18,
+    "contractRepairedValidTasksBefore": 133,
+    "contractRepairedValidTasksAfter": 133,
+    "originalRunsUntouched": true,
+    "semanticFlagConsistency": true,
+    "storedScoresReproducible": false,
+    "staleStoredScores": [
+      {
+        "runId": "v012-B02-dfa-dev20",
+        "conditionAccuracy": {
+          "stored": 0.53125,
+          "control": 0.5625
+        }
+      }
+    ]
+  },
+  "metricComparison": {
+    "conditionAccuracy": {
+      "storedScoresPerRun": [
+        0.06060606060606061,
+        0.0196078431372549,
+        0.0196078431372549,
+        0.4444444444444444,
+        0.53125
+      ],
+      "controlPerRun": [
+        0.06060606060606061,
+        0.0196078431372549,
+        0.0196078431372549,
+        0.4444444444444444,
+        0.5625
+      ],
+      "replayedPerRun": [
+        0.06060606060606061,
+        0.0196078431372549,
+        0.0196078431372549,
+        0.4444444444444444,
+        0.5625
+      ]
+    },
+    "yieldAccuracy": {
+      "storedScoresPerRun": [
+        0.10227272727272728,
+        0.05,
+        0.05,
+        0.8333333333333334,
+        0.8333333333333334
+      ],
+      "controlPerRun": [
+        0.10227272727272728,
+        0.05,
+        0.05,
+        0.8333333333333334,
+        0.8333333333333334
+      ],
+      "replayedPerRun": [
+        0.10227272727272728,
+        0.05,
+        0.05,
+        0.8333333333333334,
+        0.8333333333333334
+      ]
+    },
+    "failedReactionRecall": {
+      "storedScoresPerRun": [
+        0.0,
+        null,
+        null,
+        null,
+        null
+      ],
+      "controlPerRun": [
+        0.0,
+        null,
+        null,
+        null,
+        null
+      ],
+      "replayedPerRun": [
+        0.0,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "evidenceAccuracy": {
+      "storedScoresPerRun": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "controlPerRun": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "replayedPerRun": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "validJsonRate": {
+      "storedScoresPerRun": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "controlPerRun": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "replayedPerRun": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "strictReactionF1": {
+      "storedScoresPerRun": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "controlPerRun": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "replayedPerRun": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "connectivityF1": {
+      "storedScoresPerRun": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "controlPerRun": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "replayedPerRun": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "reactionRecall": {
+      "storedScoresPerRun": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "controlPerRun": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "replayedPerRun": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    }
+  },
+  "scoringReproducibility": {
+    "storedScoresMatchControl": false,
+    "staleStoredScores": [
+      {
+        "runId": "v012-B02-dfa-dev20",
+        "conditionAccuracy": {
+          "stored": 0.53125,
+          "control": 0.5625
+        }
+      }
+    ],
+    "note": "Control re-scores the unmodified raw state with the unchanged scorer. A stored scores.json that does not reproduce is a scoring-reproducibility finding and is never attributed to the projection fix."
+  },
+  "freeze": {
+    "path": "benchmark/reports/v013/baseline/freeze.json",
+    "aggregateSha256": "a3dd5805044134f51d3eb9bc9b7ab3456234ed9405fd2903823f9c60292d52c6",
+    "files": 47,
+    "projectionVersionReplayed": "contract-projection/0.2.0",
+    "contractRepairSha256": "76078d4bb1afa974e536e92c688e945f53603322e3175c46cb2f1bbd989b4699"
+  },
+  "runs": [
+    {
+      "runId": "v012-B00-holdout100",
+      "runPath": "benchmark/runs/v012-B00-holdout100",
+      "status": "measured",
+      "tasksInRun": 100,
+      "tasksReplayed": 84,
+      "metricComparison": {
+        "conditionAccuracy": {
+          "before": 0.06060606060606061,
+          "after": 0.06060606060606061,
+          "delta": 0.0
+        },
+        "yieldAccuracy": {
+          "before": 0.10227272727272728,
+          "after": 0.10227272727272728,
+          "delta": 0.0
+        },
+        "failedReactionRecall": {
+          "before": 0.0,
+          "after": 0.0,
+          "delta": 0.0
+        },
+        "evidenceAccuracy": {
+          "before": 1.0,
+          "after": 1.0,
+          "delta": 0.0
+        },
+        "validJsonRate": {
+          "before": 1.0,
+          "after": 1.0,
+          "delta": 0.0
+        },
+        "strictReactionF1": {
+          "before": null,
+          "after": null,
+          "delta": null
+        },
+        "connectivityF1": {
+          "before": null,
+          "after": null,
+          "delta": null
+        },
+        "reactionRecall": {
+          "before": null,
+          "after": null,
+          "delta": null
+        }
+      },
+      "causalComparison": {
+        "conditionAccuracy": {
+          "before": 0.06060606060606061,
+          "after": 0.06060606060606061,
+          "delta": 0.0
+        },
+        "yieldAccuracy": {
+          "before": 0.10227272727272728,
+          "after": 0.10227272727272728,
+          "delta": 0.0
+        },
+        "failedReactionRecall": {
+          "before": 0.0,
+          "after": 0.0,
+          "delta": 0.0
+        },
+        "evidenceAccuracy": {
+          "before": 1.0,
+          "after": 1.0,
+          "delta": 0.0
+        },
+        "validJsonRate": {
+          "before": 1.0,
+          "after": 1.0,
+          "delta": 0.0
+        },
+        "strictReactionF1": {
+          "before": null,
+          "after": null,
+          "delta": null
+        },
+        "connectivityF1": {
+          "before": null,
+          "after": null,
+          "delta": null
+        },
+        "reactionRecall": {
+          "before": null,
+          "after": null,
+          "delta": null
+        }
+      },
+      "scoringReproducibility": {
+        "storedScoresMatchControl": true,
+        "storedMetricDifferences": {}
+      },
+      "fieldComparison": {
+        "conditionAccuracy": {
+          "storedBefore": {
+            "value": 0.06060606060606061,
+            "numeratorKey": "matched",
+            "denominatorKey": "total",
+            "numerator": 12,
+            "denominator": 198
+          },
+          "control": {
+            "value": 0.06060606060606061,
+            "numeratorKey": "matched",
+            "denominatorKey": "total",
+            "numerator": 12,
+            "denominator": 198
+          },
+          "replayed": {
+            "value": 0.06060606060606061,
+            "numeratorKey": "matched",
+            "denominatorKey": "total",
+            "numerator": 12,
+            "denominator": 198
+          },
+          "valueDeltaStoredToReplayed": 0.0,
+          "valueDeltaControlToReplayed": 0.0,
+          "numeratorDeltaControlToReplayed": 0.0
+        },
+        "yieldAccuracy": {
+          "storedBefore": {
+            "value": 0.10227272727272728,
+            "numeratorKey": "matched",
+            "denominatorKey": "total",
+            "numerator": 9,
+            "denominator": 88
+          },
+          "control": {
+            "value": 0.10227272727272728,
+            "numeratorKey": "matched",
+            "denominatorKey": "total",
+            "numerator": 9,
+            "denominator": 88
+          },
+          "replayed": {
+            "value": 0.10227272727272728,
+            "numeratorKey": "matched",
+            "denominatorKey": "total",
+            "numerator": 9,
+            "denominator": 88
+          },
+          "valueDeltaStoredToReplayed": 0.0,
+          "valueDeltaControlToReplayed": 0.0,
+          "numeratorDeltaControlToReplayed": 0.0
+        },
+        "qualifierPreservedRate": {
+          "storedBefore": {
+            "value": 0.10227272727272728,
+            "numeratorKey": "matched",
+            "denominatorKey": "total",
+            "numerator": 9,
+            "denominator": 88
+          },
+          "control": {
+            "value": 0.10227272727272728,
+            "numeratorKey": "matched",
+            "denominatorKey": "total",
+            "numerator": 9,
+            "denominator": 88
+          },
+          "replayed": {
+            "value": 0.10227272727272728,
+            "numeratorKey": "matched",
+            "denominatorKey": "total",
+            "numerator": 9,
+            "denominator": 88
+          },
+          "valueDeltaStoredToReplayed": 0.0,
+          "valueDeltaControlToReplayed": 0.0,
+          "numeratorDeltaControlToReplayed": 0.0
+        },
+        "failedReactionRecall": {
+          "storedBefore": {
+            "value": 0.0,
+            "numeratorKey": "matched",
+            "denominatorKey": "total",
+            "numerator": 0,
+            "denominator": 4
+          },
+          "control": {
+            "value": 0.0,
+            "numeratorKey": "matched",
+            "denominatorKey": "total",
+            "numerator": 0,
+            "denominator": 4
+          },
+          "replayed": {
+            "value": 0.0,
+            "numeratorKey": "matched",
+            "denominatorKey": "total",
+            "numerator": 0,
+            "denominator": 4
+          },
+          "valueDeltaStoredToReplayed": 0.0,
+          "valueDeltaControlToReplayed": 0.0,
+          "numeratorDeltaControlToReplayed": 0.0
+        },
+        "evidenceAccuracy": {
+          "storedBefore": {
+            "value": 1.0,
+            "numeratorKey": "anchored",
+            "denominatorKey": "reported",
+            "numerator": 29,
+            "denominator": 29
+          },
+          "control": {
+            "value": 1.0,
+            "numeratorKey": "anchored",
+            "denominatorKey": "reported",
+            "numerator": 29,
+            "denominator": 29
+          },
+          "replayed": {
+            "value": 1.0,
+            "numeratorKey": "anchored",
+            "denominatorKey": "reported",
+            "numerator": 29,
+            "denominator": 29
+          },
+          "valueDeltaStoredToReplayed": 0.0,
+          "valueDeltaControlToReplayed": 0.0,
+          "numeratorDeltaControlToReplayed": 0.0
+        }
+      },
+      "contractCompliance": {
+        "before": {
+          "rawValidTasks": 0,
+          "repairedValidTasks": 78,
+          "tasksWithProjectionActions": 84,
+          "totalProjectionActions": 314,
+          "note": "Scores use the deterministic contract projection when a run produced one; contractValidRaw is the agent's raw contract compliance and is reported separately."
+        },
+        "after": {
+          "rawValidTasks": 0,
+          "repairedValidTasks": 78,
+          "rawInvalidTasks": 84,
+          "repairedInvalidTasks": 6
+        }
+      },
+      "semanticChanges": [],
+      "originalRunUntouched": true,
+      "projection": {
+        "beforeVersion": [
+          "contract-projection/0.1.0",
+          "none"
+        ],
+        "afterVersion": "contract-projection/0.2.0",
+        "storedActionTotal": 314,
+        "replayedActionTotal": 314,
+        "changedFieldCount": 2,
+        "equivalentChangedFields": 2,
+        "unexplainedChangedFields": 0,
+        "semanticChangeCount": 0,
+        "flagConsistency": true
+      },
+      "changedFields": [
+        {
+          "taskId": "task_chemu-0312",
+          "pointer": "/outcomes/0/yield/measure/operator",
+          "field": "outcomes.0.yield.measure.operator",
+          "before": "not_reported",
+          "after": "~",
+          "beforePresent": true,
+          "afterPresent": true,
+          "action": "map_approximation_to_tilde",
+          "ruleId": "enum.approximation_alias",
+          "changeType": "enum_alias",
+          "equivalent": true,
+          "rawPreserved": true
+        },
+        {
+          "taskId": "task_chemu-0314",
+          "pointer": "/experiments/0/conditions/time/operator",
+          "field": "experiments.0.conditions.time.operator",
+          "before": "not_reported",
+          "after": "~",
+          "beforePresent": true,
+          "afterPresent": true,
+          "action": "map_approximation_to_tilde",
+          "ruleId": "enum.approximation_alias",
+          "changeType": "enum_alias",
+          "equivalent": true,
+          "rawPreserved": true
+        }
+      ],
+      "originalTreeSha256": "2add1821bb0297a058e43765761cad3c935069c3f8f71fd5783f4c999aace107"
+    },
+    {
+      "runId": "v012-B00-dev20",
+      "runPath": "benchmark/runs/v012-B00-dev20",
+      "status": "measured",
+      "tasksInRun": 20,
+      "tasksReplayed": 20,
+      "metricComparison": {
+        "conditionAccuracy": {
+          "before": 0.0196078431372549,
+          "after": 0.0196078431372549,
+          "delta": 0.0
+        },
+        "yieldAccuracy": {
+          "before": 0.05,
+          "after": 0.05,
+          "delta": 0.0
+        },
+        "failedReactionRecall": {
+          "before": null,
+          "after": null,
+          "delta": null
+        },
+        "evidenceAccuracy": {
+          "before": 1.0,
+          "after": 1.0,
+          "delta": 0.0
+        },
+        "validJsonRate": {
+          "before": 1.0,
+          "after": 1.0,
+          "delta": 0.0
+        },
+        "strictReactionF1": {
+          "before": null,
+          "after": null,
+          "delta": null
+        },
+        "connectivityF1": {
+          "before": null,
+          "after": null,
+          "delta": null
+        },
+        "reactionRecall": {
+          "before": null,
+          "after": null,
+          "delta": null
+        }
+      },
+      "causalComparison": {
+        "conditionAccuracy": {
+          "before": 0.0196078431372549,
+          "after": 0.0196078431372549,
+          "delta": 0.0
+        },
+        "yieldAccuracy": {
+          "before": 0.05,
+          "after": 0.05,
+          "delta": 0.0
+        },
+        "failedReactionRecall": {
+          "before": null,
+          "after": null,
+          "delta": null
+        },
+        "evidenceAccuracy": {
+          "before": 1.0,
+          "after": 1.0,
+          "delta": 0.0
+        },
+        "validJsonRate": {
+          "before": 1.0,
+          "after": 1.0,
+          "delta": 0.0
+        },
+        "strictReactionF1": {
+          "before": null,
+          "after": null,
+          "delta": null
+        },
+        "connectivityF1": {
+          "before": null,
+          "after": null,
+          "delta": null
+        },
+        "reactionRecall": {
+          "before": null,
+          "after": null,
+          "delta": null
+        }
+      },
+      "scoringReproducibility": {
+        "storedScoresMatchControl": true,
+        "storedMetricDifferences": {}
+      },
+      "fieldComparison": {
+        "conditionAccuracy": {
+          "storedBefore": {
+            "value": 0.0196078431372549,
+            "numeratorKey": "matched",
+            "denominatorKey": "total",
+            "numerator": 1,
+            "denominator": 51
+          },
+          "control": {
+            "value": 0.0196078431372549,
+            "numeratorKey": "matched",
+            "denominatorKey": "total",
+            "numerator": 1,
+            "denominator": 51
+          },
+          "replayed": {
+            "value": 0.0196078431372549,
+            "numeratorKey": "matched",
+            "denominatorKey": "total",
+            "numerator": 1,
+            "denominator": 51
+          },
+          "valueDeltaStoredToReplayed": 0.0,
+          "valueDeltaControlToReplayed": 0.0,
+          "numeratorDeltaControlToReplayed": 0.0
+        },
+        "yieldAccuracy": {
+          "storedBefore": {
+            "value": 0.05,
+            "numeratorKey": "matched",
+            "denominatorKey": "total",
+            "numerator": 1,
+            "denominator": 20
+          },
+          "control": {
+            "value": 0.05,
+            "numeratorKey": "matched",
+            "denominatorKey": "total",
+            "numerator": 1,
+            "denominator": 20
+          },
+          "replayed": {
+            "value": 0.05,
+            "numeratorKey": "matched",
+            "denominatorKey": "total",
+            "numerator": 1,
+            "denominator": 20
+          },
+          "valueDeltaStoredToReplayed": 0.0,
+          "valueDeltaControlToReplayed": 0.0,
+          "numeratorDeltaControlToReplayed": 0.0
+        },
+        "qualifierPreservedRate": {
+          "storedBefore": {
+            "value": 0.05,
+            "numeratorKey": "matched",
+            "denominatorKey": "total",
+            "numerator": 1,
+            "denominator": 20
+          },
+          "control": {
+            "value": 0.05,
+            "numeratorKey": "matched",
+            "denominatorKey": "total",
+            "numerator": 1,
+            "denominator": 20
+          },
+          "replayed": {
+            "value": 0.05,
+            "numeratorKey": "matched",
+            "denominatorKey": "total",
+            "numerator": 1,
+            "denominator": 20
+          },
+          "valueDeltaStoredToReplayed": 0.0,
+          "valueDeltaControlToReplayed": 0.0,
+          "numeratorDeltaControlToReplayed": 0.0
+        },
+        "failedReactionRecall": {
+          "storedBefore": {
+            "value": null,
+            "numeratorKey": "matched",
+            "denominatorKey": "total",
+            "numerator": 0,
+            "denominator": 0
+          },
+          "control": {
+            "value": null,
+            "numeratorKey": "matched",
+            "denominatorKey": "total",
+            "numerator": 0,
+            "denominator": 0
+          },
+          "replayed": {
+            "value": null,
+            "numeratorKey": "matched",
+            "denominatorKey": "total",
+            "numerator": 0,
+            "denominator": 0
+          },
+          "valueDeltaStoredToReplayed": null,
+          "valueDeltaControlToReplayed": null,
+          "numeratorDeltaControlToReplayed": 0.0
+        },
+        "evidenceAccuracy": {
+          "storedBefore": {
+            "value": 1.0,
+            "numeratorKey": "anchored",
+            "denominatorKey": "reported",
+            "numerator": 4,
+            "denominator": 4
+          },
+          "control": {
+            "value": 1.0,
+            "numeratorKey": "anchored",
+            "denominatorKey": "reported",
+            "numerator": 4,
+            "denominator": 4
+          },
+          "replayed": {
+            "value": 1.0,
+            "numeratorKey": "anchored",
+            "denominatorKey": "reported",
+            "numerator": 4,
+            "denominator": 4
+          },
+          "valueDeltaStoredToReplayed": 0.0,
+          "valueDeltaControlToReplayed": 0.0,
+          "numeratorDeltaControlToReplayed": 0.0
+        }
+      },
+      "contractCompliance": {
+        "before": {
+          "rawValidTasks": 0,
+          "repairedValidTasks": 20,
+          "tasksWithProjectionActions": 20,
+          "totalProjectionActions": 76,
+          "note": "Scores use the deterministic contract projection when a run produced one; contractValidRaw is the agent's raw contract compliance and is reported separately."
+        },
+        "after": {
+          "rawValidTasks": 0,
+          "repairedValidTasks": 20,
+          "rawInvalidTasks": 20,
+          "repairedInvalidTasks": 0
+        }
+      },
+      "semanticChanges": [],
+      "originalRunUntouched": true,
+      "projection": {
+        "beforeVersion": [
+          "contract-projection/0.1.0"
+        ],
+        "afterVersion": "contract-projection/0.2.0",
+        "storedActionTotal": 76,
+        "replayedActionTotal": 76,
+        "changedFieldCount": 0,
+        "equivalentChangedFields": 0,
+        "unexplainedChangedFields": 0,
+        "semanticChangeCount": 0,
+        "flagConsistency": true
+      },
+      "changedFields": [],
+      "originalTreeSha256": "a01e450b4e29e0ef0e18d941bb5ca7b5f411241241f4afb3a7eddddee2f8ab72"
+    },
+    {
+      "runId": "v012-B00C-dev20",
+      "runPath": "benchmark/runs/v012-B00C-dev20",
+      "status": "measured",
+      "tasksInRun": 20,
+      "tasksReplayed": 20,
+      "metricComparison": {
+        "conditionAccuracy": {
+          "before": 0.0196078431372549,
+          "after": 0.0196078431372549,
+          "delta": 0.0
+        },
+        "yieldAccuracy": {
+          "before": 0.05,
+          "after": 0.05,
+          "delta": 0.0
+        },
+        "failedReactionRecall": {
+          "before": null,
+          "after": null,
+          "delta": null
+        },
+        "evidenceAccuracy": {
+          "before": 1.0,
+          "after": 1.0,
+          "delta": 0.0
+        },
+        "validJsonRate": {
+          "before": 1.0,
+          "after": 1.0,
+          "delta": 0.0
+        },
+        "strictReactionF1": {
+          "before": null,
+          "after": null,
+          "delta": null
+        },
+        "connectivityF1": {
+          "before": null,
+          "after": null,
+          "delta": null
+        },
+        "reactionRecall": {
+          "before": null,
+          "after": null,
+          "delta": null
+        }
+      },
+      "causalComparison": {
+        "conditionAccuracy": {
+          "before": 0.0196078431372549,
+          "after": 0.0196078431372549,
+          "delta": 0.0
+        },
+        "yieldAccuracy": {
+          "before": 0.05,
+          "after": 0.05,
+          "delta": 0.0
+        },
+        "failedReactionRecall": {
+          "before": null,
+          "after": null,
+          "delta": null
+        },
+        "evidenceAccuracy": {
+          "before": 1.0,
+          "after": 1.0,
+          "delta": 0.0
+        },
+        "validJsonRate": {
+          "before": 1.0,
+          "after": 1.0,
+          "delta": 0.0
+        },
+        "strictReactionF1": {
+          "before": null,
+          "after": null,
+          "delta": null
+        },
+        "connectivityF1": {
+          "before": null,
+          "after": null,
+          "delta": null
+        },
+        "reactionRecall": {
+          "before": null,
+          "after": null,
+          "delta": null
+        }
+      },
+      "scoringReproducibility": {
+        "storedScoresMatchControl": true,
+        "storedMetricDifferences": {}
+      },
+      "fieldComparison": {
+        "conditionAccuracy": {
+          "storedBefore": {
+            "value": 0.0196078431372549,
+            "numeratorKey": "matched",
+            "denominatorKey": "total",
+            "numerator": 1,
+            "denominator": 51
+          },
+          "control": {
+            "value": 0.0196078431372549,
+            "numeratorKey": "matched",
+            "denominatorKey": "total",
+            "numerator": 1,
+            "denominator": 51
+          },
+          "replayed": {
+            "value": 0.0196078431372549,
+            "numeratorKey": "matched",
+            "denominatorKey": "total",
+            "numerator": 1,
+            "denominator": 51
+          },
+          "valueDeltaStoredToReplayed": 0.0,
+          "valueDeltaControlToReplayed": 0.0,
+          "numeratorDeltaControlToReplayed": 0.0
+        },
+        "yieldAccuracy": {
+          "storedBefore": {
+            "value": 0.05,
+            "numeratorKey": "matched",
+            "denominatorKey": "total",
+            "numerator": 1,
+            "denominator": 20
+          },
+          "control": {
+            "value": 0.05,
+            "numeratorKey": "matched",
+            "denominatorKey": "total",
+            "numerator": 1,
+            "denominator": 20
+          },
+          "replayed": {
+            "value": 0.05,
+            "numeratorKey": "matched",
+            "denominatorKey": "total",
+            "numerator": 1,
+            "denominator": 20
+          },
+          "valueDeltaStoredToReplayed": 0.0,
+          "valueDeltaControlToReplayed": 0.0,
+          "numeratorDeltaControlToReplayed": 0.0
+        },
+        "qualifierPreservedRate": {
+          "storedBefore": {
+            "value": 0.05,
+            "numeratorKey": "matched",
+            "denominatorKey": "total",
+            "numerator": 1,
+            "denominator": 20
+          },
+          "control": {
+            "value": 0.05,
+            "numeratorKey": "matched",
+            "denominatorKey": "total",
+            "numerator": 1,
+            "denominator": 20
+          },
+          "replayed": {
+            "value": 0.05,
+            "numeratorKey": "matched",
+            "denominatorKey": "total",
+            "numerator": 1,
+            "denominator": 20
+          },
+          "valueDeltaStoredToReplayed": 0.0,
+          "valueDeltaControlToReplayed": 0.0,
+          "numeratorDeltaControlToReplayed": 0.0
+        },
+        "failedReactionRecall": {
+          "storedBefore": {
+            "value": null,
+            "numeratorKey": "matched",
+            "denominatorKey": "total",
+            "numerator": 0,
+            "denominator": 0
+          },
+          "control": {
+            "value": null,
+            "numeratorKey": "matched",
+            "denominatorKey": "total",
+            "numerator": 0,
+            "denominator": 0
+          },
+          "replayed": {
+            "value": null,
+            "numeratorKey": "matched",
+            "denominatorKey": "total",
+            "numerator": 0,
+            "denominator": 0
+          },
+          "valueDeltaStoredToReplayed": null,
+          "valueDeltaControlToReplayed": null,
+          "numeratorDeltaControlToReplayed": 0.0
+        },
+        "evidenceAccuracy": {
+          "storedBefore": {
+            "value": 1.0,
+            "numeratorKey": "anchored",
+            "denominatorKey": "reported",
+            "numerator": 4,
+            "denominator": 4
+          },
+          "control": {
+            "value": 1.0,
+            "numeratorKey": "anchored",
+            "denominatorKey": "reported",
+            "numerator": 4,
+            "denominator": 4
+          },
+          "replayed": {
+            "value": 1.0,
+            "numeratorKey": "anchored",
+            "denominatorKey": "reported",
+            "numerator": 4,
+            "denominator": 4
+          },
+          "valueDeltaStoredToReplayed": 0.0,
+          "valueDeltaControlToReplayed": 0.0,
+          "numeratorDeltaControlToReplayed": 0.0
+        }
+      },
+      "contractCompliance": {
+        "before": {
+          "rawValidTasks": 0,
+          "repairedValidTasks": 17,
+          "tasksWithProjectionActions": 20,
+          "totalProjectionActions": 81,
+          "note": "Scores use the deterministic contract projection when a run produced one; contractValidRaw is the agent's raw contract compliance and is reported separately."
+        },
+        "after": {
+          "rawValidTasks": 0,
+          "repairedValidTasks": 17,
+          "rawInvalidTasks": 20,
+          "repairedInvalidTasks": 3
+        }
+      },
+      "semanticChanges": [],
+      "originalRunUntouched": true,
+      "projection": {
+        "beforeVersion": [
+          "contract-projection/0.1.0"
+        ],
+        "afterVersion": "contract-projection/0.2.0",
+        "storedActionTotal": 81,
+        "replayedActionTotal": 81,
+        "changedFieldCount": 0,
+        "equivalentChangedFields": 0,
+        "unexplainedChangedFields": 0,
+        "semanticChangeCount": 0,
+        "flagConsistency": true
+      },
+      "changedFields": [],
+      "originalTreeSha256": "94ab188bbcd46ce2418dde385e49c36fb8c208128e9c8e396e810d289baeeacb"
+    },
+    {
+      "runId": "v012-B01-dfa-dev20",
+      "runPath": "benchmark/runs/v012-B01-dfa-dev20",
+      "status": "measured",
+      "tasksInRun": 12,
+      "tasksReplayed": 6,
+      "metricComparison": {
+        "conditionAccuracy": {
+          "before": 0.4444444444444444,
+          "after": 0.4444444444444444,
+          "delta": 0.0
+        },
+        "yieldAccuracy": {
+          "before": 0.8333333333333334,
+          "after": 0.8333333333333334,
+          "delta": 0.0
+        },
+        "failedReactionRecall": {
+          "before": null,
+          "after": null,
+          "delta": null
+        },
+        "evidenceAccuracy": {
+          "before": 1.0,
+          "after": 1.0,
+          "delta": 0.0
+        },
+        "validJsonRate": {
+          "before": 1.0,
+          "after": 1.0,
+          "delta": 0.0
+        },
+        "strictReactionF1": {
+          "before": null,
+          "after": null,
+          "delta": null
+        },
+        "connectivityF1": {
+          "before": null,
+          "after": null,
+          "delta": null
+        },
+        "reactionRecall": {
+          "before": null,
+          "after": null,
+          "delta": null
+        }
+      },
+      "causalComparison": {
+        "conditionAccuracy": {
+          "before": 0.4444444444444444,
+          "after": 0.4444444444444444,
+          "delta": 0.0
+        },
+        "yieldAccuracy": {
+          "before": 0.8333333333333334,
+          "after": 0.8333333333333334,
+          "delta": 0.0
+        },
+        "failedReactionRecall": {
+          "before": null,
+          "after": null,
+          "delta": null
+        },
+        "evidenceAccuracy": {
+          "before": 1.0,
+          "after": 1.0,
+          "delta": 0.0
+        },
+        "validJsonRate": {
+          "before": 1.0,
+          "after": 1.0,
+          "delta": 0.0
+        },
+        "strictReactionF1": {
+          "before": null,
+          "after": null,
+          "delta": null
+        },
+        "connectivityF1": {
+          "before": null,
+          "after": null,
+          "delta": null
+        },
+        "reactionRecall": {
+          "before": null,
+          "after": null,
+          "delta": null
+        }
+      },
+      "scoringReproducibility": {
+        "storedScoresMatchControl": true,
+        "storedMetricDifferences": {}
+      },
+      "fieldComparison": {
+        "conditionAccuracy": {
+          "storedBefore": {
+            "value": 0.4444444444444444,
+            "numeratorKey": "matched",
+            "denominatorKey": "total",
+            "numerator": 8,
+            "denominator": 18
+          },
+          "control": {
+            "value": 0.4444444444444444,
+            "numeratorKey": "matched",
+            "denominatorKey": "total",
+            "numerator": 8,
+            "denominator": 18
+          },
+          "replayed": {
+            "value": 0.4444444444444444,
+            "numeratorKey": "matched",
+            "denominatorKey": "total",
+            "numerator": 8,
+            "denominator": 18
+          },
+          "valueDeltaStoredToReplayed": 0.0,
+          "valueDeltaControlToReplayed": 0.0,
+          "numeratorDeltaControlToReplayed": 0.0
+        },
+        "yieldAccuracy": {
+          "storedBefore": {
+            "value": 0.8333333333333334,
+            "numeratorKey": "matched",
+            "denominatorKey": "total",
+            "numerator": 5,
+            "denominator": 6
+          },
+          "control": {
+            "value": 0.8333333333333334,
+            "numeratorKey": "matched",
+            "denominatorKey": "total",
+            "numerator": 5,
+            "denominator": 6
+          },
+          "replayed": {
+            "value": 0.8333333333333334,
+            "numeratorKey": "matched",
+            "denominatorKey": "total",
+            "numerator": 5,
+            "denominator": 6
+          },
+          "valueDeltaStoredToReplayed": 0.0,
+          "valueDeltaControlToReplayed": 0.0,
+          "numeratorDeltaControlToReplayed": 0.0
+        },
+        "qualifierPreservedRate": {
+          "storedBefore": {
+            "value": 0.8333333333333334,
+            "numeratorKey": "matched",
+            "denominatorKey": "total",
+            "numerator": 5,
+            "denominator": 6
+          },
+          "control": {
+            "value": 0.8333333333333334,
+            "numeratorKey": "matched",
+            "denominatorKey": "total",
+            "numerator": 5,
+            "denominator": 6
+          },
+          "replayed": {
+            "value": 0.8333333333333334,
+            "numeratorKey": "matched",
+            "denominatorKey": "total",
+            "numerator": 5,
+            "denominator": 6
+          },
+          "valueDeltaStoredToReplayed": 0.0,
+          "valueDeltaControlToReplayed": 0.0,
+          "numeratorDeltaControlToReplayed": 0.0
+        },
+        "failedReactionRecall": {
+          "storedBefore": {
+            "value": null,
+            "numeratorKey": "matched",
+            "denominatorKey": "total",
+            "numerator": 0,
+            "denominator": 0
+          },
+          "control": {
+            "value": null,
+            "numeratorKey": "matched",
+            "denominatorKey": "total",
+            "numerator": 0,
+            "denominator": 0
+          },
+          "replayed": {
+            "value": null,
+            "numeratorKey": "matched",
+            "denominatorKey": "total",
+            "numerator": 0,
+            "denominator": 0
+          },
+          "valueDeltaStoredToReplayed": null,
+          "valueDeltaControlToReplayed": null,
+          "numeratorDeltaControlToReplayed": 0.0
+        },
+        "evidenceAccuracy": {
+          "storedBefore": {
+            "value": 1.0,
+            "numeratorKey": "anchored",
+            "denominatorKey": "reported",
+            "numerator": 20,
+            "denominator": 20
+          },
+          "control": {
+            "value": 1.0,
+            "numeratorKey": "anchored",
+            "denominatorKey": "reported",
+            "numerator": 20,
+            "denominator": 20
+          },
+          "replayed": {
+            "value": 1.0,
+            "numeratorKey": "anchored",
+            "denominatorKey": "reported",
+            "numerator": 20,
+            "denominator": 20
+          },
+          "valueDeltaStoredToReplayed": 0.0,
+          "valueDeltaControlToReplayed": 0.0,
+          "numeratorDeltaControlToReplayed": 0.0
+        }
+      },
+      "contractCompliance": {
+        "before": {
+          "rawValidTasks": 6,
+          "repairedValidTasks": 6,
+          "tasksWithProjectionActions": 0,
+          "totalProjectionActions": 0,
+          "note": "Scores use the deterministic contract projection when a run produced one; contractValidRaw is the agent's raw contract compliance and is reported separately."
+        },
+        "after": {
+          "rawValidTasks": 6,
+          "repairedValidTasks": 6,
+          "rawInvalidTasks": 0,
+          "repairedInvalidTasks": 0
+        }
+      },
+      "semanticChanges": [],
+      "originalRunUntouched": true,
+      "projection": {
+        "beforeVersion": [
+          "contract-projection/0.1.0",
+          "none"
+        ],
+        "afterVersion": "contract-projection/0.2.0",
+        "storedActionTotal": 0,
+        "replayedActionTotal": 0,
+        "changedFieldCount": 0,
+        "equivalentChangedFields": 0,
+        "unexplainedChangedFields": 0,
+        "semanticChangeCount": 0,
+        "flagConsistency": true
+      },
+      "changedFields": [],
+      "originalTreeSha256": "cc0ceb1661695203e8f9d2d1839555adf08ff955272282f5c86c1cf17bd01445"
+    },
+    {
+      "runId": "v012-B02-dfa-dev20",
+      "runPath": "benchmark/runs/v012-B02-dfa-dev20",
+      "status": "measured",
+      "tasksInRun": 12,
+      "tasksReplayed": 12,
+      "metricComparison": {
+        "conditionAccuracy": {
+          "before": 0.53125,
+          "after": 0.5625,
+          "delta": 0.03125
+        },
+        "yieldAccuracy": {
+          "before": 0.8333333333333334,
+          "after": 0.8333333333333334,
+          "delta": 0.0
+        },
+        "failedReactionRecall": {
+          "before": null,
+          "after": null,
+          "delta": null
+        },
+        "evidenceAccuracy": {
+          "before": 1.0,
+          "after": 1.0,
+          "delta": 0.0
+        },
+        "validJsonRate": {
+          "before": 1.0,
+          "after": 1.0,
+          "delta": 0.0
+        },
+        "strictReactionF1": {
+          "before": null,
+          "after": null,
+          "delta": null
+        },
+        "connectivityF1": {
+          "before": null,
+          "after": null,
+          "delta": null
+        },
+        "reactionRecall": {
+          "before": null,
+          "after": null,
+          "delta": null
+        }
+      },
+      "causalComparison": {
+        "conditionAccuracy": {
+          "before": 0.5625,
+          "after": 0.5625,
+          "delta": 0.0
+        },
+        "yieldAccuracy": {
+          "before": 0.8333333333333334,
+          "after": 0.8333333333333334,
+          "delta": 0.0
+        },
+        "failedReactionRecall": {
+          "before": null,
+          "after": null,
+          "delta": null
+        },
+        "evidenceAccuracy": {
+          "before": 1.0,
+          "after": 1.0,
+          "delta": 0.0
+        },
+        "validJsonRate": {
+          "before": 1.0,
+          "after": 1.0,
+          "delta": 0.0
+        },
+        "strictReactionF1": {
+          "before": null,
+          "after": null,
+          "delta": null
+        },
+        "connectivityF1": {
+          "before": null,
+          "after": null,
+          "delta": null
+        },
+        "reactionRecall": {
+          "before": null,
+          "after": null,
+          "delta": null
+        }
+      },
+      "scoringReproducibility": {
+        "storedScoresMatchControl": false,
+        "storedMetricDifferences": {
+          "conditionAccuracy": {
+            "stored": 0.53125,
+            "control": 0.5625
+          }
+        }
+      },
+      "fieldComparison": {
+        "conditionAccuracy": {
+          "storedBefore": {
+            "value": 0.53125,
+            "numeratorKey": "matched",
+            "denominatorKey": "total",
+            "numerator": 17,
+            "denominator": 32
+          },
+          "control": {
+            "value": 0.5625,
+            "numeratorKey": "matched",
+            "denominatorKey": "total",
+            "numerator": 18,
+            "denominator": 32
+          },
+          "replayed": {
+            "value": 0.5625,
+            "numeratorKey": "matched",
+            "denominatorKey": "total",
+            "numerator": 18,
+            "denominator": 32
+          },
+          "valueDeltaStoredToReplayed": 0.03125,
+          "valueDeltaControlToReplayed": 0.0,
+          "numeratorDeltaControlToReplayed": 0.0
+        },
+        "yieldAccuracy": {
+          "storedBefore": {
+            "value": 0.8333333333333334,
+            "numeratorKey": "matched",
+            "denominatorKey": "total",
+            "numerator": 10,
+            "denominator": 12
+          },
+          "control": {
+            "value": 0.8333333333333334,
+            "numeratorKey": "matched",
+            "denominatorKey": "total",
+            "numerator": 10,
+            "denominator": 12
+          },
+          "replayed": {
+            "value": 0.8333333333333334,
+            "numeratorKey": "matched",
+            "denominatorKey": "total",
+            "numerator": 10,
+            "denominator": 12
+          },
+          "valueDeltaStoredToReplayed": 0.0,
+          "valueDeltaControlToReplayed": 0.0,
+          "numeratorDeltaControlToReplayed": 0.0
+        },
+        "qualifierPreservedRate": {
+          "storedBefore": {
+            "value": 0.8333333333333334,
+            "numeratorKey": "matched",
+            "denominatorKey": "total",
+            "numerator": 10,
+            "denominator": 12
+          },
+          "control": {
+            "value": 0.8333333333333334,
+            "numeratorKey": "matched",
+            "denominatorKey": "total",
+            "numerator": 10,
+            "denominator": 12
+          },
+          "replayed": {
+            "value": 0.8333333333333334,
+            "numeratorKey": "matched",
+            "denominatorKey": "total",
+            "numerator": 10,
+            "denominator": 12
+          },
+          "valueDeltaStoredToReplayed": 0.0,
+          "valueDeltaControlToReplayed": 0.0,
+          "numeratorDeltaControlToReplayed": 0.0
+        },
+        "failedReactionRecall": {
+          "storedBefore": {
+            "value": null,
+            "numeratorKey": "matched",
+            "denominatorKey": "total",
+            "numerator": 0,
+            "denominator": 0
+          },
+          "control": {
+            "value": null,
+            "numeratorKey": "matched",
+            "denominatorKey": "total",
+            "numerator": 0,
+            "denominator": 0
+          },
+          "replayed": {
+            "value": null,
+            "numeratorKey": "matched",
+            "denominatorKey": "total",
+            "numerator": 0,
+            "denominator": 0
+          },
+          "valueDeltaStoredToReplayed": null,
+          "valueDeltaControlToReplayed": null,
+          "numeratorDeltaControlToReplayed": 0.0
+        },
+        "evidenceAccuracy": {
+          "storedBefore": {
+            "value": 1.0,
+            "numeratorKey": "anchored",
+            "denominatorKey": "reported",
+            "numerator": 40,
+            "denominator": 40
+          },
+          "control": {
+            "value": 1.0,
+            "numeratorKey": "anchored",
+            "denominatorKey": "reported",
+            "numerator": 40,
+            "denominator": 40
+          },
+          "replayed": {
+            "value": 1.0,
+            "numeratorKey": "anchored",
+            "denominatorKey": "reported",
+            "numerator": 40,
+            "denominator": 40
+          },
+          "valueDeltaStoredToReplayed": 0.0,
+          "valueDeltaControlToReplayed": 0.0,
+          "numeratorDeltaControlToReplayed": 0.0
+        }
+      },
+      "contractCompliance": {
+        "before": {
+          "rawValidTasks": 12,
+          "repairedValidTasks": 12,
+          "tasksWithProjectionActions": 0,
+          "totalProjectionActions": 0,
+          "note": "Scores use the deterministic contract projection when a run produced one; contractValidRaw is the agent's raw contract compliance and is reported separately."
+        },
+        "after": {
+          "rawValidTasks": 12,
+          "repairedValidTasks": 12,
+          "rawInvalidTasks": 0,
+          "repairedInvalidTasks": 0
+        }
+      },
+      "semanticChanges": [],
+      "originalRunUntouched": true,
+      "projection": {
+        "beforeVersion": [
+          "contract-projection/0.1.0"
+        ],
+        "afterVersion": "contract-projection/0.2.0",
+        "storedActionTotal": 0,
+        "replayedActionTotal": 0,
+        "changedFieldCount": 0,
+        "equivalentChangedFields": 0,
+        "unexplainedChangedFields": 0,
+        "semanticChangeCount": 0,
+        "flagConsistency": true
+      },
+      "changedFields": [],
+      "originalTreeSha256": "6ae530e55c4276decaf686730a50ced0de37bd59a57ae444ee994bf5564611f3"
+    }
+  ],
+  "conclusion": {
+    "o02Status": "closed_offline",
+    "headline": "Offline replay of the current projector over 142 recorded raw packages in 5 frozen runs introduced 2 changed field(s): 2 semantically equivalent, 0 semantic change(s), 0 unexplained. The pre-fix operator rewrite (unknown/approximation operator -> not_reported) no longer occurs.",
+    "preFixDefect": {
+      "code": "O02_OPERATOR_REWRITE",
+      "description": "contract-projection/0.1.0 mapped every out-of-enum measure operator onto 'not_reported', silently converting an approximation qualifier into an unreported value.",
+      "measuredCases": 2,
+      "affected": [
+        {
+          "runId": "v012-B00-holdout100",
+          "taskId": "task_chemu-0312",
+          "pointer": "/outcomes/0/yield/measure/operator",
+          "before": "not_reported",
+          "after": "~",
+          "ruleId": "enum.approximation_alias",
+          "changeType": "enum_alias",
+          "equivalent": true,
+          "rawPreserved": true
+        },
+        {
+          "runId": "v012-B00-holdout100",
+          "taskId": "task_chemu-0314",
+          "pointer": "/experiments/0/conditions/time/operator",
+          "before": "not_reported",
+          "after": "~",
+          "ruleId": "enum.approximation_alias",
+          "changeType": "enum_alias",
+          "equivalent": true,
+          "rawPreserved": true
+        }
+      ]
+    },
+    "postFixBehaviour": {
+      "approximationAlias": "about/approx/ca./~ -> '~' (enum_alias, semantically equivalent, no flag)",
+      "unknownOperator": "dropped (absent), never 'not_reported'; recorded as semantic_change and flagged",
+      "notReportedOnlyWhenReported": true
+    },
+    "metricEffect": {
+      "isolatedHow": "control = raw state re-scored by the unchanged scorer; replay = same run with only reviewPackageRepaired/contractProjection re-projected. control->replay is the causal projection effect.",
+      "conditionAccuracyControl": 0.11428571428571428,
+      "conditionAccuracyReplayed": 0.11428571428571428,
+      "conditionMatchedProjectionDelta": 0.0,
+      "conditionMatchedTotal": 350,
+      "yieldAccuracyProjectionDelta": 0.0,
+      "qualifierPreservedRateProjectionDelta": 0.0,
+      "evidenceAccuracyProjectionDelta": 0.0,
+      "noMetricRegressed": true,
+      "storedScoresVsControl": "reported separately in scoringReproducibility; a stale stored scores.json is never counted as a projection effect"
+    },
+    "noModelCalls": true
+  },
+  "rootCauses": [
+    {
+      "id": "O02_OPERATOR_REWRITE",
+      "title": "Out-of-enum measure operator was rewritten to not_reported",
+      "severity": "high",
+      "status": "open",
+      "detectedBy": "offline replay of recorded raw packages with the current projector",
+      "measuredCases": 2,
+      "fix": "benchmark/contract_repair.py projects approximation spellings onto '~' and drops a genuinely unknown operator (absent) instead of inventing not_reported; every change carries field/before/after/changeType/ruleId/rawPreserved in the semantic audit.",
+      "regressionTest": "tests/regression/test_projection_audit.py",
+      "evidence": [
+        "v012-B00-holdout100: 2 changed field(s)",
+        "v012-B00-dev20: 0 changed field(s)",
+        "v012-B00C-dev20: 0 changed field(s)",
+        "v012-B01-dfa-dev20: 0 changed field(s)",
+        "v012-B02-dfa-dev20: 0 changed field(s)"
+      ]
+    }
+  ],
+  "evidence": [
+    "benchmark/reports/v013/projection/SEMANTIC_PROJECTION_AUDIT.json",
+    "benchmark/reports/v013/projection/SEMANTIC_PROJECTION_DIFFS.jsonl",
+    "benchmark/runs/v012-*/scores.json (baseline, untouched)",
+    "tmp/v013-integrity/replay/<runId>/ (replayed copies; original run dirs hash-verified unchanged)",
+    "benchmark/contract_repair.py (contract-projection/0.2.0)"
+  ],
+  "policy": "No model was called. The original run directories are hash-verified unchanged; scoring ran on temporary copies only. A semantic change is never silent: it is flagged and audited."
+}

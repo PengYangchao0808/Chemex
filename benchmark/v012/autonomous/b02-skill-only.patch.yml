@@ -1,0 +1,7 @@
+- insert:
+    - id: v012-a4-runtime-gate-b02s
+      name: './tool-gating/index.js'
+      config:
+        arm: B02-S
+        denyChemdata: true
+        auditPath: 'benchmark/v012/autonomous/runtime-audit-b02s.json'

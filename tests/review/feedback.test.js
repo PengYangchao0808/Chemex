@@ -1,8 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { makeEvent, makeServices, makeSmallPackage } from '../helpers/fixtures.js'
+import { candidatePatchSha256 } from '../../src/feedback.js'
+import { REPO_ROOT, makeEvent, makeServices, makeSmallPackage } from '../helpers/fixtures.js'
 
 async function seedWithEvents(services, events) {
   await services.store.putRevision(makeSmallPackage(), { actor: 'agent' })
@@ -19,6 +21,40 @@ function editEvent(index, overrides = {}) {
     errorCategory: 'yield_qualifier',
     ...overrides,
   })
+}
+
+function fileSha256(path) {
+  return createHash('sha256').update(readFileSync(path)).digest('hex')
+}
+
+/**
+ * Write a real regression report plus its `.sha256` sidecar, exactly as an external benchmark
+ * runner would. The report pins the candidate patch hash and the target file hash, so the gate can
+ * only approve against these bytes.
+ */
+function writeRegressionReport({ workspaceRoot, candidate, regressionRunId, suite, targetFileSha256 }) {
+  const dir = join(workspaceRoot, 'generated-tools', 'regressions')
+  mkdirSync(dir, { recursive: true })
+  const reportPath = join(dir, `${regressionRunId}.json`)
+  const report = {
+    schemaVersion: 'chemex-feedback-regression/1.0.0',
+    regressionRunId,
+    candidateId: candidate.id,
+    candidateSha256: candidatePatchSha256(candidate),
+    targetFile: candidate.targetFile,
+    targetFileSha256,
+    baselineTargetFileSha256: null,
+    suite,
+    passed: suite.failures === 0 && suite.errors === 0 && suite.tests > 0 && suite.passed === suite.tests,
+    artifacts: [],
+    createdAt: '2026-12-03T00:00:00Z',
+    createdBy: 'review-test',
+  }
+  const text = `${JSON.stringify(report, null, 2)}\n`
+  writeFileSync(reportPath, text)
+  const reportSha256 = createHash('sha256').update(text, 'utf8').digest('hex')
+  writeFileSync(`${reportPath}.sha256`, `${reportSha256}\n`)
+  return { reportPath, reportSha256, text }
 }
 
 test('classify groups events by contract error category', async () => {
@@ -49,30 +85,82 @@ test('proposeCandidates creates deterministic candidates above the threshold', a
   assert.equal((await services.feedback.listCandidates()).length, 1)
 })
 
-test('a failed regression run never approves a candidate', async () => {
+test('a failed regression report never approves a candidate', async () => {
   const services = makeServices()
   await seedWithEvents(services, [editEvent(1), editEvent(2)])
   const { created } = await services.feedback.proposeCandidates()
-  const gated = await services.feedback.gate(created[0].id, { regressionRunId: 'B02-p03-r1', passed: false })
+  const candidate = created[0]
+  const targetFileSha256 = fileSha256(join(REPO_ROOT, candidate.targetFile))
+  const { reportPath } = writeRegressionReport({
+    workspaceRoot: services.workspaceRoot,
+    candidate,
+    regressionRunId: 'B02-p03-r1',
+    targetFileSha256,
+    suite: { command: 'python -m pytest tests/regression', tests: 128, passed: 127, failures: 1, errors: 0, skipped: 0 },
+  })
+
+  const gated = await services.feedback.gate(candidate.id, {
+    regressionRunId: 'B02-p03-r1',
+    reportPath,
+    repoRoot: REPO_ROOT,
+  })
   assert.equal(gated.status, 'candidate')
   assert.equal(gated.regression.passed, false)
-  await assert.rejects(() => services.feedback.gate(created[0].id, { passed: true }), error => error.code === 'invalid_input')
+  assert.equal(gated.regression.verified, true)
+  await assert.rejects(() => services.feedback.apply(candidate.id, { repoRoot: REPO_ROOT }), error => error.code === 'not_approved')
+
+  // A caller assertion is not evidence: a run without a report file cannot be gated at all.
+  await assert.rejects(
+    () => services.feedback.gate(candidate.id, { regressionRunId: 'B02-p03-no-report', repoRoot: REPO_ROOT }),
+    error => error.code === 'unverified_regression',
+  )
+  await assert.rejects(() => services.feedback.gate(candidate.id, { passed: true }), error => error.code === 'invalid_input')
 })
 
-test('only a passing regression run approves, and apply writes a suggestion outside skills/', async () => {
+test('only a hash-verified passing regression report approves, and apply writes a suggestion outside skills/', async () => {
   const services = makeServices()
   await seedWithEvents(services, [editEvent(1), editEvent(2)])
   const { created } = await services.feedback.proposeCandidates()
   const id = created[0].id
-  await assert.rejects(() => services.feedback.apply(id), error => error.code === 'not_approved')
+  const candidate = created[0]
+  await assert.rejects(() => services.feedback.apply(id, { repoRoot: REPO_ROOT }), error => error.code === 'not_approved')
 
-  const approved = await services.feedback.gate(id, { regressionRunId: 'B02-p03-r1', passed: true })
+  const targetFileSha256 = fileSha256(join(REPO_ROOT, candidate.targetFile))
+  const { reportPath, reportSha256, text } = writeRegressionReport({
+    workspaceRoot: services.workspaceRoot,
+    candidate,
+    regressionRunId: 'B02-p03-r1',
+    targetFileSha256,
+    suite: { command: 'python -m pytest tests/regression', tests: 128, passed: 128, failures: 0, errors: 0, skipped: 0 },
+  })
+
+  // Tampering with the report invalidates the pinned sha256.
+  const tampered = text.replace('"tests": 128', '"tests": 129')
+  writeFileSync(reportPath, tampered)
+  await assert.rejects(
+    () => services.feedback.gate(id, { regressionRunId: 'B02-p03-r1', reportPath, repoRoot: REPO_ROOT }),
+    error => error.code === 'regression_hash_mismatch',
+  )
+  writeFileSync(reportPath, text)
+  writeFileSync(`${reportPath}.sha256`, `${reportSha256}\n`)
+
+  const approved = await services.feedback.gate(id, {
+    regressionRunId: 'B02-p03-r1',
+    reportPath,
+    repoRoot: REPO_ROOT,
+  })
   assert.equal(approved.status, 'approved')
-  const applied = await services.feedback.apply(id)
+  assert.equal(approved.regression.verified, true)
+  assert.equal(approved.regression.reportSha256, reportSha256)
+  assert.equal(approved.regression.candidateSha256, candidatePatchSha256(candidate))
+
+  const applied = await services.feedback.apply(id, { repoRoot: REPO_ROOT })
   assert.ok(existsSync(applied.path))
   assert.ok(applied.path.startsWith(join(services.workspaceRoot, 'generated-tools', 'candidates')))
   const payload = JSON.parse(readFileSync(applied.path, 'utf8'))
   assert.equal(payload.candidateId, id)
+  assert.equal(payload.regression.verified, true)
+  assert.equal(payload.regression.reportSha256, reportSha256)
   assert.match(payload.note, /skills\/ and benchmark\/ were not modified/)
   assert.equal(applied.candidate.status, 'applied')
 })

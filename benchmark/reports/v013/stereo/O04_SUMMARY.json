@@ -1,0 +1,96 @@
+{
+  "schemaVersion": "chemex-v013-stereo-o04/1.0.0",
+  "experiment": "O04 / S00-S03",
+  "status": "measured",
+  "design": {
+    "dev": {
+      "samples": 60,
+      "goldParseable": 54
+    },
+    "holdout": {
+      "samples": 140,
+      "goldParseable": 130
+    },
+    "ruleFreeze": "S02/S03 rules were defined on dev and applied once to holdout"
+  },
+  "o04Metrics": {
+    "connectivityExactMatch": 0.9130434782608695,
+    "stereoAwareExactMatch": 0.8152173913043478,
+    "invalidSmilesRate": 0.015,
+    "baselineConnectivityExactMatch": 0.9130434782608695,
+    "baselineStereoAwareExactMatch": 0.7934782608695652,
+    "stereoDelta": 0.021739130434782608,
+    "stereoFixed": 4,
+    "devStereoDelta": 0.01851851851851849,
+    "holdoutStereoDelta": 0.023076923076923106
+  },
+  "details": {
+    "dev": {
+      "S00": {
+        "samples": 60,
+        "goldParseable": 54,
+        "connectivityMatched": 51,
+        "stereoMatched": 45,
+        "connectivityExactMatch": 0.9444444444444444,
+        "stereoAwareExactMatch": 0.8333333333333334,
+        "connectivityEndToEnd": 0.85,
+        "stereoEndToEnd": 0.75,
+        "invalidSmiles": 2,
+        "invalidSmilesRate": 0.03333333333333333
+      },
+      "S03": {
+        "conflictsRechecked": 5,
+        "acceptedOnAgreement": 2,
+        "acceptedIds": [
+          "ACS-0061",
+          "ACS-0078"
+        ],
+        "samples": 60,
+        "goldParseable": 54,
+        "connectivityMatched": 51,
+        "stereoMatched": 46,
+        "connectivityExactMatch": 0.9444444444444444,
+        "stereoAwareExactMatch": 0.8518518518518519,
+        "connectivityEndToEnd": 0.85,
+        "stereoEndToEnd": 0.7666666666666667,
+        "invalidSmiles": 2,
+        "invalidSmilesRate": 0.03333333333333333
+      }
+    },
+    "holdout": {
+      "S00": {
+        "samples": 140,
+        "goldParseable": 130,
+        "connectivityMatched": 117,
+        "stereoMatched": 101,
+        "connectivityExactMatch": 0.9,
+        "stereoAwareExactMatch": 0.7769230769230769,
+        "connectivityEndToEnd": 0.8357142857142857,
+        "stereoEndToEnd": 0.7214285714285714,
+        "invalidSmiles": 1,
+        "invalidSmilesRate": 0.007142857142857143
+      },
+      "S03": {
+        "conflictsRechecked": 9,
+        "acceptedOnAgreement": 5,
+        "acceptedIds": [
+          "ACS-0051",
+          "ACS-0052",
+          "CLEF-0032",
+          "CLEF-0041",
+          "JPO-0033"
+        ],
+        "samples": 140,
+        "goldParseable": 130,
+        "connectivityMatched": 117,
+        "stereoMatched": 104,
+        "connectivityExactMatch": 0.9,
+        "stereoAwareExactMatch": 0.8,
+        "connectivityEndToEnd": 0.8357142857142857,
+        "stereoEndToEnd": 0.7428571428571429,
+        "invalidSmiles": 1,
+        "invalidSmilesRate": 0.007142857142857143
+      }
+    }
+  }
+}

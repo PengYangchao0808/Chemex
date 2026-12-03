@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "chemex-v012-freeze/1.0.0",
+  "frozenAt": "2026-12-03T08:04:25Z",
+  "release": "V0.1.2 Full Capability Benchmark",
+  "policy": {
+    "realRunsOnlyForCapabilityClaims": true,
+    "syntheticFixturesExcluded": true,
+    "silverIsNeverGold": true,
+    "missingResultsRemainOpenOrBlocked": true,
+    "developmentAndHoldoutDocumentIsolation": true,
+    "contractProjectionMayNotChangeChemistry": true,
+    "humanConfirmationOnlyInWorkbench": true
+  },
+  "tracks": {
+    "T1": {"targetSamples": 100, "unit": "independent ChEMU text snippets", "owner": "a1-text"},
+    "T2": {"targetSamples": 100, "unit": "50 Organic Syntheses papers + 50 SI reactions with usable references", "owner": "a1-text"},
+    "T3": {"targetSamples": 200, "unit": "molecular images", "owner": "a2-molecule"},
+    "T4": {"targetSamples": 100, "unit": "reaction diagrams", "owner": "a3-diagram"},
+    "T5": {"targetSamples": 100, "unit": "complex scope diagrams (silver consistency/stress only unless independently verified)", "owner": "a4-autonomous"},
+    "T6": {"targetSamples": 15, "targetExperiments": 47, "unit": "papers with recovered PDF/SI and candidate experiments", "owner": "a5-rph-audit"},
+    "T7": {"targetSamples": 603, "unit": "ChemRxn-Bench figures after access approval", "owner": "lead"}
+  },
+  "levels": {
+    "L0": "5-10 samples per track: execution and scoring smoke only, never release completion",
+    "L1": "20-50 development samples per track: diagnostics and ablations",
+    "L2": "frozen independent holdout: no answer-guided development",
+    "L3": "ChemRxn-Bench full set and verified RPH application"
+  },
+  "arms": ["B00", "B00-C", "B01", "B02-S", "B02-T", "B02", "B03", "B04", "B05"],
+  "requiredEvidence": ["inputHashes", "referenceVersion", "rawOutput", "toolTrajectory", "rawAndRepairedPackages", "scorerVersion", "perSampleScores", "tokens", "wallTime", "retries", "failureReason", "agentSkillToolModelVersions"],
+  "sharedTrackReport": "benchmark/v012/shared/track-report.schema.json"
+}

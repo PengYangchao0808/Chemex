@@ -1,0 +1,30 @@
+{
+  "configId": "B02-T",
+  "title": "V0.1.2 A4 fixed ChemData tools with skill service disabled",
+  "mode": "live",
+  "status": "ready",
+  "executable": true,
+  "blockedBy": null,
+  "runner": {
+    "type": "dsh",
+    "cliPath": "scripts/benchmark/v012-autonomous-dsh-wrapper.cmd",
+    "profile": "headless",
+    "approvalPolicy": "never",
+    "timeoutSeconds": 900,
+    "retries": 0,
+    "extraArgs": ["--patch", "benchmark/v012/autonomous/b02-tools-only.patch.yml"]
+  },
+  "capabilities": {
+    "directLlm": false,
+    "skill": false,
+    "fixedTools": true,
+    "generatedTools": false,
+    "validatedToolReuse": false,
+    "humanFeedback": false,
+    "toolsAllowed": ["chemdata_chem", "chemdata_normalize", "chemdata_render", "chemdata_rgroup", "chemdata_document", "chemdata_ocsr", "chemdata_import", "chemdata_review", "chemdata_export", "chemdata_task"]
+  },
+  "model": {"provider": "opencode-go", "modelId": "deepseek-v4.1-flash", "temperature": 0, "reasoningEffort": "low"},
+  "execution": {"budgetTokens": 200000, "timeoutSeconds": 900, "retries": 0, "concurrency": 1},
+  "manifests": ["benchmark/manifests/chemu-dev.json"],
+  "outputs": {"keepRaw": true, "writePredictions": true, "requireContractValid": true}
+}

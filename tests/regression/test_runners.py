@@ -131,3 +131,22 @@ class TestDshRunner:
     def test_model_failure_text_is_not_turned_into_a_package(self):
         assert runners.extract_json_object("") is None
         assert runners.extract_json_object("I could not read the PDF.") is None
+
+    def test_cli_error_event_is_not_mislabelled_as_model_invalid_json(self, tmp_path, monkeypatch):
+        from types import SimpleNamespace
+
+        fake = tmp_path / "dsh.cmd"
+        fake.write_text("", encoding="utf-8")
+        monkeypatch.setattr(
+            runners.subprocess,
+            "run",
+            lambda *args, **kwargs: SimpleNamespace(
+                stdout=json.dumps({"type": "error", "message": "unknown option '--patch'"}) + "\n",
+                stderr="",
+                returncode=1,
+            ),
+        )
+        output = runners.DshRunner(cli=str(fake), retries=0).run(task())
+        assert output["errorKind"] == "command_failed"
+        assert "unknown option '--patch'" in output["error"]
+        assert output["reviewPackage"] is None

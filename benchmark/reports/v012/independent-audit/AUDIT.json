@@ -1,0 +1,153 @@
+{
+  "schemaVersion": "chemex-v012-audit/1.0.0",
+  "generatedAt": "2026-12-03T12:55:00Z",
+  "scope": "mechanical recomputation of denominators, projection semantics, input hashes, tier isolation and failure classification",
+  "runsAudited": 13,
+  "runsWithMetricDenominators": 7,
+  "denominatorDisagreements": 0,
+  "projectionChemistryDiffs": 2,
+  "inputHashProblems": 0,
+  "leakage": {
+    "devIds": 20,
+    "holdoutIds": 100,
+    "idOverlap": [],
+    "byteIdenticalTextOverlap": [],
+    "disjoint": true,
+    "unit": "document-level txt/ann snippet",
+    "limitation": "no parent-patent map exists in the archive, so isolation is proven at snippet id and byte level"
+  },
+  "syntheticFixturesCounted": 0,
+  "infrastructureFailedRuns": [
+    {
+      "runId": "v012-autonomous-b01-smoke",
+      "failures": {
+        "count": 1,
+        "kinds": [
+          "invalid_json"
+        ],
+        "affectsScore": "the scorer only counts tasks with a package and a gold reference; failures are excluded from denominators"
+      }
+    },
+    {
+      "runId": "v012-autonomous-b02-smoke",
+      "failures": {
+        "count": 1,
+        "kinds": [
+          "invalid_json"
+        ],
+        "affectsScore": "the scorer only counts tasks with a package and a gold reference; failures are excluded from denominators"
+      }
+    },
+    {
+      "runId": "v012-autonomous-b03-smoke",
+      "failures": {
+        "count": 1,
+        "kinds": [
+          "invalid_json"
+        ],
+        "affectsScore": "the scorer only counts tasks with a package and a gold reference; failures are excluded from denominators"
+      }
+    },
+    {
+      "runId": "v012-B00-holdout100",
+      "failures": {
+        "count": 22,
+        "kinds": [
+          "command_failed",
+          "invalid_contract",
+          "invalid_json"
+        ],
+        "affectsScore": "the scorer only counts tasks with a package and a gold reference; failures are excluded from denominators"
+      }
+    },
+    {
+      "runId": "v012-B00C-dev20",
+      "failures": {
+        "count": 3,
+        "kinds": [
+          "invalid_contract"
+        ],
+        "affectsScore": "the scorer only counts tasks with a package and a gold reference; failures are excluded from denominators"
+      }
+    },
+    {
+      "runId": "v012-B01-dev20",
+      "failures": {
+        "count": 9,
+        "kinds": [
+          "command_failed"
+        ],
+        "affectsScore": "the scorer only counts tasks with a package and a gold reference; failures are excluded from denominators"
+      }
+    },
+    {
+      "runId": "v012-B01-dfa-dev20",
+      "failures": {
+        "count": 6,
+        "kinds": [
+          "command_failed"
+        ],
+        "affectsScore": "the scorer only counts tasks with a package and a gold reference; failures are excluded from denominators"
+      }
+    },
+    {
+      "runId": "v012-B02-dev20",
+      "failures": {
+        "count": 20,
+        "kinds": [
+          "command_failed"
+        ],
+        "affectsScore": "the scorer only counts tasks with a package and a gold reference; failures are excluded from denominators"
+      }
+    },
+    {
+      "runId": "v012-B02-dev20r2",
+      "failures": {
+        "count": 20,
+        "kinds": [
+          "command_failed"
+        ],
+        "affectsScore": "the scorer only counts tasks with a package and a gold reference; failures are excluded from denominators"
+      }
+    }
+  ],
+  "findings": [
+    {
+      "runId": "v012-B00-holdout100",
+      "finding": "task_chemu-0312: projection changed chemistry: ['outcomes[0].yield']"
+    },
+    {
+      "runId": "v012-B00-holdout100",
+      "finding": "task_chemu-0314: projection changed chemistry: ['experiments[0].time']"
+    }
+  ],
+  "defectsFoundAndFixed": [
+    {
+      "defect": "The deterministic contract projection rewrote a named approximation operator to not_reported",
+      "detail": "Model output operator 'about' (e.g. 'about 84.7%', 'about 42 h') was mapped to not_reported, turning an approximate value into an unreported one. This changes experimental semantics, which the projection is not allowed to do.",
+      "affectedRecordedTasks": 2,
+      "affectedRuns": [
+        "v012-B00-holdout100"
+      ],
+      "affectedTaskIds": [
+        "task_chemu-0312",
+        "task_chemu-0314"
+      ],
+      "fix": "benchmark/contract_repair.py now maps approximation spellings (about/approx/ca./~...) to the contract '~' operator and drops genuinely unknown operators instead of inventing not_reported.",
+      "regressionTest": "tests/regression/test_contract_repair.py::test_approximation_operator_is_preserved_as_tilde_not_made_not_reported",
+      "status": "fixed; the two recorded tasks predate the fix and are scored under the old projection (max impact: 2 of 198 B00 holdout condition fields)"
+    },
+    {
+      "defect": "One fixture text had a trailing newline that broke the declared sha256",
+      "detail": "benchmark/fixtures/chemu-v012/source/chemu-0004.txt was 784 bytes vs the 783-byte source (whitespace-only difference). The TaskSpec declared the source hash, so the model saw text that did not match its recorded hash.",
+      "affectedRuns": [
+        "v012-B00-dev20",
+        "v012-B00C-dev20",
+        "v012-B01-dev20",
+        "v012-B02-dev20"
+      ],
+      "fix": "Restored the byte-identical copy from the ReactionSeek source; 120/120 fixture texts now match the declared hashes (benchmark/reports/v012/text/fixture-integrity.json).",
+      "status": "fixed"
+    }
+  ]
+}

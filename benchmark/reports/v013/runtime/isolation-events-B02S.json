@@ -1,0 +1,120 @@
+{
+  "runId": "v013-B02S-dev6r2",
+  "tasks": 6,
+  "tasksWithChemdataSkill": 6,
+  "tasksWithChemdataToolCalls": 0,
+  "aggregate": {
+    "skill:chemdata": 6,
+    "tool:edit": 1,
+    "tool:glob": 4,
+    "tool:grep": 2,
+    "tool:pwsh": 6,
+    "tool:read": 6,
+    "tool:skill": 6,
+    "tool:write": 5
+  },
+  "rows": [
+    {
+      "taskId": "task_chemu-0000",
+      "modelCalled": true,
+      "skills": [
+        "chemdata"
+      ],
+      "toolNames": [
+        "glob",
+        "pwsh",
+        "read",
+        "skill",
+        "write"
+      ],
+      "chemdataToolCalls": [],
+      "chemdataSkillLoaded": true,
+      "reviewPackage": true
+    },
+    {
+      "taskId": "task_chemu-0001",
+      "modelCalled": true,
+      "skills": [
+        "chemdata"
+      ],
+      "toolNames": [
+        "pwsh",
+        "read",
+        "skill"
+      ],
+      "chemdataToolCalls": [],
+      "chemdataSkillLoaded": true,
+      "reviewPackage": true
+    },
+    {
+      "taskId": "task_chemu-0002",
+      "modelCalled": true,
+      "skills": [
+        "chemdata"
+      ],
+      "toolNames": [
+        "pwsh",
+        "read",
+        "skill",
+        "write"
+      ],
+      "chemdataToolCalls": [],
+      "chemdataSkillLoaded": true,
+      "reviewPackage": true
+    },
+    {
+      "taskId": "task_chemu-0003",
+      "modelCalled": true,
+      "skills": [
+        "chemdata"
+      ],
+      "toolNames": [
+        "glob",
+        "grep",
+        "pwsh",
+        "read",
+        "skill",
+        "write"
+      ],
+      "chemdataToolCalls": [],
+      "chemdataSkillLoaded": true,
+      "reviewPackage": true
+    },
+    {
+      "taskId": "task_chemu-0004",
+      "modelCalled": true,
+      "skills": [
+        "chemdata"
+      ],
+      "toolNames": [
+        "edit",
+        "glob",
+        "pwsh",
+        "read",
+        "skill",
+        "write"
+      ],
+      "chemdataToolCalls": [],
+      "chemdataSkillLoaded": true,
+      "reviewPackage": true
+    },
+    {
+      "taskId": "task_chemu-0005",
+      "modelCalled": true,
+      "skills": [
+        "chemdata"
+      ],
+      "toolNames": [
+        "glob",
+        "grep",
+        "pwsh",
+        "read",
+        "skill",
+        "write"
+      ],
+      "chemdataToolCalls": [],
+      "chemdataSkillLoaded": true,
+      "reviewPackage": true
+    }
+  ]
+}

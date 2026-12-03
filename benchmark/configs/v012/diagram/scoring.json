@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "chemex-v012-diagram-scoring/1.0.0",
+  "scorerId": "rxn-diagram-fields",
+  "scorerVersion": "1.0.0",
+  "localization": {
+    "iouThreshold": 0.5,
+    "assignment": "scipy.optimize.linear_sum_assignment maximum-IoU one-to-one",
+    "moleculeCategoryId": 1,
+    "note": "Bounding-box localization only; never a strict molecular-structure/SMILES F1."
+  },
+  "entityAssociation": {
+    "categories": [1, 2, 3],
+    "definition": "Unordered pairs of matched entities sharing at least one reference/predicted reaction, keyed by their two reaction roles."
+  },
+  "reactionTopology": {
+    "hard": "One-to-one reaction match requiring equal role-labelled entity sets after maximum-IoU entity matching.",
+    "soft": "One-to-one reaction match requiring equal role-labelled category-1 molecule sets after molecule matching; text and identifiers are ignored.",
+    "diagramExact": "All reference and predicted reactions must hard-match and both reaction lists must have equal length."
+  },
+  "multiStep": {
+    "definition": "A reference image is multi-step when at least one entity is a product of one reaction and a reactant of a different reaction.",
+    "linkDefinition": "A chain link is keyed by the shared reference entity and the two distinct reaction indices; predicted links are projected through matched entities and hard-matched reactions."
+  },
+  "roleVocabulary": ["reactants", "conditions", "products"],
+  "diagramTypes": ["single", "multiple", "tree", "graph"],
+  "selection": {
+    "requestedSamples": 100,
+    "perDiagramType": 25,
+    "ordering": "ascending sha256(datasetRevision + ':' + file_name)",
+    "smokeSamples": 5,
+    "smokeOrdering": "first selected image from each diagram type, then the next selected graph image"
+  }
+}

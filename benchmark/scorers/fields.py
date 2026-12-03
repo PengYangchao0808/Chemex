@@ -44,6 +44,23 @@ UNIT_BASE = {
 TOL = 1e-6
 
 
+def _raw_equivalent(left, right) -> bool:
+    """Whitespace/case-normalised raw-text equality, used only for unreported numeric values.
+
+    V0.1.2 defect: a gold temperature of ``{"raw": "RT", "operator": "~", "value": null}`` was
+    unmatchable by *any* prediction, because the equality check demanded a numeric value once the
+    operators agreed. A prediction that honestly reports ``raw="RT", operator="~", value=null`` was
+    scored as ``value missing``. Comparing the raw text in exactly that both-values-absent case
+    restores the intended semantic without inventing a number.
+    """
+    def norm(value) -> str:
+        return " ".join(str(value or "").split()).casefold()
+
+    left_text, right_text = norm(left), norm(right)
+    return bool(left_text) and left_text == right_text
+
+
+
 def _op(measure: dict) -> str:
     operator = measure.get("operator")
     if operator:
@@ -92,6 +109,10 @@ def measure_equal(gold: dict | None, pred: dict | None, field: str = "") -> tupl
                 return False, f"range {bound} differs"
         return True, "range equal"
     g_val, p_val = _num(gold.get("value")), _num(pred.get("value"))
+    if g_val is None and p_val is None and g_op in ("~", "="):
+        if _raw_equivalent(gold.get("raw"), pred.get("raw")):
+            return True, "equal (raw only, no numeric value on either side)"
+        return False, f"raw {pred.get('raw')!r} != gold {gold.get('raw')!r} (no numeric value)"
     if g_val is None or p_val is None:
         return False, "value missing"
     g_unit, p_unit = _unit(gold, field), _unit(pred, field)

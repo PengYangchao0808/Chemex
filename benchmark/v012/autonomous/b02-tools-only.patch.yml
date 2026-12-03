@@ -1,0 +1,13 @@
+- id: skill
+  disabled: true
+- id: skill-filesystem
+  disabled: true
+- id: tool-skill
+  disabled: true
+- insert:
+    - id: v012-a4-runtime-audit-b02t
+      name: './tool-gating/index.js'
+      config:
+        arm: B02-T
+        denyChemdata: false
+        auditPath: 'benchmark/v012/autonomous/runtime-audit-b02t.json'

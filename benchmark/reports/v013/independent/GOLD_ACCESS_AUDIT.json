@@ -1,0 +1,140 @@
+{
+  "schemaVersion": "chemex-v013-gold-access/1.0.0",
+  "policy": "A mention of a gold path in model reasoning is not leakage. Leakage requires a tool call whose result contains reference-answer content.",
+  "runs": [
+    {
+      "runId": "v012-B00-dev20",
+      "found": true,
+      "goldMentionsInRaw": 0,
+      "toolAccessToReferenceFiles": [],
+      "actualReferenceRead": []
+    },
+    {
+      "runId": "v012-B00-holdout100",
+      "found": true,
+      "goldMentionsInRaw": 0,
+      "toolAccessToReferenceFiles": [],
+      "actualReferenceRead": []
+    },
+    {
+      "runId": "v012-B00C-dev20",
+      "found": true,
+      "goldMentionsInRaw": 0,
+      "toolAccessToReferenceFiles": [],
+      "actualReferenceRead": []
+    },
+    {
+      "runId": "v012-B01-dev20",
+      "found": true,
+      "goldMentionsInRaw": 31,
+      "toolAccessToReferenceFiles": [
+        {
+          "taskId": "task_chemu-0004",
+          "tool": "read",
+          "target": "/annotations/chemu-0004.ann",
+          "eventPath": "$[54]",
+          "referenceContentInResult": false,
+          "resultPreview": "\"\""
+        },
+        {
+          "taskId": "task_chemu-0004",
+          "tool": "read",
+          "target": "/references/chemu-0004.json",
+          "eventPath": "$[55]",
+          "referenceContentInResult": false,
+          "resultPreview": "\"\""
+        },
+        {
+          "taskId": "task_chemu-0027",
+          "tool": "grep",
+          "target": "/annotations/chemu-0004.ann",
+          "eventPath": "$[98]",
+          "referenceContentInResult": false,
+          "resultPreview": "\"\""
+        },
+        {
+          "taskId": "task_chemu-0027",
+          "tool": "grep",
+          "target": "/annotations/chemu-0026.ann",
+          "eventPath": "$[99]",
+          "referenceContentInResult": false,
+          "resultPreview": "\"\""
+        }
+      ],
+      "actualReferenceRead": []
+    },
+    {
+      "runId": "v012-B01-dfa-dev20",
+      "found": true,
+      "goldMentionsInRaw": 0,
+      "toolAccessToReferenceFiles": [],
+      "actualReferenceRead": []
+    },
+    {
+      "runId": "v012-B02-dev20",
+      "found": true,
+      "goldMentionsInRaw": 0,
+      "toolAccessToReferenceFiles": [],
+      "actualReferenceRead": []
+    },
+    {
+      "runId": "v012-B02-dev20r2",
+      "found": true,
+      "goldMentionsInRaw": 0,
+      "toolAccessToReferenceFiles": [],
+      "actualReferenceRead": []
+    },
+    {
+      "runId": "v012-B02-dfa-dev20",
+      "found": true,
+      "goldMentionsInRaw": 5,
+      "toolAccessToReferenceFiles": [],
+      "actualReferenceRead": []
+    },
+    {
+      "runId": "v012-B02-dfa-probe3",
+      "found": true,
+      "goldMentionsInRaw": 0,
+      "toolAccessToReferenceFiles": [],
+      "actualReferenceRead": []
+    },
+    {
+      "runId": "v012-autonomous-b01-smoke",
+      "found": true,
+      "goldMentionsInRaw": 0,
+      "toolAccessToReferenceFiles": [],
+      "actualReferenceRead": []
+    },
+    {
+      "runId": "v012-autonomous-b02-smoke",
+      "found": true,
+      "goldMentionsInRaw": 0,
+      "toolAccessToReferenceFiles": [],
+      "actualReferenceRead": []
+    },
+    {
+      "runId": "v012-autonomous-b03-smoke",
+      "found": true,
+      "goldMentionsInRaw": 0,
+      "toolAccessToReferenceFiles": [],
+      "actualReferenceRead": []
+    },
+    {
+      "runId": "v012-smoke-B00",
+      "found": true,
+      "goldMentionsInRaw": 0,
+      "toolAccessToReferenceFiles": [],
+      "actualReferenceRead": []
+    },
+    {
+      "runId": "v013-O03-B02-dev12",
+      "found": true,
+      "goldMentionsInRaw": 17,
+      "toolAccessToReferenceFiles": [],
+      "actualReferenceRead": []
+    }
+  ],
+  "runsWithActualReferenceRead": [],
+  "goldLeakageCount": 0,
+  "note": "Gold files are readable from the repo working directory in the danger-full-access workaround; the isolation gap is recorded here rather than hidden."
+}

@@ -1,0 +1,60 @@
+{
+  "candidateId": "bcand_f1462ba64fe3",
+  "category": "skill",
+  "createdAt": "2026-12-03T11:25:07Z",
+  "evidence": {
+    "datasetSplit": "dev",
+    "distinctImpactUnits": 1,
+    "entryLabels": [
+      "194"
+    ],
+    "exampleTickets": [
+      {
+        "entryLabel": "194",
+        "runId": "v012-B02-dfa-dev20",
+        "summary": "temperature mismatch on experiment 194: value missing",
+        "taskId": "task_chemu-0000",
+        "ticketId": "ET-95f207b43d76"
+      }
+    ],
+    "holdoutUsed": false,
+    "impactFieldCounts": {
+      "temperature": 1
+    },
+    "impactTotal": 1,
+    "mechanism": "benchmark/errors.py#extract_run",
+    "papers": [
+      "chemu-0000"
+    ],
+    "runIds": [
+      "v012-B02-dfa-dev20"
+    ],
+    "tasks": [
+      "task_chemu-0000"
+    ],
+    "ticketIds": [
+      "ET-95f207b43d76"
+    ],
+    "topReasons": [
+      {
+        "count": 1,
+        "reason": "value missing"
+      }
+    ]
+  },
+  "generatedBy": "benchmark/v013/feedback/build_benchmark_feedback.py",
+  "kind": "skill_reference_update",
+  "newFile": false,
+  "policy": "Suggestion only. Source is a benchmark run; no human review event was read or created and no human_confirmed status is asserted. A human must apply and verify any change.",
+  "proposedChange": "Tighten the units/values section of the experimental-conditions reference around the observed mismatch reasons (unit canonicalisation, missing value) and add a regression case per reason. Observed reasons: value missing x1.",
+  "regression": null,
+  "rejectionReason": null,
+  "rootCauseId": "RC-f35bde983c19",
+  "schemaVersion": "chemex-benchmark-candidate/1.0.0",
+  "source": "benchmark",
+  "status": "candidate",
+  "subcategory": "condition_value",
+  "summary": "Condition value/unit mismatch on the dev split",
+  "targetFile": "skills/chemdata/references/experimental-conditions.md",
+  "targetFileExists": true
+}

@@ -356,6 +356,23 @@ class DshRunner:
             total += time.perf_counter() - started
             stdout = proc.stdout or ""
             events = _iter_json_events(stdout)
+            # CLI argument/composition failures are emitted as an ``error`` event without a final
+            # event.  They are infrastructure/command failures, not a model producing invalid JSON;
+            # keeping those classes separate is essential when a large benchmark has zero model calls.
+            cli_error = next((e for e in reversed(events) if e.get("type") == "error"), None)
+            if cli_error is not None:
+                message = cli_error.get("message") or cli_error.get("error") or "unknown CLI error"
+                last = {
+                    "errorKind": "command_failed",
+                    "error": f"dsh headless failed before a final model response: {message}",
+                    "raw": tail(stdout, 4000),
+                    "stderr": tail(proc.stderr),
+                    "events": events,
+                    "returncode": proc.returncode,
+                }
+                if attempt < self.retries:
+                    continue
+                break
             final = next((e for e in reversed(events) if e.get("type") == "final"), {})
             reason = (final.get("reason") or {}) if isinstance(final, dict) else {}
             error = reason.get("error") if isinstance(reason, dict) else None

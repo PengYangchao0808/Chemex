@@ -1,0 +1,45 @@
+{
+  "schemaVersion": "chemex-v012-track-report/1.0.0",
+  "trackId": "T7",
+  "status": "blocked",
+  "generatedAt": "2026-12-03T08:13:00Z",
+  "target": {
+    "requestedSamples": 603,
+    "completedSamples": 0,
+    "scoredSamples": 0,
+    "unit": "ChemRxn-Bench figures"
+  },
+  "datasets": [
+    {
+      "datasetId": "chemrxn-bench-rxnminer",
+      "access": "blocked",
+      "referenceConfidence": "human_annotated",
+      "sampleCount": 0,
+      "origin": "https://huggingface.co/datasets/UniParser/RxnMiner-Benchmark",
+      "revision": "a05c367a1c1545b8a01efb495ab36cda316f0459",
+      "license": "cc-by-nc-sa-4.0",
+      "accessCheck": "benchmark/reports/v012/access/chemrxn-bench.json"
+    }
+  ],
+  "runs": [],
+  "capabilities": [
+    {
+      "capabilityId": "chemrxn_bench_official_score",
+      "status": "blocked",
+      "metrics": {},
+      "evidenceRefs": ["benchmark/reports/v012/access/chemrxn-bench.json"],
+      "note": "No figure or reference file was accessed; no official score exists. The manual gate does not block T1-T6."
+    }
+  ],
+  "blockers": [
+    {
+      "code": "DATASET_MANUAL_APPROVAL_REQUIRED",
+      "reason": "The unauthenticated Hugging Face API returned HTTP 200 with gated='manual'; no HF credential was used and no dataset content was downloaded.",
+      "evidence": "benchmark/reports/v012/access/chemrxn-bench.json",
+      "affectedTasks": ["T7"]
+    }
+  ],
+  "notes": [
+    "T7 remains blocked pending dataset maintainer approval; this is independent of the alternative public datasets used by T1-T6."
+  ]
+}

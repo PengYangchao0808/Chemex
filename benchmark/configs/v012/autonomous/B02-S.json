@@ -1,0 +1,31 @@
+{
+  "configId": "B02-S",
+  "title": "V0.1.2 A4 skill only with real agent-scoped ChemData tool restriction",
+  "mode": "live",
+  "status": "ready",
+  "executable": true,
+  "blockedBy": null,
+  "runner": {
+    "type": "dsh",
+    "cliPath": "scripts/benchmark/v012-autonomous-dsh-wrapper.cmd",
+    "profile": "headless",
+    "approvalPolicy": "never",
+    "timeoutSeconds": 900,
+    "retries": 0,
+    "extraArgs": ["--patch", "benchmark/v012/autonomous/b02-skill-only.patch.yml"]
+  },
+  "capabilities": {
+    "directLlm": false,
+    "skill": true,
+    "fixedTools": false,
+    "generalTools": true,
+    "generatedTools": false,
+    "validatedToolReuse": false,
+    "humanFeedback": false,
+    "toolsAllowed": []
+  },
+  "model": {"provider": "opencode-go", "modelId": "deepseek-v4.1-flash", "temperature": 0, "reasoningEffort": "low"},
+  "execution": {"budgetTokens": 200000, "timeoutSeconds": 900, "retries": 0, "concurrency": 1},
+  "manifests": ["benchmark/manifests/chemu-dev.json"],
+  "outputs": {"keepRaw": true, "writePredictions": true, "requireContractValid": true}
+}

@@ -1,0 +1,8 @@
+{
+  "rawErrorTickets": 1031,
+  "uniqueErrorPatterns": 17,
+  "suspectedRootCauseGroups": 17,
+  "fixedRootCauses": 0,
+  "affectedSamples": 128,
+  "note": "Root-cause groups are deterministic suspected-cause clusters, not claims of independently proven fixes; recovered/generalization/regression stay null without paired evidence."
+}

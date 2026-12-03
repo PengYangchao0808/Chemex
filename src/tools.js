@@ -100,9 +100,11 @@ const CHEM_COMMANDS = [
   'mcs',
   'molblock-to-smiles',
   'smiles-to-molblock',
+  'stereo-audit',
+  'stereo-diff',
 ]
 
-const NORMALIZE_COMMANDS = ['temperature', 'time', 'yield', 'pressure', 'concentration', 'equivalents', 'amount']
+const NORMALIZE_COMMANDS = ['temperature', 'time', 'yield', 'pressure', 'concentration', 'equivalents', 'amount', 'scan-text', 'batch']
 const RGROUP_COMMANDS = ['expand', 'reverse-assemble', 'reverse-rgroup', 'detect-dummies']
 const DOCUMENT_COMMANDS = ['pages', 'text', 'search', 'render-page', 'crop', 'sha256', 'inspect']
 const OCSR_COMMANDS = ['detect', 'detect-batch', 'crop-region']
@@ -168,7 +170,7 @@ export function createToolDefinitions(services) {
 
   tools.push({
     name: 'chemdata_chem',
-    description: 'Validate, canonicalize or compare chemical structures with RDKit (SMILES/Molfile).',
+    description: 'Validate, canonicalize or compare chemical structures with RDKit (SMILES/Molfile). stereo-audit lists potential/assigned/unassigned tetrahedral centres and double-bond stereo; stereo-diff compares two connectivity-identical structures on an atom mapping.',
     timeoutMs: TOOL_TIMEOUT_MS,
     parameters: {
       type: 'object',
@@ -203,23 +205,27 @@ export function createToolDefinitions(services) {
 
   tools.push({
     name: 'chemdata_normalize',
-    description: 'Parse one reported measure (temperature, time, yield, pressure, concentration, equivalents, amount) into raw + typed fields without collapsing qualifiers.',
+    description: 'Parse reported measures without collapsing qualifiers, and enumerate every condition candidate in a text. Commands: temperature|time|yield|pressure|concentration|equivalents|amount normalize one reported string; scan-text returns every temperature/time/yield/... candidate with character offsets (no attribution); batch normalizes a scan-text candidate list in one call.',
     timeoutMs: TOOL_TIMEOUT_MS,
     parameters: {
       type: 'object',
       additionalProperties: false,
       properties: {
-        command: { type: 'string', enum: NORMALIZE_COMMANDS, description: 'Measure kind.' },
-        text: { type: 'string', description: 'Verbatim text from the source, e.g. "<10%", "reflux", "10 h".' },
+        command: { type: 'string', enum: NORMALIZE_COMMANDS, description: 'Measure kind, or scan-text / batch.' },
+        text: { type: 'string', description: 'Verbatim text from the source, e.g. "<10%", "reflux", "10 h"; for scan-text the passage to scan; for batch a JSON candidate list or scan-text output.' },
         toUnit: { type: 'string', description: 'Optional target unit for time (h or min).' },
       },
-      required: ['command', 'text'],
+      required: ['command'],
     },
     output: { schema: OUTPUT_SCHEMA, render: textRender },
     execute: guard(async (args, exec) => {
       const argv = [args.command]
       pushFlag(argv, '--to-unit', args.toUnit)
-      argv.push('--', args.text)
+      if (typeof args.text === 'string' && args.text.length > 0) {
+        argv.push('--', args.text)
+      } else if (args.command !== 'scan-text' && args.command !== 'batch') {
+        return bad(fail('invalid_input', `command '${args.command}' requires text`, { command: args.command }))
+      }
       return fromPython(await python.run('normalize.py', argv, { signal: exec?.signal }))
     }),
   })

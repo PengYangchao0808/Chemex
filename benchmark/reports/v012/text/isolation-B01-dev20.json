@@ -1,0 +1,284 @@
+{
+  "runId": "v012-B01-dev20",
+  "tasks": 20,
+  "tasksWithChemdataSkill": 0,
+  "tasksWithChemdataToolCalls": 0,
+  "aggregate": {
+    "skill:iagnose-windows-sandbox-acl": 9,
+    "tool:edit": 1,
+    "tool:glob": 11,
+    "tool:grep": 5,
+    "tool:pwsh": 11,
+    "tool:read": 11,
+    "tool:skill": 9,
+    "tool:workflow": 1,
+    "tool:write": 7
+  },
+  "rows": [
+    {
+      "taskId": "task_chemu-0000",
+      "modelCalled": true,
+      "skills": [],
+      "toolNames": [],
+      "chemdataToolCalls": [],
+      "chemdataSkillLoaded": false,
+      "reviewPackage": false
+    },
+    {
+      "taskId": "task_chemu-0001",
+      "modelCalled": true,
+      "skills": [],
+      "toolNames": [],
+      "chemdataToolCalls": [],
+      "chemdataSkillLoaded": false,
+      "reviewPackage": false
+    },
+    {
+      "taskId": "task_chemu-0002",
+      "modelCalled": true,
+      "skills": [
+        "iagnose-windows-sandbox-acl"
+      ],
+      "toolNames": [
+        "glob",
+        "grep",
+        "pwsh",
+        "read",
+        "skill",
+        "write"
+      ],
+      "chemdataToolCalls": [],
+      "chemdataSkillLoaded": false,
+      "reviewPackage": true
+    },
+    {
+      "taskId": "task_chemu-0003",
+      "modelCalled": false,
+      "skills": [],
+      "toolNames": [],
+      "chemdataToolCalls": [],
+      "chemdataSkillLoaded": false,
+      "reviewPackage": false
+    },
+    {
+      "taskId": "task_chemu-0004",
+      "modelCalled": true,
+      "skills": [
+        "iagnose-windows-sandbox-acl"
+      ],
+      "toolNames": [
+        "glob",
+        "grep",
+        "pwsh",
+        "read",
+        "skill",
+        "write"
+      ],
+      "chemdataToolCalls": [],
+      "chemdataSkillLoaded": false,
+      "reviewPackage": true
+    },
+    {
+      "taskId": "task_chemu-0005",
+      "modelCalled": true,
+      "skills": [
+        "iagnose-windows-sandbox-acl"
+      ],
+      "toolNames": [
+        "glob",
+        "pwsh",
+        "read",
+        "skill"
+      ],
+      "chemdataToolCalls": [],
+      "chemdataSkillLoaded": false,
+      "reviewPackage": true
+    },
+    {
+      "taskId": "task_chemu-0006",
+      "modelCalled": true,
+      "skills": [
+        "iagnose-windows-sandbox-acl"
+      ],
+      "toolNames": [
+        "edit",
+        "glob",
+        "grep",
+        "pwsh",
+        "read",
+        "skill",
+        "write"
+      ],
+      "chemdataToolCalls": [],
+      "chemdataSkillLoaded": false,
+      "reviewPackage": true
+    },
+    {
+      "taskId": "task_chemu-0007",
+      "modelCalled": false,
+      "skills": [],
+      "toolNames": [],
+      "chemdataToolCalls": [],
+      "chemdataSkillLoaded": false,
+      "reviewPackage": false
+    },
+    {
+      "taskId": "task_chemu-0024",
+      "modelCalled": false,
+      "skills": [],
+      "toolNames": [],
+      "chemdataToolCalls": [],
+      "chemdataSkillLoaded": false,
+      "reviewPackage": false
+    },
+    {
+      "taskId": "task_chemu-0025",
+      "modelCalled": false,
+      "skills": [],
+      "toolNames": [],
+      "chemdataToolCalls": [],
+      "chemdataSkillLoaded": false,
+      "reviewPackage": false
+    },
+    {
+      "taskId": "task_chemu-0026",
+      "modelCalled": true,
+      "skills": [
+        "iagnose-windows-sandbox-acl"
+      ],
+      "toolNames": [
+        "glob",
+        "pwsh",
+        "read",
+        "skill",
+        "workflow",
+        "write"
+      ],
+      "chemdataToolCalls": [],
+      "chemdataSkillLoaded": false,
+      "reviewPackage": true
+    },
+    {
+      "taskId": "task_chemu-0027",
+      "modelCalled": true,
+      "skills": [],
+      "toolNames": [
+        "glob",
+        "grep",
+        "pwsh",
+        "read"
+      ],
+      "chemdataToolCalls": [],
+      "chemdataSkillLoaded": false,
+      "reviewPackage": true
+    },
+    {
+      "taskId": "task_chemu-0028",
+      "modelCalled": true,
+      "skills": [],
+      "toolNames": [
+        "glob",
+        "grep",
+        "pwsh",
+        "read",
+        "write"
+      ],
+      "chemdataToolCalls": [],
+      "chemdataSkillLoaded": false,
+      "reviewPackage": true
+    },
+    {
+      "taskId": "task_chemu-0029",
+      "modelCalled": false,
+      "skills": [],
+      "toolNames": [],
+      "chemdataToolCalls": [],
+      "chemdataSkillLoaded": false,
+      "reviewPackage": false
+    },
+    {
+      "taskId": "task_chemu-0030",
+      "modelCalled": true,
+      "skills": [
+        "iagnose-windows-sandbox-acl"
+      ],
+      "toolNames": [
+        "glob",
+        "pwsh",
+        "read",
+        "skill",
+        "write"
+      ],
+      "chemdataToolCalls": [],
+      "chemdataSkillLoaded": false,
+      "reviewPackage": true
+    },
+    {
+      "taskId": "task_chemu-0031",
+      "modelCalled": true,
+      "skills": [
+        "iagnose-windows-sandbox-acl"
+      ],
+      "toolNames": [
+        "glob",
+        "pwsh",
+        "read",
+        "skill",
+        "write"
+      ],
+      "chemdataToolCalls": [],
+      "chemdataSkillLoaded": false,
+      "reviewPackage": true
+    },
+    {
+      "taskId": "task_chemu-0032",
+      "modelCalled": true,
+      "skills": [
+        "iagnose-windows-sandbox-acl"
+      ],
+      "toolNames": [
+        "glob",
+        "pwsh",
+        "read",
+        "skill"
+      ],
+      "chemdataToolCalls": [],
+      "chemdataSkillLoaded": false,
+      "reviewPackage": true
+    },
+    {
+      "taskId": "task_chemu-0033",
+      "modelCalled": false,
+      "skills": [],
+      "toolNames": [],
+      "chemdataToolCalls": [],
+      "chemdataSkillLoaded": false,
+      "reviewPackage": false
+    },
+    {
+      "taskId": "task_chemu-0034",
+      "modelCalled": false,
+      "skills": [],
+      "toolNames": [],
+      "chemdataToolCalls": [],
+      "chemdataSkillLoaded": false,
+      "reviewPackage": false
+    },
+    {
+      "taskId": "task_chemu-0035",
+      "modelCalled": true,
+      "skills": [
+        "iagnose-windows-sandbox-acl"
+      ],
+      "toolNames": [
+        "glob",
+        "pwsh",
+        "read",
+        "skill"
+      ],
+      "chemdataToolCalls": [],
+      "chemdataSkillLoaded": false,
+      "reviewPackage": true
+    }
+  ]
+}

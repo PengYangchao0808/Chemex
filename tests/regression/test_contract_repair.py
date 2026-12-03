@@ -130,6 +130,34 @@ def test_projection_never_changes_chemistry_or_drops_records():
     assert len(repaired["evidence"]) == len(broken["evidence"])
 
 
+def test_approximation_operator_is_preserved_as_tilde_not_made_not_reported():
+    """A named approximation is a qualifier: "about 84.7%" means ~84.7, never "not reported".
+
+    Regression for a real V0.1.2 defect: the projection mapped every out-of-enum operator to
+    ``not_reported``, which silently rewrote approximate values into unreported ones and changed the
+    experimental semantics of the scored package.
+    """
+    broken = minimal_package()
+    broken["experiments"][0]["conditions"]["time"] = {"raw": "about 42 h", "value": 42, "operator": "about", "unit": "h"}
+    broken["outcomes"][0]["yield"]["measure"] = {"raw": "about 84.7%", "value": 84.7, "operator": "about", "unit": "%"}
+    repaired, actions = repair_package(broken)
+    assert repaired["experiments"][0]["conditions"]["time"]["operator"] == "~"
+    assert repaired["experiments"][0]["conditions"]["time"]["value"] == 42
+    assert repaired["outcomes"][0]["yield"]["measure"]["operator"] == "~"
+    assert repaired["outcomes"][0]["yield"]["measure"]["value"] == 84.7
+    mapped = [a for a in actions if a["action"] == "map_approximation_to_tilde"]
+    assert len(mapped) == 2
+
+
+def test_unrecognised_operator_is_dropped_not_rewritten_to_not_reported():
+    """An operator outside the enum and outside the approximation set is absent, never guessed."""
+    broken = minimal_package()
+    broken["outcomes"][0]["yield"]["measure"] = {"raw": "73%", "value": 73, "operator": "bogus", "unit": "%"}
+    repaired, actions = repair_package(broken)
+    assert "operator" not in repaired["outcomes"][0]["yield"]["measure"]
+    assert any(a["action"] == "drop_unknown_operator" for a in actions)
+
+
 def test_projection_does_not_mutate_the_input():
     broken = minimal_package()
     broken["evidence"][0]["id"] = broken["evidence"][0].pop("evidenceId")

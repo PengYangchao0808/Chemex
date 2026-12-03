@@ -1,0 +1,71 @@
+{
+  "schemaVersion": "chemex-v012-track-report/1.0.0",
+  "trackId": "T6",
+  "status": "blocked",
+  "generatedAt": "2026-12-03T10:50:00Z",
+  "target": {
+    "requestedSamples": 15,
+    "completedSamples": 0,
+    "scoredSamples": 0,
+    "unit": "papers with recovered PDF/SI",
+    "completedExperiments": 0
+  },
+  "datasets": [
+    {
+      "datasetId": "rph-3plus2-local",
+      "access": "available",
+      "referenceConfidence": "candidate_gold",
+      "sampleCount": 15,
+      "experimentCount": 47,
+      "note": "Workbook-derived candidate gold; still sourceVerified=false."
+    }
+  ],
+  "runs": [],
+  "capabilities": [
+    {
+      "capabilityId": "bibliographic_recovery",
+      "status": "measured",
+      "metrics": {
+        "papers": 15,
+        "doiResolved": 15,
+        "crossrefResolved": 15,
+        "openAccessStatusCounts": {
+          "closed": 12,
+          "green": 2,
+          "hybrid": 1
+        },
+        "candidateExperiments": 47
+      },
+      "evidenceRefs": [
+        "benchmark/fixtures/rph-v012/recovered/papers.json"
+      ],
+      "note": "All 15 papers resolved to DOI + Crossref/OpenAlex metadata with per-file hashes."
+    },
+    {
+      "capabilityId": "rph_ready",
+      "status": "blocked",
+      "metrics": {},
+      "evidenceRefs": [
+        "benchmark/reports/v012/rph/pdf-recovery.json",
+        "benchmark/reports/v012/rph/europepmc.json"
+      ],
+      "note": "PDFs obtained: 0; Europe PMC full-text XML obtained: 1. SI recovered: 0. Without SI the reported procedures/conditions cannot be verified against the workbook rows."
+    }
+  ],
+  "blockers": [
+    {
+      "code": "FULLTEXT_PAYWALL",
+      "reason": "12 of 15 papers are closed access; the three open routes failed (PMC returned HTML instead of a PDF, the Nagoya repository SSL handshake timed out, Wiley returned HTTP 403).",
+      "evidence": "benchmark/reports/v012/rph/pdf-recovery.json"
+    },
+    {
+      "code": "SI_MISSING",
+      "reason": "No supporting information was obtained for any paper, and the recovered p14 main text is a pharmacology article without synthetic procedures; workbook values therefore remain unverified candidate gold.",
+      "evidence": "benchmark/reports/v012/rph/europepmc.json"
+    }
+  ],
+  "notes": [
+    "No ReviewPackage was emitted for T6 because no source-verified reference exists yet.",
+    "The 47 candidate experiments remain candidate_gold and must not be reported as verified data."
+  ]
+}

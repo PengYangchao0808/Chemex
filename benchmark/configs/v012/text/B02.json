@@ -1,0 +1,35 @@
+{
+  "configId": "B02",
+  "title": "V0.1.2 ChemEx arm (skill + fixed tools) under danger-full-access sandbox",
+  "description": "Same ChemData skill and fixed Host tools as V0.1.1 B02. The only environment change is DSH_PERMISSION_MODE=danger-full-access: the default workspace-write sandbox tries to grant NTFS ACLs on every agent start and fails on this machine (SetNamedSecurityInfoW Win32 5), which killed agent runs with exit 1 before any model output.",
+  "mode": "live",
+  "status": "ready",
+  "executable": true,
+  "blockedBy": null,
+  "runner": {
+    "type": "dsh",
+    "cliPath": null,
+    "profile": "headless",
+    "approvalPolicy": "never",
+    "timeoutSeconds": 1200,
+    "retries": 0,
+    "env": {"DSH_PERMISSION_MODE": "danger-full-access"}
+  },
+  "capabilities": {
+    "directLlm": false,
+    "skill": true,
+    "fixedTools": true,
+    "generatedTools": false,
+    "validatedToolReuse": false,
+    "humanFeedback": false,
+    "toolsAllowed": [
+      "chemdata_chem", "chemdata_normalize", "chemdata_render", "chemdata_rgroup",
+      "chemdata_document", "chemdata_ocsr", "chemdata_import", "chemdata_review",
+      "chemdata_export", "chemdata_task"
+    ]
+  },
+  "model": {"provider": "opencode-go", "modelId": "deepseek-v4.1-flash", "temperature": 0, "reasoningEffort": "low"},
+  "execution": {"budgetTokens": 200000, "timeoutSeconds": 1200, "retries": 0, "concurrency": 1},
+  "manifests": ["benchmark/manifests/v012/text/chemu-dev.json"],
+  "outputs": {"keepRaw": true, "writePredictions": true, "requireContractValid": true}
+}

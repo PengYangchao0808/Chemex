@@ -1,0 +1,196 @@
+{
+  "schemaVersion": "chemex-v013-stereo-ablation/1.0.0",
+  "source": "benchmark/runs/v012-molecule-vision-200",
+  "split": {
+    "path": "benchmark/reports/v013/stereo/SPLIT.json",
+    "seed": 13,
+    "dev": 60,
+    "holdout": 140
+  },
+  "models": {
+    "S02secondOpinion": "claude-haiku-5-5",
+    "S03recheck": "gemini-4-argon"
+  },
+  "stages": {
+    "dev": {
+      "S00": {
+        "samples": 60,
+        "goldParseable": 54,
+        "connectivityMatched": 51,
+        "stereoMatched": 45,
+        "connectivityExactMatch": 0.9444444444444444,
+        "stereoAwareExactMatch": 0.8333333333333334,
+        "connectivityEndToEnd": 0.85,
+        "stereoEndToEnd": 0.75,
+        "invalidSmiles": 2,
+        "invalidSmilesRate": 0.03333333333333333
+      },
+      "S01": {
+        "flaggedForReview": 14,
+        "flaggedIds": [
+          "ACS-0009",
+          "ACS-0022",
+          "ACS-0036",
+          "ACS-0041",
+          "ACS-0042",
+          "ACS-0046",
+          "ACS-0062",
+          "ACS-0068",
+          "CLEF-0003",
+          "CLEF-0019",
+          "CLEF-0048",
+          "JPO-0016",
+          "JPO-0017",
+          "JPO-0031"
+        ]
+      },
+      "S02": {
+        "secondModelAnswers": 45,
+        "conflicts": 5,
+        "conflictIds": [
+          "ACS-0010",
+          "ACS-0061",
+          "ACS-0078",
+          "CLEF-0019",
+          "JPO-0017"
+        ]
+      },
+      "N01": {
+        "samples": 60,
+        "goldParseable": 54,
+        "connectivityMatched": 51,
+        "stereoMatched": 44,
+        "connectivityExactMatch": 0.9444444444444444,
+        "stereoAwareExactMatch": 0.8148148148148148,
+        "connectivityEndToEnd": 0.85,
+        "stereoEndToEnd": 0.7333333333333333,
+        "invalidSmiles": 2,
+        "invalidSmilesRate": 0.03333333333333333
+      },
+      "S03": {
+        "conflictsRechecked": 5,
+        "acceptedOnAgreement": 2,
+        "acceptedIds": [
+          "ACS-0061",
+          "ACS-0078"
+        ],
+        "samples": 60,
+        "goldParseable": 54,
+        "connectivityMatched": 51,
+        "stereoMatched": 46,
+        "connectivityExactMatch": 0.9444444444444444,
+        "stereoAwareExactMatch": 0.8518518518518519,
+        "connectivityEndToEnd": 0.85,
+        "stereoEndToEnd": 0.7666666666666667,
+        "invalidSmiles": 2,
+        "invalidSmilesRate": 0.03333333333333333
+      },
+      "split": "dev"
+    },
+    "holdout": {
+      "S00": {
+        "samples": 140,
+        "goldParseable": 130,
+        "connectivityMatched": 117,
+        "stereoMatched": 101,
+        "connectivityExactMatch": 0.9,
+        "stereoAwareExactMatch": 0.7769230769230769,
+        "connectivityEndToEnd": 0.8357142857142857,
+        "stereoEndToEnd": 0.7214285714285714,
+        "invalidSmiles": 1,
+        "invalidSmilesRate": 0.007142857142857143
+      },
+      "S01": {
+        "flaggedForReview": 30,
+        "flaggedIds": [
+          "ACS-0020",
+          "ACS-0023",
+          "ACS-0043",
+          "ACS-0049",
+          "ACS-0064",
+          "ACS-0071",
+          "ACS-0079",
+          "CLEF-0008",
+          "CLEF-0013",
+          "CLEF-0021",
+          "CLEF-0023",
+          "CLEF-0039",
+          "CLEF-0041",
+          "CLEF-0045",
+          "CLEF-0052",
+          "CLEF-0054",
+          "JPO-0005",
+          "JPO-0007",
+          "JPO-0011",
+          "JPO-0012",
+          "JPO-0015",
+          "JPO-0019",
+          "JPO-0026",
+          "JPO-0032",
+          "JPO-0035",
+          "JPO-0037",
+          "JPO-0046",
+          "JPO-0051",
+          "JPO-0056",
+          "JPO-0057"
+        ]
+      },
+      "S02": {
+        "secondModelAnswers": 107,
+        "conflicts": 9,
+        "conflictIds": [
+          "ACS-0044",
+          "ACS-0051",
+          "ACS-0052",
+          "ACS-0054",
+          "ACS-0059",
+          "CLEF-0032",
+          "CLEF-0041",
+          "JPO-0015",
+          "JPO-0033"
+        ]
+      },
+      "N01": {
+        "samples": 140,
+        "goldParseable": 130,
+        "connectivityMatched": 117,
+        "stereoMatched": 104,
+        "connectivityExactMatch": 0.9,
+        "stereoAwareExactMatch": 0.8,
+        "connectivityEndToEnd": 0.8357142857142857,
+        "stereoEndToEnd": 0.7428571428571429,
+        "invalidSmiles": 1,
+        "invalidSmilesRate": 0.007142857142857143
+      },
+      "S03": {
+        "conflictsRechecked": 9,
+        "acceptedOnAgreement": 5,
+        "acceptedIds": [
+          "ACS-0051",
+          "ACS-0052",
+          "CLEF-0032",
+          "CLEF-0041",
+          "JPO-0033"
+        ],
+        "samples": 140,
+        "goldParseable": 130,
+        "connectivityMatched": 117,
+        "stereoMatched": 104,
+        "connectivityExactMatch": 0.9,
+        "stereoAwareExactMatch": 0.8,
+        "connectivityEndToEnd": 0.8357142857142857,
+        "stereoEndToEnd": 0.7428571428571429,
+        "invalidSmiles": 1,
+        "invalidSmilesRate": 0.007142857142857143
+      },
+      "split": "holdout"
+    }
+  },
+  "rules": {
+    "S01": "flag predictions with potential but unassigned stereocentres; no gold consulted",
+    "S02": "conflict = second model gives identical connectivity but different stereo-aware SMILES",
+    "S03": "accept the re-checked answer only when it keeps connectivity and canonicalises exactly to the second model's answer",
+    "N01": "negative control: accept the second opinion whenever connectivity is preserved"
+  },
+  "goldUsage": "gold is used only in score(); it never triggers or gates an accepted correction"
+}

@@ -1,0 +1,340 @@
+{
+  "schemaVersion": "chemex-v012-report/1.0.0",
+  "generatedAt": "2026-12-03T12:50:31Z",
+  "generatedBy": "benchmark/report_v012.py",
+  "capabilities": [
+    {
+      "trackId": "T1",
+      "capabilityId": "text_conditions_B00_dev",
+      "status": "measured",
+      "metrics": {
+        "conditionAccuracy": 0.0196078431372549,
+        "conditionMatched": 1,
+        "conditionTotal": 51,
+        "yieldAccuracy": 0.05,
+        "yieldMatched": 1,
+        "yieldTotal": 20,
+        "qualifierPreservedRate": 0.05,
+        "evidenceQuoteGrounding": 1.0,
+        "rawContractValid": 0,
+        "repairedContractValid": 20,
+        "scoredTasks": 20,
+        "scoredWithInvalidRepairedPackage": 0,
+        "documentBootstrap95CI": [
+          0.0,
+          0.06
+        ],
+        "averageTokens": 10204.6,
+        "documentSeconds": 67.27443485
+      },
+      "evidenceRefs": [
+        "benchmark/runs/v012-B00-dev20/scores.json",
+        "benchmark/runs/v012-B00-dev20/run.json"
+      ],
+      "note": "arm B00 on dev tier; denominators are gold records, not attempts",
+      "source": "benchmark/reports/v012/text/TRACK_REPORT.json"
+    },
+    {
+      "trackId": "T1",
+      "capabilityId": "text_conditions_B00-C_dev",
+      "status": "measured",
+      "metrics": {
+        "conditionAccuracy": 0.0196078431372549,
+        "conditionMatched": 1,
+        "conditionTotal": 51,
+        "yieldAccuracy": 0.05,
+        "yieldMatched": 1,
+        "yieldTotal": 20,
+        "qualifierPreservedRate": 0.05,
+        "evidenceQuoteGrounding": 1.0,
+        "rawContractValid": 0,
+        "repairedContractValid": 17,
+        "scoredTasks": 20,
+        "scoredWithInvalidRepairedPackage": 3,
+        "documentBootstrap95CI": [
+          0.0,
+          0.06
+        ],
+        "averageTokens": 9030.0,
+        "documentSeconds": 57.8887829
+      },
+      "evidenceRefs": [
+        "benchmark/runs/v012-B00C-dev20/scores.json",
+        "benchmark/runs/v012-B00C-dev20/run.json"
+      ],
+      "note": "arm B00-C on dev tier; denominators are gold records, not attempts",
+      "source": "benchmark/reports/v012/text/TRACK_REPORT.json"
+    },
+    {
+      "trackId": "T1",
+      "capabilityId": "text_conditions_B01_dev",
+      "status": "measured",
+      "metrics": {
+        "conditionAccuracy": 0.4444444444444444,
+        "conditionMatched": 8,
+        "conditionTotal": 18,
+        "yieldAccuracy": 0.8333333333333334,
+        "yieldMatched": 5,
+        "yieldTotal": 6,
+        "qualifierPreservedRate": 0.8333333333333334,
+        "evidenceQuoteGrounding": 1.0,
+        "rawContractValid": 6,
+        "repairedContractValid": 6,
+        "scoredTasks": 6,
+        "scoredWithInvalidRepairedPackage": 0,
+        "documentBootstrap95CI": [
+          0.2222222222222222,
+          0.6111111111111112
+        ],
+        "averageTokens": 21604.166666666668,
+        "documentSeconds": 108.96145274999999
+      },
+      "evidenceRefs": [
+        "benchmark/runs/v012-B01-dfa-dev20/scores.json",
+        "benchmark/runs/v012-B01-dfa-dev20/run.json"
+      ],
+      "note": "arm B01 on dev tier; denominators are gold records, not attempts",
+      "source": "benchmark/reports/v012/text/TRACK_REPORT.json"
+    },
+    {
+      "trackId": "T1",
+      "capabilityId": "text_conditions_B02_dev",
+      "status": "measured",
+      "metrics": {
+        "conditionAccuracy": 0.53125,
+        "conditionMatched": 17,
+        "conditionTotal": 32,
+        "yieldAccuracy": 0.8333333333333334,
+        "yieldMatched": 10,
+        "yieldTotal": 12,
+        "qualifierPreservedRate": 0.8333333333333334,
+        "evidenceQuoteGrounding": 1.0,
+        "rawContractValid": 12,
+        "repairedContractValid": 12,
+        "scoredTasks": 12,
+        "scoredWithInvalidRepairedPackage": 0,
+        "documentBootstrap95CI": [
+          0.36363636363636365,
+          0.7
+        ],
+        "averageTokens": 34691.75,
+        "documentSeconds": 138.586529
+      },
+      "evidenceRefs": [
+        "benchmark/runs/v012-B02-dfa-dev20/scores.json",
+        "benchmark/runs/v012-B02-dfa-dev20/run.json"
+      ],
+      "note": "arm B02 on dev tier; denominators are gold records, not attempts",
+      "source": "benchmark/reports/v012/text/TRACK_REPORT.json"
+    },
+    {
+      "trackId": "T1",
+      "capabilityId": "text_conditions_B00_holdout",
+      "status": "measured",
+      "metrics": {
+        "conditionAccuracy": 0.06060606060606061,
+        "conditionMatched": 12,
+        "conditionTotal": 198,
+        "yieldAccuracy": 0.10227272727272728,
+        "yieldMatched": 9,
+        "yieldTotal": 88,
+        "qualifierPreservedRate": 0.10227272727272728,
+        "evidenceQuoteGrounding": 1.0,
+        "rawContractValid": 0,
+        "repairedContractValid": 78,
+        "scoredTasks": 84,
+        "scoredWithInvalidRepairedPackage": 6,
+        "documentBootstrap95CI": [
+          0.02,
+          0.1076923076923077
+        ],
+        "averageTokens": 10008.376470588235,
+        "documentSeconds": 83.23523564999999
+      },
+      "evidenceRefs": [
+        "benchmark/runs/v012-B00-holdout100/scores.json",
+        "benchmark/runs/v012-B00-holdout100/run.json"
+      ],
+      "note": "arm B00 on holdout tier; denominators are gold records, not attempts",
+      "source": "benchmark/reports/v012/text/TRACK_REPORT.json"
+    },
+    {
+      "trackId": "T2",
+      "capabilityId": "organic_synthesis_procedure_extraction",
+      "status": "blocked",
+      "metrics": {},
+      "evidenceRefs": [
+        "benchmark/reports/v012/access/reactionseek-zenodo.json"
+      ],
+      "note": "No reference answers could be verified because the source tier is absent, not because extraction failed.",
+      "source": "benchmark/reports/v012/text-t2/TRACK_REPORT.json"
+    },
+    {
+      "trackId": "T3",
+      "capabilityId": "molecular_connectivity",
+      "status": "measured",
+      "metrics": {
+        "connectivityExactMatch": 0.9130434782608695,
+        "matched": 168,
+        "matchable": 184,
+        "invalidSmilesRate": 0.015000000000000013
+      },
+      "evidenceRefs": [
+        "benchmark/runs/v012-molecule-vision-200/scores.json"
+      ],
+      "note": "Non-isomeric canonical-SMILES exact match against the dataset reference.",
+      "source": "benchmark/reports/v012/molecule/TRACK_REPORT.json"
+    },
+    {
+      "trackId": "T3",
+      "capabilityId": "stereo",
+      "status": "measured",
+      "metrics": {
+        "stereoAwareExactMatch": 0.7934782608695652,
+        "matched": 146,
+        "matchable": 184,
+        "connectivityCorrectButStereoWrong": 22
+      },
+      "evidenceRefs": [
+        "benchmark/runs/v012-molecule-vision-200/scores.json"
+      ],
+      "note": "Isomeric canonical-SMILES exact match; the gap to connectivity is the stereo-attribution loss on this corpus.",
+      "source": "benchmark/reports/v012/molecule/TRACK_REPORT.json"
+    },
+    {
+      "trackId": "T4",
+      "capabilityId": "reaction_topology",
+      "status": "open",
+      "metrics": {},
+      "evidenceRefs": [
+        "benchmark/reports/v012/access/vision-datasets.json"
+      ],
+      "note": "RxnScribe and U-RxnDiagram-15k are publicly reachable and pin-able, and the model route accepts image input (verified in benchmark/reports/v012/molecule/vision-model-probe.json), but no reaction-diagram task/annotations were downloaded or scored in V0.1.2.",
+      "source": "benchmark/reports/v012/diagram/TRACK_REPORT.json"
+    },
+    {
+      "trackId": "T5",
+      "capabilityId": "rgroup_reconstruction",
+      "status": "open",
+      "metrics": {},
+      "evidenceRefs": [
+        "benchmark/fixtures/rxnminer-silver-v012/manifest.json"
+      ],
+      "note": "54 candidate figures carry explicit Markush/dummy evidence, but no extraction was run.",
+      "source": "benchmark/reports/v012/autonomous/TRACK_REPORT.json"
+    },
+    {
+      "trackId": "T5",
+      "capabilityId": "autonomous_tool_generation",
+      "status": "blocked",
+      "metrics": {},
+      "evidenceRefs": [
+        "benchmark/runs/v012-autonomous-b03-smoke/raw/task_chemu-0000.json"
+      ],
+      "note": "The B03 arm never reached a model: its first three live attempts were rejected by the CLI (unknown option '--patch', returncode 1, ~1.35 s/task). After the launcher fix no further B03 run was executed.",
+      "source": "benchmark/reports/v012/autonomous/TRACK_REPORT.json"
+    },
+    {
+      "trackId": "T5",
+      "capabilityId": "validated_tool_reuse",
+      "status": "blocked",
+      "metrics": {},
+      "evidenceRefs": [
+        "benchmark/tool-registry/v012"
+      ],
+      "note": "No B03-generated tool passed a validation/regression cycle, so B04 remains blocked.",
+      "source": "benchmark/reports/v012/autonomous/TRACK_REPORT.json"
+    },
+    {
+      "trackId": "T6",
+      "capabilityId": "bibliographic_recovery",
+      "status": "measured",
+      "metrics": {
+        "papers": 15,
+        "doiResolved": 15,
+        "crossrefResolved": 15,
+        "openAccessStatusCounts": {
+          "closed": 12,
+          "green": 2,
+          "hybrid": 1
+        },
+        "candidateExperiments": 47
+      },
+      "evidenceRefs": [
+        "benchmark/fixtures/rph-v012/recovered/papers.json"
+      ],
+      "note": "All 15 papers resolved to DOI + Crossref/OpenAlex metadata with per-file hashes.",
+      "source": "benchmark/reports/v012/rph/TRACK_REPORT.json"
+    },
+    {
+      "trackId": "T6",
+      "capabilityId": "rph_ready",
+      "status": "blocked",
+      "metrics": {},
+      "evidenceRefs": [
+        "benchmark/reports/v012/rph/pdf-recovery.json",
+        "benchmark/reports/v012/rph/europepmc.json"
+      ],
+      "note": "PDFs obtained: 0; Europe PMC full-text XML obtained: 1. SI recovered: 0. Without SI the reported procedures/conditions cannot be verified against the workbook rows.",
+      "source": "benchmark/reports/v012/rph/TRACK_REPORT.json"
+    },
+    {
+      "trackId": "T7",
+      "capabilityId": "chemrxn_bench_official_score",
+      "status": "blocked",
+      "metrics": {},
+      "evidenceRefs": [
+        "benchmark/reports/v012/access/chemrxn-bench.json"
+      ],
+      "note": "No figure or reference file was accessed; no official score exists. The manual gate does not block T1-T6.",
+      "source": "benchmark/reports/v012/access/TRACK_REPORT.json"
+    }
+  ],
+  "coreCoverage": [
+    {
+      "capabilityId": "text_conditions",
+      "status": "open_no_track_measurement"
+    },
+    {
+      "capabilityId": "yield",
+      "status": "open_no_track_measurement"
+    },
+    {
+      "capabilityId": "molecular_connectivity",
+      "status": "reported"
+    },
+    {
+      "capabilityId": "stereo",
+      "status": "reported"
+    },
+    {
+      "capabilityId": "reaction_topology",
+      "status": "open_no_track_measurement"
+    },
+    {
+      "capabilityId": "multistep",
+      "status": "open_no_track_measurement"
+    },
+    {
+      "capabilityId": "rgroup",
+      "status": "open_no_track_measurement"
+    },
+    {
+      "capabilityId": "autonomous_tool_generation",
+      "status": "open_no_track_measurement"
+    },
+    {
+      "capabilityId": "tool_reuse",
+      "status": "open_no_track_measurement"
+    },
+    {
+      "capabilityId": "rph_ready",
+      "status": "open_no_track_measurement"
+    },
+    {
+      "capabilityId": "human_feedback",
+      "status": "open_no_track_measurement"
+    }
+  ],
+  "warning": "Statuses are track-reported measurements with evidence refs; absence is OPEN, never zero accuracy."
+}

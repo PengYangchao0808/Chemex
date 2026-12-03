@@ -1,0 +1,3369 @@
+{
+  "schemaVersion": "chemex-v013-condition-error-report/1.0.0",
+  "generatedAt": "2026-12-03T13:51:08Z",
+  "producedBy": "A1 Condition Optimization Agent (v0.1.3)",
+  "scope": {
+    "description": "Read-only condition-error analysis of the V0.1.2 dev runs; feeds the V0.1.3 condition work. Holdout papers are never loaded by this report.",
+    "runs": {
+      "O00": {
+        "runId": "v012-B02-dfa-dev20",
+        "configId": "B02",
+        "status": "ok",
+        "taskCount": 12,
+        "tasksOk": 12,
+        "tasksFailed": 0,
+        "startedAt": "2026-12-03T11:15:00Z",
+        "finishedAt": "2026-12-03T11:21:12Z",
+        "totalTokens": 416301,
+        "wallTimeSeconds": 1663.038
+      },
+      "CONTROL": {
+        "runId": "v012-B01-dfa-dev20",
+        "configId": "B01",
+        "status": "partial",
+        "taskCount": 12,
+        "tasksOk": 6,
+        "tasksFailed": 6,
+        "startedAt": "2026-12-03T11:15:37Z",
+        "finishedAt": "2026-12-03T11:25:07Z",
+        "totalTokens": 129625,
+        "wallTimeSeconds": 1307.537
+      }
+    },
+    "devTasks": [
+      "task_chemu-0000",
+      "task_chemu-0001",
+      "task_chemu-0002",
+      "task_chemu-0003",
+      "task_chemu-0004",
+      "task_chemu-0005",
+      "task_chemu-0006",
+      "task_chemu-0007",
+      "task_chemu-0024",
+      "task_chemu-0025",
+      "task_chemu-0026",
+      "task_chemu-0027"
+    ],
+    "paperIds": [
+      "chemu-0000",
+      "chemu-0001",
+      "chemu-0002",
+      "chemu-0003",
+      "chemu-0004",
+      "chemu-0005",
+      "chemu-0006",
+      "chemu-0007",
+      "chemu-0024",
+      "chemu-0025",
+      "chemu-0026",
+      "chemu-0027"
+    ],
+    "goldRef": "benchmark/fixtures/chemu-v012/gold-seed.json",
+    "goldSha256": "72b634d026e8a517a8d4e947b2b122b2ea3e70c027fec048e430e62ea85ce2ac",
+    "manifestRef": "benchmark/manifests/v012/text/chemu-dev.json",
+    "manifestSha256": "b54bc62f1820d71d07314f9a7e5e686a771fce6128ba18d0001e7c19aba0b0d8",
+    "baselineFreeze": "benchmark/reports/v013/baseline/freeze.json",
+    "baselineAggregateSha256": "a3dd5805044134f51d3eb9bc9b7ab3456234ed9405fd2903823f9c60292d52c6"
+  },
+  "method": {
+    "keying": "strict entryLabel match against the gold key, exactly like benchmark/score.py (no fallback pairing); fallback content comparison is diagnostic only",
+    "fieldUniverse": "temperature, time, solvent, concentration where gold reports them (32 gold condition fields over the 12 dev tasks: 11 temperature, 11 time, 10 solvent, 0 concentration)",
+    "comparison": "benchmark/scorers/fields.py measure_equal / solvent_equal / yield_matches",
+    "primaryCauseRule": "1) structural (no package -> COND_MISSING; no exact entry key -> COND_ALIGNMENT); 2) a prediction that is not normalized or deviates from another reported phase/role/entry is classed by that model-side cause; 3) a prediction faithful to the text while gold deviates or is unscoreable -> COND_GOLD_ERROR",
+    "blockingCauseRule": "the cause that must change for the field to score; differs from the primary cause when a systematic gold defect (RT value null) blocks a field that also carries a normalization defect",
+    "goldDefectRule": "COND_GOLD_ERROR is asserted only when the source text or the frozen scorer semantics prove it; each row carries the source slice",
+    "holdoutPolicy": "only paperIds chemu-0000..chemu-0007 and chemu-0024..chemu-0035 are indexed"
+  },
+  "taxonomy": {
+    "COND_MISSING": {
+      "definition": "The gold condition field has no counterpart at all: the task produced no ReviewPackage, or the paired experiment carries no value for the field.",
+      "detection": "prediction package/experiment absent, or field is null/empty while gold reports it",
+      "subReasons": [
+        "no_package_task_failed",
+        "field_absent"
+      ]
+    },
+    "COND_PHASE": {
+      "definition": "A condition that belongs to another experimental phase (preparation, addition, workup, purification, analysis) is reported as a reaction condition, or a reaction-phase condition is replaced by one from another phase.",
+      "detection": "source sentence carrying the predicted value is outside the reaction phase",
+      "subReasons": [
+        "purification_solvent",
+        "workup_solvent",
+        "analysis_condition",
+        "phase_span_selection"
+      ]
+    },
+    "COND_ROLE": {
+      "definition": "The value is a real condition of the entry but its role is wrong: reagent/catalyst reported as solvent (or the reverse), atmosphere as reagent, additive as solvent, etc.",
+      "detection": "predicted solvent/reagent slot contradicts the grammar of the sentence",
+      "subReasons": [
+        "reagent_as_solvent",
+        "solvent_as_reagent",
+        "catalyst_loading"
+      ]
+    },
+    "COND_ASSOCIATION": {
+      "definition": "A condition that belongs to a different experiment, entry, or reaction stage (inheritance bleed, multi-stage mixing) is attached to the scored experiment.",
+      "detection": "same document, same phase, but a different entry/stage owns the condition",
+      "subReasons": [
+        "stage_selection",
+        "entry_inheritance",
+        "neighbour_bleed"
+      ]
+    },
+    "COND_NORMALIZATION": {
+      "definition": "The field is present and points at the right source facts, but the measure is not normalized: operator/unit missing, convention token left raw, encoded raw corrupted, or a qualifier folded into the value.",
+      "detection": "normalize.py-type defect visible in the stored measure",
+      "subReasons": [
+        "operator_missing",
+        "unit_missing",
+        "raw_only_unparsed",
+        "encoding_corrupted"
+      ]
+    },
+    "COND_QUALIFIER": {
+      "definition": "The value is right but a reported qualifier is lost or re-interpreted: <, >, ~, range, about, scope (single_step/sequence), or not_reported/not_determined collapsed.",
+      "detection": "operator/range/scope differs while the numeric body matches",
+      "subReasons": [
+        "operator_lost",
+        "range_collapsed",
+        "scope_lost",
+        "not_reported_collapsed"
+      ]
+    },
+    "COND_ALIGNMENT": {
+      "definition": "The condition is extracted inside a package record whose entryLabel does not align with the gold key (e.g. 'Step 3' vs '3'), so every field of the entry is scored as missing.",
+      "detection": "a predicted experiment exists for the paper but no exact gold entryLabel match",
+      "subReasons": [
+        "entry_label_prefix",
+        "entry_label_case",
+        "entry_label_whitespace"
+      ]
+    },
+    "COND_GOLD_ERROR": {
+      "definition": "The reference itself is defective or unscoreable: duplicated mentions, a span from the wrong phase, an omitted solvent component, or a suppressed-convention measure the scorer cannot match. An agent cannot fix these.",
+      "detection": "prediction faithful to the text while gold deviates, or no prediction can match",
+      "subReasons": [
+        "rt_suppressed_value_unmatchable",
+        "duplicate_solvent_mentions",
+        "phase_span_selection",
+        "solvent_component_omitted",
+        "non_solvent_token",
+        "broken_span",
+        "multi_stage_under_represented"
+      ]
+    }
+  },
+  "denominators": {
+    "perRun": {
+      "O00": {
+        "conditionFieldsInFixedDenominator": 32,
+        "conditionErrors": 15,
+        "conditionMatchedFixedDenominator": 17,
+        "conditionAccuracyFixedDenominator": 0.53125,
+        "yieldObservationsInFixedDenominator": 12,
+        "yieldErrors": 2
+      },
+      "CONTROL": {
+        "conditionFieldsInFixedDenominator": 32,
+        "conditionErrors": 24,
+        "conditionMatchedFixedDenominator": 8,
+        "conditionAccuracyFixedDenominator": 0.25,
+        "yieldObservationsInFixedDenominator": 12,
+        "yieldErrors": 7
+      }
+    },
+    "note": "run-level score.json denominators shrink when tasks fail (B01 was scored on 18 fields, not 32); this report always uses the fixed 32-field gold denominator so runs are comparable. Yield denominator is always the 12 gold yield observations."
+  },
+  "rootCauseCounts": {
+    "perFieldErrors": 39,
+    "primary": {
+      "COND_ALIGNMENT": 6,
+      "COND_GOLD_ERROR": 10,
+      "COND_MISSING": 14,
+      "COND_NORMALIZATION": 7,
+      "COND_PHASE": 1,
+      "COND_ROLE": 1
+    },
+    "blocking": {
+      "COND_ALIGNMENT": 6,
+      "COND_GOLD_ERROR": 17,
+      "COND_MISSING": 14,
+      "COND_PHASE": 1,
+      "COND_ROLE": 1
+    },
+    "byRun": {
+      "O00": {
+        "fieldErrors": 15,
+        "primary": {
+          "COND_ALIGNMENT": 3,
+          "COND_GOLD_ERROR": 7,
+          "COND_NORMALIZATION": 3,
+          "COND_PHASE": 1,
+          "COND_ROLE": 1
+        },
+        "blocking": {
+          "COND_ALIGNMENT": 3,
+          "COND_GOLD_ERROR": 10,
+          "COND_PHASE": 1,
+          "COND_ROLE": 1
+        },
+        "byField": {
+          "temperature": {
+            "errors": 7,
+            "primary": {
+              "COND_ALIGNMENT": 1,
+              "COND_GOLD_ERROR": 3,
+              "COND_NORMALIZATION": 3
+            }
+          },
+          "time": {
+            "errors": 1,
+            "primary": {
+              "COND_ALIGNMENT": 1
+            }
+          },
+          "solvent": {
+            "errors": 7,
+            "primary": {
+              "COND_ALIGNMENT": 1,
+              "COND_GOLD_ERROR": 4,
+              "COND_PHASE": 1,
+              "COND_ROLE": 1
+            }
+          },
+          "concentration": {
+            "errors": 0,
+            "primary": {}
+          }
+        }
+      },
+      "CONTROL": {
+        "fieldErrors": 24,
+        "primary": {
+          "COND_ALIGNMENT": 3,
+          "COND_GOLD_ERROR": 3,
+          "COND_MISSING": 14,
+          "COND_NORMALIZATION": 4
+        },
+        "blocking": {
+          "COND_ALIGNMENT": 3,
+          "COND_GOLD_ERROR": 7,
+          "COND_MISSING": 14
+        },
+        "byField": {
+          "temperature": {
+            "errors": 11,
+            "primary": {
+              "COND_ALIGNMENT": 1,
+              "COND_GOLD_ERROR": 1,
+              "COND_MISSING": 5,
+              "COND_NORMALIZATION": 4
+            }
+          },
+          "time": {
+            "errors": 6,
+            "primary": {
+              "COND_ALIGNMENT": 1,
+              "COND_MISSING": 5
+            }
+          },
+          "solvent": {
+            "errors": 7,
+            "primary": {
+              "COND_ALIGNMENT": 1,
+              "COND_GOLD_ERROR": 2,
+              "COND_MISSING": 4
+            }
+          },
+          "concentration": {
+            "errors": 0,
+            "primary": {}
+          }
+        }
+      }
+    },
+    "byField": {
+      "temperature": {
+        "COND_ALIGNMENT": 2,
+        "COND_GOLD_ERROR": 4,
+        "COND_MISSING": 5,
+        "COND_NORMALIZATION": 7
+      },
+      "time": {
+        "COND_ALIGNMENT": 2,
+        "COND_MISSING": 5
+      },
+      "solvent": {
+        "COND_ALIGNMENT": 2,
+        "COND_GOLD_ERROR": 6,
+        "COND_MISSING": 4,
+        "COND_PHASE": 1,
+        "COND_ROLE": 1
+      },
+      "concentration": {}
+    },
+    "contributors": {
+      "COND_ASSOCIATION": 3,
+      "COND_GOLD_ERROR": 8,
+      "COND_NORMALIZATION": 2,
+      "COND_PHASE": 2
+    },
+    "interpretation": {
+      "agentActionablePrimary": 29,
+      "goldBlockedPrimary": 10,
+      "blockedByGoldOrScorer": 17,
+      "maxAchievableConditionAccuracy": {
+        "O00": 0.65625,
+        "CONTROL": 0.6875
+      },
+      "unmatchableFieldCount": {
+        "O00": 11,
+        "CONTROL": 10
+      },
+      "unmatchableFields": [
+        {
+          "run": "CONTROL",
+          "paperId": "chemu-0000",
+          "field": "temperature"
+        },
+        {
+          "run": "CONTROL",
+          "paperId": "chemu-0001",
+          "field": "solvent"
+        },
+        {
+          "run": "CONTROL",
+          "paperId": "chemu-0001",
+          "field": "temperature"
+        },
+        {
+          "run": "CONTROL",
+          "paperId": "chemu-0002",
+          "field": "temperature"
+        },
+        {
+          "run": "CONTROL",
+          "paperId": "chemu-0004",
+          "field": "solvent"
+        },
+        {
+          "run": "CONTROL",
+          "paperId": "chemu-0005",
+          "field": "solvent"
+        },
+        {
+          "run": "CONTROL",
+          "paperId": "chemu-0005",
+          "field": "temperature"
+        },
+        {
+          "run": "CONTROL",
+          "paperId": "chemu-0006",
+          "field": "temperature"
+        },
+        {
+          "run": "CONTROL",
+          "paperId": "chemu-0025",
+          "field": "temperature"
+        },
+        {
+          "run": "CONTROL",
+          "paperId": "chemu-0026",
+          "field": "temperature"
+        },
+        {
+          "run": "O00",
+          "paperId": "chemu-0000",
+          "field": "temperature"
+        },
+        {
+          "run": "O00",
+          "paperId": "chemu-0001",
+          "field": "solvent"
+        },
+        {
+          "run": "O00",
+          "paperId": "chemu-0001",
+          "field": "temperature"
+        },
+        {
+          "run": "O00",
+          "paperId": "chemu-0002",
+          "field": "temperature"
+        },
+        {
+          "run": "O00",
+          "paperId": "chemu-0004",
+          "field": "solvent"
+        },
+        {
+          "run": "O00",
+          "paperId": "chemu-0005",
+          "field": "solvent"
+        },
+        {
+          "run": "O00",
+          "paperId": "chemu-0005",
+          "field": "temperature"
+        },
+        {
+          "run": "O00",
+          "paperId": "chemu-0006",
+          "field": "temperature"
+        },
+        {
+          "run": "O00",
+          "paperId": "chemu-0007",
+          "field": "solvent"
+        },
+        {
+          "run": "O00",
+          "paperId": "chemu-0025",
+          "field": "temperature"
+        },
+        {
+          "run": "O00",
+          "paperId": "chemu-0026",
+          "field": "temperature"
+        }
+      ]
+    }
+  },
+  "perFieldErrors": [
+    {
+      "id": "O00:chemu-0000:temperature",
+      "run": "O00",
+      "paperId": "chemu-0000",
+      "taskId": "task_chemu-0000",
+      "field": "temperature",
+      "gold": {
+        "raw": "RT",
+        "value": null,
+        "operator": "~",
+        "unit": "°C",
+        "range": null
+      },
+      "goldEntry": "194",
+      "predictedEntry": "194",
+      "predicted": {
+        "raw": "RT",
+        "value": 25,
+        "operator": "~",
+        "unit": "°C",
+        "range": null
+      },
+      "scorerReason": "value missing",
+      "sourceEvidence": {
+        "text": "RT",
+        "start": 298,
+        "end": 300,
+        "slice": "RT",
+        "context": "m Example 243A were dissolved in 40 ml of dioxane, and 461 mg (2.76 mmol) of CDI were added. The mixture was stirred at RT for 16 h. The reaction solution was then concentrated on a rotary evaporator. The residue was dissolved in 15 ml of DMS"
+      },
+      "predictionEvidence": [
+        {
+          "quote": "3-Isobutyl-5-methyl-1-(oxetan-2-ylmethyl)-6-[(2-oxoimidazolidin-1-yl)methyl]thieno[2,3-d]pyrimidine-2,4(1H,3H)-dione (racemate)",
+          "anchor": {
+            "sourcePath": "benchmark/fixtures/chemu-v012/source/chemu-0000.txt",
+            "entry": "194"
+          }
+        },
+        {
+          "quote": "813 mg (1.84 mmol) of the compound from Example 243A were dissolved in 40 ml of dioxane, and 461 mg (2.76 mmol) of CDI were added. The mixture was stirred at RT for 16 h.",
+          "anchor": {
+            "sourcePath": "benchmark/fixtures/chemu-v012/source/chemu-0000.txt",
+            "entry": "194"
+          }
+        },
+        {
+          "quote": "Combination of the product fractions and freeze-drying gave 383 mg (42% of theory) of the title compound",
+          "anchor": {
+            "sourcePath": "benchmark/fixtures/chemu-v012/source/chemu-0000.txt",
+            "entry": "194"
+          }
+        }
+      ],
+      "primaryCause": "COND_GOLD_ERROR",
+      "blockingCause": "COND_GOLD_ERROR",
+      "subReason": "rt_suppressed_value_unmatchable",
+      "note": "Prediction reports RT with the documented 25 C convention (operator '~', unit C); gold stores RT with value null ('suppressedConvention'). measure_equal rejects any '~' with a null value, so even a byte-identical prediction fails. Systematic: every RT gold in dev is unmatchable.",
+      "contributors": []
+    },
+    {
+      "id": "O00:chemu-0000:solvent",
+      "run": "O00",
+      "paperId": "chemu-0000",
+      "taskId": "task_chemu-0000",
+      "field": "solvent",
+      "gold": [
+        "dioxane"
+      ],
+      "goldEntry": "194",
+      "predictedEntry": "194",
+      "predicted": [
+        "dioxane",
+        "DMSO"
+      ],
+      "scorerReason": "['dioxane', 'dmso'] != gold ['dioxane']",
+      "sourceEvidence": {
+        "text": "dioxane",
+        "start": 220,
+        "end": 227,
+        "slice": "dioxane",
+        "context": "]pyrimidine-2,4(1H,3H)-dione (racemate)\n813 mg (1.84 mmol) of the compound from Example 243A were dissolved in 40 ml of dioxane, and 461 mg (2.76 mmol) of CDI were added. The mixture was stirred at RT for 16 h. The reaction solution was then conce"
+      },
+      "predictionEvidence": [
+        {
+          "quote": "3-Isobutyl-5-methyl-1-(oxetan-2-ylmethyl)-6-[(2-oxoimidazolidin-1-yl)methyl]thieno[2,3-d]pyrimidine-2,4(1H,3H)-dione (racemate)",
+          "anchor": {
+            "sourcePath": "benchmark/fixtures/chemu-v012/source/chemu-0000.txt",
+            "entry": "194"
+          }
+        },
+        {
+          "quote": "813 mg (1.84 mmol) of the compound from Example 243A were dissolved in 40 ml of dioxane, and 461 mg (2.76 mmol) of CDI were added. The mixture was stirred at RT for 16 h.",
+          "anchor": {
+            "sourcePath": "benchmark/fixtures/chemu-v012/source/chemu-0000.txt",
+            "entry": "194"
+          }
+        },
+        {
+          "quote": "Combination of the product fractions and freeze-drying gave 383 mg (42% of theory) of the title compound",
+          "anchor": {
+            "sourcePath": "benchmark/fixtures/chemu-v012/source/chemu-0000.txt",
+            "entry": "194"
+          }
+        }
+      ],
+      "primaryCause": "COND_PHASE",
+      "blockingCause": "COND_PHASE",
+      "subReason": "purification_solvent",
+      "note": "DMSO is not the reaction solvent: the source dissolves the concentrated residue in DMSO before preparative HPLC ('purified by means of preparative HPLC'). A purification-phase solvent was added to the reaction solvent list. The DMSO sentence is also not anchored by the predicted evidence refs.",
+      "contributors": [
+        {
+          "code": "COND_ASSOCIATION",
+          "side": "prediction",
+          "note": "the extra solvent is associated with the HPLC purification step, not with Example 194"
+        }
+      ]
+    },
+    {
+      "id": "O00:chemu-0001:temperature",
+      "run": "O00",
+      "paperId": "chemu-0001",
+      "taskId": "task_chemu-0001",
+      "field": "temperature",
+      "gold": {
+        "raw": "room temperature",
+        "value": null,
+        "operator": "~",
+        "unit": "°C",
+        "range": null
+      },
+      "goldEntry": "16.8",
+      "predictedEntry": "16.8",
+      "predicted": {
+        "raw": "room temperature",
+        "value": null,
+        "operator": null,
+        "unit": null,
+        "range": null
+      },
+      "scorerReason": "operator 'not_reported' != gold '~'",
+      "sourceEvidence": {
+        "text": "room temperature",
+        "start": 374,
+        "end": 390,
+        "slice": "room temperature",
+        "context": "dro-2H-pyrimidin-1-yl]-methyl acetate in 15 ml of tetrahydrofuran and 3 mL of water. The reaction mixture is stirred at room temperature for 2 hours, and then adjusted to pH6 by adding 4 ml of 1N aqueous solution of acetic acid. The product is extracted wi"
+      },
+      "predictionEvidence": [
+        {
+          "quote": "The reaction mixture is stirred at room temperature for 2 hours",
+          "anchor": {
+            "sourcePath": "benchmark/fixtures/chemu-v012/source/chemu-0001.txt",
+            "entry": "16.8"
+          }
+        },
+        {
+          "quote": "in 15 ml of tetrahydrofuran and 3 mL of water",
+          "anchor": {
+            "sourcePath": "benchmark/fixtures/chemu-v012/source/chemu-0001.txt",
+            "entry": "16.8"
+          }
+        }
+      ],
+      "primaryCause": "COND_NORMALIZATION",
+      "blockingCause": "COND_GOLD_ERROR",
+      "subReason": "operator_missing",
+      "note": "Prediction keeps raw 'room temperature' but leaves value/operator/unit null; the scorer therefore reads operator not_reported. normalize.py temperature would emit operator '~', unit C (and the 25 C convention). Even a correct normalization cannot match the gold RT null value (see systematic gold defect), so the blocking cause stays GOLD_ERROR.",
+      "contributors": [
+        {
+          "code": "COND_GOLD_ERROR",
+          "side": "gold",
+          "note": "RT stored with value null and operator '~'; measure_equal cannot match it"
+        }
+      ]
+    },
+    {
+      "id": "O00:chemu-0001:solvent",
+      "run": "O00",
+      "paperId": "chemu-0001",
+      "taskId": "task_chemu-0001",
+      "field": "solvent",
+      "gold": [
+        "tetrahydrofuran"
+      ],
+      "goldEntry": "16.8",
+      "predictedEntry": "16.8",
+      "predicted": [
+        "tetrahydrofuran",
+        "water"
+      ],
+      "scorerReason": "['tetrahydrofuran', 'water'] != gold ['tetrahydrofuran']",
+      "sourceEvidence": {
+        "text": "tetrahydrofuran",
+        "start": 304,
+        "end": 319,
+        "slice": "tetrahydrofuran",
+        "context": "5 mg (1.5 mmol) of [5-(2,3-difluorophenyl)-3-methyl-2,4-dioxo-3,4-dihydro-2H-pyrimidin-1-yl]-methyl acetate in 15 ml of tetrahydrofuran and 3 mL of water. The reaction mixture is stirred at room temperature for 2 hours, and then adjusted to pH6 by adding "
+      },
+      "predictionEvidence": [
+        {
+          "quote": "The reaction mixture is stirred at room temperature for 2 hours",
+          "anchor": {
+            "sourcePath": "benchmark/fixtures/chemu-v012/source/chemu-0001.txt",
+            "entry": "16.8"
+          }
+        },
+        {
+          "quote": "in 15 ml of tetrahydrofuran and 3 mL of water",
+          "anchor": {
+            "sourcePath": "benchmark/fixtures/chemu-v012/source/chemu-0001.txt",
+            "entry": "16.8"
+          }
+        }
+      ],
+      "primaryCause": "COND_GOLD_ERROR",
+      "blockingCause": "COND_GOLD_ERROR",
+      "subReason": "solvent_component_omitted",
+      "note": "Source reports the reaction medium as '15 ml of tetrahydrofuran and 3 mL of water'; both runs report THF + water. Gold lists only tetrahydrofuran: the second solvent component was omitted. Prediction is faithful to the text.",
+      "contributors": []
+    },
+    {
+      "id": "O00:chemu-0002:temperature",
+      "run": "O00",
+      "paperId": "chemu-0002",
+      "taskId": "task_chemu-0002",
+      "field": "temperature",
+      "gold": {
+        "raw": "room temperature",
+        "value": null,
+        "operator": "~",
+        "unit": "°C",
+        "range": null
+      },
+      "goldEntry": "3",
+      "predictedEntry": "3",
+      "predicted": {
+        "raw": "80°C",
+        "value": 80,
+        "operator": "=",
+        "unit": "°C",
+        "range": null
+      },
+      "scorerReason": "operator '=' != gold '~'",
+      "sourceEvidence": {
+        "text": "room temperature",
+        "start": 399,
+        "end": 415,
+        "slice": "room temperature",
+        "context": "thesized in step 2, and hydrazine monohydrate (2.554 mL, 52.554 mmol) were dissolved in ethanol (20 mL)/water (5 mL) at room temperature, and the solution was stirred at 80°C for 5 hours, and then cooled to room temperature to terminate the reaction. The r"
+      },
+      "predictionEvidence": [
+        {
+          "quote": "Methyl 4-((N-(3-chloro-4-fluorophenyl)-1,1-dioxidotetrahydro-2H-thiopyran-4-carboxamido)methyl)-3-fluorobenzoate (1.240 g, 2.628 mmol), synthesized in step 2, and hydrazine monohydrate (2.554 mL, 52.554 mmol) were dissolved in ethanol (20 mL)/water (5 mL) at room temperature",
+          "anchor": {
+            "sourcePath": "benchmark/fixtures/chemu-v012/source/chemu-0002.txt",
+            "entry": "3"
+          }
+        },
+        {
+          "quote": "and the solution was stirred at 80°C for 5 hours",
+          "anchor": {
+            "sourcePath": "benchmark/fixtures/chemu-v012/source/chemu-0002.txt",
+            "entry": "3"
+          }
+        }
+      ],
+      "primaryCause": "COND_GOLD_ERROR",
+      "blockingCause": "COND_GOLD_ERROR",
+      "subReason": "phase_span_selection",
+      "note": "Text: substrates 'were dissolved in ethanol (20 mL)/water (5 mL) at room temperature, and the solution was stirred at 80C for 5 hours'. Gold annotated the dissolution temperature (room temperature, also RT-null) while the reaction temperature is 80 C; the prediction reports 80 C and the gold time (5 hours) was taken from the reaction clause, so the gold record mixes phases.",
+      "contributors": [
+        {
+          "code": "COND_PHASE",
+          "side": "gold",
+          "note": "gold temperature span is the preparation/dissolution clause, not the reaction clause"
+        }
+      ]
+    },
+    {
+      "id": "O00:chemu-0004:solvent",
+      "run": "O00",
+      "paperId": "chemu-0004",
+      "taskId": "task_chemu-0004",
+      "field": "solvent",
+      "gold": [
+        "THF",
+        "THF"
+      ],
+      "goldEntry": "2",
+      "predictedEntry": "2",
+      "predicted": [
+        "THF"
+      ],
+      "scorerReason": "['thf'] != gold ['thf', 'thf']",
+      "sourceEvidence": {
+        "text": "THF",
+        "start": 360,
+        "end": 363,
+        "slice": "THF",
+        "context": "dioxolan-4-yl)methoxy)-1,6-naphthyridin-4(1H)-one (2.9 g, 4.83 mmol) in THF (20 ml) was added a 1 M solution of TBAF in THF (7.25 ml, 7.25 mmol) at 0° C. The reaction was stirred at 0° C. for 1 hour. It was quenched with water and diluted in E"
+      },
+      "predictionEvidence": [
+        {
+          "quote": "Step 2: 8-Chloro-1-(2,6-dichlorophenyl)-5-((2,2-dimethyl-1,3-dioxolan-4-yl)methoxy)-2-(hydroxymethyl)-1,6-naphthyridin-4(1H)-one",
+          "anchor": {
+            "sourcePath": "benchmark/fixtures/chemu-v012/source/chemu-0004.txt",
+            "entry": "2"
+          }
+        },
+        {
+          "quote": "To a solution of 2-(((tert-butyldimethylsilyl)oxy)methyl)-8-chloro-1-(2,6-dichlorophenyl)-5-((2,2-dimethyl-1,3-dioxolan-4-yl)methoxy)-1,6-naphthyridin-4(1H)-one (2.9 g, 4.83 mmol) in THF (20 ml) was added a 1 M solution of TBAF in THF (7.25 ml, 7.25 mmol) at 0° C.",
+          "anchor": {
+            "sourcePath": "benchmark/fixtures/chemu-v012/source/chemu-0004.txt",
+            "entry": "2"
+          }
+        },
+        {
+          "quote": "The reaction was stirred at 0° C. for 1 hour.",
+          "anchor": {
+            "sourcePath": "benchmark/fixtures/chemu-v012/source/chemu-0004.txt",
+            "entry": "2"
+          }
+        }
+      ],
+      "primaryCause": "COND_GOLD_ERROR",
+      "blockingCause": "COND_GOLD_ERROR",
+      "subReason": "duplicate_solvent_mentions",
+      "note": "Gold solvent is ['THF','THF'] because the gold annotation counts both THF mentions (substrate solution and 1 M TBAF in THF). solvent_equal compares sorted lists exactly, so a correct deduplicated ['THF'] can never match. Duplicate-mention gold defect.",
+      "contributors": []
+    },
+    {
+      "id": "O00:chemu-0005:temperature",
+      "run": "O00",
+      "paperId": "chemu-0005",
+      "taskId": "task_chemu-0005",
+      "field": "temperature",
+      "gold": {
+        "raw": "room temperature",
+        "value": null,
+        "operator": "~",
+        "unit": "°C",
+        "range": null
+      },
+      "goldEntry": "2",
+      "predictedEntry": "2",
+      "predicted": {
+        "raw": "room temperature",
+        "value": null,
+        "operator": "~",
+        "unit": null,
+        "range": null
+      },
+      "scorerReason": "value missing",
+      "sourceEvidence": {
+        "text": "room temperature",
+        "start": 455,
+        "end": 471,
+        "slice": "room temperature",
+        "context": "dded with a solution of di-tert-butyldicarbonate (1.13 g, 5.18 mmol) in DCM (5 mL). The reaction mixture was stirred at room temperature for 16 hours. The solvent was evaporated under reduced pressure and the residue purified by flash column chromatography"
+      },
+      "predictionEvidence": [
+        {
+          "quote": "(2.65 g, 4.33 mmol) in DCM (25 mL)",
+          "anchor": {
+            "sourcePath": "benchmark/fixtures/chemu-v012/source/chemu-0005.txt",
+            "entry": "2"
+          }
+        },
+        {
+          "quote": "The reaction mixture was stirred at room temperature for 16 hours.",
+          "anchor": {
+            "sourcePath": "benchmark/fixtures/chemu-v012/source/chemu-0005.txt",
+            "entry": "2"
+          }
+        }
+      ],
+      "primaryCause": "COND_NORMALIZATION",
+      "blockingCause": "COND_GOLD_ERROR",
+      "subReason": "unit_missing",
+      "note": "Prediction keeps raw 'room temperature' with operator '~' but unit null; gold RT also has value null. Unit presence differs *and* the gold measure is unmatchable. Blocking cause: gold RT null.",
+      "contributors": [
+        {
+          "code": "COND_GOLD_ERROR",
+          "side": "gold",
+          "note": "RT value null cannot be matched"
+        }
+      ]
+    },
+    {
+      "id": "O00:chemu-0005:solvent",
+      "run": "O00",
+      "paperId": "chemu-0005",
+      "taskId": "task_chemu-0005",
+      "field": "solvent",
+      "gold": [
+        "DCM",
+        "DCM"
+      ],
+      "goldEntry": "2",
+      "predictedEntry": "2",
+      "predicted": [
+        "DCM"
+      ],
+      "scorerReason": "['dcm'] != gold ['dcm', 'dcm']",
+      "sourceEvidence": {
+        "text": "DCM",
+        "start": 407,
+        "end": 410,
+        "slice": "DCM",
+        "context": "1H)-one (2.65 g, 4.33 mmol) in DCM (25 mL) was added with a solution of di-tert-butyldicarbonate (1.13 g, 5.18 mmol) in DCM (5 mL). The reaction mixture was stirred at room temperature for 16 hours. The solvent was evaporated under reduced pre"
+      },
+      "predictionEvidence": [
+        {
+          "quote": "(2.65 g, 4.33 mmol) in DCM (25 mL)",
+          "anchor": {
+            "sourcePath": "benchmark/fixtures/chemu-v012/source/chemu-0005.txt",
+            "entry": "2"
+          }
+        },
+        {
+          "quote": "The reaction mixture was stirred at room temperature for 16 hours.",
+          "anchor": {
+            "sourcePath": "benchmark/fixtures/chemu-v012/source/chemu-0005.txt",
+            "entry": "2"
+          }
+        }
+      ],
+      "primaryCause": "COND_GOLD_ERROR",
+      "blockingCause": "COND_GOLD_ERROR",
+      "subReason": "duplicate_solvent_mentions",
+      "note": "Gold solvent ['DCM','DCM'] duplicates the two DCM mentions; the prediction correctly deduplicates to ['DCM'] and is scored wrong.",
+      "contributors": []
+    },
+    {
+      "id": "O00:chemu-0006:temperature",
+      "run": "O00",
+      "paperId": "chemu-0006",
+      "taskId": "task_chemu-0006",
+      "field": "temperature",
+      "gold": {
+        "raw": "room temperature",
+        "value": null,
+        "operator": "~",
+        "unit": "°C",
+        "range": null
+      },
+      "goldEntry": "4",
+      "predictedEntry": "4",
+      "predicted": {
+        "raw": "under reflux",
+        "value": null,
+        "operator": null,
+        "unit": null,
+        "range": null
+      },
+      "scorerReason": "operator 'not_reported' != gold '~'",
+      "sourceEvidence": {
+        "text": "room temperature",
+        "start": 313,
+        "end": 329,
+        "slice": "room temperature",
+        "context": "327 mmol), synthesized in step 3, and hydrazine monohydrate (0.079 mL, 1.633 mmol) were dissolved in ethanol (10 mL) at room temperature, and the solution was heated under reflux for 12 hours, and then cooled to room temperature to terminate the reaction. "
+      },
+      "predictionEvidence": [
+        {
+          "quote": "Methyl 6-((1-methyl-N-phenylpiperidine-4-carboxamido)methyl)nicotinate (0.120 g, 0.327 mmol), synthesized in step 3, and hydrazine monohydrate (0.079 mL, 1.633 mmol) were dissolved in ethanol (10 mL) at room temperature, and the solution was heated under reflux for 12 hours, and then cooled to room temperature to terminate the reaction.",
+          "anchor": {
+            "sourcePath": "benchmark/fixtures/chemu-v012/source/chemu-0006.txt",
+            "entry": "4"
+          }
+        }
+      ],
+      "primaryCause": "COND_GOLD_ERROR",
+      "blockingCause": "COND_GOLD_ERROR",
+      "subReason": "phase_span_selection",
+      "note": "Text dissolves the substrates 'at room temperature' and then 'heated under reflux for 12 hours'. Gold annotated the dissolution RT; the prediction reports 'under reflux' (reaction phase). The prediction is a legitimate reported reaction condition, and the gold RT value is also null, so the gold record is the blocking defect.",
+      "contributors": [
+        {
+          "code": "COND_NORMALIZATION",
+          "side": "prediction",
+          "note": "'under reflux' is stored raw-only (no operator/unit); normalize.py does not accept the 'under reflux' preposition form, only 'reflux'"
+        },
+        {
+          "code": "COND_PHASE",
+          "side": "gold",
+          "note": "gold picked the dissolution temperature, prediction picked the reflux temperature"
+        }
+      ]
+    },
+    {
+      "id": "O00:chemu-0007:solvent",
+      "run": "O00",
+      "paperId": "chemu-0007",
+      "taskId": "task_chemu-0007",
+      "field": "solvent",
+      "gold": [
+        "tetrahydrofuran",
+        "tetrahydrofuran",
+        "tetrahydrofuran"
+      ],
+      "goldEntry": "8",
+      "predictedEntry": "8",
+      "predicted": [
+        "tetrahydrofuran"
+      ],
+      "scorerReason": "['tetrahydrofuran'] != gold ['tetrahydrofuran', 'tetrahydrofuran', 'tetrahydrofuran']",
+      "sourceEvidence": {
+        "text": "tetrahydrofuran",
+        "start": 484,
+        "end": 499,
+        "slice": "tetrahydrofuran",
+        "context": "s stirred at the same temperature for 1 hour. A solution of 1-ethyl-1H-imidazole-2-carbaldehyde (0.262 g, 2.12 mmol) in tetrahydrofuran (2.8 mL) was added to the reaction liquid. The reaction liquid was stirred for 1 hour and then stirred at 0°C for furth"
+      },
+      "predictionEvidence": [
+        {
+          "quote": "(Example 8) Synthesis of 1-(4-(dimethylamino)piperidin-1-yl)-3-(1-ethyl-1H-imidazol-2-yl)-3-hydroxypropan-1-one:",
+          "anchor": {
+            "sourcePath": "benchmark/fixtures/chemu-v012/source/chemu-0007.txt",
+            "entry": "8"
+          }
+        },
+        {
+          "quote": "at -78°C and the reaction liquid was stirred at the same temperature for 1 hour",
+          "anchor": {
+            "sourcePath": "benchmark/fixtures/chemu-v012/source/chemu-0007.txt",
+            "entry": "8"
+          }
+        },
+        {
+          "quote": "(0.221 g, 0.751 mmol, 43%)",
+          "anchor": {
+            "sourcePath": "benchmark/fixtures/chemu-v012/source/chemu-0007.txt",
+            "entry": "8"
+          }
+        }
+      ],
+      "primaryCause": "COND_GOLD_ERROR",
+      "blockingCause": "COND_GOLD_ERROR",
+      "subReason": "duplicate_solvent_mentions",
+      "note": "Gold solvent repeats tetrahydrofuran three times (LDA solution, substrate solution, aldehyde solution). The prediction deduplicates to one THF and is scored wrong.",
+      "contributors": []
+    },
+    {
+      "id": "O00:chemu-0025:temperature",
+      "run": "O00",
+      "paperId": "chemu-0025",
+      "taskId": "task_chemu-0025",
+      "field": "temperature",
+      "gold": {
+        "raw": "room temperature",
+        "value": null,
+        "operator": "~",
+        "unit": "°C",
+        "range": null
+      },
+      "goldEntry": "3",
+      "predictedEntry": "Step 3",
+      "predicted": {
+        "raw": "85° C.",
+        "value": 85,
+        "operator": "=",
+        "unit": "°C",
+        "range": null
+      },
+      "scorerReason": "missing_prediction",
+      "sourceEvidence": {
+        "text": "room temperature",
+        "start": 493,
+        "end": 509,
+        "slice": "room temperature",
+        "context": "yborohydride (1.23 g, 5.84 mmol) and N-(2-aminoethyl)acetamide (740 mg, 7.32 mmol). The reaction mixture was stirred at room temperature for 20 min then at 85° C. for 3 h. The reaction mixture was poured in to ice cold water and acidified with 1N HCl to pH"
+      },
+      "predictionEvidence": [
+        {
+          "quote": "The reaction mixture was stirred at room temperature for 20 min then at 85° C. for 3 h.",
+          "anchor": {
+            "sourcePath": "benchmark/fixtures/chemu-v012/source/chemu-0025.txt",
+            "entry": "Step 3"
+          }
+        },
+        {
+          "quote": "in 1,2-dichloroethane (10 mL)",
+          "anchor": {
+            "sourcePath": "benchmark/fixtures/chemu-v012/source/chemu-0025.txt",
+            "entry": "Step 3"
+          }
+        },
+        {
+          "quote": "6,6'-(((2,2'-dimethyl-[1,1'-biphenyl]-3,3'-diyl)bis(methylene))bis(oxy))bis(2-methoxynicotinaldehyde)",
+          "anchor": {
+            "sourcePath": "benchmark/fixtures/chemu-v012/source/chemu-0025.txt",
+            "entry": "Step 3"
+          }
+        }
+      ],
+      "primaryCause": "COND_ALIGNMENT",
+      "blockingCause": "COND_ALIGNMENT",
+      "subReason": "entry_label_prefix",
+      "note": "Package entryLabel 'Step 3' does not match gold key '3', so the record is scored as a missing prediction. The package also chose the second reaction stage (85 C, 3 h) while gold records the first stage (room temperature, 20 min) of the two-stage 'stirred at room temperature for 20 min then at 85 C for 3 h'.",
+      "contributors": [
+        {
+          "code": "COND_ASSOCIATION",
+          "side": "prediction",
+          "note": "stage 2 condition attached to an entry whose gold condition is stage 1"
+        },
+        {
+          "code": "COND_GOLD_ERROR",
+          "side": "gold",
+          "note": "gold represents only one stage of a two-stage reaction and gives no stage field"
+        }
+      ]
+    },
+    {
+      "id": "O00:chemu-0025:time",
+      "run": "O00",
+      "paperId": "chemu-0025",
+      "taskId": "task_chemu-0025",
+      "field": "time",
+      "gold": {
+        "raw": "20 min",
+        "value": 0.3333333333,
+        "operator": "=",
+        "unit": "h",
+        "range": null
+      },
+      "goldEntry": "3",
+      "predictedEntry": "Step 3",
+      "predicted": {
+        "raw": "3 h",
+        "value": 3,
+        "operator": "=",
+        "unit": "h",
+        "range": null
+      },
+      "scorerReason": "missing_prediction",
+      "sourceEvidence": {
+        "text": "20 min",
+        "start": 514,
+        "end": 520,
+        "slice": "20 min",
+        "context": " 5.84 mmol) and N-(2-aminoethyl)acetamide (740 mg, 7.32 mmol). The reaction mixture was stirred at room temperature for 20 min then at 85° C. for 3 h. The reaction mixture was poured in to ice cold water and acidified with 1N HCl to pH ˜3 and ext"
+      },
+      "predictionEvidence": [
+        {
+          "quote": "The reaction mixture was stirred at room temperature for 20 min then at 85° C. for 3 h.",
+          "anchor": {
+            "sourcePath": "benchmark/fixtures/chemu-v012/source/chemu-0025.txt",
+            "entry": "Step 3"
+          }
+        },
+        {
+          "quote": "in 1,2-dichloroethane (10 mL)",
+          "anchor": {
+            "sourcePath": "benchmark/fixtures/chemu-v012/source/chemu-0025.txt",
+            "entry": "Step 3"
+          }
+        },
+        {
+          "quote": "6,6'-(((2,2'-dimethyl-[1,1'-biphenyl]-3,3'-diyl)bis(methylene))bis(oxy))bis(2-methoxynicotinaldehyde)",
+          "anchor": {
+            "sourcePath": "benchmark/fixtures/chemu-v012/source/chemu-0025.txt",
+            "entry": "Step 3"
+          }
+        }
+      ],
+      "primaryCause": "COND_ALIGNMENT",
+      "blockingCause": "COND_ALIGNMENT",
+      "subReason": "entry_label_prefix",
+      "note": "Same entry-label misalignment ('Step 3' vs '3'). Content: prediction 3 h (stage 2) vs gold 20 min (stage 1) of the two-stage reaction.",
+      "contributors": [
+        {
+          "code": "COND_ASSOCIATION",
+          "side": "prediction",
+          "note": "stage-2 time vs gold stage-1 time"
+        }
+      ]
+    },
+    {
+      "id": "O00:chemu-0025:solvent",
+      "run": "O00",
+      "paperId": "chemu-0025",
+      "taskId": "task_chemu-0025",
+      "field": "solvent",
+      "gold": [
+        "1,2-dichloroethane"
+      ],
+      "goldEntry": "3",
+      "predictedEntry": "Step 3",
+      "predicted": [
+        "1,2-dichloroethane"
+      ],
+      "scorerReason": "missing_prediction",
+      "sourceEvidence": {
+        "text": "1,2-dichloroethane",
+        "start": 320,
+        "end": 338,
+        "slice": "1,2-dichloroethane",
+        "context": "(((2,2'-dimethyl-[1,1'-biphenyl]-3,3'-diyl)bis(methylene))bis(oxy))bis(2-methoxynicotinaldehyde) (750 mg, 1.46 mmol) in 1,2-dichloroethane (10 mL) was added sodium triacetoxyborohydride (1.23 g, 5.84 mmol) and N-(2-aminoethyl)acetamide (740 mg, 7.32 mmol). T"
+      },
+      "predictionEvidence": [
+        {
+          "quote": "The reaction mixture was stirred at room temperature for 20 min then at 85° C. for 3 h.",
+          "anchor": {
+            "sourcePath": "benchmark/fixtures/chemu-v012/source/chemu-0025.txt",
+            "entry": "Step 3"
+          }
+        },
+        {
+          "quote": "in 1,2-dichloroethane (10 mL)",
+          "anchor": {
+            "sourcePath": "benchmark/fixtures/chemu-v012/source/chemu-0025.txt",
+            "entry": "Step 3"
+          }
+        },
+        {
+          "quote": "6,6'-(((2,2'-dimethyl-[1,1'-biphenyl]-3,3'-diyl)bis(methylene))bis(oxy))bis(2-methoxynicotinaldehyde)",
+          "anchor": {
+            "sourcePath": "benchmark/fixtures/chemu-v012/source/chemu-0025.txt",
+            "entry": "Step 3"
+          }
+        }
+      ],
+      "primaryCause": "COND_ALIGNMENT",
+      "blockingCause": "COND_ALIGNMENT",
+      "subReason": "entry_label_prefix",
+      "note": "Same entry-label misalignment ('Step 3' vs '3'); the solvent content (1,2-dichloroethane) agrees with gold, so alignment alone loses the field.",
+      "contributors": []
+    },
+    {
+      "id": "O00:chemu-0026:temperature",
+      "run": "O00",
+      "paperId": "chemu-0026",
+      "taskId": "task_chemu-0026",
+      "field": "temperature",
+      "gold": {
+        "raw": "RT",
+        "value": null,
+        "operator": "~",
+        "unit": "°C",
+        "range": null
+      },
+      "goldEntry": "15A",
+      "predictedEntry": "15A",
+      "predicted": {
+        "raw": "RT",
+        "value": null,
+        "operator": null,
+        "unit": null,
+        "range": null
+      },
+      "scorerReason": "operator 'not_reported' != gold '~'",
+      "sourceEvidence": {
+        "text": "RT",
+        "start": 294,
+        "end": 296,
+        "slice": "RT",
+        "context": "solution of 5.0 g (11.2 mmol) of the compound from Ex. 10A in 225 ml of dichloromethane, and the mixture was stirred at RT for 2 h. The reaction mixture was then concentrated to dryness on a rotary evaporator. The remaining residue was stirre"
+      },
+      "predictionEvidence": [
+        {
+          "quote": "75 ml of trifluoroacetic acid were added to a solution of 5.0 g (11.2 mmol) of the compound from Ex. 10A in 225 ml of dichloromethane, and the mixture was stirred at RT for 2 h.",
+          "anchor": {
+            "sourcePath": "benchmark/fixtures/chemu-v012/source/chemu-0026.txt",
+            "entry": "15A"
+          }
+        }
+      ],
+      "primaryCause": "COND_NORMALIZATION",
+      "blockingCause": "COND_GOLD_ERROR",
+      "subReason": "operator_missing",
+      "note": "Prediction keeps raw 'RT' with null operator/unit (scored as not_reported). Gold RT is the systematic null-value case, so normalization cannot flip the score.",
+      "contributors": [
+        {
+          "code": "COND_GOLD_ERROR",
+          "side": "gold",
+          "note": "RT value null cannot be matched"
+        }
+      ]
+    },
+    {
+      "id": "O00:chemu-0026:solvent",
+      "run": "O00",
+      "paperId": "chemu-0026",
+      "taskId": "task_chemu-0026",
+      "field": "solvent",
+      "gold": [
+        "dichloromethane"
+      ],
+      "goldEntry": "15A",
+      "predictedEntry": "15A",
+      "predicted": [
+        "trifluoroacetic acid",
+        "dichloromethane"
+      ],
+      "scorerReason": "['dichloromethane', 'trifluoroacetic acid'] != gold ['dichloromethane']",
+      "sourceEvidence": {
+        "text": "dichloromethane",
+        "start": 246,
+        "end": 261,
+        "slice": "dichloromethane",
+        "context": "d\n75 ml of trifluoroacetic acid were added to a solution of 5.0 g (11.2 mmol) of the compound from Ex. 10A in 225 ml of dichloromethane, and the mixture was stirred at RT for 2 h. The reaction mixture was then concentrated to dryness on a rotary evaporato"
+      },
+      "predictionEvidence": [
+        {
+          "quote": "75 ml of trifluoroacetic acid were added to a solution of 5.0 g (11.2 mmol) of the compound from Ex. 10A in 225 ml of dichloromethane, and the mixture was stirred at RT for 2 h.",
+          "anchor": {
+            "sourcePath": "benchmark/fixtures/chemu-v012/source/chemu-0026.txt",
+            "entry": "15A"
+          }
+        }
+      ],
+      "primaryCause": "COND_ROLE",
+      "blockingCause": "COND_ROLE",
+      "subReason": "reagent_as_solvent",
+      "note": "TFA is a reagent in this deprotection ('75 ml of trifluoroacetic acid were added to a solution of ... in 225 ml of dichloromethane'); the prediction lists TFA as a second solvent. Gold keeps only dichloromethane.",
+      "contributors": []
+    },
+    {
+      "id": "CONTROL:chemu-0000:temperature",
+      "run": "CONTROL",
+      "paperId": "chemu-0000",
+      "taskId": "task_chemu-0000",
+      "field": "temperature",
+      "gold": {
+        "raw": "RT",
+        "value": null,
+        "operator": "~",
+        "unit": "°C",
+        "range": null
+      },
+      "goldEntry": "194",
+      "predictedEntry": "194",
+      "predicted": {
+        "raw": "RT",
+        "value": null,
+        "operator": null,
+        "unit": null,
+        "range": null
+      },
+      "scorerReason": "operator 'not_reported' != gold '~'",
+      "sourceEvidence": {
+        "text": "RT",
+        "start": 298,
+        "end": 300,
+        "slice": "RT",
+        "context": "m Example 243A were dissolved in 40 ml of dioxane, and 461 mg (2.76 mmol) of CDI were added. The mixture was stirred at RT for 16 h. The reaction solution was then concentrated on a rotary evaporator. The residue was dissolved in 15 ml of DMS"
+      },
+      "predictionEvidence": [
+        {
+          "quote": "Example 194",
+          "anchor": {
+            "sourcePath": "benchmark/fixtures/chemu-v012/source/chemu-0000.txt",
+            "entry": "194"
+          }
+        },
+        {
+          "quote": "813 mg (1.84 mmol) of the compound from Example 243A were dissolved in 40 ml of dioxane, and 461 mg (2.76 mmol) of CDI were added.",
+          "anchor": {
+            "sourcePath": "benchmark/fixtures/chemu-v012/source/chemu-0000.txt",
+            "entry": "194"
+          }
+        },
+        {
+          "quote": "The mixture was stirred at RT for 16 h.",
+          "anchor": {
+            "sourcePath": "benchmark/fixtures/chemu-v012/source/chemu-0000.txt",
+            "entry": "194"
+          }
+        }
+      ],
+      "primaryCause": "COND_NORMALIZATION",
+      "blockingCause": "COND_GOLD_ERROR",
+      "subReason": "operator_missing",
+      "note": "Prediction stores raw 'RT' with no operator/unit, so the field is read as not_reported; a correct normalization would still not match the gold RT null value.",
+      "contributors": [
+        {
+          "code": "COND_GOLD_ERROR",
+          "side": "gold",
+          "note": "RT value null cannot be matched"
+        }
+      ]
+    },
+    {
+      "id": "CONTROL:chemu-0001:temperature",
+      "run": "CONTROL",
+      "paperId": "chemu-0001",
+      "taskId": "task_chemu-0001",
+      "field": "temperature",
+      "gold": {
+        "raw": "room temperature",
+        "value": null,
+        "operator": "~",
+        "unit": "°C",
+        "range": null
+      },
+      "goldEntry": "16.8",
+      "predictedEntry": "16.8",
+      "predicted": {
+        "raw": "room temperature",
+        "value": null,
+        "operator": null,
+        "unit": null,
+        "range": null
+      },
+      "scorerReason": "operator 'not_reported' != gold '~'",
+      "sourceEvidence": {
+        "text": "room temperature",
+        "start": 374,
+        "end": 390,
+        "slice": "room temperature",
+        "context": "dro-2H-pyrimidin-1-yl]-methyl acetate in 15 ml of tetrahydrofuran and 3 mL of water. The reaction mixture is stirred at room temperature for 2 hours, and then adjusted to pH6 by adding 4 ml of 1N aqueous solution of acetic acid. The product is extracted wi"
+      },
+      "predictionEvidence": [
+        {
+          "quote": "The reaction mixture is stirred at room temperature for 2 hours",
+          "anchor": {
+            "sourcePath": "benchmark/fixtures/chemu-v012/source/chemu-0001.txt",
+            "entry": "16.8"
+          }
+        },
+        {
+          "quote": "in 15 ml of tetrahydrofuran and 3 mL of water",
+          "anchor": {
+            "sourcePath": "benchmark/fixtures/chemu-v012/source/chemu-0001.txt",
+            "entry": "16.8"
+          }
+        },
+        {
+          "quote": "16.8: [5-(2,3-difluorophenyl)-3-methyl-2,4-dioxo-3,4-dihydro-2H-pyrimidin-1-yl]-acetic acid",
+          "anchor": {
+            "sourcePath": "benchmark/fixtures/chemu-v012/source/chemu-0001.txt",
+            "entry": "16.8"
+          }
+        }
+      ],
+      "primaryCause": "COND_NORMALIZATION",
+      "blockingCause": "COND_GOLD_ERROR",
+      "subReason": "operator_missing",
+      "note": "Same raw 'room temperature' without operator/unit; gold RT null blocks the score.",
+      "contributors": [
+        {
+          "code": "COND_GOLD_ERROR",
+          "side": "gold",
+          "note": "RT value null cannot be matched"
+        }
+      ]
+    },
+    {
+      "id": "CONTROL:chemu-0001:solvent",
+      "run": "CONTROL",
+      "paperId": "chemu-0001",
+      "taskId": "task_chemu-0001",
+      "field": "solvent",
+      "gold": [
+        "tetrahydrofuran"
+      ],
+      "goldEntry": "16.8",
+      "predictedEntry": "16.8",
+      "predicted": [
+        "tetrahydrofuran",
+        "water"
+      ],
+      "scorerReason": "['tetrahydrofuran', 'water'] != gold ['tetrahydrofuran']",
+      "sourceEvidence": {
+        "text": "tetrahydrofuran",
+        "start": 304,
+        "end": 319,
+        "slice": "tetrahydrofuran",
+        "context": "5 mg (1.5 mmol) of [5-(2,3-difluorophenyl)-3-methyl-2,4-dioxo-3,4-dihydro-2H-pyrimidin-1-yl]-methyl acetate in 15 ml of tetrahydrofuran and 3 mL of water. The reaction mixture is stirred at room temperature for 2 hours, and then adjusted to pH6 by adding "
+      },
+      "predictionEvidence": [
+        {
+          "quote": "The reaction mixture is stirred at room temperature for 2 hours",
+          "anchor": {
+            "sourcePath": "benchmark/fixtures/chemu-v012/source/chemu-0001.txt",
+            "entry": "16.8"
+          }
+        },
+        {
+          "quote": "in 15 ml of tetrahydrofuran and 3 mL of water",
+          "anchor": {
+            "sourcePath": "benchmark/fixtures/chemu-v012/source/chemu-0001.txt",
+            "entry": "16.8"
+          }
+        },
+        {
+          "quote": "16.8: [5-(2,3-difluorophenyl)-3-methyl-2,4-dioxo-3,4-dihydro-2H-pyrimidin-1-yl]-acetic acid",
+          "anchor": {
+            "sourcePath": "benchmark/fixtures/chemu-v012/source/chemu-0001.txt",
+            "entry": "16.8"
+          }
+        }
+      ],
+      "primaryCause": "COND_GOLD_ERROR",
+      "blockingCause": "COND_GOLD_ERROR",
+      "subReason": "solvent_component_omitted",
+      "note": "Both runs report THF + water (the source medium); gold omits water.",
+      "contributors": []
+    },
+    {
+      "id": "CONTROL:chemu-0002:temperature",
+      "run": "CONTROL",
+      "paperId": "chemu-0002",
+      "taskId": "task_chemu-0002",
+      "field": "temperature",
+      "gold": {
+        "raw": "room temperature",
+        "value": null,
+        "operator": "~",
+        "unit": "°C",
+        "range": null
+      },
+      "goldEntry": "3",
+      "predictedEntry": "3",
+      "predicted": {
+        "raw": "80��C",
+        "value": 80,
+        "operator": "=",
+        "unit": "C",
+        "range": null
+      },
+      "scorerReason": "operator '=' != gold '~'",
+      "sourceEvidence": {
+        "text": "room temperature",
+        "start": 399,
+        "end": 415,
+        "slice": "room temperature",
+        "context": "thesized in step 2, and hydrazine monohydrate (2.554 mL, 52.554 mmol) were dissolved in ethanol (20 mL)/water (5 mL) at room temperature, and the solution was stirred at 80°C for 5 hours, and then cooled to room temperature to terminate the reaction. The r"
+      },
+      "predictionEvidence": [
+        {
+          "quote": "[Step 3] Synthesis of N-(3-chloro-4-fluorophenyl)-N-(2-fluoro-4-(hydrazinecarbonyl)benzyl)tetrahydro-2H-thiopyran-4-carboxamide 1,1-dioxide",
+          "anchor": {
+            "sourcePath": "benchmark/fixtures/chemu-v012/source/chemu-0002.txt",
+            "entry": "3"
+          }
+        },
+        {
+          "quote": "dissolved in ethanol (20 mL)/water (5 mL) at room temperature, and the solution was stirred at 80��C for 5 hours",
+          "anchor": {
+            "sourcePath": "benchmark/fixtures/chemu-v012/source/chemu-0002.txt",
+            "entry": "3"
+          }
+        }
+      ],
+      "primaryCause": "COND_GOLD_ERROR",
+      "blockingCause": "COND_GOLD_ERROR",
+      "subReason": "phase_span_selection",
+      "note": "Same phase-span gold defect as O00: gold annotates the dissolution room temperature, the prediction reports the 80 C reaction temperature. The control run additionally corrupted the raw to '80??C' (GBK console round-trip) and stored unit 'C'.",
+      "contributors": [
+        {
+          "code": "COND_NORMALIZATION",
+          "side": "prediction",
+          "note": "raw bytes corrupted by the GBK launcher console encoding"
+        }
+      ]
+    },
+    {
+      "id": "CONTROL:chemu-0003:temperature",
+      "run": "CONTROL",
+      "paperId": "chemu-0003",
+      "taskId": "task_chemu-0003",
+      "field": "temperature",
+      "gold": {
+        "raw": "170 °C",
+        "value": 170,
+        "operator": "=",
+        "unit": "°C",
+        "range": null
+      },
+      "goldEntry": "51-5",
+      "predictedEntry": null,
+      "predicted": null,
+      "scorerReason": "no_package",
+      "sourceEvidence": {
+        "text": "170 °C",
+        "start": 323,
+        "end": 329,
+        "slice": "170 °C",
+        "context": "(120 mg, 301.95 µmol) and pyridine hydrochloride (Pyridine HCl) (523.41 mg, 4.53 mmol) were stirred in a sealed tube at 170 °C for 30 min. The resulting mixture was cooled to room temperature, neutralized with 2 N NaOH solution to provide a solid"
+      },
+      "predictionEvidence": [],
+      "primaryCause": "COND_MISSING",
+      "blockingCause": "COND_MISSING",
+      "note": "task produced no ReviewPackage (command_failed: dsh headless exited 1); gold field has no counterpart",
+      "subReason": "launcher_unicode_encode_error",
+      "contributors": []
+    },
+    {
+      "id": "CONTROL:chemu-0003:time",
+      "run": "CONTROL",
+      "paperId": "chemu-0003",
+      "taskId": "task_chemu-0003",
+      "field": "time",
+      "gold": {
+        "raw": "30 min",
+        "value": 0.5,
+        "operator": "=",
+        "unit": "h",
+        "range": null
+      },
+      "goldEntry": "51-5",
+      "predictedEntry": null,
+      "predicted": null,
+      "scorerReason": "no_package",
+      "sourceEvidence": {
+        "text": "30 min",
+        "start": 334,
+        "end": 340,
+        "slice": "30 min",
+        "context": "1.95 µmol) and pyridine hydrochloride (Pyridine HCl) (523.41 mg, 4.53 mmol) were stirred in a sealed tube at 170 °C for 30 min. The resulting mixture was cooled to room temperature, neutralized with 2 N NaOH solution to provide a solid. The solid"
+      },
+      "predictionEvidence": [],
+      "primaryCause": "COND_MISSING",
+      "blockingCause": "COND_MISSING",
+      "note": "task produced no ReviewPackage (command_failed: dsh headless exited 1); gold field has no counterpart",
+      "subReason": "launcher_unicode_encode_error",
+      "contributors": []
+    },
+    {
+      "id": "CONTROL:chemu-0004:temperature",
+      "run": "CONTROL",
+      "paperId": "chemu-0004",
+      "taskId": "task_chemu-0004",
+      "field": "temperature",
+      "gold": {
+        "raw": "0° C",
+        "value": 0,
+        "operator": "=",
+        "unit": "°C",
+        "range": null
+      },
+      "goldEntry": "2",
+      "predictedEntry": "Step 2",
+      "predicted": {
+        "raw": "0�� C",
+        "value": 0,
+        "operator": "=",
+        "unit": "C",
+        "range": null
+      },
+      "scorerReason": "missing_prediction",
+      "sourceEvidence": {
+        "text": "0° C",
+        "start": 388,
+        "end": 392,
+        "slice": "0° C",
+        "context": "aphthyridin-4(1H)-one (2.9 g, 4.83 mmol) in THF (20 ml) was added a 1 M solution of TBAF in THF (7.25 ml, 7.25 mmol) at 0° C. The reaction was stirred at 0° C. for 1 hour. It was quenched with water and diluted in EtOAc. The aqueous layer was e"
+      },
+      "predictionEvidence": [
+        {
+          "quote": "in THF (20 ml) was added a 1 M solution of TBAF in THF (7.25 ml, 7.25 mmol) at 0�� C. The reaction was stirred at 0�� C. for 1 hour.",
+          "anchor": {
+            "sourcePath": "benchmark/fixtures/chemu-v012/source/chemu-0004.txt",
+            "entry": "Step 2"
+          }
+        }
+      ],
+      "primaryCause": "COND_ALIGNMENT",
+      "blockingCause": "COND_ALIGNMENT",
+      "subReason": "entry_label_prefix",
+      "note": "Package entryLabel 'Step 2' vs gold key '2'; the whole entry (temperature, time, solvent) is scored missing although the extracted values (0 C, 1 hour, THF) are correct.",
+      "contributors": []
+    },
+    {
+      "id": "CONTROL:chemu-0004:time",
+      "run": "CONTROL",
+      "paperId": "chemu-0004",
+      "taskId": "task_chemu-0004",
+      "field": "time",
+      "gold": {
+        "raw": "1 hour",
+        "value": 1,
+        "operator": "=",
+        "unit": "h",
+        "range": null
+      },
+      "goldEntry": "2",
+      "predictedEntry": "Step 2",
+      "predicted": {
+        "raw": "1 hour",
+        "value": 1,
+        "operator": "=",
+        "unit": "h",
+        "range": null
+      },
+      "scorerReason": "missing_prediction",
+      "sourceEvidence": {
+        "text": "1 hour",
+        "start": 432,
+        "end": 438,
+        "slice": "1 hour",
+        "context": "THF (20 ml) was added a 1 M solution of TBAF in THF (7.25 ml, 7.25 mmol) at 0° C. The reaction was stirred at 0° C. for 1 hour. It was quenched with water and diluted in EtOAc. The aqueous layer was extracted with EtOAc. The combined organic laye"
+      },
+      "predictionEvidence": [
+        {
+          "quote": "in THF (20 ml) was added a 1 M solution of TBAF in THF (7.25 ml, 7.25 mmol) at 0�� C. The reaction was stirred at 0�� C. for 1 hour.",
+          "anchor": {
+            "sourcePath": "benchmark/fixtures/chemu-v012/source/chemu-0004.txt",
+            "entry": "Step 2"
+          }
+        }
+      ],
+      "primaryCause": "COND_ALIGNMENT",
+      "blockingCause": "COND_ALIGNMENT",
+      "subReason": "entry_label_prefix",
+      "note": "Same entry-label misalignment ('Step 2' vs '2'); content 1 hour is correct.",
+      "contributors": []
+    },
+    {
+      "id": "CONTROL:chemu-0004:solvent",
+      "run": "CONTROL",
+      "paperId": "chemu-0004",
+      "taskId": "task_chemu-0004",
+      "field": "solvent",
+      "gold": [
+        "THF",
+        "THF"
+      ],
+      "goldEntry": "2",
+      "predictedEntry": "Step 2",
+      "predicted": [
+        "THF"
+      ],
+      "scorerReason": "missing_prediction",
+      "sourceEvidence": {
+        "text": "THF",
+        "start": 360,
+        "end": 363,
+        "slice": "THF",
+        "context": "dioxolan-4-yl)methoxy)-1,6-naphthyridin-4(1H)-one (2.9 g, 4.83 mmol) in THF (20 ml) was added a 1 M solution of TBAF in THF (7.25 ml, 7.25 mmol) at 0° C. The reaction was stirred at 0° C. for 1 hour. It was quenched with water and diluted in E"
+      },
+      "predictionEvidence": [
+        {
+          "quote": "in THF (20 ml) was added a 1 M solution of TBAF in THF (7.25 ml, 7.25 mmol) at 0�� C. The reaction was stirred at 0�� C. for 1 hour.",
+          "anchor": {
+            "sourcePath": "benchmark/fixtures/chemu-v012/source/chemu-0004.txt",
+            "entry": "Step 2"
+          }
+        }
+      ],
+      "primaryCause": "COND_ALIGNMENT",
+      "blockingCause": "COND_ALIGNMENT",
+      "subReason": "entry_label_prefix",
+      "note": "Same entry-label misalignment; content THF is correct (and deduplicated).",
+      "contributors": []
+    },
+    {
+      "id": "CONTROL:chemu-0005:temperature",
+      "run": "CONTROL",
+      "paperId": "chemu-0005",
+      "taskId": "task_chemu-0005",
+      "field": "temperature",
+      "gold": {
+        "raw": "room temperature",
+        "value": null,
+        "operator": "~",
+        "unit": "°C",
+        "range": null
+      },
+      "goldEntry": "2",
+      "predictedEntry": "2",
+      "predicted": {
+        "raw": "room temperature",
+        "value": null,
+        "operator": null,
+        "unit": null,
+        "range": null
+      },
+      "scorerReason": "operator 'not_reported' != gold '~'",
+      "sourceEvidence": {
+        "text": "room temperature",
+        "start": 455,
+        "end": 471,
+        "slice": "room temperature",
+        "context": "dded with a solution of di-tert-butyldicarbonate (1.13 g, 5.18 mmol) in DCM (5 mL). The reaction mixture was stirred at room temperature for 16 hours. The solvent was evaporated under reduced pressure and the residue purified by flash column chromatography"
+      },
+      "predictionEvidence": [
+        {
+          "quote": "Step 2: (R)-tert-Butyl (2-(8-(benzyloxy)-2-oxo-1,2-dihydroquinolin-5-yl)-2-((tert-butyldimethylsilyl)oxy)ethyl)((1-benzylpiperidin-4-yl)methyl)carbamate",
+          "anchor": {
+            "sourcePath": "benchmark/fixtures/chemu-v012/source/chemu-0005.txt",
+            "entry": "2"
+          }
+        },
+        {
+          "quote": "A stirred solution of (R)-8-(benzyloxy)-5-(2-(((1-benzylpiperidin-4-yl)methyl)amino)-1-((tert-butyldimethylsilyl)oxy)ethyl)quinolin-2(1H)-one (2.65 g, 4.33 mmol) in DCM (25 mL) was added with a solution of di-tert-butyldicarbonate (1.13 g, 5.18 mmol) in DCM (5 mL).",
+          "anchor": {
+            "sourcePath": "benchmark/fixtures/chemu-v012/source/chemu-0005.txt",
+            "entry": "2"
+          }
+        },
+        {
+          "quote": "The reaction mixture was stirred at room temperature for 16 hours.",
+          "anchor": {
+            "sourcePath": "benchmark/fixtures/chemu-v012/source/chemu-0005.txt",
+            "entry": "2"
+          }
+        },
+        {
+          "quote": "to afford the title compound (2.83 g, 92%).",
+          "anchor": {
+            "sourcePath": "benchmark/fixtures/chemu-v012/source/chemu-0005.txt",
+            "entry": "2"
+          }
+        }
+      ],
+      "primaryCause": "COND_NORMALIZATION",
+      "blockingCause": "COND_GOLD_ERROR",
+      "subReason": "operator_missing",
+      "note": "Raw 'room temperature' without operator/unit; gold RT null blocks the score.",
+      "contributors": [
+        {
+          "code": "COND_GOLD_ERROR",
+          "side": "gold",
+          "note": "RT value null cannot be matched"
+        }
+      ]
+    },
+    {
+      "id": "CONTROL:chemu-0005:solvent",
+      "run": "CONTROL",
+      "paperId": "chemu-0005",
+      "taskId": "task_chemu-0005",
+      "field": "solvent",
+      "gold": [
+        "DCM",
+        "DCM"
+      ],
+      "goldEntry": "2",
+      "predictedEntry": "2",
+      "predicted": [
+        "DCM"
+      ],
+      "scorerReason": "['dcm'] != gold ['dcm', 'dcm']",
+      "sourceEvidence": {
+        "text": "DCM",
+        "start": 407,
+        "end": 410,
+        "slice": "DCM",
+        "context": "1H)-one (2.65 g, 4.33 mmol) in DCM (25 mL) was added with a solution of di-tert-butyldicarbonate (1.13 g, 5.18 mmol) in DCM (5 mL). The reaction mixture was stirred at room temperature for 16 hours. The solvent was evaporated under reduced pre"
+      },
+      "predictionEvidence": [
+        {
+          "quote": "Step 2: (R)-tert-Butyl (2-(8-(benzyloxy)-2-oxo-1,2-dihydroquinolin-5-yl)-2-((tert-butyldimethylsilyl)oxy)ethyl)((1-benzylpiperidin-4-yl)methyl)carbamate",
+          "anchor": {
+            "sourcePath": "benchmark/fixtures/chemu-v012/source/chemu-0005.txt",
+            "entry": "2"
+          }
+        },
+        {
+          "quote": "A stirred solution of (R)-8-(benzyloxy)-5-(2-(((1-benzylpiperidin-4-yl)methyl)amino)-1-((tert-butyldimethylsilyl)oxy)ethyl)quinolin-2(1H)-one (2.65 g, 4.33 mmol) in DCM (25 mL) was added with a solution of di-tert-butyldicarbonate (1.13 g, 5.18 mmol) in DCM (5 mL).",
+          "anchor": {
+            "sourcePath": "benchmark/fixtures/chemu-v012/source/chemu-0005.txt",
+            "entry": "2"
+          }
+        },
+        {
+          "quote": "The reaction mixture was stirred at room temperature for 16 hours.",
+          "anchor": {
+            "sourcePath": "benchmark/fixtures/chemu-v012/source/chemu-0005.txt",
+            "entry": "2"
+          }
+        },
+        {
+          "quote": "to afford the title compound (2.83 g, 92%).",
+          "anchor": {
+            "sourcePath": "benchmark/fixtures/chemu-v012/source/chemu-0005.txt",
+            "entry": "2"
+          }
+        }
+      ],
+      "primaryCause": "COND_GOLD_ERROR",
+      "blockingCause": "COND_GOLD_ERROR",
+      "subReason": "duplicate_solvent_mentions",
+      "note": "Gold ['DCM','DCM'] duplicate mentions; prediction ['DCM'] is correct.",
+      "contributors": []
+    },
+    {
+      "id": "CONTROL:chemu-0006:temperature",
+      "run": "CONTROL",
+      "paperId": "chemu-0006",
+      "taskId": "task_chemu-0006",
+      "field": "temperature",
+      "gold": {
+        "raw": "room temperature",
+        "value": null,
+        "operator": "~",
+        "unit": "°C",
+        "range": null
+      },
+      "goldEntry": "4",
+      "predictedEntry": "4",
+      "predicted": {
+        "raw": "room temperature",
+        "value": null,
+        "operator": null,
+        "unit": null,
+        "range": null
+      },
+      "scorerReason": "operator 'not_reported' != gold '~'",
+      "sourceEvidence": {
+        "text": "room temperature",
+        "start": 313,
+        "end": 329,
+        "slice": "room temperature",
+        "context": "327 mmol), synthesized in step 3, and hydrazine monohydrate (0.079 mL, 1.633 mmol) were dissolved in ethanol (10 mL) at room temperature, and the solution was heated under reflux for 12 hours, and then cooled to room temperature to terminate the reaction. "
+      },
+      "predictionEvidence": [
+        {
+          "quote": "Methyl 6-((1-methyl-N-phenylpiperidine-4-carboxamido)methyl)nicotinate (0.120 g, 0.327 mmol), synthesized in step 3, and hydrazine monohydrate (0.079 mL, 1.633 mmol) were dissolved in ethanol (10 mL) at room temperature",
+          "anchor": {
+            "sourcePath": "benchmark/fixtures/chemu-v012/source/chemu-0006.txt",
+            "entry": "4"
+          }
+        },
+        {
+          "quote": "the solution was heated under reflux for 12 hours",
+          "anchor": {
+            "sourcePath": "benchmark/fixtures/chemu-v012/source/chemu-0006.txt",
+            "entry": "4"
+          }
+        },
+        {
+          "quote": "Synthesis of N-((5-(hydrazinecarbonyl)pyridin-2-yl)methyl)-1-methyl-N-phenylpiperidine-4-carboxamide",
+          "anchor": {
+            "sourcePath": "benchmark/fixtures/chemu-v012/source/chemu-0006.txt",
+            "entry": "4"
+          }
+        }
+      ],
+      "primaryCause": "COND_NORMALIZATION",
+      "blockingCause": "COND_GOLD_ERROR",
+      "subReason": "operator_missing",
+      "note": "Raw 'room temperature' without operator/unit; gold RT null blocks the score.",
+      "contributors": [
+        {
+          "code": "COND_GOLD_ERROR",
+          "side": "gold",
+          "note": "RT value null cannot be matched"
+        }
+      ]
+    },
+    {
+      "id": "CONTROL:chemu-0007:temperature",
+      "run": "CONTROL",
+      "paperId": "chemu-0007",
+      "taskId": "task_chemu-0007",
+      "field": "temperature",
+      "gold": {
+        "raw": "-78°C",
+        "value": -78,
+        "operator": "=",
+        "unit": "°C",
+        "range": null
+      },
+      "goldEntry": "8",
+      "predictedEntry": null,
+      "predicted": null,
+      "scorerReason": "no_package",
+      "sourceEvidence": {
+        "text": "-78°C",
+        "start": 332,
+        "end": 337,
+        "slice": "-78°C",
+        "context": "opwise to a solution of 1-(4-(dimethylamino)piperidin-1-yl)ethanone (0.300 g, 1.76 mmol) in tetrahydrofuran (6.0 mL) at -78°C and the reaction liquid was stirred at the same temperature for 1 hour. A solution of 1-ethyl-1H-imidazole-2-carbaldehy"
+      },
+      "predictionEvidence": [],
+      "primaryCause": "COND_MISSING",
+      "blockingCause": "COND_MISSING",
+      "note": "task produced no ReviewPackage (command_failed: dsh headless exited 1); gold field has no counterpart",
+      "subReason": "launcher_unicode_encode_error",
+      "contributors": []
+    },
+    {
+      "id": "CONTROL:chemu-0007:time",
+      "run": "CONTROL",
+      "paperId": "chemu-0007",
+      "taskId": "task_chemu-0007",
+      "field": "time",
+      "gold": {
+        "raw": "1 hour",
+        "value": 1,
+        "operator": "=",
+        "unit": "h",
+        "range": null
+      },
+      "goldEntry": "8",
+      "predictedEntry": null,
+      "predicted": null,
+      "scorerReason": "no_package",
+      "sourceEvidence": {
+        "text": "1 hour",
+        "start": 402,
+        "end": 408,
+        "slice": "1 hour",
+        "context": ".300 g, 1.76 mmol) in tetrahydrofuran (6.0 mL) at -78°C and the reaction liquid was stirred at the same temperature for 1 hour. A solution of 1-ethyl-1H-imidazole-2-carbaldehyde (0.262 g, 2.12 mmol) in tetrahydrofuran (2.8 mL) was added to the re"
+      },
+      "predictionEvidence": [],
+      "primaryCause": "COND_MISSING",
+      "blockingCause": "COND_MISSING",
+      "note": "task produced no ReviewPackage (command_failed: dsh headless exited 1); gold field has no counterpart",
+      "subReason": "launcher_unicode_encode_error",
+      "contributors": []
+    },
+    {
+      "id": "CONTROL:chemu-0007:solvent",
+      "run": "CONTROL",
+      "paperId": "chemu-0007",
+      "taskId": "task_chemu-0007",
+      "field": "solvent",
+      "gold": [
+        "tetrahydrofuran",
+        "tetrahydrofuran",
+        "tetrahydrofuran"
+      ],
+      "goldEntry": "8",
+      "predictedEntry": null,
+      "predicted": null,
+      "scorerReason": "no_package",
+      "sourceEvidence": {
+        "text": "tetrahydrofuran",
+        "start": 484,
+        "end": 499,
+        "slice": "tetrahydrofuran",
+        "context": "s stirred at the same temperature for 1 hour. A solution of 1-ethyl-1H-imidazole-2-carbaldehyde (0.262 g, 2.12 mmol) in tetrahydrofuran (2.8 mL) was added to the reaction liquid. The reaction liquid was stirred for 1 hour and then stirred at 0°C for furth"
+      },
+      "predictionEvidence": [],
+      "primaryCause": "COND_MISSING",
+      "blockingCause": "COND_MISSING",
+      "note": "task produced no ReviewPackage (command_failed: dsh headless exited 1); gold field has no counterpart",
+      "subReason": "launcher_unicode_encode_error",
+      "contributors": []
+    },
+    {
+      "id": "CONTROL:chemu-0024:temperature",
+      "run": "CONTROL",
+      "paperId": "chemu-0024",
+      "taskId": "task_chemu-0024",
+      "field": "temperature",
+      "gold": {
+        "raw": "90°C",
+        "value": 90,
+        "operator": "=",
+        "unit": "°C",
+        "range": null
+      },
+      "goldEntry": "6",
+      "predictedEntry": null,
+      "predicted": null,
+      "scorerReason": "no_package",
+      "sourceEvidence": {
+        "text": "90°C",
+        "start": 585,
+        "end": 589,
+        "slice": "90°C",
+        "context": "ed in 3 mL of 1,4-dioxane, then N,N-diisopropylethylamine (524 mg, 4.055 mmol) was added. After stirring for 5 hours at 90°C, the reaction was stopped. The reaction mixture was concentrated under reduced pressure. The residue was purified by th"
+      },
+      "predictionEvidence": [],
+      "primaryCause": "COND_MISSING",
+      "blockingCause": "COND_MISSING",
+      "note": "task produced no ReviewPackage (command_failed: dsh headless exited 1); gold field has no counterpart",
+      "subReason": "launcher_unicode_encode_error",
+      "contributors": []
+    },
+    {
+      "id": "CONTROL:chemu-0024:time",
+      "run": "CONTROL",
+      "paperId": "chemu-0024",
+      "taskId": "task_chemu-0024",
+      "field": "time",
+      "gold": {
+        "raw": "5 hours",
+        "value": 5,
+        "operator": "=",
+        "unit": "h",
+        "range": null
+      },
+      "goldEntry": "6",
+      "predictedEntry": null,
+      "predicted": null,
+      "scorerReason": "no_package",
+      "sourceEvidence": {
+        "text": "5 hours",
+        "start": 574,
+        "end": 581,
+        "slice": "5 hours",
+        "context": "ere dissolved in 3 mL of 1,4-dioxane, then N,N-diisopropylethylamine (524 mg, 4.055 mmol) was added. After stirring for 5 hours at 90°C, the reaction was stopped. The reaction mixture was concentrated under reduced pressure. The residue was purifi"
+      },
+      "predictionEvidence": [],
+      "primaryCause": "COND_MISSING",
+      "blockingCause": "COND_MISSING",
+      "note": "task produced no ReviewPackage (command_failed: dsh headless exited 1); gold field has no counterpart",
+      "subReason": "launcher_unicode_encode_error",
+      "contributors": []
+    },
+    {
+      "id": "CONTROL:chemu-0024:solvent",
+      "run": "CONTROL",
+      "paperId": "chemu-0024",
+      "taskId": "task_chemu-0024",
+      "field": "solvent",
+      "gold": [
+        "1,4-dioxane"
+      ],
+      "goldEntry": "6",
+      "predictedEntry": null,
+      "predicted": null,
+      "scorerReason": "no_package",
+      "sourceEvidence": {
+        "text": "1,4-dioxane",
+        "start": 479,
+        "end": 490,
+        "slice": "1,4-dioxane",
+        "context": " \"WO2009117097\") and 2-fluoro-2-methylpropyl trifluoromethanesulfonate 1b (545 mg, 2.43 mmol) were dissolved in 3 mL of 1,4-dioxane, then N,N-diisopropylethylamine (524 mg, 4.055 mmol) was added. After stirring for 5 hours at 90°C, the reaction was st"
+      },
+      "predictionEvidence": [],
+      "primaryCause": "COND_MISSING",
+      "blockingCause": "COND_MISSING",
+      "note": "task produced no ReviewPackage (command_failed: dsh headless exited 1); gold field has no counterpart",
+      "subReason": "launcher_unicode_encode_error",
+      "contributors": []
+    },
+    {
+      "id": "CONTROL:chemu-0025:temperature",
+      "run": "CONTROL",
+      "paperId": "chemu-0025",
+      "taskId": "task_chemu-0025",
+      "field": "temperature",
+      "gold": {
+        "raw": "room temperature",
+        "value": null,
+        "operator": "~",
+        "unit": "°C",
+        "range": null
+      },
+      "goldEntry": "3",
+      "predictedEntry": null,
+      "predicted": null,
+      "scorerReason": "no_package",
+      "sourceEvidence": {
+        "text": "room temperature",
+        "start": 493,
+        "end": 509,
+        "slice": "room temperature",
+        "context": "yborohydride (1.23 g, 5.84 mmol) and N-(2-aminoethyl)acetamide (740 mg, 7.32 mmol). The reaction mixture was stirred at room temperature for 20 min then at 85° C. for 3 h. The reaction mixture was poured in to ice cold water and acidified with 1N HCl to pH"
+      },
+      "predictionEvidence": [],
+      "primaryCause": "COND_MISSING",
+      "blockingCause": "COND_MISSING",
+      "note": "task produced no ReviewPackage (command_failed: dsh headless exited 1); gold field has no counterpart",
+      "subReason": "launcher_unicode_encode_error",
+      "contributors": []
+    },
+    {
+      "id": "CONTROL:chemu-0025:time",
+      "run": "CONTROL",
+      "paperId": "chemu-0025",
+      "taskId": "task_chemu-0025",
+      "field": "time",
+      "gold": {
+        "raw": "20 min",
+        "value": 0.3333333333,
+        "operator": "=",
+        "unit": "h",
+        "range": null
+      },
+      "goldEntry": "3",
+      "predictedEntry": null,
+      "predicted": null,
+      "scorerReason": "no_package",
+      "sourceEvidence": {
+        "text": "20 min",
+        "start": 514,
+        "end": 520,
+        "slice": "20 min",
+        "context": " 5.84 mmol) and N-(2-aminoethyl)acetamide (740 mg, 7.32 mmol). The reaction mixture was stirred at room temperature for 20 min then at 85° C. for 3 h. The reaction mixture was poured in to ice cold water and acidified with 1N HCl to pH ˜3 and ext"
+      },
+      "predictionEvidence": [],
+      "primaryCause": "COND_MISSING",
+      "blockingCause": "COND_MISSING",
+      "note": "task produced no ReviewPackage (command_failed: dsh headless exited 1); gold field has no counterpart",
+      "subReason": "launcher_unicode_encode_error",
+      "contributors": []
+    },
+    {
+      "id": "CONTROL:chemu-0025:solvent",
+      "run": "CONTROL",
+      "paperId": "chemu-0025",
+      "taskId": "task_chemu-0025",
+      "field": "solvent",
+      "gold": [
+        "1,2-dichloroethane"
+      ],
+      "goldEntry": "3",
+      "predictedEntry": null,
+      "predicted": null,
+      "scorerReason": "no_package",
+      "sourceEvidence": {
+        "text": "1,2-dichloroethane",
+        "start": 320,
+        "end": 338,
+        "slice": "1,2-dichloroethane",
+        "context": "(((2,2'-dimethyl-[1,1'-biphenyl]-3,3'-diyl)bis(methylene))bis(oxy))bis(2-methoxynicotinaldehyde) (750 mg, 1.46 mmol) in 1,2-dichloroethane (10 mL) was added sodium triacetoxyborohydride (1.23 g, 5.84 mmol) and N-(2-aminoethyl)acetamide (740 mg, 7.32 mmol). T"
+      },
+      "predictionEvidence": [],
+      "primaryCause": "COND_MISSING",
+      "blockingCause": "COND_MISSING",
+      "note": "task produced no ReviewPackage (command_failed: dsh headless exited 1); gold field has no counterpart",
+      "subReason": "launcher_unicode_encode_error",
+      "contributors": []
+    },
+    {
+      "id": "CONTROL:chemu-0026:temperature",
+      "run": "CONTROL",
+      "paperId": "chemu-0026",
+      "taskId": "task_chemu-0026",
+      "field": "temperature",
+      "gold": {
+        "raw": "RT",
+        "value": null,
+        "operator": "~",
+        "unit": "°C",
+        "range": null
+      },
+      "goldEntry": "15A",
+      "predictedEntry": null,
+      "predicted": null,
+      "scorerReason": "no_package",
+      "sourceEvidence": {
+        "text": "RT",
+        "start": 294,
+        "end": 296,
+        "slice": "RT",
+        "context": "solution of 5.0 g (11.2 mmol) of the compound from Ex. 10A in 225 ml of dichloromethane, and the mixture was stirred at RT for 2 h. The reaction mixture was then concentrated to dryness on a rotary evaporator. The remaining residue was stirre"
+      },
+      "predictionEvidence": [],
+      "primaryCause": "COND_MISSING",
+      "blockingCause": "COND_MISSING",
+      "note": "task produced no ReviewPackage (command_failed: dsh headless reported TIMEOUT: Request timed out.); gold field has no counterpart",
+      "subReason": "model_request_timeout",
+      "contributors": []
+    },
+    {
+      "id": "CONTROL:chemu-0026:time",
+      "run": "CONTROL",
+      "paperId": "chemu-0026",
+      "taskId": "task_chemu-0026",
+      "field": "time",
+      "gold": {
+        "raw": "2 h",
+        "value": 2,
+        "operator": "=",
+        "unit": "h",
+        "range": null
+      },
+      "goldEntry": "15A",
+      "predictedEntry": null,
+      "predicted": null,
+      "scorerReason": "no_package",
+      "sourceEvidence": {
+        "text": "2 h",
+        "start": 301,
+        "end": 304,
+        "slice": "2 h",
+        "context": "n of 5.0 g (11.2 mmol) of the compound from Ex. 10A in 225 ml of dichloromethane, and the mixture was stirred at RT for 2 h. The reaction mixture was then concentrated to dryness on a rotary evaporator. The remaining residue was stirred in die"
+      },
+      "predictionEvidence": [],
+      "primaryCause": "COND_MISSING",
+      "blockingCause": "COND_MISSING",
+      "note": "task produced no ReviewPackage (command_failed: dsh headless reported TIMEOUT: Request timed out.); gold field has no counterpart",
+      "subReason": "model_request_timeout",
+      "contributors": []
+    },
+    {
+      "id": "CONTROL:chemu-0026:solvent",
+      "run": "CONTROL",
+      "paperId": "chemu-0026",
+      "taskId": "task_chemu-0026",
+      "field": "solvent",
+      "gold": [
+        "dichloromethane"
+      ],
+      "goldEntry": "15A",
+      "predictedEntry": null,
+      "predicted": null,
+      "scorerReason": "no_package",
+      "sourceEvidence": {
+        "text": "dichloromethane",
+        "start": 246,
+        "end": 261,
+        "slice": "dichloromethane",
+        "context": "d\n75 ml of trifluoroacetic acid were added to a solution of 5.0 g (11.2 mmol) of the compound from Ex. 10A in 225 ml of dichloromethane, and the mixture was stirred at RT for 2 h. The reaction mixture was then concentrated to dryness on a rotary evaporato"
+      },
+      "predictionEvidence": [],
+      "primaryCause": "COND_MISSING",
+      "blockingCause": "COND_MISSING",
+      "note": "task produced no ReviewPackage (command_failed: dsh headless reported TIMEOUT: Request timed out.); gold field has no counterpart",
+      "subReason": "model_request_timeout",
+      "contributors": []
+    }
+  ],
+  "extraConditionsNotScored": [
+    {
+      "run": "O00",
+      "paperId": "chemu-0003",
+      "field": "solvent",
+      "predicted": [
+        {
+          "name": "diethylether"
+        }
+      ],
+      "gold": [],
+      "primaryCause": "COND_PHASE",
+      "note": "Diethyl ether appears only in the workup ('washed with diethylether and dried'); it is a workup solvent reported as a reaction solvent. Gold correctly has no reaction solvent.",
+      "sourceQuote": "The solid was filtered, washed with diethylether and dried",
+      "evidence": "benchmark/runs/v012-B02-dfa-dev20/raw/task_chemu-0003.json"
+    }
+  ],
+  "yieldErrors": [
+    {
+      "id": "O00:chemu-0025:yield",
+      "run": "O00",
+      "paperId": "chemu-0025",
+      "field": "yield",
+      "gold": [
+        "33%"
+      ],
+      "predicted": [
+        "33%"
+      ],
+      "primaryCause": "COND_ALIGNMENT",
+      "blockingCause": "COND_ALIGNMENT",
+      "subReason": "entry_label_prefix",
+      "note": "predicted entry 'Step 3' does not match gold entry '3'; the yield is present but unpaired"
+    },
+    {
+      "id": "O00:chemu-0027:yield",
+      "run": "O00",
+      "paperId": "chemu-0027",
+      "field": "yield",
+      "gold": [
+        "78%"
+      ],
+      "predicted": [
+        "78%"
+      ],
+      "primaryCause": "COND_ALIGNMENT",
+      "blockingCause": "COND_ALIGNMENT",
+      "subReason": "entry_label_prefix",
+      "note": "predicted entry 'step 4' does not match gold entry '4'; the yield is present but unpaired"
+    },
+    {
+      "id": "CONTROL:chemu-0003:yield",
+      "run": "CONTROL",
+      "paperId": "chemu-0003",
+      "field": "yield",
+      "gold": [
+        "62 %"
+      ],
+      "predicted": null,
+      "primaryCause": "COND_MISSING",
+      "blockingCause": "COND_MISSING",
+      "subReason": "launcher_unicode_encode_error",
+      "note": "task produced no ReviewPackage: every gold yield is missing"
+    },
+    {
+      "id": "CONTROL:chemu-0004:yield",
+      "run": "CONTROL",
+      "paperId": "chemu-0004",
+      "field": "yield",
+      "gold": [
+        "74%"
+      ],
+      "predicted": [
+        "74%"
+      ],
+      "primaryCause": "COND_ALIGNMENT",
+      "blockingCause": "COND_ALIGNMENT",
+      "subReason": "entry_label_prefix",
+      "note": "predicted entry 'Step 2' does not match gold entry '2'; the yield is present but unpaired"
+    },
+    {
+      "id": "CONTROL:chemu-0007:yield",
+      "run": "CONTROL",
+      "paperId": "chemu-0007",
+      "field": "yield",
+      "gold": [
+        "43%"
+      ],
+      "predicted": null,
+      "primaryCause": "COND_MISSING",
+      "blockingCause": "COND_MISSING",
+      "subReason": "launcher_unicode_encode_error",
+      "note": "task produced no ReviewPackage: every gold yield is missing"
+    },
+    {
+      "id": "CONTROL:chemu-0024:yield",
+      "run": "CONTROL",
+      "paperId": "chemu-0024",
+      "field": "yield",
+      "gold": [
+        "35%"
+      ],
+      "predicted": null,
+      "primaryCause": "COND_MISSING",
+      "blockingCause": "COND_MISSING",
+      "subReason": "launcher_unicode_encode_error",
+      "note": "task produced no ReviewPackage: every gold yield is missing"
+    },
+    {
+      "id": "CONTROL:chemu-0025:yield",
+      "run": "CONTROL",
+      "paperId": "chemu-0025",
+      "field": "yield",
+      "gold": [
+        "33%"
+      ],
+      "predicted": null,
+      "primaryCause": "COND_MISSING",
+      "blockingCause": "COND_MISSING",
+      "subReason": "launcher_unicode_encode_error",
+      "note": "task produced no ReviewPackage: every gold yield is missing"
+    },
+    {
+      "id": "CONTROL:chemu-0026:yield",
+      "run": "CONTROL",
+      "paperId": "chemu-0026",
+      "field": "yield",
+      "gold": [
+        "92%"
+      ],
+      "predicted": null,
+      "primaryCause": "COND_MISSING",
+      "blockingCause": "COND_MISSING",
+      "subReason": "model_request_timeout",
+      "note": "task produced no ReviewPackage: every gold yield is missing"
+    },
+    {
+      "id": "CONTROL:chemu-0027:yield",
+      "run": "CONTROL",
+      "paperId": "chemu-0027",
+      "field": "yield",
+      "gold": [
+        "78%"
+      ],
+      "predicted": null,
+      "primaryCause": "COND_MISSING",
+      "blockingCause": "COND_MISSING",
+      "subReason": "model_request_timeout",
+      "note": "task produced no ReviewPackage: every gold yield is missing"
+    }
+  ],
+  "goldAuditDev20": {
+    "definition": "defects proven from the dev source text or from frozen scorer semantics; each carries the offending gold value and source span",
+    "findings": [
+      {
+        "paperId": "chemu-0000",
+        "field": "temperature",
+        "code": "COND_GOLD_ERROR",
+        "subReason": "rt_suppressed_value_unmatchable",
+        "gold": {
+          "operator": "~",
+          "raw": "RT",
+          "suppressedConvention": "CONVENTION_ROOM_TEMPERATURE_25C",
+          "unit": "°C",
+          "value": null
+        },
+        "sourceSpan": {
+          "field": "temperature",
+          "text": "RT",
+          "start": 298,
+          "end": 300,
+          "sourceSlice": "RT",
+          "sliceMatches": true,
+          "context": "m Example 243A were dissolved in 40 ml of dioxane, and 461 mg (2.76 mmol) of CDI were added. The mixture was stirred at RT for 16 h. The reaction solution was then concentrated on a rotary evaporator. The residue was dissolved in 15 ml of DMS"
+        },
+        "detail": "convention temperature stored with value null and operator '~'; measure_equal cannot match any prediction (even a byte-identical one)"
+      },
+      {
+        "paperId": "chemu-0001",
+        "field": "solvent",
+        "code": "COND_GOLD_ERROR",
+        "subReason": "solvent_component_omitted",
+        "gold": [
+          "tetrahydrofuran"
+        ],
+        "sourceSpans": [
+          {
+            "field": "solvent",
+            "text": "tetrahydrofuran",
+            "start": 304,
+            "end": 319,
+            "sourceSlice": "tetrahydrofuran",
+            "sliceMatches": true,
+            "context": "5 mg (1.5 mmol) of [5-(2,3-difluorophenyl)-3-methyl-2,4-dioxo-3,4-dihydro-2H-pyrimidin-1-yl]-methyl acetate in 15 ml of tetrahydrofuran and 3 mL of water. The reaction mixture is stirred at room temperature for 2 hours, and then adjusted to pH6 by adding "
+          }
+        ],
+        "detail": "source reaction medium is '15 ml of tetrahydrofuran and 3 mL of water'; water omitted"
+      },
+      {
+        "paperId": "chemu-0001",
+        "field": "temperature",
+        "code": "COND_GOLD_ERROR",
+        "subReason": "rt_suppressed_value_unmatchable",
+        "gold": {
+          "operator": "~",
+          "raw": "room temperature",
+          "suppressedConvention": "CONVENTION_ROOM_TEMPERATURE_25C",
+          "unit": "°C",
+          "value": null
+        },
+        "sourceSpan": {
+          "field": "temperature",
+          "text": "room temperature",
+          "start": 374,
+          "end": 390,
+          "sourceSlice": "room temperature",
+          "sliceMatches": true,
+          "context": "dro-2H-pyrimidin-1-yl]-methyl acetate in 15 ml of tetrahydrofuran and 3 mL of water. The reaction mixture is stirred at room temperature for 2 hours, and then adjusted to pH6 by adding 4 ml of 1N aqueous solution of acetic acid. The product is extracted wi"
+        },
+        "detail": "convention temperature stored with value null and operator '~'; measure_equal cannot match any prediction (even a byte-identical one)"
+      },
+      {
+        "paperId": "chemu-0002",
+        "field": "temperature",
+        "code": "COND_GOLD_ERROR",
+        "subReason": "phase_span_selection",
+        "gold": {
+          "operator": "~",
+          "raw": "room temperature",
+          "suppressedConvention": "CONVENTION_ROOM_TEMPERATURE_25C",
+          "unit": "°C",
+          "value": null
+        },
+        "sourceSpans": [
+          {
+            "field": "temperature",
+            "text": "room temperature",
+            "start": 399,
+            "end": 415,
+            "sourceSlice": "room temperature",
+            "sliceMatches": true,
+            "context": "thesized in step 2, and hydrazine monohydrate (2.554 mL, 52.554 mmol) were dissolved in ethanol (20 mL)/water (5 mL) at room temperature, and the solution was stirred at 80°C for 5 hours, and then cooled to room temperature to terminate the reaction. The r"
+          }
+        ],
+        "detail": "gold annotated the dissolution 'at room temperature'; the reaction temperature is 80 C while the gold time (5 h) comes from the reaction clause"
+      },
+      {
+        "paperId": "chemu-0002",
+        "field": "temperature",
+        "code": "COND_GOLD_ERROR",
+        "subReason": "rt_suppressed_value_unmatchable",
+        "gold": {
+          "operator": "~",
+          "raw": "room temperature",
+          "suppressedConvention": "CONVENTION_ROOM_TEMPERATURE_25C",
+          "unit": "°C",
+          "value": null
+        },
+        "sourceSpan": {
+          "field": "temperature",
+          "text": "room temperature",
+          "start": 399,
+          "end": 415,
+          "sourceSlice": "room temperature",
+          "sliceMatches": true,
+          "context": "thesized in step 2, and hydrazine monohydrate (2.554 mL, 52.554 mmol) were dissolved in ethanol (20 mL)/water (5 mL) at room temperature, and the solution was stirred at 80°C for 5 hours, and then cooled to room temperature to terminate the reaction. The r"
+        },
+        "detail": "convention temperature stored with value null and operator '~'; measure_equal cannot match any prediction (even a byte-identical one)"
+      },
+      {
+        "paperId": "chemu-0004",
+        "field": "solvent",
+        "code": "COND_GOLD_ERROR",
+        "subReason": "duplicate_solvent_mentions",
+        "gold": [
+          "THF",
+          "THF"
+        ],
+        "sourceSpans": [
+          {
+            "field": "solvent",
+            "text": "THF",
+            "start": 312,
+            "end": 315,
+            "sourceSlice": "THF",
+            "sliceMatches": true,
+            "context": "oro-1-(2,6-dichlorophenyl)-5-((2,2-dimethyl-1,3-dioxolan-4-yl)methoxy)-1,6-naphthyridin-4(1H)-one (2.9 g, 4.83 mmol) in THF (20 ml) was added a 1 M solution of TBAF in THF (7.25 ml, 7.25 mmol) at 0° C. The reaction was stirred at 0° C. for 1 h"
+          },
+          {
+            "field": "solvent",
+            "text": "THF",
+            "start": 360,
+            "end": 363,
+            "sourceSlice": "THF",
+            "sliceMatches": true,
+            "context": "dioxolan-4-yl)methoxy)-1,6-naphthyridin-4(1H)-one (2.9 g, 4.83 mmol) in THF (20 ml) was added a 1 M solution of TBAF in THF (7.25 ml, 7.25 mmol) at 0° C. The reaction was stirred at 0° C. for 1 hour. It was quenched with water and diluted in E"
+          }
+        ],
+        "detail": "the same solvent is listed once per mention; solvent_equal compares sorted lists exactly"
+      },
+      {
+        "paperId": "chemu-0005",
+        "field": "solvent",
+        "code": "COND_GOLD_ERROR",
+        "subReason": "duplicate_solvent_mentions",
+        "gold": [
+          "DCM",
+          "DCM"
+        ],
+        "sourceSpans": [
+          {
+            "field": "solvent",
+            "text": "DCM",
+            "start": 318,
+            "end": 321,
+            "sourceSlice": "DCM",
+            "sliceMatches": true,
+            "context": "(((1-benzylpiperidin-4-yl)methyl)amino)-1-((tert-butyldimethylsilyl)oxy)ethyl)quinolin-2(1H)-one (2.65 g, 4.33 mmol) in DCM (25 mL) was added with a solution of di-tert-butyldicarbonate (1.13 g, 5.18 mmol) in DCM (5 mL). The reaction mixture w"
+          },
+          {
+            "field": "solvent",
+            "text": "DCM",
+            "start": 407,
+            "end": 410,
+            "sourceSlice": "DCM",
+            "sliceMatches": true,
+            "context": "1H)-one (2.65 g, 4.33 mmol) in DCM (25 mL) was added with a solution of di-tert-butyldicarbonate (1.13 g, 5.18 mmol) in DCM (5 mL). The reaction mixture was stirred at room temperature for 16 hours. The solvent was evaporated under reduced pre"
+          }
+        ],
+        "detail": "the same solvent is listed once per mention; solvent_equal compares sorted lists exactly"
+      },
+      {
+        "paperId": "chemu-0005",
+        "field": "temperature",
+        "code": "COND_GOLD_ERROR",
+        "subReason": "rt_suppressed_value_unmatchable",
+        "gold": {
+          "operator": "~",
+          "raw": "room temperature",
+          "suppressedConvention": "CONVENTION_ROOM_TEMPERATURE_25C",
+          "unit": "°C",
+          "value": null
+        },
+        "sourceSpan": {
+          "field": "temperature",
+          "text": "room temperature",
+          "start": 455,
+          "end": 471,
+          "sourceSlice": "room temperature",
+          "sliceMatches": true,
+          "context": "dded with a solution of di-tert-butyldicarbonate (1.13 g, 5.18 mmol) in DCM (5 mL). The reaction mixture was stirred at room temperature for 16 hours. The solvent was evaporated under reduced pressure and the residue purified by flash column chromatography"
+        },
+        "detail": "convention temperature stored with value null and operator '~'; measure_equal cannot match any prediction (even a byte-identical one)"
+      },
+      {
+        "paperId": "chemu-0006",
+        "field": "temperature",
+        "code": "COND_GOLD_ERROR",
+        "subReason": "phase_span_selection",
+        "gold": {
+          "operator": "~",
+          "raw": "room temperature",
+          "suppressedConvention": "CONVENTION_ROOM_TEMPERATURE_25C",
+          "unit": "°C",
+          "value": null
+        },
+        "sourceSpans": [
+          {
+            "field": "temperature",
+            "text": "room temperature",
+            "start": 313,
+            "end": 329,
+            "sourceSlice": "room temperature",
+            "sliceMatches": true,
+            "context": "327 mmol), synthesized in step 3, and hydrazine monohydrate (0.079 mL, 1.633 mmol) were dissolved in ethanol (10 mL) at room temperature, and the solution was heated under reflux for 12 hours, and then cooled to room temperature to terminate the reaction. "
+          }
+        ],
+        "detail": "gold annotated the dissolution 'at room temperature'; the reaction was 'heated under reflux for 12 hours'"
+      },
+      {
+        "paperId": "chemu-0006",
+        "field": "temperature",
+        "code": "COND_GOLD_ERROR",
+        "subReason": "rt_suppressed_value_unmatchable",
+        "gold": {
+          "operator": "~",
+          "raw": "room temperature",
+          "suppressedConvention": "CONVENTION_ROOM_TEMPERATURE_25C",
+          "unit": "°C",
+          "value": null
+        },
+        "sourceSpan": {
+          "field": "temperature",
+          "text": "room temperature",
+          "start": 313,
+          "end": 329,
+          "sourceSlice": "room temperature",
+          "sliceMatches": true,
+          "context": "327 mmol), synthesized in step 3, and hydrazine monohydrate (0.079 mL, 1.633 mmol) were dissolved in ethanol (10 mL) at room temperature, and the solution was heated under reflux for 12 hours, and then cooled to room temperature to terminate the reaction. "
+        },
+        "detail": "convention temperature stored with value null and operator '~'; measure_equal cannot match any prediction (even a byte-identical one)"
+      },
+      {
+        "paperId": "chemu-0007",
+        "field": "solvent",
+        "code": "COND_GOLD_ERROR",
+        "subReason": "duplicate_solvent_mentions",
+        "gold": [
+          "tetrahydrofuran",
+          "tetrahydrofuran",
+          "tetrahydrofuran"
+        ],
+        "sourceSpans": [
+          {
+            "field": "solvent",
+            "text": "tetrahydrofuran",
+            "start": 155,
+            "end": 170,
+            "sourceSlice": "tetrahydrofuran",
+            "sliceMatches": true,
+            "context": "thylamino)piperidin-1-yl)-3-(1-ethyl-1H-imidazol-2-yl)-3-hydroxypropan-1-one:\nA solution of lithium diisopropylamide in tetrahydrofuran (2.0 M, 0.969 mL, 1.94 mmol) was added dropwise to a solution of 1-(4-(dimethylamino)piperidin-1-yl)ethanone (0.300 g, "
+          },
+          {
+            "field": "solvent",
+            "text": "tetrahydrofuran",
+            "start": 304,
+            "end": 319,
+            "sourceSlice": "tetrahydrofuran",
+            "sliceMatches": true,
+            "context": " mL, 1.94 mmol) was added dropwise to a solution of 1-(4-(dimethylamino)piperidin-1-yl)ethanone (0.300 g, 1.76 mmol) in tetrahydrofuran (6.0 mL) at -78°C and the reaction liquid was stirred at the same temperature for 1 hour. A solution of 1-ethyl-1H-imid"
+          },
+          {
+            "field": "solvent",
+            "text": "tetrahydrofuran",
+            "start": 484,
+            "end": 499,
+            "sourceSlice": "tetrahydrofuran",
+            "sliceMatches": true,
+            "context": "s stirred at the same temperature for 1 hour. A solution of 1-ethyl-1H-imidazole-2-carbaldehyde (0.262 g, 2.12 mmol) in tetrahydrofuran (2.8 mL) was added to the reaction liquid. The reaction liquid was stirred for 1 hour and then stirred at 0°C for furth"
+          }
+        ],
+        "detail": "the same solvent is listed once per mention; solvent_equal compares sorted lists exactly"
+      },
+      {
+        "paperId": "chemu-0025",
+        "field": "temperature",
+        "code": "COND_GOLD_ERROR",
+        "subReason": "multi_stage_under_represented",
+        "gold": {
+          "operator": "~",
+          "raw": "room temperature",
+          "suppressedConvention": "CONVENTION_ROOM_TEMPERATURE_25C",
+          "unit": "°C",
+          "value": null
+        },
+        "sourceSpans": [
+          {
+            "field": "temperature",
+            "text": "room temperature",
+            "start": 493,
+            "end": 509,
+            "sourceSlice": "room temperature",
+            "sliceMatches": true,
+            "context": "yborohydride (1.23 g, 5.84 mmol) and N-(2-aminoethyl)acetamide (740 mg, 7.32 mmol). The reaction mixture was stirred at room temperature for 20 min then at 85° C. for 3 h. The reaction mixture was poured in to ice cold water and acidified with 1N HCl to pH"
+          },
+          {
+            "field": "time",
+            "text": "20 min",
+            "start": 514,
+            "end": 520,
+            "sourceSlice": "20 min",
+            "sliceMatches": true,
+            "context": " 5.84 mmol) and N-(2-aminoethyl)acetamide (740 mg, 7.32 mmol). The reaction mixture was stirred at room temperature for 20 min then at 85° C. for 3 h. The reaction mixture was poured in to ice cold water and acidified with 1N HCl to pH ˜3 and ext"
+          }
+        ],
+        "detail": "two-stage reaction 'stirred at room temperature for 20 min then at 85 C for 3 h'; gold keeps only stage 1 and has no stage field"
+      },
+      {
+        "paperId": "chemu-0025",
+        "field": "temperature",
+        "code": "COND_GOLD_ERROR",
+        "subReason": "rt_suppressed_value_unmatchable",
+        "gold": {
+          "operator": "~",
+          "raw": "room temperature",
+          "suppressedConvention": "CONVENTION_ROOM_TEMPERATURE_25C",
+          "unit": "°C",
+          "value": null
+        },
+        "sourceSpan": {
+          "field": "temperature",
+          "text": "room temperature",
+          "start": 493,
+          "end": 509,
+          "sourceSlice": "room temperature",
+          "sliceMatches": true,
+          "context": "yborohydride (1.23 g, 5.84 mmol) and N-(2-aminoethyl)acetamide (740 mg, 7.32 mmol). The reaction mixture was stirred at room temperature for 20 min then at 85° C. for 3 h. The reaction mixture was poured in to ice cold water and acidified with 1N HCl to pH"
+        },
+        "detail": "convention temperature stored with value null and operator '~'; measure_equal cannot match any prediction (even a byte-identical one)"
+      },
+      {
+        "paperId": "chemu-0026",
+        "field": "temperature",
+        "code": "COND_GOLD_ERROR",
+        "subReason": "rt_suppressed_value_unmatchable",
+        "gold": {
+          "operator": "~",
+          "raw": "RT",
+          "suppressedConvention": "CONVENTION_ROOM_TEMPERATURE_25C",
+          "unit": "°C",
+          "value": null
+        },
+        "sourceSpan": {
+          "field": "temperature",
+          "text": "RT",
+          "start": 294,
+          "end": 296,
+          "sourceSlice": "RT",
+          "sliceMatches": true,
+          "context": "solution of 5.0 g (11.2 mmol) of the compound from Ex. 10A in 225 ml of dichloromethane, and the mixture was stirred at RT for 2 h. The reaction mixture was then concentrated to dryness on a rotary evaporator. The remaining residue was stirre"
+        },
+        "detail": "convention temperature stored with value null and operator '~'; measure_equal cannot match any prediction (even a byte-identical one)"
+      },
+      {
+        "paperId": "chemu-0028",
+        "field": "temperature",
+        "code": "COND_GOLD_ERROR",
+        "subReason": "phase_span_selection",
+        "gold": {
+          "operator": "=",
+          "raw": "60° C",
+          "unit": "°C",
+          "value": 60
+        },
+        "sourceSpans": [
+          {
+            "field": "temperature",
+            "text": "60° C",
+            "start": 404,
+            "end": 409,
+            "sourceSlice": "60° C",
+            "sliceMatches": true,
+            "context": " was added thereto while stirring on ice. Precipitated crystals were filtered, and then dried under reduced pressure at 60° C., to obtain (R)-3-aminoquinuclidine.monosulfate (4.85 g: 21.6 mmol, yield=78%) as a white crystal.\nEndothermic peak top"
+          }
+        ],
+        "detail": "gold 60 C is a workup drying temperature ('dried under reduced pressure at 60 C'); the record has no reaction temperature"
+      },
+      {
+        "paperId": "chemu-0029",
+        "field": "solvent",
+        "code": "COND_GOLD_ERROR",
+        "subReason": "duplicate_solvent_mentions",
+        "gold": [
+          "THF",
+          "THF"
+        ],
+        "sourceSpans": [
+          {
+            "field": "solvent",
+            "text": "THF",
+            "start": 214,
+            "end": 217,
+            "sourceSlice": "THF",
+            "sliceMatches": true,
+            "context": "eno[2,3-d]pyrimidine-2,4(1H,3H)-dione\nAt −40° C., 737 μl (0.737 mmol) of a 1 M solution of lithium aluminium hydride in THF were added dropwise to a solution of 424 mg (0.737 mmol) of the compound from Example 363A in 17 ml of dry THF. On comp"
+          },
+          {
+            "field": "solvent",
+            "text": "THF",
+            "start": 325,
+            "end": 328,
+            "sourceSlice": "THF",
+            "sliceMatches": true,
+            "context": "dride in THF were added dropwise to a solution of 424 mg (0.737 mmol) of the compound from Example 363A in 17 ml of dry THF. On completion of addition, stirring was continued at RT for 1 h. Then 1 ml of 10% hydrochloric acid was added cautious"
+          }
+        ],
+        "detail": "the same solvent is listed once per mention; solvent_equal compares sorted lists exactly"
+      },
+      {
+        "paperId": "chemu-0029",
+        "field": "temperature",
+        "code": "COND_GOLD_ERROR",
+        "subReason": "phase_span_selection",
+        "gold": {
+          "operator": "=",
+          "raw": "−40° C",
+          "unit": "°C",
+          "value": -40
+        },
+        "sourceSpans": [
+          {
+            "field": "temperature",
+            "text": "−40° C",
+            "start": 135,
+            "end": 141,
+            "sourceSlice": "−40° C",
+            "sliceMatches": true,
+            "context": "(Hydroxymethyl)-1-(2-methoxyethyl)-5-methyl-3-(3,4,4-trifluorobut-3-en-1-yl)thieno[2,3-d]pyrimidine-2,4(1H,3H)-dione\nAt −40° C., 737 μl (0.737 mmol) of a 1 M solution of lithium aluminium hydride in THF were added dropwise to a solution of 424 mg"
+          },
+          {
+            "field": "time",
+            "text": "1 h",
+            "start": 390,
+            "end": 393,
+            "sourceSlice": "1 h",
+            "sliceMatches": true,
+            "context": "mol) of the compound from Example 363A in 17 ml of dry THF. On completion of addition, stirring was continued at RT for 1 h. Then 1 ml of 10% hydrochloric acid was added cautiously. 100 ml of saturated sodium chloride solution were added to th"
+          }
+        ],
+        "detail": "gold -40 C is the addition temperature ('At -40 C ... added dropwise'); the reaction was then stirred at RT for 1 h, and the gold time comes from that second stage"
+      },
+      {
+        "paperId": "chemu-0030",
+        "field": "solvent",
+        "code": "COND_GOLD_ERROR",
+        "subReason": "non_solvent_token",
+        "gold": [
+          "DMF",
+          "aqueous"
+        ],
+        "sourceSpans": [
+          {
+            "field": "solvent",
+            "text": "DMF",
+            "start": 90,
+            "end": 93,
+            "sourceSlice": "DMF",
+            "sliceMatches": true,
+            "context": "Step 2 Synthesis of compound 66h\nTo a solution of the compound 66g (4.21 g, 7.78 mmol) in DMF (42 mL), triphenylphosphine (2.45 g, 9.33 mmol) was added. The mixture was stirred at room temperature for 1.5 hours. T"
+          },
+          {
+            "field": "solvent",
+            "text": "aqueous",
+            "start": 223,
+            "end": 230,
+            "sourceSlice": "aqueous",
+            "sliceMatches": true,
+            "context": "triphenylphosphine (2.45 g, 9.33 mmol) was added. The mixture was stirred at room temperature for 1.5 hours. Then, 8.4% aqueous solution of sodium hydrogen carbonate (20.0 mL, 20.0 mmol) was added to the mixture. The mixture was stirred at room te"
+          }
+        ],
+        "detail": "'aqueous' is an adjective from '8.4% aqueous solution of sodium hydrogen carbonate', not a solvent name"
+      },
+      {
+        "paperId": "chemu-0030",
+        "field": "temperature",
+        "code": "COND_GOLD_ERROR",
+        "subReason": "rt_suppressed_value_unmatchable",
+        "gold": {
+          "operator": "~",
+          "raw": "room temperature",
+          "suppressedConvention": "CONVENTION_ROOM_TEMPERATURE_25C",
+          "unit": "°C",
+          "value": null
+        },
+        "sourceSpan": {
+          "field": "temperature",
+          "text": "room temperature",
+          "start": 180,
+          "end": 196,
+          "sourceSlice": "room temperature",
+          "sliceMatches": true,
+          "context": "nd 66g (4.21 g, 7.78 mmol) in DMF (42 mL), triphenylphosphine (2.45 g, 9.33 mmol) was added. The mixture was stirred at room temperature for 1.5 hours. Then, 8.4% aqueous solution of sodium hydrogen carbonate (20.0 mL, 20.0 mmol) was added to the mixture. "
+        },
+        "detail": "convention temperature stored with value null and operator '~'; measure_equal cannot match any prediction (even a byte-identical one)"
+      },
+      {
+        "paperId": "chemu-0033",
+        "field": "entryLabel",
+        "code": "COND_GOLD_ERROR",
+        "subReason": "broken_span",
+        "gold": "0033",
+        "sourceSpans": [
+          {
+            "field": "entryLabel",
+            "text": "0033",
+            "start": 0,
+            "end": 0,
+            "sourceSlice": "",
+            "sliceMatches": false,
+            "context": "n. PREPARATION OF (S)-3-(3,5-DIFLUOROPHENYL)-N-((2R,6S,8AS,14AS,20S,23AS)-2,6-DIMETHYL-5,8,14,19,23-PENTAOXOOCTADECAHYDR"
+          }
+        ],
+        "detail": "entryLabel span has start == end == 0 (empty slice, does not match the text)"
+      },
+      {
+        "paperId": "chemu-0035",
+        "field": "temperature",
+        "code": "COND_GOLD_ERROR",
+        "subReason": "phase_span_selection",
+        "gold": {
+          "operator": "=",
+          "raw": "0°C",
+          "unit": "°C",
+          "value": 0
+        },
+        "sourceSpans": [
+          {
+            "field": "temperature",
+            "text": "0°C",
+            "start": 337,
+            "end": 340,
+            "sourceSlice": "0°C",
+            "sliceMatches": true,
+            "context": "mino)piperidin-1-yl)-3-hydroxy-3-(1-methyl-1H-imidazol-2-yl)propan-1-one (0.0220 g, 0.0785 mmol) in water (0.156 mL) at 0°C and the reaction liquid was stirred at room temperature for 15 hours. The reaction liquid was concentrated under reduce"
+          }
+        ],
+        "detail": "gold 0 C is the HCl addition temperature; the reaction liquid was then 'stirred at room temperature for 15 hours'"
+      }
+    ],
+    "summaryBySubReason": {
+      "broken_span": 1,
+      "duplicate_solvent_mentions": 4,
+      "multi_stage_under_represented": 1,
+      "non_solvent_token": 1,
+      "phase_span_selection": 5,
+      "rt_suppressed_value_unmatchable": 8,
+      "solvent_component_omitted": 1
+    },
+    "devOnlyNote": "holdout papers are not present in this audit"
+  },
+  "runHealth": {
+    "note": "CONTROL (B01) is contaminated as a model-quality baseline: 4 of 12 tasks failed inside the v012 autonomous launcher (GBK stdout) and 2 hit a model-service timeout, so only 6 packages were scored. Its missing fields are runner infrastructure, not extraction quality, and are kept out of the model-side primary counts by the subReason field.",
+    "noOutputTasks": {
+      "chemu-0003": {
+        "errorKind": "command_failed",
+        "cause": "launcher_unicode_encode_error",
+        "rawError": "UnicodeEncodeError: 'gbk' codec can't encode character '\\xb5' in position 969"
+      },
+      "chemu-0007": {
+        "errorKind": "command_failed",
+        "cause": "launcher_unicode_encode_error",
+        "rawError": "UnicodeEncodeError: 'gbk' codec can't encode character '\\ufffd' in position 30695"
+      },
+      "chemu-0024": {
+        "errorKind": "command_failed",
+        "cause": "launcher_unicode_encode_error",
+        "rawError": "UnicodeEncodeError: 'gbk' codec can't encode character '\\ufffd' in position 22989"
+      },
+      "chemu-0025": {
+        "errorKind": "command_failed",
+        "cause": "launcher_unicode_encode_error",
+        "rawError": "UnicodeEncodeError: 'gbk' codec can't encode character '\\u02dc' in position 1386"
+      },
+      "chemu-0026": {
+        "errorKind": "command_failed",
+        "cause": "model_request_timeout",
+        "rawError": "dsh: TIMEOUT: Request timed out."
+      },
+      "chemu-0027": {
+        "errorKind": "command_failed",
+        "cause": "model_request_timeout",
+        "rawError": "dsh: TIMEOUT: Request timed out."
+      }
+    },
+    "controlScoredFields": 18,
+    "controlScoredFieldErrors": 10,
+    "o00ScoredFields": 32,
+    "o00ScoredFieldErrors": 15
+  },
+  "representativeEvidence": {
+    "COND_ALIGNMENT": {
+      "count": 6,
+      "examples": [
+        {
+          "id": "O00:chemu-0025:temperature",
+          "paperId": "chemu-0025",
+          "field": "temperature",
+          "subReason": "entry_label_prefix",
+          "gold": {
+            "raw": "room temperature",
+            "value": null,
+            "operator": "~",
+            "unit": "°C",
+            "range": null
+          },
+          "predicted": {
+            "raw": "85° C.",
+            "value": 85,
+            "operator": "=",
+            "unit": "°C",
+            "range": null
+          },
+          "scorerReason": "missing_prediction",
+          "source": "yborohydride (1.23 g, 5.84 mmol) and N-(2-aminoethyl)acetamide (740 mg, 7.32 mmol). The reaction mixture was stirred at room temperature for 20 min then at 85° C. for 3 h. The reaction mixture was poured in to ice cold water and acidified with 1N HCl to pH",
+          "predictionQuotes": [
+            "The reaction mixture was stirred at room temperature for 20 min then at 85° C. for 3 h.",
+            "in 1,2-dichloroethane (10 mL)"
+          ],
+          "why": "Package entryLabel 'Step 3' does not match gold key '3', so the record is scored as a missing prediction. The package also chose the second reaction stage (85 C, 3 h) while gold records the first stage (room temperature, 20 min) of the two-stage 'stirred at room temperature for 20 min then at 85 C for 3 h'."
+        },
+        {
+          "id": "O00:chemu-0025:time",
+          "paperId": "chemu-0025",
+          "field": "time",
+          "subReason": "entry_label_prefix",
+          "gold": {
+            "raw": "20 min",
+            "value": 0.3333333333,
+            "operator": "=",
+            "unit": "h",
+            "range": null
+          },
+          "predicted": {
+            "raw": "3 h",
+            "value": 3,
+            "operator": "=",
+            "unit": "h",
+            "range": null
+          },
+          "scorerReason": "missing_prediction",
+          "source": " 5.84 mmol) and N-(2-aminoethyl)acetamide (740 mg, 7.32 mmol). The reaction mixture was stirred at room temperature for 20 min then at 85° C. for 3 h. The reaction mixture was poured in to ice cold water and acidified with 1N HCl to pH ˜3 and ext",
+          "predictionQuotes": [
+            "The reaction mixture was stirred at room temperature for 20 min then at 85° C. for 3 h.",
+            "in 1,2-dichloroethane (10 mL)"
+          ],
+          "why": "Same entry-label misalignment ('Step 3' vs '3'). Content: prediction 3 h (stage 2) vs gold 20 min (stage 1) of the two-stage reaction."
+        },
+        {
+          "id": "O00:chemu-0025:solvent",
+          "paperId": "chemu-0025",
+          "field": "solvent",
+          "subReason": "entry_label_prefix",
+          "gold": [
+            "1,2-dichloroethane"
+          ],
+          "predicted": [
+            "1,2-dichloroethane"
+          ],
+          "scorerReason": "missing_prediction",
+          "source": "(((2,2'-dimethyl-[1,1'-biphenyl]-3,3'-diyl)bis(methylene))bis(oxy))bis(2-methoxynicotinaldehyde) (750 mg, 1.46 mmol) in 1,2-dichloroethane (10 mL) was added sodium triacetoxyborohydride (1.23 g, 5.84 mmol) and N-(2-aminoethyl)acetamide (740 mg, 7.32 mmol). T",
+          "predictionQuotes": [
+            "The reaction mixture was stirred at room temperature for 20 min then at 85° C. for 3 h.",
+            "in 1,2-dichloroethane (10 mL)"
+          ],
+          "why": "Same entry-label misalignment ('Step 3' vs '3'); the solvent content (1,2-dichloroethane) agrees with gold, so alignment alone loses the field."
+        }
+      ],
+      "note": "O00 chemu-0025 'Step 3'/'step 4' and CONTROL chemu-0004 'Step 2'; every field of the entry is lost because the gold key is the bare label ('3','4','2')"
+    },
+    "COND_GOLD_ERROR": {
+      "count": 10,
+      "examples": [
+        {
+          "id": "O00:chemu-0000:temperature",
+          "paperId": "chemu-0000",
+          "field": "temperature",
+          "subReason": "rt_suppressed_value_unmatchable",
+          "gold": {
+            "raw": "RT",
+            "value": null,
+            "operator": "~",
+            "unit": "°C",
+            "range": null
+          },
+          "predicted": {
+            "raw": "RT",
+            "value": 25,
+            "operator": "~",
+            "unit": "°C",
+            "range": null
+          },
+          "scorerReason": "value missing",
+          "source": "m Example 243A were dissolved in 40 ml of dioxane, and 461 mg (2.76 mmol) of CDI were added. The mixture was stirred at RT for 16 h. The reaction solution was then concentrated on a rotary evaporator. The residue was dissolved in 15 ml of DMS",
+          "predictionQuotes": [
+            "3-Isobutyl-5-methyl-1-(oxetan-2-ylmethyl)-6-[(2-oxoimidazolidin-1-yl)methyl]thieno[2,3-d]pyrimidine-2,4(1H,3H)-dione (racemate)",
+            "813 mg (1.84 mmol) of the compound from Example 243A were dissolved in 40 ml of dioxane, and 461 mg (2.76 mmol) of CDI were added. The mixture was stirred at RT for 16 h."
+          ],
+          "why": "Prediction reports RT with the documented 25 C convention (operator '~', unit C); gold stores RT with value null ('suppressedConvention'). measure_equal rejects any '~' with a null value, so even a byte-identical prediction fails. Systematic: every RT gold in dev is unmatchable."
+        },
+        {
+          "id": "O00:chemu-0001:solvent",
+          "paperId": "chemu-0001",
+          "field": "solvent",
+          "subReason": "solvent_component_omitted",
+          "gold": [
+            "tetrahydrofuran"
+          ],
+          "predicted": [
+            "tetrahydrofuran",
+            "water"
+          ],
+          "scorerReason": "['tetrahydrofuran', 'water'] != gold ['tetrahydrofuran']",
+          "source": "5 mg (1.5 mmol) of [5-(2,3-difluorophenyl)-3-methyl-2,4-dioxo-3,4-dihydro-2H-pyrimidin-1-yl]-methyl acetate in 15 ml of tetrahydrofuran and 3 mL of water. The reaction mixture is stirred at room temperature for 2 hours, and then adjusted to pH6 by adding ",
+          "predictionQuotes": [
+            "The reaction mixture is stirred at room temperature for 2 hours",
+            "in 15 ml of tetrahydrofuran and 3 mL of water"
+          ],
+          "why": "Source reports the reaction medium as '15 ml of tetrahydrofuran and 3 mL of water'; both runs report THF + water. Gold lists only tetrahydrofuran: the second solvent component was omitted. Prediction is faithful to the text."
+        },
+        {
+          "id": "O00:chemu-0002:temperature",
+          "paperId": "chemu-0002",
+          "field": "temperature",
+          "subReason": "phase_span_selection",
+          "gold": {
+            "raw": "room temperature",
+            "value": null,
+            "operator": "~",
+            "unit": "°C",
+            "range": null
+          },
+          "predicted": {
+            "raw": "80°C",
+            "value": 80,
+            "operator": "=",
+            "unit": "°C",
+            "range": null
+          },
+          "scorerReason": "operator '=' != gold '~'",
+          "source": "thesized in step 2, and hydrazine monohydrate (2.554 mL, 52.554 mmol) were dissolved in ethanol (20 mL)/water (5 mL) at room temperature, and the solution was stirred at 80°C for 5 hours, and then cooled to room temperature to terminate the reaction. The r",
+          "predictionQuotes": [
+            "Methyl 4-((N-(3-chloro-4-fluorophenyl)-1,1-dioxidotetrahydro-2H-thiopyran-4-carboxamido)methyl)-3-fluorobenzoate (1.240 g, 2.628 mmol), synthesized in step 2, and hydrazine monohydrate (2.554 mL, 52.554 mmol) were dissolved in ethanol (20 mL)/water (5 mL) at room temperature",
+            "and the solution was stirred at 80°C for 5 hours"
+          ],
+          "why": "Text: substrates 'were dissolved in ethanol (20 mL)/water (5 mL) at room temperature, and the solution was stirred at 80C for 5 hours'. Gold annotated the dissolution temperature (room temperature, also RT-null) while the reaction temperature is 80 C; the prediction reports 80 C and the gold time (5 hours) was taken from the reaction clause, so the gold record mixes phases."
+        }
+      ],
+      "note": "10 primary + 7 blocking-only (normalization fields that gold's RT value null still blocks); see goldAuditDev20 for the dev-20 extent"
+    },
+    "COND_MISSING": {
+      "count": 14,
+      "examples": [
+        {
+          "id": "CONTROL:chemu-0003:temperature",
+          "paperId": "chemu-0003",
+          "field": "temperature",
+          "subReason": "launcher_unicode_encode_error",
+          "gold": {
+            "raw": "170 °C",
+            "value": 170,
+            "operator": "=",
+            "unit": "°C",
+            "range": null
+          },
+          "predicted": null,
+          "scorerReason": "no_package",
+          "source": "(120 mg, 301.95 µmol) and pyridine hydrochloride (Pyridine HCl) (523.41 mg, 4.53 mmol) were stirred in a sealed tube at 170 °C for 30 min. The resulting mixture was cooled to room temperature, neutralized with 2 N NaOH solution to provide a solid",
+          "predictionQuotes": [],
+          "why": "task produced no ReviewPackage (command_failed: dsh headless exited 1); gold field has no counterpart"
+        },
+        {
+          "id": "CONTROL:chemu-0003:time",
+          "paperId": "chemu-0003",
+          "field": "time",
+          "subReason": "launcher_unicode_encode_error",
+          "gold": {
+            "raw": "30 min",
+            "value": 0.5,
+            "operator": "=",
+            "unit": "h",
+            "range": null
+          },
+          "predicted": null,
+          "scorerReason": "no_package",
+          "source": "1.95 µmol) and pyridine hydrochloride (Pyridine HCl) (523.41 mg, 4.53 mmol) were stirred in a sealed tube at 170 °C for 30 min. The resulting mixture was cooled to room temperature, neutralized with 2 N NaOH solution to provide a solid. The solid",
+          "predictionQuotes": [],
+          "why": "task produced no ReviewPackage (command_failed: dsh headless exited 1); gold field has no counterpart"
+        },
+        {
+          "id": "CONTROL:chemu-0007:temperature",
+          "paperId": "chemu-0007",
+          "field": "temperature",
+          "subReason": "launcher_unicode_encode_error",
+          "gold": {
+            "raw": "-78°C",
+            "value": -78,
+            "operator": "=",
+            "unit": "°C",
+            "range": null
+          },
+          "predicted": null,
+          "scorerReason": "no_package",
+          "source": "opwise to a solution of 1-(4-(dimethylamino)piperidin-1-yl)ethanone (0.300 g, 1.76 mmol) in tetrahydrofuran (6.0 mL) at -78°C and the reaction liquid was stirred at the same temperature for 1 hour. A solution of 1-ethyl-1H-imidazole-2-carbaldehy",
+          "predictionQuotes": [],
+          "why": "task produced no ReviewPackage (command_failed: dsh headless exited 1); gold field has no counterpart"
+        }
+      ],
+      "note": "all 14 primary occurrences are the CONTROL run's six failed tasks (4 launcher GBK crashes + 2 model-service timeouts), not field-level extraction omissions"
+    },
+    "COND_NORMALIZATION": {
+      "count": 7,
+      "examples": [
+        {
+          "id": "O00:chemu-0001:temperature",
+          "paperId": "chemu-0001",
+          "field": "temperature",
+          "subReason": "operator_missing",
+          "gold": {
+            "raw": "room temperature",
+            "value": null,
+            "operator": "~",
+            "unit": "°C",
+            "range": null
+          },
+          "predicted": {
+            "raw": "room temperature",
+            "value": null,
+            "operator": null,
+            "unit": null,
+            "range": null
+          },
+          "scorerReason": "operator 'not_reported' != gold '~'",
+          "source": "dro-2H-pyrimidin-1-yl]-methyl acetate in 15 ml of tetrahydrofuran and 3 mL of water. The reaction mixture is stirred at room temperature for 2 hours, and then adjusted to pH6 by adding 4 ml of 1N aqueous solution of acetic acid. The product is extracted wi",
+          "predictionQuotes": [
+            "The reaction mixture is stirred at room temperature for 2 hours",
+            "in 15 ml of tetrahydrofuran and 3 mL of water"
+          ],
+          "why": "Prediction keeps raw 'room temperature' but leaves value/operator/unit null; the scorer therefore reads operator not_reported. normalize.py temperature would emit operator '~', unit C (and the 25 C convention). Even a correct normalization cannot match the gold RT null value (see systematic gold defect), so the blocking cause stays GOLD_ERROR."
+        },
+        {
+          "id": "O00:chemu-0005:temperature",
+          "paperId": "chemu-0005",
+          "field": "temperature",
+          "subReason": "unit_missing",
+          "gold": {
+            "raw": "room temperature",
+            "value": null,
+            "operator": "~",
+            "unit": "°C",
+            "range": null
+          },
+          "predicted": {
+            "raw": "room temperature",
+            "value": null,
+            "operator": "~",
+            "unit": null,
+            "range": null
+          },
+          "scorerReason": "value missing",
+          "source": "dded with a solution of di-tert-butyldicarbonate (1.13 g, 5.18 mmol) in DCM (5 mL). The reaction mixture was stirred at room temperature for 16 hours. The solvent was evaporated under reduced pressure and the residue purified by flash column chromatography",
+          "predictionQuotes": [
+            "(2.65 g, 4.33 mmol) in DCM (25 mL)",
+            "The reaction mixture was stirred at room temperature for 16 hours."
+          ],
+          "why": "Prediction keeps raw 'room temperature' with operator '~' but unit null; gold RT also has value null. Unit presence differs *and* the gold measure is unmatchable. Blocking cause: gold RT null."
+        },
+        {
+          "id": "O00:chemu-0026:temperature",
+          "paperId": "chemu-0026",
+          "field": "temperature",
+          "subReason": "operator_missing",
+          "gold": {
+            "raw": "RT",
+            "value": null,
+            "operator": "~",
+            "unit": "°C",
+            "range": null
+          },
+          "predicted": {
+            "raw": "RT",
+            "value": null,
+            "operator": null,
+            "unit": null,
+            "range": null
+          },
+          "scorerReason": "operator 'not_reported' != gold '~'",
+          "source": "solution of 5.0 g (11.2 mmol) of the compound from Ex. 10A in 225 ml of dichloromethane, and the mixture was stirred at RT for 2 h. The reaction mixture was then concentrated to dryness on a rotary evaporator. The remaining residue was stirre",
+          "predictionQuotes": [
+            "75 ml of trifluoroacetic acid were added to a solution of 5.0 g (11.2 mmol) of the compound from Ex. 10A in 225 ml of dichloromethane, and the mixture was stirred at RT for 2 h."
+          ],
+          "why": "Prediction keeps raw 'RT' with null operator/unit (scored as not_reported). Gold RT is the systematic null-value case, so normalization cannot flip the score."
+        }
+      ],
+      "note": "raw convention tokens stored without operator/unit (RT, room temperature) or reflux left raw-only"
+    },
+    "COND_PHASE": {
+      "count": 1,
+      "examples": [
+        {
+          "id": "O00:chemu-0000:solvent",
+          "paperId": "chemu-0000",
+          "field": "solvent",
+          "subReason": "purification_solvent",
+          "gold": [
+            "dioxane"
+          ],
+          "predicted": [
+            "dioxane",
+            "DMSO"
+          ],
+          "scorerReason": "['dioxane', 'dmso'] != gold ['dioxane']",
+          "source": "]pyrimidine-2,4(1H,3H)-dione (racemate)\n813 mg (1.84 mmol) of the compound from Example 243A were dissolved in 40 ml of dioxane, and 461 mg (2.76 mmol) of CDI were added. The mixture was stirred at RT for 16 h. The reaction solution was then conce",
+          "predictionQuotes": [
+            "3-Isobutyl-5-methyl-1-(oxetan-2-ylmethyl)-6-[(2-oxoimidazolidin-1-yl)methyl]thieno[2,3-d]pyrimidine-2,4(1H,3H)-dione (racemate)",
+            "813 mg (1.84 mmol) of the compound from Example 243A were dissolved in 40 ml of dioxane, and 461 mg (2.76 mmol) of CDI were added. The mixture was stirred at RT for 16 h."
+          ],
+          "why": "DMSO is not the reaction solvent: the source dissolves the concentrated residue in DMSO before preparative HPLC ('purified by means of preparative HPLC'). A purification-phase solvent was added to the reaction solvent list. The DMSO sentence is also not anchored by the predicted evidence refs."
+        }
+      ],
+      "note": "O00 chemu-0000 solvent: purification-phase DMSO reported as reaction solvent; plus the unscored workup solvent chemu-0003 diethylether"
+    },
+    "COND_ROLE": {
+      "count": 1,
+      "examples": [
+        {
+          "id": "O00:chemu-0026:solvent",
+          "paperId": "chemu-0026",
+          "field": "solvent",
+          "subReason": "reagent_as_solvent",
+          "gold": [
+            "dichloromethane"
+          ],
+          "predicted": [
+            "trifluoroacetic acid",
+            "dichloromethane"
+          ],
+          "scorerReason": "['dichloromethane', 'trifluoroacetic acid'] != gold ['dichloromethane']",
+          "source": "d\n75 ml of trifluoroacetic acid were added to a solution of 5.0 g (11.2 mmol) of the compound from Ex. 10A in 225 ml of dichloromethane, and the mixture was stirred at RT for 2 h. The reaction mixture was then concentrated to dryness on a rotary evaporato",
+          "predictionQuotes": [
+            "75 ml of trifluoroacetic acid were added to a solution of 5.0 g (11.2 mmol) of the compound from Ex. 10A in 225 ml of dichloromethane, and the mixture was stirred at RT for 2 h."
+          ],
+          "why": "TFA is a reagent in this deprotection ('75 ml of trifluoroacetic acid were added to a solution of ... in 225 ml of dichloromethane'); the prediction lists TFA as a second solvent. Gold keeps only dichloromethane."
+        }
+      ],
+      "note": "O00 chemu-0026 solvent: TFA reagent reported as a second solvent"
+    },
+    "COND_ASSOCIATION": {
+      "count": 0,
+      "examples": [],
+      "note": "zero primary occurrences in these 12 dev tasks; appears as a contributor in O00 chemu-0025 (stage-2 condition attached where gold records stage 1)"
+    },
+    "COND_QUALIFIER": {
+      "count": 0,
+      "examples": [],
+      "note": "zero primary occurrences: the only qualifier-sensitive gold columns in the dev slice are convention temperatures (-> COND_GOLD_ERROR) and plain numeric yields; no <, >, range or sequence-scope yield loss was observed"
+    }
+  },
+  "conclusions": [
+    "The O00 condition score (17/32 = 0.53125) is capped at 21/32 = 0.65625 by gold/scorer defects: 7 RT temperatures stored with value null are unmatchable by any prediction, 3 solvent lists contain duplicate mentions, and 1 reaction medium omits the water component.",
+    "The only agent-actionable condition losses in O00 are 3 entry-label alignment failures ('Step 3'/'step 4' vs '3'/'4'), 1 reagent-as-solvent role error (TFA), 1 purification-phase solvent (DMSO), and 3 raw-only RT normalizations (which would still be gold-blocked).",
+    "In the CONTROL run every temperature it did produce is raw-only; the run adds no evidence that the skill worsens normalization, but its 6 failed tasks make it unusable as a quality baseline.",
+    "v0.1.3 actions: (a) phase/role/association rules + Condition Coverage Check in references/condition-disambiguation.md; (b) scan-text + batch so candidate enumeration and normalization are deterministic; (c) entry-label alignment guidance; (d) report the gold-blocked ceiling explicitly instead of attributing it to the agent."
+  ]
+}

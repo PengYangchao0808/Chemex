@@ -39,7 +39,12 @@ Do not skip step 10. If step 9 finds a hard stop, stop extracting and emit the f
    compound names/prose per `references/textual-extraction.md`. Every structure must pass
    `chemistry.py validate`, then `chemistry.py canonicalize`, before it is accepted. If the structure
    cannot be read without inventing atoms, stop and flag it.
-5. **Extract conditions and yields.** Capture the phrase, then normalise with `normalize.py`
+5. **Extract conditions and yields.** For a passage that reports more than one temperature or
+   duration, or that mixes reaction with workup/purification/drying, enumerate candidates first with
+   `chemdata_normalize command=scan-text`, normalise the list with `command=batch`, and attribute each
+   candidate to a stage per `references/condition-disambiguation.md`. Run the Condition Coverage Check
+   before emitting: every candidate is attached, excluded as another stage, or flagged — none may
+   disappear silently. Then normalise with `normalize.py`
    (`temperature`, `time`, `yield`, `pressure`, `concentration`, `equivalents`, `amount`). Pass the
    whole cell first: if it parses, its `scopeHint` and `basisHint` are reported facts to use. Keep the
    reported string in `raw`; never hand-convert a unit or a qualifier.
@@ -72,6 +77,8 @@ Do not skip step 10. If step 9 finds a hard stop, stop extracting and emit the f
 | Reading SI prose, names, equivalents, "general procedure" | `references/textual-extraction.md` |
 | Linking entry ↔ scheme ↔ table ↔ SI, condition inheritance | `references/reaction-association.md` |
 | Shared scaffold, R-group peel/fill, template assembly | `references/rgroup-reconstruction.md` |
+| Several temperatures/durations, workup/purification/drying in one entry | `references/condition-disambiguation.md` |
+| Wedges, dashes, E/Z, molblock conversion, R-group expansion stereo | `references/stereo-audit.md` |
 | Units, qualifiers, ranges, yield basis, step scope, `n.r.`/`n.d.` | `references/experimental-conditions.md` |
 | Building anchors, quote minimality, bbox, conflicts | `references/evidence-grounding.md` |
 | Domain expectations for nitrone 1,3-dipolar cycloadditions | `references/nitrone-3plus2.md` |

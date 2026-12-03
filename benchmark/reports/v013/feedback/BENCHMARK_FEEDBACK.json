@@ -1,0 +1,1511 @@
+{
+  "schemaVersion": "chemex-v013-benchmark-feedback/1.0.0",
+  "generatedAt": "2026-12-03T13:57:14Z",
+  "generatedBy": "benchmark/v013/feedback/build_benchmark_feedback.py",
+  "source": "benchmark",
+  "mechanism": {
+    "ticketExtractor": "benchmark/errors.py#extract_run",
+    "runSelection": "dev-tier ReviewPackage runs only; smoke/probe/holdout/synthetic runs excluded before extraction",
+    "reviewEventsRead": 0,
+    "humanConfirmedCreated": 0
+  },
+  "inputs": {
+    "split": {
+      "path": "benchmark/fixtures/chemu-v012/split.json",
+      "sha256": "72bae3f6b9c3779ce4ca9a70f7b6afdca399922dde833856bce70609499aaf11",
+      "devPaperIds": [
+        "chemu-0000",
+        "chemu-0001",
+        "chemu-0002",
+        "chemu-0003",
+        "chemu-0004",
+        "chemu-0005",
+        "chemu-0006",
+        "chemu-0007",
+        "chemu-0024",
+        "chemu-0025",
+        "chemu-0026",
+        "chemu-0027",
+        "chemu-0028",
+        "chemu-0029",
+        "chemu-0030",
+        "chemu-0031",
+        "chemu-0032",
+        "chemu-0033",
+        "chemu-0034",
+        "chemu-0035"
+      ],
+      "holdoutPaperIds": [
+        "chemu-0200",
+        "chemu-0202",
+        "chemu-0204",
+        "chemu-0206",
+        "chemu-0207",
+        "chemu-0208",
+        "chemu-0209",
+        "chemu-0211",
+        "chemu-0212",
+        "chemu-0215",
+        "chemu-0217",
+        "chemu-0222",
+        "chemu-0225",
+        "chemu-0227",
+        "chemu-0229",
+        "chemu-0231",
+        "chemu-0232",
+        "chemu-0233",
+        "chemu-0234",
+        "chemu-0236",
+        "chemu-0237",
+        "chemu-0238",
+        "chemu-0240",
+        "chemu-0241",
+        "chemu-0242",
+        "chemu-0243",
+        "chemu-0244",
+        "chemu-0245",
+        "chemu-0246",
+        "chemu-0248",
+        "chemu-0250",
+        "chemu-0252",
+        "chemu-0254",
+        "chemu-0256",
+        "chemu-0258",
+        "chemu-0260",
+        "chemu-0261",
+        "chemu-0264",
+        "chemu-0265",
+        "chemu-0267",
+        "chemu-0272",
+        "chemu-0273",
+        "chemu-0274",
+        "chemu-0275",
+        "chemu-0277",
+        "chemu-0278",
+        "chemu-0280",
+        "chemu-0281",
+        "chemu-0283",
+        "chemu-0285",
+        "chemu-0286",
+        "chemu-0289",
+        "chemu-0290",
+        "chemu-0291",
+        "chemu-0292",
+        "chemu-0297",
+        "chemu-0299",
+        "chemu-0301",
+        "chemu-0302",
+        "chemu-0303",
+        "chemu-0304",
+        "chemu-0305",
+        "chemu-0308",
+        "chemu-0309",
+        "chemu-0310",
+        "chemu-0311",
+        "chemu-0312",
+        "chemu-0313",
+        "chemu-0314",
+        "chemu-0315",
+        "chemu-0316",
+        "chemu-0317",
+        "chemu-0318",
+        "chemu-0319",
+        "chemu-0320",
+        "chemu-0321",
+        "chemu-0322",
+        "chemu-0326",
+        "chemu-0328",
+        "chemu-0329",
+        "chemu-0333",
+        "chemu-0334",
+        "chemu-0335",
+        "chemu-0338",
+        "chemu-0339",
+        "chemu-0343",
+        "chemu-0344",
+        "chemu-0345",
+        "chemu-0348",
+        "chemu-0349",
+        "chemu-0350",
+        "chemu-0351",
+        "chemu-0352",
+        "chemu-0353",
+        "chemu-0354",
+        "chemu-0356",
+        "chemu-0358",
+        "chemu-0360",
+        "chemu-0361",
+        "chemu-0362"
+      ]
+    },
+    "runs": [
+      {
+        "runId": "v012-B00-dev20",
+        "runPath": "benchmark/runs/v012-B00-dev20",
+        "configId": "B00",
+        "tier": "dev",
+        "taskCount": 20,
+        "tasksOk": 20,
+        "tasksFailed": 0,
+        "finishedAt": "2026-12-03T10:57:03Z",
+        "manifestRefs": [
+          "benchmark/manifests/v012/text/chemu-dev.json"
+        ],
+        "paperIds": [
+          "chemu-0000",
+          "chemu-0001",
+          "chemu-0002",
+          "chemu-0003",
+          "chemu-0004",
+          "chemu-0005",
+          "chemu-0006",
+          "chemu-0007",
+          "chemu-0024",
+          "chemu-0025",
+          "chemu-0026",
+          "chemu-0027",
+          "chemu-0028",
+          "chemu-0029",
+          "chemu-0030",
+          "chemu-0031",
+          "chemu-0032",
+          "chemu-0033",
+          "chemu-0034",
+          "chemu-0035"
+        ],
+        "runJsonSha256": "6c840d65714f780e2ed497be45bafd20de690d327affa70184bebdf25341fc77",
+        "manifestJsonSha256": "c9c4587879103690be0a03a1c8d877bc44893b2d713e39e937e474d1796c61c6"
+      },
+      {
+        "runId": "v012-B00C-dev20",
+        "runPath": "benchmark/runs/v012-B00C-dev20",
+        "configId": "B00-C",
+        "tier": "dev",
+        "taskCount": 20,
+        "tasksOk": 17,
+        "tasksFailed": 3,
+        "finishedAt": "2026-12-03T11:04:47Z",
+        "manifestRefs": [
+          "benchmark/manifests/v012/text/chemu-dev.json"
+        ],
+        "paperIds": [
+          "chemu-0000",
+          "chemu-0001",
+          "chemu-0002",
+          "chemu-0003",
+          "chemu-0004",
+          "chemu-0005",
+          "chemu-0006",
+          "chemu-0007",
+          "chemu-0024",
+          "chemu-0025",
+          "chemu-0026",
+          "chemu-0027",
+          "chemu-0028",
+          "chemu-0029",
+          "chemu-0030",
+          "chemu-0031",
+          "chemu-0032",
+          "chemu-0033",
+          "chemu-0034",
+          "chemu-0035"
+        ],
+        "runJsonSha256": "8cf7359cde37d9fae41309d090a4032a4f33f1320a34430ae4d93e75aa2f29c3",
+        "manifestJsonSha256": "b81948f5b3ca8cd9ad70964d6847918d192df9bbadbc6ed0df7dd7b299d81d47"
+      },
+      {
+        "runId": "v012-B01-dev20",
+        "runPath": "benchmark/runs/v012-B01-dev20",
+        "configId": "B01",
+        "tier": "dev",
+        "taskCount": 20,
+        "tasksOk": 11,
+        "tasksFailed": 9,
+        "finishedAt": "2026-12-03T10:00:05Z",
+        "manifestRefs": [
+          "benchmark/manifests/v012/text/chemu-dev.json"
+        ],
+        "paperIds": [
+          "chemu-0000",
+          "chemu-0001",
+          "chemu-0002",
+          "chemu-0003",
+          "chemu-0004",
+          "chemu-0005",
+          "chemu-0006",
+          "chemu-0007",
+          "chemu-0024",
+          "chemu-0025",
+          "chemu-0026",
+          "chemu-0027",
+          "chemu-0028",
+          "chemu-0029",
+          "chemu-0030",
+          "chemu-0031",
+          "chemu-0032",
+          "chemu-0033",
+          "chemu-0034",
+          "chemu-0035"
+        ],
+        "runJsonSha256": "7fadf8a9ab42e676bc89ed79f746d8af6a3b8f617fc5d3ac932839c76a12fd93",
+        "manifestJsonSha256": "fa1023665cd087856d20493a95675a78d8ad32c3eb9cc172b9cd685b897985a5"
+      },
+      {
+        "runId": "v012-B01-dfa-dev20",
+        "runPath": "benchmark/runs/v012-B01-dfa-dev20",
+        "configId": "B01",
+        "tier": "dev",
+        "taskCount": 12,
+        "tasksOk": 6,
+        "tasksFailed": 6,
+        "finishedAt": "2026-12-03T11:25:07Z",
+        "manifestRefs": [
+          "benchmark/manifests/v012/text/chemu-dev.json"
+        ],
+        "paperIds": [
+          "chemu-0000",
+          "chemu-0001",
+          "chemu-0002",
+          "chemu-0003",
+          "chemu-0004",
+          "chemu-0005",
+          "chemu-0006",
+          "chemu-0007",
+          "chemu-0024",
+          "chemu-0025",
+          "chemu-0026",
+          "chemu-0027"
+        ],
+        "runJsonSha256": "5e9f6e40020f537443bf025b3ce6ec725c14a1a2e2ae6c7e6e28ea15e335669f",
+        "manifestJsonSha256": "a345489c117902a4dcf19e59809e154663a0e191b05f00ea32cb0f0540bd60dd"
+      },
+      {
+        "runId": "v012-B02-dfa-dev20",
+        "runPath": "benchmark/runs/v012-B02-dfa-dev20",
+        "configId": "B02",
+        "tier": "dev",
+        "taskCount": 12,
+        "tasksOk": 12,
+        "tasksFailed": 0,
+        "finishedAt": "2026-12-03T11:21:12Z",
+        "manifestRefs": [
+          "benchmark/manifests/v012/text/chemu-dev.json"
+        ],
+        "paperIds": [
+          "chemu-0000",
+          "chemu-0001",
+          "chemu-0002",
+          "chemu-0003",
+          "chemu-0004",
+          "chemu-0005",
+          "chemu-0006",
+          "chemu-0007",
+          "chemu-0024",
+          "chemu-0025",
+          "chemu-0026",
+          "chemu-0027"
+        ],
+        "runJsonSha256": "069d43562513ee7d2fd293dd3dfcea1f6a85753a4d32b2e3d9151fb78bd52a25",
+        "manifestJsonSha256": "fbeab80a3262eb64f2e0dea8267713b428856e410498b2c32df2505d2a8caf7f"
+      }
+    ],
+    "ticketsPath": "benchmark/reports/v013/feedback/ERROR_TICKETS.jsonl",
+    "ticketsSha256": "7e55289e59cfc34fdf6ac583bc40eb57b384c7a05a1a183e270108b2eb5bf84f"
+  },
+  "exclusions": [
+    {
+      "runId": "v012-B00-holdout100",
+      "reason": "holdout run: never read for feedback"
+    },
+    {
+      "runId": "v012-B02-dev20",
+      "reason": "no successful model task: infrastructure-only failure, not a dev-set extraction error"
+    },
+    {
+      "runId": "v012-B02-dev20r2",
+      "reason": "no successful model task: infrastructure-only failure, not a dev-set extraction error"
+    },
+    {
+      "runId": "v012-B02-dfa-probe3",
+      "reason": "smoke/probe run, not a scored dev evaluation"
+    },
+    {
+      "runId": "v012-autonomous-b01-smoke",
+      "reason": "smoke/probe run, not a scored dev evaluation"
+    },
+    {
+      "runId": "v012-autonomous-b02-smoke",
+      "reason": "smoke/probe run, not a scored dev evaluation"
+    },
+    {
+      "runId": "v012-autonomous-b03-smoke",
+      "reason": "smoke/probe run, not a scored dev evaluation"
+    },
+    {
+      "runId": "v012-smoke-B00",
+      "reason": "smoke/probe run, not a scored dev evaluation"
+    }
+  ],
+  "holdoutIsolation": {
+    "holdoutRunsInspectedForExclusion": [
+      "v012-B00-holdout100"
+    ],
+    "holdoutTicketsExtracted": 0,
+    "note": "Holdout run metadata is inspected only to exclude it; no ErrorTicket is ever derived from a holdout run."
+  },
+  "counts": {
+    "runsRead": 5,
+    "tickets": 310,
+    "rootCauses": 7,
+    "candidatePatches": 6,
+    "rejectedCandidates": 1,
+    "infrastructureRootCauses": 1
+  },
+  "rootCauses": [
+    {
+      "rootCauseId": "RC-7d388e955c21",
+      "category": "model",
+      "subcategory": "contract_invalid",
+      "suspectedTarget": {
+        "kind": "prompt",
+        "path": "benchmark/runners.py#DSH_PROMPT_TEMPLATE"
+      },
+      "suspectedCause": "the package shape diverged from the contract the prompt states",
+      "ticketCount": 153,
+      "ticketIds": [
+        "ET-01779be65a2b",
+        "ET-0229f8da2587",
+        "ET-023271b5a839",
+        "ET-08bdd298fc9d",
+        "ET-0b05a65d96ce",
+        "ET-0c276cc4b810",
+        "ET-0dc6a1b51118",
+        "ET-0e0541651e6b",
+        "ET-0e8a2676e14b",
+        "ET-0fa00a72d2fd",
+        "ET-129927f64b43",
+        "ET-1736429dabe3",
+        "ET-1895719fafc3",
+        "ET-19246449d3f1",
+        "ET-193be11bb913",
+        "ET-19e879951e50",
+        "ET-1ad9c277232e",
+        "ET-1ae6d743b822",
+        "ET-1e4d53450313",
+        "ET-20ff42a64119",
+        "ET-241c73c9abd6",
+        "ET-26a9b863077e",
+        "ET-2717515e5728",
+        "ET-2b684f60d8c3",
+        "ET-2d56ced162b9",
+        "ET-2e497f9a4617",
+        "ET-33da529427f5",
+        "ET-34373adb6e5f",
+        "ET-3470a8b4c5fb",
+        "ET-362312a1d679",
+        "ET-3bf15fdbc643",
+        "ET-3cd8ee66568e",
+        "ET-3de27ee8cd75",
+        "ET-3e1ee756fd57",
+        "ET-3e290c470ee3",
+        "ET-407b242c2ebf",
+        "ET-40e72784fd03",
+        "ET-41861aefe27a",
+        "ET-433e9671a6df",
+        "ET-436b85d1f550",
+        "ET-45d5c636a6be",
+        "ET-46b512f62973",
+        "ET-46c44934da4d",
+        "ET-49717e89993d",
+        "ET-4eef4688bc38",
+        "ET-4f35c90cdac9",
+        "ET-4fe155489bba",
+        "ET-51c1dc4e8cdf",
+        "ET-5550772ee0da",
+        "ET-5582fe85a1a1",
+        "ET-57229f0bbf03",
+        "ET-57552e8734fd",
+        "ET-5a0db3f37baf",
+        "ET-5aeae046c099",
+        "ET-5ea88b801b05",
+        "ET-6188aec364d6",
+        "ET-6996cd497b9c",
+        "ET-6aea6d27f54f",
+        "ET-6b83ebdc3dbd",
+        "ET-6be11460e778",
+        "ET-6cbdcf95803e",
+        "ET-6e461469f287",
+        "ET-6f833378dca1",
+        "ET-75976f237e8e",
+        "ET-77d46e93d591",
+        "ET-7b508b3342c3",
+        "ET-7fb06038f517",
+        "ET-803a1fcc2925",
+        "ET-84d983c41bbd",
+        "ET-87455906d219",
+        "ET-8774d755b42f",
+        "ET-87d18fea0e7f",
+        "ET-880ba07aa1f9",
+        "ET-8b15fe55ba1d",
+        "ET-912dff38d854",
+        "ET-91866a0dafb7",
+        "ET-92b4b95359f8",
+        "ET-92e36c62933f",
+        "ET-93abb366dd6f",
+        "ET-95f1abe127c1",
+        "ET-9a442c04aae4",
+        "ET-9a9863ae2c51",
+        "ET-9b09be38f2d2",
+        "ET-9d3f50c7a356",
+        "ET-9fdf9b18b0ac",
+        "ET-a04ec3ff3059",
+        "ET-a201a0cbbe7b",
+        "ET-a239a44b1fd8",
+        "ET-a360cc4f3dd7",
+        "ET-a3ecb68fd3c0",
+        "ET-a40a7cad1cb5",
+        "ET-a51df1bc69cc",
+        "ET-a5d5deb6fdf7",
+        "ET-a608ae019c38",
+        "ET-a6cffb29dd06",
+        "ET-aabe8388ecc7",
+        "ET-ab1d26061cbe",
+        "ET-ac14c5ebaa0f",
+        "ET-ade32c7a74bd",
+        "ET-ae45db39a802",
+        "ET-b0dc55e559d0",
+        "ET-b330cbc0ff7f",
+        "ET-b383b5d464e8",
+        "ET-b39e9ec50ad1",
+        "ET-b4c57d967c5a",
+        "ET-b71bbbcdfdbd",
+        "ET-b80e03b62642",
+        "ET-b9a055ea92cd",
+        "ET-b9cd899b352f",
+        "ET-bacd737c2b9a",
+        "ET-bbcce9f92399",
+        "ET-bbe868a323fa",
+        "ET-c0296a08565f",
+        "ET-c0a85d0576df",
+        "ET-c0ee3451722c",
+        "ET-c2381d5512e6",
+        "ET-c23d2a976ace",
+        "ET-c35b15f84c15",
+        "ET-c42ada7e9e44",
+        "ET-c97ff5d1f755",
+        "ET-cafce0a6afa8",
+        "ET-cc3faf817ee1",
+        "ET-ce9b82c393e8",
+        "ET-cea60c31511d",
+        "ET-cecdd5c08c87",
+        "ET-cf2da961670c",
+        "ET-d1668b4f2232",
+        "ET-d1e6a754a2e2",
+        "ET-d1f1635ad4bb",
+        "ET-d28404c2f04b",
+        "ET-d77caa044f27",
+        "ET-d7c7e1777c42",
+        "ET-d7fe95794b1f",
+        "ET-df6a06f2ceab",
+        "ET-e2245aba92cb",
+        "ET-e2d446675a04",
+        "ET-e52be50c2b57",
+        "ET-e69e713872dd",
+        "ET-e736e0d04fa4",
+        "ET-e738d16086cc",
+        "ET-e7e81759ee6a",
+        "ET-e97ade9ed8ba",
+        "ET-e9a9ad912f53",
+        "ET-ea0bf5026408",
+        "ET-ef8c019a4ced",
+        "ET-f00d59fbd6f1",
+        "ET-f34629eebbc1",
+        "ET-f575ce20fcf8",
+        "ET-f78d3a4c04fc",
+        "ET-fa493209d272",
+        "ET-fb1582ca657a",
+        "ET-fd35cf1a1b9d",
+        "ET-fdaab55b6b64"
+      ],
+      "runIds": [
+        "v012-B00-dev20",
+        "v012-B00C-dev20"
+      ],
+      "tasks": [
+        "task_chemu-0000",
+        "task_chemu-0001",
+        "task_chemu-0002",
+        "task_chemu-0003",
+        "task_chemu-0004",
+        "task_chemu-0005",
+        "task_chemu-0006",
+        "task_chemu-0007",
+        "task_chemu-0024",
+        "task_chemu-0025",
+        "task_chemu-0026",
+        "task_chemu-0027",
+        "task_chemu-0028",
+        "task_chemu-0029",
+        "task_chemu-0030",
+        "task_chemu-0031",
+        "task_chemu-0032",
+        "task_chemu-0033",
+        "task_chemu-0034",
+        "task_chemu-0035"
+      ],
+      "papers": [
+        "chemu-0000",
+        "chemu-0001",
+        "chemu-0002",
+        "chemu-0003",
+        "chemu-0004",
+        "chemu-0005",
+        "chemu-0006",
+        "chemu-0007",
+        "chemu-0024",
+        "chemu-0025",
+        "chemu-0026",
+        "chemu-0027",
+        "chemu-0028",
+        "chemu-0029",
+        "chemu-0030",
+        "chemu-0031",
+        "chemu-0032",
+        "chemu-0033",
+        "chemu-0034",
+        "chemu-0035"
+      ],
+      "entryLabels": [],
+      "impactFieldCounts": {
+        "contractInvalid": 98
+      },
+      "impactTotal": 98,
+      "distinctImpactUnits": 98,
+      "topReasons": [
+        {
+          "reason": "coverage/0",
+          "count": 39
+        },
+        {
+          "reason": "experiments/0/experimentId",
+          "count": 22
+        },
+        {
+          "reason": "evidence/0",
+          "count": 22
+        },
+        {
+          "reason": "coverage/0/sourceId",
+          "count": 15
+        },
+        {
+          "reason": "outcomes/0/experimentId",
+          "count": 15
+        },
+        {
+          "reason": "experiments/0/conditions/temperature",
+          "count": 11
+        },
+        {
+          "reason": "outcomes/0/outcomeId",
+          "count": 8
+        },
+        {
+          "reason": "evidence/1",
+          "count": 5
+        }
+      ],
+      "pointerRoots": {
+        "<root>: 'flags' is a required property": 4,
+        "coverage": 56,
+        "evidence": 29,
+        "experiments": 39,
+        "outcomes": 25
+      },
+      "exampleTickets": [
+        {
+          "ticketId": "ET-01779be65a2b",
+          "runId": "v012-B00C-dev20",
+          "taskId": "task_chemu-0033",
+          "entryLabel": null,
+          "summary": "ReviewPackage fails the frozen contract at coverage/0/sourceId: 'benchmark/fixtures/chemu-v012/source/chemu-0033.txt' does not match '^[A-Za-z0-9][A-Za-z0-9_.:-]*$'"
+        },
+        {
+          "ticketId": "ET-0229f8da2587",
+          "runId": "v012-B00-dev20",
+          "taskId": "task_chemu-0002",
+          "entryLabel": null,
+          "summary": "ReviewPackage fails the frozen contract at coverage/0/sourceId: 'benchmark/fixtures/chemu-v012/source/chemu-0002.txt' does not match '^[A-Za-z0-9][A-Za-z0-9_.:-]*$'"
+        },
+        {
+          "ticketId": "ET-023271b5a839",
+          "runId": "v012-B00-dev20",
+          "taskId": "task_chemu-0005",
+          "entryLabel": null,
+          "summary": "ReviewPackage fails the frozen contract at experiments/0/conditions/temperature: {'raw': 'room temperature', 'value': None, 'operator': None, 'unit': None} is not valid under any of the given schemas"
+        },
+        {
+          "ticketId": "ET-08bdd298fc9d",
+          "runId": "v012-B00C-dev20",
+          "taskId": "task_chemu-0006",
+          "entryLabel": null,
+          "summary": "ReviewPackage fails the frozen contract at evidence/1: 'evidenceId' is a required property"
+        },
+        {
+          "ticketId": "ET-0b05a65d96ce",
+          "runId": "v012-B00C-dev20",
+          "taskId": "task_chemu-0002",
+          "entryLabel": null,
+          "summary": "ReviewPackage fails the frozen contract at coverage/0: 'kind' is a required property"
+        }
+      ]
+    },
+    {
+      "rootCauseId": "RC-d8e1ebc31b3c",
+      "category": "reference",
+      "subcategory": "reference_quality",
+      "suspectedTarget": {
+        "kind": "reference_data",
+        "path": "benchmark/fixtures/chemu-v012/gold-seed.json"
+      },
+      "suspectedCause": "the reference itself is candidate-grade, so mismatches may be the reference's fault",
+      "ticketCount": 69,
+      "ticketIds": [
+        "ET-00beaefbadb0",
+        "ET-024fed59f85f",
+        "ET-0455bcf9c2df",
+        "ET-04e08237d33f",
+        "ET-08adf82b0bef",
+        "ET-1df784d07e2c",
+        "ET-23783369581d",
+        "ET-23926aaea25a",
+        "ET-2d858b8e002a",
+        "ET-2dfa7169c069",
+        "ET-36107a7cd519",
+        "ET-391b1211a5ff",
+        "ET-3aff82cb9a34",
+        "ET-3c1c7bbfaea7",
+        "ET-3fd0fdd0be91",
+        "ET-4013be504b38",
+        "ET-46f145337b0c",
+        "ET-4a95af92c51c",
+        "ET-4b2ef6ec7cbf",
+        "ET-506c33e0d0da",
+        "ET-50881da4efc3",
+        "ET-50b27bb07a65",
+        "ET-545126d2be84",
+        "ET-549ca517345b",
+        "ET-569e52981dd6",
+        "ET-5e9f55b5b5b0",
+        "ET-6716fe1c6251",
+        "ET-675fb3ac5e4e",
+        "ET-6dc5cfe9a7b5",
+        "ET-6f8645495147",
+        "ET-73606ac9b71b",
+        "ET-76c40b8d6353",
+        "ET-816fe6664d93",
+        "ET-821fbe2b811f",
+        "ET-893dc8cd1544",
+        "ET-8d435c36fd88",
+        "ET-91073fd3c56b",
+        "ET-916a51a2cdd0",
+        "ET-9c836ffcdfcc",
+        "ET-9e0cc8a9d49e",
+        "ET-a371ec2b13b1",
+        "ET-a3d1e8ae2254",
+        "ET-a5a471c59aed",
+        "ET-abe36bad6ca7",
+        "ET-ad30abe11141",
+        "ET-ad65cc21ca7f",
+        "ET-b58d4ebc04a0",
+        "ET-b9c6e81fa0ff",
+        "ET-b9e53fbac0a1",
+        "ET-bbf142b7bfc8",
+        "ET-be5ea28ad3a7",
+        "ET-bef8c2efbcf2",
+        "ET-c255ce6287ad",
+        "ET-c5cff8573e05",
+        "ET-d01c5005ce16",
+        "ET-d2cb3942e58a",
+        "ET-d6a0e34cb432",
+        "ET-d802207231e8",
+        "ET-da1dd830a8b7",
+        "ET-df53de8e3c1f",
+        "ET-e22dd7709197",
+        "ET-ec91bb9c4eb3",
+        "ET-ed9f2ed06e2e",
+        "ET-f12c59987f12",
+        "ET-f1a3fa57aa6e",
+        "ET-f1a6edffe334",
+        "ET-f7782c538440",
+        "ET-f97654bae2b5",
+        "ET-fa91925116f8"
+      ],
+      "runIds": [
+        "v012-B00-dev20",
+        "v012-B00C-dev20",
+        "v012-B01-dev20",
+        "v012-B01-dfa-dev20",
+        "v012-B02-dfa-dev20"
+      ],
+      "tasks": [
+        "task_chemu-0000",
+        "task_chemu-0001",
+        "task_chemu-0002",
+        "task_chemu-0003",
+        "task_chemu-0004",
+        "task_chemu-0005",
+        "task_chemu-0006",
+        "task_chemu-0007",
+        "task_chemu-0024",
+        "task_chemu-0025",
+        "task_chemu-0026",
+        "task_chemu-0027",
+        "task_chemu-0028",
+        "task_chemu-0029",
+        "task_chemu-0030",
+        "task_chemu-0031",
+        "task_chemu-0032",
+        "task_chemu-0033",
+        "task_chemu-0034",
+        "task_chemu-0035"
+      ],
+      "papers": [
+        "chemu-0000",
+        "chemu-0001",
+        "chemu-0002",
+        "chemu-0003",
+        "chemu-0004",
+        "chemu-0005",
+        "chemu-0006",
+        "chemu-0007",
+        "chemu-0024",
+        "chemu-0025",
+        "chemu-0026",
+        "chemu-0027",
+        "chemu-0028",
+        "chemu-0029",
+        "chemu-0030",
+        "chemu-0031",
+        "chemu-0032",
+        "chemu-0033",
+        "chemu-0034",
+        "chemu-0035"
+      ],
+      "entryLabels": [],
+      "impactFieldCounts": {
+        "referenceQualityTask": 69
+      },
+      "impactTotal": 69,
+      "distinctImpactUnits": 69,
+      "topReasons": [
+        {
+          "reason": "gold status is 'annotated_reference', not verified gold",
+          "count": 69
+        }
+      ],
+      "pointerRoots": {},
+      "exampleTickets": [
+        {
+          "ticketId": "ET-00beaefbadb0",
+          "runId": "v012-B00C-dev20",
+          "taskId": "task_chemu-0030",
+          "entryLabel": null,
+          "summary": "reference quality note: gold status is 'annotated_reference', not verified gold"
+        },
+        {
+          "ticketId": "ET-024fed59f85f",
+          "runId": "v012-B00C-dev20",
+          "taskId": "task_chemu-0001",
+          "entryLabel": null,
+          "summary": "reference quality note: gold status is 'annotated_reference', not verified gold"
+        },
+        {
+          "ticketId": "ET-0455bcf9c2df",
+          "runId": "v012-B00-dev20",
+          "taskId": "task_chemu-0035",
+          "entryLabel": null,
+          "summary": "reference quality note: gold status is 'annotated_reference', not verified gold"
+        },
+        {
+          "ticketId": "ET-04e08237d33f",
+          "runId": "v012-B00C-dev20",
+          "taskId": "task_chemu-0031",
+          "entryLabel": null,
+          "summary": "reference quality note: gold status is 'annotated_reference', not verified gold"
+        },
+        {
+          "ticketId": "ET-08adf82b0bef",
+          "runId": "v012-B00-dev20",
+          "taskId": "task_chemu-0004",
+          "entryLabel": null,
+          "summary": "reference quality note: gold status is 'annotated_reference', not verified gold"
+        }
+      ]
+    },
+    {
+      "rootCauseId": "RC-f8484ead3bad",
+      "category": "skill",
+      "subcategory": "entry_label_alignment",
+      "suspectedTarget": {
+        "kind": "skill_reference",
+        "path": "skills/chemdata/references/reaction-association.md"
+      },
+      "suspectedCause": "the extracted label did not match the reference label, so an extraction that exists is scored as missing",
+      "ticketCount": 43,
+      "ticketIds": [
+        "ET-0b78819a33f2",
+        "ET-0bc0f9f7ed77",
+        "ET-2a38c8c451fb",
+        "ET-2a794f2fd00a",
+        "ET-2bbabc2006e4",
+        "ET-349e51a454bd",
+        "ET-39cc0b695931",
+        "ET-43c7c7ed3dda",
+        "ET-45bacca8913f",
+        "ET-4c9a9a8e3997",
+        "ET-4cea4e915d1a",
+        "ET-523f7cb538a7",
+        "ET-53ea0ecb749c",
+        "ET-568833dbd0ae",
+        "ET-58a6fe4a3be6",
+        "ET-5e288091558f",
+        "ET-60bb236ee141",
+        "ET-71e660b7b7c3",
+        "ET-7a3c67096c78",
+        "ET-810778412122",
+        "ET-859101c6347a",
+        "ET-86630e4e1248",
+        "ET-8dc05f1b1c1f",
+        "ET-91c05c708d87",
+        "ET-9684f1fceae9",
+        "ET-9a6bef3115a7",
+        "ET-9d48a87f42a7",
+        "ET-a39f5e255281",
+        "ET-a7a7a68f1ca7",
+        "ET-ae2640950d18",
+        "ET-ae68121db0c9",
+        "ET-cb77c7dbceec",
+        "ET-ce02769af535",
+        "ET-d2cd142ddc4f",
+        "ET-d50649aa1ac0",
+        "ET-d6b75e1404c9",
+        "ET-d9cfac33a1a3",
+        "ET-de9bd6f5b69a",
+        "ET-df0f6ca2307e",
+        "ET-ea0a9753202d",
+        "ET-ef75e201ae6d",
+        "ET-fa56580d2d9b",
+        "ET-fdfa86adf13f"
+      ],
+      "runIds": [
+        "v012-B00-dev20",
+        "v012-B00C-dev20",
+        "v012-B01-dev20",
+        "v012-B01-dfa-dev20",
+        "v012-B02-dfa-dev20"
+      ],
+      "tasks": [
+        "task_chemu-0000",
+        "task_chemu-0002",
+        "task_chemu-0003",
+        "task_chemu-0004",
+        "task_chemu-0005",
+        "task_chemu-0006",
+        "task_chemu-0007",
+        "task_chemu-0024",
+        "task_chemu-0025",
+        "task_chemu-0026",
+        "task_chemu-0027",
+        "task_chemu-0028",
+        "task_chemu-0029",
+        "task_chemu-0030",
+        "task_chemu-0031",
+        "task_chemu-0032",
+        "task_chemu-0033",
+        "task_chemu-0034",
+        "task_chemu-0035"
+      ],
+      "papers": [
+        "chemu-0000",
+        "chemu-0002",
+        "chemu-0003",
+        "chemu-0004",
+        "chemu-0005",
+        "chemu-0006",
+        "chemu-0007",
+        "chemu-0024",
+        "chemu-0025",
+        "chemu-0026",
+        "chemu-0027",
+        "chemu-0028",
+        "chemu-0029",
+        "chemu-0030",
+        "chemu-0031",
+        "chemu-0032",
+        "chemu-0033",
+        "chemu-0034",
+        "chemu-0035"
+      ],
+      "entryLabels": [
+        "0033",
+        "15A",
+        "194",
+        "2",
+        "3",
+        "367A",
+        "391A",
+        "4",
+        "51-5",
+        "6",
+        "7",
+        "77",
+        "8"
+      ],
+      "impactFieldCounts": {
+        "missingEntryLabel": 19
+      },
+      "impactTotal": 19,
+      "distinctImpactUnits": 19,
+      "topReasons": [
+        {
+          "reason": "entry_label_alignment",
+          "count": 43
+        }
+      ],
+      "pointerRoots": {},
+      "exampleTickets": [
+        {
+          "ticketId": "ET-0b78819a33f2",
+          "runId": "v012-B00C-dev20",
+          "taskId": "task_chemu-0005",
+          "entryLabel": "2",
+          "summary": "gold experiment 2 has no prediction under the same entry label"
+        },
+        {
+          "ticketId": "ET-0bc0f9f7ed77",
+          "runId": "v012-B01-dev20",
+          "taskId": "task_chemu-0032",
+          "entryLabel": "2",
+          "summary": "gold experiment 2 has no prediction under the same entry label"
+        },
+        {
+          "ticketId": "ET-2a38c8c451fb",
+          "runId": "v012-B02-dfa-dev20",
+          "taskId": "task_chemu-0025",
+          "entryLabel": "3",
+          "summary": "gold experiment 3 has no prediction under the same entry label"
+        },
+        {
+          "ticketId": "ET-2a794f2fd00a",
+          "runId": "v012-B00-dev20",
+          "taskId": "task_chemu-0006",
+          "entryLabel": "4",
+          "summary": "gold experiment 4 has no prediction under the same entry label"
+        },
+        {
+          "ticketId": "ET-2bbabc2006e4",
+          "runId": "v012-B00-dev20",
+          "taskId": "task_chemu-0025",
+          "entryLabel": "3",
+          "summary": "gold experiment 3 has no prediction under the same entry label"
+        }
+      ]
+    },
+    {
+      "rootCauseId": "RC-2b9cec80e52d",
+      "category": "skill",
+      "subcategory": "condition_qualifier",
+      "suspectedTarget": {
+        "kind": "skill_reference",
+        "path": "skills/chemdata/references/experimental-conditions.md"
+      },
+      "suspectedCause": "the reported condition was normalised or qualified differently from the reference",
+      "ticketCount": 16,
+      "ticketIds": [
+        "ET-0082a4100545",
+        "ET-2447819b64f0",
+        "ET-3018de56f10e",
+        "ET-37448788713d",
+        "ET-3f3a899a7a66",
+        "ET-41fbf40ac66e",
+        "ET-5c61de675ad4",
+        "ET-5d23dda83dc5",
+        "ET-6b1c066acc45",
+        "ET-6ef46a6373c9",
+        "ET-79e53c50abe5",
+        "ET-9c9a22432548",
+        "ET-c1dcb8b243c5",
+        "ET-d02ac1ef3d54",
+        "ET-e8c1ed1127d3",
+        "ET-f7ab129ed7fc"
+      ],
+      "runIds": [
+        "v012-B00-dev20",
+        "v012-B00C-dev20",
+        "v012-B01-dev20",
+        "v012-B01-dfa-dev20",
+        "v012-B02-dfa-dev20"
+      ],
+      "tasks": [
+        "task_chemu-0000",
+        "task_chemu-0001",
+        "task_chemu-0002",
+        "task_chemu-0005",
+        "task_chemu-0006",
+        "task_chemu-0026",
+        "task_chemu-0035"
+      ],
+      "papers": [
+        "chemu-0000",
+        "chemu-0001",
+        "chemu-0002",
+        "chemu-0005",
+        "chemu-0006",
+        "chemu-0026",
+        "chemu-0035"
+      ],
+      "entryLabels": [
+        "15A",
+        "16.8",
+        "194",
+        "2",
+        "3",
+        "4",
+        "7"
+      ],
+      "impactFieldCounts": {
+        "temperature": 16
+      },
+      "impactTotal": 16,
+      "distinctImpactUnits": 7,
+      "topReasons": [
+        {
+          "reason": "operator 'not_reported' != gold '~'",
+          "count": 12
+        },
+        {
+          "reason": "operator '=' != gold '~'",
+          "count": 3
+        },
+        {
+          "reason": "operator 'not_reported' != gold '='",
+          "count": 1
+        }
+      ],
+      "pointerRoots": {},
+      "exampleTickets": [
+        {
+          "ticketId": "ET-0082a4100545",
+          "runId": "v012-B01-dfa-dev20",
+          "taskId": "task_chemu-0005",
+          "entryLabel": "2",
+          "summary": "temperature mismatch on experiment 2: operator 'not_reported' != gold '~'"
+        },
+        {
+          "ticketId": "ET-2447819b64f0",
+          "runId": "v012-B01-dev20",
+          "taskId": "task_chemu-0006",
+          "entryLabel": "4",
+          "summary": "temperature mismatch on experiment 4: operator 'not_reported' != gold '~'"
+        },
+        {
+          "ticketId": "ET-3018de56f10e",
+          "runId": "v012-B01-dfa-dev20",
+          "taskId": "task_chemu-0000",
+          "entryLabel": "194",
+          "summary": "temperature mismatch on experiment 194: operator 'not_reported' != gold '~'"
+        },
+        {
+          "ticketId": "ET-37448788713d",
+          "runId": "v012-B00-dev20",
+          "taskId": "task_chemu-0001",
+          "entryLabel": "16.8",
+          "summary": "temperature mismatch on experiment 16.8: operator 'not_reported' != gold '~'"
+        },
+        {
+          "ticketId": "ET-3f3a899a7a66",
+          "runId": "v012-B01-dev20",
+          "taskId": "task_chemu-0005",
+          "entryLabel": "2",
+          "summary": "temperature mismatch on experiment 2: operator 'not_reported' != gold '~'"
+        }
+      ]
+    },
+    {
+      "rootCauseId": "RC-ec2ba982d38d",
+      "category": "infrastructure",
+      "subcategory": "run_failure",
+      "suspectedTarget": {
+        "kind": "infrastructure",
+        "path": null
+      },
+      "suspectedCause": "the runner or the model did not deliver a package for this task",
+      "ticketCount": 15,
+      "ticketIds": [
+        "ET-1829ce8946a0",
+        "ET-20497d4c5b5a",
+        "ET-4a647ffda5d1",
+        "ET-4b8eabde2efd",
+        "ET-58cb759a723b",
+        "ET-676693fae5c9",
+        "ET-74aad4a7c843",
+        "ET-97fc827cfe15",
+        "ET-a1c8e6f5adb4",
+        "ET-b23db2110489",
+        "ET-b471417fefe5",
+        "ET-db912b6b4f98",
+        "ET-dcd53ff7b39c",
+        "ET-fc5e31e366ef",
+        "ET-feeaca5aabea"
+      ],
+      "runIds": [
+        "v012-B01-dev20",
+        "v012-B01-dfa-dev20"
+      ],
+      "tasks": [
+        "task_chemu-0000",
+        "task_chemu-0001",
+        "task_chemu-0003",
+        "task_chemu-0007",
+        "task_chemu-0024",
+        "task_chemu-0025",
+        "task_chemu-0026",
+        "task_chemu-0027",
+        "task_chemu-0029",
+        "task_chemu-0033",
+        "task_chemu-0034"
+      ],
+      "papers": [
+        "chemu-0000",
+        "chemu-0001",
+        "chemu-0003",
+        "chemu-0007",
+        "chemu-0024",
+        "chemu-0025",
+        "chemu-0026",
+        "chemu-0027",
+        "chemu-0029",
+        "chemu-0033",
+        "chemu-0034"
+      ],
+      "entryLabels": [],
+      "impactFieldCounts": {
+        "failedTask": 15
+      },
+      "impactTotal": 15,
+      "distinctImpactUnits": 15,
+      "topReasons": [
+        {
+          "reason": "run_failure",
+          "count": 15
+        }
+      ],
+      "pointerRoots": {},
+      "exampleTickets": [
+        {
+          "ticketId": "ET-1829ce8946a0",
+          "runId": "v012-B01-dfa-dev20",
+          "taskId": "task_chemu-0007",
+          "entryLabel": null,
+          "summary": "task produced no ReviewPackage (command_failed)"
+        },
+        {
+          "ticketId": "ET-20497d4c5b5a",
+          "runId": "v012-B01-dev20",
+          "taskId": "task_chemu-0003",
+          "entryLabel": null,
+          "summary": "task produced no ReviewPackage (command_failed)"
+        },
+        {
+          "ticketId": "ET-4a647ffda5d1",
+          "runId": "v012-B01-dev20",
+          "taskId": "task_chemu-0025",
+          "entryLabel": null,
+          "summary": "task produced no ReviewPackage (command_failed)"
+        },
+        {
+          "ticketId": "ET-4b8eabde2efd",
+          "runId": "v012-B01-dfa-dev20",
+          "taskId": "task_chemu-0024",
+          "entryLabel": null,
+          "summary": "task produced no ReviewPackage (command_failed)"
+        },
+        {
+          "ticketId": "ET-58cb759a723b",
+          "runId": "v012-B01-dev20",
+          "taskId": "task_chemu-0034",
+          "entryLabel": null,
+          "summary": "task produced no ReviewPackage (command_failed)"
+        }
+      ]
+    },
+    {
+      "rootCauseId": "RC-62135dc896f9",
+      "category": "skill",
+      "subcategory": "solvent",
+      "suspectedTarget": {
+        "kind": "skill_reference",
+        "path": "skills/chemdata/references/experimental-conditions.md"
+      },
+      "suspectedCause": "the solvent set was reported differently from the reference",
+      "ticketCount": 13,
+      "ticketIds": [
+        "ET-07c7a86b57ba",
+        "ET-2b8781e11944",
+        "ET-4595c9a1cbb7",
+        "ET-4f88a2a9a924",
+        "ET-8105e8176a1d",
+        "ET-8b8497d09708",
+        "ET-9c0678febd27",
+        "ET-b3bba19b3435",
+        "ET-d73ae8415348",
+        "ET-d9aecda065ef",
+        "ET-e72143789625",
+        "ET-efddbf4f8003",
+        "ET-f7e14d508f49"
+      ],
+      "runIds": [
+        "v012-B00-dev20",
+        "v012-B00C-dev20",
+        "v012-B01-dev20",
+        "v012-B01-dfa-dev20",
+        "v012-B02-dfa-dev20"
+      ],
+      "tasks": [
+        "task_chemu-0000",
+        "task_chemu-0001",
+        "task_chemu-0003",
+        "task_chemu-0004",
+        "task_chemu-0005",
+        "task_chemu-0007",
+        "task_chemu-0026"
+      ],
+      "papers": [
+        "chemu-0000",
+        "chemu-0001",
+        "chemu-0003",
+        "chemu-0004",
+        "chemu-0005",
+        "chemu-0007",
+        "chemu-0026"
+      ],
+      "entryLabels": [
+        "15A",
+        "16.8",
+        "194",
+        "2",
+        "51-5",
+        "8"
+      ],
+      "impactFieldCounts": {
+        "solvent": 13
+      },
+      "impactTotal": 13,
+      "distinctImpactUnits": 7,
+      "topReasons": [
+        {
+          "reason": "solvent",
+          "count": 13
+        }
+      ],
+      "pointerRoots": {},
+      "exampleTickets": [
+        {
+          "ticketId": "ET-07c7a86b57ba",
+          "runId": "v012-B01-dev20",
+          "taskId": "task_chemu-0004",
+          "entryLabel": "2",
+          "summary": "solvent mismatch on experiment 2: ['thf'] != gold ['thf', 'thf']"
+        },
+        {
+          "ticketId": "ET-2b8781e11944",
+          "runId": "v012-B02-dfa-dev20",
+          "taskId": "task_chemu-0003",
+          "entryLabel": "51-5",
+          "summary": "solvent mismatch on experiment 51-5: spurious_value"
+        },
+        {
+          "ticketId": "ET-4595c9a1cbb7",
+          "runId": "v012-B02-dfa-dev20",
+          "taskId": "task_chemu-0001",
+          "entryLabel": "16.8",
+          "summary": "solvent mismatch on experiment 16.8: ['tetrahydrofuran', 'water'] != gold ['tetrahydrofuran']"
+        },
+        {
+          "ticketId": "ET-4f88a2a9a924",
+          "runId": "v012-B02-dfa-dev20",
+          "taskId": "task_chemu-0004",
+          "entryLabel": "2",
+          "summary": "solvent mismatch on experiment 2: ['thf'] != gold ['thf', 'thf']"
+        },
+        {
+          "ticketId": "ET-8105e8176a1d",
+          "runId": "v012-B00C-dev20",
+          "taskId": "task_chemu-0001",
+          "entryLabel": "16.8",
+          "summary": "solvent mismatch on experiment 16.8: ['tetrahydrofuran', 'water'] != gold ['tetrahydrofuran']"
+        }
+      ]
+    },
+    {
+      "rootCauseId": "RC-f35bde983c19",
+      "category": "skill",
+      "subcategory": "condition_value",
+      "suspectedTarget": {
+        "kind": "skill_reference",
+        "path": "skills/chemdata/references/experimental-conditions.md"
+      },
+      "suspectedCause": "the reported condition was normalised or qualified differently from the reference",
+      "ticketCount": 1,
+      "ticketIds": [
+        "ET-95f207b43d76"
+      ],
+      "runIds": [
+        "v012-B02-dfa-dev20"
+      ],
+      "tasks": [
+        "task_chemu-0000"
+      ],
+      "papers": [
+        "chemu-0000"
+      ],
+      "entryLabels": [
+        "194"
+      ],
+      "impactFieldCounts": {
+        "temperature": 1
+      },
+      "impactTotal": 1,
+      "distinctImpactUnits": 1,
+      "topReasons": [
+        {
+          "reason": "value missing",
+          "count": 1
+        }
+      ],
+      "pointerRoots": {},
+      "exampleTickets": [
+        {
+          "ticketId": "ET-95f207b43d76",
+          "runId": "v012-B02-dfa-dev20",
+          "taskId": "task_chemu-0000",
+          "entryLabel": "194",
+          "summary": "temperature mismatch on experiment 194: value missing"
+        }
+      ]
+    }
+  ],
+  "candidates": [
+    {
+      "candidateId": "bcand_4db7afe689da",
+      "rootCauseId": "RC-7d388e955c21",
+      "kind": "prompt_contract_update",
+      "targetFile": "benchmark/runners.py#DSH_PROMPT_TEMPLATE",
+      "status": "candidate",
+      "path": "benchmark/v013/feedback/candidates/bcand_4db7afe689da.patch.json",
+      "sha256": "b3e068fb92f5f84d55693fdaa040e5ae7c2c7c5c631523cc625740a20e562ed4",
+      "bytes": 7256
+    },
+    {
+      "candidateId": "bcand_87278d513c73",
+      "rootCauseId": "RC-d8e1ebc31b3c",
+      "kind": "reference_data",
+      "targetFile": "benchmark/fixtures/chemu-v012/gold-seed.json",
+      "status": "rejected",
+      "path": "benchmark/v013/feedback/candidates/bcand_87278d513c73.patch.json",
+      "sha256": "30e51845d3886de1212d01d9924d5762379224ff802bd39061cb803cd5b45433",
+      "bytes": 5799
+    },
+    {
+      "candidateId": "bcand_d586e7549011",
+      "rootCauseId": "RC-f8484ead3bad",
+      "kind": "skill_reference_update",
+      "targetFile": "skills/chemdata/lessons/entry-labels.md",
+      "status": "candidate",
+      "path": "benchmark/v013/feedback/candidates/bcand_d586e7549011.patch.json",
+      "sha256": "5df95e70bbe442439f8aa511e45f9bdf9a06cbd63dc282f785c4895b201a7158",
+      "bytes": 4993
+    },
+    {
+      "candidateId": "bcand_8577f20106af",
+      "rootCauseId": "RC-2b9cec80e52d",
+      "kind": "skill_reference_update",
+      "targetFile": "skills/chemdata/references/experimental-conditions.md",
+      "status": "candidate",
+      "path": "benchmark/v013/feedback/candidates/bcand_8577f20106af.patch.json",
+      "sha256": "67dadde8a3cc2c3265629e673cd29fce7776af46b6b5ae4a98516d704a694a60",
+      "bytes": 4068
+    },
+    {
+      "candidateId": "bcand_3f72d67b30c5",
+      "rootCauseId": "RC-62135dc896f9",
+      "kind": "skill_reference_update",
+      "targetFile": "skills/chemdata/references/experimental-conditions.md",
+      "status": "candidate",
+      "path": "benchmark/v013/feedback/candidates/bcand_3f72d67b30c5.patch.json",
+      "sha256": "ae24463bee6c7bbfc1e4cb9a6f124cafcb9add3a0fabcb416f3af30dc565a612",
+      "bytes": 3618
+    },
+    {
+      "candidateId": "bcand_f1462ba64fe3",
+      "rootCauseId": "RC-f35bde983c19",
+      "kind": "skill_reference_update",
+      "targetFile": "skills/chemdata/references/experimental-conditions.md",
+      "status": "candidate",
+      "path": "benchmark/v013/feedback/candidates/bcand_f1462ba64fe3.patch.json",
+      "sha256": "08f41b3799aace243177e0c7dc9e79b5a6229fa8ca6795225410309ae99c63b3",
+      "bytes": 1880
+    }
+  ],
+  "codeAuditRootCauses": [
+    {
+      "rootCauseId": "RC-A5-P1-FEEDBACK-GATE",
+      "title": "Feedback gate approved a candidate on a caller-supplied passed:true flag with no regression evidence",
+      "evidence": {
+        "kind": "code_audit",
+        "path": "src/feedback.js",
+        "preFixSha256": "cf4f77ccf26321ceecfea52e4055324c24ed361b2c97815592c7e28330ccbdf0",
+        "preFixGate": "async function gate(candidateId, { regressionRunId, passed } = {}) { ... status: passed === true ? 'approved' : 'candidate' ... }",
+        "preFixTestSha256": "cbc05ca16e9ef491ff9fa0dd16b9db94a0db9f6d628cda424d1e94520526dbeb",
+        "note": "Any caller could pass passed:true; no report file, hash, or target-file check existed."
+      },
+      "fix": {
+        "path": "src/feedback.js",
+        "change": "gate now requires an on-disk regression report pinned by sha256, the canonical candidate-patch sha256 and the current target-file sha256, and derives the pass from the report's own suite counts; apply re-verifies report and target freshness.",
+        "tests": [
+          "tests/regression/feedback_gate.node.test.mjs",
+          "tests/regression/test_feedback_gate.py",
+          "tests/review/feedback.test.js"
+        ]
+      }
+    },
+    {
+      "rootCauseId": "RC-A5-P1-CANDIDATE-TARGET-MAP",
+      "title": "Stereochemistry candidate patch targeted a non-existent references/stereochemistry.md",
+      "evidence": {
+        "kind": "code_audit",
+        "path": "src/feedback.js",
+        "preFixSha256": "cf4f77ccf26321ceecfea52e4055324c24ed361b2c97815592c7e28330ccbdf0",
+        "preFixMapping": "stereochemistry.targetFile = 'skills/chemdata/references/stereochemistry.md'",
+        "actualFile": "skills/chemdata/lessons/stereochemistry.md",
+        "note": "The shipped skill keeps stereochemistry guidance in lessons/, not references/. The same audit corrected the scope_semantics/competing_pathway/missing_experiment targets and marked the proposed table_scope.py helper as newFile."
+      },
+      "fix": {
+        "path": "src/feedback.js",
+        "change": "stereochemistry -> skills/chemdata/lessons/stereochemistry.md; every other mapping now either exists or declares newFile: true.",
+        "tests": [
+          "tests/regression/feedback_gate.node.test.mjs",
+          "tests/regression/test_feedback_gate.py"
+        ]
+      }
+    }
+  ],
+  "policy": [
+    "source is benchmark only: ERROR_ANALYSIS-class tickets are generated from run.json/raw packages by benchmark/errors.py",
+    "no human ReviewEvent is read or written and no human_confirmed/human_rejected status is fabricated",
+    "holdout runs are excluded before ticket extraction",
+    "impact counts are distinct evidence units; a ticket rerun does not inflate them",
+    "a missing implementation stays 'proposed' in the backlog; 'implemented' requires a real changed file in the patch ledger"
+  ]
+}

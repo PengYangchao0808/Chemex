@@ -1,0 +1,36 @@
+{
+  "configId": "B00-C",
+  "title": "V0.1.2 ChEMU bare model with provider JSON response constraint",
+  "mode": "live",
+  "status": "ready",
+  "executable": true,
+  "runner": {
+    "type": "direct",
+    "baseURL": "https://opencode.ai/inference/go/v1",
+    "model": "deepseek-v4.1-flash",
+    "apiKeyEnv": "OPENCODE_GO_API_KEY",
+    "temperature": 0.0,
+    "maxTokens": 16000,
+    "timeoutSeconds": 900,
+    "retries": 2,
+    "extraBody": {
+      "reasoning_effort": "low",
+      "response_format": {"type": "json_object"}
+    },
+    "constraintEvidence": "The exact provider response_format is preserved here and in every resolved run manifest.json; raw model content and HTTP errors are preserved per task."
+  },
+  "capabilities": {
+    "directLlm": true,
+    "skill": false,
+    "fixedTools": false,
+    "generatedTools": false,
+    "validatedToolReuse": false,
+    "humanFeedback": false,
+    "toolsAllowed": [],
+    "providerStructuredOutput": true
+  },
+  "model": {"provider": "opencode-go", "modelId": "deepseek-v4.1-flash", "temperature": 0, "reasoningEffort": "low"},
+  "execution": {"budgetTokens": 120000, "timeoutSeconds": 900, "retries": 2, "concurrency": 3},
+  "manifests": ["benchmark/manifests/v012/text/chemu-holdout.json"],
+  "outputs": {"keepRaw": true, "writePredictions": true, "requireContractValid": true}
+}

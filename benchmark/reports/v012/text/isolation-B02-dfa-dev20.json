@@ -1,0 +1,272 @@
+{
+  "runId": "v012-B02-dfa-dev20",
+  "tasks": 12,
+  "tasksWithChemdataSkill": 0,
+  "tasksWithChemdataToolCalls": 12,
+  "aggregate": {
+    "skill:hemdata": 12,
+    "tool:chemdata_document": 4,
+    "tool:chemdata_import": 3,
+    "tool:chemdata_normalize": 12,
+    "tool:glob": 10,
+    "tool:grep": 2,
+    "tool:pwsh": 12,
+    "tool:read": 12,
+    "tool:skill": 12,
+    "tool:write": 10
+  },
+  "rows": [
+    {
+      "taskId": "task_chemu-0000",
+      "modelCalled": true,
+      "skills": [
+        "hemdata"
+      ],
+      "toolNames": [
+        "chemdata_normalize",
+        "pwsh",
+        "read",
+        "skill"
+      ],
+      "chemdataToolCalls": [
+        "chemdata_normalize"
+      ],
+      "chemdataSkillLoaded": false,
+      "reviewPackage": true
+    },
+    {
+      "taskId": "task_chemu-0001",
+      "modelCalled": true,
+      "skills": [
+        "hemdata"
+      ],
+      "toolNames": [
+        "chemdata_document",
+        "chemdata_normalize",
+        "glob",
+        "pwsh",
+        "read",
+        "skill",
+        "write"
+      ],
+      "chemdataToolCalls": [
+        "chemdata_document",
+        "chemdata_normalize"
+      ],
+      "chemdataSkillLoaded": false,
+      "reviewPackage": true
+    },
+    {
+      "taskId": "task_chemu-0002",
+      "modelCalled": true,
+      "skills": [
+        "hemdata"
+      ],
+      "toolNames": [
+        "chemdata_normalize",
+        "glob",
+        "pwsh",
+        "read",
+        "skill",
+        "write"
+      ],
+      "chemdataToolCalls": [
+        "chemdata_normalize"
+      ],
+      "chemdataSkillLoaded": false,
+      "reviewPackage": true
+    },
+    {
+      "taskId": "task_chemu-0003",
+      "modelCalled": true,
+      "skills": [
+        "hemdata"
+      ],
+      "toolNames": [
+        "chemdata_normalize",
+        "glob",
+        "pwsh",
+        "read",
+        "skill",
+        "write"
+      ],
+      "chemdataToolCalls": [
+        "chemdata_normalize"
+      ],
+      "chemdataSkillLoaded": false,
+      "reviewPackage": true
+    },
+    {
+      "taskId": "task_chemu-0004",
+      "modelCalled": true,
+      "skills": [
+        "hemdata"
+      ],
+      "toolNames": [
+        "chemdata_normalize",
+        "glob",
+        "grep",
+        "pwsh",
+        "read",
+        "skill",
+        "write"
+      ],
+      "chemdataToolCalls": [
+        "chemdata_normalize"
+      ],
+      "chemdataSkillLoaded": false,
+      "reviewPackage": true
+    },
+    {
+      "taskId": "task_chemu-0005",
+      "modelCalled": true,
+      "skills": [
+        "hemdata"
+      ],
+      "toolNames": [
+        "chemdata_normalize",
+        "glob",
+        "pwsh",
+        "read",
+        "skill",
+        "write"
+      ],
+      "chemdataToolCalls": [
+        "chemdata_normalize"
+      ],
+      "chemdataSkillLoaded": false,
+      "reviewPackage": true
+    },
+    {
+      "taskId": "task_chemu-0006",
+      "modelCalled": true,
+      "skills": [
+        "hemdata"
+      ],
+      "toolNames": [
+        "chemdata_normalize",
+        "glob",
+        "pwsh",
+        "read",
+        "skill"
+      ],
+      "chemdataToolCalls": [
+        "chemdata_normalize"
+      ],
+      "chemdataSkillLoaded": false,
+      "reviewPackage": true
+    },
+    {
+      "taskId": "task_chemu-0007",
+      "modelCalled": true,
+      "skills": [
+        "hemdata"
+      ],
+      "toolNames": [
+        "chemdata_normalize",
+        "pwsh",
+        "read",
+        "skill",
+        "write"
+      ],
+      "chemdataToolCalls": [
+        "chemdata_normalize"
+      ],
+      "chemdataSkillLoaded": false,
+      "reviewPackage": true
+    },
+    {
+      "taskId": "task_chemu-0024",
+      "modelCalled": true,
+      "skills": [
+        "hemdata"
+      ],
+      "toolNames": [
+        "chemdata_document",
+        "chemdata_import",
+        "chemdata_normalize",
+        "glob",
+        "grep",
+        "pwsh",
+        "read",
+        "skill",
+        "write"
+      ],
+      "chemdataToolCalls": [
+        "chemdata_document",
+        "chemdata_import",
+        "chemdata_normalize"
+      ],
+      "chemdataSkillLoaded": false,
+      "reviewPackage": true
+    },
+    {
+      "taskId": "task_chemu-0025",
+      "modelCalled": true,
+      "skills": [
+        "hemdata"
+      ],
+      "toolNames": [
+        "chemdata_document",
+        "chemdata_import",
+        "chemdata_normalize",
+        "glob",
+        "pwsh",
+        "read",
+        "skill",
+        "write"
+      ],
+      "chemdataToolCalls": [
+        "chemdata_document",
+        "chemdata_import",
+        "chemdata_normalize"
+      ],
+      "chemdataSkillLoaded": false,
+      "reviewPackage": true
+    },
+    {
+      "taskId": "task_chemu-0026",
+      "modelCalled": true,
+      "skills": [
+        "hemdata"
+      ],
+      "toolNames": [
+        "chemdata_document",
+        "chemdata_import",
+        "chemdata_normalize",
+        "glob",
+        "pwsh",
+        "read",
+        "skill",
+        "write"
+      ],
+      "chemdataToolCalls": [
+        "chemdata_document",
+        "chemdata_import",
+        "chemdata_normalize"
+      ],
+      "chemdataSkillLoaded": false,
+      "reviewPackage": true
+    },
+    {
+      "taskId": "task_chemu-0027",
+      "modelCalled": true,
+      "skills": [
+        "hemdata"
+      ],
+      "toolNames": [
+        "chemdata_normalize",
+        "glob",
+        "pwsh",
+        "read",
+        "skill",
+        "write"
+      ],
+      "chemdataToolCalls": [
+        "chemdata_normalize"
+      ],
+      "chemdataSkillLoaded": false,
+      "reviewPackage": true
+    }
+  ]
+}

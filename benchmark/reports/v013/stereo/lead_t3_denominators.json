@@ -1,0 +1,48 @@
+{
+  "schemaVersion": "chemex-v013-t3-denominators/1.0.0",
+  "source": "benchmark/runs/v012-molecule-vision-200/samples.jsonl",
+  "attempted": 200,
+  "endToEnd": {
+    "denominator": 200,
+    "connectivityMatched": 168,
+    "connectivityExactMatch": 0.84,
+    "stereoMatched": 146,
+    "stereoAwareExactMatch": 0.73,
+    "note": "Every attempted image counts; reference-unparseable images are failures here, which is the strictest end-to-end reading."
+  },
+  "scoreableOnly": {
+    "denominator": 184,
+    "connectivityMatched": 168,
+    "stereoMatched": 146,
+    "note": "This is the V0.1.2 headline denominator (gold SMILES parseable by RDKit)."
+  },
+  "taskFailures": {
+    "transportOrEmpty": 1,
+    "ids": [
+      "CLEF-0016"
+    ]
+  },
+  "notScoreable": {
+    "goldUnparseable": 16,
+    "ids": [
+      "ACS-0000",
+      "ACS-0008",
+      "ACS-0020",
+      "ACS-0031",
+      "ACS-0032",
+      "ACS-0033",
+      "ACS-0036",
+      "ACS-0041",
+      "ACS-0050",
+      "ACS-0055",
+      "ACS-0062",
+      "ACS-0063",
+      "ACS-0065",
+      "ACS-0066",
+      "CLEF-0007",
+      "CLEF-0055"
+    ],
+    "reason": "reference SMILES contains R-group/Markush labels RDKit cannot parse"
+  },
+  "recommendation": "Report end-to-end, scoreable-only and task-failure columns together; never present the scoreable-only number as end-to-end."
+}

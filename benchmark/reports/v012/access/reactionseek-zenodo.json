@@ -1,0 +1,13 @@
+{
+  "checkedAt": "2026-12-03T09:57:22.982984+00:00",
+  "url": "https://zenodo.org/api/records/18523416",
+  "status": 200,
+  "files": [
+    {
+      "key": "DeepSynthesis/ReactionSeek-v1.0.1-nc.zip",
+      "size": 117928373,
+      "checksum": "md5:020544ecb175ddd9302b3fc6b4d13357"
+    }
+  ],
+  "title": "DeepSynthesis/ReactionSeek: Source Code and Data for Nature Communications"
+}

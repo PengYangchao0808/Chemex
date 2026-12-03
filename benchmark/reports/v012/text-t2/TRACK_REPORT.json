@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "chemex-v012-track-report/1.0.0",
+  "trackId": "T2",
+  "status": "blocked",
+  "generatedAt": "2026-12-03T12:55:00Z",
+  "generatedBy": "benchmark/v012/text/make_t2_report.py",
+  "target": {
+    "requestedSamples": 100,
+    "completedSamples": 0,
+    "scoredSamples": 0,
+    "unit": "50 Organic Syntheses papers + 50 SI reactions with verifiable references"
+  },
+  "datasets": [
+    {
+      "datasetId": "reactionseek-organic-syntheses-subset",
+      "access": "blocked",
+      "referenceConfidence": "unavailable",
+      "sampleCount": 0,
+      "revision": "10.5281/zenodo.18523416",
+      "accessEvidence": "benchmark/reports/v012/access/reactionseek-zenodo.json",
+      "note": "The cited Zenodo record exposes exactly one file and the extracted archive contains only examples/ChEMU plus source code; no Organic Syntheses tier exists in it."
+    }
+  ],
+  "runs": [],
+  "capabilities": [
+    {
+      "capabilityId": "organic_synthesis_procedure_extraction",
+      "status": "blocked",
+      "metrics": {},
+      "evidenceRefs": [
+        "benchmark/reports/v012/access/reactionseek-zenodo.json"
+      ],
+      "note": "No reference answers could be verified because the source tier is absent, not because extraction failed."
+    }
+  ],
+  "blockers": [
+    {
+      "code": "T2_SOURCE_NOT_PUBLISHED",
+      "reason": "Zenodo record 18523416 publishes one file, DeepSynthesis/ReactionSeek-v1.0.1-nc.zip (117928373 bytes, md5:020544ecb175ddd9302b3fc6b4d13357). The local extraction of that archive contains examples/ChEMU (900 txt/ann pairs, used by T1) and ReactionSeek source code; there is no Organic Syntheses 50-paper or 50-SI-reaction tier to verify.",
+      "evidence": "benchmark/reports/v012/access/reactionseek-zenodo.json",
+      "affectedTasks": [
+        "T2"
+      ]
+    }
+  ],
+  "notes": [
+    "T2 was not replaced by machine-extracted data: no unverified substitute is reported as a T2 result."
+  ]
+}

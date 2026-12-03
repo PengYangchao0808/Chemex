@@ -1,0 +1,75 @@
+{
+  "checkedAt": "2026-12-03T10:15:08.781447+00:00",
+  "checks": [
+    {
+      "url": "https://api.github.com/repos/thomas0809/RxnScribe/contents",
+      "status": 200,
+      "entries": [
+        ".gitignore",
+        "LICENSE",
+        "README.md",
+        "assets",
+        "data",
+        "evaluate.py",
+        "main.py",
+        "notebook",
+        "predict.py",
+        "requirements.txt",
+        "rxnscribe",
+        "scripts",
+        "setup.py"
+      ]
+    },
+    {
+      "url": "https://huggingface.co/api/datasets/Keylab/OCSR-Benchmarks",
+      "status": 200,
+      "keys": [
+        "_id",
+        "id",
+        "author",
+        "sha",
+        "lastModified",
+        "private",
+        "gated",
+        "disabled",
+        "tags",
+        "description",
+        "downloads",
+        "likes",
+        "cardData",
+        "siblings",
+        "createdAt",
+        "usedStorage"
+      ],
+      "id": "Keylab/OCSR-Benchmarks",
+      "gated": false,
+      "sha": "2fdcdc59067acb36d84ddc82c1ace24c91d5ad71",
+      "siblings": 13
+    },
+    {
+      "url": "https://huggingface.co/api/datasets/songjhPKU/U-RxnDiagram-15k",
+      "status": 200,
+      "keys": [
+        "_id",
+        "id",
+        "author",
+        "sha",
+        "lastModified",
+        "private",
+        "gated",
+        "disabled",
+        "tags",
+        "description",
+        "downloads",
+        "likes",
+        "siblings",
+        "createdAt",
+        "usedStorage"
+      ],
+      "id": "songjhPKU/U-RxnDiagram-15k",
+      "gated": false,
+      "sha": "7c25a3d9b1d67f315b1edc296f16480cd5e01f58",
+      "siblings": 5
+    }
+  ]
+}

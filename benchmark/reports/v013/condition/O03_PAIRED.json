@@ -1,0 +1,376 @@
+{
+  "schemaVersion": "chemex-v013-paired/1.0.0",
+  "experiment": "O03",
+  "question": "Does the Condition Guard (scan-text/batch/coverage + revised references) beat the frozen V0.1.2 ChemEx arm on the same documents?",
+  "design": {
+    "baselineRun": "v012-B02-dfa-dev20",
+    "treatmentRun": "v013-O03-B02-dev12",
+    "sameManifest": "benchmark/manifests/v012/text/chemu-dev.json (first 12 tasks)",
+    "sameModel": "deepseek-v4.1-flash via opencode-go",
+    "scoredBy": "benchmark/scorers/fields.py as of V0.1.3 (raw-equivalence fix in both arms)"
+  },
+  "scorerRule": "raw_equivalence_v013",
+  "baseline": {
+    "runId": "v012-B02-dfa-dev20",
+    "tasks": 12,
+    "perDoc": {
+      "task_chemu-0000": {
+        "scored": true,
+        "paperId": "chemu-0000",
+        "conditionMatched": 1,
+        "conditionTotal": 3,
+        "yieldMatched": 1,
+        "yieldTotal": 1,
+        "qualifierMatched": 1,
+        "qualifierTotal": 1,
+        "contractValidRaw": true
+      },
+      "task_chemu-0001": {
+        "scored": true,
+        "paperId": "chemu-0001",
+        "conditionMatched": 1,
+        "conditionTotal": 3,
+        "yieldMatched": 1,
+        "yieldTotal": 1,
+        "qualifierMatched": 1,
+        "qualifierTotal": 1,
+        "contractValidRaw": true
+      },
+      "task_chemu-0002": {
+        "scored": true,
+        "paperId": "chemu-0002",
+        "conditionMatched": 2,
+        "conditionTotal": 3,
+        "yieldMatched": 1,
+        "yieldTotal": 1,
+        "qualifierMatched": 1,
+        "qualifierTotal": 1,
+        "contractValidRaw": true
+      },
+      "task_chemu-0003": {
+        "scored": true,
+        "paperId": "chemu-0003",
+        "conditionMatched": 2,
+        "conditionTotal": 2,
+        "yieldMatched": 1,
+        "yieldTotal": 1,
+        "qualifierMatched": 1,
+        "qualifierTotal": 1,
+        "contractValidRaw": true
+      },
+      "task_chemu-0004": {
+        "scored": true,
+        "paperId": "chemu-0004",
+        "conditionMatched": 2,
+        "conditionTotal": 3,
+        "yieldMatched": 1,
+        "yieldTotal": 1,
+        "qualifierMatched": 1,
+        "qualifierTotal": 1,
+        "contractValidRaw": true
+      },
+      "task_chemu-0005": {
+        "scored": true,
+        "paperId": "chemu-0005",
+        "conditionMatched": 2,
+        "conditionTotal": 3,
+        "yieldMatched": 1,
+        "yieldTotal": 1,
+        "qualifierMatched": 1,
+        "qualifierTotal": 1,
+        "contractValidRaw": true
+      },
+      "task_chemu-0006": {
+        "scored": true,
+        "paperId": "chemu-0006",
+        "conditionMatched": 2,
+        "conditionTotal": 3,
+        "yieldMatched": 1,
+        "yieldTotal": 1,
+        "qualifierMatched": 1,
+        "qualifierTotal": 1,
+        "contractValidRaw": true
+      },
+      "task_chemu-0007": {
+        "scored": true,
+        "paperId": "chemu-0007",
+        "conditionMatched": 2,
+        "conditionTotal": 3,
+        "yieldMatched": 1,
+        "yieldTotal": 1,
+        "qualifierMatched": 1,
+        "qualifierTotal": 1,
+        "contractValidRaw": true
+      },
+      "task_chemu-0024": {
+        "scored": true,
+        "paperId": "chemu-0024",
+        "conditionMatched": 3,
+        "conditionTotal": 3,
+        "yieldMatched": 1,
+        "yieldTotal": 1,
+        "qualifierMatched": 1,
+        "qualifierTotal": 1,
+        "contractValidRaw": true
+      },
+      "task_chemu-0025": {
+        "scored": true,
+        "paperId": "chemu-0025",
+        "conditionMatched": 0,
+        "conditionTotal": 3,
+        "yieldMatched": 0,
+        "yieldTotal": 1,
+        "qualifierMatched": 0,
+        "qualifierTotal": 1,
+        "contractValidRaw": true
+      },
+      "task_chemu-0026": {
+        "scored": true,
+        "paperId": "chemu-0026",
+        "conditionMatched": 1,
+        "conditionTotal": 3,
+        "yieldMatched": 1,
+        "yieldTotal": 1,
+        "qualifierMatched": 1,
+        "qualifierTotal": 1,
+        "contractValidRaw": true
+      },
+      "task_chemu-0027": {
+        "scored": true,
+        "paperId": "chemu-0027",
+        "conditionMatched": 0,
+        "conditionTotal": 0,
+        "yieldMatched": 0,
+        "yieldTotal": 1,
+        "qualifierMatched": 0,
+        "qualifierTotal": 1,
+        "contractValidRaw": true
+      }
+    },
+    "overall": {
+      "conditionMatched": 18,
+      "conditionTotal": 32,
+      "conditionAccuracy": 0.5625,
+      "yieldMatched": 10,
+      "yieldTotal": 12,
+      "yieldAccuracy": 0.8333333333333334,
+      "qualifierPreservedRate": 0.8333333333333334,
+      "rawContractValid": 12
+    },
+    "frozenScores": {
+      "strictReactionF1": null,
+      "connectivityF1": null,
+      "reactionRecall": null,
+      "conditionAccuracy": 0.53125,
+      "yieldAccuracy": 0.8333333333333334,
+      "failedReactionRecall": null,
+      "evidenceAccuracy": 1.0,
+      "validJsonRate": 1.0,
+      "averageTokens": 34691.75,
+      "timePerFigureSeconds": 138.586529,
+      "vrph": null
+    }
+  },
+  "treatment": {
+    "runId": "v013-O03-B02-dev12",
+    "tasks": 12,
+    "perDoc": {
+      "task_chemu-0000": {
+        "scored": true,
+        "paperId": "chemu-0000",
+        "conditionMatched": 2,
+        "conditionTotal": 3,
+        "yieldMatched": 1,
+        "yieldTotal": 1,
+        "qualifierMatched": 1,
+        "qualifierTotal": 1,
+        "contractValidRaw": true
+      },
+      "task_chemu-0001": {
+        "scored": true,
+        "paperId": "chemu-0001",
+        "conditionMatched": 1,
+        "conditionTotal": 3,
+        "yieldMatched": 1,
+        "yieldTotal": 1,
+        "qualifierMatched": 1,
+        "qualifierTotal": 1,
+        "contractValidRaw": true
+      },
+      "task_chemu-0002": {
+        "scored": true,
+        "paperId": "chemu-0002",
+        "conditionMatched": 2,
+        "conditionTotal": 3,
+        "yieldMatched": 1,
+        "yieldTotal": 1,
+        "qualifierMatched": 1,
+        "qualifierTotal": 1,
+        "contractValidRaw": true
+      },
+      "task_chemu-0003": {
+        "scored": true,
+        "paperId": "chemu-0003",
+        "conditionMatched": 0,
+        "conditionTotal": 2,
+        "yieldMatched": 0,
+        "yieldTotal": 1,
+        "qualifierMatched": 0,
+        "qualifierTotal": 1,
+        "contractValidRaw": true
+      },
+      "task_chemu-0004": {
+        "scored": true,
+        "paperId": "chemu-0004",
+        "conditionMatched": 0,
+        "conditionTotal": 3,
+        "yieldMatched": 0,
+        "yieldTotal": 1,
+        "qualifierMatched": 0,
+        "qualifierTotal": 1,
+        "contractValidRaw": true
+      },
+      "task_chemu-0005": {
+        "scored": true,
+        "paperId": "chemu-0005",
+        "conditionMatched": 0,
+        "conditionTotal": 3,
+        "yieldMatched": 0,
+        "yieldTotal": 1,
+        "qualifierMatched": 0,
+        "qualifierTotal": 1,
+        "contractValidRaw": true
+      },
+      "task_chemu-0006": {
+        "scored": true,
+        "paperId": "chemu-0006",
+        "conditionMatched": 2,
+        "conditionTotal": 3,
+        "yieldMatched": 1,
+        "yieldTotal": 1,
+        "qualifierMatched": 1,
+        "qualifierTotal": 1,
+        "contractValidRaw": true
+      },
+      "task_chemu-0007": {
+        "scored": true,
+        "paperId": "chemu-0007",
+        "conditionMatched": 2,
+        "conditionTotal": 3,
+        "yieldMatched": 1,
+        "yieldTotal": 1,
+        "qualifierMatched": 1,
+        "qualifierTotal": 1,
+        "contractValidRaw": true
+      },
+      "task_chemu-0024": {
+        "scored": true,
+        "paperId": "chemu-0024",
+        "conditionMatched": 3,
+        "conditionTotal": 3,
+        "yieldMatched": 1,
+        "yieldTotal": 1,
+        "qualifierMatched": 1,
+        "qualifierTotal": 1,
+        "contractValidRaw": true
+      },
+      "task_chemu-0025": {
+        "scored": true,
+        "paperId": "chemu-0025",
+        "conditionMatched": 1,
+        "conditionTotal": 3,
+        "yieldMatched": 1,
+        "yieldTotal": 1,
+        "qualifierMatched": 1,
+        "qualifierTotal": 1,
+        "contractValidRaw": true
+      },
+      "task_chemu-0026": {
+        "scored": true,
+        "paperId": "chemu-0026",
+        "conditionMatched": 3,
+        "conditionTotal": 3,
+        "yieldMatched": 1,
+        "yieldTotal": 1,
+        "qualifierMatched": 1,
+        "qualifierTotal": 1,
+        "contractValidRaw": true
+      },
+      "task_chemu-0027": {
+        "scored": true,
+        "paperId": "chemu-0027",
+        "conditionMatched": 0,
+        "conditionTotal": 0,
+        "yieldMatched": 0,
+        "yieldTotal": 1,
+        "qualifierMatched": 0,
+        "qualifierTotal": 1,
+        "contractValidRaw": true
+      }
+    },
+    "overall": {
+      "conditionMatched": 16,
+      "conditionTotal": 32,
+      "conditionAccuracy": 0.5,
+      "yieldMatched": 8,
+      "yieldTotal": 12,
+      "yieldAccuracy": 0.6666666666666666,
+      "qualifierPreservedRate": 0.6666666666666666,
+      "rawContractValid": 12
+    },
+    "frozenScores": {
+      "strictReactionF1": null,
+      "connectivityF1": null,
+      "reactionRecall": null,
+      "conditionAccuracy": 0.5,
+      "yieldAccuracy": 0.6666666666666666,
+      "failedReactionRecall": null,
+      "evidenceAccuracy": 1.0,
+      "validJsonRate": 1.0,
+      "averageTokens": 45466.75,
+      "timePerFigureSeconds": 124.305615,
+      "vrph": null
+    }
+  },
+  "paired": {
+    "pairedDocs": 12,
+    "pairedTaskIds": [
+      "task_chemu-0000",
+      "task_chemu-0001",
+      "task_chemu-0002",
+      "task_chemu-0003",
+      "task_chemu-0004",
+      "task_chemu-0005",
+      "task_chemu-0006",
+      "task_chemu-0007",
+      "task_chemu-0024",
+      "task_chemu-0025",
+      "task_chemu-0026",
+      "task_chemu-0027"
+    ],
+    "baselineConditionAccuracyOnPaired": 0.5625,
+    "treatmentConditionAccuracyOnPaired": 0.5,
+    "delta": -0.0625,
+    "ci95": [
+      -0.34375,
+      0.18518518518518523
+    ],
+    "iterations": 4000
+  },
+  "o03Metrics": {
+    "conditionAccuracy": 0.5,
+    "yieldAccuracy": 0.6666666666666666,
+    "conditionBaseline": 0.5625,
+    "pairedDelta": -0.0625,
+    "pairedCi95": [
+      -0.34375,
+      0.18518518518518523
+    ],
+    "pairedDocs": 12
+  },
+  "taskCompletion": {
+    "baseline": "12 tasks",
+    "treatment": "12 tasks"
+  },
+  "status": "measured"
+}

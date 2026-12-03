@@ -1,0 +1,484 @@
+{
+  "schemaVersion": "chemex-v012-report/1.0.0",
+  "generatedAt": "2026-12-03T12:50:31Z",
+  "generatedBy": "benchmark/report_v012.py",
+  "cells": [
+    {
+      "trackId": "T1",
+      "arm": "B00",
+      "superseded": false,
+      "supersededReason": null,
+      "runId": "v012-B00-dev20",
+      "runPath": "benchmark/runs/v012-B00-dev20",
+      "status": "ok",
+      "datasetId": null,
+      "tier": "dev",
+      "tasksAttempted": 20,
+      "tasksCompleted": 20,
+      "tasksScored": 20,
+      "metrics": {
+        "strictReactionF1": null,
+        "connectivityF1": null,
+        "reactionRecall": null,
+        "conditionAccuracy": 0.0196078431372549,
+        "yieldAccuracy": 0.05,
+        "failedReactionRecall": null,
+        "evidenceAccuracy": 1.0,
+        "validJsonRate": 1.0,
+        "averageTokens": 10204.6,
+        "timePerFigureSeconds": 67.274435,
+        "vrph": null
+      },
+      "model": {
+        "provider": "opencode-go",
+        "modelId": "deepseek-v4.1-flash",
+        "temperature": 0,
+        "reasoningEffort": "low"
+      },
+      "execution": {
+        "budgetTokens": 120000,
+        "timeoutSeconds": 900,
+        "retries": 2,
+        "concurrency": 2
+      },
+      "capabilities": {
+        "directLlm": true,
+        "skill": false,
+        "fixedTools": false,
+        "generatedTools": false,
+        "validatedToolReuse": false,
+        "humanFeedback": false,
+        "toolsAllowed": []
+      },
+      "manifestRefs": [
+        "benchmark/manifests/v012/text/chemu-dev.json"
+      ],
+      "notAModelResult": false,
+      "modelCallsObserved": true,
+      "failureKinds": []
+    },
+    {
+      "trackId": "T1",
+      "arm": "B00",
+      "superseded": false,
+      "supersededReason": null,
+      "runId": "v012-B00-holdout100",
+      "runPath": "benchmark/runs/v012-B00-holdout100",
+      "status": "partial",
+      "datasetId": null,
+      "tier": "holdout",
+      "tasksAttempted": 100,
+      "tasksCompleted": 78,
+      "tasksScored": 84,
+      "metrics": {
+        "strictReactionF1": null,
+        "connectivityF1": null,
+        "reactionRecall": null,
+        "conditionAccuracy": 0.06060606060606061,
+        "yieldAccuracy": 0.10227272727272728,
+        "failedReactionRecall": 0.0,
+        "evidenceAccuracy": 1.0,
+        "validJsonRate": 1.0,
+        "averageTokens": 10008.376470588235,
+        "timePerFigureSeconds": 99.089566,
+        "vrph": null
+      },
+      "model": {
+        "provider": "opencode-go",
+        "modelId": "deepseek-v4.1-flash",
+        "temperature": 0,
+        "reasoningEffort": "low"
+      },
+      "execution": {
+        "budgetTokens": 120000,
+        "timeoutSeconds": 900,
+        "retries": 2,
+        "concurrency": 2
+      },
+      "capabilities": {
+        "directLlm": true,
+        "skill": false,
+        "fixedTools": false,
+        "generatedTools": false,
+        "validatedToolReuse": false,
+        "humanFeedback": false,
+        "toolsAllowed": []
+      },
+      "manifestRefs": [
+        "benchmark/manifests/v012/text/chemu-holdout.json"
+      ],
+      "notAModelResult": false,
+      "modelCallsObserved": true,
+      "failureKinds": [
+        "command_failed",
+        "invalid_contract",
+        "invalid_json"
+      ]
+    },
+    {
+      "trackId": "T1",
+      "arm": "B00-C",
+      "superseded": false,
+      "supersededReason": null,
+      "runId": "v012-B00C-dev20",
+      "runPath": "benchmark/runs/v012-B00C-dev20",
+      "status": "partial",
+      "datasetId": null,
+      "tier": "dev",
+      "tasksAttempted": 20,
+      "tasksCompleted": 17,
+      "tasksScored": 20,
+      "metrics": {
+        "strictReactionF1": null,
+        "connectivityF1": null,
+        "reactionRecall": null,
+        "conditionAccuracy": 0.0196078431372549,
+        "yieldAccuracy": 0.05,
+        "failedReactionRecall": null,
+        "evidenceAccuracy": 1.0,
+        "validJsonRate": 1.0,
+        "averageTokens": 9030.0,
+        "timePerFigureSeconds": 57.888783,
+        "vrph": null
+      },
+      "model": {
+        "provider": "opencode-go",
+        "modelId": "deepseek-v4.1-flash",
+        "temperature": 0,
+        "reasoningEffort": "low"
+      },
+      "execution": {
+        "budgetTokens": 120000,
+        "timeoutSeconds": 900,
+        "retries": 2,
+        "concurrency": 2
+      },
+      "capabilities": {
+        "directLlm": true,
+        "skill": false,
+        "fixedTools": false,
+        "generatedTools": false,
+        "validatedToolReuse": false,
+        "humanFeedback": false,
+        "toolsAllowed": [],
+        "providerStructuredOutput": true
+      },
+      "manifestRefs": [
+        "benchmark/manifests/v012/text/chemu-dev.json"
+      ],
+      "notAModelResult": false,
+      "modelCallsObserved": true,
+      "failureKinds": [
+        "invalid_contract"
+      ]
+    },
+    {
+      "trackId": "T1",
+      "arm": "B01",
+      "superseded": false,
+      "supersededReason": null,
+      "runId": "v012-B01-dfa-dev20",
+      "runPath": "benchmark/runs/v012-B01-dfa-dev20",
+      "status": "partial",
+      "datasetId": null,
+      "tier": "dev",
+      "tasksAttempted": 12,
+      "tasksCompleted": 6,
+      "tasksScored": 6,
+      "metrics": {
+        "strictReactionF1": null,
+        "connectivityF1": null,
+        "reactionRecall": null,
+        "conditionAccuracy": 0.4444444444444444,
+        "yieldAccuracy": 0.8333333333333334,
+        "failedReactionRecall": null,
+        "evidenceAccuracy": 1.0,
+        "validJsonRate": 1.0,
+        "averageTokens": 21604.166666666668,
+        "timePerFigureSeconds": 217.922905,
+        "vrph": null
+      },
+      "model": {
+        "provider": "opencode-go",
+        "modelId": "deepseek-v4.1-flash",
+        "temperature": 0,
+        "reasoningEffort": "low"
+      },
+      "execution": {
+        "budgetTokens": 200000,
+        "timeoutSeconds": 1200,
+        "retries": 0,
+        "concurrency": 2
+      },
+      "capabilities": {
+        "directLlm": false,
+        "skill": false,
+        "fixedTools": true,
+        "generatedTools": false,
+        "validatedToolReuse": false,
+        "humanFeedback": false,
+        "toolsAllowed": []
+      },
+      "manifestRefs": [
+        "benchmark/manifests/v012/text/chemu-dev.json"
+      ],
+      "notAModelResult": false,
+      "modelCallsObserved": true,
+      "failureKinds": [
+        "command_failed"
+      ]
+    },
+    {
+      "trackId": "T1",
+      "arm": "B02",
+      "superseded": false,
+      "supersededReason": null,
+      "runId": "v012-B02-dfa-dev20",
+      "runPath": "benchmark/runs/v012-B02-dfa-dev20",
+      "status": "ok",
+      "datasetId": null,
+      "tier": "dev",
+      "tasksAttempted": 12,
+      "tasksCompleted": 12,
+      "tasksScored": 12,
+      "metrics": {
+        "strictReactionF1": null,
+        "connectivityF1": null,
+        "reactionRecall": null,
+        "conditionAccuracy": 0.53125,
+        "yieldAccuracy": 0.8333333333333334,
+        "failedReactionRecall": null,
+        "evidenceAccuracy": 1.0,
+        "validJsonRate": 1.0,
+        "averageTokens": 34691.75,
+        "timePerFigureSeconds": 138.586529,
+        "vrph": null
+      },
+      "model": {
+        "provider": "opencode-go",
+        "modelId": "deepseek-v4.1-flash",
+        "temperature": 0,
+        "reasoningEffort": "low"
+      },
+      "execution": {
+        "budgetTokens": 200000,
+        "timeoutSeconds": 1200,
+        "retries": 0,
+        "concurrency": 2
+      },
+      "capabilities": {
+        "directLlm": false,
+        "skill": true,
+        "fixedTools": true,
+        "generatedTools": false,
+        "validatedToolReuse": false,
+        "humanFeedback": false,
+        "toolsAllowed": [
+          "chemdata_chem",
+          "chemdata_normalize",
+          "chemdata_render",
+          "chemdata_rgroup",
+          "chemdata_document",
+          "chemdata_ocsr",
+          "chemdata_import",
+          "chemdata_review",
+          "chemdata_export",
+          "chemdata_task"
+        ]
+      },
+      "manifestRefs": [
+        "benchmark/manifests/v012/text/chemu-dev.json"
+      ],
+      "notAModelResult": false,
+      "modelCallsObserved": true,
+      "failureKinds": []
+    },
+    {
+      "trackId": "T3",
+      "arm": "vision-direct:gemini-4-argon",
+      "superseded": false,
+      "supersededReason": null,
+      "runId": "v012-molecule-vision-200",
+      "runPath": "benchmark/runs/v012-molecule-vision-200",
+      "status": "completed",
+      "datasetId": "ocsr-benchmarks-keylab",
+      "tier": "test",
+      "tasksAttempted": 200,
+      "tasksCompleted": 199,
+      "tasksScored": 184,
+      "metrics": {
+        "connectivityExactMatch": 0.9130434782608695,
+        "stereoAwareExactMatch": 0.7934782608695652,
+        "invalidSmilesRate": 0.015000000000000013,
+        "connectivityOnlyLoss": 22,
+        "averageWallTimeSeconds": 13.4255,
+        "totalPromptTokens": 237469,
+        "totalCompletionTokens": 6593
+      },
+      "model": null,
+      "execution": null,
+      "capabilities": null,
+      "manifestRefs": [],
+      "notAModelResult": false,
+      "modelCallsObserved": true,
+      "failureKinds": []
+    }
+  ],
+  "pairedDeltas": [
+    {
+      "trackId": "T1",
+      "datasetId": null,
+      "tier": "dev",
+      "from": "B00",
+      "to": "B00-C",
+      "fromRunId": "v012-B00-dev20",
+      "toRunId": "v012-B00C-dev20",
+      "sameManifestRefs": true,
+      "sameModel": true,
+      "executionA": {
+        "budgetTokens": 120000,
+        "timeoutSeconds": 900,
+        "retries": 2,
+        "concurrency": 2
+      },
+      "executionB": {
+        "budgetTokens": 120000,
+        "timeoutSeconds": 900,
+        "retries": 2,
+        "concurrency": 2
+      },
+      "deltas": {
+        "averageTokens": -1174.6000000000004,
+        "conditionAccuracy": 0.0,
+        "evidenceAccuracy": 0.0,
+        "timePerFigureSeconds": -9.385652,
+        "validJsonRate": 0.0,
+        "yieldAccuracy": 0.0
+      },
+      "note": "Manifest identity does not alone prove equal effective budget or runtime permission isolation; inspect execution/capabilities."
+    },
+    {
+      "trackId": "T1",
+      "datasetId": null,
+      "tier": "dev",
+      "from": "B00",
+      "to": "B01",
+      "fromRunId": "v012-B00-dev20",
+      "toRunId": "v012-B01-dfa-dev20",
+      "sameManifestRefs": true,
+      "sameModel": true,
+      "executionA": {
+        "budgetTokens": 120000,
+        "timeoutSeconds": 900,
+        "retries": 2,
+        "concurrency": 2
+      },
+      "executionB": {
+        "budgetTokens": 200000,
+        "timeoutSeconds": 1200,
+        "retries": 0,
+        "concurrency": 2
+      },
+      "deltas": {
+        "averageTokens": 11399.566666666668,
+        "conditionAccuracy": 0.42483660130718953,
+        "evidenceAccuracy": 0.0,
+        "timePerFigureSeconds": 150.64846999999997,
+        "validJsonRate": 0.0,
+        "yieldAccuracy": 0.7833333333333333
+      },
+      "note": "Manifest identity does not alone prove equal effective budget or runtime permission isolation; inspect execution/capabilities."
+    },
+    {
+      "trackId": "T1",
+      "datasetId": null,
+      "tier": "dev",
+      "from": "B00-C",
+      "to": "B01",
+      "fromRunId": "v012-B00C-dev20",
+      "toRunId": "v012-B01-dfa-dev20",
+      "sameManifestRefs": true,
+      "sameModel": true,
+      "executionA": {
+        "budgetTokens": 120000,
+        "timeoutSeconds": 900,
+        "retries": 2,
+        "concurrency": 2
+      },
+      "executionB": {
+        "budgetTokens": 200000,
+        "timeoutSeconds": 1200,
+        "retries": 0,
+        "concurrency": 2
+      },
+      "deltas": {
+        "averageTokens": 12574.166666666668,
+        "conditionAccuracy": 0.42483660130718953,
+        "evidenceAccuracy": 0.0,
+        "timePerFigureSeconds": 160.034122,
+        "validJsonRate": 0.0,
+        "yieldAccuracy": 0.7833333333333333
+      },
+      "note": "Manifest identity does not alone prove equal effective budget or runtime permission isolation; inspect execution/capabilities."
+    },
+    {
+      "trackId": "T1",
+      "datasetId": null,
+      "tier": "dev",
+      "from": "B01",
+      "to": "B02",
+      "fromRunId": "v012-B01-dfa-dev20",
+      "toRunId": "v012-B02-dfa-dev20",
+      "sameManifestRefs": true,
+      "sameModel": true,
+      "executionA": {
+        "budgetTokens": 200000,
+        "timeoutSeconds": 1200,
+        "retries": 0,
+        "concurrency": 2
+      },
+      "executionB": {
+        "budgetTokens": 200000,
+        "timeoutSeconds": 1200,
+        "retries": 0,
+        "concurrency": 2
+      },
+      "deltas": {
+        "averageTokens": 13087.583333333332,
+        "conditionAccuracy": 0.08680555555555558,
+        "evidenceAccuracy": 0.0,
+        "timePerFigureSeconds": -79.33637599999997,
+        "validJsonRate": 0.0,
+        "yieldAccuracy": 0.0
+      },
+      "note": "Manifest identity does not alone prove equal effective budget or runtime permission isolation; inspect execution/capabilities."
+    }
+  ],
+  "fragments": [],
+  "requiredArms": [
+    "B00",
+    "B00-C",
+    "B01",
+    "B02-S",
+    "B02-T",
+    "B02",
+    "B03",
+    "B04",
+    "B05"
+  ],
+  "armsWithMeasuredRuns": [
+    "B00",
+    "B00-C",
+    "B01",
+    "B02",
+    "vision-direct:gemini-4-argon"
+  ],
+  "armsWithoutMeasuredRuns": [
+    "B02-S",
+    "B02-T",
+    "B03",
+    "B04",
+    "B05"
+  ],
+  "policy": "Only real runs are measured. A config label or prompt-only claim is not runtime permission isolation."
+}

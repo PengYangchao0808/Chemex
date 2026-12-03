@@ -1,0 +1,82 @@
+{
+  "schemaVersion": "chemex-v013-freeze/1.0.0",
+  "groups": {
+    "skill": {
+      "skills/chemdata/SKILL.md": "063fab92f07b08583dead3bf04ab6692c0a40a65a3c3a5a4c34b11a7c18a9744"
+    },
+    "skillReferences": {
+      "skills/chemdata/references/evidence-grounding.md": "29fda0ccc283a22f27e69730c73297210e27ed82c20e9f11ceedc56b19039c83",
+      "skills/chemdata/references/experimental-conditions.md": "cde156132fa04ba2d2a749e6b6c2b77ca9185018caf0346d11eb795844cdb9c0",
+      "skills/chemdata/references/nitrone-3plus2.md": "d0e84f0dcf084ba65e19f388774978d7fa8c72db5fe35ee72240f0020da36016",
+      "skills/chemdata/references/package-skeleton.md": "c917d554cbbdd7cf3db9dba063d5370d42dfa0e39644bb183df5a4aa030d95a7",
+      "skills/chemdata/references/reaction-association.md": "ece7eaeef037174a1e80b08df36acc59640d9954322de8adb053e5db89a6f28f",
+      "skills/chemdata/references/rgroup-reconstruction.md": "9a3e87cbadc9aa95754b8b06485e16525e06e6acec93b3436ee455e932963079",
+      "skills/chemdata/references/textual-extraction.md": "daf15e6af721889b5133ed11e64118cee2882a8604d7c5eda5ec6c60dd909c62",
+      "skills/chemdata/references/visual-extraction.md": "364b06dfdb771399b8f678d58510b8e8a88e974de3faf67f595efac81374dc61"
+    },
+    "skillLessons": {
+      "skills/chemdata/lessons/condition-inheritance.md": "552f985e1c405db414b07651a6ade6fd77b1b9e4affec5d48d4719cb01903007",
+      "skills/chemdata/lessons/contract-shape.md": "046bfa977404c0b8e3b87ba69f5db4fdfe1e17ffb2c69b1c50392458773026ff",
+      "skills/chemdata/lessons/entry-labels.md": "e7bc189b9a784bda847d8e34f05031e38e5255403180893fd20429c805812197",
+      "skills/chemdata/lessons/extraction-errors.md": "660d47700be43e11f6b0006aaffbee528e5a6384b0e3cd239aea48e5dddb2cc3",
+      "skills/chemdata/lessons/stereochemistry.md": "100e2f55ef27b09e4996eb32622852f238593213b1944880d9c6580e8cee7695"
+    },
+    "tools": {
+      "skills/chemdata/scripts/_common.py": "d59b86ec50bd370ca46cabab8145e863c2e73a4f25d2c6135b85023a522f6a94",
+      "skills/chemdata/scripts/chemistry.py": "c3b44279ccff42c2e5a3a37677631c9de345a104541f57f4b864e0793a617739",
+      "skills/chemdata/scripts/document.py": "9863bf99e4931445821d7a84c5c295ae8e91abb3b674f165ee951984c50f067f",
+      "skills/chemdata/scripts/normalize.py": "20d11b524a7db4c021424746621fa5fcb15f3aae73b21e3f851d200e218d93af",
+      "skills/chemdata/scripts/ocsr.py": "e9dbbfb3df2796467da89d9a34c1d4e563c2b30453afd73afcb27a1be95bd3ff",
+      "skills/chemdata/scripts/render.py": "1c42dc3c4cdc554050d36c6a5a2fc4af995a0d45e5340f71507b4ce31a3a4e35",
+      "skills/chemdata/scripts/rgroup.py": "87a818e84daaffdd477bf23bcd94300813258125390a56c9928ffdbac4ddea02"
+    },
+    "harness": {
+      "benchmark/runners.py": "d46e9ad2741a4dfc8f0a30f0caecbf25a09c514cbc65f8cf91366a8aea8656c2",
+      "benchmark/run.py": "36a5d18a7c2667f961258397c33e33fea5a27b02f3779d3a31ce7cc7584be516",
+      "benchmark/score.py": "6e00cb1dcaa5fdd9a1f17802faa3224d0350c7b9924fb3945f65c7be6de571ef",
+      "benchmark/contract_repair.py": "509cb40be9d8ab4589cf0bc4170ddcffcc78e1e04a5a2b67e4eecd25b1f1e82e",
+      "benchmark/preflight.py": "2a2997eaee7a23d7335ae3c3e011ef05971d22d0018245029279df822e199693",
+      "benchmark/scorers/fields.py": "541e91c11ee04dc8acbae4a9fb6300d8fdd84e941acd26b2d8c85e7a15f5eebd",
+      "benchmark/scorers/reaction_f1.py": "d0187af2d559de87b4fc672c36804deee0dae7e62f255a3fed878647783c934d",
+      "benchmark/scorers/run_health.py": "5daf762ad5f536fc666a606578753a354beca0004cdd1f45bb39ab11aef24c63",
+      "benchmark/adapters/reviewpackage_to_gold.py": "6f61f5975eab6a2f4ac3ef94890242b516b3855cf27074caed6c130ef16e9d75",
+      "benchmark/adapters/chemdata_to_official.py": "666288157f94e16ee9572c9a365904befed2ef805a3904b8fd8b3bcbc815b703"
+    },
+    "configs": {
+      "benchmark/configs/v012/autonomous/B01.json": "2fc890e2e95be6290932d23783992e67d8d6f609f2831b42524cdeb848709058",
+      "benchmark/configs/v012/autonomous/B02-S.json": "4b86ab861d1e190579e50b9d3c55d8dba0955b5816b5afb1d409e6fbca8363d3",
+      "benchmark/configs/v012/autonomous/B02-T.json": "44905bf27fabb793966c133940cb4efe9b7c2d6b954eb1194684d19ba9967ff7",
+      "benchmark/configs/v012/autonomous/B02.json": "0668309d491dc10fb416d745c3241060dd411a8048888b8104fa31a364cdbf67",
+      "benchmark/configs/v012/autonomous/B03.json": "3586f0b584bd95545473451785227709f39f826a94c437ae6c7c193a11e3875b",
+      "benchmark/configs/v012/diagram/scoring.json": "4ba99bb11fd2f3f8c016f17b9b1a6b032ff4fe089f8e093ec9e14cd8b565445e",
+      "benchmark/configs/v012/molecule/selection.json": "3cd954d5af3064661b726e876891b8937ba9d0ea5a31e5605a8d79adce3d0a17",
+      "benchmark/configs/v012/text/B00-C.json": "219418855c305477702548202ab0e3945c0646849d8ebdf912ae4c1a41198297",
+      "benchmark/configs/v012/text/B00.json": "ae826a5c1fbee4c6fdac40a26c4a5881834040ffc57d7e21a8e14e860ffdc898",
+      "benchmark/configs/v012/text/B01.json": "d6a9799d232e8351e3ebdee2d356ebb52656cc59f400339e585f59431da286dd",
+      "benchmark/configs/v012/text/B02.json": "d2663bc27446d4e4978caca657cb6c797bb86ebafdaec9fb725d517d0f8c763c"
+    },
+    "manifests": {
+      "benchmark/manifests/v012/text/chemu-dev.json": "b54bc62f1820d71d07314f9a7e5e686a771fce6128ba18d0001e7c19aba0b0d8",
+      "benchmark/manifests/v012/text/chemu-holdout.json": "abc6c53dc8fa875d33df5bb7115613f0730360cab940d0074ba8cfb2b3bec4be"
+    },
+    "references": {
+      "benchmark/fixtures/chemu-v012/gold-seed.json": "72b634d026e8a517a8d4e947b2b122b2ea3e70c027fec048e430e62ea85ce2ac",
+      "benchmark/fixtures/chemu-v012/split.json": "72bae3f6b9c3779ce4ca9a70f7b6afdca399922dde833856bce70609499aaf11",
+      "benchmark/fixtures/chemu-v012/legend.json": "8f20b1a9d4b73bbeb55076697f7c2a981fa6d06a174416fb95deae300dd13fe4"
+    }
+  },
+  "missing": [],
+  "aggregate": {
+    "sha256": "a3dd5805044134f51d3eb9bc9b7ab3456234ed9405fd2903823f9c60292d52c6",
+    "files": 47
+  },
+  "frozenFrom": "V0.1.2 deliverables + benchmark/runs/v012-*",
+  "baselineRuns": {
+    "B00-dev20": "benchmark/runs/v012-B00-dev20",
+    "B00-C-dev20": "benchmark/runs/v012-B00C-dev20",
+    "B01-dfa-dev20": "benchmark/runs/v012-B01-dfa-dev20",
+    "B02-dfa-dev20": "benchmark/runs/v012-B02-dfa-dev20",
+    "B00-holdout100": "benchmark/runs/v012-B00-holdout100",
+    "T3-vision-200": "benchmark/runs/v012-molecule-vision-200"
+  }
+}

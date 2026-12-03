@@ -99,3 +99,12 @@ _data/
 # Agent run scratch written into the repo cwd by headless runs (raw outputs live in benchmark/runs/)
 .tmp/
 tmp_*.json
+
+# V0.1.2 benchmark local-only data (patent text, dataset images, recovered literature) - never commit
+benchmark/fixtures/chemu-v012/
+benchmark/fixtures/ocsr-v012/
+benchmark/fixtures/rph-v012/
+benchmark/fixtures/rxnminer-silver-v012/
+tmp/
+benchmark/fixtures/assoc-v013/
+benchmark/fixtures/assoc-v013/images/

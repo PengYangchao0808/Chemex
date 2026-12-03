@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "chemex-v012-ocsr-selection/1.0.0",
+  "datasetRepository": "https://huggingface.co/datasets/Keylab/OCSR-Benchmarks",
+  "datasetRevision": "2fdcdc59067acb36d84ddc82c1ace24c91d5ad71",
+  "datasets": ["ACS", "CLEF", "JPO", "WildMol-10K"],
+  "split": "test",
+  "selectionRule": "original parquet row order; development rows [0,8); holdout rows [8,58); no prediction- or gold-based filtering",
+  "developmentRows": {"start": 0, "stop": 8, "perDataset": 8},
+  "holdoutRows": {"start": 8, "stop": 58, "perDataset": 50},
+  "holdoutSamples": 200,
+  "referencePolicy": "Published SMILES are benchmark gold; raw strings are retained and RDKit validity/canonical forms are derived without manual correction.",
+  "licensePolicy": "Keylab collection license is other/mixed-see-sources; original-source attribution and applicable terms remain required."
+}

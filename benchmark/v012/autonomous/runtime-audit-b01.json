@@ -1,0 +1,93 @@
+{
+  "schemaVersion": "chemex-v012-runtime-gating-audit/1.0.0",
+  "observedAt": "2026-12-03T11:23:48.209Z",
+  "profile": "desktop",
+  "arm": "B01",
+  "denyChemdataRequested": false,
+  "restrictionError": null,
+  "before": {
+    "toolNames": [
+      "create_goal",
+      "edit",
+      "exit_plan_mode",
+      "get_goal",
+      "glob",
+      "grep",
+      "job_kill",
+      "job_list",
+      "job_output",
+      "list_agents",
+      "pwsh",
+      "read",
+      "read_image",
+      "send_message",
+      "skill",
+      "subagent",
+      "subagent_fork",
+      "team_task_create",
+      "team_task_get",
+      "team_task_list",
+      "team_task_update",
+      "todo_write",
+      "update_goal",
+      "wait_agent",
+      "web_fetch",
+      "web_search",
+      "workflow",
+      "working_directory",
+      "write"
+    ],
+    "chemdataTools": []
+  },
+  "after": {
+    "toolNames": [
+      "create_goal",
+      "edit",
+      "exit_plan_mode",
+      "get_goal",
+      "glob",
+      "grep",
+      "job_kill",
+      "job_list",
+      "job_output",
+      "list_agents",
+      "pwsh",
+      "read",
+      "read_image",
+      "send_message",
+      "skill",
+      "subagent",
+      "subagent_fork",
+      "team_task_create",
+      "team_task_get",
+      "team_task_list",
+      "team_task_update",
+      "todo_write",
+      "update_goal",
+      "wait_agent",
+      "web_fetch",
+      "web_search",
+      "workflow",
+      "working_directory",
+      "write"
+    ],
+    "chemdataTools": [],
+    "generalPwshVisible": true,
+    "skillToolVisible": true
+  },
+  "skills": {
+    "servicePresent": true,
+    "names": [
+      "diagnose-windows-sandbox-acl"
+    ],
+    "chemdataVisible": false,
+    "observationError": null
+  },
+  "checks": {
+    "chemdataToolsAbsent": true,
+    "chemdataToolsPresent": false,
+    "chemdataSkillAbsent": true,
+    "chemdataSkillPresent": false,
+    "generalToolsRetained": true
+  }
+}

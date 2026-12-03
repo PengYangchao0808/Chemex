@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ChemEx V0.1.2 track report fragment",
+  "type": "object",
+  "required": ["schemaVersion", "trackId", "status", "target", "datasets", "runs", "capabilities", "blockers"],
+  "properties": {
+    "schemaVersion": {"const": "chemex-v012-track-report/1.0.0"},
+    "trackId": {"enum": ["T1", "T2", "T3", "T4", "T5", "T6", "T7"]},
+    "status": {"enum": ["completed", "partial", "open", "blocked"]},
+    "generatedAt": {"type": "string"},
+    "target": {
+      "type": "object",
+      "required": ["requestedSamples", "completedSamples", "scoredSamples", "unit"],
+      "properties": {
+        "requestedSamples": {"type": "integer", "minimum": 0},
+        "completedSamples": {"type": "integer", "minimum": 0},
+        "scoredSamples": {"type": "integer", "minimum": 0},
+        "unit": {"type": "string"},
+        "completedExperiments": {"type": "integer", "minimum": 0}
+      }
+    },
+    "datasets": {"type": "array", "items": {"type": "object", "required": ["datasetId", "access", "referenceConfidence"]}},
+    "runs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["runId", "path", "arm", "status"],
+        "properties": {
+          "runId": {"type": "string"},
+          "path": {"type": "string"},
+          "arm": {"type": "string"},
+          "datasetId": {"type": "string"},
+          "tier": {"type": "string"},
+          "status": {"type": "string"},
+          "tasksAttempted": {"type": "integer", "minimum": 0},
+          "tasksCompleted": {"type": "integer", "minimum": 0},
+          "tasksScored": {"type": "integer", "minimum": 0},
+          "scoresRef": {"type": "string"},
+          "metrics": {"type": "object"}
+        }
+      }
+    },
+    "capabilities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["capabilityId", "status", "evidenceRefs"],
+        "properties": {
+          "capabilityId": {"type": "string"},
+          "status": {"enum": ["measured", "partial", "open", "blocked"]},
+          "metrics": {"type": "object"},
+          "evidenceRefs": {"type": "array", "items": {"type": "string"}},
+          "note": {"type": "string"}
+        }
+      }
+    },
+    "blockers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["code", "reason", "evidence"],
+        "properties": {
+          "code": {"type": "string"},
+          "reason": {"type": "string"},
+          "evidence": {},
+          "affectedTasks": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "summaryMetrics": {"type": "object"},
+    "resourceUsage": {"type": "object"},
+    "errors": {"type": "array"},
+    "claims": {"type": "array"},
+    "notes": {"type": "array"}
+  }
+}

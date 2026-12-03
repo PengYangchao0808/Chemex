@@ -1,0 +1,23 @@
+{
+  "configId": "B02-T",
+  "title": "V0.1.3 B02-T: chemdata_* tools present, skill subsystem disabled",
+  "description": "Real ablation cell: the skill registry rows (skill, skill-filesystem, tool-skill) are disabled by the launcher patch, so the agent cannot load the ChemData skill, while the chemdata_* Host tools remain registered. Same model, manifest and sandbox workaround as every other arm.",
+  "mode": "live",
+  "status": "ready",
+  "executable": true,
+  "runner": {
+    "type": "dsh",
+    "cliPath": "scripts/benchmark/v012-autonomous-dsh-wrapper.cmd",
+    "profile": "headless",
+    "approvalPolicy": "never",
+    "timeoutSeconds": 1200,
+    "retries": 0,
+    "extraArgs": ["--patch", "benchmark/v012/autonomous/b02-tools-only.patch.yml"],
+    "env": {"DSH_PERMISSION_MODE": "danger-full-access"}
+  },
+  "capabilities": {"directLlm": false, "skill": false, "fixedTools": true, "generatedTools": false, "validatedToolReuse": false, "humanFeedback": false, "toolsAllowed": ["chemdata_chem", "chemdata_normalize", "chemdata_render", "chemdata_rgroup", "chemdata_document", "chemdata_ocsr", "chemdata_import", "chemdata_review", "chemdata_export", "chemdata_task"]},
+  "model": {"provider": "opencode-go", "modelId": "deepseek-v4.1-flash", "temperature": 0, "reasoningEffort": "low"},
+  "execution": {"budgetTokens": 200000, "timeoutSeconds": 1200, "retries": 0, "concurrency": 2},
+  "manifests": ["benchmark/manifests/v012/text/chemu-dev.json"],
+  "outputs": {"keepRaw": true, "writePredictions": true, "requireContractValid": true}
+}

@@ -1,0 +1,161 @@
+{
+  "schemaVersion": "chemex-v012-track-report/1.0.0",
+  "trackId": "T3",
+  "status": "completed",
+  "generatedAt": "2026-12-03T10:55:05Z",
+  "generatedBy": "benchmark/v012/molecule/make_track_report.py",
+  "target": {
+    "requestedSamples": 200,
+    "completedSamples": 200,
+    "scoredSamples": 184,
+    "unit": "molecular images"
+  },
+  "datasets": [
+    {
+      "datasetId": "ocsr-benchmarks-keylab",
+      "access": "available",
+      "referenceConfidence": "human_annotated",
+      "revision": "2fdcdc59067acb36d84ddc82c1ace24c91d5ad71",
+      "sampleCount": 200,
+      "configs": {
+        "ACS": 80,
+        "CLEF": 60,
+        "JPO": 60
+      },
+      "license": "mixed-see-sources (dataset card)",
+      "note": "Public OCSR-Benchmarks; each image scored against its reference SMILES."
+    }
+  ],
+  "runs": [
+    {
+      "runId": "v012-molecule-vision-200",
+      "path": "benchmark/runs/v012-molecule-vision-200",
+      "arm": "vision-direct:gemini-4-argon",
+      "datasetId": "ocsr-benchmarks-keylab",
+      "tier": "test",
+      "status": "completed",
+      "tasksAttempted": 200,
+      "tasksCompleted": 199,
+      "tasksScored": 184,
+      "scoresRef": "benchmark/runs/v012-molecule-vision-200/scores.json",
+      "metrics": {
+        "connectivityExactMatch": 0.9130434782608695,
+        "stereoAwareExactMatch": 0.7934782608695652,
+        "invalidSmilesRate": 0.015000000000000013,
+        "connectivityOnlyLoss": 22,
+        "averageWallTimeSeconds": 13.4255,
+        "totalPromptTokens": 237469,
+        "totalCompletionTokens": 6593
+      }
+    }
+  ],
+  "capabilities": [
+    {
+      "capabilityId": "molecular_connectivity",
+      "status": "measured",
+      "metrics": {
+        "connectivityExactMatch": 0.9130434782608695,
+        "matched": 168,
+        "matchable": 184,
+        "invalidSmilesRate": 0.015000000000000013
+      },
+      "evidenceRefs": [
+        "benchmark/runs/v012-molecule-vision-200/scores.json"
+      ],
+      "note": "Non-isomeric canonical-SMILES exact match against the dataset reference."
+    },
+    {
+      "capabilityId": "stereo",
+      "status": "measured",
+      "metrics": {
+        "stereoAwareExactMatch": 0.7934782608695652,
+        "matched": 146,
+        "matchable": 184,
+        "connectivityCorrectButStereoWrong": 22
+      },
+      "evidenceRefs": [
+        "benchmark/runs/v012-molecule-vision-200/scores.json"
+      ],
+      "note": "Isomeric canonical-SMILES exact match; the gap to connectivity is the stereo-attribution loss on this corpus."
+    }
+  ],
+  "blockers": [],
+  "perConfig": {
+    "ACS": {
+      "samples": 80,
+      "invalidSmilesRate": 0.0,
+      "validPredictions": 80,
+      "goldParseable": 66,
+      "goldUnparseable": 14,
+      "matchableSamples": 66,
+      "connectivityExactMatch": 0.9545454545454546,
+      "connectivityMatched": 63,
+      "stereoAwareExactMatch": 0.7878787878787878,
+      "stereoMatched": 52,
+      "connectivityOnlyLoss": 11,
+      "emptyResponses": 0,
+      "transportFailures": 0,
+      "averageAttempts": 1.0,
+      "averageWallTimeSeconds": 10.137075,
+      "totalPromptTokens": 95366,
+      "totalCompletionTokens": 1969
+    },
+    "CLEF": {
+      "samples": 60,
+      "invalidSmilesRate": 0.01666666666666672,
+      "validPredictions": 59,
+      "goldParseable": 58,
+      "goldUnparseable": 2,
+      "matchableSamples": 58,
+      "connectivityExactMatch": 0.8793103448275862,
+      "connectivityMatched": 51,
+      "stereoAwareExactMatch": 0.7586206896551724,
+      "stereoMatched": 44,
+      "connectivityOnlyLoss": 7,
+      "emptyResponses": 1,
+      "transportFailures": 1,
+      "averageAttempts": 1.0333333333333334,
+      "averageWallTimeSeconds": 19.531083333333335,
+      "totalPromptTokens": 70439,
+      "totalCompletionTokens": 2552
+    },
+    "JPO": {
+      "samples": 60,
+      "invalidSmilesRate": 0.033333333333333326,
+      "validPredictions": 58,
+      "goldParseable": 60,
+      "goldUnparseable": 0,
+      "matchableSamples": 60,
+      "connectivityExactMatch": 0.9,
+      "connectivityMatched": 54,
+      "stereoAwareExactMatch": 0.8333333333333334,
+      "stereoMatched": 50,
+      "connectivityOnlyLoss": 4,
+      "emptyResponses": 0,
+      "transportFailures": 0,
+      "averageAttempts": 1.0,
+      "averageWallTimeSeconds": 11.704483333333334,
+      "totalPromptTokens": 71664,
+      "totalCompletionTokens": 2072
+    }
+  },
+  "summaryMetrics": {
+    "invalidSmilesRate": 0.015000000000000013,
+    "connectivityExactMatch": 0.9130434782608695,
+    "stereoAwareExactMatch": 0.7934782608695652,
+    "goldUnparseableReferences": 16,
+    "transportFailures": 1
+  },
+  "resourceUsage": {
+    "images": 200,
+    "averageAttempts": 1.01,
+    "averageWallTimeSeconds": 13.4255,
+    "promptTokens": 237469,
+    "completionTokens": 6593
+  },
+  "notes": [
+    "This is a single-call image-to-SMILES measurement with a vision model; it does not yet include the ChemData tool pipeline (RDKit self-check, R-group expansion or evidence anchoring), so it is a lower bound on a tool-equipped ChemEx agent.",
+    "16 references contain R-group/Markush labels that RDKit cannot parse and are excluded from the match denominators.",
+    "No prediction was corrected toward the reference; RDKit canonicalisation is used only to compare two structures."
+  ]
+}

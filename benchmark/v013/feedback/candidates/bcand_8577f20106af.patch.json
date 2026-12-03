@@ -1,0 +1,133 @@
+{
+  "candidateId": "bcand_8577f20106af",
+  "category": "skill",
+  "createdAt": "2026-12-03T11:25:07Z",
+  "evidence": {
+    "datasetSplit": "dev",
+    "distinctImpactUnits": 7,
+    "entryLabels": [
+      "15A",
+      "16.8",
+      "194",
+      "2",
+      "3",
+      "4",
+      "7"
+    ],
+    "exampleTickets": [
+      {
+        "entryLabel": "2",
+        "runId": "v012-B01-dfa-dev20",
+        "summary": "temperature mismatch on experiment 2: operator 'not_reported' != gold '~'",
+        "taskId": "task_chemu-0005",
+        "ticketId": "ET-0082a4100545"
+      },
+      {
+        "entryLabel": "4",
+        "runId": "v012-B01-dev20",
+        "summary": "temperature mismatch on experiment 4: operator 'not_reported' != gold '~'",
+        "taskId": "task_chemu-0006",
+        "ticketId": "ET-2447819b64f0"
+      },
+      {
+        "entryLabel": "194",
+        "runId": "v012-B01-dfa-dev20",
+        "summary": "temperature mismatch on experiment 194: operator 'not_reported' != gold '~'",
+        "taskId": "task_chemu-0000",
+        "ticketId": "ET-3018de56f10e"
+      },
+      {
+        "entryLabel": "16.8",
+        "runId": "v012-B00-dev20",
+        "summary": "temperature mismatch on experiment 16.8: operator 'not_reported' != gold '~'",
+        "taskId": "task_chemu-0001",
+        "ticketId": "ET-37448788713d"
+      },
+      {
+        "entryLabel": "2",
+        "runId": "v012-B01-dev20",
+        "summary": "temperature mismatch on experiment 2: operator 'not_reported' != gold '~'",
+        "taskId": "task_chemu-0005",
+        "ticketId": "ET-3f3a899a7a66"
+      }
+    ],
+    "holdoutUsed": false,
+    "impactFieldCounts": {
+      "temperature": 16
+    },
+    "impactTotal": 16,
+    "mechanism": "benchmark/errors.py#extract_run",
+    "papers": [
+      "chemu-0000",
+      "chemu-0001",
+      "chemu-0002",
+      "chemu-0005",
+      "chemu-0006",
+      "chemu-0026",
+      "chemu-0035"
+    ],
+    "runIds": [
+      "v012-B00-dev20",
+      "v012-B00C-dev20",
+      "v012-B01-dev20",
+      "v012-B01-dfa-dev20",
+      "v012-B02-dfa-dev20"
+    ],
+    "tasks": [
+      "task_chemu-0000",
+      "task_chemu-0001",
+      "task_chemu-0002",
+      "task_chemu-0005",
+      "task_chemu-0006",
+      "task_chemu-0026",
+      "task_chemu-0035"
+    ],
+    "ticketIds": [
+      "ET-0082a4100545",
+      "ET-2447819b64f0",
+      "ET-3018de56f10e",
+      "ET-37448788713d",
+      "ET-3f3a899a7a66",
+      "ET-41fbf40ac66e",
+      "ET-5c61de675ad4",
+      "ET-5d23dda83dc5",
+      "ET-6b1c066acc45",
+      "ET-6ef46a6373c9",
+      "ET-79e53c50abe5",
+      "ET-9c9a22432548",
+      "ET-c1dcb8b243c5",
+      "ET-d02ac1ef3d54",
+      "ET-e8c1ed1127d3",
+      "ET-f7ab129ed7fc"
+    ],
+    "topReasons": [
+      {
+        "count": 12,
+        "reason": "operator 'not_reported' != gold '~'"
+      },
+      {
+        "count": 3,
+        "reason": "operator '=' != gold '~'"
+      },
+      {
+        "count": 1,
+        "reason": "operator 'not_reported' != gold '='"
+      }
+    ]
+  },
+  "generatedBy": "benchmark/v013/feedback/build_benchmark_feedback.py",
+  "kind": "skill_reference_update",
+  "newFile": false,
+  "policy": "Suggestion only. Source is a benchmark run; no human review event was read or created and no human_confirmed status is asserted. A human must apply and verify any change.",
+  "proposedChange": "Extend the experimental-conditions reference with the observed qualifier failures, require every measure to come from normalize.py, and keep measure.raw verbatim. The fix must not map an unstated qualifier onto '='. Observed reasons: operator 'not_reported' != gold '~' x12; operator '=' != gold '~' x3; operator 'not_reported' != gold '=' x1.",
+  "regression": null,
+  "rejectionReason": null,
+  "rootCauseId": "RC-2b9cec80e52d",
+  "schemaVersion": "chemex-benchmark-candidate/1.0.0",
+  "source": "benchmark",
+  "status": "candidate",
+  "subcategory": "condition_qualifier",
+  "summary": "Qualifier loss in reported conditions/yields on the dev split",
+  "targetFile": "skills/chemdata/references/experimental-conditions.md",
+  "targetFileExists": true
+}

@@ -1,0 +1,88 @@
+{
+  "schemaVersion": "chemex-v012-report/1.0.0",
+  "generatedAt": "2026-12-03T12:50:32Z",
+  "files": [
+    {
+      "path": "BENCHMARK_V012_REPORT.md",
+      "sha256": "af2e00c3a99d4977d3f671b50eb6d8655abb2b0cff8ff5d4e9c49a25b6019626",
+      "bytes": 12482
+    },
+    {
+      "path": "DATASET_INVENTORY.json",
+      "sha256": "a9b86bad2246fcfbb7c7f4d86fe33b78ada1ff8608ca6bdb4e5299421c7719dd",
+      "bytes": 5326
+    },
+    {
+      "path": "RUN_LEDGER.jsonl",
+      "sha256": "ee1c543663f99b40637e95c69513f9107921544ef83eca8787e619f6877b479f",
+      "bytes": 811727
+    },
+    {
+      "path": "CAPABILITY_MATRIX.json",
+      "sha256": "a79e95ba360f0bc5b37419aaa61661cad47e8a7b7536051d9a251f75d8d37287",
+      "bytes": 11418
+    },
+    {
+      "path": "ABLATION_REPORT.json",
+      "sha256": "2cdcc324d7f401a2b6197c1792974f8062addc5ee23c09955d186aa771c92cd3",
+      "bytes": 13369
+    },
+    {
+      "path": "ERROR_ROOT_CAUSES.jsonl",
+      "sha256": "e29d47177f58d25f3d5d7ea79a666fc778b81018ca24a63772b99a0893a03e0d",
+      "bytes": 72036
+    },
+    {
+      "path": "SKILL_EVOLUTION_REPORT.json",
+      "sha256": "0c9777089cdb28d3911feaed5edcd490976a0ea8489a4ec62480cc06a2fbaaae",
+      "bytes": 543
+    },
+    {
+      "path": "RESOURCE_USAGE_REPORT.json",
+      "sha256": "64b8b49cf9f7dae94c219d86dc7c3b65a0b4fc5b68c934240454f157c2dc4f17",
+      "bytes": 5722
+    },
+    {
+      "path": "INDEPENDENT_AUDIT.md",
+      "sha256": "5f2bf2bc62cd0b4f8015e4c42bc76217f70c177ed07833b68a88ecdfcb44da03",
+      "bytes": 3209
+    }
+  ],
+  "trackReports": [
+    {
+      "trackId": "T1",
+      "path": "benchmark/reports/v012/text/TRACK_REPORT.json",
+      "sha256": "71caadb577207b03664e8ab4ed2bc0cf52717b9c8dd1ca2ca3aa8073e266eabf"
+    },
+    {
+      "trackId": "T2",
+      "path": "benchmark/reports/v012/text-t2/TRACK_REPORT.json",
+      "sha256": "215312010886d8bea5e2082871f8e3bf4ced13bf70ad7b41d90666267c0a4d59"
+    },
+    {
+      "trackId": "T3",
+      "path": "benchmark/reports/v012/molecule/TRACK_REPORT.json",
+      "sha256": "92bdbacfe27926f59aa0240d90a943fddea630ed4680513f75b444d496f3f068"
+    },
+    {
+      "trackId": "T4",
+      "path": "benchmark/reports/v012/diagram/TRACK_REPORT.json",
+      "sha256": "6d5e97b17f021f89c3ac9553e6c3cb544bcb78e8390e7a0e245066ee4a61acb0"
+    },
+    {
+      "trackId": "T5",
+      "path": "benchmark/reports/v012/autonomous/TRACK_REPORT.json",
+      "sha256": "583659d376b8e2d52356773a34ae77f44980ebe8697e2344c8d020050611b502"
+    },
+    {
+      "trackId": "T6",
+      "path": "benchmark/reports/v012/rph/TRACK_REPORT.json",
+      "sha256": "682ac71fbb8ac47c9ce1b33c9576885a3161f04e1329af436cd0d71ee063a0a0"
+    },
+    {
+      "trackId": "T7",
+      "path": "benchmark/reports/v012/access/TRACK_REPORT.json",
+      "sha256": "ec36c1ae70b11fd7847a82e7aa65633630b3d35cfbedd2f1d0bee827a15260a1"
+    }
+  ]
+}

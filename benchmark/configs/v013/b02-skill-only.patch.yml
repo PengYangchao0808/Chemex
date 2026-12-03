@@ -1,0 +1,14 @@
+# B02-S (V0.1.3): skill present, ChemData Host tools denied per agent.
+#
+# The ChemData bundle row stays enabled (so the `chemdata` skill is discoverable and loadable), and
+# the benchmark-only gate plugin denies every `chemdata_*` tool in the agent scope through the
+# supported `agent.ctx.tools.restrict({ deny })` API. General tools (read/pwsh/edit...) stay intact.
+# Evidence is written by the gate plugin; paths are relative to the repo root (process.cwd()).
+- insert:
+    - id: v013-a4-runtime-gate-b02s
+      name: './tool-gating/index.js'
+      config:
+        arm: B02-S
+        denyChemdata: true
+        auditPath: 'benchmark/reports/v013/runtime/audit-b02s-agent-created.json'
+        callsPath: 'benchmark/reports/v013/runtime/audit-b02s-tool-calls.jsonl'

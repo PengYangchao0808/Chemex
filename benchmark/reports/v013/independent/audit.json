@@ -1,0 +1,1436 @@
+{
+  "artifacts": {
+    "auditJson": "benchmark/reports/v013/independent/audit.json",
+    "auditMarkdown": "benchmark/reports/v013/independent/INDEPENDENT_RELEASE_AUDIT.md"
+  },
+  "auditType": "independent_release_audit",
+  "auditVersion": "0.1.0",
+  "checks": [
+    {
+      "checkId": "C1-freeze",
+      "details": {
+        "aggregate": "a3dd5805044134f51d3eb9bc9b7ab3456234ed9405fd2903823f9c60292d52c6",
+        "aggregateMatchesRecord": true,
+        "changedFiles": [
+          {
+            "after": "07948459067ccef6e7d0993e6a68e61e9cd2fe047b176aefd25e008b39adffa9",
+            "before": "063fab92f07b08583dead3bf04ab6692c0a40a65a3c3a5a4c34b11a7c18a9744",
+            "group": "skill",
+            "path": "skills/chemdata/SKILL.md"
+          },
+          {
+            "after": "6f9680c23c497f3095bc1575ab214a8de19e8cb5a62eb87ef85cb7c2eeb4eafa",
+            "before": "c3b44279ccff42c2e5a3a37677631c9de345a104541f57f4b864e0793a617739",
+            "group": "tools",
+            "path": "skills/chemdata/scripts/chemistry.py"
+          },
+          {
+            "after": "9abd8b05baf9b15b1551f7648022853dd80fb99e853a772abbf2d4a259405251",
+            "before": "20d11b524a7db4c021424746621fa5fcb15f3aae73b21e3f851d200e218d93af",
+            "group": "tools",
+            "path": "skills/chemdata/scripts/normalize.py"
+          },
+          {
+            "after": "76078d4bb1afa974e536e92c688e945f53603322e3175c46cb2f1bbd989b4699",
+            "before": "509cb40be9d8ab4589cf0bc4170ddcffcc78e1e04a5a2b67e4eecd25b1f1e82e",
+            "group": "harness",
+            "path": "benchmark/contract_repair.py"
+          },
+          {
+            "after": "d696274e401b7b61bd3ddd1c8d0fe9790fdf5bbed1f36bed97024e02f296e9e5",
+            "before": "541e91c11ee04dc8acbae4a9fb6300d8fdd84e941acd26b2d8c85e7a15f5eebd",
+            "group": "harness",
+            "path": "benchmark/scorers/fields.py"
+          }
+        ],
+        "filesCountMatchesRecord": true,
+        "frozenFiles": 47,
+        "missingFiles": []
+      },
+      "severity": "info",
+      "status": "pass",
+      "summary": "freeze aggregate re-derived over 47 files; 5 file(s) changed after the freeze for V0.1.3",
+      "title": "Baseline freeze integrity"
+    },
+    {
+      "checkId": "C2-projection",
+      "details": {
+        "baselineProjectionVersionRecorded": "contract-projection/0.1.0",
+        "changedFields": 2,
+        "changedProjectionFiles": [
+          "benchmark/contract_repair.py",
+          "benchmark/scorers/fields.py"
+        ],
+        "equivalentChangedFields": 2,
+        "metricDeltas": [
+          {
+            "after": 0.5625,
+            "before": 0.53125,
+            "delta": 0.03125,
+            "metric": "conditionAccuracy",
+            "runId": "v012-B02-dfa-dev20"
+          }
+        ],
+        "originalRunsUntouched": true,
+        "perRun": [
+          {
+            "changedFieldCount": 0,
+            "changedFields": [],
+            "equivalentChangedFields": 0,
+            "originalRunUntouched": true,
+            "originalTreeSha256": "540cb7db49d08b7257376d5ec15dbe38c3c5688b986f43836c990f863019c3d9",
+            "runId": "v012-B00-dev20",
+            "scoreDeltas": {},
+            "semanticChangeCount": 0,
+            "semanticChanges": [],
+            "storedProjectionVersions": [
+              "contract-projection/0.1.0"
+            ],
+            "tasksReplayed": 20,
+            "unexplainedChangeCount": 0,
+            "unexplainedChanges": [],
+            "unrepairablePackageCount": 0,
+            "unrepairablePackages": []
+          },
+          {
+            "changedFieldCount": 2,
+            "changedFields": [
+              {
+                "after": "~",
+                "before": "not_reported",
+                "changeType": "enum_alias",
+                "classification": "equivalent",
+                "path": "/outcomes/0/yield/measure/operator",
+                "ruleId": "enum.approximation_alias",
+                "taskId": "task_chemu-0312"
+              },
+              {
+                "after": "~",
+                "before": "not_reported",
+                "changeType": "enum_alias",
+                "classification": "equivalent",
+                "path": "/experiments/0/conditions/time/operator",
+                "ruleId": "enum.approximation_alias",
+                "taskId": "task_chemu-0314"
+              }
+            ],
+            "equivalentChangedFields": 2,
+            "originalRunUntouched": true,
+            "originalTreeSha256": "0b1a8c7aa98c20218fac2b40f9ab5b68933b26fba37121561e6c65633a2b980b",
+            "runId": "v012-B00-holdout100",
+            "scoreDeltas": {},
+            "semanticChangeCount": 0,
+            "semanticChanges": [],
+            "storedProjectionVersions": [
+              "contract-projection/0.1.0"
+            ],
+            "tasksReplayed": 84,
+            "unexplainedChangeCount": 0,
+            "unexplainedChanges": [],
+            "unrepairablePackageCount": 6,
+            "unrepairablePackages": [
+              {
+                "path": "<package>",
+                "reason": "raw package is not repairable under the frozen contract; the V0.1.2 run already recorded this task as contract-invalid",
+                "taskId": "task_chemu-0236"
+              },
+              {
+                "path": "<package>",
+                "reason": "raw package is not repairable under the frozen contract; the V0.1.2 run already recorded this task as contract-invalid",
+                "taskId": "task_chemu-0254"
+              },
+              {
+                "path": "<package>",
+                "reason": "raw package is not repairable under the frozen contract; the V0.1.2 run already recorded this task as contract-invalid",
+                "taskId": "task_chemu-0256"
+              },
+              {
+                "path": "<package>",
+                "reason": "raw package is not repairable under the frozen contract; the V0.1.2 run already recorded this task as contract-invalid",
+                "taskId": "task_chemu-0264"
+              },
+              {
+                "path": "<package>",
+                "reason": "raw package is not repairable under the frozen contract; the V0.1.2 run already recorded this task as contract-invalid",
+                "taskId": "task_chemu-0291"
+              },
+              {
+                "path": "<package>",
+                "reason": "raw package is not repairable under the frozen contract; the V0.1.2 run already recorded this task as contract-invalid",
+                "taskId": "task_chemu-0354"
+              }
+            ]
+          },
+          {
+            "changedFieldCount": 0,
+            "changedFields": [],
+            "equivalentChangedFields": 0,
+            "originalRunUntouched": true,
+            "originalTreeSha256": "8cccb81f1c8199ddae23eab06c5946848298db5d79c958aad17e28a041a40551",
+            "runId": "v012-B00C-dev20",
+            "scoreDeltas": {},
+            "semanticChangeCount": 0,
+            "semanticChanges": [],
+            "storedProjectionVersions": [
+              "contract-projection/0.1.0"
+            ],
+            "tasksReplayed": 20,
+            "unexplainedChangeCount": 0,
+            "unexplainedChanges": [],
+            "unrepairablePackageCount": 3,
+            "unrepairablePackages": [
+              {
+                "path": "<package>",
+                "reason": "raw package is not repairable under the frozen contract; the V0.1.2 run already recorded this task as contract-invalid",
+                "taskId": "task_chemu-0005"
+              },
+              {
+                "path": "<package>",
+                "reason": "raw package is not repairable under the frozen contract; the V0.1.2 run already recorded this task as contract-invalid",
+                "taskId": "task_chemu-0028"
+              },
+              {
+                "path": "<package>",
+                "reason": "raw package is not repairable under the frozen contract; the V0.1.2 run already recorded this task as contract-invalid",
+                "taskId": "task_chemu-0029"
+              }
+            ]
+          },
+          {
+            "changedFieldCount": 0,
+            "changedFields": [],
+            "equivalentChangedFields": 0,
+            "originalRunUntouched": true,
+            "originalTreeSha256": "f2b0361977197fdff1f6a5794bfb469bd48fe1fbd73c6fc716c1816b76dc45fe",
+            "runId": "v012-B01-dev20",
+            "scoreDeltas": {},
+            "semanticChangeCount": 0,
+            "semanticChanges": [],
+            "storedProjectionVersions": [
+              "contract-projection/0.1.0"
+            ],
+            "tasksReplayed": 11,
+            "unexplainedChangeCount": 0,
+            "unexplainedChanges": [],
+            "unrepairablePackageCount": 0,
+            "unrepairablePackages": []
+          },
+          {
+            "changedFieldCount": 0,
+            "changedFields": [],
+            "equivalentChangedFields": 0,
+            "originalRunUntouched": true,
+            "originalTreeSha256": "6305da2137161559b42bcdede26d125a3ede5f9305de9e889b269697943235b6",
+            "runId": "v012-B01-dfa-dev20",
+            "scoreDeltas": {},
+            "semanticChangeCount": 0,
+            "semanticChanges": [],
+            "storedProjectionVersions": [
+              "contract-projection/0.1.0"
+            ],
+            "tasksReplayed": 6,
+            "unexplainedChangeCount": 0,
+            "unexplainedChanges": [],
+            "unrepairablePackageCount": 0,
+            "unrepairablePackages": []
+          },
+          {
+            "changedFieldCount": 0,
+            "changedFields": [],
+            "equivalentChangedFields": 0,
+            "originalRunUntouched": true,
+            "originalTreeSha256": "cc45d0af5dc66fd597b3b80997a4fd19241095cffc16a97b96b83b86633ef2f8",
+            "runId": "v012-B02-dfa-dev20",
+            "scoreDeltas": {
+              "conditionAccuracy": {
+                "after": 0.5625,
+                "before": 0.53125,
+                "delta": 0.03125
+              }
+            },
+            "semanticChangeCount": 0,
+            "semanticChanges": [],
+            "storedProjectionVersions": [
+              "contract-projection/0.1.0"
+            ],
+            "tasksReplayed": 12,
+            "unexplainedChangeCount": 0,
+            "unexplainedChanges": [],
+            "unrepairablePackageCount": 0,
+            "unrepairablePackages": []
+          },
+          {
+            "changedFieldCount": 0,
+            "changedFields": [],
+            "equivalentChangedFields": 0,
+            "originalRunUntouched": true,
+            "originalTreeSha256": "23cb26d670ebb08db9f7d8625cd6c6643c53fb4a2f6dd2084377cde368d9ee99",
+            "runId": "v012-smoke-B00",
+            "scoreDeltas": {},
+            "semanticChangeCount": 0,
+            "semanticChanges": [],
+            "storedProjectionVersions": [
+              "contract-projection/0.1.0"
+            ],
+            "tasksReplayed": 2,
+            "unexplainedChangeCount": 0,
+            "unexplainedChanges": [],
+            "unrepairablePackageCount": 0,
+            "unrepairablePackages": []
+          }
+        ],
+        "projectionVersion": "contract-projection/0.2.0",
+        "runsReplayed": 7,
+        "scoreRegressions": [],
+        "semanticChangesDetected": 0,
+        "tasksReplayed": 155,
+        "unexplainedChangedFields": 0,
+        "unrepairablePackageCount": 9
+      },
+      "severity": "info",
+      "status": "pass",
+      "summary": "155 raw package(s) replayed over 7 run(s): 2 semantically equivalent change(s), 0 semantic change, 0 unexplained",
+      "title": "Projection semantic replay"
+    },
+    {
+      "checkId": "C2-scoring",
+      "details": {
+        "deltas": [
+          {
+            "after": 0.5625,
+            "before": 0.53125,
+            "delta": 0.03125,
+            "metric": "conditionAccuracy",
+            "runId": "v012-B02-dfa-dev20"
+          }
+        ]
+      },
+      "severity": "info",
+      "status": "pass",
+      "summary": "1 metric delta(s) measured; none regressed",
+      "title": "Scoring replay deltas"
+    },
+    {
+      "checkId": "C3-isolation",
+      "details": {
+        "byteIdenticalSourceOverlap": [],
+        "declaredIsolation": {
+          "byteIdenticalTextOverlap": [],
+          "excludedForContentDuplication": [],
+          "limitation": "The archive has no parent-patient/patent identifier map; isolation is proven at snippet id and byte-content level, not inferred parent-patent level.",
+          "rule": "No source id or byte-identical text may occur in both tiers; all original release ids 0008-0023 are excluded from both new tiers.",
+          "sourceIdOverlap": [],
+          "unit": "one txt/ann document-level snippet pair"
+        },
+        "devPapers": 20,
+        "holdoutLeakConfigs": [],
+        "holdoutLeakFiles": [],
+        "holdoutPapers": 100,
+        "mixedTierRuns": [],
+        "paperIdOverlap": [],
+        "sourceFilesHashed": {
+          "dev": 20,
+          "holdout": 100
+        },
+        "v013DevRuns": [
+          "v013-B02S-dev6",
+          "v013-B02S-dev6r2",
+          "v013-B02T-dev6",
+          "v013-B02T-dev6r2",
+          "v013-O03-B02-dev12",
+          "v013-O03b-B02-dev12"
+        ],
+        "v013HoldoutRuns": []
+      },
+      "severity": "info",
+      "status": "pass",
+      "summary": "dev=20 holdout=100 papers; 0 id overlap, 0 byte-identical source overlap, 0 holdout ids in model-facing files",
+      "title": "Dev/holdout isolation"
+    },
+    {
+      "checkId": "C4-gold",
+      "details": {
+        "copiedGoldFiles": [],
+        "effectiveSpecGoldReferences": [],
+        "goldLeakageCount": 0,
+        "goldPathMentionExamples": [
+          {
+            "path": "benchmark/runs/v012-B01-dev20/raw/task_chemu-0004.json",
+            "runId": "v012-B01-dev20",
+            "taskId": "task_chemu-0004"
+          },
+          {
+            "path": "benchmark/runs/v012-B01-dev20/raw/task_chemu-0006.json",
+            "runId": "v012-B01-dev20",
+            "taskId": "task_chemu-0006"
+          },
+          {
+            "path": "benchmark/runs/v012-B01-dev20/raw/task_chemu-0027.json",
+            "runId": "v012-B01-dev20",
+            "taskId": "task_chemu-0027"
+          },
+          {
+            "path": "benchmark/runs/v012-B01-dev20/raw/task_chemu-0028.json",
+            "runId": "v012-B01-dev20",
+            "taskId": "task_chemu-0028"
+          },
+          {
+            "path": "benchmark/runs/v012-B02-dfa-dev20/raw/task_chemu-0004.json",
+            "runId": "v012-B02-dfa-dev20",
+            "taskId": "task_chemu-0004"
+          },
+          {
+            "path": "benchmark/runs/v012-B02-dfa-dev20/raw/task_chemu-0007.json",
+            "runId": "v012-B02-dfa-dev20",
+            "taskId": "task_chemu-0007"
+          },
+          {
+            "path": "benchmark/runs/v013-B02T-dev6/raw/task_chemu-0000.json",
+            "runId": "v013-B02T-dev6",
+            "taskId": "task_chemu-0000"
+          },
+          {
+            "path": "benchmark/runs/v013-B02T-dev6r2/raw/task_chemu-0004.json",
+            "runId": "v013-B02T-dev6r2",
+            "taskId": "task_chemu-0004"
+          },
+          {
+            "path": "benchmark/runs/v013-O03-B02-dev12/raw/task_chemu-0004.json",
+            "runId": "v013-O03-B02-dev12",
+            "taskId": "task_chemu-0004"
+          },
+          {
+            "path": "benchmark/runs/v013-O03-B02-dev12/raw/task_chemu-0024.json",
+            "runId": "v013-O03-B02-dev12",
+            "taskId": "task_chemu-0024"
+          }
+        ],
+        "goldPathMentionsInRaw": 15,
+        "mentionPolicy": "a gold path mentioned in reasoning is a warning; only a tool result carrying reference content is leakage",
+        "modelFacingGoldReferences": [],
+        "runsChecked": 13,
+        "runsWithActualReferenceRead": [],
+        "taskInputViolationCount": 0,
+        "taskInputViolations": []
+      },
+      "severity": "info",
+      "status": "pass",
+      "summary": "13 run(s): every task read only its declared source input; 0 gold references in model-facing files, raw outputs or effective specs",
+      "title": "Gold-answer isolation"
+    },
+    {
+      "checkId": "C5-denominators",
+      "details": {
+        "conditionClaim": {
+          "claimedText": "temperature, time, solvent, concentration where gold reports them (32 gold condition fields over the 12 dev tasks: 11 temperature, 11 time, 10 solvent, 0 concentration)",
+          "claimedTotal": 32,
+          "matches": true,
+          "papers": 12,
+          "recomputed": {
+            "concentration": 0,
+            "conditionFields": {
+              "concentration": 0,
+              "solvent": 10,
+              "temperature": 11,
+              "time": 11
+            },
+            "conditionTotal": 32,
+            "yieldTotal": 12
+          }
+        },
+        "mismatches": [],
+        "molecule": {
+          "connectivityClaimedMatched": null,
+          "connectivityRecomputed": 168,
+          "rdkitAvailable": true,
+          "samples": 200,
+          "scoreableClaimed": 184,
+          "scoreableRecomputed": 184,
+          "source": "benchmark/runs/v012-molecule-vision-200/samples.jsonl",
+          "stereoClaimedMatched": null,
+          "stereoRecomputed": 146,
+          "transportFailures": 1
+        },
+        "textRuns": [
+          {
+            "claimed": {
+              "conditionTotal": 51,
+              "yieldTotal": 20
+            },
+            "conditionMatchesClaim": true,
+            "papers": 20,
+            "recomputed": {
+              "concentration": 0,
+              "conditionFields": {
+                "concentration": 0,
+                "solvent": 16,
+                "temperature": 18,
+                "time": 17
+              },
+              "conditionTotal": 51,
+              "yieldTotal": 20
+            },
+            "runId": "v012-B00-dev20",
+            "yieldMatchesClaim": true
+          },
+          {
+            "claimed": {
+              "conditionTotal": 51,
+              "yieldTotal": 20
+            },
+            "conditionMatchesClaim": true,
+            "papers": 20,
+            "recomputed": {
+              "concentration": 0,
+              "conditionFields": {
+                "concentration": 0,
+                "solvent": 16,
+                "temperature": 18,
+                "time": 17
+              },
+              "conditionTotal": 51,
+              "yieldTotal": 20
+            },
+            "runId": "v012-B00C-dev20",
+            "yieldMatchesClaim": true
+          },
+          {
+            "claimed": {
+              "conditionTotal": 18,
+              "yieldTotal": 6
+            },
+            "conditionMatchesClaim": true,
+            "papers": 6,
+            "recomputed": {
+              "concentration": 0,
+              "conditionFields": {
+                "concentration": 0,
+                "solvent": 6,
+                "temperature": 6,
+                "time": 6
+              },
+              "conditionTotal": 18,
+              "yieldTotal": 6
+            },
+            "runId": "v012-B01-dfa-dev20",
+            "yieldMatchesClaim": true
+          },
+          {
+            "claimed": {
+              "conditionTotal": 32,
+              "yieldTotal": 12
+            },
+            "conditionMatchesClaim": true,
+            "papers": 12,
+            "recomputed": {
+              "concentration": 0,
+              "conditionFields": {
+                "concentration": 0,
+                "solvent": 10,
+                "temperature": 11,
+                "time": 11
+              },
+              "conditionTotal": 32,
+              "yieldTotal": 12
+            },
+            "runId": "v012-B02-dfa-dev20",
+            "yieldMatchesClaim": true
+          }
+        ],
+        "v013TrackReports": [
+          {
+            "completedSamples": 0,
+            "orderOk": true,
+            "path": "benchmark/reports/v013/association/T4_REPORT.json",
+            "requestedSamples": 20,
+            "runs": [],
+            "scoredSamples": 0,
+            "trackId": "T4"
+          },
+          {
+            "completedSamples": 0,
+            "orderOk": true,
+            "path": "benchmark/reports/v013/association/T5_REPORT.json",
+            "requestedSamples": 76,
+            "runs": [],
+            "scoredSamples": 0,
+            "trackId": "T5"
+          }
+        ]
+      },
+      "severity": "info",
+      "status": "pass",
+      "summary": "7 denominator claim(s) re-derived from gold/samples/run artefacts; 0 mismatch",
+      "title": "Track denominators"
+    },
+    {
+      "checkId": "C6-ledger",
+      "details": {
+        "behaviourAffectingEntries": 2,
+        "byChangeType": {
+          "added": 6,
+          "analysis-tooling": 37,
+          "modified": 5,
+          "modified-outside-freeze": 2
+        },
+        "byKind": {
+          "None": 13,
+          "benchmark_tooling": 37
+        },
+        "entries": 50,
+        "failures": [],
+        "ledgerPath": "benchmark/reports/v013/feedback/PATCH_LEDGER.jsonl",
+        "ledgerSha256": "fb6740ca6d21268dc833b7b7fadd284f1fde4962a92e01ed292bd6a6b2cb07d7",
+        "metaSha256Matches": true,
+        "pairedEvaluationNotMeasured": [],
+        "unrecordedFrozenChanges": [],
+        "unrecordedV013SourceFiles": [],
+        "verifiedEntries": 50
+      },
+      "severity": "info",
+      "status": "pass",
+      "summary": "50 entries: every recorded after-hash matches the real file and covers all 5 changed frozen file(s)",
+      "title": "Patch ledger consistency"
+    },
+    {
+      "checkId": "C7-feedback",
+      "details": {
+        "backlogItems": 6,
+        "backlogPath": "benchmark/reports/v013/feedback/OPTIMIZATION_BACKLOG.json",
+        "backlogStatuses": {
+          "proposed": 5,
+          "rejected": 1
+        },
+        "candidates": [
+          {
+            "candidateId": "bcand_4db7afe689da",
+            "source": "benchmark",
+            "status": "candidate",
+            "targetFile": "benchmark/runners.py#DSH_PROMPT_TEMPLATE"
+          },
+          {
+            "candidateId": "bcand_87278d513c73",
+            "source": "benchmark",
+            "status": "rejected",
+            "targetFile": "benchmark/fixtures/chemu-v012/gold-seed.json"
+          },
+          {
+            "candidateId": "bcand_d586e7549011",
+            "source": "benchmark",
+            "status": "candidate",
+            "targetFile": "skills/chemdata/lessons/entry-labels.md"
+          },
+          {
+            "candidateId": "bcand_8577f20106af",
+            "source": "benchmark",
+            "status": "candidate",
+            "targetFile": "skills/chemdata/references/experimental-conditions.md"
+          },
+          {
+            "candidateId": "bcand_3f72d67b30c5",
+            "source": "benchmark",
+            "status": "candidate",
+            "targetFile": "skills/chemdata/references/experimental-conditions.md"
+          },
+          {
+            "candidateId": "bcand_f1462ba64fe3",
+            "source": "benchmark",
+            "status": "candidate",
+            "targetFile": "skills/chemdata/references/experimental-conditions.md"
+          }
+        ],
+        "failures": [],
+        "feedbackPath": "benchmark/reports/v013/feedback/BENCHMARK_FEEDBACK.json",
+        "holdoutTickets": 0,
+        "p1GateFixes": [
+          {
+            "filesExist": true,
+            "rootCauseId": "RC-A5-P1-FEEDBACK-GATE",
+            "status": "implemented"
+          },
+          {
+            "filesExist": true,
+            "rootCauseId": "RC-A5-P1-CANDIDATE-TARGET-MAP",
+            "status": "implemented"
+          }
+        ],
+        "tickets": 310
+      },
+      "severity": "info",
+      "status": "pass",
+      "summary": "6 benchmark-sourced candidate patch(es), 6 backlog item(s): source=benchmark, 0 human-review events, 0 human_confirmed statuses, 0 holdout tickets",
+      "title": "Benchmark feedback purity"
+    },
+    {
+      "checkId": "C8-tests",
+      "details": {
+        "executed": true,
+        "failures": [],
+        "node": "C:\\Users\\彭扬超\\AppData\\Local\\Programs\\DeepSeek Harness\\resources\\runtime\\primary-runtime\\dependencies\\node\\bin\\node.exe",
+        "results": [
+          {
+            "command": "C:\\Users\\彭扬超\\AppData\\Local\\Programs\\DeepSeek Harness\\resources\\runtime\\primary-runtime\\dependencies\\node\\bin\\node.exe --test tests/contracts tests/review",
+            "durationSeconds": 3.76,
+            "name": "node-contracts-review",
+            "returncode": 0,
+            "tail": [
+              "ℹ cancelled 0",
+              "ℹ skipped 0",
+              "ℹ todo 0",
+              "ℹ duration_ms 3708.9377"
+            ]
+          },
+          {
+            "command": "C:\\Users\\彭扬超\\AppData\\Local\\Programs\\DeepSeek Harness\\resources\\runtime\\primary-runtime\\dependencies\\node\\bin\\node.exe --test tests/regression/feedback_gate.node.test.mjs",
+            "durationSeconds": 0.16,
+            "name": "node-feedback-gate",
+            "returncode": 0,
+            "tail": [
+              "ℹ cancelled 0",
+              "ℹ skipped 0",
+              "ℹ todo 0",
+              "ℹ duration_ms 106.4706"
+            ]
+          },
+          {
+            "command": "E:\\Anaconda\\python.exe -m pytest tests/regression -q",
+            "durationSeconds": 4.32,
+            "name": "pytest-regression",
+            "returncode": 0,
+            "tail": [
+              "........................................................................ [ 46%]",
+              "........................................................................ [ 92%]",
+              "............                                                             [100%]",
+              "156 passed in 3.73s"
+            ]
+          }
+        ]
+      },
+      "severity": "info",
+      "status": "pass",
+      "summary": "3 suite(s) passed with the audit's own invocation",
+      "title": "Regression test suites"
+    }
+  ],
+  "durationSeconds": 10.97,
+  "environment": {
+    "contractProjectionVersion": "contract-projection/0.2.0",
+    "gitHead": "161d3b3e37c14a86d140692befed99ef97a183b8",
+    "python": "3.12.7",
+    "rdkit": "2026.03.3"
+  },
+  "final": true,
+  "findings": [
+    {
+      "checkId": "C2-projection",
+      "evidence": {
+        "files": [
+          "benchmark/contract_repair.py",
+          "benchmark/scorers/fields.py"
+        ]
+      },
+      "findingId": "F-01",
+      "message": "projection/scoring files changed after the freeze: benchmark/contract_repair.py, benchmark/scorers/fields.py; replay equivalence is checked but a paired evaluation is still required",
+      "severity": "major"
+    }
+  ],
+  "generatedAt": "2026-12-03T15:03:05Z",
+  "generatedBy": "benchmark/v013/audit_v013.py",
+  "inputs": {
+    "backlog": {
+      "path": "benchmark/reports/v013/feedback/OPTIMIZATION_BACKLOG.json",
+      "sha256": "08cc2f55ea0143ce30dcbc055d7d89a8fd9f1a617aeda6f47db41d9cb1edc474"
+    },
+    "feedback": {
+      "path": "benchmark/reports/v013/feedback/BENCHMARK_FEEDBACK.json",
+      "sha256": "96a6ddcb84ad66984fb5828d0781199b368fc6b529b519d876e529afcbf7ecf8"
+    },
+    "freeze": {
+      "path": "benchmark/reports/v013/baseline/freeze.json",
+      "sha256": "705fb934a5a102ae4763a62539d5d10e5f39aaf3dccdc3338c8f2d7c7326ffe9"
+    },
+    "gold": {
+      "path": "benchmark/fixtures/chemu-v012/gold-seed.json",
+      "sha256": "72b634d026e8a517a8d4e947b2b122b2ea3e70c027fec048e430e62ea85ce2ac"
+    },
+    "ledger": {
+      "path": "benchmark/reports/v013/feedback/PATCH_LEDGER.jsonl",
+      "sha256": "fb6740ca6d21268dc833b7b7fadd284f1fde4962a92e01ed292bd6a6b2cb07d7"
+    },
+    "split": {
+      "path": "benchmark/fixtures/chemu-v012/split.json",
+      "sha256": "72bae3f6b9c3779ce4ca9a70f7b6afdca399922dde833856bce70609499aaf11"
+    }
+  },
+  "policy": [
+    "The auditor did not build the plugin or the optimisation tracks; every claim below is re-derived from artefacts on disk.",
+    "No Gold answer is read to develop an optimisation. Reading frozen run artefacts and the frozen fixture is verification only.",
+    "A missing measurement is OPEN, never a pass. A final audit without a v0.1.3 run is a FAIL, not a pass.",
+    "Semantically equivalent projection changes are counted and listed; a meaning-changing projection action is a blocker."
+  ],
+  "schemaVersion": "chemex-v013-independent-audit/1.0.0",
+  "sections": {
+    "denominators": {
+      "conditionClaim": {
+        "claimedText": "temperature, time, solvent, concentration where gold reports them (32 gold condition fields over the 12 dev tasks: 11 temperature, 11 time, 10 solvent, 0 concentration)",
+        "claimedTotal": 32,
+        "matches": true,
+        "papers": 12,
+        "recomputed": {
+          "concentration": 0,
+          "conditionFields": {
+            "concentration": 0,
+            "solvent": 10,
+            "temperature": 11,
+            "time": 11
+          },
+          "conditionTotal": 32,
+          "yieldTotal": 12
+        }
+      },
+      "mismatches": [],
+      "molecule": {
+        "connectivityClaimedMatched": null,
+        "connectivityRecomputed": 168,
+        "rdkitAvailable": true,
+        "samples": 200,
+        "scoreableClaimed": 184,
+        "scoreableRecomputed": 184,
+        "source": "benchmark/runs/v012-molecule-vision-200/samples.jsonl",
+        "stereoClaimedMatched": null,
+        "stereoRecomputed": 146,
+        "transportFailures": 1
+      },
+      "textRuns": [
+        {
+          "claimed": {
+            "conditionTotal": 51,
+            "yieldTotal": 20
+          },
+          "conditionMatchesClaim": true,
+          "papers": 20,
+          "recomputed": {
+            "concentration": 0,
+            "conditionFields": {
+              "concentration": 0,
+              "solvent": 16,
+              "temperature": 18,
+              "time": 17
+            },
+            "conditionTotal": 51,
+            "yieldTotal": 20
+          },
+          "runId": "v012-B00-dev20",
+          "yieldMatchesClaim": true
+        },
+        {
+          "claimed": {
+            "conditionTotal": 51,
+            "yieldTotal": 20
+          },
+          "conditionMatchesClaim": true,
+          "papers": 20,
+          "recomputed": {
+            "concentration": 0,
+            "conditionFields": {
+              "concentration": 0,
+              "solvent": 16,
+              "temperature": 18,
+              "time": 17
+            },
+            "conditionTotal": 51,
+            "yieldTotal": 20
+          },
+          "runId": "v012-B00C-dev20",
+          "yieldMatchesClaim": true
+        },
+        {
+          "claimed": {
+            "conditionTotal": 18,
+            "yieldTotal": 6
+          },
+          "conditionMatchesClaim": true,
+          "papers": 6,
+          "recomputed": {
+            "concentration": 0,
+            "conditionFields": {
+              "concentration": 0,
+              "solvent": 6,
+              "temperature": 6,
+              "time": 6
+            },
+            "conditionTotal": 18,
+            "yieldTotal": 6
+          },
+          "runId": "v012-B01-dfa-dev20",
+          "yieldMatchesClaim": true
+        },
+        {
+          "claimed": {
+            "conditionTotal": 32,
+            "yieldTotal": 12
+          },
+          "conditionMatchesClaim": true,
+          "papers": 12,
+          "recomputed": {
+            "concentration": 0,
+            "conditionFields": {
+              "concentration": 0,
+              "solvent": 10,
+              "temperature": 11,
+              "time": 11
+            },
+            "conditionTotal": 32,
+            "yieldTotal": 12
+          },
+          "runId": "v012-B02-dfa-dev20",
+          "yieldMatchesClaim": true
+        }
+      ],
+      "v013TrackReports": [
+        {
+          "completedSamples": 0,
+          "orderOk": true,
+          "path": "benchmark/reports/v013/association/T4_REPORT.json",
+          "requestedSamples": 20,
+          "runs": [],
+          "scoredSamples": 0,
+          "trackId": "T4"
+        },
+        {
+          "completedSamples": 0,
+          "orderOk": true,
+          "path": "benchmark/reports/v013/association/T5_REPORT.json",
+          "requestedSamples": 76,
+          "runs": [],
+          "scoredSamples": 0,
+          "trackId": "T5"
+        }
+      ]
+    },
+    "feedback": {
+      "backlogItems": 6,
+      "backlogPath": "benchmark/reports/v013/feedback/OPTIMIZATION_BACKLOG.json",
+      "backlogStatuses": {
+        "proposed": 5,
+        "rejected": 1
+      },
+      "candidates": [
+        {
+          "candidateId": "bcand_4db7afe689da",
+          "source": "benchmark",
+          "status": "candidate",
+          "targetFile": "benchmark/runners.py#DSH_PROMPT_TEMPLATE"
+        },
+        {
+          "candidateId": "bcand_87278d513c73",
+          "source": "benchmark",
+          "status": "rejected",
+          "targetFile": "benchmark/fixtures/chemu-v012/gold-seed.json"
+        },
+        {
+          "candidateId": "bcand_d586e7549011",
+          "source": "benchmark",
+          "status": "candidate",
+          "targetFile": "skills/chemdata/lessons/entry-labels.md"
+        },
+        {
+          "candidateId": "bcand_8577f20106af",
+          "source": "benchmark",
+          "status": "candidate",
+          "targetFile": "skills/chemdata/references/experimental-conditions.md"
+        },
+        {
+          "candidateId": "bcand_3f72d67b30c5",
+          "source": "benchmark",
+          "status": "candidate",
+          "targetFile": "skills/chemdata/references/experimental-conditions.md"
+        },
+        {
+          "candidateId": "bcand_f1462ba64fe3",
+          "source": "benchmark",
+          "status": "candidate",
+          "targetFile": "skills/chemdata/references/experimental-conditions.md"
+        }
+      ],
+      "failures": [],
+      "feedbackPath": "benchmark/reports/v013/feedback/BENCHMARK_FEEDBACK.json",
+      "holdoutTickets": 0,
+      "p1GateFixes": [
+        {
+          "filesExist": true,
+          "rootCauseId": "RC-A5-P1-FEEDBACK-GATE",
+          "status": "implemented"
+        },
+        {
+          "filesExist": true,
+          "rootCauseId": "RC-A5-P1-CANDIDATE-TARGET-MAP",
+          "status": "implemented"
+        }
+      ],
+      "tickets": 310
+    },
+    "freeze": {
+      "aggregate": "a3dd5805044134f51d3eb9bc9b7ab3456234ed9405fd2903823f9c60292d52c6",
+      "aggregateMatchesRecord": true,
+      "changedFiles": [
+        {
+          "after": "07948459067ccef6e7d0993e6a68e61e9cd2fe047b176aefd25e008b39adffa9",
+          "before": "063fab92f07b08583dead3bf04ab6692c0a40a65a3c3a5a4c34b11a7c18a9744",
+          "group": "skill",
+          "path": "skills/chemdata/SKILL.md"
+        },
+        {
+          "after": "6f9680c23c497f3095bc1575ab214a8de19e8cb5a62eb87ef85cb7c2eeb4eafa",
+          "before": "c3b44279ccff42c2e5a3a37677631c9de345a104541f57f4b864e0793a617739",
+          "group": "tools",
+          "path": "skills/chemdata/scripts/chemistry.py"
+        },
+        {
+          "after": "9abd8b05baf9b15b1551f7648022853dd80fb99e853a772abbf2d4a259405251",
+          "before": "20d11b524a7db4c021424746621fa5fcb15f3aae73b21e3f851d200e218d93af",
+          "group": "tools",
+          "path": "skills/chemdata/scripts/normalize.py"
+        },
+        {
+          "after": "76078d4bb1afa974e536e92c688e945f53603322e3175c46cb2f1bbd989b4699",
+          "before": "509cb40be9d8ab4589cf0bc4170ddcffcc78e1e04a5a2b67e4eecd25b1f1e82e",
+          "group": "harness",
+          "path": "benchmark/contract_repair.py"
+        },
+        {
+          "after": "d696274e401b7b61bd3ddd1c8d0fe9790fdf5bbed1f36bed97024e02f296e9e5",
+          "before": "541e91c11ee04dc8acbae4a9fb6300d8fdd84e941acd26b2d8c85e7a15f5eebd",
+          "group": "harness",
+          "path": "benchmark/scorers/fields.py"
+        }
+      ],
+      "filesCountMatchesRecord": true,
+      "frozenFiles": 47,
+      "missingFiles": []
+    },
+    "goldLeakage": {
+      "copiedGoldFiles": [],
+      "effectiveSpecGoldReferences": [],
+      "goldLeakageCount": 0,
+      "goldPathMentionExamples": [
+        {
+          "path": "benchmark/runs/v012-B01-dev20/raw/task_chemu-0004.json",
+          "runId": "v012-B01-dev20",
+          "taskId": "task_chemu-0004"
+        },
+        {
+          "path": "benchmark/runs/v012-B01-dev20/raw/task_chemu-0006.json",
+          "runId": "v012-B01-dev20",
+          "taskId": "task_chemu-0006"
+        },
+        {
+          "path": "benchmark/runs/v012-B01-dev20/raw/task_chemu-0027.json",
+          "runId": "v012-B01-dev20",
+          "taskId": "task_chemu-0027"
+        },
+        {
+          "path": "benchmark/runs/v012-B01-dev20/raw/task_chemu-0028.json",
+          "runId": "v012-B01-dev20",
+          "taskId": "task_chemu-0028"
+        },
+        {
+          "path": "benchmark/runs/v012-B02-dfa-dev20/raw/task_chemu-0004.json",
+          "runId": "v012-B02-dfa-dev20",
+          "taskId": "task_chemu-0004"
+        },
+        {
+          "path": "benchmark/runs/v012-B02-dfa-dev20/raw/task_chemu-0007.json",
+          "runId": "v012-B02-dfa-dev20",
+          "taskId": "task_chemu-0007"
+        },
+        {
+          "path": "benchmark/runs/v013-B02T-dev6/raw/task_chemu-0000.json",
+          "runId": "v013-B02T-dev6",
+          "taskId": "task_chemu-0000"
+        },
+        {
+          "path": "benchmark/runs/v013-B02T-dev6r2/raw/task_chemu-0004.json",
+          "runId": "v013-B02T-dev6r2",
+          "taskId": "task_chemu-0004"
+        },
+        {
+          "path": "benchmark/runs/v013-O03-B02-dev12/raw/task_chemu-0004.json",
+          "runId": "v013-O03-B02-dev12",
+          "taskId": "task_chemu-0004"
+        },
+        {
+          "path": "benchmark/runs/v013-O03-B02-dev12/raw/task_chemu-0024.json",
+          "runId": "v013-O03-B02-dev12",
+          "taskId": "task_chemu-0024"
+        }
+      ],
+      "goldPathMentionsInRaw": 15,
+      "mentionPolicy": "a gold path mentioned in reasoning is a warning; only a tool result carrying reference content is leakage",
+      "modelFacingGoldReferences": [],
+      "runsChecked": 13,
+      "runsWithActualReferenceRead": [],
+      "taskInputViolationCount": 0,
+      "taskInputViolations": []
+    },
+    "isolation": {
+      "byteIdenticalSourceOverlap": [],
+      "declaredIsolation": {
+        "byteIdenticalTextOverlap": [],
+        "excludedForContentDuplication": [],
+        "limitation": "The archive has no parent-patient/patent identifier map; isolation is proven at snippet id and byte-content level, not inferred parent-patent level.",
+        "rule": "No source id or byte-identical text may occur in both tiers; all original release ids 0008-0023 are excluded from both new tiers.",
+        "sourceIdOverlap": [],
+        "unit": "one txt/ann document-level snippet pair"
+      },
+      "devPapers": 20,
+      "holdoutLeakConfigs": [],
+      "holdoutLeakFiles": [],
+      "holdoutPapers": 100,
+      "mixedTierRuns": [],
+      "paperIdOverlap": [],
+      "sourceFilesHashed": {
+        "dev": 20,
+        "holdout": 100
+      },
+      "v013DevRuns": [
+        "v013-B02S-dev6",
+        "v013-B02S-dev6r2",
+        "v013-B02T-dev6",
+        "v013-B02T-dev6r2",
+        "v013-O03-B02-dev12",
+        "v013-O03b-B02-dev12"
+      ],
+      "v013HoldoutRuns": []
+    },
+    "ledger": {
+      "behaviourAffectingEntries": 2,
+      "byChangeType": {
+        "added": 6,
+        "analysis-tooling": 37,
+        "modified": 5,
+        "modified-outside-freeze": 2
+      },
+      "byKind": {
+        "None": 13,
+        "benchmark_tooling": 37
+      },
+      "entries": 50,
+      "failures": [],
+      "ledgerPath": "benchmark/reports/v013/feedback/PATCH_LEDGER.jsonl",
+      "ledgerSha256": "fb6740ca6d21268dc833b7b7fadd284f1fde4962a92e01ed292bd6a6b2cb07d7",
+      "metaSha256Matches": true,
+      "pairedEvaluationNotMeasured": [],
+      "unrecordedFrozenChanges": [],
+      "unrecordedV013SourceFiles": [],
+      "verifiedEntries": 50
+    },
+    "projection": {
+      "baselineProjectionVersionRecorded": "contract-projection/0.1.0",
+      "changedFields": 2,
+      "changedProjectionFiles": [
+        "benchmark/contract_repair.py",
+        "benchmark/scorers/fields.py"
+      ],
+      "equivalentChangedFields": 2,
+      "metricDeltas": [
+        {
+          "after": 0.5625,
+          "before": 0.53125,
+          "delta": 0.03125,
+          "metric": "conditionAccuracy",
+          "runId": "v012-B02-dfa-dev20"
+        }
+      ],
+      "originalRunsUntouched": true,
+      "perRun": [
+        {
+          "changedFieldCount": 0,
+          "changedFields": [],
+          "equivalentChangedFields": 0,
+          "originalRunUntouched": true,
+          "originalTreeSha256": "540cb7db49d08b7257376d5ec15dbe38c3c5688b986f43836c990f863019c3d9",
+          "runId": "v012-B00-dev20",
+          "scoreDeltas": {},
+          "semanticChangeCount": 0,
+          "semanticChanges": [],
+          "storedProjectionVersions": [
+            "contract-projection/0.1.0"
+          ],
+          "tasksReplayed": 20,
+          "unexplainedChangeCount": 0,
+          "unexplainedChanges": [],
+          "unrepairablePackageCount": 0,
+          "unrepairablePackages": []
+        },
+        {
+          "changedFieldCount": 2,
+          "changedFields": [
+            {
+              "after": "~",
+              "before": "not_reported",
+              "changeType": "enum_alias",
+              "classification": "equivalent",
+              "path": "/outcomes/0/yield/measure/operator",
+              "ruleId": "enum.approximation_alias",
+              "taskId": "task_chemu-0312"
+            },
+            {
+              "after": "~",
+              "before": "not_reported",
+              "changeType": "enum_alias",
+              "classification": "equivalent",
+              "path": "/experiments/0/conditions/time/operator",
+              "ruleId": "enum.approximation_alias",
+              "taskId": "task_chemu-0314"
+            }
+          ],
+          "equivalentChangedFields": 2,
+          "originalRunUntouched": true,
+          "originalTreeSha256": "0b1a8c7aa98c20218fac2b40f9ab5b68933b26fba37121561e6c65633a2b980b",
+          "runId": "v012-B00-holdout100",
+          "scoreDeltas": {},
+          "semanticChangeCount": 0,
+          "semanticChanges": [],
+          "storedProjectionVersions": [
+            "contract-projection/0.1.0"
+          ],
+          "tasksReplayed": 84,
+          "unexplainedChangeCount": 0,
+          "unexplainedChanges": [],
+          "unrepairablePackageCount": 6,
+          "unrepairablePackages": [
+            {
+              "path": "<package>",
+              "reason": "raw package is not repairable under the frozen contract; the V0.1.2 run already recorded this task as contract-invalid",
+              "taskId": "task_chemu-0236"
+            },
+            {
+              "path": "<package>",
+              "reason": "raw package is not repairable under the frozen contract; the V0.1.2 run already recorded this task as contract-invalid",
+              "taskId": "task_chemu-0254"
+            },
+            {
+              "path": "<package>",
+              "reason": "raw package is not repairable under the frozen contract; the V0.1.2 run already recorded this task as contract-invalid",
+              "taskId": "task_chemu-0256"
+            },
+            {
+              "path": "<package>",
+              "reason": "raw package is not repairable under the frozen contract; the V0.1.2 run already recorded this task as contract-invalid",
+              "taskId": "task_chemu-0264"
+            },
+            {
+              "path": "<package>",
+              "reason": "raw package is not repairable under the frozen contract; the V0.1.2 run already recorded this task as contract-invalid",
+              "taskId": "task_chemu-0291"
+            },
+            {
+              "path": "<package>",
+              "reason": "raw package is not repairable under the frozen contract; the V0.1.2 run already recorded this task as contract-invalid",
+              "taskId": "task_chemu-0354"
+            }
+          ]
+        },
+        {
+          "changedFieldCount": 0,
+          "changedFields": [],
+          "equivalentChangedFields": 0,
+          "originalRunUntouched": true,
+          "originalTreeSha256": "8cccb81f1c8199ddae23eab06c5946848298db5d79c958aad17e28a041a40551",
+          "runId": "v012-B00C-dev20",
+          "scoreDeltas": {},
+          "semanticChangeCount": 0,
+          "semanticChanges": [],
+          "storedProjectionVersions": [
+            "contract-projection/0.1.0"
+          ],
+          "tasksReplayed": 20,
+          "unexplainedChangeCount": 0,
+          "unexplainedChanges": [],
+          "unrepairablePackageCount": 3,
+          "unrepairablePackages": [
+            {
+              "path": "<package>",
+              "reason": "raw package is not repairable under the frozen contract; the V0.1.2 run already recorded this task as contract-invalid",
+              "taskId": "task_chemu-0005"
+            },
+            {
+              "path": "<package>",
+              "reason": "raw package is not repairable under the frozen contract; the V0.1.2 run already recorded this task as contract-invalid",
+              "taskId": "task_chemu-0028"
+            },
+            {
+              "path": "<package>",
+              "reason": "raw package is not repairable under the frozen contract; the V0.1.2 run already recorded this task as contract-invalid",
+              "taskId": "task_chemu-0029"
+            }
+          ]
+        },
+        {
+          "changedFieldCount": 0,
+          "changedFields": [],
+          "equivalentChangedFields": 0,
+          "originalRunUntouched": true,
+          "originalTreeSha256": "f2b0361977197fdff1f6a5794bfb469bd48fe1fbd73c6fc716c1816b76dc45fe",
+          "runId": "v012-B01-dev20",
+          "scoreDeltas": {},
+          "semanticChangeCount": 0,
+          "semanticChanges": [],
+          "storedProjectionVersions": [
+            "contract-projection/0.1.0"
+          ],
+          "tasksReplayed": 11,
+          "unexplainedChangeCount": 0,
+          "unexplainedChanges": [],
+          "unrepairablePackageCount": 0,
+          "unrepairablePackages": []
+        },
+        {
+          "changedFieldCount": 0,
+          "changedFields": [],
+          "equivalentChangedFields": 0,
+          "originalRunUntouched": true,
+          "originalTreeSha256": "6305da2137161559b42bcdede26d125a3ede5f9305de9e889b269697943235b6",
+          "runId": "v012-B01-dfa-dev20",
+          "scoreDeltas": {},
+          "semanticChangeCount": 0,
+          "semanticChanges": [],
+          "storedProjectionVersions": [
+            "contract-projection/0.1.0"
+          ],
+          "tasksReplayed": 6,
+          "unexplainedChangeCount": 0,
+          "unexplainedChanges": [],
+          "unrepairablePackageCount": 0,
+          "unrepairablePackages": []
+        },
+        {
+          "changedFieldCount": 0,
+          "changedFields": [],
+          "equivalentChangedFields": 0,
+          "originalRunUntouched": true,
+          "originalTreeSha256": "cc45d0af5dc66fd597b3b80997a4fd19241095cffc16a97b96b83b86633ef2f8",
+          "runId": "v012-B02-dfa-dev20",
+          "scoreDeltas": {
+            "conditionAccuracy": {
+              "after": 0.5625,
+              "before": 0.53125,
+              "delta": 0.03125
+            }
+          },
+          "semanticChangeCount": 0,
+          "semanticChanges": [],
+          "storedProjectionVersions": [
+            "contract-projection/0.1.0"
+          ],
+          "tasksReplayed": 12,
+          "unexplainedChangeCount": 0,
+          "unexplainedChanges": [],
+          "unrepairablePackageCount": 0,
+          "unrepairablePackages": []
+        },
+        {
+          "changedFieldCount": 0,
+          "changedFields": [],
+          "equivalentChangedFields": 0,
+          "originalRunUntouched": true,
+          "originalTreeSha256": "23cb26d670ebb08db9f7d8625cd6c6643c53fb4a2f6dd2084377cde368d9ee99",
+          "runId": "v012-smoke-B00",
+          "scoreDeltas": {},
+          "semanticChangeCount": 0,
+          "semanticChanges": [],
+          "storedProjectionVersions": [
+            "contract-projection/0.1.0"
+          ],
+          "tasksReplayed": 2,
+          "unexplainedChangeCount": 0,
+          "unexplainedChanges": [],
+          "unrepairablePackageCount": 0,
+          "unrepairablePackages": []
+        }
+      ],
+      "projectionVersion": "contract-projection/0.2.0",
+      "runsReplayed": 7,
+      "scoreRegressions": [],
+      "semanticChangesDetected": 0,
+      "tasksReplayed": 155,
+      "unexplainedChangedFields": 0,
+      "unrepairablePackageCount": 9
+    },
+    "tests": {
+      "executed": true,
+      "failures": [],
+      "node": "C:\\Users\\彭扬超\\AppData\\Local\\Programs\\DeepSeek Harness\\resources\\runtime\\primary-runtime\\dependencies\\node\\bin\\node.exe",
+      "results": [
+        {
+          "command": "C:\\Users\\彭扬超\\AppData\\Local\\Programs\\DeepSeek Harness\\resources\\runtime\\primary-runtime\\dependencies\\node\\bin\\node.exe --test tests/contracts tests/review",
+          "durationSeconds": 3.76,
+          "name": "node-contracts-review",
+          "returncode": 0,
+          "tail": [
+            "ℹ cancelled 0",
+            "ℹ skipped 0",
+            "ℹ todo 0",
+            "ℹ duration_ms 3708.9377"
+          ]
+        },
+        {
+          "command": "C:\\Users\\彭扬超\\AppData\\Local\\Programs\\DeepSeek Harness\\resources\\runtime\\primary-runtime\\dependencies\\node\\bin\\node.exe --test tests/regression/feedback_gate.node.test.mjs",
+          "durationSeconds": 0.16,
+          "name": "node-feedback-gate",
+          "returncode": 0,
+          "tail": [
+            "ℹ cancelled 0",
+            "ℹ skipped 0",
+            "ℹ todo 0",
+            "ℹ duration_ms 106.4706"
+          ]
+        },
+        {
+          "command": "E:\\Anaconda\\python.exe -m pytest tests/regression -q",
+          "durationSeconds": 4.32,
+          "name": "pytest-regression",
+          "returncode": 0,
+          "tail": [
+            "........................................................................ [ 46%]",
+            "........................................................................ [ 92%]",
+            "............                                                             [100%]",
+            "156 passed in 3.73s"
+          ]
+        }
+      ]
+    }
+  },
+  "status": "pass_with_findings",
+  "summary": {
+    "baselineRuns": 7,
+    "benchmarkCandidates": 6,
+    "blockers": 0,
+    "checks": 9,
+    "denominatorMismatches": 0,
+    "fail": 0,
+    "findings": 1,
+    "frozenFiles": 47,
+    "frozenFilesChanged": 5,
+    "goldLeakageCount": 0,
+    "ledgerEntries": 50,
+    "ledgerUnrecordedFrozenChanges": 0,
+    "major": 1,
+    "minor": 0,
+    "open": 0,
+    "openRequirements": [],
+    "pairedEvaluationNotMeasured": 0,
+    "pass": 9,
+    "projectionEquivalentChanges": 2,
+    "projectionFilesChanged": [
+      "benchmark/contract_repair.py",
+      "benchmark/scorers/fields.py"
+    ],
+    "projectionSemanticChanges": 0,
+    "projectionUnexplainedChanges": 0,
+    "unverifiable": 0,
+    "v013Runs": 6,
+    "warn": 0
+  }
+}

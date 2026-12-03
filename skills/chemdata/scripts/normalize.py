@@ -17,6 +17,7 @@ CLI:
 
 from __future__ import annotations
 
+import json
 import re
 from typing import Any, Callable
 
@@ -31,6 +32,8 @@ from _common import (
     main,
     number,
     parse_argv,
+    read_text,
+    sha256_bytes,
     sorted_unique,
 )
 
@@ -44,6 +47,8 @@ SUBCOMMANDS = (
     "concentration",
     "equivalents",
     "amount",
+    "scan-text",
+    "batch",
 )
 
 # ---------------------------------------------------------------------------
@@ -946,6 +951,350 @@ def parse_amount(raw: str) -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
+# scan-text: enumerate candidate condition expressions with source offsets
+# ---------------------------------------------------------------------------
+# Scanning is deliberately type-local: it finds quantity expressions and reports
+# their character offsets, but never decides which experiment/entry owns them.
+# The patterns accept the Unicode spellings that occur in real SI text (en/em
+# dashes, the minus sign, full-width percent/parentheses) so the returned `raw`
+# slices are byte-identical to the input.
+_SCAN_NUM = r"[-\u2212+]?\d+(?:\.\d+)?"
+_SCAN_RANGE_SEP = r"[-\u2013\u2014]"
+_SCAN_QUALIFIER = r"(?:(?:about|approx\.?|approximately|ca\.?|~|\u2248)\s*)?"
+_SCAN_OP = r"(?:<=|>=|<|>|~|\u2248)?\s*"
+# A quantity may not start inside a chemical token ("dihydro-2H", "1H-imidazol",
+# "eluent-100%"): a preceding letter/digit/hyphen disqualifies the match.
+_SCAN_START = r"(?<![A-Za-z0-9\-])"
+_SCAN_TEMP_UNIT = (
+    r"(?:\u00b0\s*[CF]|\u2103|degrees?\s*(?:Celsius|Fahrenheit|[CF])\b"
+    r"|deg\.?\s*[CF]\b|Celsius\b|Fahrenheit\b|kelvin\b|\bK\b)"
+)
+# Bare h/d/s are case-sensitive lowercase: "1H-imidazol", "-2H", "1S,3S" are
+# chemical locants/stereo labels, never durations.
+_SCAN_TIME_UNIT = (
+    r"(?:(?i:hours?|hrs?|minutes?|mins?|days?|seconds?|secs?)|(?-i:h|d|s))\b"
+)
+_SCAN_YIELD_UNIT = r"(?:%|\uff05|percent\b|pct\b)"
+# percentages that describe eluent/reagent composition rather than a yield
+_SCAN_YIELD_NOT_COMPOSITION = (
+    r"(?!\s+(?:to\s+\d|TFA\b|AcOH\b|EtOAc\b|DCM\b|MeOH\b|EtOH\b|THF\b|ACN\b"
+    r"|H2O\b|HCl\b|NaOH\b|NH3\b))"
+)
+_SCAN_YIELD_SUFFIX = (
+    r"(?:\s*(?:[（(][^()（）]{0,40}?(?:steps?|步)[^()（）]{0,20}?[)）]"
+    r"|(?:over|in|throughout)\s+(?:\d+|one|two|three|four|five|six)\s+steps?))?"
+)
+_SCAN_YIELD_BASIS = r"(?:\s+(?:isolated|of\s+theory|crude|by\s+NMR|NMR|by\s+LC-?MS|LC-?MS))?"
+_SCAN_PRESSURE_UNIT = r"(?:atm|mbar|mmHg|hPa|kPa|MPa|psi|torr|bar|Pa)\b"
+_SCAN_CONC_UNIT = r"(?:mol/L|mol/l|M|mM|\u00b5M|\u03bcM|uM|nM)\b"
+_SCAN_EQ_UNIT = r"(?:equivs?|equivalents?|eqs?|eq)(?![A-Za-z])\.?"
+_SCAN_AMOUNT_UNIT = (
+    r"(?:mmol|\u00b5mol|\u03bcmol|umol|nmol|mol|kg|mg|\u00b5g|\u03bcg|ug|g"
+    r"|mL|ml|\u00b5L|\u03bcL|uL|L)\b"
+)
+
+
+def _scan_quantity(unit_pattern: str, flags: int = 0) -> re.Pattern[str]:
+    """Quantity expression: optional qualifier/operator, point or range, unit."""
+    return re.compile(
+        _SCAN_START
+        + _SCAN_QUALIFIER
+        + _SCAN_OP
+        + _SCAN_NUM
+        + r"(?:\s*"
+        + _SCAN_RANGE_SEP
+        + r"\s*"
+        + _SCAN_NUM
+        + r")?"
+        + r"\s*"
+        + unit_pattern,
+        flags,
+    )
+
+
+_SCAN_TEMP_SPECIAL = re.compile(
+    r"(?:(?:heated\s+under|heated\s+at|under|at(?:\s+the)?)\s+)?"
+    r"(?:\bRT\b|room\s+temperature|ambient(?:\s+temperature)?|\bice\s+bath|reflux\b)",
+    re.IGNORECASE,
+)
+_SCAN_TIME_SPECIAL = re.compile(r"\bovernight\b|\bo\.n\.|\bo/n\b", re.IGNORECASE)
+_SCAN_YIELD_SPECIAL = re.compile(
+    r"\bquant(?:itative)?\.?"
+    r"|\btrace\b"
+    r"|\bn\.[rdp]\.?(?![A-Za-z])"
+    r"|\bnot\s+reported\b",
+    re.IGNORECASE,
+)
+
+# Order matters only for exact ties: longer matches win during overlap
+# resolution, and numeric quantity patterns are listed before special tokens.
+_SCAN_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
+    ("yield", re.compile(
+        _SCAN_START + _SCAN_QUALIFIER + _SCAN_OP + _SCAN_NUM
+        + r"(?:\s*" + _SCAN_RANGE_SEP + r"\s*" + _SCAN_NUM + r")?"
+        + r"\s*" + _SCAN_YIELD_UNIT + _SCAN_YIELD_NOT_COMPOSITION
+        + _SCAN_YIELD_SUFFIX + _SCAN_YIELD_BASIS,
+        re.IGNORECASE,
+    )),
+    ("temperature", _scan_quantity(_SCAN_TEMP_UNIT, re.IGNORECASE)),
+    ("time", _scan_quantity(_SCAN_TIME_UNIT, re.IGNORECASE)),
+    ("pressure", _scan_quantity(_SCAN_PRESSURE_UNIT, re.IGNORECASE)),
+    ("concentration", re.compile(
+        _SCAN_START + _SCAN_QUALIFIER + _SCAN_OP + _SCAN_NUM
+        + r"(?:\s*" + _SCAN_RANGE_SEP + r"\s*" + _SCAN_NUM + r")?"
+        + r"\s*" + _SCAN_CONC_UNIT,
+    )),
+    ("equivalents", _scan_quantity(_SCAN_EQ_UNIT, re.IGNORECASE)),
+    ("amount", _scan_quantity(_SCAN_AMOUNT_UNIT)),
+    ("temperature", _SCAN_TEMP_SPECIAL),
+    ("time", _SCAN_TIME_SPECIAL),
+    ("yield", _SCAN_YIELD_SPECIAL),
+)
+
+_SCAN_CONTEXT_CHARS = 60
+_SCAN_TEMP_PREPOSITION = re.compile(
+    r"^(?:heated\s+under|heated\s+at|under|at(?:\s+the)?)\s+", re.IGNORECASE
+)
+
+
+def _candidate_context(text: str, start: int, end: int) -> str:
+    left = max(0, start - _SCAN_CONTEXT_CHARS)
+    right = min(len(text), end + _SCAN_CONTEXT_CHARS)
+    return text[left:right]
+
+
+def scan_text(text: str) -> dict[str, Any]:
+    """Enumerate every temperature/time/... candidate in ``text``.
+
+    The result carries source character offsets into the exact input string and
+    a context window for each candidate.  No experiment/entry attribution is
+    inferred: the same expression may occur many times and every occurrence is
+    returned.  Overlapping duplicates are resolved left-to-right, longest match
+    first, so a range such as ``78-81%`` is one candidate, not two.
+    """
+    if not isinstance(text, str):
+        raise ChemDataError(
+            "missing_input",
+            "scan-text expects a text string",
+            hint='example: python normalize.py scan-text "stirred at 80 \\u00b0C for 5 h, 92%" --json',
+        )
+    if not text.strip():
+        raise ChemDataError(
+            "missing_input",
+            "empty scan-text input",
+            hint="pass the reported text (prose, table row or cell) to scan",
+        )
+    matches: list[tuple[int, int, str, str]] = []
+    for candidate_type, pattern in _SCAN_PATTERNS:
+        for match in pattern.finditer(text):
+            raw = match.group(0)
+            if not raw.strip():
+                continue
+            start, end = match.start(), match.end()
+            leading = len(raw) - len(raw.lstrip())
+            trailing = len(raw) - len(raw.rstrip())
+            start += leading
+            end -= trailing
+            raw = raw.strip()
+            if candidate_type == "temperature":
+                preposition = _SCAN_TEMP_PREPOSITION.match(raw)
+                if preposition is not None:
+                    start += preposition.end()
+                    raw = raw[preposition.end():]
+            matches.append((start, end, candidate_type, raw))
+    # Deterministic resolution: earlier start first, then longer match first.
+    matches.sort(key=lambda item: (item[0], -(item[1] - item[0]), item[2]))
+    candidates: list[dict[str, Any]] = []
+    last_end = -1
+    for start, end, candidate_type, raw in matches:
+        if start < last_end:
+            continue
+        candidate = {
+            "candidateId": f"c{len(candidates) + 1}",
+            "type": candidate_type,
+            "raw": raw,
+            "start": start,
+            "end": end,
+            "context": _candidate_context(text, start, end),
+        }
+        if candidate_type == "yield" and pattern_is_status(raw):
+            candidate["note"] = "status_token_is_yield_context_by_convention"
+        candidates.append(candidate)
+        last_end = end
+    counts: dict[str, int] = {}
+    for candidate in candidates:
+        counts[candidate["type"]] = counts.get(candidate["type"], 0) + 1
+    return {
+        "textLength": len(text),
+        "textSha256": sha256_bytes(text.encode("utf-8")),
+        "total": len(candidates),
+        "counts": dict(sorted(counts.items())),
+        "candidates": candidates,
+        "attribution": "none: scan-text never assigns a candidate to an experiment or field slot",
+    }
+
+
+def pattern_is_status(raw: str) -> bool:
+    """True when a yield candidate is a status token (quant./trace/n.r./n.d.)."""
+    return _SCAN_YIELD_SPECIAL.fullmatch(raw.strip()) is not None
+
+
+# ---------------------------------------------------------------------------
+# batch: normalize candidate objects without losing qualifiers or scope
+# ---------------------------------------------------------------------------
+_BATCH_PARSERS: dict[str, Callable[[str], dict[str, Any]]] = {
+    "temperature": parse_temperature,
+    "time": parse_time,
+    "yield": parse_yield,
+    "pressure": parse_pressure,
+    "concentration": parse_concentration,
+    "equivalents": parse_equivalents,
+    "amount": parse_amount,
+}
+
+# The only peeling batch performs: a temperature token may be introduced by a
+# preposition ("under reflux", "at room temperature").  Peeling is recorded in
+# `peeledPrefix` and never changes or drops the reported words.
+_BATCH_TEMPERATURE_PEEL = re.compile(
+    r"^(?P<prefix>(?:heated\s+under|heated\s+at|under|at(?:\s+the)?)\s+)"
+    r"(?P<rest>reflux|room\s+temperature|ambient(?:\s+temperature)?|ice\s+bath)$",
+    re.IGNORECASE,
+)
+
+
+def _batch_parse_one(candidate_type: str, raw: str) -> dict[str, Any]:
+    parser = _BATCH_PARSERS[candidate_type]
+    data = parser(raw)
+    if data.get("parsed") is False and candidate_type == "temperature":
+        peeled = _BATCH_TEMPERATURE_PEEL.match(raw.strip())
+        if peeled is not None:
+            data = parser(peeled.group("rest"))
+            data["warnings"] = sorted_unique(list(data.get("warnings") or []) + ["prefix_peeled"])
+            data["peeledPrefix"] = peeled.group("prefix")
+    return data
+
+
+def batch_normalize(payload: str) -> dict[str, Any]:
+    """Normalize a JSON batch of candidates (scan-text output or hand-written).
+
+    Every candidate keeps its identity fields (`candidateId`, `type`, `raw`,
+    `start`, `end`, `context`).  Parsing is the same strict grammar the single
+    measures use, so qualifiers are preserved: ``<10%`` stays operator ``<``,
+    ``78-81%`` stays ``range``, ``54% (2 steps)`` keeps ``scopeHint``,
+    ``n.r.`` stays ``not_reported`` (never 0) and ``about 25 C`` keeps the
+    approximate operator (never ``not_reported``).  Per-candidate failures use
+    the closed error-code set and do not abort the batch.
+    """
+    try:
+        document = json.loads(payload)
+    except json.JSONDecodeError as exc:
+        raise ChemDataError(
+            "missing_input",
+            f"batch candidates are not valid JSON: {exc}",
+            hint='pass a JSON list or {"candidates": [...]}; example: normalize.py batch --file candidates.json --json',
+        ) from exc
+    if isinstance(document, dict) and "candidates" in document:
+        items = document["candidates"]
+    elif isinstance(document, list):
+        items = document
+    elif isinstance(document, dict) and "type" in document and "raw" in document:
+        items = [document]
+    else:
+        raise ChemDataError(
+            "missing_input",
+            "batch input must be a candidate list, a single candidate object or {candidates: [...]}",
+            hint="scan-text returns {candidates: [...]}, which batch accepts unchanged",
+        )
+    if not isinstance(items, list) or not items:
+        raise ChemDataError(
+            "missing_input",
+            "batch candidates list is empty",
+            hint="scan text first (scan-text) or pass at least one candidate",
+        )
+
+    results: list[dict[str, Any]] = []
+    summary: dict[str, Any] = {
+        "total": len(items),
+        "parsed": 0,
+        "unparsed": 0,
+        "errors": 0,
+        "byType": {},
+    }
+    for index, item in enumerate(items, start=1):
+        candidate_id = None
+        if isinstance(item, dict):
+            raw_id = item.get("candidateId")
+            candidate_id = str(raw_id) if raw_id not in (None, "") else None
+        candidate_id = candidate_id or f"c{index}"
+        result: dict[str, Any] = {"candidateId": candidate_id}
+        if isinstance(item, dict):
+            for key in ("type", "raw", "start", "end", "context"):
+                if key in item:
+                    result[key] = item[key]
+        if not isinstance(item, dict):
+            result.update({"ok": False, "error": {"code": "missing_input",
+                                                  "message": f"candidate {candidate_id} is not an object"}})
+            results.append(result)
+            summary["errors"] += 1
+            continue
+        candidate_type = str(item.get("type") or "").strip().lower()
+        raw = item.get("raw")
+        type_key = candidate_type or "unknown"
+        type_summary = summary["byType"].setdefault(
+            type_key, {"total": 0, "parsed": 0, "unparsed": 0, "errors": 0}
+        )
+        type_summary["total"] += 1
+        if candidate_type not in _BATCH_PARSERS:
+            error = ChemDataError(
+                "missing_input",
+                f"unknown candidate type {item.get('type')!r} for {candidate_id}",
+                hint="supported types: " + ", ".join(sorted(_BATCH_PARSERS)),
+            )
+            result.update({"ok": False, "error": error.to_dict()})
+            type_summary["errors"] += 1
+            summary["errors"] += 1
+            results.append(result)
+            continue
+        if not isinstance(raw, str) or not raw.strip():
+            error = ChemDataError(
+                "missing_input",
+                f"candidate {candidate_id} has no 'raw' text",
+                hint="candidates must carry the verbatim reported string in 'raw'",
+            )
+            result.update({"ok": False, "error": error.to_dict()})
+            type_summary["errors"] += 1
+            summary["errors"] += 1
+            results.append(result)
+            continue
+        try:
+            data = _batch_parse_one(candidate_type, raw)
+        except ChemDataError as exc:
+            result.update({"ok": False, "error": exc.to_dict()})
+            type_summary["errors"] += 1
+            summary["errors"] += 1
+            results.append(result)
+            continue
+        result.update({"ok": True, **data})
+        if data.get("parsed"):
+            summary["parsed"] += 1
+            type_summary["parsed"] += 1
+        else:
+            summary["unparsed"] += 1
+            type_summary["unparsed"] += 1
+        results.append(result)
+    return {
+        "candidates": results,
+        "summary": summary,
+        "invariants": [
+            "measure.raw is byte-identical to candidate.raw",
+            "operator/range/scope/qualifier fields come from the strict grammar, never re-derived",
+            "not_reported keeps value null (never 0); approximate tokens keep operator '~'",
+            "unparsed candidates keep only measure.raw plus warnings, never a guessed value",
+        ],
+    }
+
+
+# ---------------------------------------------------------------------------
 # CLI
 # ---------------------------------------------------------------------------
 _HANDLERS: dict[str, Callable[[str, dict[str, Any]], dict[str, Any]]] = {
@@ -959,8 +1308,18 @@ _HANDLERS: dict[str, Callable[[str, dict[str, Any]], dict[str, Any]]] = {
 }
 
 
+def _read_scan_input(positionals: list[str], options: dict[str, Any], *, command: str) -> str:
+    """Text input for scan-text/batch: --file wins, else the positional text."""
+    path = options.get("--file")
+    if path:
+        return read_text(path, what=f"{command} input file")
+    return " ".join(positionals[1:])
+
+
 def dispatch(argv: list[str]) -> tuple[str, dict[str, Any]]:
-    positionals, options = parse_argv(argv, value_flags={"--to-unit"}, bool_flags={"--json"})
+    positionals, options = parse_argv(
+        argv, value_flags={"--to-unit", "--file"}, bool_flags={"--json"}
+    )
     if not positionals:
         raise ChemDataError(
             "missing_input",
@@ -970,6 +1329,24 @@ def dispatch(argv: list[str]) -> tuple[str, dict[str, Any]]:
             + "; example: python normalize.py yield \"92%\" --json",
         )
     command = positionals[0].lower()
+    if command == "scan-text":
+        text = _read_scan_input(positionals, options, command=command)
+        if not text.strip():
+            raise ChemDataError(
+                "missing_input",
+                "missing scan-text input",
+                hint='example: python normalize.py scan-text "stirred at 80 \\u00b0C for 5 h" --json',
+            )
+        return command, scan_text(text)
+    if command == "batch":
+        payload = _read_scan_input(positionals, options, command=command)
+        if not payload.strip():
+            raise ChemDataError(
+                "missing_input",
+                "missing batch candidates",
+                hint="example: python normalize.py batch --file candidates.json --json",
+            )
+        return command, batch_normalize(payload)
     if command not in _HANDLERS:
         raise ChemDataError(
             "missing_input",
