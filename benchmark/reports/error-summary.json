@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "error-ticket/0.1.0",
+  "generatedAt": "2026-12-03T07:34:08Z",
+  "generatedBy": "benchmark/errors.py",
+  "runs": {
+    "B00-chemu-dev": 36,
+    "B00-chemu-dev-r2": 50,
+    "B00-chemu-dev-r3": 42,
+    "B01-chemu-dev": 16,
+    "B02-chemu-dev": 17
+  },
+  "ticketCount": 161,
+  "byCategory": {
+    "infrastructure": 2,
+    "model": 78,
+    "reference": 38,
+    "skill": 43
+  },
+  "bySubcategory": {
+    "condition_qualifier": 9,
+    "condition_value": 5,
+    "contract_invalid": 78,
+    "entry_label_alignment": 17,
+    "evidence": 1,
+    "reference_quality": 38,
+    "run_failure": 2,
+    "solvent": 11
+  },
+  "bySuggestedTarget": {
+    "benchmark/runners.py#DSH_PROMPT_TEMPLATE": 78,
+    "benchmark/fixtures/chemu/gold-seed.json": 38,
+    "skills/chemdata/references/experimental-conditions.md": 25,
+    "skills/chemdata/references/reaction-association.md": 17,
+    "(none)": 2,
+    "skills/chemdata/references/evidence-grounding.md": 1
+  },
+  "output": "ERROR_ANALYSIS.jsonl",
+  "note": "Synthetic fixture runs are excluded: their injected errors are scorer self-tests, not agent behaviour."
+}

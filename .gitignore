@@ -87,3 +87,15 @@ benchmark/manifests/release.json
 .chemex-closure-run/
 shots/
 workspace/
+
+# ── ChEMU patent-example corpus (ReactionSeek v1.0.1-nc) — local-only, never committed ──
+benchmark/fixtures/chemu/
+_data/
+# Downloaded dataset archives (ReactionSeek zip, RxnMiner files) stay local-only
+*.zip
+*.tar.gz
+*.tgz
+
+# Agent run scratch written into the repo cwd by headless runs (raw outputs live in benchmark/runs/)
+.tmp/
+tmp_*.json

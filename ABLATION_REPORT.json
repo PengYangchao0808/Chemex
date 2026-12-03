@@ -1,0 +1,83 @@
+{
+  "schemaVersion": "chemex-v011-report/1.0.0",
+  "generatedAt": "2026-12-03T07:43:02Z",
+  "dataset": "benchmark/manifests/chemu-dev.json (real ChEMU dev tier, 8 documents)",
+  "cells": [
+    {
+      "cell": "B00: direct model call, no tools, no skill (baseline)",
+      "status": "measured",
+      "meaning": "run `B00-chemu-dev-r3`: condition 0.1739, yield 0.3750, raw contract 0/8"
+    },
+    {
+      "cell": "B01: DSH agent with general tools, no ChemData skill",
+      "status": "measured",
+      "meaning": "run `B01-chemu-dev`: condition 0.6522, yield 1.0000, raw contract 8/8"
+    },
+    {
+      "cell": "B02: DSH agent with the ChemData skill + fixed Host tools",
+      "status": "measured",
+      "meaning": "run `B02-chemu-dev`: condition 0.6087, yield 1.0000, raw contract 8/8"
+    },
+    {
+      "cell": "B02-S: skill without tools (ablation) — not expressible in this runtime",
+      "status": "blocked",
+      "meaning": "The ChemData Host tools are registered as one plugin bundle (`ctx.tools.register` over createToolDefinitions in src/index.js); this DSH build has no per-tool enable/allowlist config (verified: plugin Config exposes only pythonPath/chemdataRoot/workspaceRoot/projectId/ocsr*Env/maxConcurrency/timeoutMs/feedbackThreshold, and the installed @deepseek-ai/dsh-tool-* set has no tool-filter plugin). Disabling one row in the profile disables the skill and every tool together. Running this cell would require adding a tool-gating feature, which V0.1.1 explicitly excludes. The achieved ablation is the partial 2x2: B00 (no tools, no skill), B01 (general tools, no skill), B02 (skill + ChemData tools)."
+    },
+    {
+      "cell": "B03: skill + tools + generated helpers — declared runnable, not run in V0.1.1",
+      "status": "blocked",
+      "meaning": "no live run for this arm in the V0.1.1 run set"
+    },
+    {
+      "cell": "B04: validated tool reuse — blocked: no validated tool registry",
+      "status": "blocked",
+      "meaning": "The validated tool registry is empty: benchmark/tool-registry/validated.json can only be populated by a B03 run whose generated tools then pass the regression suite, and no such run exists (B03 is runnable but not executed in V0.1.1)."
+    },
+    {
+      "cell": "B05: human-feedback-evolved skill — blocked: no human-reviewed corpus",
+      "status": "blocked",
+      "meaning": "No human-reviewed ReviewEvent corpus exists yet: the ChemData Workbench review loop has not been exercised on a real run (no imported package has human_confirmed records), so the feedback compiler has no input. V0.1.1 records the VRPH metric definition and the blocked status instead of fabricating an evolved skill."
+    }
+  ],
+  "deltas": {
+    "B00->B01": {
+      "conditionAccuracy": 0.478261,
+      "yieldAccuracy": 0.625,
+      "evidenceQuoteRate": 0.0
+    },
+    "B01->B02": {
+      "conditionAccuracy": -0.043478,
+      "yieldAccuracy": 0.0,
+      "evidenceQuoteRate": 0.0
+    },
+    "B00->B02": {
+      "conditionAccuracy": 0.434783,
+      "yieldAccuracy": 0.625,
+      "evidenceQuoteRate": 0.0
+    }
+  },
+  "blockedCells": [
+    {
+      "cell": "B02-S: skill without tools (ablation) — not expressible in this runtime",
+      "status": "blocked",
+      "meaning": "The ChemData Host tools are registered as one plugin bundle (`ctx.tools.register` over createToolDefinitions in src/index.js); this DSH build has no per-tool enable/allowlist config (verified: plugin Config exposes only pythonPath/chemdataRoot/workspaceRoot/projectId/ocsr*Env/maxConcurrency/timeoutMs/feedbackThreshold, and the installed @deepseek-ai/dsh-tool-* set has no tool-filter plugin). Disabling one row in the profile disables the skill and every tool together. Running this cell would require adding a tool-gating feature, which V0.1.1 explicitly excludes. The achieved ablation is the partial 2x2: B00 (no tools, no skill), B01 (general tools, no skill), B02 (skill + ChemData tools)."
+    },
+    {
+      "cell": "B03: skill + tools + generated helpers — declared runnable, not run in V0.1.1",
+      "status": "blocked",
+      "meaning": "no live run for this arm in the V0.1.1 run set"
+    },
+    {
+      "cell": "B04: validated tool reuse — blocked: no validated tool registry",
+      "status": "blocked",
+      "meaning": "The validated tool registry is empty: benchmark/tool-registry/validated.json can only be populated by a B03 run whose generated tools then pass the regression suite, and no such run exists (B03 is runnable but not executed in V0.1.1)."
+    },
+    {
+      "cell": "B05: human-feedback-evolved skill — blocked: no human-reviewed corpus",
+      "status": "blocked",
+      "meaning": "No human-reviewed ReviewEvent corpus exists yet: the ChemData Workbench review loop has not been exercised on a real run (no imported package has human_confirmed records), so the feedback compiler has no input. V0.1.1 records the VRPH metric definition and the blocked status instead of fabricating an evolved skill."
+    }
+  ],
+  "conclusion": "The achievable V0.1.1 comparison is B00 (direct) vs B01 (general agent tools) vs B02 (ChemData skill + fixed tools). The skill-without-tools cell (B02-S) is not expressible in this runtime: the ChemData tools are registered as one bundle and no per-tool allowlist exists, so a real ablation would require a new tool-gating feature, which V0.1.1 excludes. Any delta between arms is a small-n dev-tier observation, not a significance claim.",
+  "keyFinding": "giving a model tools improved condition accuracy by +0.4783 (B00 0.1739 -> B01 0.6522) and fixed raw contract validity (0/8 -> 8/8); mounting the ChemData skill + fixed tools on top of general tools added nothing measurable (B01 0.6522 -> B02 0.6087, delta -0.0435). On this corpus the product's fixed tools did not beat a general agent with file access and Python, which is exactly the kind of negative result the benchmark exists to surface; the dev tier is too small for a significance claim."
+}

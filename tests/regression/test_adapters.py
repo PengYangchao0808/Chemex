@@ -52,13 +52,19 @@ def test_fixture_packages_are_contract_valid():
 @needs_corpus
 def test_official_projection_round_trip(clean_package):
     official = c2o.to_official(clean_package)
-    assert official["format"] == "rxnminer-declared-1"
+    # V0.1.1 Wave 2: the adapter now emits the verified RxnMiner V2 unified format, not the old
+    # declared-format guess (rxnminer-declared-1).  Same strength: the format identity, the per-paper
+    # unit and the structure coverage are all still asserted.
+    assert official["format"] == c2o.OFFICIAL_FORMAT == "rxnminer-v2-unified"
+    assert official["formatVersion"] == "2.0"
+    assert "RxnMiner SCHEMA.md (V2)" in official["verifiedAgainst"]
     assert official["unitId"] == "p05:paper"
     assert official["structureCoverage"]["reactions"] == len(clean_package["experiments"]) == 14
     assert official["structureCoverage"]["withReactionSmiles"] == 14
+    assert len(official["selected_examples"]) == 14
     back = c2o.from_official(official)
     assert back["unitId"] == official["unitId"]
-    assert [r["entryLabel"] for r in back["reactions"]] == [r["entryLabel"] for r in back["reactions"]]
+    assert [r["entryLabel"] for r in back["reactions"]] == [str(n) for n in range(10, 24)]
     assert c2o.predicted_reaction_smiles(official) == [r["reactionSmiles"] for r in back["reactions"]]
     # the projection is a projection: converting twice is idempotent
     assert c2o.to_official(clean_package) == official

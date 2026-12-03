@@ -5,7 +5,7 @@
   "mode": "live",
   "status": "blocked",
   "executable": false,
-  "blockedBy": "same two verified blockers as B02 (no model credential; headless profile lacks the chemdata bundle) plus no ReviewEvent corpus exists yet: B05 needs human-reviewed runs (Workbench review) and the feedback compiler before it can be scored.",
+  "blockedBy": "No human-reviewed ReviewEvent corpus exists yet: the ChemData Workbench review loop has not been exercised on a real run (no imported package has human_confirmed records), so the feedback compiler has no input. V0.1.1 records the VRPH metric definition and the blocked status instead of fabricating an evolved skill.",
   "runner": {
     "type": "dsh",
     "cliPath": null,
@@ -35,8 +35,25 @@
       "chemdata_task"
     ]
   },
-  "model": { "provider": "deepseek", "modelId": "deepseek-v4.1-flash", "temperature": 0, "reasoningEffort": "default" },
-  "execution": { "budgetTokens": 300000, "timeoutSeconds": 2400, "retries": 0, "concurrency": 2 },
-  "manifests": ["benchmark/manifests/dev.json"],
-  "outputs": { "keepRaw": true, "writePredictions": true, "requireContractValid": true, "keepGeneratedTools": true }
+  "model": {
+    "provider": "opencode-go",
+    "modelId": "deepseek-v4.1-flash",
+    "temperature": 0,
+    "reasoningEffort": "low"
+  },
+  "execution": {
+    "budgetTokens": 300000,
+    "timeoutSeconds": 2400,
+    "retries": 0,
+    "concurrency": 2
+  },
+  "manifests": [
+    "benchmark/manifests/chemu-dev.json"
+  ],
+  "outputs": {
+    "keepRaw": true,
+    "writePredictions": true,
+    "requireContractValid": true,
+    "keepGeneratedTools": true
+  }
 }

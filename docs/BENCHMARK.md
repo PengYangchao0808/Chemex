@@ -149,18 +149,41 @@ carries `notAModelResult: true`; a `status: "blocked"` run contributes no score 
 traceability; every blocked claim has `value: null` plus a verbatim `blockingReason`; and `referenceOnly`
 numbers (`referenceOnlyCountedInAggregates: false`) are never used in any aggregate.
 
-## 8. Live-run blockers (verified 2026-11-30)
+## 8. Live-run blockers (verified 2026-11-30) — all resolved in V0.1.1 (2026-12-03)
 
 The headless CLI is real and its surface was verified, not guessed:
 `<install>\resources\runtime\cli\bin\dsh.cmd headless --json --approval-policy never -` (TaskSpec prompt
 on stdin, NDJSON `session`/`status`/`final` events on stdout; `-` reads stdin). `DshRunner` implements it
-with timeout/retry and keeps stderr + events as artefacts. It is blocked at the **model route**, verbatim:
+with timeout/retry and keeps stderr + events as artefacts. It was blocked at the **model route**, verbatim:
 `MISSING_CREDENTIAL: llm-deepseek: no API key for provider route "deepseek-official"`. Second blocker:
 the `headless` profile loads only `@deepseek-ai/dsh-base` + `@deepseek-ai/dsh-headless`, so the
-`chemdata_*` Host tools (chemdata_chem, chemdata_normalize, chemdata_render, chemdata_rgroup,
-chemdata_document, chemdata_ocsr, chemdata_import, chemdata_review, chemdata_export, chemdata_task) and
-the skill are not loaded there. Third: no source documents, so even with credentials a run can only
-report "source absent". A live run needs: (1) a credentialed model route or `DEEPSEEK_API_KEY`; (2) the
-chemdata bundle added to the headless profile (or an equivalent headless profile); (3) local PDFs/SI (or
-a decision to accept missing-source tasks); then `run.py --config B02.json` on `dev.json`, and the
-release manifest only after the configuration is frozen.
+`chemdata_*` Host tools and the skill are not loaded there. Third: no source documents, so even with
+credentials a run could only report "source absent".
+
+**V0.1.1 resolution (measured, see `benchmark/reports/runtime-preflight.json`):**
+
+1. The shipped headless bundle deliberately disables the managed credential store ("one-shot jobs use
+   launch-time credentials"). `benchmark/runtime/headless-benchmark.patch.yml` re-enables it and mounts
+   the same `opencode-go` route the desktop profile uses. `scripts/benchmark/apply-headless-profile.ps1`
+   applies it idempotently and pins a RDKit-capable Python for the ChemData tools.
+2. `dsh plugin --profile headless add link:<repo>` links the ChemData bundle into that profile.
+3. `benchmark/preflight.py` proves each capability with one real model call per tool and writes the
+   report `benchmark/run.py` gates live runs on. Current state: 10/10 tools answer, model route ready,
+   B00/B01/B02/B03 runnable, B02-S/B04/B05 blocked with verbatim structural reasons.
+4. Real raw input now exists: the **ChEMU patent-example corpus** from the locked public ReactionSeek
+   tag `v1.0.1-nc` (see `DATASET_REGISTRY.json`), built by `benchmark/datasets/chemu.py` into
+   `benchmark/fixtures/chemu/` (local-only, gitignored) with `benchmark/manifests/chemu-{dev,release}.json`.
+
+## 9. V0.1.1 additions
+
+| Component | Purpose |
+|---|---|
+| `benchmark/preflight.py` | runtime capability proof; `run.py` refuses a live run whose declared capabilities are unconfirmed |
+| `benchmark/contract_repair.py` | arm-agnostic deterministic contract projection; raw vs repaired validity reported separately, every action pointer recorded |
+| `benchmark/errors.py` | ErrorTicket extraction with the brief's attribution axis (infrastructure/tool/reference/skill/model) and a concrete revision target |
+| `benchmark/scorers/official_protocol.py` + `benchmark/score_official.py` | independent reimplementation of the published RxnMiner protocol, reported apart from `scores.json` |
+| `benchmark/scorers/evidence_quote.py` | strict evidence metric: the quote must be a verbatim substring of the declared source |
+| `benchmark/datasets/` + `DATASET_REGISTRY.json` | dataset adapters and the provenance/licence/access registry |
+| `benchmark/report_v011.py` | composes `BENCHMARK_V011_REPORT.md`, `CAPABILITY_REPORT.json`, `ABLATION_REPORT.json`, `REGRESSION_REPORT.json` from artefacts only |
+
+The V0.1.1 numbers live in `BENCHMARK_V011_REPORT.md`. Nothing in this file is a model result.

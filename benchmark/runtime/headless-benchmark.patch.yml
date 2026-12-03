@@ -1,0 +1,41 @@
+# ChemEx V0.1.1 benchmark profile patch — headless real-model route.
+#
+# Why this file exists: the shipped `headless` profile composes the base bundle plus
+# `@deepseek-ai/dsh-headless` only, and that headless bundle deliberately disables the
+# interactive credential store ("one-shot jobs use launch-time credentials"). As shipped,
+# therefore, (a) no mounted model route can resolve a key that lives in the managed store,
+# and (b) the ChemData bundle (`dsh-plugin-chemdata`) is not mounted at all. Both are
+# *profile composition* facts, not harness bugs. This patch states the composition the
+# benchmark needs:
+#
+#   1. `credentials` — re-enable the managed store ($DSH_HOME/.credentials.yaml) so the
+#      benchmark can use a stored key exactly like the desktop profile does, instead of
+#      requiring the key to be exported into every run's environment.
+#   2. `llm-pi-ai` — mount the same `opencode-go` provider route the desktop profile uses;
+#      its key resolves from the credential ref `OPENCODE_GO_API_KEY`.
+#   3. `agent-default-model` — select that route explicitly, so no run silently falls back
+#      to the un-credentialed `deepseek-official` route.
+#   4. `chemdata` — insert the ChemData bundle (Host tools + skill + review store) and pin
+#      the Python interpreter the RDKit helpers run on. `pythonPath` is a placeholder here;
+#      scripts/benchmark/apply-headless-profile.ps1 writes the machine's resolved path.
+#
+# Apply with:  pwsh scripts/benchmark/apply-headless-profile.ps1
+# It is idempotent: it rewrites the managed block in the headless profile layer and leaves
+# the rest of that user layer alone.
+- id: credentials
+  disabled: false
+- id: llm-pi-ai
+  config:
+    providers:
+      opencode-go:
+        apiKeyEnv: OPENCODE_GO_API_KEY
+- id: agent-default-model
+  config:
+    provider: opencode-go
+    model: deepseek-v4.1-flash
+    reasoningEffort: low
+- insert:
+    - id: chemdata
+      name: 'dsh-plugin-chemdata'
+      config:
+        pythonPath: '__CHEMDATA_PYTHON__'

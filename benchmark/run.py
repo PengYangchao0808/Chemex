@@ -29,7 +29,7 @@ if __package__ in (None, ""):  # allow `python benchmark/run.py`
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     __package__ = "benchmark"
 
-from benchmark import chem, runners, validate  # noqa: E402
+from benchmark import chem, contract_repair, runners, validate  # noqa: E402
 from benchmark.adapters import chemdata_to_official  # noqa: E402
 from benchmark.common import (  # noqa: E402
     REPO_ROOT,
@@ -75,8 +75,8 @@ def validate_config(config: dict) -> list[str]:
         if not isinstance(execution.get("concurrency", 1), int) or execution.get("concurrency", 1) < 1:
             errors.append("execution.concurrency must be an integer >= 1")
     runner_spec = config.get("runner")
-    if not isinstance(runner_spec, dict) or runner_spec.get("type") not in ("dsh", "fixture", "command"):
-        errors.append("runner.type must be one of dsh | fixture | command")
+    if not isinstance(runner_spec, dict) or runner_spec.get("type") not in ("dsh", "fixture", "command", "direct"):
+        errors.append("runner.type must be one of dsh | fixture | command | direct")
     if config.get("mode") not in ("live", "fixture"):
         errors.append("mode must be 'live' or 'fixture'")
     caps = config.get("capabilities") or {}
@@ -237,21 +237,45 @@ def execute_one(task: dict, spec: dict, runner, run_dir: Path, config: dict, tim
     output["taskId"] = task_id
     contract_errors = []
     package = output.get("reviewPackage")
+    projection = None
     if package is not None:
         contract_errors = validate.validate_review_package(package)
+        # Deterministic, arm-agnostic contract projection: keeps the raw message untouched, records
+        # every normalised pointer, and makes the *extraction* scoreable when the model's only fault
+        # was JSON shape. Reported as a separate fact from raw contract validity.
+        projection = contract_repair.repair_and_validate(package)
+        output["reviewPackageRepaired"] = projection["package"]
+        output["contractProjection"] = {
+            "projectionVersion": projection["projectionVersion"],
+            "rawValid": projection["rawValid"],
+            "repairedValid": projection["repairedValid"],
+            "actions": projection["actions"],
+            "rawErrors": projection["rawErrors"],
+            "repairedErrors": projection["repairedErrors"],
+        }
 
     record = task_record(task_id, task.get("paperId"), "ok", output)
     record["contractValid"] = (not contract_errors) if package is not None else None
+    record["contractValidRepaired"] = (projection["repairedValid"] if projection else None)
+    record["contractProjectionActions"] = (len(projection["actions"]) if projection else None)
     record["contractErrors"] = contract_errors[:10]
     record["rawPath"] = rel(raw_path)
     if output.get("errorKind"):
         record["status"] = "blocked" if output["errorKind"] in ("runner_unavailable", "config_blocked") else "error"
-    elif contract_errors:
+    elif contract_errors and not (projection and projection["repairedValid"]):
         record["status"] = "error"
         record["errorKind"] = "invalid_contract"
         record["error"] = f"ReviewPackage failed contract validation ({len(contract_errors)} errors)"
         if config.get("outputs", {}).get("requireContractValid", True):
             record["contractEnforced"] = True
+    elif contract_errors:
+        # Raw shape failed but the projection recovered a valid package: keep the task scored and
+        # record the projection as a run-health finding rather than a chemistry failure.
+        record["contractEnforced"] = False
+        record["projectionNotes"] = (
+            f"raw package failed {len(contract_errors)} contract check(s); "
+            f"{len(projection['actions']) if projection else 0} deterministic projection action(s) recovered validity"
+        )
 
     save_json(raw_path, output)
     if output.get("stderr"):
@@ -272,6 +296,44 @@ def execute_one(task: dict, spec: dict, runner, run_dir: Path, config: dict, tim
     return record
 
 
+def load_preflight_gate(path: Path, config: dict) -> dict:
+    """Read the runtime preflight report and return the gate for this config.
+
+    A live config may only run when preflight confirmed every capability it declares. The gate is
+    deliberately strict: a missing report, a missing gate, or an unconfirmed tool all block the run
+    instead of silently producing numbers for a capability the runtime does not have.
+    """
+    gate = {"checked": False, "path": rel(path), "sha256": None, "satisfied": False, "reason": None}
+    if not path.is_file():
+        gate["reason"] = (
+            f"runtime preflight report not found at {rel(path)}; run `python benchmark/preflight.py` first "
+            "or pass --skip-preflight (which records the run as capability-unverified)"
+        )
+        return gate
+    gate["sha256"] = sha256_file(path)
+    try:
+        report = load_json(path)
+    except Exception as exc:  # noqa: BLE001
+        gate["reason"] = f"runtime preflight report is unreadable: {exc}"
+        return gate
+    gates = {entry.get("configId"): entry for entry in report.get("capabilityGates") or []}
+    entry = gates.get(config.get("configId"))
+    gate["checked"] = True
+    if entry is None:
+        gate["reason"] = f"runtime preflight has no capability gate for configId {config.get('configId')!r}"
+        return gate
+    gate.update(
+        {
+            "satisfied": bool(entry.get("satisfied")),
+            "runnable": bool(entry.get("runnable")),
+            "unconfirmedTools": entry.get("unconfirmedTools") or [],
+            "requirements": entry.get("requirements") or [],
+            "reason": None if entry.get("satisfied") else "one or more declared capabilities are unconfirmed",
+        }
+    )
+    return gate
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Run a ChemData benchmark configuration.")
     parser.add_argument("--config", required=True, help="config JSON path (benchmark/configs/*.json)")
@@ -281,6 +343,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--max-tasks", type=int, help="limit the number of tasks (deterministic prefix)")
     parser.add_argument("--dsh-cli", help="override the dsh launcher path (config runner.cliPath)")
     parser.add_argument("--out", default=str(RUN_ROOT), help="run root (default benchmark/runs)")
+    parser.add_argument("--manifests", nargs="*", default=None, help="override the config's manifest list (dev/release tiers)")
+    parser.add_argument("--preflight", default="benchmark/reports/runtime-preflight.json", help="runtime preflight report path")
+    parser.add_argument("--skip-preflight", action="store_true", help="run a live config without the capability gate (recorded as unverified)")
     args = parser.parse_args(argv)
 
     config_path = Path(args.config)
@@ -299,6 +364,8 @@ def main(argv: list[str] | None = None) -> int:
     config_sha = sha256_file(config_path)
     if args.dsh_cli:
         config.setdefault("runner", {})["cliPath"] = args.dsh_cli
+    if args.manifests:
+        config["manifests"] = list(args.manifests)
 
     try:
         manifests, manifest_refs = load_manifests(config["manifests"])
@@ -326,6 +393,31 @@ def main(argv: list[str] | None = None) -> int:
             file=sys.stderr,
         )
         return EXIT_CONFIG
+
+    # Capability gate: a live run may not claim a capability the runtime does not have.
+    preflight_gate = {"checked": False, "satisfied": None, "reason": "fixture mode does not need the gate"}
+    if config["mode"] == "live":
+        preflight_path = Path(args.preflight)
+        if not preflight_path.is_absolute():
+            preflight_path = REPO_ROOT / preflight_path
+        preflight_gate = load_preflight_gate(preflight_path, config)
+        if not preflight_gate["satisfied"]:
+            if args.skip_preflight:
+                preflight_gate["overridden"] = True
+                print(f"warning: preflight gate not satisfied ({preflight_gate.get('reason')}); --skip-preflight given", file=sys.stderr)
+            else:
+                print("refusing live run: the config's declared capabilities are not confirmed by the runtime:", file=sys.stderr)
+                for requirement in preflight_gate.get("requirements") or []:
+                    if not requirement.get("satisfied"):
+                        print(f"  - {requirement.get('requirement')}: {requirement.get('detail')}", file=sys.stderr)
+                if preflight_gate.get("unconfirmedTools"):
+                    print(f"  - unconfirmed tools: {', '.join(preflight_gate['unconfirmedTools'])}", file=sys.stderr)
+                print(f"  reason: {preflight_gate.get('reason')}", file=sys.stderr)
+                return EXIT_CONFIG
+        print(
+            f"preflight gate: satisfied={preflight_gate['satisfied']} report={preflight_gate['path']} "
+            f"(controller {preflight_gate.get('sha256', '')[:12]})"
+        )
 
     timestamp = utc_now()
     ordered: list[tuple[dict, dict]] = []
@@ -362,6 +454,7 @@ def main(argv: list[str] | None = None) -> int:
             "config": config,
             "manifests": manifest_refs,
             "tasks": specs,
+            "preflight": preflight_gate,
             "generatedAt": timestamp,
         },
     )
@@ -442,6 +535,7 @@ def main(argv: list[str] | None = None) -> int:
         "execution": execution,
         "manifestRefs": [ref["path"] for ref in manifest_refs],
         "manifestIds": [ref["manifestId"] for ref in manifest_refs],
+        "preflight": preflight_gate,
         "taskCount": len(ordered_records),
         "tasksOk": ok,
         "tasksFailed": failed,

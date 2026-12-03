@@ -1,6 +1,6 @@
 {
   "schemaVersion": "0.1.0",
-  "generatedAt": "2026-12-01T06:59:48Z",
+  "generatedAt": "2026-12-03T07:43:02Z",
   "mode": "synthetic-fixture",
   "notAModelResult": true,
   "containsModelScores": false,
@@ -266,7 +266,7 @@
     {
       "check": "manifests are contract-valid TaskSpecs",
       "passed": true,
-      "detail": "16 TaskSpecs across 3 manifests, 0 contract errors; 2 further manifest(s) declared blocked with 0 items"
+      "detail": "40 TaskSpecs across 5 manifests, 0 contract errors; 2 further manifest(s) declared blocked with 0 items"
     },
     {
       "check": "every injected error is detected by a scorer",

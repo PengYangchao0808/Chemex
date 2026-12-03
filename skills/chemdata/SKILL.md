@@ -61,6 +61,8 @@ Do not skip step 10. If step 9 finds a hard stop, stop extracting and emit the f
 10. **Self-check.** Run the checklist in this file. Render each reaction with `render.py reaction`
     and read the SVG: a rendered structure is the only accepted visual self-check.
 11. **Emit one JSON object.** No prose around it when the contract is requested. Fill `provenance`.
+    Before emitting, walk the shape checklist in `references/package-skeleton.md`; a package that fails
+    the frozen contract is not a result.
 
 ## Which reference to load when
 
@@ -73,7 +75,10 @@ Do not skip step 10. If step 9 finds a hard stop, stop extracting and emit the f
 | Units, qualifiers, ranges, yield basis, step scope, `n.r.`/`n.d.` | `references/experimental-conditions.md` |
 | Building anchors, quote minimality, bbox, conflicts | `references/evidence-grounding.md` |
 | Domain expectations for nitrone 1,3-dipolar cycloadditions | `references/nitrone-3plus2.md` |
+| **Before emitting**: the minimal valid package shape and the seven shape traps that failed real runs | `references/package-skeleton.md` |
 | Observed stereo, inheritance, qualifier failures | `lessons/stereochemistry.md`, `lessons/condition-inheritance.md`, `lessons/extraction-errors.md` |
+| First live run: JSON shape/transport failures before chemistry | `lessons/contract-shape.md` |
+| Entry label alignment (`Example 194` vs `194`) | `lessons/entry-labels.md` |
 
 ## Tool policy
 

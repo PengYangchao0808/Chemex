@@ -33,9 +33,15 @@ from benchmark.common import (  # noqa: E402
     utc_now,
 )
 from benchmark.scorers import fields as field_scorer  # noqa: E402
-from benchmark.scorers import reaction_f1, run_health  # noqa: E402
+from benchmark.scorers import evidence_quote, reaction_f1, run_health  # noqa: E402
 
 SCORE_VERSION = "0.1.0"
+
+OFFICIAL_PROTOCOL_SCORER = "benchmark/scorers/official_protocol.py"
+OFFICIAL_PROTOCOL_LICENCE_NOTE = (
+    "independent reimplementation of the published RxnMiner/ChemRxn-Bench protocol; official=false; "
+    "no RxnMiner code copied or vendored (its licence forbids it)"
+)
 
 METRIC_ORDER = (
     "strictReactionF1",
@@ -93,6 +99,7 @@ def score_run(run_id: str, out_root: Path = RUN_ROOT) -> dict:
 
     predictions: dict[str, list[str]] = {}
     references: dict[str, list[str]] = {}
+    official_predictions: dict[str, list[dict]] = {}
     pred_records: list[dict] = []
     gold_records: list[dict] = []
     contract_valid: dict[str, bool] = {}
@@ -105,21 +112,38 @@ def score_run(run_id: str, out_root: Path = RUN_ROOT) -> dict:
         paper_id = task.get("paperId") or (spec.get("meta") or {}).get("paperId")
         raw_path = run_dir / "raw" / f"{task_id}.json"
         package = None
+        raw_package = None
+        projection = None
         if raw_path.is_file():
             try:
-                package = load_json(raw_path).get("reviewPackage")
+                payload = load_json(raw_path)
             except json.JSONDecodeError:
-                package = None
-        if package is not None:
-            contract_valid[task_id] = not validate.validate_review_package(package)
+                payload = {}
+            raw_package = payload.get("reviewPackage")
+            projection = payload.get("contractProjection")
+            # Scoring consumes the deterministic contract projection when the run produced one, so a
+            # JSON-shape defect does not masquerade as a chemistry error. The raw package stays on
+            # disk and `contractValid` below still reports the RAW validity.
+            package = payload.get("reviewPackageRepaired") or raw_package
+        if raw_package is not None:
+            contract_valid[task_id] = not validate.validate_review_package(raw_package)
         else:
             contract_valid[task_id] = False
         gold_ref = gold_ref_by_task.get(task_id) or (fallback_gold_refs[0] if fallback_gold_refs else None)
         gold = gold_cache.get(gold_ref) if gold_ref else None
-        row = {"taskId": task_id, "paperId": paper_id, "status": task.get("status"), "scored": False}
+        row = {
+            "taskId": task_id,
+            "paperId": paper_id,
+            "status": task.get("status"),
+            "scored": False,
+            "contractValidRaw": contract_valid.get(task_id),
+            "contractValidRepaired": (projection or {}).get("repairedValid") if projection else None,
+            "contractProjectionActions": len((projection or {}).get("actions") or []) if projection else None,
+        }
         if package is not None and gold is not None and paper_id:
             official = c2o.to_official(package)
             predictions[paper_id] = c2o.predicted_reaction_smiles(official)
+            official_predictions[paper_id] = c2o.prediction_records(official)
             references[paper_id] = r2g.gold_seed_reaction_smiles(gold, paper_id)
             pred_records.extend(r2g.reviewpackage_to_gold_records(package))
             gold_records.extend(r2g.gold_seed_to_records(gold, paper_id))
@@ -187,6 +211,16 @@ def score_run(run_id: str, out_root: Path = RUN_ROOT) -> dict:
             "rdkit": chem.RDKIT_VERSION,
             "rdkitAvailable": chem.RDKIT_AVAILABLE,
             "fieldDefinitions": "benchmark/scorers/fields.py",
+            "officialProtocol": {
+                "implementation": OFFICIAL_PROTOCOL_SCORER,
+                "official": False,
+                "licenceNote": OFFICIAL_PROTOCOL_LICENCE_NOTE,
+                "reportedSeparatelyFrom": [
+                    "strictReactionF1",
+                    "connectivityF1",
+                    "reactionRecall",
+                ],
+            },
         },
         "metrics": ordered_metrics,
         "blocked": blocked_reasons,
@@ -195,17 +229,55 @@ def score_run(run_id: str, out_root: Path = RUN_ROOT) -> dict:
             "reaction": reaction_result,
             "fields": field_result,
             "health": health,
+            "officialProtocol": _official_protocol_summary(official_predictions, references),
+            "evidenceQuote": evidence_quote.score_run(run_id, out_root),
+            "contractProjection": {
+                "rawValidTasks": sum(1 for row in task_rows if row.get("contractValidRaw") is True),
+                "repairedValidTasks": sum(1 for row in task_rows if row.get("contractValidRepaired") is True),
+                "tasksWithProjectionActions": sum(1 for row in task_rows if (row.get("contractProjectionActions") or 0) > 0),
+                "totalProjectionActions": sum(int(row.get("contractProjectionActions") or 0) for row in task_rows),
+                "note": "Scores use the deterministic contract projection when a run produced one; "
+                        "contractValidRaw is the agent's raw contract compliance and is reported separately.",
+            },
         },
         "limitations": [
             "scoring unit is the paper, not the ChemRxn-Bench reaction figure (no figure id in the contract)",
             "reference reactions are derived from candidate gold substrate/product SMILES, not from the gated dataset",
             "candidate gold is unverified (gold-seed.json status=candidate_gold)",
+            "details.officialProtocol is an independent reimplementation of the published protocol, not the "
+            "gated official ChemRxn-Bench scorer; it is reported separately and is not official-compatible",
         ],
     }
     if outcome["notAModelResult"]:
         outcome["limitations"].insert(0, "SYNTHETIC FIXTURE RUN: these numbers validate the scorers and say nothing about any model")
     save_json(run_dir / "scores.json", outcome)
     return outcome
+
+
+def _official_protocol_summary(
+    predictions: dict[str, list], references: dict[str, list]
+) -> dict:
+    """Run the independent protocol scorer defensively; never fabricate a number.
+
+    ``predictions`` carries the V2 adapter's per-instance records (``{reactants, products,
+    _outcome}``) rather than the flat reaction-SMILES strings, so the protocol's failed-answer
+    accounting is preserved.  The local strict metrics above are untouched: this is a *separate* line
+    of evidence, computed by ``benchmark/scorers/official_protocol.py`` (our own implementation of the
+    published protocol, not the gated official scorer).  A failure here is recorded as
+    ``{"blocked": <reason>}`` and can never change the local scores.
+    """
+    if not predictions and not references:
+        return {"blocked": "no task produced a ReviewPackage to match against gold"}
+    try:
+        from benchmark.scorers import official_protocol
+    except Exception as exc:  # pragma: no cover - import environment dependent
+        return {"blocked": f"official-protocol scorer unavailable: {exc.__class__.__name__}: {exc}"}
+    try:
+        result = official_protocol.score(predictions, references)
+        summary = official_protocol.summarize(result)
+    except Exception as exc:  # pragma: no cover - defensive: a scorer bug must not break local scores
+        return {"blocked": f"official-protocol scorer failed: {exc.__class__.__name__}: {exc}"}
+    return summary
 
 
 def print_table(outcome: dict) -> None:

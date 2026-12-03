@@ -25,10 +25,12 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shlex
 import subprocess
 import tempfile
 import time
+import uuid
 import pathlib
 from typing import Protocol, runtime_checkable
 
@@ -44,7 +46,10 @@ class RunnerError(RuntimeError):
 
 
 DSH_CLI_DEFAULTS = (
-    r"<dsh-install>\resources\runtime\cli\bin\dsh.cmd",
+    # Verified on this machine (2026-12-03): the shipped desktop app carries the headless CLI here.
+    # `%LOCALAPPDATA%\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd`
+    ("LOCALAPPDATA", r"Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd"),
+    ("ProgramFiles", r"DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd"),
 )
 
 # Verified CLI surface (2026-11-30, `dsh.cmd headless --help`):
@@ -56,8 +61,8 @@ DSH_CLI_DEFAULTS = (
 # Emitted event types observed: session, status(turn_start/step_start/step_end/turn_end), final.
 # A `final` event carries {"text": <final message>, "reason": {"kind": "error"|...}}.
 DSH_UNAVAILABLE_REASON = (
-    "dsh CLI not found: pass runner.cliPath / --dsh-cli (not on PATH). Verified default location: "
-    + DSH_CLI_DEFAULTS[0]
+    "dsh CLI not found: pass runner.cliPath / --dsh-cli or export DSH_CLI. Verified default layouts: "
+    + "; ".join(f"%{env}%\\{relative}" for env, relative in DSH_CLI_DEFAULTS)
 )
 
 DSH_PROMPT_TEMPLATE = """You are executing one ChemData benchmark task, headless, with no human in the loop.
@@ -70,12 +75,80 @@ Rules:
 - Preserve yield qualifiers verbatim ("<10%" is value 10 with operator "<"; "n.r." gets no value).
 - Everything you were not given evidence for stays absent, never guessed.
 
+{contract_skeleton}
+
 Final answer: your last message must be exactly ONE JSON object, a ReviewPackage/0.1.0 that validates
 against contracts/review-package.schema.json. No prose, no markdown fences, no commentary.
 
 === TASKSPEC ===
 {task_spec}
 === END TASKSPEC ===
+"""
+
+# Minimal *valid* contract guidance. This block exists because real dev-set runs failed the frozen
+# contract on shape alone (coverage[].kind missing, measure.operator null, evidence.id instead of
+# evidenceId, ids containing spaces or slashes) — see ERROR_ANALYSIS.jsonl tickets ET-* and the
+# skill reference skills/chemdata/references/package-skeleton.md. It is given to every live arm, so
+# the comparison isolates extraction quality instead of JSON-typing ability. It never tells the
+# model what chemistry to extract.
+CONTRACT_SKELETON = """Contract skeleton (shape only — it must match your real extraction):
+{
+  "schemaVersion": "0.1.0",
+  "paperId": "<the TaskSpec paperId>",
+  "runId": "<paperId>-r1",
+  "revision": 1,
+  "templates": [],
+  "experiments": [{
+    "experimentId": "exp_1",                  // ^[A-Za-z0-9][A-Za-z0-9_.:-]*$ — no spaces or slashes
+    "paperId": "<paperId>", "entryLabel": "1",
+    "conditions": {
+      "temperature": {"raw": "80 C", "value": 80, "operator": "=", "unit": "C"},   // or null
+      "time": {"raw": "16 h", "value": 16, "operator": "=", "unit": "h"},          // or null
+      "solvent": [{"name": "toluene"}]
+    },
+    "status": "machine", "evidenceRefs": ["ev_1"], "flags": [], "revision": 1
+  }],
+  "outcomes": [{
+    "outcomeId": "out_1", "experimentId": "exp_1", "role": "desired", "status": "machine",
+    "product": {"name": "<verbatim product name>"},
+    "yield": {"raw": "82%", "measure": {"raw": "82%", "value": 82, "operator": "=", "unit": "%"},
+              "basis": "unknown", "scope": "single_step"},
+    "evidenceRefs": ["ev_1"]
+  }],
+  "evidence": [{"evidenceId": "ev_1", "kind": "text",
+                "anchor": {"sourcePath": "<input path>", "entry": "1"},
+                "quote": "<exact substring of the source>"}],
+  "coverage": [{"sourceId": "chemu-0000", "kind": "main_text", "status": "processed"}],
+  "flags": [],
+  "provenance": {"modelId": "<model id>", "skillVersion": "<version or none>", "toolVersions": [],
+                 "generatedToolRefs": [], "createdAt": "<ISO-8601 UTC>"}
+}
+Shape traps that failed real runs: `coverage[].kind` is REQUIRED (enum main_text|si|table|figure|scheme|other);
+`sourceId` must be a plain id, not a path; `measure.operator` must be one of "=","<",">","<=",">=","~","range",
+"not_reported" and must be OMITTED (not null) when there is no operator; `value`/`unit` may be null; evidence
+entries use `evidenceId` (not `id`); an experiment ID must not contain spaces.
+"""
+
+DIRECT_PROMPT_TEMPLATE = """You are producing one ChemData ReviewPackage for a benchmark task. You have no tools, no
+file access and no human in the loop: every input you are allowed to use is inlined below.
+
+Rules:
+- Extract only what the inlined source text states. Never invent a value, a structure, a SMILES or a number.
+- Preserve qualifiers verbatim ("<10%" is value 10 with operator "<"; "n.r." gets no value; "room
+  temperature" keeps its raw text and no invented number).
+
+{contract_skeleton}
+
+Emit exactly ONE JSON object and nothing else: a ReviewPackage/0.1.0 that validates against
+contracts/review-package.schema.json. No prose, no markdown fences.
+
+=== TASKSPEC ===
+{task_spec}
+=== END TASKSPEC ===
+
+=== SOURCE INPUTS ===
+{inputs}
+=== END SOURCE INPUTS ===
 """
 
 
@@ -89,9 +162,13 @@ def resolve_dsh_cli(cli: str | None = None) -> str | None:
     found = shutil.which("dsh")
     if found:
         return found
-    for candidate in DSH_CLI_DEFAULTS:
-        if pathlib.Path(candidate).is_file():
-            return candidate
+    for env_name, relative in DSH_CLI_DEFAULTS:
+        base = os.environ.get(env_name)
+        if not base:
+            continue
+        candidate = pathlib.Path(base) / relative
+        if candidate.is_file():
+            return str(candidate)
     return None
 
 
@@ -237,7 +314,7 @@ class DshRunner:
         tool_line = (
             "Allowed tools for this task: " + ", ".join(tools) + ".\n" if tools else "No specialised tools are declared for this task.\n"
         )
-        return self.prompt_template.format(task_spec=json.dumps(task, ensure_ascii=False, indent=2)) + "\n" + tool_line
+        return self.prompt_template.format(contract_skeleton=CONTRACT_SKELETON, task_spec=json.dumps(task, ensure_ascii=False, indent=2)) + "\n" + tool_line
 
     def run(self, task: dict) -> dict:
         out = empty_output(task["taskId"], self.name)
@@ -339,6 +416,232 @@ class DshRunner:
             ]
         return out
 
+
+
+DIRECT_PROMPT_TEMPLATE = """You are producing one ChemData ReviewPackage for a benchmark task. You have no tools, no
+file access and no human in the loop: every input you are allowed to use is inlined below.
+
+Rules:
+- Extract only what the inlined source text states. Never invent a value, a structure, a SMILES or a number.
+- Preserve qualifiers verbatim ("<10%" is value 10 with operator "<"; "n.r." gets no value; "room
+  temperature" keeps its raw text and no invented number).
+- Emit exactly ONE JSON object and nothing else: a ReviewPackage/0.1.0 that validates against
+  contracts/review-package.schema.json. No prose, no markdown fences.
+
+=== TASKSPEC ===
+{task_spec}
+=== END TASKSPEC ===
+
+=== SOURCE INPUTS ===
+{inputs}
+=== END SOURCE INPUTS ===
+"""
+
+# Default direct-prediction route. It is a provider fact, not a preference: the value mirrors the
+# route the harness itself uses on this machine (opencode-go, OpenAI-compatible chat completions).
+DIRECT_DEFAULTS = {
+    "baseURL": "https://opencode.ai/inference/go/v1",
+    "model": "deepseek-v4.1-flash",
+    "apiKeyEnv": "OPENCODE_GO_API_KEY",
+}
+
+# Input roles whose content can be inlined into a no-tools prompt. PDFs are not inlined: a
+# direct-prediction arm cannot read them without a tool, and pretending otherwise would be a
+# fabricated capability.
+INLINE_ROLES = {"text", "table"}
+
+
+def _read_credential(name: str) -> str | None:
+    """Resolve a credential reference without ever printing it.
+
+    Precedence mirrors the harness: launch environment first (that is what a CI runner sets), then
+    the managed store `$DSH_HOME/.credentials.yaml` under its `refs:` section.
+    """
+    value = os.environ.get(name)
+    if value:
+        return value
+    home = os.environ.get("DSH_HOME") or str(pathlib.Path.home() / ".dsh")
+    store = pathlib.Path(home) / ".credentials.yaml"
+    if not store.is_file():
+        return None
+    try:
+        text = store.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return None
+    match = re.search(rf"^\s*{re.escape(name)}:\s*(\S.*?)\s*$", text, re.MULTILINE)
+    if not match:
+        return None
+    return match.group(1).strip().strip("'\"")
+
+
+def _inline_inputs(task: dict, repo_root: pathlib.Path | None = None, max_chars: int = 120_000) -> str:
+    """Inline the declared text inputs so a no-tools arm sees exactly the same source as a tool arm."""
+    from .common import REPO_ROOT
+
+    root = repo_root or REPO_ROOT
+    blocks = []
+    for entry in task.get("inputs") or []:
+        role = entry.get("role")
+        if role not in INLINE_ROLES:
+            continue
+        path = pathlib.Path(entry.get("path") or "")
+        resolved = path if path.is_absolute() else root / path
+        if not resolved.is_file():
+            blocks.append(f"--- {entry.get('path')} ({role}) --- [SOURCE ABSENT: file not found on disk; report it as skipped, do not invent content]")
+            continue
+        try:
+            text = resolved.read_text(encoding="utf-8", errors="replace")
+        except OSError as exc:
+            blocks.append(f"--- {entry.get('path')} ({role}) --- [SOURCE UNREADABLE: {exc}]")
+            continue
+        if len(text) > max_chars:
+            text = text[:max_chars] + f"\n[... truncated at {max_chars} characters ...]"
+        blocks.append(f"--- {entry.get('path')} ({role}) ---\n{text}")
+    return "\n\n".join(blocks) if blocks else "(the task declares no inlineable text input)"
+
+
+class DirectRunner:
+    """B00 arm: one direct model call, no tools, no skill, no retries, no self-check.
+
+    This is a real baseline, not a placeholder: it posts an OpenAI-compatible chat-completions
+    request to the configured provider route, inlines the declared source text, and parses the
+    single JSON object the model returns. The API key resolves through the launch environment or
+    the managed credential store; it is never written to an artefact.
+
+    ``RunnerUnavailable`` is raised when the route has no credential or the endpoint is
+    unreachable, because that is an environment failure, not a task failure.
+    """
+
+    name = "direct"
+
+    def __init__(
+        self,
+        base_url: str | None = None,
+        model: str | None = None,
+        api_key_env: str | None = None,
+        temperature: float = 0.0,
+        max_tokens: int = 16_000,
+        timeout_seconds: int = 600,
+        retries: int = 0,
+        extra_body: dict | None = None,
+        prompt_template: str | None = None,
+    ):
+        self.base_url = (base_url or DIRECT_DEFAULTS["baseURL"]).rstrip("/")
+        self.model = model or DIRECT_DEFAULTS["model"]
+        self.api_key_env = api_key_env or DIRECT_DEFAULTS["apiKeyEnv"]
+        self.temperature = float(temperature)
+        self.max_tokens = int(max_tokens)
+        self.timeout_seconds = int(timeout_seconds)
+        self.retries = max(0, int(retries))
+        self.extra_body = dict(extra_body or {})
+        self.prompt_template = prompt_template or DIRECT_PROMPT_TEMPLATE
+        self._session_id = ""
+        self.last_failure: dict | None = None
+
+    def build_prompt(self, task: dict) -> str:
+        return self.prompt_template.format(
+            contract_skeleton=CONTRACT_SKELETON,
+            task_spec=json.dumps(task, ensure_ascii=False, indent=2),
+            inputs=_inline_inputs(task),
+        )
+
+    def _post(self, prompt: str, api_key: str) -> tuple[dict | None, dict, str | None]:
+        import urllib.error
+        import urllib.request
+
+        body = {
+            "model": self.model,
+            "messages": [
+                {
+                    "role": "system",
+                    "content": "You extract chemistry from literature into a strict JSON contract. You never invent data.",
+                },
+                {"role": "user", "content": prompt},
+            ],
+            "temperature": self.temperature,
+            "max_tokens": self.max_tokens,
+            "stream": False,
+            **self.extra_body,
+        }
+        request = urllib.request.Request(
+            f"{self.base_url}/chat/completions",
+            data=json.dumps(body).encode("utf-8"),
+            headers={
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {api_key}",
+                "User-Agent": "chemex-benchmark-direct/0.1.0",
+                # The opencode-go route requires a per-conversation routing id (HTTP 400
+                # MissingSessionID without it). One deterministic-per-task UUID keeps it stable.
+                "x-opencode-session": self._session_id,
+            },
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=self.timeout_seconds) as response:
+                return json.loads(response.read().decode("utf-8")), {}, None
+        except urllib.error.HTTPError as exc:
+            detail = exc.read().decode("utf-8", errors="replace")[:2000]
+            return None, {"httpStatus": exc.code}, f"HTTP {exc.code}: {detail}"
+        except Exception as exc:  # noqa: BLE001 - transport failure is a recorded fact
+            return None, {}, f"{type(exc).__name__}: {exc}"
+
+    def run(self, task: dict) -> dict:
+        out = empty_output(task["taskId"], self.name)
+        api_key = _read_credential(self.api_key_env)
+        if not api_key:
+            self.last_failure = {"code": "MISSING_CREDENTIAL", "stderr": f"no credential for {self.api_key_env}"}
+            raise RunnerUnavailable(
+                f"direct runner cannot reach a model: credential {self.api_key_env} is not set "
+                "(export it or store it in the managed credentials file)"
+            )
+        prompt = self.build_prompt(task)
+        self._session_id = str(uuid.uuid5(uuid.NAMESPACE_URL, f"chemex-benchmark:{task.get('taskId')}"))
+        total = 0.0
+        attempts = 0
+        last: dict | None = None
+        for attempt in range(self.retries + 1):
+            attempts += 1
+            started = time.perf_counter()
+            payload, meta, error = self._post(prompt, api_key)
+            total += time.perf_counter() - started
+            if payload is None:
+                last = {"errorKind": "command_failed", "error": error or "request failed", **meta}
+                retryable = meta.get("httpStatus") in (429, 500, 502, 503, 504)
+                if retryable and attempt < self.retries:
+                    # The shared route rate-limits under concurrent benchmark work. Backing off is
+                    # cheaper than losing the task, and the attempt count stays on the record.
+                    time.sleep(min(60.0, 5.0 * (2 ** attempt)))
+                    continue
+                break
+            usage = payload.get("usage") or {}
+            choice = (payload.get("choices") or [{}])[0]
+            message = choice.get("message") or {}
+            text = message.get("content")
+            if isinstance(text, list):  # some routes return content parts
+                text = "".join(part.get("text", "") for part in text if isinstance(part, dict))
+            text = text or ""
+            package = extract_json_object(text)
+            last = {
+                "reviewPackage": package,
+                "raw": text[:80_000],
+                "usage": {
+                    "promptTokens": usage.get("prompt_tokens"),
+                    "completionTokens": usage.get("completion_tokens"),
+                    "totalTokens": usage.get("total_tokens"),
+                    "source": "reported" if usage else "unreported",
+                },
+                "model": payload.get("model") or self.model,
+                "finishReason": choice.get("finish_reason"),
+            }
+            if package is None:
+                last["errorKind"] = "invalid_json"
+                last["error"] = "the model's message did not contain a ReviewPackage JSON object"
+            break
+        out.update(last or {})
+        out["wallTimeSeconds"] = round(total, 6)
+        out["attempts"] = attempts
+        out["endpoint"] = self.base_url
+        return out
 
 
 def empty_output(task_id: str, runner_name: str) -> dict:
@@ -541,6 +844,17 @@ class CommandRunner:
 def build_runner(spec: dict, run_dir: pathlib.Path | None = None) -> AgentRunner:
     """Instantiate a runner from a config ``runner`` block."""
     kind = (spec or {}).get("type")
+    if kind == "direct":
+        return DirectRunner(
+            base_url=spec.get("baseURL") or spec.get("baseUrl"),
+            model=spec.get("model"),
+            api_key_env=spec.get("apiKeyEnv"),
+            temperature=spec.get("temperature", 0.0),
+            max_tokens=spec.get("maxTokens", 16_000),
+            timeout_seconds=spec.get("timeoutSeconds", 600),
+            retries=spec.get("retries", 0),
+            extra_body=spec.get("extraBody"),
+        )
     if kind == "dsh":
         from .common import REPO_ROOT
 

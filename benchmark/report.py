@@ -92,27 +92,45 @@ REFERENCE_ONLY_NOTE = (
     "referenceOnlyCountedInAggregates=false). Reproducing them needs the gated dataset plus a live model run."
 )
 
-# The three blockers that are verified today. Strings are exact and quoted from artefacts; they are
-# embedded verbatim (not paraphrased) in every blocked claim's blockingReason.
+# Blockers that are verified **today** (V0.1.1, 2026-12-03). Strings are exact and quoted from
+# artefacts where they quote an error; every blocked claim carries the current blocker verbatim.
 BLOCKERS = {
-    "model_credential": (
-        'MISSING_CREDENTIAL: llm-deepseek: no API key for provider route "deepseek-official" '
-        "(verbatim from a real invocation of `dsh.cmd headless --json --approval-policy never -`; "
-        "recorded in benchmark/runs/B01/run.json and benchmark/runs/B01/raw/*.stderr.txt)"
-    ),
-    "headless_profile_tools": (
-        "the `headless` profile loads only @deepseek-ai/dsh-base + @deepseek-ai/dsh-headless, so the "
-        "chemdata_* Host tools are absent there (the bundle is installed in the desktop profile only)"
-    ),
     "gated_dataset": (
-        "ChemRxn-Bench is gated on HuggingFace (manual approval, CC BY-NC-SA-4.0) and no local paper "
-        "PDFs/SI exist in this workspace"
+        "ChemRxn-Bench is gated on HuggingFace (`gated: \"manual\"`, CC BY-NC-SA-4.0) and its official "
+        "scorer ships inside the gated archive, so the official full-benchmark line cannot be run or scored "
+        "(evidence: https://huggingface.co/api/datasets/UniParser/RxnMiner-Benchmark)"
+    ),
+    "structure_metrics_need_structures": (
+        "the live corpus used in V0.1.1 (ChEMU patent examples) annotates compound NAMES, not structures, "
+        "so reference reaction SMILES cannot be derived without inventing them; structure metrics stay "
+        "blocked on that corpus rather than being given a meaningless value"
     ),
     "no_workbench_review": (
         "VRPH needs the Workbench review loop: human confirmations (numerator) and review elapsed time "
         "from ReviewEvents (denominator); no human review session exists for any run"
     ),
+    "no_live_run_for_metric": (
+        "no live run in benchmark/runs measured this metric; the run set covers condition, yield, qualifier, "
+        "evidence, contract-validity, token and wall-time metrics only"
+    ),
 }
+
+# Blockers that were real in V0.1.0 and are RESOLVED in V0.1.1. They are kept verbatim as history so a
+# reader can see what changed and where the evidence is; no claim uses them as a reason any more.
+RESOLVED_BLOCKERS = {
+    "model_credential": (
+        'MISSING_CREDENTIAL: llm-deepseek: no API key for provider route "deepseek-official" '
+        "(resolved: the headless profile now mounts the credential store and the opencode-go route; "
+        "see benchmark/reports/runtime-preflight.json)"
+    ),
+    "headless_profile_tools": (
+        "the `headless` profile loads only @deepseek-ai/dsh-base + @deepseek-ai/dsh-headless, so the "
+        "chemdata_* Host tools are absent there"
+        " (resolved: dsh-plugin-chemdata is linked into the headless profile; 10/10 tools answered preflight)"
+    ),
+}
+
+MODEL_BLOCKER_KEYS = ("gated_dataset", "no_live_run_for_metric")
 
 
 def blocking_reason(keys: tuple[str, ...]) -> str:
@@ -442,10 +460,55 @@ def build_pipeline_validation() -> dict:
 
 
 def scorecard_claims(mode: str) -> list[dict]:
+    """Eleven metric claims. A value is present only when a live (not fixture) run measured it.
+
+    The claim is promoted from `blocked` to `measured` by the artefact, never by this file's text: the
+    best live run for a metric is the one whose `scores.json` carries a non-null value, preferring the
+    run with the most measured metrics and, on a tie, the smallest run id (deterministic).
+    """
     _, live_source = live_block_reason()
     live_source = live_source or "benchmark/runs/*/run.json"
     fixture = load_scores("fixture-clean")
-    model_blocker = blocking_reason(MODEL_BLOCKER_KEYS)
+    matrix = run_matrix()
+    live_runs = [
+        row
+        for row in matrix
+        if row["mode"] == "live" and row["scoreStatus"] == "measured" and row["hasScores"]
+    ]
+    best: tuple[int, str, dict] | None = None
+    # Preference order matters: the primary configuration (B02) is the headline arm, then the
+    # general-agent arm, then the direct baseline. Within one config, the run with the most measured
+    # metrics wins, and the smaller run id breaks ties deterministically.
+    preference = {"B02": 0, "B01": 1, "B00": 2}
+    for row in live_runs:
+        scores = load_scores(row["runId"]) or {}
+        measured = row.get("measuredMetrics") or []
+        rank = (preference.get(row.get("configId"), 9), -len(measured), row["runId"])
+        if best is None or rank < (preference.get(best[2].get("configId"), 9), -best[0], best[1]):
+            best = (len(measured), row["runId"], {**scores, "configId": row.get("configId")})
+    best_scores = best[2] if best else {}
+    best_run = best[1] if best else None
+
+    if mode == "baseline":
+        # The baseline report is the frozen V0.0.0 zero-state: V0.0.0 had no measurement harness at all,
+        # so no live measurement can ever promote a baseline claim, even after V0.1.1 produced scores.
+        baseline_claims = []
+        for claim_id, title, unit in METRICS:
+            keys = ("no_workbench_review",) if claim_id == "vrph" else ("no_live_run_for_metric",)
+            baseline_claims.append(
+                claim(
+                    claim_id,
+                    title,
+                    None,
+                    "blocked",
+                    "V0.0.0 (no measurement harness)",
+                    "V0.0.0 delivered no measurement harness; baseline value cannot exist. " + BLOCKERS[keys[0]],
+                    unit,
+                    blocking_reason(keys),
+                )
+            )
+        return baseline_claims
+
     claims = []
     for claim_id, title, unit in METRICS:
         if claim_id == "vrph":
@@ -462,6 +525,25 @@ def scorecard_claims(mode: str) -> list[dict]:
                 )
             )
             continue
+        value = metric_value(best_scores, SCORE_KEYS[claim_id]) if best_scores else None
+        if value is not None:
+            claims.append(
+                claim(
+                    claim_id,
+                    title,
+                    value,
+                    "measured",
+                    f"benchmark/runs/{best_run}/scores.json",
+                    f"measured on the live run set; the richest live run is {best_run} "
+                    f"({best[0] if best else 0} metrics measured). Not an official ChemRxn-Bench value.",
+                    unit,
+                )
+            )
+            continue
+        if claim_id in ("strict_reaction_f1", "connectivity_f1", "reaction_recall", "failed_reaction_recall"):
+            keys = ("structure_metrics_need_structures",)
+        else:
+            keys = tuple(key for key in MODEL_BLOCKER_KEYS if key != "gated_dataset") or ("no_live_run_for_metric",)
         claims.append(
             claim(
                 claim_id,
@@ -469,9 +551,9 @@ def scorecard_claims(mode: str) -> list[dict]:
                 None,
                 "blocked",
                 live_source,
-                "no live model run produced a ReviewPackage, so this metric cannot be measured",
+                "no live model run measured this metric on the current corpus",
                 unit,
-                model_blocker,
+                blocking_reason(keys),
             )
         )
         if fixture and claim_id not in ("average_tokens", "time_per_figure") and metric_value(fixture, SCORE_KEYS[claim_id]) is not None:
@@ -603,12 +685,13 @@ def build_report(kind: str) -> dict:
         "syntheticFixtureRuns": [row["runId"] for row in matrix if row["notAModelResult"]],
         "blockedRuns": [row["runId"] for row in matrix if row["status"] == "blocked"],
         "blockers": {
-            "model_credential": BLOCKERS["model_credential"],
-            "headless_profile_tools": BLOCKERS["headless_profile_tools"],
             "gated_dataset": BLOCKERS["gated_dataset"],
+            "structure_metrics_need_structures": BLOCKERS["structure_metrics_need_structures"],
             "no_workbench_review": BLOCKERS["no_workbench_review"],
+            "no_live_run_for_metric": BLOCKERS["no_live_run_for_metric"],
         },
-        "dataset": "nitrone-3plus2 (candidate gold, unverified) + declared ChemRxn-Bench (gated, unavailable)",
+        "resolvedBlockers": RESOLVED_BLOCKERS,
+        "dataset": "ChEMU patent-example corpus (ReactionSeek v1.0.1-nc, human annotations) + nitrone-3plus2 candidate gold + declared ChemRxn-Bench (gated, unavailable)",
         "claims": claims,
         "systemChecks": system_checks(),
         "runMatrix": matrix,
@@ -617,10 +700,11 @@ def build_report(kind: str) -> dict:
         "referenceOnlyCountedInAggregates": False,
         "configStatus": config_status(),
         "statements": [
-            "No model score exists in this report: every scorecard claim is blocked and carries its blockingReason.",
+            "Every scorecard claim is either measured from a live run's scores.json or blocked with its blockingReason; no claim is hand-typed.",
             "A blocked run contributes no score: runMatrix rows for blocked runs have hasScores=false and no measuredMetrics.",
             "referenceOnly numbers are external published results, never ChemData measurements, and are never aggregated.",
             "Synthetic pipeline-fixture values appear only under syntheticSelfTestValue and in pipeline-validation.json.",
+            "Live-measured values are small-n observations on the ChEMU dev tier; they are not an official ChemRxn-Bench score.",
         ],
     }
     if kind == "baseline":

@@ -1,0 +1,401 @@
+{
+  "experimentCount": 8,
+  "fixtureRef": "benchmark/fixtures/chemu",
+  "generatedBy": "benchmark/datasets/chemu.py",
+  "goldRef": "benchmark/fixtures/chemu/gold-seed.json",
+  "manifestId": "chemdata-chemu.dev",
+  "manifestVersion": "0.1.0",
+  "notes": "Raw text and gold annotations are local-only (gitignored); only this manifest and the registry hashes ship. Every tasks[] entry is a contract-valid TaskSpec; per-task annotation counts live in taskMeta so the model-facing spec does not leak the gold structure.",
+  "origin": "reactionseek-chemu-chemU",
+  "seed": 20261203,
+  "sourceAvailableSummary": {
+    "meaning": "every ChEMU task ships a local raw .txt paragraph; no network or PDF download is needed",
+    "tasksWithSource": 8,
+    "tasksWithoutSource": 0
+  },
+  "splitRef": "benchmark/fixtures/chemu/split.json",
+  "splitRule": "Release papers are never used to develop or debug extraction logic; they only measure generalisation. Only dev papers may be used to iterate on tools. The split is frozen in benchmark/fixtures/chemu/split.json and must not be hand-edited.",
+  "status": "declared",
+  "taskCount": 8,
+  "taskMeta": {
+    "task_chemu-0000": {
+      "annotationCounts": {
+        "EXAMPLE_LABEL": 1,
+        "OTHER_COMPOUND": 1,
+        "REACTION_PRODUCT": 2,
+        "REAGENT_CATALYST": 0,
+        "SOLVENT": 1,
+        "STARTING_MATERIAL": 2,
+        "TEMPERATURE": 1,
+        "TIME": 1,
+        "YIELD_OTHER": 1,
+        "YIELD_PERCENT": 1
+      },
+      "attribution": "label",
+      "entryLabel": "194",
+      "experimentCount": 1,
+      "goldRef": "benchmark/fixtures/chemu/gold-seed.json",
+      "paperId": "chemu-0000",
+      "sourceAvailable": true,
+      "sourceSha256": "398a4ed08329cc4d93860af6d73d8151f3bb5da84ebd20757996b7190f8b0eb3",
+      "split": "dev"
+    },
+    "task_chemu-0001": {
+      "annotationCounts": {
+        "EXAMPLE_LABEL": 1,
+        "OTHER_COMPOUND": 7,
+        "REACTION_PRODUCT": 2,
+        "REAGENT_CATALYST": 3,
+        "SOLVENT": 1,
+        "STARTING_MATERIAL": 1,
+        "TEMPERATURE": 1,
+        "TIME": 1,
+        "YIELD_OTHER": 1,
+        "YIELD_PERCENT": 1
+      },
+      "attribution": "label",
+      "entryLabel": "16.8",
+      "experimentCount": 1,
+      "goldRef": "benchmark/fixtures/chemu/gold-seed.json",
+      "paperId": "chemu-0001",
+      "sourceAvailable": true,
+      "sourceSha256": "4c0c9b412b16479ee24b36883d4a0288d27e576bd6c26054cd90f334caecefed",
+      "split": "dev"
+    },
+    "task_chemu-0002": {
+      "annotationCounts": {
+        "EXAMPLE_LABEL": 1,
+        "OTHER_COMPOUND": 0,
+        "REACTION_PRODUCT": 2,
+        "REAGENT_CATALYST": 1,
+        "SOLVENT": 2,
+        "STARTING_MATERIAL": 1,
+        "TEMPERATURE": 3,
+        "TIME": 1,
+        "YIELD_OTHER": 1,
+        "YIELD_PERCENT": 1
+      },
+      "attribution": "label",
+      "entryLabel": "3",
+      "experimentCount": 1,
+      "goldRef": "benchmark/fixtures/chemu/gold-seed.json",
+      "paperId": "chemu-0002",
+      "sourceAvailable": true,
+      "sourceSha256": "52f145f387efb3ef11a54e12e585f09b4c32823e41d87cd0692a6f6781a21cf6",
+      "split": "dev"
+    },
+    "task_chemu-0003": {
+      "annotationCounts": {
+        "EXAMPLE_LABEL": 1,
+        "OTHER_COMPOUND": 2,
+        "REACTION_PRODUCT": 3,
+        "REAGENT_CATALYST": 2,
+        "SOLVENT": 0,
+        "STARTING_MATERIAL": 1,
+        "TEMPERATURE": 2,
+        "TIME": 1,
+        "YIELD_OTHER": 1,
+        "YIELD_PERCENT": 1
+      },
+      "attribution": "label",
+      "entryLabel": "51-5",
+      "experimentCount": 1,
+      "goldRef": "benchmark/fixtures/chemu/gold-seed.json",
+      "paperId": "chemu-0003",
+      "sourceAvailable": true,
+      "sourceSha256": "296b423eeead579b178767b282ca3df0ea11a5f738dc72e0c6c08211121305d6",
+      "split": "dev"
+    },
+    "task_chemu-0004": {
+      "annotationCounts": {
+        "EXAMPLE_LABEL": 1,
+        "OTHER_COMPOUND": 8,
+        "REACTION_PRODUCT": 2,
+        "REAGENT_CATALYST": 1,
+        "SOLVENT": 2,
+        "STARTING_MATERIAL": 1,
+        "TEMPERATURE": 2,
+        "TIME": 1,
+        "YIELD_OTHER": 1,
+        "YIELD_PERCENT": 1
+      },
+      "attribution": "label",
+      "entryLabel": "2",
+      "experimentCount": 1,
+      "goldRef": "benchmark/fixtures/chemu/gold-seed.json",
+      "paperId": "chemu-0004",
+      "sourceAvailable": true,
+      "sourceSha256": "496db1285e5002e6e855715afe91c5bb6be3ec642c864bf6aa5764c707b5736a",
+      "split": "dev"
+    },
+    "task_chemu-0005": {
+      "annotationCounts": {
+        "EXAMPLE_LABEL": 1,
+        "OTHER_COMPOUND": 4,
+        "REACTION_PRODUCT": 2,
+        "REAGENT_CATALYST": 0,
+        "SOLVENT": 2,
+        "STARTING_MATERIAL": 2,
+        "TEMPERATURE": 1,
+        "TIME": 1,
+        "YIELD_OTHER": 1,
+        "YIELD_PERCENT": 1
+      },
+      "attribution": "label",
+      "entryLabel": "2",
+      "experimentCount": 1,
+      "goldRef": "benchmark/fixtures/chemu/gold-seed.json",
+      "paperId": "chemu-0005",
+      "sourceAvailable": true,
+      "sourceSha256": "e5f1f8d5699d11d582f0bc22b65110bbcc67d9e38faa350b1c35d6c8597f65f0",
+      "split": "dev"
+    },
+    "task_chemu-0006": {
+      "annotationCounts": {
+        "EXAMPLE_LABEL": 1,
+        "OTHER_COMPOUND": 3,
+        "REACTION_PRODUCT": 2,
+        "REAGENT_CATALYST": 1,
+        "SOLVENT": 1,
+        "STARTING_MATERIAL": 1,
+        "TEMPERATURE": 3,
+        "TIME": 1,
+        "YIELD_OTHER": 1,
+        "YIELD_PERCENT": 1
+      },
+      "attribution": "label",
+      "entryLabel": "4",
+      "experimentCount": 1,
+      "goldRef": "benchmark/fixtures/chemu/gold-seed.json",
+      "paperId": "chemu-0006",
+      "sourceAvailable": true,
+      "sourceSha256": "c031b77aec7b77bc1c5d36e36b89248f3ca63dac3b6d77072786c02128b2296d",
+      "split": "dev"
+    },
+    "task_chemu-0007": {
+      "annotationCounts": {
+        "EXAMPLE_LABEL": 1,
+        "OTHER_COMPOUND": 11,
+        "REACTION_PRODUCT": 3,
+        "REAGENT_CATALYST": 1,
+        "SOLVENT": 3,
+        "STARTING_MATERIAL": 2,
+        "TEMPERATURE": 2,
+        "TIME": 3,
+        "YIELD_OTHER": 2,
+        "YIELD_PERCENT": 1
+      },
+      "attribution": "label",
+      "entryLabel": "8",
+      "experimentCount": 1,
+      "goldRef": "benchmark/fixtures/chemu/gold-seed.json",
+      "paperId": "chemu-0007",
+      "sourceAvailable": true,
+      "sourceSha256": "9e4876d48ac390ddd6976e03721c7fd83de073f339913ab3d6fd0d9908fdee4c",
+      "split": "dev"
+    }
+  },
+  "tasks": [
+    {
+      "constraints": {
+        "allowNetwork": false,
+        "budgetTokens": 200000,
+        "requireEvidence": true,
+        "timeoutSeconds": 1800,
+        "workspaceRoot": "."
+      },
+      "goal": "Extract the reported experiment(s) from the patent example text in benchmark/fixtures/chemu/source/chemu-0000.txt. Emit exactly ONE ReviewPackage/0.1.0 JSON object with schemaVersion '0.1.0', paperId 'chemu-0000', runId 'chemu-0000-r1', revision 1, provenance.modelId '<model>', provenance.skillVersion '<skill version or none>' and provenance.toolVersions [], provenance.generatedToolRefs [], provenance.createdAt as an ISO-8601 UTC timestamp. For each example label in the text: one experiments[] entry (experimentId 'exp_<label>', paperId, entryLabel '<label>', conditions (temperature: {raw,value,operator,unit} or null, time: {raw,value,operator,unit} or null, solvent: [{name}]), status 'machine', evidenceRefs [ids], flags [], revision 1). For each product: one outcomes[] entry (outcomeId, experimentId, role 'desired', status 'machine', product {name: <verbatim product name or 'title compound'>} with NO smiles, yield {raw: <verbatim yield text>, measure: {raw, value, operator, unit}, basis 'unknown', scope 'single_step'}, evidenceRefs [ids]). Evidence entries must be kind 'text' with anchor {sourcePath: 'benchmark/fixtures/chemu/source/chemu-0000.txt', entry: '<label>'} and quote = an exact substring copied from the text. templates may be [] because no SMILES or structures are given; NEVER invent SMILES, structures, or numbers the text does not state. coverage[] must mark the text source 'processed' (sourceId matching the file id). flags may be [].",
+      "inputs": [
+        {
+          "note": "raw patent example paragraph, byte-identical copy of the ChEMU test_data file",
+          "path": "benchmark/fixtures/chemu/source/chemu-0000.txt",
+          "role": "text",
+          "sha256": "398a4ed08329cc4d93860af6d73d8151f3bb5da84ebd20757996b7190f8b0eb3"
+        }
+      ],
+      "kind": "extract_text",
+      "output": {
+        "contract": "review-package/0.1.0"
+      },
+      "paperId": "chemu-0000",
+      "schemaVersion": "0.1.0",
+      "taskId": "task_chemu-0000"
+    },
+    {
+      "constraints": {
+        "allowNetwork": false,
+        "budgetTokens": 200000,
+        "requireEvidence": true,
+        "timeoutSeconds": 1800,
+        "workspaceRoot": "."
+      },
+      "goal": "Extract the reported experiment(s) from the patent example text in benchmark/fixtures/chemu/source/chemu-0001.txt. Emit exactly ONE ReviewPackage/0.1.0 JSON object with schemaVersion '0.1.0', paperId 'chemu-0001', runId 'chemu-0001-r1', revision 1, provenance.modelId '<model>', provenance.skillVersion '<skill version or none>' and provenance.toolVersions [], provenance.generatedToolRefs [], provenance.createdAt as an ISO-8601 UTC timestamp. For each example label in the text: one experiments[] entry (experimentId 'exp_<label>', paperId, entryLabel '<label>', conditions (temperature: {raw,value,operator,unit} or null, time: {raw,value,operator,unit} or null, solvent: [{name}]), status 'machine', evidenceRefs [ids], flags [], revision 1). For each product: one outcomes[] entry (outcomeId, experimentId, role 'desired', status 'machine', product {name: <verbatim product name or 'title compound'>} with NO smiles, yield {raw: <verbatim yield text>, measure: {raw, value, operator, unit}, basis 'unknown', scope 'single_step'}, evidenceRefs [ids]). Evidence entries must be kind 'text' with anchor {sourcePath: 'benchmark/fixtures/chemu/source/chemu-0001.txt', entry: '<label>'} and quote = an exact substring copied from the text. templates may be [] because no SMILES or structures are given; NEVER invent SMILES, structures, or numbers the text does not state. coverage[] must mark the text source 'processed' (sourceId matching the file id). flags may be [].",
+      "inputs": [
+        {
+          "note": "raw patent example paragraph, byte-identical copy of the ChEMU test_data file",
+          "path": "benchmark/fixtures/chemu/source/chemu-0001.txt",
+          "role": "text",
+          "sha256": "4c0c9b412b16479ee24b36883d4a0288d27e576bd6c26054cd90f334caecefed"
+        }
+      ],
+      "kind": "extract_text",
+      "output": {
+        "contract": "review-package/0.1.0"
+      },
+      "paperId": "chemu-0001",
+      "schemaVersion": "0.1.0",
+      "taskId": "task_chemu-0001"
+    },
+    {
+      "constraints": {
+        "allowNetwork": false,
+        "budgetTokens": 200000,
+        "requireEvidence": true,
+        "timeoutSeconds": 1800,
+        "workspaceRoot": "."
+      },
+      "goal": "Extract the reported experiment(s) from the patent example text in benchmark/fixtures/chemu/source/chemu-0002.txt. Emit exactly ONE ReviewPackage/0.1.0 JSON object with schemaVersion '0.1.0', paperId 'chemu-0002', runId 'chemu-0002-r1', revision 1, provenance.modelId '<model>', provenance.skillVersion '<skill version or none>' and provenance.toolVersions [], provenance.generatedToolRefs [], provenance.createdAt as an ISO-8601 UTC timestamp. For each example label in the text: one experiments[] entry (experimentId 'exp_<label>', paperId, entryLabel '<label>', conditions (temperature: {raw,value,operator,unit} or null, time: {raw,value,operator,unit} or null, solvent: [{name}]), status 'machine', evidenceRefs [ids], flags [], revision 1). For each product: one outcomes[] entry (outcomeId, experimentId, role 'desired', status 'machine', product {name: <verbatim product name or 'title compound'>} with NO smiles, yield {raw: <verbatim yield text>, measure: {raw, value, operator, unit}, basis 'unknown', scope 'single_step'}, evidenceRefs [ids]). Evidence entries must be kind 'text' with anchor {sourcePath: 'benchmark/fixtures/chemu/source/chemu-0002.txt', entry: '<label>'} and quote = an exact substring copied from the text. templates may be [] because no SMILES or structures are given; NEVER invent SMILES, structures, or numbers the text does not state. coverage[] must mark the text source 'processed' (sourceId matching the file id). flags may be [].",
+      "inputs": [
+        {
+          "note": "raw patent example paragraph, byte-identical copy of the ChEMU test_data file",
+          "path": "benchmark/fixtures/chemu/source/chemu-0002.txt",
+          "role": "text",
+          "sha256": "52f145f387efb3ef11a54e12e585f09b4c32823e41d87cd0692a6f6781a21cf6"
+        }
+      ],
+      "kind": "extract_text",
+      "output": {
+        "contract": "review-package/0.1.0"
+      },
+      "paperId": "chemu-0002",
+      "schemaVersion": "0.1.0",
+      "taskId": "task_chemu-0002"
+    },
+    {
+      "constraints": {
+        "allowNetwork": false,
+        "budgetTokens": 200000,
+        "requireEvidence": true,
+        "timeoutSeconds": 1800,
+        "workspaceRoot": "."
+      },
+      "goal": "Extract the reported experiment(s) from the patent example text in benchmark/fixtures/chemu/source/chemu-0003.txt. Emit exactly ONE ReviewPackage/0.1.0 JSON object with schemaVersion '0.1.0', paperId 'chemu-0003', runId 'chemu-0003-r1', revision 1, provenance.modelId '<model>', provenance.skillVersion '<skill version or none>' and provenance.toolVersions [], provenance.generatedToolRefs [], provenance.createdAt as an ISO-8601 UTC timestamp. For each example label in the text: one experiments[] entry (experimentId 'exp_<label>', paperId, entryLabel '<label>', conditions (temperature: {raw,value,operator,unit} or null, time: {raw,value,operator,unit} or null, solvent: [{name}]), status 'machine', evidenceRefs [ids], flags [], revision 1). For each product: one outcomes[] entry (outcomeId, experimentId, role 'desired', status 'machine', product {name: <verbatim product name or 'title compound'>} with NO smiles, yield {raw: <verbatim yield text>, measure: {raw, value, operator, unit}, basis 'unknown', scope 'single_step'}, evidenceRefs [ids]). Evidence entries must be kind 'text' with anchor {sourcePath: 'benchmark/fixtures/chemu/source/chemu-0003.txt', entry: '<label>'} and quote = an exact substring copied from the text. templates may be [] because no SMILES or structures are given; NEVER invent SMILES, structures, or numbers the text does not state. coverage[] must mark the text source 'processed' (sourceId matching the file id). flags may be [].",
+      "inputs": [
+        {
+          "note": "raw patent example paragraph, byte-identical copy of the ChEMU test_data file",
+          "path": "benchmark/fixtures/chemu/source/chemu-0003.txt",
+          "role": "text",
+          "sha256": "296b423eeead579b178767b282ca3df0ea11a5f738dc72e0c6c08211121305d6"
+        }
+      ],
+      "kind": "extract_text",
+      "output": {
+        "contract": "review-package/0.1.0"
+      },
+      "paperId": "chemu-0003",
+      "schemaVersion": "0.1.0",
+      "taskId": "task_chemu-0003"
+    },
+    {
+      "constraints": {
+        "allowNetwork": false,
+        "budgetTokens": 200000,
+        "requireEvidence": true,
+        "timeoutSeconds": 1800,
+        "workspaceRoot": "."
+      },
+      "goal": "Extract the reported experiment(s) from the patent example text in benchmark/fixtures/chemu/source/chemu-0004.txt. Emit exactly ONE ReviewPackage/0.1.0 JSON object with schemaVersion '0.1.0', paperId 'chemu-0004', runId 'chemu-0004-r1', revision 1, provenance.modelId '<model>', provenance.skillVersion '<skill version or none>' and provenance.toolVersions [], provenance.generatedToolRefs [], provenance.createdAt as an ISO-8601 UTC timestamp. For each example label in the text: one experiments[] entry (experimentId 'exp_<label>', paperId, entryLabel '<label>', conditions (temperature: {raw,value,operator,unit} or null, time: {raw,value,operator,unit} or null, solvent: [{name}]), status 'machine', evidenceRefs [ids], flags [], revision 1). For each product: one outcomes[] entry (outcomeId, experimentId, role 'desired', status 'machine', product {name: <verbatim product name or 'title compound'>} with NO smiles, yield {raw: <verbatim yield text>, measure: {raw, value, operator, unit}, basis 'unknown', scope 'single_step'}, evidenceRefs [ids]). Evidence entries must be kind 'text' with anchor {sourcePath: 'benchmark/fixtures/chemu/source/chemu-0004.txt', entry: '<label>'} and quote = an exact substring copied from the text. templates may be [] because no SMILES or structures are given; NEVER invent SMILES, structures, or numbers the text does not state. coverage[] must mark the text source 'processed' (sourceId matching the file id). flags may be [].",
+      "inputs": [
+        {
+          "note": "raw patent example paragraph, byte-identical copy of the ChEMU test_data file",
+          "path": "benchmark/fixtures/chemu/source/chemu-0004.txt",
+          "role": "text",
+          "sha256": "496db1285e5002e6e855715afe91c5bb6be3ec642c864bf6aa5764c707b5736a"
+        }
+      ],
+      "kind": "extract_text",
+      "output": {
+        "contract": "review-package/0.1.0"
+      },
+      "paperId": "chemu-0004",
+      "schemaVersion": "0.1.0",
+      "taskId": "task_chemu-0004"
+    },
+    {
+      "constraints": {
+        "allowNetwork": false,
+        "budgetTokens": 200000,
+        "requireEvidence": true,
+        "timeoutSeconds": 1800,
+        "workspaceRoot": "."
+      },
+      "goal": "Extract the reported experiment(s) from the patent example text in benchmark/fixtures/chemu/source/chemu-0005.txt. Emit exactly ONE ReviewPackage/0.1.0 JSON object with schemaVersion '0.1.0', paperId 'chemu-0005', runId 'chemu-0005-r1', revision 1, provenance.modelId '<model>', provenance.skillVersion '<skill version or none>' and provenance.toolVersions [], provenance.generatedToolRefs [], provenance.createdAt as an ISO-8601 UTC timestamp. For each example label in the text: one experiments[] entry (experimentId 'exp_<label>', paperId, entryLabel '<label>', conditions (temperature: {raw,value,operator,unit} or null, time: {raw,value,operator,unit} or null, solvent: [{name}]), status 'machine', evidenceRefs [ids], flags [], revision 1). For each product: one outcomes[] entry (outcomeId, experimentId, role 'desired', status 'machine', product {name: <verbatim product name or 'title compound'>} with NO smiles, yield {raw: <verbatim yield text>, measure: {raw, value, operator, unit}, basis 'unknown', scope 'single_step'}, evidenceRefs [ids]). Evidence entries must be kind 'text' with anchor {sourcePath: 'benchmark/fixtures/chemu/source/chemu-0005.txt', entry: '<label>'} and quote = an exact substring copied from the text. templates may be [] because no SMILES or structures are given; NEVER invent SMILES, structures, or numbers the text does not state. coverage[] must mark the text source 'processed' (sourceId matching the file id). flags may be [].",
+      "inputs": [
+        {
+          "note": "raw patent example paragraph, byte-identical copy of the ChEMU test_data file",
+          "path": "benchmark/fixtures/chemu/source/chemu-0005.txt",
+          "role": "text",
+          "sha256": "e5f1f8d5699d11d582f0bc22b65110bbcc67d9e38faa350b1c35d6c8597f65f0"
+        }
+      ],
+      "kind": "extract_text",
+      "output": {
+        "contract": "review-package/0.1.0"
+      },
+      "paperId": "chemu-0005",
+      "schemaVersion": "0.1.0",
+      "taskId": "task_chemu-0005"
+    },
+    {
+      "constraints": {
+        "allowNetwork": false,
+        "budgetTokens": 200000,
+        "requireEvidence": true,
+        "timeoutSeconds": 1800,
+        "workspaceRoot": "."
+      },
+      "goal": "Extract the reported experiment(s) from the patent example text in benchmark/fixtures/chemu/source/chemu-0006.txt. Emit exactly ONE ReviewPackage/0.1.0 JSON object with schemaVersion '0.1.0', paperId 'chemu-0006', runId 'chemu-0006-r1', revision 1, provenance.modelId '<model>', provenance.skillVersion '<skill version or none>' and provenance.toolVersions [], provenance.generatedToolRefs [], provenance.createdAt as an ISO-8601 UTC timestamp. For each example label in the text: one experiments[] entry (experimentId 'exp_<label>', paperId, entryLabel '<label>', conditions (temperature: {raw,value,operator,unit} or null, time: {raw,value,operator,unit} or null, solvent: [{name}]), status 'machine', evidenceRefs [ids], flags [], revision 1). For each product: one outcomes[] entry (outcomeId, experimentId, role 'desired', status 'machine', product {name: <verbatim product name or 'title compound'>} with NO smiles, yield {raw: <verbatim yield text>, measure: {raw, value, operator, unit}, basis 'unknown', scope 'single_step'}, evidenceRefs [ids]). Evidence entries must be kind 'text' with anchor {sourcePath: 'benchmark/fixtures/chemu/source/chemu-0006.txt', entry: '<label>'} and quote = an exact substring copied from the text. templates may be [] because no SMILES or structures are given; NEVER invent SMILES, structures, or numbers the text does not state. coverage[] must mark the text source 'processed' (sourceId matching the file id). flags may be [].",
+      "inputs": [
+        {
+          "note": "raw patent example paragraph, byte-identical copy of the ChEMU test_data file",
+          "path": "benchmark/fixtures/chemu/source/chemu-0006.txt",
+          "role": "text",
+          "sha256": "c031b77aec7b77bc1c5d36e36b89248f3ca63dac3b6d77072786c02128b2296d"
+        }
+      ],
+      "kind": "extract_text",
+      "output": {
+        "contract": "review-package/0.1.0"
+      },
+      "paperId": "chemu-0006",
+      "schemaVersion": "0.1.0",
+      "taskId": "task_chemu-0006"
+    },
+    {
+      "constraints": {
+        "allowNetwork": false,
+        "budgetTokens": 200000,
+        "requireEvidence": true,
+        "timeoutSeconds": 1800,
+        "workspaceRoot": "."
+      },
+      "goal": "Extract the reported experiment(s) from the patent example text in benchmark/fixtures/chemu/source/chemu-0007.txt. Emit exactly ONE ReviewPackage/0.1.0 JSON object with schemaVersion '0.1.0', paperId 'chemu-0007', runId 'chemu-0007-r1', revision 1, provenance.modelId '<model>', provenance.skillVersion '<skill version or none>' and provenance.toolVersions [], provenance.generatedToolRefs [], provenance.createdAt as an ISO-8601 UTC timestamp. For each example label in the text: one experiments[] entry (experimentId 'exp_<label>', paperId, entryLabel '<label>', conditions (temperature: {raw,value,operator,unit} or null, time: {raw,value,operator,unit} or null, solvent: [{name}]), status 'machine', evidenceRefs [ids], flags [], revision 1). For each product: one outcomes[] entry (outcomeId, experimentId, role 'desired', status 'machine', product {name: <verbatim product name or 'title compound'>} with NO smiles, yield {raw: <verbatim yield text>, measure: {raw, value, operator, unit}, basis 'unknown', scope 'single_step'}, evidenceRefs [ids]). Evidence entries must be kind 'text' with anchor {sourcePath: 'benchmark/fixtures/chemu/source/chemu-0007.txt', entry: '<label>'} and quote = an exact substring copied from the text. templates may be [] because no SMILES or structures are given; NEVER invent SMILES, structures, or numbers the text does not state. coverage[] must mark the text source 'processed' (sourceId matching the file id). flags may be [].",
+      "inputs": [
+        {
+          "note": "raw patent example paragraph, byte-identical copy of the ChEMU test_data file",
+          "path": "benchmark/fixtures/chemu/source/chemu-0007.txt",
+          "role": "text",
+          "sha256": "9e4876d48ac390ddd6976e03721c7fd83de073f339913ab3d6fd0d9908fdee4c"
+        }
+      ],
+      "kind": "extract_text",
+      "output": {
+        "contract": "review-package/0.1.0"
+      },
+      "paperId": "chemu-0007",
+      "schemaVersion": "0.1.0",
+      "taskId": "task_chemu-0007"
+    }
+  ],
+  "tier": "dev"
+}

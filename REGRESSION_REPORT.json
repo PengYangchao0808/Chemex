@@ -1,0 +1,96 @@
+{
+  "schemaVersion": "chemex-v011-report/1.0.0",
+  "generatedAt": "2026-12-03T07:43:02Z",
+  "pytest": {
+    "tests": 128,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "timeSeconds": 3.473,
+    "passed": 128
+  },
+  "testFiles": [
+    "tests/regression/test_adapters.py",
+    "tests/regression/test_contract_repair.py",
+    "tests/regression/test_datasets_chemu.py",
+    "tests/regression/test_fields.py",
+    "tests/regression/test_manifests.py",
+    "tests/regression/test_official_protocol.py",
+    "tests/regression/test_reports.py",
+    "tests/regression/test_run_pipeline.py",
+    "tests/regression/test_runners.py",
+    "tests/regression/test_scorers.py",
+    "tests/regression/test_skill_contract_guidance.py",
+    "tests/regression/test_v2_adapter.py"
+  ],
+  "revisions": [
+    {
+      "revisionId": "REV-001",
+      "kind": "prompt",
+      "path": "benchmark/runners.py#CONTRACT_SKELETON",
+      "triggeredBy": "6/8 tasks failed the frozen contract on shape in run B00-chemu-dev",
+      "change": "both live prompts now carry a minimal valid ReviewPackage skeleton plus the five shape traps",
+      "status": "superseded",
+      "evidence": "B00-chemu-dev-r2: raw contract-valid 0/8 (same classes persisted); prompt text alone did not fix it"
+    },
+    {
+      "revisionId": "REV-002",
+      "kind": "harness",
+      "path": "benchmark/contract_repair.py",
+      "triggeredBy": "REV-001 showed the failure is a one-shot model's JSON typing, not missing information",
+      "change": "arm-agnostic deterministic contract projection; run.py records raw vs repaired validity and every action pointer",
+      "status": "adopted",
+      "evidence": "B00-chemu-dev-r3: raw contract-valid 0/8 -> repaired 8/8 with 25 recorded actions; no chemistry value touched"
+    },
+    {
+      "revisionId": "REV-003",
+      "kind": "skill",
+      "path": "skills/chemdata/references/package-skeleton.md + skills/chemdata/lessons/contract-shape.md",
+      "triggeredBy": "the same five shape traps, documented with the exact JSON pointers that failed",
+      "change": "new reference + lesson, linked from SKILL.md; skill VERSION 0.1.0 -> 0.1.1",
+      "status": "adopted",
+      "evidence": "tests/regression/test_skill_contract_guidance.py asserts the reference states the traps the projection repairs"
+    },
+    {
+      "revisionId": "REV-004",
+      "kind": "skill",
+      "path": "skills/chemdata/lessons/entry-labels.md",
+      "triggeredBy": "after REV-002, label alignment was the largest remaining field-level error class (5/8 documents)",
+      "change": "documented the bare-label rule, multi-step paragraphs, and the no-fabricated-entry rule",
+      "status": "adopted",
+      "evidence": "tests/regression/test_skill_contract_guidance.py asserts the label rule; the re-run on the release tier is the open validation"
+    }
+  ],
+  "ticketClosure": {
+    "contract_shape": {
+      "ticketsObserved": 78,
+      "revision": "REV-002 + REV-003",
+      "regressionTest": "tests/regression/test_contract_repair.py + tests/regression/test_skill_contract_guidance.py",
+      "status": "closed-with-evidence"
+    },
+    "entry_label_alignment": {
+      "ticketsObserved": 17,
+      "revision": "REV-004",
+      "regressionTest": "tests/regression/test_skill_contract_guidance.py (rule pinned); release-tier rerun is the open validation",
+      "status": "open"
+    }
+  },
+  "openTickets": {
+    "ticketCount": 161,
+    "openCount": 161,
+    "byCategory": {
+      "infrastructure": 2,
+      "model": 78,
+      "reference": 38,
+      "skill": 43
+    },
+    "bySuggestedTarget": {
+      "benchmark/runners.py#DSH_PROMPT_TEMPLATE": 78,
+      "benchmark/fixtures/chemu/gold-seed.json": 38,
+      "skills/chemdata/references/experimental-conditions.md": 25,
+      "skills/chemdata/references/reaction-association.md": 17,
+      "(unspecified)": 2,
+      "skills/chemdata/references/evidence-grounding.md": 1
+    }
+  }
+}

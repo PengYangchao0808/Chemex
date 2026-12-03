@@ -43,27 +43,42 @@ def test_report_top_level_schema(capability, baseline):
         assert document["mode"] == mode
         assert document["generatedAt"].endswith("Z")
         assert isinstance(document["claims"], list) and document["claims"]
-        # no model result of any kind is contained in these reports
-        assert document["notAModelResult"] is True
-        assert document["containsModelScores"] is False
-        assert document["modelScoresPresent"] is False
+        # V0.1.1: the report stops being "not a model result" exactly when a live run measured a metric.
+        measured_live = [
+            row for row in document["runMatrix"]
+            if row["mode"] == "live" and row["scoreStatus"] == "measured"
+        ]
+        assert document["notAModelResult"] is (len(measured_live) == 0)
+        assert document["containsModelScores"] is (len(measured_live) > 0)
+        assert document["modelScoresPresent"] is document["containsModelScores"]
         assert document["referenceOnly"]
         assert document["referenceOnlyNote"]
         assert document["referenceOnlyCountedInAggregates"] is False
+        # consistency: a measured claim must point at a live run, a blocked one must not carry a value
+        for claim in document["claims"]:
+            if claim["status"] == "measured":
+                assert claim["source"].startswith("benchmark/runs/"), claim["id"]
+                assert claim["value"] is not None
+            else:
+                assert claim.get("value") is None
+                assert claim.get("blockingReason")
 
 
-def test_report_embeds_the_three_verbatim_blockers(capability):
-    model_claims = [c for c in capability["claims"] if c["id"] not in ("vrph",)]
-    for blocker in (
-        'MISSING_CREDENTIAL: llm-deepseek: no API key for provider route "deepseek-official"',
-        "the `headless` profile loads only @deepseek-ai/dsh-base + @deepseek-ai/dsh-headless, so the "
-        "chemdata_* Host tools are absent there (the bundle is installed in the desktop profile only)",
-        "ChemRxn-Bench is gated on HuggingFace (manual approval, CC BY-NC-SA-4.0) and no local paper "
-        "PDFs/SI exist in this workspace",
-    ):
-        assert blocker in report.BLOCKERS["model_credential"] + report.BLOCKERS["headless_profile_tools"] + report.BLOCKERS["gated_dataset"]
-        for claim in model_claims:
-            assert blocker in claim["blockingReason"]
+def test_report_embeds_the_current_blockers_and_keeps_the_resolved_history(capability):
+    # Current blockers are embedded verbatim in the claims that still lack a measurement.
+    for key, text in report.BLOCKERS.items():
+        assert capability["blockers"][key] == text
+    blocked = [claim for claim in capability["claims"] if claim["status"] == "blocked"]
+    assert blocked, "at least the structure metrics and VRPH must stay blocked on this corpus"
+    for claim in blocked:
+        assert any(text[:80] in claim["blockingReason"] for text in report.BLOCKERS.values()), claim["id"]
+    # The V0.1.0 blockers are kept as history, not as reasons.
+    assert "MISSING_CREDENTIAL" in report.RESOLVED_BLOCKERS["model_credential"]
+    assert "dsh-headless" in report.RESOLVED_BLOCKERS["headless_profile_tools"]
+    assert "resolved" in report.RESOLVED_BLOCKERS["model_credential"].lower()
+    # ...and the resolution is documented where a reader looks for it.
+    benchmark_doc = (report.REPO_ROOT / "docs" / "BENCHMARK.md").read_text(encoding="utf-8")
+    assert "resolved in V0.1.1" in benchmark_doc
     assert report.BLOCKERS["no_workbench_review"] in [c for c in capability["claims"] if c["id"] == "vrph"][0]["blockingReason"]
 
 
@@ -177,7 +192,14 @@ def test_pipeline_validation_report_shape():
 
 @needs_runs
 def test_committed_reports_match_a_fresh_generation():
-    """The committed report files must be what report.py produces now (no stale/hand-edited numbers)."""
+    """The committed report files must be what report.py produces now (no stale/hand-edited numbers).
+
+    `generatedAt` and `systemChecks` are excluded from the comparison on purpose: they are environment
+    observations (git state, Python/RDKit versions, the pytest run recorded in
+    benchmark/reports/pytest-junit.xml), not benchmark numbers. The junit file is itself an artefact of
+    running this suite, so comparing it would make the test depend on the order in which it is run. Every
+    claim, run-matrix row, blocker and reference-only number is still compared field by field.
+    """
     for name, builder in (
         ("capability-report.json", lambda: report.build_report("capability")),
         ("baseline-report.json", lambda: report.build_report("baseline")),
@@ -187,6 +209,7 @@ def test_committed_reports_match_a_fresh_generation():
         assert path.is_file(), f"{name} is missing; run `python benchmark/report.py --kind all`"
         committed = json.loads(path.read_text(encoding="utf-8"))
         fresh = builder()
-        committed.pop("generatedAt", None)
-        fresh.pop("generatedAt", None)
+        for document in (committed, fresh):
+            document.pop("generatedAt", None)
+            document.pop("systemChecks", None)
         assert committed == fresh, f"{name} is stale: regenerate it"

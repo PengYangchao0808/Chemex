@@ -1,11 +1,11 @@
 {
   "configId": "B02",
   "title": "ChemData skill + fixed tool set",
-  "description": "Primary V0.1.0 configuration: skill instructions plus the fixed ChemData Host tools (verified tool names). This is the configuration the capability report is meant to headline once the headless profile loads the chemdata bundle and a model route is credentialed.",
+  "description": "Primary V0.1.1 configuration: the ChemData skill instructions plus every fixed ChemData Host tool. Runs in the DSH headless profile composed by scripts/benchmark/apply-headless-profile.ps1 (credential store enabled, opencode-go model route, chemdata bundle mounted with a pinned RDKit Python).",
   "mode": "live",
-  "status": "blocked",
-  "executable": false,
-  "blockedBy": "two verified blockers: (1) dsh headless returns MISSING_CREDENTIAL for provider route 'deepseek-official' (no API key via the credentials service or DEEPSEEK_API_KEY); (2) the headless profile bundles are only @deepseek-ai/dsh-base + @deepseek-ai/dsh-headless, so the chemdata_* Host tools are not loaded. Fix both, then this config runs unchanged: `python benchmark/run.py --config benchmark/configs/B02.json`.",
+  "status": "ready",
+  "executable": true,
+  "blockedBy": null,
   "runner": {
     "type": "dsh",
     "cliPath": null,
@@ -25,6 +25,7 @@
       "chemdata_chem",
       "chemdata_normalize",
       "chemdata_render",
+      "chemdata_rgroup",
       "chemdata_document",
       "chemdata_ocsr",
       "chemdata_import",
@@ -33,8 +34,14 @@
       "chemdata_task"
     ]
   },
-  "model": { "provider": "deepseek", "modelId": "deepseek-v4.1-flash", "temperature": 0, "reasoningEffort": "default" },
-  "execution": { "budgetTokens": 200000, "timeoutSeconds": 1800, "retries": 0, "concurrency": 2 },
-  "manifests": ["benchmark/manifests/dev.json"],
+  "model": {
+    "provider": "opencode-go",
+    "modelId": "deepseek-v4.1-flash",
+    "temperature": 0,
+    "reasoningEffort": "low",
+    "routeVerified": true
+  },
+  "execution": { "budgetTokens": 200000, "timeoutSeconds": 1800, "retries": 0, "concurrency": 1 },
+  "manifests": ["benchmark/manifests/chemu-dev.json"],
   "outputs": { "keepRaw": true, "writePredictions": true, "requireContractValid": true }
 }

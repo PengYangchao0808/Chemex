@@ -1,11 +1,11 @@
 {
   "configId": "B03",
   "title": "Autonomous tool generation",
-  "description": "Skill + fixed tools + permission to write and run new tools during the task (allowGeneratedTools). Tests whether self-generated helpers beat the fixed set, at the cost of reproducibility.",
+  "description": "Skill + fixed tools + permission to write and run new tools during the task (allowGeneratedTools). Tests whether self-generated helpers beat the fixed set at the cost of reproducibility. Declared runnable by the V0.1.1 preflight (write/execute tools are present); NOT RUN in this iteration because Wave 2 prioritises B00/B01/B02 and the budget does not cover the extra arm.",
   "mode": "live",
-  "status": "blocked",
-  "executable": false,
-  "blockedBy": "same two verified blockers as B02: no model credential (MISSING_CREDENTIAL on route 'deepseek-official') and the headless profile does not load the chemdata bundle. B03 additionally needs the tool-generation permission flag honoured by the headless preset, which is unverified.",
+  "status": "ready",
+  "executable": true,
+  "blockedBy": null,
   "runner": {
     "type": "dsh",
     "cliPath": null,
@@ -34,8 +34,37 @@
       "chemdata_task"
     ]
   },
-  "model": { "provider": "deepseek", "modelId": "deepseek-v4.1-flash", "temperature": 0, "reasoningEffort": "default" },
-  "execution": { "budgetTokens": 300000, "timeoutSeconds": 2400, "retries": 0, "concurrency": 2 },
-  "manifests": ["benchmark/manifests/dev.json"],
-  "outputs": { "keepRaw": true, "writePredictions": true, "requireContractValid": true, "keepGeneratedTools": true }
+  "model": {
+    "provider": "opencode-go",
+    "modelId": "deepseek-v4.1-flash",
+    "temperature": 0,
+    "reasoningEffort": "low"
+  },
+  "execution": {
+    "budgetTokens": 300000,
+    "timeoutSeconds": 2400,
+    "retries": 0,
+    "concurrency": 2
+  },
+  "manifests": [
+    "benchmark/manifests/chemu-dev.json"
+  ],
+  "outputs": {
+    "keepRaw": true,
+    "writePredictions": true,
+    "requireContractValid": true,
+    "keepGeneratedTools": true
+  },
+  "toolsAllowed": [
+    "chemdata_chem",
+    "chemdata_normalize",
+    "chemdata_render",
+    "chemdata_rgroup",
+    "chemdata_document",
+    "chemdata_ocsr",
+    "chemdata_import",
+    "chemdata_review",
+    "chemdata_export",
+    "chemdata_task"
+  ]
 }

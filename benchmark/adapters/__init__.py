@@ -4,8 +4,9 @@ The `PredictionAdapter` protocol is the second of the three benchmark interfaces
 `ReviewPackage` and produces exactly one downstream representation. Two adapters exist, both pure
 functions wrapped in small objects so they can be discovered and type-checked:
 
-* `chemdata_to_official.ChemdataToOfficialAdapter` - ReviewPackage -> declared official prediction format
-  (per-figure reaction SMILES list, stereo preserved, atom maps only if the source had them);
+* `chemdata_to_official.ChemdataToOfficialAdapter` - ReviewPackage -> RxnMiner V2 unified prediction
+  format (`rxnminer-v2-unified`: per-instance `selected_examples[]`, stereo preserved, atom maps only if
+  the source had them);
 * `reviewpackage_to_gold.ReviewpackageToFieldRecords` - ReviewPackage -> field records for local scoring.
 """
 

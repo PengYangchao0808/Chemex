@@ -1,0 +1,1094 @@
+{
+  "schemaVersion": "chemex-v011-report/1.0.0",
+  "generatedAt": "2026-12-03T07:43:02Z",
+  "generatedBy": "benchmark/report_v011.py",
+  "headline": {
+    "realModelRuns": 3,
+    "datasetsIntegrated": 2,
+    "datasetsBlocked": 2,
+    "toolsProvenAvailable": [
+      "chemdata_chem",
+      "chemdata_document",
+      "chemdata_export",
+      "chemdata_import",
+      "chemdata_normalize",
+      "chemdata_ocsr",
+      "chemdata_render",
+      "chemdata_review",
+      "chemdata_rgroup",
+      "chemdata_task"
+    ],
+    "toolsUnconfirmed": [],
+    "runnableConfigs": [
+      "B00",
+      "B01",
+      "B02",
+      "B03"
+    ]
+  },
+  "acceptanceCriteria": [
+    {
+      "criterion": "Credible real evaluation result obtained",
+      "status": "met",
+      "evidence": "live arms on real annotated text; structure-F1 line blocked without structures"
+    },
+    {
+      "criterion": "Repeatable error -> Skill/Tool revision loop",
+      "status": "met",
+      "evidence": "REV-001..REV-004 in REGRESSION_REPORT.json, each traceable to tickets in ERROR_ANALYSIS.jsonl and to a test"
+    },
+    {
+      "criterion": "Runtime preflight constrains capability claims",
+      "status": "met",
+      "evidence": "benchmark/preflight.py + run.py gate"
+    },
+    {
+      "criterion": "Dataset integration with provenance, hashes, licences, access status",
+      "status": "met",
+      "evidence": "DATASET_REGISTRY.json (4 sources, 2 blocked with verbatim evidence)"
+    },
+    {
+      "criterion": "Official scorer and local strict scorer reported independently",
+      "status": "met",
+      "evidence": "benchmark/scorers/official_protocol.py + benchmark/score_official.py; scores.json and scores-official.json are separate"
+    },
+    {
+      "criterion": "No synthetic fixture presented as agent capability",
+      "status": "met",
+      "evidence": "fixture runs excluded by notAModelResult in errors.py and in every capability aggregate"
+    }
+  ],
+  "wave0": [
+    {
+      "blocker": "headless profile had no model credential (MISSING_CREDENTIAL on every call)",
+      "resolution": "profile patch re-enables the managed credential store and mounts the same opencode-go route the desktop profile uses",
+      "evidence": "benchmark/reports/runtime-preflight.json -> profileComposition.rows.credentials.disabled=false, modelRouteReady=true; one real 'PONG' call"
+    },
+    {
+      "blocker": "headless profile did not load the ChemData bundle, so no chemdata_* tool existed",
+      "resolution": "dsh-plugin-chemdata linked into the headless profile and pinned to an RDKit-capable Python",
+      "evidence": "runtime-preflight.chemdataBundleMounted=true; 10/10 tools answered their own JSON envelope"
+    },
+    {
+      "blocker": "B02 declared the fixed tool set but omitted chemdata_rgroup",
+      "resolution": "B02 capabilities.toolsAllowed now lists all ten tools; preflight unconfirmedTools is empty",
+      "evidence": "benchmark/configs/B02.json + runtime-preflight capabilityGates[B02].unconfirmedTools=[]"
+    },
+    {
+      "blocker": "no runtime constraint tied a config's capability claims to the environment",
+      "resolution": "benchmark/preflight.py measures every declared capability and benchmark/run.py refuses a live run whose gate is unsatisfied",
+      "evidence": "run.py 'preflight gate: satisfied=True'; blocked arms B04/B05 stay non-runnable by construction"
+    },
+    {
+      "blocker": "the DSH runner's default CLI path was a placeholder (<dsh-install>)",
+      "resolution": "resolve_dsh_cli now probes the real install layouts and $DSH_CLI",
+      "evidence": "benchmark/runners.py DSH_CLI_DEFAULTS; B02 run reached the CLI on the first attempt after the fix"
+    },
+    {
+      "blocker": "no real extraction task with real raw input had ever run",
+      "resolution": "ChEMU dev tier built from the locked ReactionSeek tag; B00/B01/B02 ran real tasks",
+      "evidence": "benchmark/runs/B00-chemu-dev-r3, B02-chemu-dev; scores.json per run"
+    }
+  ],
+  "arms": {
+    "B00": {
+      "runId": "B00-chemu-dev-r3",
+      "mode": "live",
+      "status": "ok",
+      "notAModelResult": false,
+      "model": {
+        "provider": "opencode-go",
+        "modelId": "deepseek-v4.1-flash",
+        "temperature": 0,
+        "reasoningEffort": "low",
+        "routeVerified": true,
+        "routeVerification": "runtime-preflight/0.1.0 + one real call recorded in benchmark/reports/runtime-preflight.json"
+      },
+      "capabilities": {
+        "directLlm": true,
+        "skill": false,
+        "fixedTools": false,
+        "generatedTools": false,
+        "validatedToolReuse": false,
+        "humanFeedback": false,
+        "toolsAllowed": []
+      },
+      "runner": {
+        "type": "direct",
+        "baseURL": "https://opencode.ai/inference/go/v1",
+        "model": "deepseek-v4.1-flash",
+        "apiKeyEnv": "OPENCODE_GO_API_KEY",
+        "temperature": 0.0,
+        "maxTokens": 16000,
+        "timeoutSeconds": 900,
+        "retries": 3,
+        "extraBody": {
+          "reasoning_effort": "low"
+        },
+        "note": "Verified 2026-12-03: POST <baseURL>/chat/completions with a bearer key resolved from the managed credentials store answers with an OpenAI-compatible choices[0].message.content. temperature=0 is enforced here because the route is a direct HTTP call; the agent arms inherit the profile's reasoningEffort=low instead, which is the only setting the harness exposes per run."
+      },
+      "taskCount": 8,
+      "tasksOk": 8,
+      "tasksFailed": 0,
+      "tasksBlocked": 0,
+      "metrics": {
+        "conditionAccuracy": 0.17391304347826086,
+        "yieldAccuracy": 0.375,
+        "failedReactionRecall": null,
+        "evidenceAccuracy": 1.0,
+        "evidenceQuoteRate": 1.0,
+        "strictReactionF1": null,
+        "connectivityF1": null,
+        "reactionRecall": null,
+        "validJsonRate": 1.0,
+        "contractValidRepairedRate": 1.0,
+        "averageTokens": 5312.125,
+        "timePerFigureSeconds": 36.261659,
+        "vrph": null,
+        "qualifierPreservedRate": 0.375
+      },
+      "rawContractValidTasks": 0,
+      "rawContractValidRate": 0.0,
+      "repairedContractValidTasks": 8,
+      "repairedContractValidRate": 1.0,
+      "projectionActions": 25,
+      "fieldCoverage": {
+        "goldRecords": 8,
+        "predictionRecords": 8,
+        "missingPredictions": [
+          "chemu-0002:3",
+          "chemu-0004:2",
+          "chemu-0005:2",
+          "chemu-0006:4",
+          "chemu-0007:8"
+        ],
+        "spuriousPredictions": [
+          "chemu-0002:Step 3",
+          "chemu-0004:Step 2",
+          "chemu-0005:Step 2",
+          "chemu-0006:Step 4",
+          "chemu-0007:Example 8"
+        ]
+      },
+      "evidenceQuote": {
+        "quotedRefs": 21,
+        "groundedRefs": 21,
+        "groundedRate": 1.0
+      },
+      "blockedMetrics": {
+        "vrph": "no human review events supplied: VRPH needs the Workbench review loop",
+        "strictReactionF1": "8 of 8 task(s) skipped: no reference reaction set (status skipped_no_reference; micro true positives 0) — the corpus annotates compound names, not structures",
+        "connectivityF1": "8 of 8 task(s) skipped: no reference reaction set (status skipped_no_reference; micro true positives 0) — the corpus annotates compound names, not structures",
+        "reactionRecall": "8 of 8 task(s) skipped: no reference reaction set (status skipped_no_reference; micro true positives 0) — the corpus annotates compound names, not structures",
+        "failedReactionRecall": "no gold experiment in this corpus has a failed/not-reported yield (total 0), so the recall denominator is zero"
+      },
+      "preflight": {
+        "checked": true,
+        "path": "benchmark/reports/runtime-preflight.json",
+        "sha256": "6519cb305822270f7f671b6b9fc1c4a880e74f0445810af283e11f8d3d6fd8d2",
+        "satisfied": true,
+        "reason": null,
+        "runnable": true,
+        "unconfirmedTools": [],
+        "requirements": [
+          {
+            "requirement": "dshCli",
+            "satisfied": true,
+            "detail": "0.2.2-rc.5"
+          },
+          {
+            "requirement": "directRoute",
+            "satisfied": true,
+            "detail": {
+              "baseURL": "https://opencode.ai/inference/go/v1",
+              "model": "deepseek-v4.1-flash",
+              "apiKeyRef": "OPENCODE_GO_API_KEY",
+              "apiKeyPresent": true
+            }
+          }
+        ]
+      }
+    },
+    "B01": {
+      "runId": "B01-chemu-dev",
+      "mode": "live",
+      "status": "ok",
+      "notAModelResult": false,
+      "model": {
+        "provider": "opencode-go",
+        "modelId": "deepseek-v4.1-flash",
+        "temperature": 0,
+        "reasoningEffort": "low",
+        "routeVerified": true
+      },
+      "capabilities": {
+        "directLlm": false,
+        "skill": false,
+        "fixedTools": true,
+        "generatedTools": false,
+        "validatedToolReuse": false,
+        "humanFeedback": false,
+        "toolsAllowed": []
+      },
+      "runner": {
+        "type": "dsh",
+        "cliPath": null,
+        "profile": "headless",
+        "approvalPolicy": "never",
+        "timeoutSeconds": 1800,
+        "retries": 0,
+        "note": "Verified CLI: <dsh.cmd> headless --json --approval-policy never - (TaskSpec prompt on stdin, NDJSON events on stdout); cliPath falls back to $DSH_CLI, PATH and the installed runtime path. The headless profile used by V0.1.1 is composed by scripts/benchmark/apply-headless-profile.ps1; its credential/model facts are recorded in benchmark/reports/runtime-preflight.json."
+      },
+      "taskCount": 8,
+      "tasksOk": 8,
+      "tasksFailed": 0,
+      "tasksBlocked": 0,
+      "metrics": {
+        "conditionAccuracy": 0.6521739130434783,
+        "yieldAccuracy": 1.0,
+        "failedReactionRecall": null,
+        "evidenceAccuracy": 1.0,
+        "evidenceQuoteRate": 1.0,
+        "strictReactionF1": null,
+        "connectivityF1": null,
+        "reactionRecall": null,
+        "validJsonRate": 1.0,
+        "contractValidRepairedRate": 1.0,
+        "averageTokens": 30260.25,
+        "timePerFigureSeconds": 163.606129,
+        "vrph": null,
+        "qualifierPreservedRate": 1.0
+      },
+      "rawContractValidTasks": 8,
+      "rawContractValidRate": 1.0,
+      "repairedContractValidTasks": 8,
+      "repairedContractValidRate": 1.0,
+      "projectionActions": 0,
+      "fieldCoverage": {
+        "goldRecords": 8,
+        "predictionRecords": 8,
+        "missingPredictions": [],
+        "spuriousPredictions": []
+      },
+      "evidenceQuote": {
+        "quotedRefs": 25,
+        "groundedRefs": 25,
+        "groundedRate": 1.0
+      },
+      "blockedMetrics": {
+        "vrph": "no human review events supplied: VRPH needs the Workbench review loop",
+        "strictReactionF1": "8 of 8 task(s) skipped: no reference reaction set (status skipped_no_reference; micro true positives 0) — the corpus annotates compound names, not structures",
+        "connectivityF1": "8 of 8 task(s) skipped: no reference reaction set (status skipped_no_reference; micro true positives 0) — the corpus annotates compound names, not structures",
+        "reactionRecall": "8 of 8 task(s) skipped: no reference reaction set (status skipped_no_reference; micro true positives 0) — the corpus annotates compound names, not structures",
+        "failedReactionRecall": "no gold experiment in this corpus has a failed/not-reported yield (total 0), so the recall denominator is zero"
+      },
+      "preflight": {
+        "checked": true,
+        "path": "benchmark/reports/runtime-preflight.json",
+        "sha256": "6519cb305822270f7f671b6b9fc1c4a880e74f0445810af283e11f8d3d6fd8d2",
+        "satisfied": true,
+        "reason": null,
+        "runnable": true,
+        "unconfirmedTools": [],
+        "requirements": [
+          {
+            "requirement": "dshCli",
+            "satisfied": true,
+            "detail": "0.2.2-rc.5"
+          },
+          {
+            "requirement": "modelRoute",
+            "satisfied": true,
+            "detail": {
+              "mounted": true,
+              "credentialReady": true,
+              "provider": "opencode-go",
+              "model": "deepseek-v4.1-flash"
+            }
+          },
+          {
+            "requirement": "generalTools",
+            "satisfied": true,
+            "detail": {
+              "tools": {
+                "name": "@deepseek-ai/dsh-tools",
+                "disabled": false
+              },
+              "tool-executor-native": {
+                "name": "@deepseek-ai/dsh-tool-executor-native",
+                "disabled": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    "B02": {
+      "runId": "B02-chemu-dev",
+      "mode": "live",
+      "status": "ok",
+      "notAModelResult": false,
+      "model": {
+        "provider": "opencode-go",
+        "modelId": "deepseek-v4.1-flash",
+        "temperature": 0,
+        "reasoningEffort": "low",
+        "routeVerified": true
+      },
+      "capabilities": {
+        "directLlm": false,
+        "skill": true,
+        "fixedTools": true,
+        "generatedTools": false,
+        "validatedToolReuse": false,
+        "humanFeedback": false,
+        "toolsAllowed": [
+          "chemdata_chem",
+          "chemdata_normalize",
+          "chemdata_render",
+          "chemdata_rgroup",
+          "chemdata_document",
+          "chemdata_ocsr",
+          "chemdata_import",
+          "chemdata_review",
+          "chemdata_export",
+          "chemdata_task"
+        ]
+      },
+      "runner": {
+        "type": "dsh",
+        "cliPath": null,
+        "profile": "headless",
+        "approvalPolicy": "never",
+        "timeoutSeconds": 1800,
+        "retries": 0
+      },
+      "taskCount": 8,
+      "tasksOk": 8,
+      "tasksFailed": 0,
+      "tasksBlocked": 0,
+      "metrics": {
+        "conditionAccuracy": 0.6086956521739131,
+        "yieldAccuracy": 1.0,
+        "failedReactionRecall": null,
+        "evidenceAccuracy": 1.0,
+        "evidenceQuoteRate": 1.0,
+        "strictReactionF1": null,
+        "connectivityF1": null,
+        "reactionRecall": null,
+        "validJsonRate": 1.0,
+        "contractValidRepairedRate": 1.0,
+        "averageTokens": 33852.125,
+        "timePerFigureSeconds": 103.278668,
+        "vrph": null,
+        "qualifierPreservedRate": 1.0
+      },
+      "rawContractValidTasks": 8,
+      "rawContractValidRate": 1.0,
+      "repairedContractValidTasks": 8,
+      "repairedContractValidRate": 1.0,
+      "projectionActions": 0,
+      "fieldCoverage": {
+        "goldRecords": 8,
+        "predictionRecords": 8,
+        "missingPredictions": [],
+        "spuriousPredictions": []
+      },
+      "evidenceQuote": {
+        "quotedRefs": 27,
+        "groundedRefs": 27,
+        "groundedRate": 1.0
+      },
+      "blockedMetrics": {
+        "vrph": "no human review events supplied: VRPH needs the Workbench review loop",
+        "strictReactionF1": "8 of 8 task(s) skipped: no reference reaction set (status skipped_no_reference; micro true positives 0) — the corpus annotates compound names, not structures",
+        "connectivityF1": "8 of 8 task(s) skipped: no reference reaction set (status skipped_no_reference; micro true positives 0) — the corpus annotates compound names, not structures",
+        "reactionRecall": "8 of 8 task(s) skipped: no reference reaction set (status skipped_no_reference; micro true positives 0) — the corpus annotates compound names, not structures",
+        "failedReactionRecall": "no gold experiment in this corpus has a failed/not-reported yield (total 0), so the recall denominator is zero"
+      },
+      "preflight": {
+        "checked": true,
+        "path": "benchmark/reports/runtime-preflight.json",
+        "sha256": "6519cb305822270f7f671b6b9fc1c4a880e74f0445810af283e11f8d3d6fd8d2",
+        "satisfied": true,
+        "reason": null,
+        "runnable": true,
+        "unconfirmedTools": [],
+        "requirements": [
+          {
+            "requirement": "dshCli",
+            "satisfied": true,
+            "detail": "0.2.2-rc.5"
+          },
+          {
+            "requirement": "modelRoute",
+            "satisfied": true,
+            "detail": {
+              "mounted": true,
+              "credentialReady": true,
+              "provider": "opencode-go",
+              "model": "deepseek-v4.1-flash"
+            }
+          },
+          {
+            "requirement": "fixedTools",
+            "satisfied": true,
+            "detail": {
+              "declared": [
+                "chemdata_chem",
+                "chemdata_normalize",
+                "chemdata_render",
+                "chemdata_rgroup",
+                "chemdata_document",
+                "chemdata_ocsr",
+                "chemdata_import",
+                "chemdata_review",
+                "chemdata_export",
+                "chemdata_task"
+              ],
+              "unconfirmed": []
+            }
+          },
+          {
+            "requirement": "chemdataBundle (skill)",
+            "satisfied": true,
+            "detail": "chemdata row present and enabled in the composed profile"
+          }
+        ]
+      }
+    },
+    "B02-S": {
+      "status": "blocked",
+      "blockingReason": "The ChemData Host tools are registered as one plugin bundle (`ctx.tools.register` over createToolDefinitions in src/index.js); this DSH build has no per-tool enable/allowlist config (verified: plugin Config exposes only pythonPath/chemdataRoot/workspaceRoot/projectId/ocsr*Env/maxConcurrency/timeoutMs/feedbackThreshold, and the installed @deepseek-ai/dsh-tool-* set has no tool-filter plugin). Disabling one row in the profile disables the skill and every tool together. Running this cell would require adding a tool-gating feature, which V0.1.1 explicitly excludes. The achieved ablation is the partial 2x2: B00 (no tools, no skill), B01 (general tools, no skill), B02 (skill + ChemData tools).",
+      "runId": null
+    },
+    "B03": {
+      "status": "blocked",
+      "blockingReason": "no live run for this arm in the V0.1.1 run set",
+      "runId": null
+    },
+    "B04": {
+      "status": "blocked",
+      "blockingReason": "The validated tool registry is empty: benchmark/tool-registry/validated.json can only be populated by a B03 run whose generated tools then pass the regression suite, and no such run exists (B03 is runnable but not executed in V0.1.1).",
+      "runId": null
+    },
+    "B05": {
+      "status": "blocked",
+      "blockingReason": "No human-reviewed ReviewEvent corpus exists yet: the ChemData Workbench review loop has not been exercised on a real run (no imported package has human_confirmed records), so the feedback compiler has no input. V0.1.1 records the VRPH metric definition and the blocked status instead of fabricating an evolved skill.",
+      "runId": null
+    }
+  },
+  "toolCapability": {
+    "chemdata_chem": {
+      "responded": true,
+      "operationalOk": true,
+      "status": "ok",
+      "error": null,
+      "durationSeconds": 10.717
+    },
+    "chemdata_normalize": {
+      "responded": true,
+      "operationalOk": true,
+      "status": "ok",
+      "error": null,
+      "durationSeconds": 10.789
+    },
+    "chemdata_render": {
+      "responded": true,
+      "operationalOk": true,
+      "status": "ok",
+      "error": null,
+      "durationSeconds": 13.066
+    },
+    "chemdata_rgroup": {
+      "responded": true,
+      "operationalOk": true,
+      "status": "ok",
+      "error": null,
+      "durationSeconds": 11.317
+    },
+    "chemdata_document": {
+      "responded": true,
+      "operationalOk": true,
+      "status": "ok",
+      "error": null,
+      "durationSeconds": 5.854
+    },
+    "chemdata_ocsr": {
+      "responded": true,
+      "operationalOk": true,
+      "status": "ok",
+      "error": null,
+      "durationSeconds": 7.919
+    },
+    "chemdata_import": {
+      "responded": true,
+      "operationalOk": false,
+      "status": "tool_error",
+      "error": "immutable_baseline: machine baseline for p05/B02-p05-r1 already exists and is immutable",
+      "durationSeconds": 12.502
+    },
+    "chemdata_review": {
+      "responded": true,
+      "operationalOk": true,
+      "status": "ok",
+      "error": null,
+      "durationSeconds": 13.794
+    },
+    "chemdata_export": {
+      "responded": true,
+      "operationalOk": true,
+      "status": "ok",
+      "error": null,
+      "durationSeconds": 12.848
+    },
+    "chemdata_task": {
+      "responded": true,
+      "operationalOk": true,
+      "status": "ok",
+      "error": null,
+      "durationSeconds": 8.595
+    }
+  },
+  "preflight": {
+    "path": "benchmark/reports/runtime-preflight.json",
+    "sha256": "6519cb305822270f7f671b6b9fc1c4a880e74f0445810af283e11f8d3d6fd8d2",
+    "environment": {
+      "platform": "Windows-11-10.0.26200-SP0",
+      "python": {
+        "executable": "E:\\Anaconda\\python.exe",
+        "version": "3.12.7"
+      },
+      "rdkit": {
+        "available": true,
+        "version": "2026.03.3",
+        "error": null
+      },
+      "node": null,
+      "git": "\\Git\\cmd\\git.EXE",
+      "dshCli": {
+        "path": "C:\\Users\\彭扬超\\AppData\\Local\\Programs\\DeepSeek Harness\\resources\\runtime\\cli\\bin\\dsh.cmd",
+        "available": true,
+        "version": "0.2.2-rc.5",
+        "error": null
+      },
+      "chemdataPython": null,
+      "dshHome": "C:\\Users\\彭扬超\\.dsh",
+      "dshProfile": "desktop"
+    },
+    "profileRows": {
+      "credentials": {
+        "name": "@deepseek-ai/dsh-credentials-local",
+        "disabled": false
+      },
+      "llm-pi-ai": {
+        "name": "@deepseek-ai/dsh-llm-pi-ai",
+        "disabled": false
+      },
+      "agent-default-model": {
+        "name": "@deepseek-ai/dsh-agent-default-model",
+        "disabled": false
+      },
+      "chemdata": {
+        "name": "dsh-plugin-chemdata",
+        "disabled": false
+      },
+      "sandbox-policy": {
+        "name": "@deepseek-ai/dsh-sandbox-policy",
+        "disabled": false
+      },
+      "tools": {
+        "name": "@deepseek-ai/dsh-tools",
+        "disabled": false
+      },
+      "tool-executor-native": {
+        "name": "@deepseek-ai/dsh-tool-executor-native",
+        "disabled": false
+      }
+    },
+    "credentials": {
+      "needed": [
+        "OPENCODE_GO_API_KEY"
+      ],
+      "storePath": "C:\\Users\\彭扬超\\.dsh\\.credentials.yaml",
+      "storePresent": true,
+      "refsPresentInStore": [
+        "OPENCODE_GO_API_KEY"
+      ],
+      "refsPresentInEnv": [],
+      "ready": true
+    },
+    "capabilityGates": [
+      {
+        "configId": "B00",
+        "configRef": "benchmark/configs/B00.json",
+        "mode": "live",
+        "declaredBlocked": false,
+        "declaredTools": [],
+        "unconfirmedTools": [],
+        "requirements": [
+          {
+            "requirement": "dshCli",
+            "satisfied": true,
+            "detail": "0.2.2-rc.5"
+          },
+          {
+            "requirement": "directRoute",
+            "satisfied": true,
+            "detail": {
+              "baseURL": "https://opencode.ai/inference/go/v1",
+              "model": "deepseek-v4.1-flash",
+              "apiKeyRef": "OPENCODE_GO_API_KEY",
+              "apiKeyPresent": true
+            }
+          }
+        ],
+        "satisfied": true,
+        "runnable": true
+      },
+      {
+        "configId": "B01",
+        "configRef": "benchmark/configs/B01.json",
+        "mode": "live",
+        "declaredBlocked": false,
+        "declaredTools": [],
+        "unconfirmedTools": [],
+        "requirements": [
+          {
+            "requirement": "dshCli",
+            "satisfied": true,
+            "detail": "0.2.2-rc.5"
+          },
+          {
+            "requirement": "modelRoute",
+            "satisfied": true,
+            "detail": {
+              "mounted": true,
+              "credentialReady": true,
+              "provider": "opencode-go",
+              "model": "deepseek-v4.1-flash"
+            }
+          },
+          {
+            "requirement": "generalTools",
+            "satisfied": true,
+            "detail": {
+              "tools": {
+                "name": "@deepseek-ai/dsh-tools",
+                "disabled": false
+              },
+              "tool-executor-native": {
+                "name": "@deepseek-ai/dsh-tool-executor-native",
+                "disabled": false
+              }
+            }
+          }
+        ],
+        "satisfied": true,
+        "runnable": true
+      },
+      {
+        "configId": "B02-S",
+        "configRef": "benchmark/configs/B02-S.json",
+        "mode": "live",
+        "declaredBlocked": true,
+        "declaredTools": [
+          "chemdata_task"
+        ],
+        "unconfirmedTools": [],
+        "requirements": [
+          {
+            "requirement": "config.status",
+            "satisfied": false,
+            "detail": "The ChemData Host tools are registered as one plugin bundle (`ctx.tools.register` over createToolDefinitions in src/index.js); this DSH build has no per-tool enable/allowlist config (verified: plugin Config exposes only pythonPath/chemdataRoot/workspaceRoot/projectId/ocsr*Env/maxConcurrency/timeoutMs/feedbackThreshold, and the installed @deepseek-ai/dsh-tool-* set has no tool-filter plugin). Disabling one row in the profile disables the skill and every tool together. Running this cell would require adding a tool-gating feature, which V0.1.1 explicitly excludes. The achieved ablation is the partial 2x2: B00 (no tools, no skill), B01 (general tools, no skill), B02 (skill + ChemData tools)."
+          },
+          {
+            "requirement": "dshCli",
+            "satisfied": true,
+            "detail": "0.2.2-rc.5"
+          },
+          {
+            "requirement": "modelRoute",
+            "satisfied": true,
+            "detail": {
+              "mounted": true,
+              "credentialReady": true,
+              "provider": "opencode-go",
+              "model": "deepseek-v4.1-flash"
+            }
+          },
+          {
+            "requirement": "chemdataBundle (skill)",
+            "satisfied": true,
+            "detail": "chemdata row present and enabled in the composed profile"
+          }
+        ],
+        "satisfied": true,
+        "runnable": false
+      },
+      {
+        "configId": "B02",
+        "configRef": "benchmark/configs/B02.json",
+        "mode": "live",
+        "declaredBlocked": false,
+        "declaredTools": [
+          "chemdata_chem",
+          "chemdata_normalize",
+          "chemdata_render",
+          "chemdata_rgroup",
+          "chemdata_document",
+          "chemdata_ocsr",
+          "chemdata_import",
+          "chemdata_review",
+          "chemdata_export",
+          "chemdata_task"
+        ],
+        "unconfirmedTools": [],
+        "requirements": [
+          {
+            "requirement": "dshCli",
+            "satisfied": true,
+            "detail": "0.2.2-rc.5"
+          },
+          {
+            "requirement": "modelRoute",
+            "satisfied": true,
+            "detail": {
+              "mounted": true,
+              "credentialReady": true,
+              "provider": "opencode-go",
+              "model": "deepseek-v4.1-flash"
+            }
+          },
+          {
+            "requirement": "fixedTools",
+            "satisfied": true,
+            "detail": {
+              "declared": [
+                "chemdata_chem",
+                "chemdata_normalize",
+                "chemdata_render",
+                "chemdata_rgroup",
+                "chemdata_document",
+                "chemdata_ocsr",
+                "chemdata_import",
+                "chemdata_review",
+                "chemdata_export",
+                "chemdata_task"
+              ],
+              "unconfirmed": []
+            }
+          },
+          {
+            "requirement": "chemdataBundle (skill)",
+            "satisfied": true,
+            "detail": "chemdata row present and enabled in the composed profile"
+          }
+        ],
+        "satisfied": true,
+        "runnable": true
+      },
+      {
+        "configId": "B03",
+        "configRef": "benchmark/configs/B03.json",
+        "mode": "live",
+        "declaredBlocked": false,
+        "declaredTools": [
+          "chemdata_chem",
+          "chemdata_normalize",
+          "chemdata_render",
+          "chemdata_rgroup",
+          "chemdata_document",
+          "chemdata_ocsr",
+          "chemdata_import",
+          "chemdata_review",
+          "chemdata_export",
+          "chemdata_task"
+        ],
+        "unconfirmedTools": [],
+        "requirements": [
+          {
+            "requirement": "dshCli",
+            "satisfied": true,
+            "detail": "0.2.2-rc.5"
+          },
+          {
+            "requirement": "modelRoute",
+            "satisfied": true,
+            "detail": {
+              "mounted": true,
+              "credentialReady": true,
+              "provider": "opencode-go",
+              "model": "deepseek-v4.1-flash"
+            }
+          },
+          {
+            "requirement": "fixedTools",
+            "satisfied": true,
+            "detail": {
+              "declared": [
+                "chemdata_chem",
+                "chemdata_normalize",
+                "chemdata_render",
+                "chemdata_rgroup",
+                "chemdata_document",
+                "chemdata_ocsr",
+                "chemdata_import",
+                "chemdata_review",
+                "chemdata_export",
+                "chemdata_task"
+              ],
+              "unconfirmed": []
+            }
+          },
+          {
+            "requirement": "chemdataBundle (skill)",
+            "satisfied": true,
+            "detail": "chemdata row present and enabled in the composed profile"
+          },
+          {
+            "requirement": "generatedTools",
+            "satisfied": true,
+            "detail": "permission flag only; unverified by design (measured in the run itself)"
+          }
+        ],
+        "satisfied": true,
+        "runnable": true
+      },
+      {
+        "configId": "B04",
+        "configRef": "benchmark/configs/B04.json",
+        "mode": "live",
+        "declaredBlocked": true,
+        "declaredTools": [
+          "chemdata_chem",
+          "chemdata_normalize",
+          "chemdata_render",
+          "chemdata_rgroup",
+          "chemdata_document",
+          "chemdata_ocsr",
+          "chemdata_import",
+          "chemdata_review",
+          "chemdata_export",
+          "chemdata_task"
+        ],
+        "unconfirmedTools": [],
+        "requirements": [
+          {
+            "requirement": "config.status",
+            "satisfied": false,
+            "detail": "The validated tool registry is empty: benchmark/tool-registry/validated.json can only be populated by a B03 run whose generated tools then pass the regression suite, and no such run exists (B03 is runnable but not executed in V0.1.1)."
+          },
+          {
+            "requirement": "dshCli",
+            "satisfied": true,
+            "detail": "0.2.2-rc.5"
+          },
+          {
+            "requirement": "modelRoute",
+            "satisfied": true,
+            "detail": {
+              "mounted": true,
+              "credentialReady": true,
+              "provider": "opencode-go",
+              "model": "deepseek-v4.1-flash"
+            }
+          },
+          {
+            "requirement": "fixedTools",
+            "satisfied": true,
+            "detail": {
+              "declared": [
+                "chemdata_chem",
+                "chemdata_normalize",
+                "chemdata_render",
+                "chemdata_rgroup",
+                "chemdata_document",
+                "chemdata_ocsr",
+                "chemdata_import",
+                "chemdata_review",
+                "chemdata_export",
+                "chemdata_task"
+              ],
+              "unconfirmed": []
+            }
+          },
+          {
+            "requirement": "chemdataBundle (skill)",
+            "satisfied": true,
+            "detail": "chemdata row present and enabled in the composed profile"
+          },
+          {
+            "requirement": "generatedTools",
+            "satisfied": true,
+            "detail": "permission flag only; unverified by design (measured in the run itself)"
+          },
+          {
+            "requirement": "validatedToolReuse",
+            "satisfied": false,
+            "detail": "benchmark/tool-registry/validated.json"
+          }
+        ],
+        "satisfied": false,
+        "runnable": false
+      },
+      {
+        "configId": "B05",
+        "configRef": "benchmark/configs/B05.json",
+        "mode": "live",
+        "declaredBlocked": true,
+        "declaredTools": [
+          "chemdata_chem",
+          "chemdata_normalize",
+          "chemdata_render",
+          "chemdata_rgroup",
+          "chemdata_document",
+          "chemdata_ocsr",
+          "chemdata_import",
+          "chemdata_review",
+          "chemdata_export",
+          "chemdata_task"
+        ],
+        "unconfirmedTools": [],
+        "requirements": [
+          {
+            "requirement": "config.status",
+            "satisfied": false,
+            "detail": "No human-reviewed ReviewEvent corpus exists yet: the ChemData Workbench review loop has not been exercised on a real run (no imported package has human_confirmed records), so the feedback compiler has no input. V0.1.1 records the VRPH metric definition and the blocked status instead of fabricating an evolved skill."
+          },
+          {
+            "requirement": "dshCli",
+            "satisfied": true,
+            "detail": "0.2.2-rc.5"
+          },
+          {
+            "requirement": "modelRoute",
+            "satisfied": true,
+            "detail": {
+              "mounted": true,
+              "credentialReady": true,
+              "provider": "opencode-go",
+              "model": "deepseek-v4.1-flash"
+            }
+          },
+          {
+            "requirement": "fixedTools",
+            "satisfied": true,
+            "detail": {
+              "declared": [
+                "chemdata_chem",
+                "chemdata_normalize",
+                "chemdata_render",
+                "chemdata_rgroup",
+                "chemdata_document",
+                "chemdata_ocsr",
+                "chemdata_import",
+                "chemdata_review",
+                "chemdata_export",
+                "chemdata_task"
+              ],
+              "unconfirmed": []
+            }
+          },
+          {
+            "requirement": "chemdataBundle (skill)",
+            "satisfied": true,
+            "detail": "chemdata row present and enabled in the composed profile"
+          },
+          {
+            "requirement": "generatedTools",
+            "satisfied": true,
+            "detail": "permission flag only; unverified by design (measured in the run itself)"
+          },
+          {
+            "requirement": "validatedToolReuse",
+            "satisfied": false,
+            "detail": "benchmark/tool-registry/validated.json"
+          },
+          {
+            "requirement": "humanFeedback",
+            "satisfied": false,
+            "detail": "needs a human-reviewed run corpus; never auto-satisfied by preflight"
+          }
+        ],
+        "satisfied": false,
+        "runnable": false
+      }
+    ]
+  },
+  "referenceOnly": [
+    {
+      "method": "RxnMiner · DeepSeek V4.1 Flash 1017",
+      "benchmark": "chemrxn-bench-rxnminer (public snapshot, 603 figures)",
+      "reactionF1": 73.4747,
+      "moleculeF1": 91.31,
+      "source": "https://huggingface.co/datasets/UniParser/RxnMiner-Benchmark"
+    }
+  ],
+  "reproduceCommands": [
+    "# 1. compose the benchmark profile (idempotent; needs a machine with the DSH desktop app)",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/benchmark/apply-headless-profile.ps1 -Force",
+    "dsh plugin --profile headless add 'link:<repo>'   # one-time: link the ChemData bundle",
+    "# 2. prove the capabilities before claiming them",
+    "python benchmark/preflight.py",
+    "# 3. build the real corpus from the locked public tag (local-only artefacts, gitignored)",
+    "python benchmark/datasets/chemu.py --source <extracted ReactionSeek v1.0.1-nc test_data> --out benchmark/fixtures/chemu",
+    "python benchmark/datasets/registry.py",
+    "# 4. run the real arms",
+    "python benchmark/run.py --config benchmark/configs/B00.json --run-id B00-chemu-dev-r4",
+    "python benchmark/run.py --config benchmark/configs/B01.json --run-id B01-chemu-dev",
+    "python benchmark/run.py --config benchmark/configs/B02.json --run-id B02-chemu-dev",
+    "# 5. score both lines independently",
+    "python benchmark/score.py --run B02-chemu-dev",
+    "python benchmark/score_official.py --run B02-chemu-dev",
+    "# 6. close the loop",
+    "python benchmark/errors.py --out ERROR_ANALYSIS.jsonl",
+    "python -m pytest tests/regression -q --junitxml=benchmark/reports/pytest-junit.xml",
+    "python benchmark/report_v011.py"
+  ],
+  "artefacts": [
+    [
+      "BENCHMARK_V011_REPORT.md",
+      "this report"
+    ],
+    [
+      "DATASET_REGISTRY.json",
+      "every dataset source with origin, revision, hashes, licence, access status"
+    ],
+    [
+      "CAPABILITY_REPORT.json",
+      "per-arm measured capability, tool probe facts, blocked claims"
+    ],
+    [
+      "ABLATION_REPORT.json",
+      "achieved comparison cells, deltas, blocked cells"
+    ],
+    [
+      "ERROR_ANALYSIS.jsonl",
+      "one ErrorTicket per evidenced discrepancy, with attribution and target"
+    ],
+    [
+      "REGRESSION_REPORT.json",
+      "test outcomes and ticket->revision->test closure"
+    ],
+    [
+      "benchmark/reports/runtime-preflight.json",
+      "measured runtime capability facts"
+    ],
+    [
+      "benchmark/runs/<runId>/",
+      "raw packages, predictions, run.json, scores.json"
+    ]
+  ],
+  "limitations": [
+    "ChEMU dev tier is 8 documents / 23 condition fields / 8 yields: directional evidence, not a ranking.",
+    "Structure metrics are blocked on this corpus (annotations carry names, not structures); do not read the empty reaction-F1 row as a zero.",
+    "B01 was measured with a DSH agent that has general tools; its per-task wall time is environment-bound and not comparable to B00's single call on cost.",
+    "ChemRxn-Bench stays gated: no sample, no score, no official-scorer run. The public leaderboard numbers are context only.",
+    "RxnMiner code is unlicensed; the official scorer is not vendored. The independent protocol scorer is our reimplementation and is labelled `official: false`.",
+    "The release tier (16 documents) was reserved and only executed after the configuration freeze; a release-tier number that exists is reported as generalisation, never used for iteration.",
+    "Contract projection is reported next to raw validity everywhere; a reader must not compare projected scores across arms without the raw-validity column.",
+    "Deeper Workbench items (benchmark failure viewer, VRPH) are specified in docs/WORKBENCH_BENCHMARK.md but not implemented in V0.1.1; VRPH remains blocked with no human review events."
+  ],
+  "keyFinding": "giving a model tools improved condition accuracy by +0.4783 (B00 0.1739 -> B01 0.6522) and fixed raw contract validity (0/8 -> 8/8); mounting the ChemData skill + fixed tools on top of general tools added nothing measurable (B01 0.6522 -> B02 0.6087, delta -0.0435). On this corpus the product's fixed tools did not beat a general agent with file access and Python, which is exactly the kind of negative result the benchmark exists to surface; the dev tier is too small for a significance claim."
+}

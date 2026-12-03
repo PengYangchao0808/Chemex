@@ -1,0 +1,882 @@
+{
+  "schemaVersion": "runtime-preflight/0.1.0",
+  "generatedAt": "2026-12-03T06:51:22Z",
+  "generatedBy": "benchmark/preflight.py",
+  "profile": "headless",
+  "environment": {
+    "platform": "Windows-11-10.0.26200-SP0",
+    "python": {
+      "executable": "E:\\Anaconda\\python.exe",
+      "version": "3.12.7"
+    },
+    "rdkit": {
+      "available": true,
+      "version": "2026.03.3",
+      "error": null
+    },
+    "node": null,
+    "git": "\\Git\\cmd\\git.EXE",
+    "dshCli": {
+      "path": "C:\\Users\\彭扬超\\AppData\\Local\\Programs\\DeepSeek Harness\\resources\\runtime\\cli\\bin\\dsh.cmd",
+      "available": true,
+      "version": "0.2.2-rc.5",
+      "error": null
+    },
+    "chemdataPython": null,
+    "dshHome": "C:\\Users\\彭扬超\\.dsh",
+    "dshProfile": "desktop"
+  },
+  "profileComposition": {
+    "profile": "headless",
+    "composed": true,
+    "rows": {
+      "credentials": {
+        "name": "@deepseek-ai/dsh-credentials-local",
+        "disabled": false
+      },
+      "llm-pi-ai": {
+        "name": "@deepseek-ai/dsh-llm-pi-ai",
+        "disabled": false
+      },
+      "agent-default-model": {
+        "name": "@deepseek-ai/dsh-agent-default-model",
+        "disabled": false
+      },
+      "chemdata": {
+        "name": "dsh-plugin-chemdata",
+        "disabled": false
+      },
+      "sandbox-policy": {
+        "name": "@deepseek-ai/dsh-sandbox-policy",
+        "disabled": false
+      },
+      "tools": {
+        "name": "@deepseek-ai/dsh-tools",
+        "disabled": false
+      },
+      "tool-executor-native": {
+        "name": "@deepseek-ai/dsh-tool-executor-native",
+        "disabled": false
+      }
+    },
+    "modelRouteMounted": true,
+    "credentialStoreEnabled": true,
+    "chemdataMounted": true,
+    "agentDefaultModel": {
+      "provider": "opencode-go",
+      "model": "deepseek-v4.1-flash",
+      "reasoningEffort": "low"
+    },
+    "providerApiKeyRefs": {
+      "OPENCODE_GO_API_KEY": true,
+      "opencode-go": false
+    },
+    "errors": []
+  },
+  "credentials": {
+    "needed": [
+      "OPENCODE_GO_API_KEY"
+    ],
+    "storePath": "C:\\Users\\彭扬超\\.dsh\\.credentials.yaml",
+    "storePresent": true,
+    "refsPresentInStore": [
+      "OPENCODE_GO_API_KEY"
+    ],
+    "refsPresentInEnv": [],
+    "ready": true
+  },
+  "probeInputs": {
+    "pdf": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\Phobol研究和行文思路.pdf",
+    "image": "shots/zh-deck.png",
+    "package": "benchmark/fixtures/nitrone-3plus2/paper-p05.review-package.json",
+    "folder": "benchmark/fixtures/nitrone-3plus2",
+    "exportPaper": "p05"
+  },
+  "tools": {
+    "chemdata_chem": {
+      "tool": "chemdata_chem",
+      "status": "ok",
+      "ok": true,
+      "responded": true,
+      "error": null,
+      "durationSeconds": 10.717,
+      "envelope": {
+        "ok": true,
+        "atomCount": 4,
+        "canonicalSmiles": "CC(=O)O",
+        "charge": 0,
+        "formula": "C2H4O2",
+        "input": "OC(=O)C",
+        "molecularWeight": 60.052,
+        "stereoPresent": false,
+        "warnings": []
+      }
+    },
+    "chemdata_normalize": {
+      "tool": "chemdata_normalize",
+      "status": "ok",
+      "ok": true,
+      "responded": true,
+      "error": null,
+      "durationSeconds": 10.789,
+      "envelope": {
+        "ok": true,
+        "measure": {
+          "operator": "<",
+          "raw": "<10%",
+          "unit": "%",
+          "value": 10
+        },
+        "parsed": true,
+        "warnings": []
+      }
+    },
+    "chemdata_render": {
+      "tool": "chemdata_render",
+      "status": "ok",
+      "ok": true,
+      "responded": true,
+      "error": null,
+      "durationSeconds": 13.066,
+      "envelope": {
+        "ok": true,
+        "kind": "molecule",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" version=\"1.1\" width=\"320px\" height=\"240px\" viewBox=\"0 0 320 240\" preserveAspectRatio=\"xMidYMid meet\" data-atom-count=\"3\" data-highlight=\"\" data-kind=\"molecule\" data-smiles=\"CCO\" data-tool=\"chemdata-render\"><path class='bond-0 atom-0 atom-1' d='M 23.0,146.5 L 140.2,78.8' style='fill:none;fill-rule:evenodd;stroke:currentColor;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-1 atom-1 atom-2' d='M 140.2,78.8 L 240.0,136.4' style='fill:none;fill-rule:evenodd;stroke:currentColor;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path d='M 134.4,82.2 L 140.2,78.8 L 145.2,81.7' style='fill:none;stroke:currentColor;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' />\n<path class='atom-2' d='M 244.4 146.5\nQ 244.4 139.7, 247.8 135.9\nQ 251.2 132.1, 257.4 132.1\nQ 263.7 132.1, 267.1 135.9\nQ 270.4 139.7, 270.4 146.5\nQ 270.4 153.4, 267.0 157.3\nQ 263.6 161.2, 257.4 161.2\nQ 251.2 161.2, 247.8 157.3\nQ 244.4 153.5, 244.4 146.5\nM 257.4 158.0\nQ 261.8 158.0, 264.1 155.1\nQ 266.4 152.2, 266.4 146.5\nQ 266.4 141.0, 264.1 138.2\nQ 261.8 135.3, 257.4 135.3\nQ 253.1 135.3, 250.8 138.1\nQ 248.4 140.9, 248.4 146.5\nQ 248.4 152.3, 250.8 155.1\nQ 253.1 158.0, 257.4 158.0\n' fill='currentColor'/>\n<path class='atom-2' d='M 274.8 132.5\nL 278.7 132.5\nL 278.7 144.5\nL 293.2 144.5\nL 293.2 132.5\nL 297.0 132.5\nL 297.0 160.8\nL 293.2 160.8\nL 293.2 147.7\nL 278.7 147.7\nL 278.7 160.8\nL 274.8 160.8\nL 274.8 132.5\n' fill='currentColor'/></svg>",
+        "width": 320,
+        "height": 240,
+        "sha256": "26d960c57f2e81c8c5dcc566958159492918bbfb1156580d42dc3479e4303273",
+        "warnings": [],
+        "sanitized": true
+      }
+    },
+    "chemdata_rgroup": {
+      "tool": "chemdata_rgroup",
+      "status": "ok",
+      "ok": true,
+      "responded": true,
+      "error": null,
+      "durationSeconds": 11.317,
+      "envelope": {
+        "ok": true,
+        "dummies": [
+          {
+            "bondType": "SINGLE",
+            "index": 6,
+            "isotope": null,
+            "label": "R1",
+            "mapNumber": 1,
+            "neighborCount": 1,
+            "neighborIndices": [
+              5
+            ],
+            "neighborSymbols": [
+              "C"
+            ]
+          }
+        ],
+        "dummyCount": 1,
+        "duplicateLabels": [],
+        "input": "c1ccccc1[*:1]",
+        "labels": [
+          "R1"
+        ],
+        "warnings": []
+      }
+    },
+    "chemdata_document": {
+      "tool": "chemdata_document",
+      "status": "ok",
+      "ok": true,
+      "responded": true,
+      "error": null,
+      "durationSeconds": 5.854,
+      "envelope": {
+        "ok": true,
+        "bytes": 232557,
+        "encrypted": false,
+        "pages": 4,
+        "pdf": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\Phobol研究和行文思路.pdf",
+        "provider": "pypdf",
+        "sha256": "d76a53470401ef269cdf7d93400e9f9bcd4abb3d675cad0f0494b55b9d672760",
+        "warnings": []
+      }
+    },
+    "chemdata_ocsr": {
+      "tool": "chemdata_ocsr",
+      "status": "ok",
+      "ok": true,
+      "responded": true,
+      "error": null,
+      "durationSeconds": 7.919,
+      "envelope": {
+        "ok": true,
+        "configured": false,
+        "dryRun": true,
+        "endpoint": "<$CHEMDATA_OCSR_ENDPOINT>",
+        "image": {
+          "bytes": 151800,
+          "format": "PNG",
+          "mode": "RGB",
+          "name": "zh-deck.png",
+          "path": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\dsh-plugin-chemdata\\shots\\zh-deck.png",
+          "sha256": "20160615426002e49a975984f83385a0a700fe1e6b9357306ca39971a9a3d09f",
+          "size": [
+            1100,
+            1611
+          ]
+        },
+        "missingEnv": [
+          "CHEMDATA_OCSR_ENDPOINT",
+          "CHEMDATA_OCSR_KEY"
+        ],
+        "molecules": [],
+        "provider": "uniparser",
+        "request": {
+          "endpoint": "<$CHEMDATA_OCSR_ENDPOINT>",
+          "image": {
+            "base64": "<omitted in dry-run: 151800 bytes, sha256=20160615426002e49a975984f83385a0a700fe1e6b9357306ca39971a9a3d09f>",
+            "bytes": 151800,
+            "format": "PNG",
+            "name": "zh-deck.png",
+            "path": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\dsh-plugin-chemdata\\shots\\zh-deck.png",
+            "sha256": "20160615426002e49a975984f83385a0a700fe1e6b9357306ca39971a9a3d09f",
+            "size": [
+              1100,
+              1611
+            ]
+          },
+          "options": {
+            "includeBoundingBox": true,
+            "includeConfidence": true,
+            "output": "smiles"
+          },
+          "provider": "uniparser"
+        },
+        "response": null,
+        "warnings": [
+          "provider_not_configured"
+        ]
+      }
+    },
+    "chemdata_import": {
+      "tool": "chemdata_import",
+      "status": "tool_error",
+      "ok": false,
+      "responded": true,
+      "error": "immutable_baseline: machine baseline for p05/B02-p05-r1 already exists and is immutable",
+      "durationSeconds": 12.502,
+      "envelope": {
+        "ok": false,
+        "error": {
+          "code": "immutable_baseline",
+          "message": "machine baseline for p05/B02-p05-r1 already exists and is immutable",
+          "details": {
+            "paperId": "p05",
+            "runId": "B02-p05-r1",
+            "revision": 1
+          }
+        }
+      }
+    },
+    "chemdata_review": {
+      "tool": "chemdata_review",
+      "status": "ok",
+      "ok": true,
+      "responded": true,
+      "error": null,
+      "durationSeconds": 13.794,
+      "envelope": {
+        "ok": true,
+        "stats": {
+          "paperId": "p05",
+          "runId": "B02-p05-r1",
+          "revision": 1,
+          "total": 14,
+          "verified": 0,
+          "rejected": 0,
+          "pending": 14,
+          "verifiedPerHour": null,
+          "humanReviewMs": 0,
+          "humanEventCount": 0,
+          "errorCategories": {},
+          "remainingMs": null,
+          "confirmations": []
+        }
+      }
+    },
+    "chemdata_export": {
+      "tool": "chemdata_export",
+      "status": "ok",
+      "ok": true,
+      "responded": true,
+      "error": null,
+      "durationSeconds": 12.848,
+      "envelope": {
+        "ok": true,
+        "format": "experiments",
+        "paperId": "p05",
+        "runId": "B02-p05-r1",
+        "revision": 1,
+        "outDir": "C:\\Users\\彭扬超\\AppData\\Local\\Temp\\chemdata-workspace\\exports\\p05\\B02-p05-r1\\r1",
+        "manifestPath": "C:\\Users\\彭扬超\\AppData\\Local\\Temp\\chemdata-workspace\\exports\\p05\\B02-p05-r1\\r1\\manifest.json",
+        "manifest": {
+          "paperId": "p05",
+          "runId": "B02-p05-r1",
+          "revision": 1,
+          "generatedAt": "2026-12-03T06:51:04.491Z",
+          "generator": {
+            "name": "dsh-plugin-chemdata",
+            "version": "0.1.0"
+          },
+          "contract": "review-package/0.1.0",
+          "files": [
+            {
+              "name": "p05__B02-p05-r1__r1.experiments.jsonl",
+              "path": "C:\\Users\\彭扬超\\AppData\\Local\\Temp\\chemdata-workspace\\exports\\p05\\B02-p05-r1\\r1\\p05__B02-p05-r1__r1.experiments.jsonl",
+              "sha256": "f37f6929eabe32b58657b41b9b587c2b607fae6876ef7116343cd944eb7b88ca",
+              "bytes": 5470,
+              "format": "experiments",
+              "rows": 14,
+              "paperId": "p05",
+              "runId": "B02-p05-r1",
+              "revision": 1
+            },
+            {
+              "name": "p05__B02-p05-r1__r1.experiments.csv",
+              "path": "C:\\Users\\彭扬超\\AppData\\Local\\Temp\\chemdata-workspace\\exports\\p05\\B02-p05-r1\\r1\\p05__B02-p05-r1__r1.experiments.csv",
+              "sha256": "044ad05334317b8a5667edb5c63bd0d7c446266657d5e1ecdd22ec310f742828",
+              "bytes": 2935,
+              "format": "experiments",
+              "rows": 14,
+              "paperId": "p05",
+              "runId": "B02-p05-r1",
+              "revision": 1
+            }
+          ]
+        },
+        "files": [
+          {
+            "name": "p05__B02-p05-r1__r1.experiments.jsonl",
+            "path": "C:\\Users\\彭扬超\\AppData\\Local\\Temp\\chemdata-workspace\\exports\\p05\\B02-p05-r1\\r1\\p05__B02-p05-r1__r1.experiments.jsonl",
+            "format": "experiments",
+            "sha256": "f37f6929eabe32b58657b41b9b587c2b607fae6876ef7116343cd944eb7b88ca",
+            "bytes": 5470,
+            "rows": 14
+          },
+          {
+            "name": "p05__B02-p05-r1__r1.experiments.csv",
+            "path": "C:\\Users\\彭扬超\\AppData\\Local\\Temp\\chemdata-workspace\\exports\\p05\\B02-p05-r1\\r1\\p05__B02-p05-r1__r1.experiments.csv",
+            "format": "experiments",
+            "sha256": "044ad05334317b8a5667edb5c63bd0d7c446266657d5e1ecdd22ec310f742828",
+            "bytes": 2935,
+            "rows": 14
+          }
+        ],
+        "job": {
+          "id": "job_20261203T065104491Z_experiments",
+          "paperId": "p05",
+          "runId": "B02-p05-r1",
+          "revision": 1,
+          "format": "experiments",
+          "outDir": "C:\\Users\\彭扬超\\AppData\\Local\\Temp\\chemdata-workspace\\exports\\p05\\B02-p05-r1\\r1",
+          "manifestPath": "C:\\Users\\彭扬超\\AppData\\Local\\Temp\\chemdata-workspace\\exports\\p05\\B02-p05-r1\\r1\\manifest.json",
+          "status": "completed",
+          "createdAt": "2026-12-03T06:51:04.491Z",
+          "error": null
+        }
+      }
+    },
+    "chemdata_task": {
+      "tool": "chemdata_task",
+      "status": "ok",
+      "ok": true,
+      "responded": true,
+      "error": null,
+      "durationSeconds": 8.595,
+      "envelope": {
+        "ok": true,
+        "taskSpec": {
+          "schemaVersion": "0.1.0",
+          "taskId": "task_preflight-p05_20261203",
+          "kind": "extract_text",
+          "goal": "Preflight probe: build a TaskSpec from this folder and report it verbatim.",
+          "paperId": "preflight-p05",
+          "inputs": [
+            {
+              "role": "manifest",
+              "path": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\dsh-plugin-chemdata\\benchmark\\fixtures\\nitrone-3plus2\\gold-seed.json",
+              "sha256": "6e0a99b910b2ec28536f79c5b7b937be255c186ecdc0f37931e381a526940fce"
+            },
+            {
+              "role": "manifest",
+              "path": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\dsh-plugin-chemdata\\benchmark\\fixtures\\nitrone-3plus2\\paper-p05.review-package.json",
+              "sha256": "310f4436fffa82326b603a479dfbb4306d65657fe3ebfbd95ade6f4fbbe8d3e2"
+            },
+            {
+              "role": "manifest",
+              "path": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\dsh-plugin-chemdata\\benchmark\\fixtures\\nitrone-3plus2\\papers.json",
+              "sha256": "c6b84a0fc2183e968e932393ffba2ad74df126260198eab8ffdbd3ccdf9f5d8e"
+            },
+            {
+              "role": "manifest",
+              "path": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\dsh-plugin-chemdata\\benchmark\\fixtures\\nitrone-3plus2\\split.json",
+              "sha256": "2af3bc0471cd7bf1dd0def3e62ca0960f9a2538923459b0712300f61c6255508"
+            }
+          ],
+          "constraints": {
+            "requireEvidence": true,
+            "allowNetwork": false
+          },
+          "output": {
+            "contract": "review-package/0.1.0"
+          }
+        },
+        "source": "folder",
+        "files": 4
+      }
+    }
+  },
+  "summary": {
+    "toolsProbed": 10,
+    "toolsAvailable": [
+      "chemdata_chem",
+      "chemdata_document",
+      "chemdata_export",
+      "chemdata_import",
+      "chemdata_normalize",
+      "chemdata_ocsr",
+      "chemdata_render",
+      "chemdata_review",
+      "chemdata_rgroup",
+      "chemdata_task"
+    ],
+    "toolsOperationalOk": [
+      "chemdata_chem",
+      "chemdata_document",
+      "chemdata_export",
+      "chemdata_normalize",
+      "chemdata_ocsr",
+      "chemdata_render",
+      "chemdata_review",
+      "chemdata_rgroup",
+      "chemdata_task"
+    ],
+    "toolsUnconfirmed": [],
+    "modelRouteReady": true,
+    "chemdataBundleMounted": true,
+    "runnableConfigs": [
+      "B00",
+      "B01",
+      "B02",
+      "B03"
+    ],
+    "blockedConfigs": [
+      "B04",
+      "B05"
+    ]
+  },
+  "capabilityGates": [
+    {
+      "configId": "B00",
+      "configRef": "benchmark/configs/B00.json",
+      "mode": "live",
+      "declaredBlocked": false,
+      "declaredTools": [],
+      "unconfirmedTools": [],
+      "requirements": [
+        {
+          "requirement": "dshCli",
+          "satisfied": true,
+          "detail": "0.2.2-rc.5"
+        },
+        {
+          "requirement": "directRoute",
+          "satisfied": true,
+          "detail": {
+            "baseURL": "https://opencode.ai/inference/go/v1",
+            "model": "deepseek-v4.1-flash",
+            "apiKeyRef": "OPENCODE_GO_API_KEY",
+            "apiKeyPresent": true
+          }
+        }
+      ],
+      "satisfied": true,
+      "runnable": true
+    },
+    {
+      "configId": "B01",
+      "configRef": "benchmark/configs/B01.json",
+      "mode": "live",
+      "declaredBlocked": false,
+      "declaredTools": [],
+      "unconfirmedTools": [],
+      "requirements": [
+        {
+          "requirement": "dshCli",
+          "satisfied": true,
+          "detail": "0.2.2-rc.5"
+        },
+        {
+          "requirement": "modelRoute",
+          "satisfied": true,
+          "detail": {
+            "mounted": true,
+            "credentialReady": true,
+            "provider": "opencode-go",
+            "model": "deepseek-v4.1-flash"
+          }
+        },
+        {
+          "requirement": "generalTools",
+          "satisfied": true,
+          "detail": {
+            "tools": {
+              "name": "@deepseek-ai/dsh-tools",
+              "disabled": false
+            },
+            "tool-executor-native": {
+              "name": "@deepseek-ai/dsh-tool-executor-native",
+              "disabled": false
+            }
+          }
+        }
+      ],
+      "satisfied": true,
+      "runnable": true
+    },
+    {
+      "configId": "B02-S",
+      "configRef": "benchmark/configs/B02-S.json",
+      "mode": "live",
+      "declaredBlocked": true,
+      "declaredTools": [
+        "chemdata_task"
+      ],
+      "unconfirmedTools": [],
+      "requirements": [
+        {
+          "requirement": "config.status",
+          "satisfied": false,
+          "detail": "The ChemData Host tools are registered as one plugin bundle (`ctx.tools.register` over createToolDefinitions in src/index.js); this DSH build has no per-tool enable/allowlist config (verified: plugin Config exposes only pythonPath/chemdataRoot/workspaceRoot/projectId/ocsr*Env/maxConcurrency/timeoutMs/feedbackThreshold, and the installed @deepseek-ai/dsh-tool-* set has no tool-filter plugin). Disabling one row in the profile disables the skill and every tool together. Running this cell would require adding a tool-gating feature, which V0.1.1 explicitly excludes. The achieved ablation is the partial 2x2: B00 (no tools, no skill), B01 (general tools, no skill), B02 (skill + ChemData tools)."
+        },
+        {
+          "requirement": "dshCli",
+          "satisfied": true,
+          "detail": "0.2.2-rc.5"
+        },
+        {
+          "requirement": "modelRoute",
+          "satisfied": true,
+          "detail": {
+            "mounted": true,
+            "credentialReady": true,
+            "provider": "opencode-go",
+            "model": "deepseek-v4.1-flash"
+          }
+        },
+        {
+          "requirement": "chemdataBundle (skill)",
+          "satisfied": true,
+          "detail": "chemdata row present and enabled in the composed profile"
+        }
+      ],
+      "satisfied": true,
+      "runnable": false
+    },
+    {
+      "configId": "B02",
+      "configRef": "benchmark/configs/B02.json",
+      "mode": "live",
+      "declaredBlocked": false,
+      "declaredTools": [
+        "chemdata_chem",
+        "chemdata_normalize",
+        "chemdata_render",
+        "chemdata_rgroup",
+        "chemdata_document",
+        "chemdata_ocsr",
+        "chemdata_import",
+        "chemdata_review",
+        "chemdata_export",
+        "chemdata_task"
+      ],
+      "unconfirmedTools": [],
+      "requirements": [
+        {
+          "requirement": "dshCli",
+          "satisfied": true,
+          "detail": "0.2.2-rc.5"
+        },
+        {
+          "requirement": "modelRoute",
+          "satisfied": true,
+          "detail": {
+            "mounted": true,
+            "credentialReady": true,
+            "provider": "opencode-go",
+            "model": "deepseek-v4.1-flash"
+          }
+        },
+        {
+          "requirement": "fixedTools",
+          "satisfied": true,
+          "detail": {
+            "declared": [
+              "chemdata_chem",
+              "chemdata_normalize",
+              "chemdata_render",
+              "chemdata_rgroup",
+              "chemdata_document",
+              "chemdata_ocsr",
+              "chemdata_import",
+              "chemdata_review",
+              "chemdata_export",
+              "chemdata_task"
+            ],
+            "unconfirmed": []
+          }
+        },
+        {
+          "requirement": "chemdataBundle (skill)",
+          "satisfied": true,
+          "detail": "chemdata row present and enabled in the composed profile"
+        }
+      ],
+      "satisfied": true,
+      "runnable": true
+    },
+    {
+      "configId": "B03",
+      "configRef": "benchmark/configs/B03.json",
+      "mode": "live",
+      "declaredBlocked": false,
+      "declaredTools": [
+        "chemdata_chem",
+        "chemdata_normalize",
+        "chemdata_render",
+        "chemdata_rgroup",
+        "chemdata_document",
+        "chemdata_ocsr",
+        "chemdata_import",
+        "chemdata_review",
+        "chemdata_export",
+        "chemdata_task"
+      ],
+      "unconfirmedTools": [],
+      "requirements": [
+        {
+          "requirement": "dshCli",
+          "satisfied": true,
+          "detail": "0.2.2-rc.5"
+        },
+        {
+          "requirement": "modelRoute",
+          "satisfied": true,
+          "detail": {
+            "mounted": true,
+            "credentialReady": true,
+            "provider": "opencode-go",
+            "model": "deepseek-v4.1-flash"
+          }
+        },
+        {
+          "requirement": "fixedTools",
+          "satisfied": true,
+          "detail": {
+            "declared": [
+              "chemdata_chem",
+              "chemdata_normalize",
+              "chemdata_render",
+              "chemdata_rgroup",
+              "chemdata_document",
+              "chemdata_ocsr",
+              "chemdata_import",
+              "chemdata_review",
+              "chemdata_export",
+              "chemdata_task"
+            ],
+            "unconfirmed": []
+          }
+        },
+        {
+          "requirement": "chemdataBundle (skill)",
+          "satisfied": true,
+          "detail": "chemdata row present and enabled in the composed profile"
+        },
+        {
+          "requirement": "generatedTools",
+          "satisfied": true,
+          "detail": "permission flag only; unverified by design (measured in the run itself)"
+        }
+      ],
+      "satisfied": true,
+      "runnable": true
+    },
+    {
+      "configId": "B04",
+      "configRef": "benchmark/configs/B04.json",
+      "mode": "live",
+      "declaredBlocked": true,
+      "declaredTools": [
+        "chemdata_chem",
+        "chemdata_normalize",
+        "chemdata_render",
+        "chemdata_rgroup",
+        "chemdata_document",
+        "chemdata_ocsr",
+        "chemdata_import",
+        "chemdata_review",
+        "chemdata_export",
+        "chemdata_task"
+      ],
+      "unconfirmedTools": [],
+      "requirements": [
+        {
+          "requirement": "config.status",
+          "satisfied": false,
+          "detail": "The validated tool registry is empty: benchmark/tool-registry/validated.json can only be populated by a B03 run whose generated tools then pass the regression suite, and no such run exists (B03 is runnable but not executed in V0.1.1)."
+        },
+        {
+          "requirement": "dshCli",
+          "satisfied": true,
+          "detail": "0.2.2-rc.5"
+        },
+        {
+          "requirement": "modelRoute",
+          "satisfied": true,
+          "detail": {
+            "mounted": true,
+            "credentialReady": true,
+            "provider": "opencode-go",
+            "model": "deepseek-v4.1-flash"
+          }
+        },
+        {
+          "requirement": "fixedTools",
+          "satisfied": true,
+          "detail": {
+            "declared": [
+              "chemdata_chem",
+              "chemdata_normalize",
+              "chemdata_render",
+              "chemdata_rgroup",
+              "chemdata_document",
+              "chemdata_ocsr",
+              "chemdata_import",
+              "chemdata_review",
+              "chemdata_export",
+              "chemdata_task"
+            ],
+            "unconfirmed": []
+          }
+        },
+        {
+          "requirement": "chemdataBundle (skill)",
+          "satisfied": true,
+          "detail": "chemdata row present and enabled in the composed profile"
+        },
+        {
+          "requirement": "generatedTools",
+          "satisfied": true,
+          "detail": "permission flag only; unverified by design (measured in the run itself)"
+        },
+        {
+          "requirement": "validatedToolReuse",
+          "satisfied": false,
+          "detail": "benchmark/tool-registry/validated.json"
+        }
+      ],
+      "satisfied": false,
+      "runnable": false
+    },
+    {
+      "configId": "B05",
+      "configRef": "benchmark/configs/B05.json",
+      "mode": "live",
+      "declaredBlocked": true,
+      "declaredTools": [
+        "chemdata_chem",
+        "chemdata_normalize",
+        "chemdata_render",
+        "chemdata_rgroup",
+        "chemdata_document",
+        "chemdata_ocsr",
+        "chemdata_import",
+        "chemdata_review",
+        "chemdata_export",
+        "chemdata_task"
+      ],
+      "unconfirmedTools": [],
+      "requirements": [
+        {
+          "requirement": "config.status",
+          "satisfied": false,
+          "detail": "No human-reviewed ReviewEvent corpus exists yet: the ChemData Workbench review loop has not been exercised on a real run (no imported package has human_confirmed records), so the feedback compiler has no input. V0.1.1 records the VRPH metric definition and the blocked status instead of fabricating an evolved skill."
+        },
+        {
+          "requirement": "dshCli",
+          "satisfied": true,
+          "detail": "0.2.2-rc.5"
+        },
+        {
+          "requirement": "modelRoute",
+          "satisfied": true,
+          "detail": {
+            "mounted": true,
+            "credentialReady": true,
+            "provider": "opencode-go",
+            "model": "deepseek-v4.1-flash"
+          }
+        },
+        {
+          "requirement": "fixedTools",
+          "satisfied": true,
+          "detail": {
+            "declared": [
+              "chemdata_chem",
+              "chemdata_normalize",
+              "chemdata_render",
+              "chemdata_rgroup",
+              "chemdata_document",
+              "chemdata_ocsr",
+              "chemdata_import",
+              "chemdata_review",
+              "chemdata_export",
+              "chemdata_task"
+            ],
+            "unconfirmed": []
+          }
+        },
+        {
+          "requirement": "chemdataBundle (skill)",
+          "satisfied": true,
+          "detail": "chemdata row present and enabled in the composed profile"
+        },
+        {
+          "requirement": "generatedTools",
+          "satisfied": true,
+          "detail": "permission flag only; unverified by design (measured in the run itself)"
+        },
+        {
+          "requirement": "validatedToolReuse",
+          "satisfied": false,
+          "detail": "benchmark/tool-registry/validated.json"
+        },
+        {
+          "requirement": "humanFeedback",
+          "satisfied": false,
+          "detail": "needs a human-reviewed run corpus; never auto-satisfied by preflight"
+        }
+      ],
+      "satisfied": false,
+      "runnable": false
+    }
+  ],
+  "notes": [
+    "A tool is available only when a real model call returned that tool's own JSON envelope.",
+    "A tool that answered {\"ok\":false,...} is still available: that is a real capability answer (for example chemdata_ocsr without a configured OCSR provider, or a probe operation that hit a business rule).",
+    "toolsOperationalOk additionally requires the probe operation itself to succeed.",
+    "Credentials are reported by presence only; values are never read into this report.",
+    "Unconfirmed is not the same as broken: a skipped probe leaves a config non-runnable by design."
+  ]
+}

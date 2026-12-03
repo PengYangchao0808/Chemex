@@ -5,7 +5,7 @@
   "mode": "live",
   "status": "blocked",
   "executable": false,
-  "blockedBy": "same two verified blockers as B03, and the validated tool registry is empty: it can only be populated by at least one successful B03 run (which is itself blocked).",
+  "blockedBy": "The validated tool registry is empty: benchmark/tool-registry/validated.json can only be populated by a B03 run whose generated tools then pass the regression suite, and no such run exists (B03 is runnable but not executed in V0.1.1).",
   "runner": {
     "type": "dsh",
     "cliPath": null,
@@ -34,8 +34,25 @@
       "chemdata_task"
     ]
   },
-  "model": { "provider": "deepseek", "modelId": "deepseek-v4.1-flash", "temperature": 0, "reasoningEffort": "default" },
-  "execution": { "budgetTokens": 300000, "timeoutSeconds": 2400, "retries": 0, "concurrency": 2 },
-  "manifests": ["benchmark/manifests/dev.json"],
-  "outputs": { "keepRaw": true, "writePredictions": true, "requireContractValid": true, "keepGeneratedTools": true }
+  "model": {
+    "provider": "opencode-go",
+    "modelId": "deepseek-v4.1-flash",
+    "temperature": 0,
+    "reasoningEffort": "low"
+  },
+  "execution": {
+    "budgetTokens": 300000,
+    "timeoutSeconds": 2400,
+    "retries": 0,
+    "concurrency": 2
+  },
+  "manifests": [
+    "benchmark/manifests/chemu-dev.json"
+  ],
+  "outputs": {
+    "keepRaw": true,
+    "writePredictions": true,
+    "requireContractValid": true,
+    "keepGeneratedTools": true
+  }
 }
