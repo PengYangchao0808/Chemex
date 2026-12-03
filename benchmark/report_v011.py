@@ -625,7 +625,10 @@ def main(argv: list[str] | None = None) -> int:
         {"criterion": "Runtime preflight constrains capability claims",
          "status": "met", "evidence": "benchmark/preflight.py + run.py gate"},
         {"criterion": "Dataset integration with provenance, hashes, licences, access status",
-         "status": "met", "evidence": "DATASET_REGISTRY.json (4 sources, 2 blocked with verbatim evidence)"},
+         "status": "met",
+         "evidence": "DATASET_REGISTRY.json: " + ", ".join(
+             f"{dataset.get('datasetId')}={(dataset.get('access') or {}).get('status')}" for dataset in registry.get("datasets") or []
+         ) + "; blocked/gated entries carry verbatim evidence and enable steps"},
         {"criterion": "Official scorer and local strict scorer reported independently",
          "status": "met", "evidence": "benchmark/scorers/official_protocol.py + benchmark/score_official.py; scores.json and scores-official.json are separate"},
         {"criterion": "No synthetic fixture presented as agent capability",

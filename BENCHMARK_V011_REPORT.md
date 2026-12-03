@@ -1,6 +1,6 @@
 # ChemEx V0.1.1 — External Benchmark & Agent Validation
 
-Generated **2026-12-03T07:48:08Z** by `benchmark/report_v011.py` from the run artefacts on disk. Every number below is derived from a named run directory; nothing is typed by hand.
+Generated **2026-12-03T07:49:20Z** by `benchmark/report_v011.py` from the run artefacts on disk. Every number below is derived from a named run directory; nothing is typed by hand.
 
 ## 1. What this report is, and what it is not
 
@@ -18,7 +18,7 @@ Generated **2026-12-03T07:48:08Z** by `benchmark/report_v011.py` from the run ar
 | Credible real evaluation result obtained | met | live arms on real annotated text; structure-F1 line blocked without structures |
 | Repeatable error -> Skill/Tool revision loop | met | REV-001..REV-004 in REGRESSION_REPORT.json, each traceable to tickets in ERROR_ANALYSIS.jsonl and to a test |
 | Runtime preflight constrains capability claims | met | benchmark/preflight.py + run.py gate |
-| Dataset integration with provenance, hashes, licences, access status | met | DATASET_REGISTRY.json (4 sources, 2 blocked with verbatim evidence) |
+| Dataset integration with provenance, hashes, licences, access status | met | DATASET_REGISTRY.json: reactionseek-chemu-chemU=available, chemrxn-bench-rxnminer=blocked, rxnminer-silver-dataset=streaming, rph-3plus2-local=available; blocked/gated entries carry verbatim evidence and enable steps |
 | Official scorer and local strict scorer reported independently | met | benchmark/scorers/official_protocol.py + benchmark/score_official.py; scores.json and scores-official.json are separate |
 | No synthetic fixture presented as agent capability | met | fixture runs excluded by notAModelResult in errors.py and in every capability aggregate |
 

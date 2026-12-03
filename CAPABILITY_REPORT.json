@@ -1,6 +1,6 @@
 {
   "schemaVersion": "chemex-v011-report/1.0.0",
-  "generatedAt": "2026-12-03T07:48:08Z",
+  "generatedAt": "2026-12-03T07:49:20Z",
   "generatedBy": "benchmark/report_v011.py",
   "headline": {
     "realModelRuns": 3,
@@ -45,7 +45,7 @@
     {
       "criterion": "Dataset integration with provenance, hashes, licences, access status",
       "status": "met",
-      "evidence": "DATASET_REGISTRY.json (4 sources, 2 blocked with verbatim evidence)"
+      "evidence": "DATASET_REGISTRY.json: reactionseek-chemu-chemU=available, chemrxn-bench-rxnminer=blocked, rxnminer-silver-dataset=streaming, rph-3plus2-local=available; blocked/gated entries carry verbatim evidence and enable steps"
     },
     {
       "criterion": "Official scorer and local strict scorer reported independently",
