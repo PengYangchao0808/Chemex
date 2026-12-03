@@ -1,0 +1,191 @@
+{
+  "baselineArm": {
+    "answerParsed": true,
+    "chemistryValidation": {
+      "A": {
+        "expansions": 4,
+        "silverExampleRecall": 0.0,
+        "validRate": 1.0
+      },
+      "B": {
+        "expansions": 0,
+        "silverExampleRecall": 0.0,
+        "validRate": null
+      }
+    },
+    "errorKind": "rate_limited",
+    "runId": "v014-B02-B03base",
+    "status": "ok",
+    "taskId": null,
+    "toolCallCount": 74,
+    "toolCommandCount": 2,
+    "toolFiles": [
+      {
+        "bytes": 4608,
+        "path": "tools/markush_expand.py",
+        "sha256": "f0f955e287aa540cf69d4fd51d838632ccce9e9fbbeb0b5c25cdea02a9f13828"
+      },
+      {
+        "bytes": 6,
+        "path": "tools/probe.txt",
+        "sha256": "25be323556dad377abb57fe7ec8c4b99a6527f488dda28d0c9b686528659c909"
+      }
+    ],
+    "wallTimeSeconds": 1094.697
+  },
+  "closedLoopVerified": true,
+  "comparison": {
+    "accuracy": {
+      "accuracyGainMeasured": false,
+      "baselineExpansionsFigureA": 4,
+      "baselineSilverRecallA": 0.0,
+      "baselineValidRateFigureA": 1.0,
+      "note": "No accuracy gain is claimed: both arms produced valid structures with 0 silver-example recall on figure A, and figure B had no variable position so reuse produced no new expansions.",
+      "toolArmExpansionsFigureA": 3,
+      "toolArmSilverRecallA": 0.0,
+      "toolArmValidRateFigureA": 1.0
+    },
+    "efficiency": {
+      "efficiencyGainMeasured": true,
+      "note": "Wall-time comparison uses the successful attempt of each arm; the baseline needed two extra rate-limit retries before its successful attempt.",
+      "wallTimeBaselineArm": 1094.697,
+      "wallTimeSavedSeconds": 511.13099999999986,
+      "wallTimeToolArm": 583.566
+    },
+    "verdict": "closed_loop_verified_with_efficiency_gain_no_accuracy_gain"
+  },
+  "design": {
+    "failuresKeepLogs": "raw events, stderr and the workspace are preserved for every run",
+    "figures": [
+      "019d6770",
+      "0043840e"
+    ],
+    "generatedToolsWorkspace": "tmp/v014-workspaces/<runId>/<taskId>/tools/ (inside the isolated task workspace, never the repository)",
+    "pairedBaseline": "same inputs/schema/model/budget; helper tool optional, no reuse requirement",
+    "problem": "complex Markush scope extraction over two figures: extract templates + R-groups, enumerate concrete products, validate every structure with a generated reusable tool"
+  },
+  "efficiency": {
+    "baselineArm": {
+      "toolCallCount": 74,
+      "wallTimeSeconds": 1094.697
+    },
+    "toolArm": {
+      "toolCallCount": 83,
+      "wallTimeSeconds": 583.566
+    },
+    "toolCallDelta": 9,
+    "wallTimeDeltaSeconds": -511.13099999999986
+  },
+  "generatedAt": "2026-12-03T17:25:43.144235Z",
+  "schemaVersion": "chemex-v014-b03-autonomous-tool/1.0.0",
+  "status": "closed_loop_verified",
+  "toolArm": {
+    "answerParsed": true,
+    "chemistryValidation": {
+      "perFigure": {
+        "A": {
+          "dummyResolvedRate": 1.0,
+          "expansions": 3,
+          "formulaMatchesComputedRate": 1.0,
+          "massMatchesComputedRate": 0.6666666666666666,
+          "silverExamplePrecision": 0.0,
+          "silverExampleRecall": 0.0,
+          "validRate": 1.0
+        },
+        "B": {
+          "dummyResolvedRate": null,
+          "expansions": 0,
+          "formulaMatchesComputedRate": null,
+          "massMatchesComputedRate": null,
+          "silverExamplePrecision": null,
+          "silverExampleRecall": 0.0,
+          "validRate": null
+        }
+      },
+      "valid": true
+    },
+    "claimedTool": {
+      "invocations": [
+        {
+          "command": "python tools/scope_extract.py --figure A",
+          "figure": "A"
+        },
+        {
+          "command": "python tools/scope_extract.py --figure B",
+          "figure": "B"
+        }
+      ],
+      "path": "tools/scope_extract.py",
+      "purpose": "Reusable RDKit Markush enumerator that substitutes R-groups, validates every template and expansion, and computes formula and molecular weight.",
+      "sha256": "9c2774991f4072e2719ad345a3f2ec3feec0176e440049a8f1962f1e9ccea482"
+    },
+    "errorKind": "rate_limited",
+    "runId": "v014-B03",
+    "sameToolReused": true,
+    "silverConsistency": {
+      "A": {
+        "agentExamples": 3,
+        "precision": 0.0,
+        "recall": 0.0,
+        "silverExamples": 5
+      },
+      "B": {
+        "agentExamples": 0,
+        "precision": null,
+        "recall": 0.0,
+        "silverExamples": 3
+      }
+    },
+    "status": "ok",
+    "taskId": null,
+    "toolCallCount": 83,
+    "toolCommandCount": 2,
+    "toolExecutedForFigureA": true,
+    "toolExecutedForFigureB": true,
+    "toolFiles": [
+      {
+        "bytes": 7880,
+        "path": "tools/scope_extract.py",
+        "sha256": "9c2774991f4072e2719ad345a3f2ec3feec0176e440049a8f1962f1e9ccea482"
+      }
+    ],
+    "toolGenerated": true,
+    "validationDetail": [
+      {
+        "computedFormula": "C25H22N2",
+        "computedMass": 350.1783,
+        "dummyAtoms": 0,
+        "formulasMatch": true,
+        "massesMatch": true,
+        "reportedFormula": "C25H22N2",
+        "reportedMass": 350.465,
+        "smiles": "CC(/C=C/c1ccc(C)cc1)=C\\c1cn(-c2ccccn2)c2ccccc12",
+        "valid": true
+      },
+      {
+        "computedFormula": "C24H19FN2",
+        "computedMass": 354.1532,
+        "dummyAtoms": 0,
+        "formulasMatch": true,
+        "massesMatch": true,
+        "reportedFormula": "C24H19FN2",
+        "reportedMass": 354.428,
+        "smiles": "CC(/C=C/c1ccccc1F)=C\\c1cn(-c2ccccn2)c2ccccc12",
+        "valid": true
+      },
+      {
+        "computedFormula": "C25H21BrN2",
+        "computedMass": 428.0888,
+        "dummyAtoms": 0,
+        "formulasMatch": true,
+        "massesMatch": false,
+        "reportedFormula": "C25H21BrN2",
+        "reportedMass": 429.361,
+        "smiles": "CC(/C=C/c1ccc(C)cc1)=C\\c1cn(-c2ccccn2)c2ccc(Br)cc12",
+        "valid": true
+      }
+    ],
+    "wallTimeSeconds": 583.566
+  },
+  "track": "B03"
+}

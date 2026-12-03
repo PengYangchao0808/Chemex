@@ -1,0 +1,3644 @@
+{
+  "armMeans": {
+    "conditionTokenF1": {
+      "B01": {
+        "endToEnd": {
+          "mean": 0.03796296296296296,
+          "n": 20
+        },
+        "endToEndMean": 0.03796296296296296,
+        "pairedCompleteCase": {
+          "mean": 0.04218106995884774,
+          "n": 18
+        }
+      },
+      "B02": {
+        "endToEnd": {
+          "mean": 0.8554694078599046,
+          "n": 20
+        },
+        "endToEndMean": 0.8554694078599046,
+        "pairedCompleteCase": {
+          "mean": 0.8753078890751076,
+          "n": 18
+        }
+      },
+      "B02-S": {
+        "endToEnd": {
+          "mean": 0.17658582552199573,
+          "n": 20
+        },
+        "endToEndMean": 0.17658582552199573,
+        "pairedCompleteCase": {
+          "mean": 0.1449244215201662,
+          "n": 18
+        }
+      },
+      "B02-T": {
+        "endToEnd": {
+          "mean": 0.8804326417104946,
+          "n": 20
+        },
+        "endToEndMean": 0.8804326417104946,
+        "pairedCompleteCase": {
+          "mean": 0.8797969523279,
+          "n": 18
+        }
+      }
+    },
+    "exampleCountRecall": {
+      "B01": {
+        "endToEnd": {
+          "mean": 0.0,
+          "n": 20
+        },
+        "endToEndMean": 0.0,
+        "pairedCompleteCase": {
+          "mean": 0.0,
+          "n": 18
+        }
+      },
+      "B02": {
+        "endToEnd": {
+          "mean": 0.85,
+          "n": 20
+        },
+        "endToEndMean": 0.85,
+        "pairedCompleteCase": {
+          "mean": 0.8333333333333334,
+          "n": 18
+        }
+      },
+      "B02-S": {
+        "endToEnd": {
+          "mean": 0.2,
+          "n": 20
+        },
+        "endToEndMean": 0.2,
+        "pairedCompleteCase": {
+          "mean": 0.16666666666666666,
+          "n": 18
+        }
+      },
+      "B02-T": {
+        "endToEnd": {
+          "mean": 0.8333333333333334,
+          "n": 20
+        },
+        "endToEndMean": 0.8333333333333334,
+        "pairedCompleteCase": {
+          "mean": 0.8240740740740741,
+          "n": 18
+        }
+      }
+    },
+    "markushAgreement": {
+      "B01": {
+        "endToEnd": {
+          "mean": 0.35,
+          "n": 20
+        },
+        "endToEndMean": 0.35,
+        "pairedCompleteCase": {
+          "mean": 0.3888888888888889,
+          "n": 18
+        }
+      },
+      "B02": {
+        "endToEnd": {
+          "mean": 0.65,
+          "n": 20
+        },
+        "endToEndMean": 0.65,
+        "pairedCompleteCase": {
+          "mean": 0.6666666666666666,
+          "n": 18
+        }
+      },
+      "B02-S": {
+        "endToEnd": {
+          "mean": 0.45,
+          "n": 20
+        },
+        "endToEndMean": 0.45,
+        "pairedCompleteCase": {
+          "mean": 0.4444444444444444,
+          "n": 18
+        }
+      },
+      "B02-T": {
+        "endToEnd": {
+          "mean": 0.65,
+          "n": 20
+        },
+        "endToEndMean": 0.65,
+        "pairedCompleteCase": {
+          "mean": 0.6666666666666666,
+          "n": 18
+        }
+      }
+    },
+    "productSmilesSetF1": {
+      "B01": {
+        "endToEnd": {
+          "mean": 0.0,
+          "n": 20
+        },
+        "endToEndMean": 0.0,
+        "pairedCompleteCase": {
+          "mean": 0.0,
+          "n": 18
+        }
+      },
+      "B02": {
+        "endToEnd": {
+          "mean": 0.18892857142857142,
+          "n": 20
+        },
+        "endToEndMean": 0.18892857142857142,
+        "pairedCompleteCase": {
+          "mean": 0.16269841269841268,
+          "n": 18
+        }
+      },
+      "B02-S": {
+        "endToEnd": {
+          "mean": 0.03666666666666667,
+          "n": 20
+        },
+        "endToEndMean": 0.03666666666666667,
+        "pairedCompleteCase": {
+          "mean": 0.040740740740740744,
+          "n": 18
+        }
+      },
+      "B02-T": {
+        "endToEnd": {
+          "mean": 0.16035714285714286,
+          "n": 20
+        },
+        "endToEndMean": 0.16035714285714286,
+        "pairedCompleteCase": {
+          "mean": 0.1253968253968254,
+          "n": 18
+        }
+      }
+    },
+    "stereoAgreement": {
+      "B01": {
+        "endToEnd": {
+          "mean": 0.2,
+          "n": 20
+        },
+        "endToEndMean": 0.2,
+        "pairedCompleteCase": {
+          "mean": 0.2222222222222222,
+          "n": 18
+        }
+      },
+      "B02": {
+        "endToEnd": {
+          "mean": 0.4,
+          "n": 20
+        },
+        "endToEndMean": 0.4,
+        "pairedCompleteCase": {
+          "mean": 0.4444444444444444,
+          "n": 18
+        }
+      },
+      "B02-S": {
+        "endToEnd": {
+          "mean": 0.3,
+          "n": 20
+        },
+        "endToEndMean": 0.3,
+        "pairedCompleteCase": {
+          "mean": 0.3333333333333333,
+          "n": 18
+        }
+      },
+      "B02-T": {
+        "endToEnd": {
+          "mean": 0.6,
+          "n": 20
+        },
+        "endToEndMean": 0.6,
+        "pairedCompleteCase": {
+          "mean": 0.6111111111111112,
+          "n": 18
+        }
+      }
+    },
+    "taskScore": {
+      "B01": {
+        "endToEnd": {
+          "mean": 0.08466049382716048,
+          "n": 20
+        },
+        "endToEndMean": 0.08466049382716048,
+        "pairedCompleteCase": {
+          "mean": 0.09406721536351165,
+          "n": 18
+        }
+      },
+      "B02": {
+        "endToEnd": {
+          "mean": 0.5957892134792963,
+          "n": 20
+        },
+        "endToEndMean": 0.5957892134792963,
+        "pairedCompleteCase": {
+          "mean": 0.5999153654043463,
+          "n": 18
+        }
+      },
+      "B02-S": {
+        "endToEnd": {
+          "mean": 0.1897385106028723,
+          "n": 20
+        },
+        "endToEndMean": 0.1897385106028723,
+        "pairedCompleteCase": {
+          "mean": 0.1726439291598866,
+          "n": 18
+        }
+      },
+      "B02-T": {
+        "endToEnd": {
+          "mean": 0.5951878476924899,
+          "n": 20
+        },
+        "endToEndMean": 0.5951878476924899,
+        "pairedCompleteCase": {
+          "mean": 0.5944466113962137,
+          "n": 18
+        }
+      }
+    },
+    "templateCountExact": {
+      "B01": {
+        "endToEnd": {
+          "mean": 0.05,
+          "n": 20
+        },
+        "endToEndMean": 0.05,
+        "pairedCompleteCase": {
+          "mean": 0.05555555555555555,
+          "n": 18
+        }
+      },
+      "B02": {
+        "endToEnd": {
+          "mean": 0.65,
+          "n": 20
+        },
+        "endToEndMean": 0.65,
+        "pairedCompleteCase": {
+          "mean": 0.6111111111111112,
+          "n": 18
+        }
+      },
+      "B02-S": {
+        "endToEnd": {
+          "mean": 0.2,
+          "n": 20
+        },
+        "endToEndMean": 0.2,
+        "pairedCompleteCase": {
+          "mean": 0.16666666666666666,
+          "n": 18
+        }
+      },
+      "B02-T": {
+        "endToEnd": {
+          "mean": 0.65,
+          "n": 20
+        },
+        "endToEndMean": 0.65,
+        "pairedCompleteCase": {
+          "mean": 0.6111111111111112,
+          "n": 18
+        }
+      }
+    },
+    "verifiedConditionKeywordRecall": {
+      "B01": {
+        "endToEnd": {
+          "mean": 0.02,
+          "n": 20
+        },
+        "endToEndMean": 0.02,
+        "pairedCompleteCase": {
+          "mean": 0.022222222222222223,
+          "n": 18
+        }
+      },
+      "B02": {
+        "endToEnd": {
+          "mean": 0.3803373015873016,
+          "n": 20
+        },
+        "endToEndMean": 0.3803373015873016,
+        "pairedCompleteCase": {
+          "mean": 0.39481922398589064,
+          "n": 18
+        }
+      },
+      "B02-S": {
+        "endToEnd": {
+          "mean": 0.06517857142857143,
+          "n": 20
+        },
+        "endToEndMean": 0.06517857142857143,
+        "pairedCompleteCase": {
+          "mean": 0.061309523809523814,
+          "n": 18
+        }
+      },
+      "B02-T": {
+        "endToEnd": {
+          "mean": 0.3803373015873016,
+          "n": 20
+        },
+        "endToEndMean": 0.3803373015873016,
+        "pairedCompleteCase": {
+          "mean": 0.39481922398589064,
+          "n": 18
+        }
+      }
+    },
+    "verifiedHasMarkushExact": {
+      "B01": {
+        "endToEnd": {
+          "mean": 0.35,
+          "n": 20
+        },
+        "endToEndMean": 0.35,
+        "pairedCompleteCase": {
+          "mean": 0.3333333333333333,
+          "n": 18
+        }
+      },
+      "B02": {
+        "endToEnd": {
+          "mean": 0.95,
+          "n": 20
+        },
+        "endToEndMean": 0.95,
+        "pairedCompleteCase": {
+          "mean": 0.9444444444444444,
+          "n": 18
+        }
+      },
+      "B02-S": {
+        "endToEnd": {
+          "mean": 0.4,
+          "n": 20
+        },
+        "endToEndMean": 0.4,
+        "pairedCompleteCase": {
+          "mean": 0.3888888888888889,
+          "n": 18
+        }
+      },
+      "B02-T": {
+        "endToEnd": {
+          "mean": 0.95,
+          "n": 20
+        },
+        "endToEndMean": 0.95,
+        "pairedCompleteCase": {
+          "mean": 0.9444444444444444,
+          "n": 18
+        }
+      }
+    },
+    "verifiedRGroupLabelRecall": {
+      "B01": {
+        "endToEnd": {
+          "mean": 0.05,
+          "n": 20
+        },
+        "endToEndMean": 0.05,
+        "pairedCompleteCase": {
+          "mean": 0.07692307692307693,
+          "n": 13
+        }
+      },
+      "B02": {
+        "endToEnd": {
+          "mean": 0.6083333333333333,
+          "n": 20
+        },
+        "endToEndMean": 0.6083333333333333,
+        "pairedCompleteCase": {
+          "mean": 0.8589743589743589,
+          "n": 13
+        }
+      },
+      "B02-S": {
+        "endToEnd": {
+          "mean": 0.15,
+          "n": 20
+        },
+        "endToEndMean": 0.15,
+        "pairedCompleteCase": {
+          "mean": 0.15384615384615385,
+          "n": 13
+        }
+      },
+      "B02-T": {
+        "endToEnd": {
+          "mean": 0.6083333333333333,
+          "n": 20
+        },
+        "endToEndMean": 0.6083333333333333,
+        "pairedCompleteCase": {
+          "mean": 0.8589743589743589,
+          "n": 13
+        }
+      }
+    },
+    "verifiedReactionCountExact": {
+      "B01": {
+        "endToEnd": {
+          "mean": 0.05,
+          "n": 20
+        },
+        "endToEndMean": 0.05,
+        "pairedCompleteCase": {
+          "mean": 0.05555555555555555,
+          "n": 18
+        }
+      },
+      "B02": {
+        "endToEnd": {
+          "mean": 0.85,
+          "n": 20
+        },
+        "endToEndMean": 0.85,
+        "pairedCompleteCase": {
+          "mean": 0.8888888888888888,
+          "n": 18
+        }
+      },
+      "B02-S": {
+        "endToEnd": {
+          "mean": 0.2,
+          "n": 20
+        },
+        "endToEndMean": 0.2,
+        "pairedCompleteCase": {
+          "mean": 0.17647058823529413,
+          "n": 17
+        }
+      },
+      "B02-T": {
+        "endToEnd": {
+          "mean": 0.85,
+          "n": 20
+        },
+        "endToEndMean": 0.85,
+        "pairedCompleteCase": {
+          "mean": 0.8888888888888888,
+          "n": 18
+        }
+      }
+    },
+    "verifiedYieldRecall": {
+      "B01": {
+        "endToEnd": {
+          "mean": 0.0,
+          "n": 20
+        },
+        "endToEndMean": 0.0,
+        "pairedCompleteCase": {
+          "mean": 0.0,
+          "n": 16
+        }
+      },
+      "B02": {
+        "endToEnd": {
+          "mean": 0.0,
+          "n": 20
+        },
+        "endToEndMean": 0.0,
+        "pairedCompleteCase": {
+          "mean": 0.0,
+          "n": 16
+        }
+      },
+      "B02-S": {
+        "endToEnd": {
+          "mean": 0.0,
+          "n": 20
+        },
+        "endToEndMean": 0.0,
+        "pairedCompleteCase": {
+          "mean": 0.0,
+          "n": 16
+        }
+      },
+      "B02-T": {
+        "endToEnd": {
+          "mean": 0.0,
+          "n": 20
+        },
+        "endToEndMean": 0.0,
+        "pairedCompleteCase": {
+          "mean": 0.0,
+          "n": 16
+        }
+      }
+    }
+  },
+  "design": {
+    "answeredByAllFour": 18,
+    "cells": {
+      "B01": {
+        "skill": false,
+        "tools": false
+      },
+      "B02": {
+        "skill": true,
+        "tools": true
+      },
+      "B02-S": {
+        "skill": true,
+        "tools": false
+      },
+      "B02-T": {
+        "skill": false,
+        "tools": true
+      }
+    },
+    "compositeDefinition": "taskScore = mean of available parts: conditionTokenF1, productSmilesSetF1, templateCountExact, markushAgreement, verifiedReactionCountExact, verifiedConditionKeywordRecall",
+    "endToEndConvention": "unanswered or unparsed task scores 0 for that outcome",
+    "factors": {
+      "skill": [
+        "absent",
+        "present"
+      ],
+      "tools": [
+        "absent",
+        "present"
+      ]
+    },
+    "model": "deepseek-v4.1-flash via opencode-go (identical)",
+    "permissionMode": "workspace-write (identical, no relaxed permissions)",
+    "stats": {
+      "bootstrapResamples": 2000,
+      "ci": "95% percentile, resampled by figure",
+      "seed": 20261203
+    },
+    "taskSet": "shared T5 complex-scope figures (all four arms, identical task ids)",
+    "tasks": 20
+  },
+  "effects": {
+    "conditionTokenF1": {
+      "contrasts": {
+        "B02-S_vs_B01": {
+          "endToEnd": {
+            "ci95": {
+              "high": 0.31905484192718236,
+              "low": -0.029856254856254864
+            },
+            "mean": 0.13862286255903275,
+            "n": 20
+          },
+          "pairedCompleteCase": {
+            "ci95": {
+              "high": 0.28676839315137187,
+              "low": -0.07098765432098766
+            },
+            "mean": 0.10274335156131846,
+            "n": 18
+          }
+        },
+        "B02-T_vs_B01": {
+          "endToEnd": {
+            "ci95": {
+              "high": 0.9299837233580606,
+              "low": 0.7312266098892766
+            },
+            "mean": 0.8424696787475316,
+            "n": 20
+          },
+          "pairedCompleteCase": {
+            "ci95": {
+              "high": 0.9326229951752903,
+              "low": 0.7177534991939424
+            },
+            "mean": 0.8404943986816122,
+            "n": 19
+          }
+        },
+        "B02_vs_B01": {
+          "endToEnd": {
+            "ci95": {
+              "high": 0.9170791719410646,
+              "low": 0.6966464673558496
+            },
+            "mean": 0.8175064448969416,
+            "n": 20
+          },
+          "pairedCompleteCase": {
+            "ci95": {
+              "high": 0.9350443708338445,
+              "low": 0.7155409434047205
+            },
+            "mean": 0.836241601915809,
+            "n": 19
+          }
+        },
+        "B02_vs_B02-S": {
+          "endToEnd": {
+            "ci95": {
+              "high": 0.8447724446923532,
+              "low": 0.48036451229023464
+            },
+            "mean": 0.6788835823379088,
+            "n": 20
+          },
+          "pairedCompleteCase": {
+            "ci95": {
+              "high": 0.8486729591149681,
+              "low": 0.46526225514406727
+            },
+            "mean": 0.6676507344447623,
+            "n": 19
+          }
+        },
+        "B02_vs_B02-T": {
+          "endToEnd": {
+            "ci95": {
+              "high": 0.007905376608842597,
+              "low": -0.0724751822963148
+            },
+            "mean": -0.024963233850590037,
+            "n": 20
+          },
+          "pairedCompleteCase": {
+            "ci95": {
+              "high": 0.007935372287105275,
+              "low": -0.07590287132222615
+            },
+            "mean": -0.024963233850590037,
+            "n": 20
+          }
+        }
+      },
+      "interaction": {
+        "endToEnd": {
+          "ci95": {
+            "high": 0.02891465446336667,
+            "low": -0.3652206693964378
+          },
+          "mean": -0.1635860964096228,
+          "n": 20
+        },
+        "pairedCompleteCase": {
+          "ci95": {
+            "high": 0.06824270915562598,
+            "low": -0.29744639051616
+          },
+          "mean": -0.1072324148141108,
+          "n": 18
+        }
+      },
+      "skillMainEffect": {
+        "endToEnd": {
+          "ci95": {
+            "high": 0.14014616655112547,
+            "low": -0.02417540909322871
+          },
+          "mean": 0.05682981435422137,
+          "n": 20
+        },
+        "pairedCompleteCase": {
+          "ci95": {
+            "high": 0.14504387529246987,
+            "low": -0.039922609719651364
+          },
+          "mean": 0.04912714415426305,
+          "n": 18
+        }
+      },
+      "toolMainEffect": {
+        "endToEnd": {
+          "ci95": {
+            "high": 0.8623563184782697,
+            "low": 0.6478094851484945
+          },
+          "mean": 0.7606766305427202,
+          "n": 20
+        },
+        "pairedCompleteCase": {
+          "ci95": {
+            "high": 0.8898278887983593,
+            "low": 0.6768440948635219
+          },
+          "mean": 0.7839996749619969,
+          "n": 18
+        }
+      }
+    },
+    "exampleCountRecall": {
+      "contrasts": {
+        "B02-S_vs_B01": {
+          "endToEnd": {
+            "ci95": {
+              "high": 0.4,
+              "low": 0.05
+            },
+            "mean": 0.2,
+            "n": 20
+          },
+          "pairedCompleteCase": {
+            "ci95": {
+              "high": 0.3888888888888889,
+              "low": 0.0
+            },
+            "mean": 0.16666666666666666,
+            "n": 18
+          }
+        },
+        "B02-T_vs_B01": {
+          "endToEnd": {
+            "ci95": {
+              "high": 0.975,
+              "low": 0.65
+            },
+            "mean": 0.8333333333333334,
+            "n": 20
+          },
+          "pairedCompleteCase": {
+            "ci95": {
+              "high": 0.9736842105263158,
+              "low": 0.6228070175438597
+            },
+            "mean": 0.8245614035087719,
+            "n": 19
+          }
+        },
+        "B02_vs_B01": {
+          "endToEnd": {
+            "ci95": {
+              "high": 1.0,
+              "low": 0.7
+            },
+            "mean": 0.85,
+            "n": 20
+          },
+          "pairedCompleteCase": {
+            "ci95": {
+              "high": 1.0,
+              "low": 0.6842105263157895
+            },
+            "mean": 0.8421052631578947,
+            "n": 19
+          }
+        },
+        "B02_vs_B02-S": {
+          "endToEnd": {
+            "ci95": {
+              "high": 0.85,
+              "low": 0.4
+            },
+            "mean": 0.65,
+            "n": 20
+          },
+          "pairedCompleteCase": {
+            "ci95": {
+              "high": 0.8421052631578947,
+              "low": 0.42105263157894735
+            },
+            "mean": 0.631578947368421,
+            "n": 19
+          }
+        },
+        "B02_vs_B02-T": {
+          "endToEnd": {
+            "ci95": {
+              "high": 0.04166666666666666,
+              "low": 0.0
+            },
+            "mean": 0.016666666666666663,
+            "n": 20
+          },
+          "pairedCompleteCase": {
+            "ci95": {
+              "high": 0.04166666666666666,
+              "low": 0.0
+            },
+            "mean": 0.016666666666666663,
+            "n": 20
+          }
+        }
+      },
+      "interaction": {
+        "endToEnd": {
+          "ci95": {
+            "high": -0.016666666666666673,
+            "low": -0.38333333333333336
+          },
+          "mean": -0.18333333333333335,
+          "n": 20
+        },
+        "pairedCompleteCase": {
+          "ci95": {
+            "high": 0.0,
+            "low": -0.3333333333333333
+          },
+          "mean": -0.1574074074074074,
+          "n": 18
+        }
+      },
+      "skillMainEffect": {
+        "endToEnd": {
+          "ci95": {
+            "high": 0.20416666666666666,
+            "low": 0.029166666666666664
+          },
+          "mean": 0.10833333333333332,
+          "n": 20
+        },
+        "pairedCompleteCase": {
+          "ci95": {
+            "high": 0.1712962962962963,
+            "low": 0.009259259259259257
+          },
+          "mean": 0.08796296296296297,
+          "n": 18
+        }
+      },
+      "toolMainEffect": {
+        "endToEnd": {
+          "ci95": {
+            "high": 0.8875,
+            "low": 0.5708333333333333
+          },
+          "mean": 0.7416666666666667,
+          "n": 20
+        },
+        "pairedCompleteCase": {
+          "ci95": {
+            "high": 0.8981481481481483,
+            "low": 0.5555555555555556
+          },
+          "mean": 0.7453703703703703,
+          "n": 18
+        }
+      }
+    },
+    "markushAgreement": {
+      "contrasts": {
+        "B02-S_vs_B01": {
+          "endToEnd": {
+            "ci95": {
+              "high": 0.3,
+              "low": -0.1
+            },
+            "mean": 0.1,
+            "n": 20
+          },
+          "pairedCompleteCase": {
+            "ci95": {
+              "high": 0.2777777777777778,
+              "low": -0.1111111111111111
+            },
+            "mean": 0.05555555555555555,
+            "n": 18
+          }
+        },
+        "B02-T_vs_B01": {
+          "endToEnd": {
+            "ci95": {
+              "high": 0.65,
+              "low": -0.05
+            },
+            "mean": 0.3,
+            "n": 20
+          },
+          "pairedCompleteCase": {
+            "ci95": {
+              "high": 0.5789473684210527,
+              "low": -0.10526315789473684
+            },
+            "mean": 0.2631578947368421,
+            "n": 19
+          }
+        },
+        "B02_vs_B01": {
+          "endToEnd": {
+            "ci95": {
+              "high": 0.6,
+              "low": -0.05
+            },
+            "mean": 0.3,
+            "n": 20
+          },
+          "pairedCompleteCase": {
+            "ci95": {
+              "high": 0.5789473684210527,
+              "low": -0.10526315789473684
+            },
+            "mean": 0.2631578947368421,
+            "n": 19
+          }
+        },
+        "B02_vs_B02-S": {
+          "endToEnd": {
+            "ci95": {
+              "high": 0.5,
+              "low": -0.1
+            },
+            "mean": 0.2,
+            "n": 20
+          },
+          "pairedCompleteCase": {
+            "ci95": {
+              "high": 0.5789473684210527,
+              "low": -0.10526315789473684
+            },
+            "mean": 0.21052631578947367,
+            "n": 19
+          }
+        },
+        "B02_vs_B02-T": {
+          "endToEnd": {
+            "ci95": {
+              "high": 0.0,
+              "low": 0.0
+            },
+            "mean": 0.0,
+            "n": 20
+          },
+          "pairedCompleteCase": {
+            "ci95": {
+              "high": 0.0,
+              "low": 0.0
+            },
+            "mean": 0.0,
+            "n": 20
+          }
+        }
+      },
+      "interaction": {
+        "endToEnd": {
+          "ci95": {
+            "high": 0.1,
+            "low": -0.3
+          },
+          "mean": -0.1,
+          "n": 20
+        },
+        "pairedCompleteCase": {
+          "ci95": {
+            "high": 0.1111111111111111,
+            "low": -0.2222222222222222
+          },
+          "mean": -0.05555555555555555,
+          "n": 18
+        }
+      },
+      "skillMainEffect": {
+        "endToEnd": {
+          "ci95": {
+            "high": 0.15,
+            "low": -0.05
+          },
+          "mean": 0.05,
+          "n": 20
+        },
+        "pairedCompleteCase": {
+          "ci95": {
+            "high": 0.1111111111111111,
+            "low": -0.05555555555555555
+          },
+          "mean": 0.027777777777777776,
+          "n": 18
+        }
+      },
+      "toolMainEffect": {
+        "endToEnd": {
+          "ci95": {
+            "high": 0.55,
+            "low": -0.05
+          },
+          "mean": 0.25,
+          "n": 20
+        },
+        "pairedCompleteCase": {
+          "ci95": {
+            "high": 0.6111111111111112,
+            "low": -0.1111111111111111
+          },
+          "mean": 0.25,
+          "n": 18
+        }
+      }
+    },
+    "productSmilesSetF1": {
+      "contrasts": {
+        "B02-S_vs_B01": {
+          "endToEnd": {
+            "ci95": {
+              "high": 0.09,
+              "low": 0.0
+            },
+            "mean": 0.03666666666666667,
+            "n": 20
+          },
+          "pairedCompleteCase": {
+            "ci95": {
+              "high": 0.10370370370370371,
+              "low": 0.0
+            },
+            "mean": 0.040740740740740744,
+            "n": 18
+          }
+        },
+        "B02-T_vs_B01": {
+          "endToEnd": {
+            "ci95": {
+              "high": 0.3032142857142857,
+              "low": 0.04285714285714286
+            },
+            "mean": 0.16035714285714286,
+            "n": 20
+          },
+          "pairedCompleteCase": {
+            "ci95": {
+              "high": 0.29849624060150376,
+              "low": 0.02631578947368421
+            },
+            "mean": 0.14511278195488722,
+            "n": 19
+          }
+        },
+        "B02_vs_B01": {
+          "endToEnd": {
+            "ci95": {
+              "high": 0.3489285714285714,
+              "low": 0.06392857142857142
+            },
+            "mean": 0.18892857142857142,
+            "n": 20
+          },
+          "pairedCompleteCase": {
+            "ci95": {
+              "high": 0.33834586466165417,
+              "low": 0.048872180451127824
+            },
+            "mean": 0.18045112781954886,
+            "n": 19
+          }
+        },
+        "B02_vs_B02-S": {
+          "endToEnd": {
+            "ci95": {
+              "high": 0.31595238095238093,
+              "low": 0.007261904761904752
+            },
+            "mean": 0.15226190476190476,
+            "n": 20
+          },
+          "pairedCompleteCase": {
+            "ci95": {
+              "high": 0.3,
+              "low": -0.01516290726817043
+            },
+            "mean": 0.13395989974937342,
+            "n": 19
+          }
+        },
+        "B02_vs_B02-T": {
+          "endToEnd": {
+            "ci95": {
+              "high": 0.175,
+              "low": -0.07928571428571429
+            },
+            "mean": 0.02857142857142857,
+            "n": 20
+          },
+          "pairedCompleteCase": {
+            "ci95": {
+              "high": 0.15857142857142856,
+              "low": -0.08285714285714287
+            },
+            "mean": 0.02857142857142857,
+            "n": 20
+          }
+        }
+      },
+      "interaction": {
+        "endToEnd": {
+          "ci95": {
+            "high": 0.14857142857142858,
+            "low": -0.15452380952380956
+          },
+          "mean": -0.008095238095238103,
+          "n": 20
+        },
+        "pairedCompleteCase": {
+          "ci95": {
+            "high": 0.17063492063492064,
+            "low": -0.1529100529100529
+          },
+          "mean": -0.0034391534391534453,
+          "n": 18
+        }
+      },
+      "skillMainEffect": {
+        "endToEnd": {
+          "ci95": {
+            "high": 0.1,
+            "low": -0.018095238095238098
+          },
+          "mean": 0.03261904761904762,
+          "n": 20
+        },
+        "pairedCompleteCase": {
+          "ci95": {
+            "high": 0.1111111111111111,
+            "low": -0.014550264550264548
+          },
+          "mean": 0.03902116402116402,
+          "n": 18
+        }
+      },
+      "toolMainEffect": {
+        "endToEnd": {
+          "ci95": {
+            "high": 0.29380952380952385,
+            "low": 0.04166666666666667
+          },
+          "mean": 0.15630952380952381,
+          "n": 20
+        },
+        "pairedCompleteCase": {
+          "ci95": {
+            "high": 0.27248677248677244,
+            "low": 0.00925925925925926
+          },
+          "mean": 0.12367724867724868,
+          "n": 18
+        }
+      }
+    },
+    "stereoAgreement": {
+      "contrasts": {
+        "B02-S_vs_B01": {
+          "endToEnd": {
+            "ci95": {
+              "high": 0.25,
+              "low": 0.0
+            },
+            "mean": 0.1,
+            "n": 20
+          },
+          "pairedCompleteCase": {
+            "ci95": {
+              "high": 0.2777777777777778,
+              "low": 0.0
+            },
+            "mean": 0.1111111111111111,
+            "n": 18
+          }
+        },
+        "B02-T_vs_B01": {
+          "endToEnd": {
+            "ci95": {
+              "high": 0.7,
+              "low": 0.1
+            },
+            "mean": 0.4,
+            "n": 20
+          },
+          "pairedCompleteCase": {
+            "ci95": {
+              "high": 0.631578947368421,
+              "low": 0.05263157894736842
+            },
+            "mean": 0.3684210526315789,
+            "n": 19
+          }
+        },
+        "B02_vs_B01": {
+          "endToEnd": {
+            "ci95": {
+              "high": 0.45,
+              "low": -0.05
+            },
+            "mean": 0.2,
+            "n": 20
+          },
+          "pairedCompleteCase": {
+            "ci95": {
+              "high": 0.47368421052631576,
+              "low": -0.10526315789473684
+            },
+            "mean": 0.21052631578947367,
+            "n": 19
+          }
+        },
+        "B02_vs_B02-S": {
+          "endToEnd": {
+            "ci95": {
+              "high": 0.4,
+              "low": -0.15
+            },
+            "mean": 0.1,
+            "n": 20
+          },
+          "pairedCompleteCase": {
+            "ci95": {
+              "high": 0.3684210526315789,
+              "low": -0.15789473684210525
+            },
+            "mean": 0.10526315789473684,
+            "n": 19
+          }
+        },
+        "B02_vs_B02-T": {
+          "endToEnd": {
+            "ci95": {
+              "high": -0.05,
+              "low": -0.4
+            },
+            "mean": -0.2,
+            "n": 20
+          },
+          "pairedCompleteCase": {
+            "ci95": {
+              "high": -0.05,
+              "low": -0.4
+            },
+            "mean": -0.2,
+            "n": 20
+          }
+        }
+      },
+      "interaction": {
+        "endToEnd": {
+          "ci95": {
+            "high": -0.1,
+            "low": -0.6
+          },
+          "mean": -0.3,
+          "n": 20
+        },
+        "pairedCompleteCase": {
+          "ci95": {
+            "high": -0.05555555555555555,
+            "low": -0.5555555555555556
+          },
+          "mean": -0.2777777777777778,
+          "n": 18
+        }
+      },
+      "skillMainEffect": {
+        "endToEnd": {
+          "ci95": {
+            "high": 0.05,
+            "low": -0.15
+          },
+          "mean": -0.05,
+          "n": 20
+        },
+        "pairedCompleteCase": {
+          "ci95": {
+            "high": 0.05555555555555555,
+            "low": -0.1111111111111111
+          },
+          "mean": -0.027777777777777776,
+          "n": 18
+        }
+      },
+      "toolMainEffect": {
+        "endToEnd": {
+          "ci95": {
+            "high": 0.5,
+            "low": 0.0
+          },
+          "mean": 0.25,
+          "n": 20
+        },
+        "pairedCompleteCase": {
+          "ci95": {
+            "high": 0.5277777777777778,
+            "low": -0.027777777777777776
+          },
+          "mean": 0.25,
+          "n": 18
+        }
+      }
+    },
+    "taskScore": {
+      "contrasts": {
+        "B02-S_vs_B01": {
+          "endToEnd": {
+            "ci95": {
+              "high": 0.23464295029897864,
+              "low": -0.002598905723905728
+            },
+            "mean": 0.1050780167757118,
+            "n": 20
+          },
+          "pairedCompleteCase": {
+            "ci95": {
+              "high": 0.19852002567231095,
+              "low": -0.03166853722409279
+            },
+            "mean": 0.07857671379637494,
+            "n": 18
+          }
+        },
+        "B02-T_vs_B01": {
+          "endToEnd": {
+            "ci95": {
+              "high": 0.6192020148289903,
+              "low": 0.390452256912753
+            },
+            "mean": 0.5105273538653293,
+            "n": 20
+          },
+          "pairedCompleteCase": {
+            "ci95": {
+              "high": 0.613134907140456,
+              "low": 0.37540427410967886
+            },
+            "mean": 0.49766037248982037,
+            "n": 19
+          }
+        },
+        "B02_vs_B01": {
+          "endToEnd": {
+            "ci95": {
+              "high": 0.6165458587661273,
+              "low": 0.3964929172994188
+            },
+            "mean": 0.5111287196521357,
+            "n": 20
+          },
+          "pairedCompleteCase": {
+            "ci95": {
+              "high": 0.6087530566234224,
+              "low": 0.38021032510162944
+            },
+            "mean": 0.50284129733963,
+            "n": 19
+          }
+        },
+        "B02_vs_B02-S": {
+          "endToEnd": {
+            "ci95": {
+              "high": 0.5345437625507958,
+              "low": 0.2777755393534521
+            },
+            "mean": 0.4060507028764239,
+            "n": 20
+          },
+          "pairedCompleteCase": {
+            "ci95": {
+              "high": 0.5386403833411693,
+              "low": 0.2704487858504479
+            },
+            "mean": 0.403805058358449,
+            "n": 19
+          }
+        },
+        "B02_vs_B02-T": {
+          "endToEnd": {
+            "ci95": {
+              "high": 0.02425806338539784,
+              "low": -0.02022937098743556
+            },
+            "mean": 0.0006013657868064182,
+            "n": 20
+          },
+          "pairedCompleteCase": {
+            "ci95": {
+              "high": 0.02425173502541094,
+              "low": -0.019634127134445005
+            },
+            "mean": 0.0006013657868064182,
+            "n": 20
+          }
+        }
+      },
+      "interaction": {
+        "endToEnd": {
+          "ci95": {
+            "high": 0.020468840309677282,
+            "low": -0.24535021677668736
+          },
+          "mean": -0.10447665098890539,
+          "n": 20
+        },
+        "pairedCompleteCase": {
+          "ci95": {
+            "high": 0.0398909810634838,
+            "low": -0.20368551481411135
+          },
+          "mean": -0.07310795978824247,
+          "n": 18
+        }
+      },
+      "skillMainEffect": {
+        "endToEnd": {
+          "ci95": {
+            "high": 0.11075428225699761,
+            "low": -0.00015466319419701752
+          },
+          "mean": 0.052839691281259114,
+          "n": 20
+        },
+        "pairedCompleteCase": {
+          "ci95": {
+            "high": 0.09940496607461377,
+            "low": -0.006631383591993115
+          },
+          "mean": 0.04202273390225372,
+          "n": 18
+        }
+      },
+      "toolMainEffect": {
+        "endToEnd": {
+          "ci95": {
+            "high": 0.5587906465341004,
+            "low": 0.3471387218835606
+          },
+          "mean": 0.45828902837087665,
+          "n": 20
+        },
+        "pairedCompleteCase": {
+          "ci95": {
+            "high": 0.5732099177298594,
+            "low": 0.34112542916675215
+          },
+          "mean": 0.4638254161385809,
+          "n": 18
+        }
+      }
+    },
+    "templateCountExact": {
+      "contrasts": {
+        "B02-S_vs_B01": {
+          "endToEnd": {
+            "ci95": {
+              "high": 0.35,
+              "low": -0.05
+            },
+            "mean": 0.15,
+            "n": 20
+          },
+          "pairedCompleteCase": {
+            "ci95": {
+              "high": 0.3333333333333333,
+              "low": -0.1111111111111111
+            },
+            "mean": 0.1111111111111111,
+            "n": 18
+          }
+        },
+        "B02-T_vs_B01": {
+          "endToEnd": {
+            "ci95": {
+              "high": 0.8,
+              "low": 0.4
+            },
+            "mean": 0.6,
+            "n": 20
+          },
+          "pairedCompleteCase": {
+            "ci95": {
+              "high": 0.7894736842105263,
+              "low": 0.3684210526315789
+            },
+            "mean": 0.5789473684210527,
+            "n": 19
+          }
+        },
+        "B02_vs_B01": {
+          "endToEnd": {
+            "ci95": {
+              "high": 0.8,
+              "low": 0.4
+            },
+            "mean": 0.6,
+            "n": 20
+          },
+          "pairedCompleteCase": {
+            "ci95": {
+              "high": 0.7894736842105263,
+              "low": 0.3684210526315789
+            },
+            "mean": 0.5789473684210527,
+            "n": 19
+          }
+        },
+        "B02_vs_B02-S": {
+          "endToEnd": {
+            "ci95": {
+              "high": 0.65,
+              "low": 0.25
+            },
+            "mean": 0.45,
+            "n": 20
+          },
+          "pairedCompleteCase": {
+            "ci95": {
+              "high": 0.631578947368421,
+              "low": 0.21052631578947367
+            },
+            "mean": 0.42105263157894735,
+            "n": 19
+          }
+        },
+        "B02_vs_B02-T": {
+          "endToEnd": {
+            "ci95": {
+              "high": 0.0,
+              "low": 0.0
+            },
+            "mean": 0.0,
+            "n": 20
+          },
+          "pairedCompleteCase": {
+            "ci95": {
+              "high": 0.0,
+              "low": 0.0
+            },
+            "mean": 0.0,
+            "n": 20
+          }
+        }
+      },
+      "interaction": {
+        "endToEnd": {
+          "ci95": {
+            "high": 0.05,
+            "low": -0.35
+          },
+          "mean": -0.15,
+          "n": 20
+        },
+        "pairedCompleteCase": {
+          "ci95": {
+            "high": 0.1111111111111111,
+            "low": -0.3333333333333333
+          },
+          "mean": -0.1111111111111111,
+          "n": 18
+        }
+      },
+      "skillMainEffect": {
+        "endToEnd": {
+          "ci95": {
+            "high": 0.175,
+            "low": -0.025
+          },
+          "mean": 0.075,
+          "n": 20
+        },
+        "pairedCompleteCase": {
+          "ci95": {
+            "high": 0.16666666666666666,
+            "low": -0.05555555555555555
+          },
+          "mean": 0.05555555555555555,
+          "n": 18
+        }
+      },
+      "toolMainEffect": {
+        "endToEnd": {
+          "ci95": {
+            "high": 0.7,
+            "low": 0.325
+          },
+          "mean": 0.525,
+          "n": 20
+        },
+        "pairedCompleteCase": {
+          "ci95": {
+            "high": 0.7222222222222222,
+            "low": 0.3055555555555556
+          },
+          "mean": 0.5,
+          "n": 18
+        }
+      }
+    },
+    "verifiedConditionKeywordRecall": {
+      "contrasts": {
+        "B02-S_vs_B01": {
+          "endToEnd": {
+            "ci95": {
+              "high": 0.12035714285714286,
+              "low": -0.028571428571428574
+            },
+            "mean": 0.04517857142857142,
+            "n": 20
+          },
+          "pairedCompleteCase": {
+            "ci95": {
+              "high": 0.12142857142857141,
+              "low": -0.044444444444444446
+            },
+            "mean": 0.03908730158730159,
+            "n": 18
+          }
+        },
+        "B02-T_vs_B01": {
+          "endToEnd": {
+            "ci95": {
+              "high": 0.459702380952381,
+              "low": 0.2573412698412698
+            },
+            "mean": 0.3603373015873016,
+            "n": 20
+          },
+          "pairedCompleteCase": {
+            "ci95": {
+              "high": 0.47752715121136174,
+              "low": 0.26399331662489556
+            },
+            "mean": 0.36877610693400165,
+            "n": 19
+          }
+        },
+        "B02_vs_B01": {
+          "endToEnd": {
+            "ci95": {
+              "high": 0.4599206349206349,
+              "low": 0.26267857142857143
+            },
+            "mean": 0.3603373015873016,
+            "n": 20
+          },
+          "pairedCompleteCase": {
+            "ci95": {
+              "high": 0.479030910609858,
+              "low": 0.26142439431913117
+            },
+            "mean": 0.36877610693400165,
+            "n": 19
+          }
+        },
+        "B02_vs_B02-S": {
+          "endToEnd": {
+            "ci95": {
+              "high": 0.42444444444444446,
+              "low": 0.20777777777777778
+            },
+            "mean": 0.31515873015873014,
+            "n": 20
+          },
+          "pairedCompleteCase": {
+            "ci95": {
+              "high": 0.42974101921470337,
+              "low": 0.20033416875522136
+            },
+            "mean": 0.3159565580618212,
+            "n": 19
+          }
+        },
+        "B02_vs_B02-T": {
+          "endToEnd": {
+            "ci95": {
+              "high": 0.0,
+              "low": 0.0
+            },
+            "mean": 0.0,
+            "n": 20
+          },
+          "pairedCompleteCase": {
+            "ci95": {
+              "high": 0.0,
+              "low": 0.0
+            },
+            "mean": 0.0,
+            "n": 20
+          }
+        }
+      },
+      "interaction": {
+        "endToEnd": {
+          "ci95": {
+            "high": 0.030000000000000006,
+            "low": -0.12410714285714286
+          },
+          "mean": -0.04517857142857142,
+          "n": 20
+        },
+        "pairedCompleteCase": {
+          "ci95": {
+            "high": 0.044444444444444446,
+            "low": -0.12837301587301586
+          },
+          "mean": -0.03908730158730159,
+          "n": 18
+        }
+      },
+      "skillMainEffect": {
+        "endToEnd": {
+          "ci95": {
+            "high": 0.060803571428571436,
+            "low": -0.014285714285714287
+          },
+          "mean": 0.022589285714285715,
+          "n": 20
+        },
+        "pairedCompleteCase": {
+          "ci95": {
+            "high": 0.05803571428571429,
+            "low": -0.022222222222222223
+          },
+          "mean": 0.019543650793650794,
+          "n": 18
+        }
+      },
+      "toolMainEffect": {
+        "endToEnd": {
+          "ci95": {
+            "high": 0.44031746031746033,
+            "low": 0.23615079365079367
+          },
+          "mean": 0.33774801587301584,
+          "n": 20
+        },
+        "pairedCompleteCase": {
+          "ci95": {
+            "high": 0.46014109347442683,
+            "low": 0.24798280423280422
+          },
+          "mean": 0.35305335097001767,
+          "n": 18
+        }
+      }
+    },
+    "verifiedHasMarkushExact": {
+      "contrasts": {
+        "B02-S_vs_B01": {
+          "endToEnd": {
+            "ci95": {
+              "high": 0.3,
+              "low": -0.15
+            },
+            "mean": 0.05,
+            "n": 20
+          },
+          "pairedCompleteCase": {
+            "ci95": {
+              "high": 0.2777777777777778,
+              "low": -0.1111111111111111
+            },
+            "mean": 0.05555555555555555,
+            "n": 18
+          }
+        },
+        "B02-T_vs_B01": {
+          "endToEnd": {
+            "ci95": {
+              "high": 0.85,
+              "low": 0.35
+            },
+            "mean": 0.6,
+            "n": 20
+          },
+          "pairedCompleteCase": {
+            "ci95": {
+              "high": 0.8421052631578947,
+              "low": 0.3157894736842105
+            },
+            "mean": 0.5789473684210527,
+            "n": 19
+          }
+        },
+        "B02_vs_B01": {
+          "endToEnd": {
+            "ci95": {
+              "high": 0.85,
+              "low": 0.35
+            },
+            "mean": 0.6,
+            "n": 20
+          },
+          "pairedCompleteCase": {
+            "ci95": {
+              "high": 0.8421052631578947,
+              "low": 0.3157894736842105
+            },
+            "mean": 0.5789473684210527,
+            "n": 19
+          }
+        },
+        "B02_vs_B02-S": {
+          "endToEnd": {
+            "ci95": {
+              "high": 0.8,
+              "low": 0.3
+            },
+            "mean": 0.55,
+            "n": 20
+          },
+          "pairedCompleteCase": {
+            "ci95": {
+              "high": 0.7894736842105263,
+              "low": 0.2631578947368421
+            },
+            "mean": 0.5263157894736842,
+            "n": 19
+          }
+        },
+        "B02_vs_B02-T": {
+          "endToEnd": {
+            "ci95": {
+              "high": 0.0,
+              "low": 0.0
+            },
+            "mean": 0.0,
+            "n": 20
+          },
+          "pairedCompleteCase": {
+            "ci95": {
+              "high": 0.0,
+              "low": 0.0
+            },
+            "mean": 0.0,
+            "n": 20
+          }
+        }
+      },
+      "interaction": {
+        "endToEnd": {
+          "ci95": {
+            "high": 0.15,
+            "low": -0.25
+          },
+          "mean": -0.05,
+          "n": 20
+        },
+        "pairedCompleteCase": {
+          "ci95": {
+            "high": 0.1111111111111111,
+            "low": -0.2222222222222222
+          },
+          "mean": -0.05555555555555555,
+          "n": 18
+        }
+      },
+      "skillMainEffect": {
+        "endToEnd": {
+          "ci95": {
+            "high": 0.125,
+            "low": -0.075
+          },
+          "mean": 0.025,
+          "n": 20
+        },
+        "pairedCompleteCase": {
+          "ci95": {
+            "high": 0.1111111111111111,
+            "low": -0.05555555555555555
+          },
+          "mean": 0.027777777777777776,
+          "n": 18
+        }
+      },
+      "toolMainEffect": {
+        "endToEnd": {
+          "ci95": {
+            "high": 0.8,
+            "low": 0.35
+          },
+          "mean": 0.575,
+          "n": 20
+        },
+        "pairedCompleteCase": {
+          "ci95": {
+            "high": 0.8333333333333334,
+            "low": 0.2777777777777778
+          },
+          "mean": 0.5833333333333334,
+          "n": 18
+        }
+      }
+    },
+    "verifiedRGroupLabelRecall": {
+      "contrasts": {
+        "B02-S_vs_B01": {
+          "endToEnd": {
+            "ci95": {
+              "high": 0.3,
+              "low": -0.1
+            },
+            "mean": 0.1,
+            "n": 20
+          },
+          "pairedCompleteCase": {
+            "ci95": {
+              "high": 0.3076923076923077,
+              "low": -0.15384615384615385
+            },
+            "mean": 0.07692307692307693,
+            "n": 13
+          }
+        },
+        "B02-T_vs_B01": {
+          "endToEnd": {
+            "ci95": {
+              "high": 0.7583333333333333,
+              "low": 0.35833333333333334
+            },
+            "mean": 0.5583333333333333,
+            "n": 20
+          },
+          "pairedCompleteCase": {
+            "ci95": {
+              "high": 0.9487179487179488,
+              "low": 0.5769230769230769
+            },
+            "mean": 0.782051282051282,
+            "n": 13
+          }
+        },
+        "B02_vs_B01": {
+          "endToEnd": {
+            "ci95": {
+              "high": 0.7583333333333333,
+              "low": 0.33333333333333337
+            },
+            "mean": 0.5583333333333333,
+            "n": 20
+          },
+          "pairedCompleteCase": {
+            "ci95": {
+              "high": 0.9615384615384616,
+              "low": 0.5641025641025641
+            },
+            "mean": 0.782051282051282,
+            "n": 13
+          }
+        },
+        "B02_vs_B02-S": {
+          "endToEnd": {
+            "ci95": {
+              "high": 0.6666666666666667,
+              "low": 0.25833333333333336
+            },
+            "mean": 0.4583333333333333,
+            "n": 20
+          },
+          "pairedCompleteCase": {
+            "ci95": {
+              "high": 0.869047619047619,
+              "low": 0.42857142857142855
+            },
+            "mean": 0.6547619047619048,
+            "n": 14
+          }
+        },
+        "B02_vs_B02-T": {
+          "endToEnd": {
+            "ci95": {
+              "high": 0.15,
+              "low": -0.15
+            },
+            "mean": 0.0,
+            "n": 20
+          },
+          "pairedCompleteCase": {
+            "ci95": {
+              "high": 0.21428571428571427,
+              "low": -0.21428571428571427
+            },
+            "mean": 0.0,
+            "n": 14
+          }
+        }
+      },
+      "interaction": {
+        "endToEnd": {
+          "ci95": {
+            "high": 0.1,
+            "low": -0.3
+          },
+          "mean": -0.1,
+          "n": 20
+        },
+        "pairedCompleteCase": {
+          "ci95": {
+            "high": 0.15384615384615385,
+            "low": -0.3076923076923077
+          },
+          "mean": -0.07692307692307693,
+          "n": 13
+        }
+      },
+      "skillMainEffect": {
+        "endToEnd": {
+          "ci95": {
+            "high": 0.2,
+            "low": -0.1
+          },
+          "mean": 0.05,
+          "n": 20
+        },
+        "pairedCompleteCase": {
+          "ci95": {
+            "high": 0.23076923076923078,
+            "low": -0.15384615384615385
+          },
+          "mean": 0.038461538461538464,
+          "n": 13
+        }
+      },
+      "toolMainEffect": {
+        "endToEnd": {
+          "ci95": {
+            "high": 0.6916666666666667,
+            "low": 0.33333333333333337
+          },
+          "mean": 0.5083333333333333,
+          "n": 20
+        },
+        "pairedCompleteCase": {
+          "ci95": {
+            "high": 0.8974358974358974,
+            "low": 0.5512820512820513
+          },
+          "mean": 0.7435897435897435,
+          "n": 13
+        }
+      }
+    },
+    "verifiedReactionCountExact": {
+      "contrasts": {
+        "B02-S_vs_B01": {
+          "endToEnd": {
+            "ci95": {
+              "high": 0.35,
+              "low": -0.05
+            },
+            "mean": 0.15,
+            "n": 20
+          },
+          "pairedCompleteCase": {
+            "ci95": {
+              "high": 0.35294117647058826,
+              "low": -0.11764705882352941
+            },
+            "mean": 0.11764705882352941,
+            "n": 17
+          }
+        },
+        "B02-T_vs_B01": {
+          "endToEnd": {
+            "ci95": {
+              "high": 0.95,
+              "low": 0.6
+            },
+            "mean": 0.8,
+            "n": 20
+          },
+          "pairedCompleteCase": {
+            "ci95": {
+              "high": 0.9473684210526315,
+              "low": 0.5789473684210527
+            },
+            "mean": 0.7894736842105263,
+            "n": 19
+          }
+        },
+        "B02_vs_B01": {
+          "endToEnd": {
+            "ci95": {
+              "high": 0.95,
+              "low": 0.6
+            },
+            "mean": 0.8,
+            "n": 20
+          },
+          "pairedCompleteCase": {
+            "ci95": {
+              "high": 0.9473684210526315,
+              "low": 0.5789473684210527
+            },
+            "mean": 0.7894736842105263,
+            "n": 19
+          }
+        },
+        "B02_vs_B02-S": {
+          "endToEnd": {
+            "ci95": {
+              "high": 0.85,
+              "low": 0.45
+            },
+            "mean": 0.65,
+            "n": 20
+          },
+          "pairedCompleteCase": {
+            "ci95": {
+              "high": 0.8888888888888888,
+              "low": 0.4444444444444444
+            },
+            "mean": 0.6666666666666666,
+            "n": 18
+          }
+        },
+        "B02_vs_B02-T": {
+          "endToEnd": {
+            "ci95": {
+              "high": 0.0,
+              "low": 0.0
+            },
+            "mean": 0.0,
+            "n": 20
+          },
+          "pairedCompleteCase": {
+            "ci95": {
+              "high": 0.0,
+              "low": 0.0
+            },
+            "mean": 0.0,
+            "n": 20
+          }
+        }
+      },
+      "interaction": {
+        "endToEnd": {
+          "ci95": {
+            "high": 0.05,
+            "low": -0.35
+          },
+          "mean": -0.15,
+          "n": 20
+        },
+        "pairedCompleteCase": {
+          "ci95": {
+            "high": 0.11764705882352941,
+            "low": -0.35294117647058826
+          },
+          "mean": -0.11764705882352941,
+          "n": 17
+        }
+      },
+      "skillMainEffect": {
+        "endToEnd": {
+          "ci95": {
+            "high": 0.175,
+            "low": -0.025
+          },
+          "mean": 0.075,
+          "n": 20
+        },
+        "pairedCompleteCase": {
+          "ci95": {
+            "high": 0.17647058823529413,
+            "low": -0.058823529411764705
+          },
+          "mean": 0.058823529411764705,
+          "n": 17
+        }
+      },
+      "toolMainEffect": {
+        "endToEnd": {
+          "ci95": {
+            "high": 0.875,
+            "low": 0.55
+          },
+          "mean": 0.725,
+          "n": 20
+        },
+        "pairedCompleteCase": {
+          "ci95": {
+            "high": 0.9117647058823529,
+            "low": 0.5882352941176471
+          },
+          "mean": 0.7647058823529411,
+          "n": 17
+        }
+      }
+    },
+    "verifiedYieldRecall": {
+      "contrasts": {
+        "B02-S_vs_B01": {
+          "endToEnd": {
+            "ci95": {
+              "high": 0.0,
+              "low": 0.0
+            },
+            "mean": 0.0,
+            "n": 20
+          },
+          "pairedCompleteCase": {
+            "ci95": {
+              "high": 0.0,
+              "low": 0.0
+            },
+            "mean": 0.0,
+            "n": 16
+          }
+        },
+        "B02-T_vs_B01": {
+          "endToEnd": {
+            "ci95": {
+              "high": 0.0,
+              "low": 0.0
+            },
+            "mean": 0.0,
+            "n": 20
+          },
+          "pairedCompleteCase": {
+            "ci95": {
+              "high": 0.0,
+              "low": 0.0
+            },
+            "mean": 0.0,
+            "n": 17
+          }
+        },
+        "B02_vs_B01": {
+          "endToEnd": {
+            "ci95": {
+              "high": 0.0,
+              "low": 0.0
+            },
+            "mean": 0.0,
+            "n": 20
+          },
+          "pairedCompleteCase": {
+            "ci95": {
+              "high": 0.0,
+              "low": 0.0
+            },
+            "mean": 0.0,
+            "n": 17
+          }
+        },
+        "B02_vs_B02-S": {
+          "endToEnd": {
+            "ci95": {
+              "high": 0.0,
+              "low": 0.0
+            },
+            "mean": 0.0,
+            "n": 20
+          },
+          "pairedCompleteCase": {
+            "ci95": {
+              "high": 0.0,
+              "low": 0.0
+            },
+            "mean": 0.0,
+            "n": 17
+          }
+        },
+        "B02_vs_B02-T": {
+          "endToEnd": {
+            "ci95": {
+              "high": 0.0,
+              "low": 0.0
+            },
+            "mean": 0.0,
+            "n": 20
+          },
+          "pairedCompleteCase": {
+            "ci95": {
+              "high": 0.0,
+              "low": 0.0
+            },
+            "mean": 0.0,
+            "n": 18
+          }
+        }
+      },
+      "interaction": {
+        "endToEnd": {
+          "ci95": {
+            "high": 0.0,
+            "low": 0.0
+          },
+          "mean": 0.0,
+          "n": 20
+        },
+        "pairedCompleteCase": {
+          "ci95": {
+            "high": 0.0,
+            "low": 0.0
+          },
+          "mean": 0.0,
+          "n": 16
+        }
+      },
+      "skillMainEffect": {
+        "endToEnd": {
+          "ci95": {
+            "high": 0.0,
+            "low": 0.0
+          },
+          "mean": 0.0,
+          "n": 20
+        },
+        "pairedCompleteCase": {
+          "ci95": {
+            "high": 0.0,
+            "low": 0.0
+          },
+          "mean": 0.0,
+          "n": 16
+        }
+      },
+      "toolMainEffect": {
+        "endToEnd": {
+          "ci95": {
+            "high": 0.0,
+            "low": 0.0
+          },
+          "mean": 0.0,
+          "n": 20
+        },
+        "pairedCompleteCase": {
+          "ci95": {
+            "high": 0.0,
+            "low": 0.0
+          },
+          "mean": 0.0,
+          "n": 16
+        }
+      }
+    }
+  },
+  "execution": {
+    "B01": {
+      "answered": 19,
+      "averageToolCalls": 15.7,
+      "averageWallTimeSeconds": 313.821,
+      "chemdataToolCalls": 0,
+      "completionRate": 0.95,
+      "errorKinds": {
+        "timeout": 1
+      },
+      "runId": "v014-T5-B01",
+      "tasks": 20,
+      "tasksWithChemdataTool": 0
+    },
+    "B02": {
+      "answered": 20,
+      "averageToolCalls": 18.15,
+      "averageWallTimeSeconds": 262.3858,
+      "chemdataToolCalls": 40,
+      "completionRate": 1.0,
+      "errorKinds": {
+        "timeout": 1
+      },
+      "runId": "v014-T5-B02",
+      "tasks": 20,
+      "tasksWithChemdataTool": 20
+    },
+    "B02-S": {
+      "answered": 19,
+      "averageToolCalls": 15.8,
+      "averageWallTimeSeconds": 311.8722,
+      "chemdataToolCalls": 0,
+      "completionRate": 0.95,
+      "errorKinds": {
+        "rate_limited": 1,
+        "timeout": 1
+      },
+      "runId": "v014-T5-B02S",
+      "tasks": 20,
+      "tasksWithChemdataTool": 0
+    },
+    "B02-T": {
+      "answered": 20,
+      "averageToolCalls": 17.4,
+      "averageWallTimeSeconds": 266.6445,
+      "chemdataToolCalls": 38,
+      "completionRate": 1.0,
+      "errorKinds": {
+        "rate_limited": 2,
+        "timeout": 2
+      },
+      "runId": "v014-T5-B02T",
+      "tasks": 20,
+      "tasksWithChemdataTool": 20
+    }
+  },
+  "generatedAt": "2026-12-03T18:00:44.644050Z",
+  "perTask": {
+    "B01": {
+      "t5-silver-007-003fb617": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.0,
+        "exampleCountRecall": 0.0,
+        "markushAgreement": 0.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 0.0,
+        "taskScore": 0.0,
+        "templateCountExact": 0.0,
+        "verifiedConditionKeywordRecall": 0.0,
+        "verifiedHasMarkushExact": 0.0,
+        "verifiedRGroupLabelRecall": 0.0,
+        "verifiedReactionCountExact": 0.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-009-002430a1": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.0,
+        "exampleCountRecall": 0.0,
+        "markushAgreement": 0.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 0.0,
+        "taskScore": 0.0,
+        "templateCountExact": 0.0,
+        "verifiedConditionKeywordRecall": 0.0,
+        "verifiedHasMarkushExact": 0.0,
+        "verifiedRGroupLabelRecall": 0.0,
+        "verifiedReactionCountExact": 0.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-018-016ff804": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.0,
+        "exampleCountRecall": 0.0,
+        "markushAgreement": 0.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 0.0,
+        "taskScore": 0.0,
+        "templateCountExact": 0.0,
+        "verifiedConditionKeywordRecall": 0.0,
+        "verifiedHasMarkushExact": 0.0,
+        "verifiedRGroupLabelRecall": 0.0,
+        "verifiedReactionCountExact": 0.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-025-019d6770": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.0,
+        "exampleCountRecall": 0.0,
+        "markushAgreement": 0.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 0.0,
+        "taskScore": 0.0,
+        "templateCountExact": 0.0,
+        "verifiedConditionKeywordRecall": 0.0,
+        "verifiedHasMarkushExact": 0.0,
+        "verifiedRGroupLabelRecall": 0.0,
+        "verifiedReactionCountExact": 0.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-030-00f8257a": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.0,
+        "exampleCountRecall": 0.0,
+        "markushAgreement": 1.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 0.0,
+        "taskScore": 0.16666666666666666,
+        "templateCountExact": 0.0,
+        "verifiedConditionKeywordRecall": 0.0,
+        "verifiedHasMarkushExact": 0.0,
+        "verifiedRGroupLabelRecall": 0.0,
+        "verifiedReactionCountExact": 0.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-031-00520c38": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.0,
+        "exampleCountRecall": 0.0,
+        "markushAgreement": 1.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 1.0,
+        "taskScore": 0.16666666666666666,
+        "templateCountExact": 0.0,
+        "verifiedConditionKeywordRecall": 0.0,
+        "verifiedHasMarkushExact": 1.0,
+        "verifiedRGroupLabelRecall": null,
+        "verifiedReactionCountExact": 0.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-043-0043840e": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.0,
+        "exampleCountRecall": 0.0,
+        "markushAgreement": 0.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 0.0,
+        "taskScore": 0.0,
+        "templateCountExact": 0.0,
+        "verifiedConditionKeywordRecall": 0.0,
+        "verifiedHasMarkushExact": 1.0,
+        "verifiedRGroupLabelRecall": null,
+        "verifiedReactionCountExact": 0.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-045-0311d91d": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.0,
+        "exampleCountRecall": 0.0,
+        "markushAgreement": 0.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 0.0,
+        "taskScore": 0.0,
+        "templateCountExact": 0.0,
+        "verifiedConditionKeywordRecall": 0.0,
+        "verifiedHasMarkushExact": 1.0,
+        "verifiedRGroupLabelRecall": null,
+        "verifiedReactionCountExact": 0.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-046-02d80b2c": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.0,
+        "exampleCountRecall": 0.0,
+        "markushAgreement": 0.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 1.0,
+        "taskScore": 0.0,
+        "templateCountExact": 0.0,
+        "verifiedConditionKeywordRecall": 0.0,
+        "verifiedHasMarkushExact": 0.0,
+        "verifiedRGroupLabelRecall": 0.0,
+        "verifiedReactionCountExact": 0.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-051-02dd8eb8": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.0,
+        "exampleCountRecall": 0.0,
+        "markushAgreement": 0.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 0.0,
+        "taskScore": 0.0,
+        "templateCountExact": 0.0,
+        "verifiedConditionKeywordRecall": 0.0,
+        "verifiedHasMarkushExact": 1.0,
+        "verifiedRGroupLabelRecall": null,
+        "verifiedReactionCountExact": 0.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-058-036b3b15": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.0,
+        "exampleCountRecall": 0.0,
+        "markushAgreement": 0.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 1.0,
+        "taskScore": 0.0,
+        "templateCountExact": 0.0,
+        "verifiedConditionKeywordRecall": 0.0,
+        "verifiedHasMarkushExact": 0.0,
+        "verifiedRGroupLabelRecall": 0.0,
+        "verifiedReactionCountExact": 0.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-059-02f6a615": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.0,
+        "exampleCountRecall": 0.0,
+        "markushAgreement": 0.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 0.0,
+        "taskScore": 0.0,
+        "templateCountExact": 0.0,
+        "verifiedConditionKeywordRecall": 0.0,
+        "verifiedHasMarkushExact": 0.0,
+        "verifiedRGroupLabelRecall": 0.0,
+        "verifiedReactionCountExact": 0.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-061-022784c2": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.7592592592592593,
+        "exampleCountRecall": 0.0,
+        "markushAgreement": 0.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 0.0,
+        "taskScore": 0.5265432098765432,
+        "templateCountExact": 1.0,
+        "verifiedConditionKeywordRecall": 0.4,
+        "verifiedHasMarkushExact": 1.0,
+        "verifiedRGroupLabelRecall": 1.0,
+        "verifiedReactionCountExact": 1.0,
+        "verifiedYieldRecall": null
+      },
+      "t5-silver-064-02e68dd3": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.0,
+        "exampleCountRecall": 0.0,
+        "markushAgreement": 1.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 0.0,
+        "taskScore": 0.16666666666666666,
+        "templateCountExact": 0.0,
+        "verifiedConditionKeywordRecall": 0.0,
+        "verifiedHasMarkushExact": 0.0,
+        "verifiedRGroupLabelRecall": 0.0,
+        "verifiedReactionCountExact": 0.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-066-01f61904": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.0,
+        "exampleCountRecall": 0.0,
+        "markushAgreement": 0.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 0.0,
+        "taskScore": 0.0,
+        "templateCountExact": 0.0,
+        "verifiedConditionKeywordRecall": 0.0,
+        "verifiedHasMarkushExact": 0.0,
+        "verifiedRGroupLabelRecall": 0.0,
+        "verifiedReactionCountExact": 0.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-067-0295c709": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.0,
+        "exampleCountRecall": 0.0,
+        "markushAgreement": 1.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 0.0,
+        "taskScore": 0.16666666666666666,
+        "templateCountExact": 0.0,
+        "verifiedConditionKeywordRecall": 0.0,
+        "verifiedHasMarkushExact": 1.0,
+        "verifiedRGroupLabelRecall": null,
+        "verifiedReactionCountExact": 0.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-068-030d055a": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.0,
+        "exampleCountRecall": 0.0,
+        "markushAgreement": 1.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 1.0,
+        "taskScore": 0.16666666666666666,
+        "templateCountExact": 0.0,
+        "verifiedConditionKeywordRecall": 0.0,
+        "verifiedHasMarkushExact": 0.0,
+        "verifiedRGroupLabelRecall": 0.0,
+        "verifiedReactionCountExact": 0.0,
+        "verifiedYieldRecall": null
+      },
+      "t5-silver-069-022e4972": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.0,
+        "exampleCountRecall": 0.0,
+        "markushAgreement": 1.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 0.0,
+        "taskScore": 0.16666666666666666,
+        "templateCountExact": 0.0,
+        "verifiedConditionKeywordRecall": 0.0,
+        "verifiedHasMarkushExact": 1.0,
+        "verifiedRGroupLabelRecall": null,
+        "verifiedReactionCountExact": 0.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-070-0354e0f9": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.0,
+        "exampleCountRecall": 0.0,
+        "markushAgreement": 1.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 0.0,
+        "taskScore": 0.16666666666666666,
+        "templateCountExact": 0.0,
+        "verifiedConditionKeywordRecall": 0.0,
+        "verifiedHasMarkushExact": 0.0,
+        "verifiedRGroupLabelRecall": 0.0,
+        "verifiedReactionCountExact": 0.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-075-01e07d9e": {
+        "completed": 0.0,
+        "conditionTokenF1": null,
+        "exampleCountRecall": null,
+        "markushAgreement": null,
+        "productSmilesSetF1": null,
+        "stereoAgreement": null,
+        "taskScore": null,
+        "templateCountExact": null,
+        "verifiedConditionKeywordRecall": null,
+        "verifiedHasMarkushExact": null,
+        "verifiedRGroupLabelRecall": null,
+        "verifiedReactionCountExact": null,
+        "verifiedYieldRecall": null
+      }
+    },
+    "B02": {
+      "t5-silver-007-003fb617": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.6428571428571428,
+        "exampleCountRecall": 1.0,
+        "markushAgreement": 1.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 0.0,
+        "taskScore": 0.6904761904761904,
+        "templateCountExact": 1.0,
+        "verifiedConditionKeywordRecall": 0.5,
+        "verifiedHasMarkushExact": 1.0,
+        "verifiedRGroupLabelRecall": 1.0,
+        "verifiedReactionCountExact": 1.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-009-002430a1": {
+        "completed": 1.0,
+        "conditionTokenF1": 1.0,
+        "exampleCountRecall": 1.0,
+        "markushAgreement": 1.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 0.0,
+        "taskScore": 0.75,
+        "templateCountExact": 1.0,
+        "verifiedConditionKeywordRecall": 0.5,
+        "verifiedHasMarkushExact": 1.0,
+        "verifiedRGroupLabelRecall": 1.0,
+        "verifiedReactionCountExact": 1.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-018-016ff804": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.88,
+        "exampleCountRecall": 0.0,
+        "markushAgreement": 1.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 0.0,
+        "taskScore": 0.7855555555555555,
+        "templateCountExact": 1.0,
+        "verifiedConditionKeywordRecall": 0.8333333333333334,
+        "verifiedHasMarkushExact": 1.0,
+        "verifiedRGroupLabelRecall": 1.0,
+        "verifiedReactionCountExact": 1.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-025-019d6770": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.9487179487179488,
+        "exampleCountRecall": 1.0,
+        "markushAgreement": 1.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 1.0,
+        "taskScore": 0.4914529914529915,
+        "templateCountExact": 0.0,
+        "verifiedConditionKeywordRecall": 0.0,
+        "verifiedHasMarkushExact": 1.0,
+        "verifiedRGroupLabelRecall": 1.0,
+        "verifiedReactionCountExact": 1.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-030-00f8257a": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.631578947368421,
+        "exampleCountRecall": 1.0,
+        "markushAgreement": 0.0,
+        "productSmilesSetF1": 1.0,
+        "stereoAgreement": 1.0,
+        "taskScore": 0.31954887218045114,
+        "templateCountExact": 0.0,
+        "verifiedConditionKeywordRecall": 0.2857142857142857,
+        "verifiedHasMarkushExact": 1.0,
+        "verifiedRGroupLabelRecall": 0.5,
+        "verifiedReactionCountExact": 0.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-031-00520c38": {
+        "completed": 1.0,
+        "conditionTokenF1": 1.0,
+        "exampleCountRecall": 1.0,
+        "markushAgreement": 1.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 0.0,
+        "taskScore": 0.7999999999999999,
+        "templateCountExact": 1.0,
+        "verifiedConditionKeywordRecall": 0.8,
+        "verifiedHasMarkushExact": 1.0,
+        "verifiedRGroupLabelRecall": null,
+        "verifiedReactionCountExact": 1.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-043-0043840e": {
+        "completed": 1.0,
+        "conditionTokenF1": 1.0,
+        "exampleCountRecall": 1.0,
+        "markushAgreement": 1.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 0.0,
+        "taskScore": 0.7222222222222222,
+        "templateCountExact": 1.0,
+        "verifiedConditionKeywordRecall": 0.3333333333333333,
+        "verifiedHasMarkushExact": 0.0,
+        "verifiedRGroupLabelRecall": null,
+        "verifiedReactionCountExact": 1.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-045-0311d91d": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.9411764705882354,
+        "exampleCountRecall": 1.0,
+        "markushAgreement": 0.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 0.0,
+        "taskScore": 0.573529411764706,
+        "templateCountExact": 1.0,
+        "verifiedConditionKeywordRecall": 0.5,
+        "verifiedHasMarkushExact": 1.0,
+        "verifiedRGroupLabelRecall": null,
+        "verifiedReactionCountExact": 1.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-046-02d80b2c": {
+        "completed": 1.0,
+        "conditionTokenF1": 1.0,
+        "exampleCountRecall": 1.0,
+        "markushAgreement": 1.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 0.0,
+        "taskScore": 0.75,
+        "templateCountExact": 1.0,
+        "verifiedConditionKeywordRecall": 0.5,
+        "verifiedHasMarkushExact": 1.0,
+        "verifiedRGroupLabelRecall": 0.6666666666666666,
+        "verifiedReactionCountExact": 1.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-051-02dd8eb8": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.8923076923076922,
+        "exampleCountRecall": 1.0,
+        "markushAgreement": 0.0,
+        "productSmilesSetF1": 0.5,
+        "stereoAgreement": 0.0,
+        "taskScore": 0.4487179487179487,
+        "templateCountExact": 1.0,
+        "verifiedConditionKeywordRecall": 0.3,
+        "verifiedHasMarkushExact": 1.0,
+        "verifiedRGroupLabelRecall": null,
+        "verifiedReactionCountExact": 0.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-058-036b3b15": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.9090909090909091,
+        "exampleCountRecall": 1.0,
+        "markushAgreement": 1.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 1.0,
+        "taskScore": 0.722943722943723,
+        "templateCountExact": 1.0,
+        "verifiedConditionKeywordRecall": 0.42857142857142855,
+        "verifiedHasMarkushExact": 1.0,
+        "verifiedRGroupLabelRecall": 1.0,
+        "verifiedReactionCountExact": 1.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-059-02f6a615": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.9565217391304348,
+        "exampleCountRecall": 1.0,
+        "markushAgreement": 1.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 0.0,
+        "taskScore": 0.5641821946169773,
+        "templateCountExact": 0.0,
+        "verifiedConditionKeywordRecall": 0.42857142857142855,
+        "verifiedHasMarkushExact": 1.0,
+        "verifiedRGroupLabelRecall": 1.0,
+        "verifiedReactionCountExact": 1.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-061-022784c2": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.7878787878787878,
+        "exampleCountRecall": 0.0,
+        "markushAgreement": 0.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 0.0,
+        "taskScore": 0.5313131313131313,
+        "templateCountExact": 1.0,
+        "verifiedConditionKeywordRecall": 0.4,
+        "verifiedHasMarkushExact": 1.0,
+        "verifiedRGroupLabelRecall": 1.0,
+        "verifiedReactionCountExact": 1.0,
+        "verifiedYieldRecall": null
+      },
+      "t5-silver-064-02e68dd3": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.787878787878788,
+        "exampleCountRecall": 1.0,
+        "markushAgreement": 0.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 0.0,
+        "taskScore": 0.35353535353535354,
+        "templateCountExact": 0.0,
+        "verifiedConditionKeywordRecall": 0.3333333333333333,
+        "verifiedHasMarkushExact": 1.0,
+        "verifiedRGroupLabelRecall": 1.0,
+        "verifiedReactionCountExact": 1.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-066-01f61904": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.888888888888889,
+        "exampleCountRecall": 1.0,
+        "markushAgreement": 1.0,
+        "productSmilesSetF1": 0.5,
+        "stereoAgreement": 1.0,
+        "taskScore": 0.5648148148148148,
+        "templateCountExact": 0.0,
+        "verifiedConditionKeywordRecall": 0.0,
+        "verifiedHasMarkushExact": 1.0,
+        "verifiedRGroupLabelRecall": 1.0,
+        "verifiedReactionCountExact": 1.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-067-0295c709": {
+        "completed": 1.0,
+        "conditionTokenF1": 1.0,
+        "exampleCountRecall": 1.0,
+        "markushAgreement": 1.0,
+        "productSmilesSetF1": 1.0,
+        "stereoAgreement": 1.0,
+        "taskScore": 0.9074074074074074,
+        "templateCountExact": 1.0,
+        "verifiedConditionKeywordRecall": 0.4444444444444444,
+        "verifiedHasMarkushExact": 1.0,
+        "verifiedRGroupLabelRecall": null,
+        "verifiedReactionCountExact": 1.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-068-030d055a": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.380952380952381,
+        "exampleCountRecall": 0.0,
+        "markushAgreement": 0.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 1.0,
+        "taskScore": 0.13756613756613756,
+        "templateCountExact": 0.0,
+        "verifiedConditionKeywordRecall": 0.4444444444444444,
+        "verifiedHasMarkushExact": 1.0,
+        "verifiedRGroupLabelRecall": 0.0,
+        "verifiedReactionCountExact": 0.0,
+        "verifiedYieldRecall": null
+      },
+      "t5-silver-069-022e4972": {
+        "completed": 1.0,
+        "conditionTokenF1": 1.0,
+        "exampleCountRecall": 1.0,
+        "markushAgreement": 1.0,
+        "productSmilesSetF1": 0.42857142857142855,
+        "stereoAgreement": 1.0,
+        "taskScore": 0.5714285714285714,
+        "templateCountExact": 0.0,
+        "verifiedConditionKeywordRecall": 0.0,
+        "verifiedHasMarkushExact": 1.0,
+        "verifiedRGroupLabelRecall": null,
+        "verifiedReactionCountExact": 1.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-070-0354e0f9": {
+        "completed": 1.0,
+        "conditionTokenF1": 1.0,
+        "exampleCountRecall": 1.0,
+        "markushAgreement": 0.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 1.0,
+        "taskScore": 0.5625,
+        "templateCountExact": 1.0,
+        "verifiedConditionKeywordRecall": 0.375,
+        "verifiedHasMarkushExact": 1.0,
+        "verifiedRGroupLabelRecall": 1.0,
+        "verifiedReactionCountExact": 1.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-075-01e07d9e": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.4615384615384615,
+        "exampleCountRecall": 1.0,
+        "markushAgreement": 1.0,
+        "productSmilesSetF1": 0.35,
+        "stereoAgreement": 0.0,
+        "taskScore": 0.6685897435897435,
+        "templateCountExact": 1.0,
+        "verifiedConditionKeywordRecall": 0.2,
+        "verifiedHasMarkushExact": 1.0,
+        "verifiedRGroupLabelRecall": 1.0,
+        "verifiedReactionCountExact": 1.0,
+        "verifiedYieldRecall": 0.0
+      }
+    },
+    "B02-S": {
+      "t5-silver-007-003fb617": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.0,
+        "exampleCountRecall": 0.0,
+        "markushAgreement": 0.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 0.0,
+        "taskScore": 0.0,
+        "templateCountExact": 0.0,
+        "verifiedConditionKeywordRecall": 0.0,
+        "verifiedHasMarkushExact": 0.0,
+        "verifiedRGroupLabelRecall": 0.0,
+        "verifiedReactionCountExact": 0.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-009-002430a1": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.0,
+        "exampleCountRecall": 0.0,
+        "markushAgreement": 0.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 0.0,
+        "taskScore": 0.0,
+        "templateCountExact": 0.0,
+        "verifiedConditionKeywordRecall": 0.0,
+        "verifiedHasMarkushExact": 0.0,
+        "verifiedRGroupLabelRecall": 0.0,
+        "verifiedReactionCountExact": 0.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-018-016ff804": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.0,
+        "exampleCountRecall": 0.0,
+        "markushAgreement": 0.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 0.0,
+        "taskScore": 0.0,
+        "templateCountExact": 0.0,
+        "verifiedConditionKeywordRecall": 0.0,
+        "verifiedHasMarkushExact": 0.0,
+        "verifiedRGroupLabelRecall": 0.0,
+        "verifiedReactionCountExact": 0.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-025-019d6770": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.0,
+        "exampleCountRecall": 0.0,
+        "markushAgreement": 0.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 0.0,
+        "taskScore": 0.0,
+        "templateCountExact": 0.0,
+        "verifiedConditionKeywordRecall": 0.0,
+        "verifiedHasMarkushExact": 0.0,
+        "verifiedRGroupLabelRecall": 0.0,
+        "verifiedReactionCountExact": 0.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-030-00f8257a": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.0,
+        "exampleCountRecall": 0.0,
+        "markushAgreement": 1.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 0.0,
+        "taskScore": 0.16666666666666666,
+        "templateCountExact": 0.0,
+        "verifiedConditionKeywordRecall": 0.0,
+        "verifiedHasMarkushExact": 0.0,
+        "verifiedRGroupLabelRecall": 0.0,
+        "verifiedReactionCountExact": 0.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-031-00520c38": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.0,
+        "exampleCountRecall": 0.0,
+        "markushAgreement": 1.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 1.0,
+        "taskScore": 0.2,
+        "templateCountExact": 0.0,
+        "verifiedConditionKeywordRecall": 0.0,
+        "verifiedHasMarkushExact": 1.0,
+        "verifiedRGroupLabelRecall": null,
+        "verifiedReactionCountExact": null,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-043-0043840e": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.0,
+        "exampleCountRecall": 0.0,
+        "markushAgreement": 0.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 0.0,
+        "taskScore": 0.0,
+        "templateCountExact": 0.0,
+        "verifiedConditionKeywordRecall": 0.0,
+        "verifiedHasMarkushExact": 1.0,
+        "verifiedRGroupLabelRecall": null,
+        "verifiedReactionCountExact": 0.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-045-0311d91d": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.7575757575757576,
+        "exampleCountRecall": 1.0,
+        "markushAgreement": 0.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 1.0,
+        "taskScore": 0.5095959595959596,
+        "templateCountExact": 1.0,
+        "verifiedConditionKeywordRecall": 0.3,
+        "verifiedHasMarkushExact": 1.0,
+        "verifiedRGroupLabelRecall": null,
+        "verifiedReactionCountExact": 1.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-046-02d80b2c": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.0,
+        "exampleCountRecall": 0.0,
+        "markushAgreement": 0.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 1.0,
+        "taskScore": 0.0,
+        "templateCountExact": 0.0,
+        "verifiedConditionKeywordRecall": 0.0,
+        "verifiedHasMarkushExact": 0.0,
+        "verifiedRGroupLabelRecall": 0.0,
+        "verifiedReactionCountExact": 0.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-051-02dd8eb8": {
+        "completed": 0.0,
+        "conditionTokenF1": null,
+        "exampleCountRecall": null,
+        "markushAgreement": null,
+        "productSmilesSetF1": null,
+        "stereoAgreement": null,
+        "taskScore": null,
+        "templateCountExact": null,
+        "verifiedConditionKeywordRecall": null,
+        "verifiedHasMarkushExact": null,
+        "verifiedRGroupLabelRecall": null,
+        "verifiedReactionCountExact": null,
+        "verifiedYieldRecall": null
+      },
+      "t5-silver-058-036b3b15": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.851063829787234,
+        "exampleCountRecall": 1.0,
+        "markushAgreement": 1.0,
+        "productSmilesSetF1": 0.4000000000000001,
+        "stereoAgreement": 1.0,
+        "taskScore": 0.7799392097264438,
+        "templateCountExact": 1.0,
+        "verifiedConditionKeywordRecall": 0.42857142857142855,
+        "verifiedHasMarkushExact": 1.0,
+        "verifiedRGroupLabelRecall": 1.0,
+        "verifiedReactionCountExact": 1.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-059-02f6a615": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.0,
+        "exampleCountRecall": 0.0,
+        "markushAgreement": 0.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 0.0,
+        "taskScore": 0.0,
+        "templateCountExact": 0.0,
+        "verifiedConditionKeywordRecall": 0.0,
+        "verifiedHasMarkushExact": 0.0,
+        "verifiedRGroupLabelRecall": 0.0,
+        "verifiedReactionCountExact": 0.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-061-022784c2": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.0,
+        "exampleCountRecall": 0.0,
+        "markushAgreement": 1.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 0.0,
+        "taskScore": 0.16666666666666666,
+        "templateCountExact": 0.0,
+        "verifiedConditionKeywordRecall": 0.0,
+        "verifiedHasMarkushExact": 0.0,
+        "verifiedRGroupLabelRecall": 0.0,
+        "verifiedReactionCountExact": 0.0,
+        "verifiedYieldRecall": null
+      },
+      "t5-silver-064-02e68dd3": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.0,
+        "exampleCountRecall": 0.0,
+        "markushAgreement": 1.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 0.0,
+        "taskScore": 0.16666666666666666,
+        "templateCountExact": 0.0,
+        "verifiedConditionKeywordRecall": 0.0,
+        "verifiedHasMarkushExact": 0.0,
+        "verifiedRGroupLabelRecall": 0.0,
+        "verifiedReactionCountExact": 0.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-066-01f61904": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.0,
+        "exampleCountRecall": 0.0,
+        "markushAgreement": 0.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 0.0,
+        "taskScore": 0.0,
+        "templateCountExact": 0.0,
+        "verifiedConditionKeywordRecall": 0.0,
+        "verifiedHasMarkushExact": 0.0,
+        "verifiedRGroupLabelRecall": 0.0,
+        "verifiedReactionCountExact": 0.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-067-0295c709": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.0,
+        "exampleCountRecall": 0.0,
+        "markushAgreement": 1.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 0.0,
+        "taskScore": 0.16666666666666666,
+        "templateCountExact": 0.0,
+        "verifiedConditionKeywordRecall": 0.0,
+        "verifiedHasMarkushExact": 1.0,
+        "verifiedRGroupLabelRecall": null,
+        "verifiedReactionCountExact": 0.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-068-030d055a": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.0,
+        "exampleCountRecall": 0.0,
+        "markushAgreement": 1.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 1.0,
+        "taskScore": 0.16666666666666666,
+        "templateCountExact": 0.0,
+        "verifiedConditionKeywordRecall": 0.0,
+        "verifiedHasMarkushExact": 0.0,
+        "verifiedRGroupLabelRecall": 0.0,
+        "verifiedReactionCountExact": 0.0,
+        "verifiedYieldRecall": null
+      },
+      "t5-silver-069-022e4972": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.0,
+        "exampleCountRecall": 0.0,
+        "markushAgreement": 1.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 0.0,
+        "taskScore": 0.16666666666666666,
+        "templateCountExact": 0.0,
+        "verifiedConditionKeywordRecall": 0.0,
+        "verifiedHasMarkushExact": 1.0,
+        "verifiedRGroupLabelRecall": null,
+        "verifiedReactionCountExact": 0.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-070-0354e0f9": {
+        "completed": 1.0,
+        "conditionTokenF1": 1.0,
+        "exampleCountRecall": 1.0,
+        "markushAgreement": 0.0,
+        "productSmilesSetF1": 0.3333333333333333,
+        "stereoAgreement": 1.0,
+        "taskScore": 0.6180555555555556,
+        "templateCountExact": 1.0,
+        "verifiedConditionKeywordRecall": 0.375,
+        "verifiedHasMarkushExact": 1.0,
+        "verifiedRGroupLabelRecall": 1.0,
+        "verifiedReactionCountExact": 1.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-075-01e07d9e": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.923076923076923,
+        "exampleCountRecall": 1.0,
+        "markushAgreement": 1.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 0.0,
+        "taskScore": 0.6871794871794871,
+        "templateCountExact": 1.0,
+        "verifiedConditionKeywordRecall": 0.2,
+        "verifiedHasMarkushExact": 1.0,
+        "verifiedRGroupLabelRecall": 1.0,
+        "verifiedReactionCountExact": 1.0,
+        "verifiedYieldRecall": 0.0
+      }
+    },
+    "B02-T": {
+      "t5-silver-007-003fb617": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.7741935483870968,
+        "exampleCountRecall": 1.0,
+        "markushAgreement": 1.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 1.0,
+        "taskScore": 0.7123655913978495,
+        "templateCountExact": 1.0,
+        "verifiedConditionKeywordRecall": 0.5,
+        "verifiedHasMarkushExact": 1.0,
+        "verifiedRGroupLabelRecall": 1.0,
+        "verifiedReactionCountExact": 1.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-009-002430a1": {
+        "completed": 1.0,
+        "conditionTokenF1": 1.0,
+        "exampleCountRecall": 1.0,
+        "markushAgreement": 1.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 0.0,
+        "taskScore": 0.75,
+        "templateCountExact": 1.0,
+        "verifiedConditionKeywordRecall": 0.5,
+        "verifiedHasMarkushExact": 1.0,
+        "verifiedRGroupLabelRecall": 1.0,
+        "verifiedReactionCountExact": 1.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-018-016ff804": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.88,
+        "exampleCountRecall": 0.0,
+        "markushAgreement": 1.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 0.0,
+        "taskScore": 0.7855555555555555,
+        "templateCountExact": 1.0,
+        "verifiedConditionKeywordRecall": 0.8333333333333334,
+        "verifiedHasMarkushExact": 1.0,
+        "verifiedRGroupLabelRecall": 1.0,
+        "verifiedReactionCountExact": 1.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-025-019d6770": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.8780487804878049,
+        "exampleCountRecall": 1.0,
+        "markushAgreement": 1.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 1.0,
+        "taskScore": 0.4796747967479675,
+        "templateCountExact": 0.0,
+        "verifiedConditionKeywordRecall": 0.0,
+        "verifiedHasMarkushExact": 1.0,
+        "verifiedRGroupLabelRecall": 1.0,
+        "verifiedReactionCountExact": 1.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-030-00f8257a": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.631578947368421,
+        "exampleCountRecall": 1.0,
+        "markushAgreement": 0.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 1.0,
+        "taskScore": 0.15288220551378445,
+        "templateCountExact": 0.0,
+        "verifiedConditionKeywordRecall": 0.2857142857142857,
+        "verifiedHasMarkushExact": 1.0,
+        "verifiedRGroupLabelRecall": 0.5,
+        "verifiedReactionCountExact": 0.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-031-00520c38": {
+        "completed": 1.0,
+        "conditionTokenF1": 1.0,
+        "exampleCountRecall": 1.0,
+        "markushAgreement": 1.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 0.0,
+        "taskScore": 0.7999999999999999,
+        "templateCountExact": 1.0,
+        "verifiedConditionKeywordRecall": 0.8,
+        "verifiedHasMarkushExact": 1.0,
+        "verifiedRGroupLabelRecall": null,
+        "verifiedReactionCountExact": 1.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-043-0043840e": {
+        "completed": 1.0,
+        "conditionTokenF1": 1.0,
+        "exampleCountRecall": 0.8333333333333334,
+        "markushAgreement": 1.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 0.0,
+        "taskScore": 0.7222222222222222,
+        "templateCountExact": 1.0,
+        "verifiedConditionKeywordRecall": 0.3333333333333333,
+        "verifiedHasMarkushExact": 0.0,
+        "verifiedRGroupLabelRecall": null,
+        "verifiedReactionCountExact": 1.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-045-0311d91d": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.9696969696969697,
+        "exampleCountRecall": 1.0,
+        "markushAgreement": 0.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 1.0,
+        "taskScore": 0.5782828282828283,
+        "templateCountExact": 1.0,
+        "verifiedConditionKeywordRecall": 0.5,
+        "verifiedHasMarkushExact": 1.0,
+        "verifiedRGroupLabelRecall": null,
+        "verifiedReactionCountExact": 1.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-046-02d80b2c": {
+        "completed": 1.0,
+        "conditionTokenF1": 1.0,
+        "exampleCountRecall": 1.0,
+        "markushAgreement": 1.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 0.0,
+        "taskScore": 0.75,
+        "templateCountExact": 1.0,
+        "verifiedConditionKeywordRecall": 0.5,
+        "verifiedHasMarkushExact": 1.0,
+        "verifiedRGroupLabelRecall": 0.6666666666666666,
+        "verifiedReactionCountExact": 1.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-051-02dd8eb8": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.8923076923076922,
+        "exampleCountRecall": 0.8333333333333334,
+        "markushAgreement": 0.0,
+        "productSmilesSetF1": 0.5,
+        "stereoAgreement": 0.0,
+        "taskScore": 0.4487179487179487,
+        "templateCountExact": 1.0,
+        "verifiedConditionKeywordRecall": 0.3,
+        "verifiedHasMarkushExact": 1.0,
+        "verifiedRGroupLabelRecall": null,
+        "verifiedReactionCountExact": 0.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-058-036b3b15": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.9090909090909091,
+        "exampleCountRecall": 1.0,
+        "markushAgreement": 1.0,
+        "productSmilesSetF1": 0.4000000000000001,
+        "stereoAgreement": 1.0,
+        "taskScore": 0.7896103896103895,
+        "templateCountExact": 1.0,
+        "verifiedConditionKeywordRecall": 0.42857142857142855,
+        "verifiedHasMarkushExact": 1.0,
+        "verifiedRGroupLabelRecall": 0.0,
+        "verifiedReactionCountExact": 1.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-059-02f6a615": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.9565217391304348,
+        "exampleCountRecall": 1.0,
+        "markushAgreement": 1.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 0.0,
+        "taskScore": 0.5641821946169773,
+        "templateCountExact": 0.0,
+        "verifiedConditionKeywordRecall": 0.42857142857142855,
+        "verifiedHasMarkushExact": 1.0,
+        "verifiedRGroupLabelRecall": 1.0,
+        "verifiedReactionCountExact": 1.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-061-022784c2": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.8210526315789474,
+        "exampleCountRecall": 0.0,
+        "markushAgreement": 0.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 0.0,
+        "taskScore": 0.5368421052631579,
+        "templateCountExact": 1.0,
+        "verifiedConditionKeywordRecall": 0.4,
+        "verifiedHasMarkushExact": 1.0,
+        "verifiedRGroupLabelRecall": 1.0,
+        "verifiedReactionCountExact": 1.0,
+        "verifiedYieldRecall": null
+      },
+      "t5-silver-064-02e68dd3": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.7272727272727274,
+        "exampleCountRecall": 1.0,
+        "markushAgreement": 0.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 1.0,
+        "taskScore": 0.3434343434343434,
+        "templateCountExact": 0.0,
+        "verifiedConditionKeywordRecall": 0.3333333333333333,
+        "verifiedHasMarkushExact": 1.0,
+        "verifiedRGroupLabelRecall": 1.0,
+        "verifiedReactionCountExact": 1.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-066-01f61904": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.888888888888889,
+        "exampleCountRecall": 1.0,
+        "markushAgreement": 1.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 1.0,
+        "taskScore": 0.48148148148148145,
+        "templateCountExact": 0.0,
+        "verifiedConditionKeywordRecall": 0.0,
+        "verifiedHasMarkushExact": 1.0,
+        "verifiedRGroupLabelRecall": 1.0,
+        "verifiedReactionCountExact": 1.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-067-0295c709": {
+        "completed": 1.0,
+        "conditionTokenF1": 1.0,
+        "exampleCountRecall": 1.0,
+        "markushAgreement": 1.0,
+        "productSmilesSetF1": 1.0,
+        "stereoAgreement": 1.0,
+        "taskScore": 0.9074074074074074,
+        "templateCountExact": 1.0,
+        "verifiedConditionKeywordRecall": 0.4444444444444444,
+        "verifiedHasMarkushExact": 1.0,
+        "verifiedRGroupLabelRecall": null,
+        "verifiedReactionCountExact": 1.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-068-030d055a": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.39999999999999997,
+        "exampleCountRecall": 0.0,
+        "markushAgreement": 0.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 1.0,
+        "taskScore": 0.14074074074074072,
+        "templateCountExact": 0.0,
+        "verifiedConditionKeywordRecall": 0.4444444444444444,
+        "verifiedHasMarkushExact": 1.0,
+        "verifiedRGroupLabelRecall": 1.0,
+        "verifiedReactionCountExact": 0.0,
+        "verifiedYieldRecall": null
+      },
+      "t5-silver-069-022e4972": {
+        "completed": 1.0,
+        "conditionTokenF1": 1.0,
+        "exampleCountRecall": 1.0,
+        "markushAgreement": 1.0,
+        "productSmilesSetF1": 0.8571428571428571,
+        "stereoAgreement": 1.0,
+        "taskScore": 0.6428571428571429,
+        "templateCountExact": 0.0,
+        "verifiedConditionKeywordRecall": 0.0,
+        "verifiedHasMarkushExact": 1.0,
+        "verifiedRGroupLabelRecall": null,
+        "verifiedReactionCountExact": 1.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-070-0354e0f9": {
+        "completed": 1.0,
+        "conditionTokenF1": 1.0,
+        "exampleCountRecall": 1.0,
+        "markushAgreement": 0.0,
+        "productSmilesSetF1": 0.0,
+        "stereoAgreement": 1.0,
+        "taskScore": 0.5625,
+        "templateCountExact": 1.0,
+        "verifiedConditionKeywordRecall": 0.375,
+        "verifiedHasMarkushExact": 1.0,
+        "verifiedRGroupLabelRecall": 1.0,
+        "verifiedReactionCountExact": 1.0,
+        "verifiedYieldRecall": 0.0
+      },
+      "t5-silver-075-01e07d9e": {
+        "completed": 1.0,
+        "conditionTokenF1": 0.8799999999999999,
+        "exampleCountRecall": 1.0,
+        "markushAgreement": 1.0,
+        "productSmilesSetF1": 0.45,
+        "stereoAgreement": 1.0,
+        "taskScore": 0.755,
+        "templateCountExact": 1.0,
+        "verifiedConditionKeywordRecall": 0.2,
+        "verifiedHasMarkushExact": 1.0,
+        "verifiedRGroupLabelRecall": 1.0,
+        "verifiedReactionCountExact": 1.0,
+        "verifiedYieldRecall": 0.0
+      }
+    }
+  },
+  "schemaVersion": "chemex-v014-factorial/1.0.0"
+}

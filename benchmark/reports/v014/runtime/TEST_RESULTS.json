@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "chemex-v014-test-results/1.0.0",
+  "generatedAt": "2026-12-03T16:40:00Z",
+  "suites": [
+    {
+      "name": "python-pytest",
+      "command": "python -m pytest tests -q",
+      "passed": 241,
+      "failed": 0,
+      "skipped": 0,
+      "notes": "pytest is invoked on tests/ (not the repo root) so the local pyarrow bundle under tmp/ is never collected."
+    },
+    {
+      "name": "node-node-test",
+      "command": "node.exe --test <explicit tests/**/*.test.js and *.test.mjs>",
+      "passed": 214,
+      "failed": 0,
+      "skipped": 0,
+      "notes": "node test files are passed explicitly; node --test on the tests directory also walks python files and fails for that reason only."
+    }
+  ],
+  "changesForV014": [
+    "SKILL.md reference table and tool-policy lines adjusted after the documented Condition-Guard rollback; always-loaded character budget unchanged.",
+    "stereo-audit.md expanded to the documented reference size budget and given explicit Load when / Load when not markers.",
+    "package-skeleton.md gained the required Load when / Load when not markers.",
+    "skill VERSION/frontmatter/demo package/client mock version aligned at 0.1.1 (contract stays review-package/0.1.0).",
+    "root capability/baseline/pipeline reports regenerated so the committed reports match a fresh generation including V0.1.4 runs."
+  ]
+}

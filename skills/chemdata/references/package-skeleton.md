@@ -1,5 +1,9 @@
 # ReviewPackage contract skeleton — shape traps that cost real runs
 
+**Load when** you are about to emit a ReviewPackage and need the frozen shape checklist.
+**Load when not** the package was already validated by the contract validator in this run.
+
+
 Owner: this reference. Added in V0.1.1 after the first **real** live runs: 6 of 8 direct-arm tasks
 failed the frozen contract on *shape alone*, before any chemistry could be scored. The numbers in
 this file are the observed failure counts from those runs (`benchmark/runs/B00-chemu-dev`,

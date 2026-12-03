@@ -1,0 +1,489 @@
+{
+  "dataset": "RxnScribe (Qian et al., JCIM 2023) test0 split, 24 annotated reaction diagrams",
+  "generatedAt": "2026-12-03T17:36:35.674842Z",
+  "referenceNote": "RxnScribe COCO annotations: structure/text/identifier bounding boxes plus reaction role and arrow-association ground truth (human annotated upstream).",
+  "schemaVersion": "chemex-v014-tasklist/1.0.0",
+  "tasks": [
+    {
+      "inputFiles": [
+        {
+          "dst": "diagram.png",
+          "src": "benchmark/fixtures/assoc-v013/t4-rxnscribe/images/acs.joc.5b00632-Scheme-c4.png"
+        }
+      ],
+      "meta": {
+        "annotationFile": "benchmark/fixtures/assoc-v013/t4-rxnscribe/test0.json",
+        "annotationImageId": 914,
+        "diagramType": "tree",
+        "goldReactionCount": 3,
+        "goldStructureCount": 5,
+        "imageName": "acs.joc.5b00632-Scheme-c4.png",
+        "imageSha256": "99914587927a8109a0730cd4303f9b43257cf308a9f40503ab5bcd75084c851d"
+      },
+      "prompt": "You are extracting a reaction-scheme diagram (chemistry figure) into machine-readable JSON.\n\nThe diagram is the file ./diagram.png in the current working directory. Read it with the read_image\ntool. The figure may contain one or several reaction arrows, Markush/R-group structures, compound\nnumber labels, reagents over arrows, and yields.\n\nReturn exactly this JSON shape:\n{\n  \"diagramType\": \"single|multiple|graph|tree\",\n  \"molecules\": [\n    {\"bbox\": [x, y, width, height], \"smiles\": \"<SMILES>\", \"label\": \"<printed label or null>\",\n     \"role\": \"reactant|product|condition|other\"}\n  ],\n  \"reactions\": [\n    {\"reactants\": [<indices into molecules>], \"products\": [<indices into molecules>],\n     \"conditions\": [\"<verbatim text printed at/above/below the arrow>\"],\n     \"yield\": \"<verbatim yield text or null>\"}\n  ],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- bbox: pixel coordinates measured from the top-left corner of the full image, [x, y, width, height].\n  Include one molecules[] entry for EVERY distinct chemical structure drawing in the figure,\n  including structures drawn as condition/reagent entries. Reading order is not required.\n- role: \"reactant\" if the structure is on the left/entering side of an arrow, \"product\" if on the\n  right/leaving side, \"condition\" if it is a reagent/catalyst/solvent drawn as a structure, else\n  \"other\".\n- reactions: one entry per reaction arrow. reactants/products are indices into the molecules array.\n- diagramType: single = one reaction; multiple = several independent reactions; graph = a branched\n  network of reactions; tree = a divergent/convergent multi-step scheme.\n- conditions: copy the text verbatim (reagents, solvent, temperature, time). Put a percentage yield\n  in \"yield\", not in conditions.\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t4-acs.joc.5b00632-Scheme-c4",
+      "track": "T4"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "diagram.png",
+          "src": "benchmark/fixtures/assoc-v013/t4-rxnscribe/images/acs.oprd.5b00027-Scheme-c2.png"
+        }
+      ],
+      "meta": {
+        "annotationFile": "benchmark/fixtures/assoc-v013/t4-rxnscribe/test0.json",
+        "annotationImageId": 926,
+        "diagramType": "graph",
+        "goldReactionCount": 6,
+        "goldStructureCount": 5,
+        "imageName": "acs.oprd.5b00027-Scheme-c2.png",
+        "imageSha256": "800e6936210b476ebd653cd199a0ae2aecf72f93ed71a6f88f8e023cb6baa21b"
+      },
+      "prompt": "You are extracting a reaction-scheme diagram (chemistry figure) into machine-readable JSON.\n\nThe diagram is the file ./diagram.png in the current working directory. Read it with the read_image\ntool. The figure may contain one or several reaction arrows, Markush/R-group structures, compound\nnumber labels, reagents over arrows, and yields.\n\nReturn exactly this JSON shape:\n{\n  \"diagramType\": \"single|multiple|graph|tree\",\n  \"molecules\": [\n    {\"bbox\": [x, y, width, height], \"smiles\": \"<SMILES>\", \"label\": \"<printed label or null>\",\n     \"role\": \"reactant|product|condition|other\"}\n  ],\n  \"reactions\": [\n    {\"reactants\": [<indices into molecules>], \"products\": [<indices into molecules>],\n     \"conditions\": [\"<verbatim text printed at/above/below the arrow>\"],\n     \"yield\": \"<verbatim yield text or null>\"}\n  ],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- bbox: pixel coordinates measured from the top-left corner of the full image, [x, y, width, height].\n  Include one molecules[] entry for EVERY distinct chemical structure drawing in the figure,\n  including structures drawn as condition/reagent entries. Reading order is not required.\n- role: \"reactant\" if the structure is on the left/entering side of an arrow, \"product\" if on the\n  right/leaving side, \"condition\" if it is a reagent/catalyst/solvent drawn as a structure, else\n  \"other\".\n- reactions: one entry per reaction arrow. reactants/products are indices into the molecules array.\n- diagramType: single = one reaction; multiple = several independent reactions; graph = a branched\n  network of reactions; tree = a divergent/convergent multi-step scheme.\n- conditions: copy the text verbatim (reagents, solvent, temperature, time). Put a percentage yield\n  in \"yield\", not in conditions.\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t4-acs.oprd.5b00027-Scheme-c2",
+      "track": "T4"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "diagram.png",
+          "src": "benchmark/fixtures/assoc-v013/t4-rxnscribe/images/acs.oprd.5b00278-Figure-c2.png"
+        }
+      ],
+      "meta": {
+        "annotationFile": "benchmark/fixtures/assoc-v013/t4-rxnscribe/test0.json",
+        "annotationImageId": 616,
+        "diagramType": "graph",
+        "goldReactionCount": 5,
+        "goldStructureCount": 3,
+        "imageName": "acs.oprd.5b00278-Figure-c2.png",
+        "imageSha256": "e7986ca4cb67f8ee717372e2d092b02b071e413711c516bdfdacfcad3dab5786"
+      },
+      "prompt": "You are extracting a reaction-scheme diagram (chemistry figure) into machine-readable JSON.\n\nThe diagram is the file ./diagram.png in the current working directory. Read it with the read_image\ntool. The figure may contain one or several reaction arrows, Markush/R-group structures, compound\nnumber labels, reagents over arrows, and yields.\n\nReturn exactly this JSON shape:\n{\n  \"diagramType\": \"single|multiple|graph|tree\",\n  \"molecules\": [\n    {\"bbox\": [x, y, width, height], \"smiles\": \"<SMILES>\", \"label\": \"<printed label or null>\",\n     \"role\": \"reactant|product|condition|other\"}\n  ],\n  \"reactions\": [\n    {\"reactants\": [<indices into molecules>], \"products\": [<indices into molecules>],\n     \"conditions\": [\"<verbatim text printed at/above/below the arrow>\"],\n     \"yield\": \"<verbatim yield text or null>\"}\n  ],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- bbox: pixel coordinates measured from the top-left corner of the full image, [x, y, width, height].\n  Include one molecules[] entry for EVERY distinct chemical structure drawing in the figure,\n  including structures drawn as condition/reagent entries. Reading order is not required.\n- role: \"reactant\" if the structure is on the left/entering side of an arrow, \"product\" if on the\n  right/leaving side, \"condition\" if it is a reagent/catalyst/solvent drawn as a structure, else\n  \"other\".\n- reactions: one entry per reaction arrow. reactants/products are indices into the molecules array.\n- diagramType: single = one reaction; multiple = several independent reactions; graph = a branched\n  network of reactions; tree = a divergent/convergent multi-step scheme.\n- conditions: copy the text verbatim (reagents, solvent, temperature, time). Put a percentage yield\n  in \"yield\", not in conditions.\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t4-acs.oprd.5b00278-Figure-c2",
+      "track": "T4"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "diagram.png",
+          "src": "benchmark/fixtures/assoc-v013/t4-rxnscribe/images/acs.oprd.6b00011-Table-c1.png"
+        }
+      ],
+      "meta": {
+        "annotationFile": "benchmark/fixtures/assoc-v013/t4-rxnscribe/test0.json",
+        "annotationImageId": 603,
+        "diagramType": "multiple",
+        "goldReactionCount": 7,
+        "goldStructureCount": 11,
+        "imageName": "acs.oprd.6b00011-Table-c1.png",
+        "imageSha256": "d2b3e6ab7f5bc82cbcbe4ea9b8b8855004ba2959c68afc5a1de901229f195483"
+      },
+      "prompt": "You are extracting a reaction-scheme diagram (chemistry figure) into machine-readable JSON.\n\nThe diagram is the file ./diagram.png in the current working directory. Read it with the read_image\ntool. The figure may contain one or several reaction arrows, Markush/R-group structures, compound\nnumber labels, reagents over arrows, and yields.\n\nReturn exactly this JSON shape:\n{\n  \"diagramType\": \"single|multiple|graph|tree\",\n  \"molecules\": [\n    {\"bbox\": [x, y, width, height], \"smiles\": \"<SMILES>\", \"label\": \"<printed label or null>\",\n     \"role\": \"reactant|product|condition|other\"}\n  ],\n  \"reactions\": [\n    {\"reactants\": [<indices into molecules>], \"products\": [<indices into molecules>],\n     \"conditions\": [\"<verbatim text printed at/above/below the arrow>\"],\n     \"yield\": \"<verbatim yield text or null>\"}\n  ],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- bbox: pixel coordinates measured from the top-left corner of the full image, [x, y, width, height].\n  Include one molecules[] entry for EVERY distinct chemical structure drawing in the figure,\n  including structures drawn as condition/reagent entries. Reading order is not required.\n- role: \"reactant\" if the structure is on the left/entering side of an arrow, \"product\" if on the\n  right/leaving side, \"condition\" if it is a reagent/catalyst/solvent drawn as a structure, else\n  \"other\".\n- reactions: one entry per reaction arrow. reactants/products are indices into the molecules array.\n- diagramType: single = one reaction; multiple = several independent reactions; graph = a branched\n  network of reactions; tree = a divergent/convergent multi-step scheme.\n- conditions: copy the text verbatim (reagents, solvent, temperature, time). Put a percentage yield\n  in \"yield\", not in conditions.\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t4-acs.oprd.6b00011-Table-c1",
+      "track": "T4"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "diagram.png",
+          "src": "benchmark/fixtures/assoc-v013/t4-rxnscribe/images/ja030261j-Scheme-c2.png"
+        }
+      ],
+      "meta": {
+        "annotationFile": "benchmark/fixtures/assoc-v013/t4-rxnscribe/test0.json",
+        "annotationImageId": 970,
+        "diagramType": "tree",
+        "goldReactionCount": 5,
+        "goldStructureCount": 8,
+        "imageName": "ja030261j-Scheme-c2.png",
+        "imageSha256": "dc4c52bcd6e30940d2ab9998ce4b7ad7e15ad74ef48d57d2b40bade16cf83fab"
+      },
+      "prompt": "You are extracting a reaction-scheme diagram (chemistry figure) into machine-readable JSON.\n\nThe diagram is the file ./diagram.png in the current working directory. Read it with the read_image\ntool. The figure may contain one or several reaction arrows, Markush/R-group structures, compound\nnumber labels, reagents over arrows, and yields.\n\nReturn exactly this JSON shape:\n{\n  \"diagramType\": \"single|multiple|graph|tree\",\n  \"molecules\": [\n    {\"bbox\": [x, y, width, height], \"smiles\": \"<SMILES>\", \"label\": \"<printed label or null>\",\n     \"role\": \"reactant|product|condition|other\"}\n  ],\n  \"reactions\": [\n    {\"reactants\": [<indices into molecules>], \"products\": [<indices into molecules>],\n     \"conditions\": [\"<verbatim text printed at/above/below the arrow>\"],\n     \"yield\": \"<verbatim yield text or null>\"}\n  ],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- bbox: pixel coordinates measured from the top-left corner of the full image, [x, y, width, height].\n  Include one molecules[] entry for EVERY distinct chemical structure drawing in the figure,\n  including structures drawn as condition/reagent entries. Reading order is not required.\n- role: \"reactant\" if the structure is on the left/entering side of an arrow, \"product\" if on the\n  right/leaving side, \"condition\" if it is a reagent/catalyst/solvent drawn as a structure, else\n  \"other\".\n- reactions: one entry per reaction arrow. reactants/products are indices into the molecules array.\n- diagramType: single = one reaction; multiple = several independent reactions; graph = a branched\n  network of reactions; tree = a divergent/convergent multi-step scheme.\n- conditions: copy the text verbatim (reagents, solvent, temperature, time). Put a percentage yield\n  in \"yield\", not in conditions.\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t4-ja030261j-Scheme-c2",
+      "track": "T4"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "diagram.png",
+          "src": "benchmark/fixtures/assoc-v013/t4-rxnscribe/images/ja408733f-Scheme-c1.png"
+        }
+      ],
+      "meta": {
+        "annotationFile": "benchmark/fixtures/assoc-v013/t4-rxnscribe/test0.json",
+        "annotationImageId": 998,
+        "diagramType": "tree",
+        "goldReactionCount": 5,
+        "goldStructureCount": 4,
+        "imageName": "ja408733f-Scheme-c1.png",
+        "imageSha256": "84190ae4d3ef36dd671dbb450a6b7786ccc7e5be116263d35e628a51a58e6592"
+      },
+      "prompt": "You are extracting a reaction-scheme diagram (chemistry figure) into machine-readable JSON.\n\nThe diagram is the file ./diagram.png in the current working directory. Read it with the read_image\ntool. The figure may contain one or several reaction arrows, Markush/R-group structures, compound\nnumber labels, reagents over arrows, and yields.\n\nReturn exactly this JSON shape:\n{\n  \"diagramType\": \"single|multiple|graph|tree\",\n  \"molecules\": [\n    {\"bbox\": [x, y, width, height], \"smiles\": \"<SMILES>\", \"label\": \"<printed label or null>\",\n     \"role\": \"reactant|product|condition|other\"}\n  ],\n  \"reactions\": [\n    {\"reactants\": [<indices into molecules>], \"products\": [<indices into molecules>],\n     \"conditions\": [\"<verbatim text printed at/above/below the arrow>\"],\n     \"yield\": \"<verbatim yield text or null>\"}\n  ],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- bbox: pixel coordinates measured from the top-left corner of the full image, [x, y, width, height].\n  Include one molecules[] entry for EVERY distinct chemical structure drawing in the figure,\n  including structures drawn as condition/reagent entries. Reading order is not required.\n- role: \"reactant\" if the structure is on the left/entering side of an arrow, \"product\" if on the\n  right/leaving side, \"condition\" if it is a reagent/catalyst/solvent drawn as a structure, else\n  \"other\".\n- reactions: one entry per reaction arrow. reactants/products are indices into the molecules array.\n- diagramType: single = one reaction; multiple = several independent reactions; graph = a branched\n  network of reactions; tree = a divergent/convergent multi-step scheme.\n- conditions: copy the text verbatim (reagents, solvent, temperature, time). Put a percentage yield\n  in \"yield\", not in conditions.\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t4-ja408733f-Scheme-c1",
+      "track": "T4"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "diagram.png",
+          "src": "benchmark/fixtures/assoc-v013/t4-rxnscribe/images/ja9612413-Scheme-c1.png"
+        }
+      ],
+      "meta": {
+        "annotationFile": "benchmark/fixtures/assoc-v013/t4-rxnscribe/test0.json",
+        "annotationImageId": 1006,
+        "diagramType": "graph",
+        "goldReactionCount": 3,
+        "goldStructureCount": 6,
+        "imageName": "ja9612413-Scheme-c1.png",
+        "imageSha256": "02fcda4079223e84cdcf2922e757996b59a3374e4f79d08140b0fe1db13bd212"
+      },
+      "prompt": "You are extracting a reaction-scheme diagram (chemistry figure) into machine-readable JSON.\n\nThe diagram is the file ./diagram.png in the current working directory. Read it with the read_image\ntool. The figure may contain one or several reaction arrows, Markush/R-group structures, compound\nnumber labels, reagents over arrows, and yields.\n\nReturn exactly this JSON shape:\n{\n  \"diagramType\": \"single|multiple|graph|tree\",\n  \"molecules\": [\n    {\"bbox\": [x, y, width, height], \"smiles\": \"<SMILES>\", \"label\": \"<printed label or null>\",\n     \"role\": \"reactant|product|condition|other\"}\n  ],\n  \"reactions\": [\n    {\"reactants\": [<indices into molecules>], \"products\": [<indices into molecules>],\n     \"conditions\": [\"<verbatim text printed at/above/below the arrow>\"],\n     \"yield\": \"<verbatim yield text or null>\"}\n  ],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- bbox: pixel coordinates measured from the top-left corner of the full image, [x, y, width, height].\n  Include one molecules[] entry for EVERY distinct chemical structure drawing in the figure,\n  including structures drawn as condition/reagent entries. Reading order is not required.\n- role: \"reactant\" if the structure is on the left/entering side of an arrow, \"product\" if on the\n  right/leaving side, \"condition\" if it is a reagent/catalyst/solvent drawn as a structure, else\n  \"other\".\n- reactions: one entry per reaction arrow. reactants/products are indices into the molecules array.\n- diagramType: single = one reaction; multiple = several independent reactions; graph = a branched\n  network of reactions; tree = a divergent/convergent multi-step scheme.\n- conditions: copy the text verbatim (reagents, solvent, temperature, time). Put a percentage yield\n  in \"yield\", not in conditions.\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t4-ja9612413-Scheme-c1",
+      "track": "T4"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "diagram.png",
+          "src": "benchmark/fixtures/assoc-v013/t4-rxnscribe/images/ja9612413-Scheme-c2.png"
+        }
+      ],
+      "meta": {
+        "annotationFile": "benchmark/fixtures/assoc-v013/t4-rxnscribe/test0.json",
+        "annotationImageId": 1007,
+        "diagramType": "graph",
+        "goldReactionCount": 4,
+        "goldStructureCount": 6,
+        "imageName": "ja9612413-Scheme-c2.png",
+        "imageSha256": "cf892ba9f1fcb6b47635d79838b3fe57c647fec41d52d61b7104c6a905ecac0b"
+      },
+      "prompt": "You are extracting a reaction-scheme diagram (chemistry figure) into machine-readable JSON.\n\nThe diagram is the file ./diagram.png in the current working directory. Read it with the read_image\ntool. The figure may contain one or several reaction arrows, Markush/R-group structures, compound\nnumber labels, reagents over arrows, and yields.\n\nReturn exactly this JSON shape:\n{\n  \"diagramType\": \"single|multiple|graph|tree\",\n  \"molecules\": [\n    {\"bbox\": [x, y, width, height], \"smiles\": \"<SMILES>\", \"label\": \"<printed label or null>\",\n     \"role\": \"reactant|product|condition|other\"}\n  ],\n  \"reactions\": [\n    {\"reactants\": [<indices into molecules>], \"products\": [<indices into molecules>],\n     \"conditions\": [\"<verbatim text printed at/above/below the arrow>\"],\n     \"yield\": \"<verbatim yield text or null>\"}\n  ],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- bbox: pixel coordinates measured from the top-left corner of the full image, [x, y, width, height].\n  Include one molecules[] entry for EVERY distinct chemical structure drawing in the figure,\n  including structures drawn as condition/reagent entries. Reading order is not required.\n- role: \"reactant\" if the structure is on the left/entering side of an arrow, \"product\" if on the\n  right/leaving side, \"condition\" if it is a reagent/catalyst/solvent drawn as a structure, else\n  \"other\".\n- reactions: one entry per reaction arrow. reactants/products are indices into the molecules array.\n- diagramType: single = one reaction; multiple = several independent reactions; graph = a branched\n  network of reactions; tree = a divergent/convergent multi-step scheme.\n- conditions: copy the text verbatim (reagents, solvent, temperature, time). Put a percentage yield\n  in \"yield\", not in conditions.\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t4-ja9612413-Scheme-c2",
+      "track": "T4"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "diagram.png",
+          "src": "benchmark/fixtures/assoc-v013/t4-rxnscribe/images/jo010170+-Scheme-c4.png"
+        }
+      ],
+      "meta": {
+        "annotationFile": "benchmark/fixtures/assoc-v013/t4-rxnscribe/test0.json",
+        "annotationImageId": 1041,
+        "diagramType": "tree",
+        "goldReactionCount": 5,
+        "goldStructureCount": 7,
+        "imageName": "jo010170+-Scheme-c4.png",
+        "imageSha256": "0498ee3762c1369921973bcfbd1ac338f6a820ea0fc7de6c7b4317030cb933b5"
+      },
+      "prompt": "You are extracting a reaction-scheme diagram (chemistry figure) into machine-readable JSON.\n\nThe diagram is the file ./diagram.png in the current working directory. Read it with the read_image\ntool. The figure may contain one or several reaction arrows, Markush/R-group structures, compound\nnumber labels, reagents over arrows, and yields.\n\nReturn exactly this JSON shape:\n{\n  \"diagramType\": \"single|multiple|graph|tree\",\n  \"molecules\": [\n    {\"bbox\": [x, y, width, height], \"smiles\": \"<SMILES>\", \"label\": \"<printed label or null>\",\n     \"role\": \"reactant|product|condition|other\"}\n  ],\n  \"reactions\": [\n    {\"reactants\": [<indices into molecules>], \"products\": [<indices into molecules>],\n     \"conditions\": [\"<verbatim text printed at/above/below the arrow>\"],\n     \"yield\": \"<verbatim yield text or null>\"}\n  ],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- bbox: pixel coordinates measured from the top-left corner of the full image, [x, y, width, height].\n  Include one molecules[] entry for EVERY distinct chemical structure drawing in the figure,\n  including structures drawn as condition/reagent entries. Reading order is not required.\n- role: \"reactant\" if the structure is on the left/entering side of an arrow, \"product\" if on the\n  right/leaving side, \"condition\" if it is a reagent/catalyst/solvent drawn as a structure, else\n  \"other\".\n- reactions: one entry per reaction arrow. reactants/products are indices into the molecules array.\n- diagramType: single = one reaction; multiple = several independent reactions; graph = a branched\n  network of reactions; tree = a divergent/convergent multi-step scheme.\n- conditions: copy the text verbatim (reagents, solvent, temperature, time). Put a percentage yield\n  in \"yield\", not in conditions.\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t4-jo010170+-Scheme-c4",
+      "track": "T4"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "diagram.png",
+          "src": "benchmark/fixtures/assoc-v013/t4-rxnscribe/images/jo401608v-Scheme-c8.png"
+        }
+      ],
+      "meta": {
+        "annotationFile": "benchmark/fixtures/assoc-v013/t4-rxnscribe/test0.json",
+        "annotationImageId": 1071,
+        "diagramType": "graph",
+        "goldReactionCount": 5,
+        "goldStructureCount": 6,
+        "imageName": "jo401608v-Scheme-c8.png",
+        "imageSha256": "32ceeba910fa770d8038b831323ae32eabf560d46c5e689aec445de8f0042fad"
+      },
+      "prompt": "You are extracting a reaction-scheme diagram (chemistry figure) into machine-readable JSON.\n\nThe diagram is the file ./diagram.png in the current working directory. Read it with the read_image\ntool. The figure may contain one or several reaction arrows, Markush/R-group structures, compound\nnumber labels, reagents over arrows, and yields.\n\nReturn exactly this JSON shape:\n{\n  \"diagramType\": \"single|multiple|graph|tree\",\n  \"molecules\": [\n    {\"bbox\": [x, y, width, height], \"smiles\": \"<SMILES>\", \"label\": \"<printed label or null>\",\n     \"role\": \"reactant|product|condition|other\"}\n  ],\n  \"reactions\": [\n    {\"reactants\": [<indices into molecules>], \"products\": [<indices into molecules>],\n     \"conditions\": [\"<verbatim text printed at/above/below the arrow>\"],\n     \"yield\": \"<verbatim yield text or null>\"}\n  ],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- bbox: pixel coordinates measured from the top-left corner of the full image, [x, y, width, height].\n  Include one molecules[] entry for EVERY distinct chemical structure drawing in the figure,\n  including structures drawn as condition/reagent entries. Reading order is not required.\n- role: \"reactant\" if the structure is on the left/entering side of an arrow, \"product\" if on the\n  right/leaving side, \"condition\" if it is a reagent/catalyst/solvent drawn as a structure, else\n  \"other\".\n- reactions: one entry per reaction arrow. reactants/products are indices into the molecules array.\n- diagramType: single = one reaction; multiple = several independent reactions; graph = a branched\n  network of reactions; tree = a divergent/convergent multi-step scheme.\n- conditions: copy the text verbatim (reagents, solvent, temperature, time). Put a percentage yield\n  in \"yield\", not in conditions.\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t4-jo401608v-Scheme-c8",
+      "track": "T4"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "diagram.png",
+          "src": "benchmark/fixtures/assoc-v013/t4-rxnscribe/images/jo960838y-Scheme-c4.png"
+        }
+      ],
+      "meta": {
+        "annotationFile": "benchmark/fixtures/assoc-v013/t4-rxnscribe/test0.json",
+        "annotationImageId": 1089,
+        "diagramType": "graph",
+        "goldReactionCount": 4,
+        "goldStructureCount": 6,
+        "imageName": "jo960838y-Scheme-c4.png",
+        "imageSha256": "edbca5dc9e1f2bcda20410dfd1160a99f47f04d2dfa88cde579583436591a1b4"
+      },
+      "prompt": "You are extracting a reaction-scheme diagram (chemistry figure) into machine-readable JSON.\n\nThe diagram is the file ./diagram.png in the current working directory. Read it with the read_image\ntool. The figure may contain one or several reaction arrows, Markush/R-group structures, compound\nnumber labels, reagents over arrows, and yields.\n\nReturn exactly this JSON shape:\n{\n  \"diagramType\": \"single|multiple|graph|tree\",\n  \"molecules\": [\n    {\"bbox\": [x, y, width, height], \"smiles\": \"<SMILES>\", \"label\": \"<printed label or null>\",\n     \"role\": \"reactant|product|condition|other\"}\n  ],\n  \"reactions\": [\n    {\"reactants\": [<indices into molecules>], \"products\": [<indices into molecules>],\n     \"conditions\": [\"<verbatim text printed at/above/below the arrow>\"],\n     \"yield\": \"<verbatim yield text or null>\"}\n  ],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- bbox: pixel coordinates measured from the top-left corner of the full image, [x, y, width, height].\n  Include one molecules[] entry for EVERY distinct chemical structure drawing in the figure,\n  including structures drawn as condition/reagent entries. Reading order is not required.\n- role: \"reactant\" if the structure is on the left/entering side of an arrow, \"product\" if on the\n  right/leaving side, \"condition\" if it is a reagent/catalyst/solvent drawn as a structure, else\n  \"other\".\n- reactions: one entry per reaction arrow. reactants/products are indices into the molecules array.\n- diagramType: single = one reaction; multiple = several independent reactions; graph = a branched\n  network of reactions; tree = a divergent/convergent multi-step scheme.\n- conditions: copy the text verbatim (reagents, solvent, temperature, time). Put a percentage yield\n  in \"yield\", not in conditions.\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t4-jo960838y-Scheme-c4",
+      "track": "T4"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "diagram.png",
+          "src": "benchmark/fixtures/assoc-v013/t4-rxnscribe/images/jo981397g-Scheme-c4.png"
+        }
+      ],
+      "meta": {
+        "annotationFile": "benchmark/fixtures/assoc-v013/t4-rxnscribe/test0.json",
+        "annotationImageId": 1112,
+        "diagramType": "multiple",
+        "goldReactionCount": 5,
+        "goldStructureCount": 6,
+        "imageName": "jo981397g-Scheme-c4.png",
+        "imageSha256": "3f63b5894e123b940303ebe57885e04e40ad1dced7841fd95120e2806b35cf73"
+      },
+      "prompt": "You are extracting a reaction-scheme diagram (chemistry figure) into machine-readable JSON.\n\nThe diagram is the file ./diagram.png in the current working directory. Read it with the read_image\ntool. The figure may contain one or several reaction arrows, Markush/R-group structures, compound\nnumber labels, reagents over arrows, and yields.\n\nReturn exactly this JSON shape:\n{\n  \"diagramType\": \"single|multiple|graph|tree\",\n  \"molecules\": [\n    {\"bbox\": [x, y, width, height], \"smiles\": \"<SMILES>\", \"label\": \"<printed label or null>\",\n     \"role\": \"reactant|product|condition|other\"}\n  ],\n  \"reactions\": [\n    {\"reactants\": [<indices into molecules>], \"products\": [<indices into molecules>],\n     \"conditions\": [\"<verbatim text printed at/above/below the arrow>\"],\n     \"yield\": \"<verbatim yield text or null>\"}\n  ],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- bbox: pixel coordinates measured from the top-left corner of the full image, [x, y, width, height].\n  Include one molecules[] entry for EVERY distinct chemical structure drawing in the figure,\n  including structures drawn as condition/reagent entries. Reading order is not required.\n- role: \"reactant\" if the structure is on the left/entering side of an arrow, \"product\" if on the\n  right/leaving side, \"condition\" if it is a reagent/catalyst/solvent drawn as a structure, else\n  \"other\".\n- reactions: one entry per reaction arrow. reactants/products are indices into the molecules array.\n- diagramType: single = one reaction; multiple = several independent reactions; graph = a branched\n  network of reactions; tree = a divergent/convergent multi-step scheme.\n- conditions: copy the text verbatim (reagents, solvent, temperature, time). Put a percentage yield\n  in \"yield\", not in conditions.\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t4-jo981397g-Scheme-c4",
+      "track": "T4"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "diagram.png",
+          "src": "benchmark/fixtures/assoc-v013/t4-rxnscribe/images/ol502423k-Table-c1.png"
+        }
+      ],
+      "meta": {
+        "annotationFile": "benchmark/fixtures/assoc-v013/t4-rxnscribe/test0.json",
+        "annotationImageId": 623,
+        "diagramType": "single",
+        "goldReactionCount": 3,
+        "goldStructureCount": 4,
+        "imageName": "ol502423k-Table-c1.png",
+        "imageSha256": "d8689a9149c627b7c282822818c9bcad272ed7268e7280b744edd63a3eb749d8"
+      },
+      "prompt": "You are extracting a reaction-scheme diagram (chemistry figure) into machine-readable JSON.\n\nThe diagram is the file ./diagram.png in the current working directory. Read it with the read_image\ntool. The figure may contain one or several reaction arrows, Markush/R-group structures, compound\nnumber labels, reagents over arrows, and yields.\n\nReturn exactly this JSON shape:\n{\n  \"diagramType\": \"single|multiple|graph|tree\",\n  \"molecules\": [\n    {\"bbox\": [x, y, width, height], \"smiles\": \"<SMILES>\", \"label\": \"<printed label or null>\",\n     \"role\": \"reactant|product|condition|other\"}\n  ],\n  \"reactions\": [\n    {\"reactants\": [<indices into molecules>], \"products\": [<indices into molecules>],\n     \"conditions\": [\"<verbatim text printed at/above/below the arrow>\"],\n     \"yield\": \"<verbatim yield text or null>\"}\n  ],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- bbox: pixel coordinates measured from the top-left corner of the full image, [x, y, width, height].\n  Include one molecules[] entry for EVERY distinct chemical structure drawing in the figure,\n  including structures drawn as condition/reagent entries. Reading order is not required.\n- role: \"reactant\" if the structure is on the left/entering side of an arrow, \"product\" if on the\n  right/leaving side, \"condition\" if it is a reagent/catalyst/solvent drawn as a structure, else\n  \"other\".\n- reactions: one entry per reaction arrow. reactants/products are indices into the molecules array.\n- diagramType: single = one reaction; multiple = several independent reactions; graph = a branched\n  network of reactions; tree = a divergent/convergent multi-step scheme.\n- conditions: copy the text verbatim (reagents, solvent, temperature, time). Put a percentage yield\n  in \"yield\", not in conditions.\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t4-ol502423k-Table-c1",
+      "track": "T4"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "diagram.png",
+          "src": "benchmark/fixtures/assoc-v013/t4-rxnscribe/images/ol800527p-Scheme-c4.png"
+        }
+      ],
+      "meta": {
+        "annotationFile": "benchmark/fixtures/assoc-v013/t4-rxnscribe/test0.json",
+        "annotationImageId": 1210,
+        "diagramType": "multiple",
+        "goldReactionCount": 5,
+        "goldStructureCount": 6,
+        "imageName": "ol800527p-Scheme-c4.png",
+        "imageSha256": "904c5b6a47940d00339ecf29c5a2c19b11c4281eae3d7adc6c6c051be59c0adf"
+      },
+      "prompt": "You are extracting a reaction-scheme diagram (chemistry figure) into machine-readable JSON.\n\nThe diagram is the file ./diagram.png in the current working directory. Read it with the read_image\ntool. The figure may contain one or several reaction arrows, Markush/R-group structures, compound\nnumber labels, reagents over arrows, and yields.\n\nReturn exactly this JSON shape:\n{\n  \"diagramType\": \"single|multiple|graph|tree\",\n  \"molecules\": [\n    {\"bbox\": [x, y, width, height], \"smiles\": \"<SMILES>\", \"label\": \"<printed label or null>\",\n     \"role\": \"reactant|product|condition|other\"}\n  ],\n  \"reactions\": [\n    {\"reactants\": [<indices into molecules>], \"products\": [<indices into molecules>],\n     \"conditions\": [\"<verbatim text printed at/above/below the arrow>\"],\n     \"yield\": \"<verbatim yield text or null>\"}\n  ],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- bbox: pixel coordinates measured from the top-left corner of the full image, [x, y, width, height].\n  Include one molecules[] entry for EVERY distinct chemical structure drawing in the figure,\n  including structures drawn as condition/reagent entries. Reading order is not required.\n- role: \"reactant\" if the structure is on the left/entering side of an arrow, \"product\" if on the\n  right/leaving side, \"condition\" if it is a reagent/catalyst/solvent drawn as a structure, else\n  \"other\".\n- reactions: one entry per reaction arrow. reactants/products are indices into the molecules array.\n- diagramType: single = one reaction; multiple = several independent reactions; graph = a branched\n  network of reactions; tree = a divergent/convergent multi-step scheme.\n- conditions: copy the text verbatim (reagents, solvent, temperature, time). Put a percentage yield\n  in \"yield\", not in conditions.\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t4-ol800527p-Scheme-c4",
+      "track": "T4"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "diagram.png",
+          "src": "benchmark/fixtures/assoc-v013/t4-rxnscribe/images/op030202q-Table-c4.png"
+        }
+      ],
+      "meta": {
+        "annotationFile": "benchmark/fixtures/assoc-v013/t4-rxnscribe/test0.json",
+        "annotationImageId": 215,
+        "diagramType": "single",
+        "goldReactionCount": 2,
+        "goldStructureCount": 3,
+        "imageName": "op030202q-Table-c4.png",
+        "imageSha256": "30c5f39d82bd4656cc7df4a9ec67562acd5527450b4c9b7118080d82f8e81500"
+      },
+      "prompt": "You are extracting a reaction-scheme diagram (chemistry figure) into machine-readable JSON.\n\nThe diagram is the file ./diagram.png in the current working directory. Read it with the read_image\ntool. The figure may contain one or several reaction arrows, Markush/R-group structures, compound\nnumber labels, reagents over arrows, and yields.\n\nReturn exactly this JSON shape:\n{\n  \"diagramType\": \"single|multiple|graph|tree\",\n  \"molecules\": [\n    {\"bbox\": [x, y, width, height], \"smiles\": \"<SMILES>\", \"label\": \"<printed label or null>\",\n     \"role\": \"reactant|product|condition|other\"}\n  ],\n  \"reactions\": [\n    {\"reactants\": [<indices into molecules>], \"products\": [<indices into molecules>],\n     \"conditions\": [\"<verbatim text printed at/above/below the arrow>\"],\n     \"yield\": \"<verbatim yield text or null>\"}\n  ],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- bbox: pixel coordinates measured from the top-left corner of the full image, [x, y, width, height].\n  Include one molecules[] entry for EVERY distinct chemical structure drawing in the figure,\n  including structures drawn as condition/reagent entries. Reading order is not required.\n- role: \"reactant\" if the structure is on the left/entering side of an arrow, \"product\" if on the\n  right/leaving side, \"condition\" if it is a reagent/catalyst/solvent drawn as a structure, else\n  \"other\".\n- reactions: one entry per reaction arrow. reactants/products are indices into the molecules array.\n- diagramType: single = one reaction; multiple = several independent reactions; graph = a branched\n  network of reactions; tree = a divergent/convergent multi-step scheme.\n- conditions: copy the text verbatim (reagents, solvent, temperature, time). Put a percentage yield\n  in \"yield\", not in conditions.\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t4-op030202q-Table-c4",
+      "track": "T4"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "diagram.png",
+          "src": "benchmark/fixtures/assoc-v013/t4-rxnscribe/images/op0602270-Table-c2.png"
+        }
+      ],
+      "meta": {
+        "annotationFile": "benchmark/fixtures/assoc-v013/t4-rxnscribe/test0.json",
+        "annotationImageId": 177,
+        "diagramType": "multiple",
+        "goldReactionCount": 2,
+        "goldStructureCount": 4,
+        "imageName": "op0602270-Table-c2.png",
+        "imageSha256": "559fc805fb4c2082f2afa7280611a3ec2da378081baeeb234a0a527db096121b"
+      },
+      "prompt": "You are extracting a reaction-scheme diagram (chemistry figure) into machine-readable JSON.\n\nThe diagram is the file ./diagram.png in the current working directory. Read it with the read_image\ntool. The figure may contain one or several reaction arrows, Markush/R-group structures, compound\nnumber labels, reagents over arrows, and yields.\n\nReturn exactly this JSON shape:\n{\n  \"diagramType\": \"single|multiple|graph|tree\",\n  \"molecules\": [\n    {\"bbox\": [x, y, width, height], \"smiles\": \"<SMILES>\", \"label\": \"<printed label or null>\",\n     \"role\": \"reactant|product|condition|other\"}\n  ],\n  \"reactions\": [\n    {\"reactants\": [<indices into molecules>], \"products\": [<indices into molecules>],\n     \"conditions\": [\"<verbatim text printed at/above/below the arrow>\"],\n     \"yield\": \"<verbatim yield text or null>\"}\n  ],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- bbox: pixel coordinates measured from the top-left corner of the full image, [x, y, width, height].\n  Include one molecules[] entry for EVERY distinct chemical structure drawing in the figure,\n  including structures drawn as condition/reagent entries. Reading order is not required.\n- role: \"reactant\" if the structure is on the left/entering side of an arrow, \"product\" if on the\n  right/leaving side, \"condition\" if it is a reagent/catalyst/solvent drawn as a structure, else\n  \"other\".\n- reactions: one entry per reaction arrow. reactants/products are indices into the molecules array.\n- diagramType: single = one reaction; multiple = several independent reactions; graph = a branched\n  network of reactions; tree = a divergent/convergent multi-step scheme.\n- conditions: copy the text verbatim (reagents, solvent, temperature, time). Put a percentage yield\n  in \"yield\", not in conditions.\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t4-op0602270-Table-c2",
+      "track": "T4"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "diagram.png",
+          "src": "benchmark/fixtures/assoc-v013/t4-rxnscribe/images/op0602270-Table-c3.png"
+        }
+      ],
+      "meta": {
+        "annotationFile": "benchmark/fixtures/assoc-v013/t4-rxnscribe/test0.json",
+        "annotationImageId": 176,
+        "diagramType": "multiple",
+        "goldReactionCount": 2,
+        "goldStructureCount": 4,
+        "imageName": "op0602270-Table-c3.png",
+        "imageSha256": "321d351f375bc0b0f5b92b7483f988c49747b3c00a4e2aa38316f9632805060d"
+      },
+      "prompt": "You are extracting a reaction-scheme diagram (chemistry figure) into machine-readable JSON.\n\nThe diagram is the file ./diagram.png in the current working directory. Read it with the read_image\ntool. The figure may contain one or several reaction arrows, Markush/R-group structures, compound\nnumber labels, reagents over arrows, and yields.\n\nReturn exactly this JSON shape:\n{\n  \"diagramType\": \"single|multiple|graph|tree\",\n  \"molecules\": [\n    {\"bbox\": [x, y, width, height], \"smiles\": \"<SMILES>\", \"label\": \"<printed label or null>\",\n     \"role\": \"reactant|product|condition|other\"}\n  ],\n  \"reactions\": [\n    {\"reactants\": [<indices into molecules>], \"products\": [<indices into molecules>],\n     \"conditions\": [\"<verbatim text printed at/above/below the arrow>\"],\n     \"yield\": \"<verbatim yield text or null>\"}\n  ],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- bbox: pixel coordinates measured from the top-left corner of the full image, [x, y, width, height].\n  Include one molecules[] entry for EVERY distinct chemical structure drawing in the figure,\n  including structures drawn as condition/reagent entries. Reading order is not required.\n- role: \"reactant\" if the structure is on the left/entering side of an arrow, \"product\" if on the\n  right/leaving side, \"condition\" if it is a reagent/catalyst/solvent drawn as a structure, else\n  \"other\".\n- reactions: one entry per reaction arrow. reactants/products are indices into the molecules array.\n- diagramType: single = one reaction; multiple = several independent reactions; graph = a branched\n  network of reactions; tree = a divergent/convergent multi-step scheme.\n- conditions: copy the text verbatim (reagents, solvent, temperature, time). Put a percentage yield\n  in \"yield\", not in conditions.\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t4-op0602270-Table-c3",
+      "track": "T4"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "diagram.png",
+          "src": "benchmark/fixtures/assoc-v013/t4-rxnscribe/images/op2003216-Scheme-c3.png"
+        }
+      ],
+      "meta": {
+        "annotationFile": "benchmark/fixtures/assoc-v013/t4-rxnscribe/test0.json",
+        "annotationImageId": 1298,
+        "diagramType": "tree",
+        "goldReactionCount": 2,
+        "goldStructureCount": 8,
+        "imageName": "op2003216-Scheme-c3.png",
+        "imageSha256": "db4a31d1ce2836651e82e35c8211011244e8e2720941f08f52ff1f6fde84b3e9"
+      },
+      "prompt": "You are extracting a reaction-scheme diagram (chemistry figure) into machine-readable JSON.\n\nThe diagram is the file ./diagram.png in the current working directory. Read it with the read_image\ntool. The figure may contain one or several reaction arrows, Markush/R-group structures, compound\nnumber labels, reagents over arrows, and yields.\n\nReturn exactly this JSON shape:\n{\n  \"diagramType\": \"single|multiple|graph|tree\",\n  \"molecules\": [\n    {\"bbox\": [x, y, width, height], \"smiles\": \"<SMILES>\", \"label\": \"<printed label or null>\",\n     \"role\": \"reactant|product|condition|other\"}\n  ],\n  \"reactions\": [\n    {\"reactants\": [<indices into molecules>], \"products\": [<indices into molecules>],\n     \"conditions\": [\"<verbatim text printed at/above/below the arrow>\"],\n     \"yield\": \"<verbatim yield text or null>\"}\n  ],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- bbox: pixel coordinates measured from the top-left corner of the full image, [x, y, width, height].\n  Include one molecules[] entry for EVERY distinct chemical structure drawing in the figure,\n  including structures drawn as condition/reagent entries. Reading order is not required.\n- role: \"reactant\" if the structure is on the left/entering side of an arrow, \"product\" if on the\n  right/leaving side, \"condition\" if it is a reagent/catalyst/solvent drawn as a structure, else\n  \"other\".\n- reactions: one entry per reaction arrow. reactants/products are indices into the molecules array.\n- diagramType: single = one reaction; multiple = several independent reactions; graph = a branched\n  network of reactions; tree = a divergent/convergent multi-step scheme.\n- conditions: copy the text verbatim (reagents, solvent, temperature, time). Put a percentage yield\n  in \"yield\", not in conditions.\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t4-op2003216-Scheme-c3",
+      "track": "T4"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "diagram.png",
+          "src": "benchmark/fixtures/assoc-v013/t4-rxnscribe/images/op300205j-Figure-c1.png"
+        }
+      ],
+      "meta": {
+        "annotationFile": "benchmark/fixtures/assoc-v013/t4-rxnscribe/test0.json",
+        "annotationImageId": 429,
+        "diagramType": "single",
+        "goldReactionCount": 2,
+        "goldStructureCount": 3,
+        "imageName": "op300205j-Figure-c1.png",
+        "imageSha256": "9a2360cb184c0de105a39e0f97575dadb120a6940b7413f4bbcaa18400213afc"
+      },
+      "prompt": "You are extracting a reaction-scheme diagram (chemistry figure) into machine-readable JSON.\n\nThe diagram is the file ./diagram.png in the current working directory. Read it with the read_image\ntool. The figure may contain one or several reaction arrows, Markush/R-group structures, compound\nnumber labels, reagents over arrows, and yields.\n\nReturn exactly this JSON shape:\n{\n  \"diagramType\": \"single|multiple|graph|tree\",\n  \"molecules\": [\n    {\"bbox\": [x, y, width, height], \"smiles\": \"<SMILES>\", \"label\": \"<printed label or null>\",\n     \"role\": \"reactant|product|condition|other\"}\n  ],\n  \"reactions\": [\n    {\"reactants\": [<indices into molecules>], \"products\": [<indices into molecules>],\n     \"conditions\": [\"<verbatim text printed at/above/below the arrow>\"],\n     \"yield\": \"<verbatim yield text or null>\"}\n  ],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- bbox: pixel coordinates measured from the top-left corner of the full image, [x, y, width, height].\n  Include one molecules[] entry for EVERY distinct chemical structure drawing in the figure,\n  including structures drawn as condition/reagent entries. Reading order is not required.\n- role: \"reactant\" if the structure is on the left/entering side of an arrow, \"product\" if on the\n  right/leaving side, \"condition\" if it is a reagent/catalyst/solvent drawn as a structure, else\n  \"other\".\n- reactions: one entry per reaction arrow. reactants/products are indices into the molecules array.\n- diagramType: single = one reaction; multiple = several independent reactions; graph = a branched\n  network of reactions; tree = a divergent/convergent multi-step scheme.\n- conditions: copy the text verbatim (reagents, solvent, temperature, time). Put a percentage yield\n  in \"yield\", not in conditions.\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t4-op300205j-Figure-c1",
+      "track": "T4"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "diagram.png",
+          "src": "benchmark/fixtures/assoc-v013/t4-rxnscribe/images/op300235t-Table-c4.png"
+        }
+      ],
+      "meta": {
+        "annotationFile": "benchmark/fixtures/assoc-v013/t4-rxnscribe/test0.json",
+        "annotationImageId": 424,
+        "diagramType": "single",
+        "goldReactionCount": 2,
+        "goldStructureCount": 3,
+        "imageName": "op300235t-Table-c4.png",
+        "imageSha256": "836f4bcaeb84273c41ca326eee3578557a7fbf0766ef109244a794284b24e056"
+      },
+      "prompt": "You are extracting a reaction-scheme diagram (chemistry figure) into machine-readable JSON.\n\nThe diagram is the file ./diagram.png in the current working directory. Read it with the read_image\ntool. The figure may contain one or several reaction arrows, Markush/R-group structures, compound\nnumber labels, reagents over arrows, and yields.\n\nReturn exactly this JSON shape:\n{\n  \"diagramType\": \"single|multiple|graph|tree\",\n  \"molecules\": [\n    {\"bbox\": [x, y, width, height], \"smiles\": \"<SMILES>\", \"label\": \"<printed label or null>\",\n     \"role\": \"reactant|product|condition|other\"}\n  ],\n  \"reactions\": [\n    {\"reactants\": [<indices into molecules>], \"products\": [<indices into molecules>],\n     \"conditions\": [\"<verbatim text printed at/above/below the arrow>\"],\n     \"yield\": \"<verbatim yield text or null>\"}\n  ],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- bbox: pixel coordinates measured from the top-left corner of the full image, [x, y, width, height].\n  Include one molecules[] entry for EVERY distinct chemical structure drawing in the figure,\n  including structures drawn as condition/reagent entries. Reading order is not required.\n- role: \"reactant\" if the structure is on the left/entering side of an arrow, \"product\" if on the\n  right/leaving side, \"condition\" if it is a reagent/catalyst/solvent drawn as a structure, else\n  \"other\".\n- reactions: one entry per reaction arrow. reactants/products are indices into the molecules array.\n- diagramType: single = one reaction; multiple = several independent reactions; graph = a branched\n  network of reactions; tree = a divergent/convergent multi-step scheme.\n- conditions: copy the text verbatim (reagents, solvent, temperature, time). Put a percentage yield\n  in \"yield\", not in conditions.\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t4-op300235t-Table-c4",
+      "track": "T4"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "diagram.png",
+          "src": "benchmark/fixtures/assoc-v013/t4-rxnscribe/images/op300363s-Figure-c5.png"
+        }
+      ],
+      "meta": {
+        "annotationFile": "benchmark/fixtures/assoc-v013/t4-rxnscribe/test0.json",
+        "annotationImageId": 420,
+        "diagramType": "single",
+        "goldReactionCount": 4,
+        "goldStructureCount": 6,
+        "imageName": "op300363s-Figure-c5.png",
+        "imageSha256": "6fe022529b3e67c6149f1a3ed1a12112d826a054b907f815aa101f71be746030"
+      },
+      "prompt": "You are extracting a reaction-scheme diagram (chemistry figure) into machine-readable JSON.\n\nThe diagram is the file ./diagram.png in the current working directory. Read it with the read_image\ntool. The figure may contain one or several reaction arrows, Markush/R-group structures, compound\nnumber labels, reagents over arrows, and yields.\n\nReturn exactly this JSON shape:\n{\n  \"diagramType\": \"single|multiple|graph|tree\",\n  \"molecules\": [\n    {\"bbox\": [x, y, width, height], \"smiles\": \"<SMILES>\", \"label\": \"<printed label or null>\",\n     \"role\": \"reactant|product|condition|other\"}\n  ],\n  \"reactions\": [\n    {\"reactants\": [<indices into molecules>], \"products\": [<indices into molecules>],\n     \"conditions\": [\"<verbatim text printed at/above/below the arrow>\"],\n     \"yield\": \"<verbatim yield text or null>\"}\n  ],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- bbox: pixel coordinates measured from the top-left corner of the full image, [x, y, width, height].\n  Include one molecules[] entry for EVERY distinct chemical structure drawing in the figure,\n  including structures drawn as condition/reagent entries. Reading order is not required.\n- role: \"reactant\" if the structure is on the left/entering side of an arrow, \"product\" if on the\n  right/leaving side, \"condition\" if it is a reagent/catalyst/solvent drawn as a structure, else\n  \"other\".\n- reactions: one entry per reaction arrow. reactants/products are indices into the molecules array.\n- diagramType: single = one reaction; multiple = several independent reactions; graph = a branched\n  network of reactions; tree = a divergent/convergent multi-step scheme.\n- conditions: copy the text verbatim (reagents, solvent, temperature, time). Put a percentage yield\n  in \"yield\", not in conditions.\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t4-op300363s-Figure-c5",
+      "track": "T4"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "diagram.png",
+          "src": "benchmark/fixtures/assoc-v013/t4-rxnscribe/images/op700175d-Scheme-c3.png"
+        }
+      ],
+      "meta": {
+        "annotationFile": "benchmark/fixtures/assoc-v013/t4-rxnscribe/test0.json",
+        "annotationImageId": 1347,
+        "diagramType": "tree",
+        "goldReactionCount": 7,
+        "goldStructureCount": 6,
+        "imageName": "op700175d-Scheme-c3.png",
+        "imageSha256": "5af803775df7edb6bbf0b3545ed8330247a1f0af091a146ad0922e6a70f61561"
+      },
+      "prompt": "You are extracting a reaction-scheme diagram (chemistry figure) into machine-readable JSON.\n\nThe diagram is the file ./diagram.png in the current working directory. Read it with the read_image\ntool. The figure may contain one or several reaction arrows, Markush/R-group structures, compound\nnumber labels, reagents over arrows, and yields.\n\nReturn exactly this JSON shape:\n{\n  \"diagramType\": \"single|multiple|graph|tree\",\n  \"molecules\": [\n    {\"bbox\": [x, y, width, height], \"smiles\": \"<SMILES>\", \"label\": \"<printed label or null>\",\n     \"role\": \"reactant|product|condition|other\"}\n  ],\n  \"reactions\": [\n    {\"reactants\": [<indices into molecules>], \"products\": [<indices into molecules>],\n     \"conditions\": [\"<verbatim text printed at/above/below the arrow>\"],\n     \"yield\": \"<verbatim yield text or null>\"}\n  ],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- bbox: pixel coordinates measured from the top-left corner of the full image, [x, y, width, height].\n  Include one molecules[] entry for EVERY distinct chemical structure drawing in the figure,\n  including structures drawn as condition/reagent entries. Reading order is not required.\n- role: \"reactant\" if the structure is on the left/entering side of an arrow, \"product\" if on the\n  right/leaving side, \"condition\" if it is a reagent/catalyst/solvent drawn as a structure, else\n  \"other\".\n- reactions: one entry per reaction arrow. reactants/products are indices into the molecules array.\n- diagramType: single = one reaction; multiple = several independent reactions; graph = a branched\n  network of reactions; tree = a divergent/convergent multi-step scheme.\n- conditions: copy the text verbatim (reagents, solvent, temperature, time). Put a percentage yield\n  in \"yield\", not in conditions.\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t4-op700175d-Scheme-c3",
+      "track": "T4"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "diagram.png",
+          "src": "benchmark/fixtures/assoc-v013/t4-rxnscribe/images/op7002826-Table-c1.png"
+        }
+      ],
+      "meta": {
+        "annotationFile": "benchmark/fixtures/assoc-v013/t4-rxnscribe/test0.json",
+        "annotationImageId": 143,
+        "diagramType": "single",
+        "goldReactionCount": 2,
+        "goldStructureCount": 4,
+        "imageName": "op7002826-Table-c1.png",
+        "imageSha256": "10bab4db0cbb782eb3964fab84881508abc98d7ee21e2c4b14953718f9e4f6d6"
+      },
+      "prompt": "You are extracting a reaction-scheme diagram (chemistry figure) into machine-readable JSON.\n\nThe diagram is the file ./diagram.png in the current working directory. Read it with the read_image\ntool. The figure may contain one or several reaction arrows, Markush/R-group structures, compound\nnumber labels, reagents over arrows, and yields.\n\nReturn exactly this JSON shape:\n{\n  \"diagramType\": \"single|multiple|graph|tree\",\n  \"molecules\": [\n    {\"bbox\": [x, y, width, height], \"smiles\": \"<SMILES>\", \"label\": \"<printed label or null>\",\n     \"role\": \"reactant|product|condition|other\"}\n  ],\n  \"reactions\": [\n    {\"reactants\": [<indices into molecules>], \"products\": [<indices into molecules>],\n     \"conditions\": [\"<verbatim text printed at/above/below the arrow>\"],\n     \"yield\": \"<verbatim yield text or null>\"}\n  ],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- bbox: pixel coordinates measured from the top-left corner of the full image, [x, y, width, height].\n  Include one molecules[] entry for EVERY distinct chemical structure drawing in the figure,\n  including structures drawn as condition/reagent entries. Reading order is not required.\n- role: \"reactant\" if the structure is on the left/entering side of an arrow, \"product\" if on the\n  right/leaving side, \"condition\" if it is a reagent/catalyst/solvent drawn as a structure, else\n  \"other\".\n- reactions: one entry per reaction arrow. reactants/products are indices into the molecules array.\n- diagramType: single = one reaction; multiple = several independent reactions; graph = a branched\n  network of reactions; tree = a divergent/convergent multi-step scheme.\n- conditions: copy the text verbatim (reagents, solvent, temperature, time). Put a percentage yield\n  in \"yield\", not in conditions.\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t4-op7002826-Table-c1",
+      "track": "T4"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "diagram.png",
+          "src": "benchmark/fixtures/assoc-v013/t4-rxnscribe/images/op800033c-Scheme-c9.png"
+        }
+      ],
+      "meta": {
+        "annotationFile": "benchmark/fixtures/assoc-v013/t4-rxnscribe/test0.json",
+        "annotationImageId": 1351,
+        "diagramType": "multiple",
+        "goldReactionCount": 5,
+        "goldStructureCount": 6,
+        "imageName": "op800033c-Scheme-c9.png",
+        "imageSha256": "e4dd3893b488d31ec64eea1f3a26a7496ad44bc7b532c613c11a003a80d62d75"
+      },
+      "prompt": "You are extracting a reaction-scheme diagram (chemistry figure) into machine-readable JSON.\n\nThe diagram is the file ./diagram.png in the current working directory. Read it with the read_image\ntool. The figure may contain one or several reaction arrows, Markush/R-group structures, compound\nnumber labels, reagents over arrows, and yields.\n\nReturn exactly this JSON shape:\n{\n  \"diagramType\": \"single|multiple|graph|tree\",\n  \"molecules\": [\n    {\"bbox\": [x, y, width, height], \"smiles\": \"<SMILES>\", \"label\": \"<printed label or null>\",\n     \"role\": \"reactant|product|condition|other\"}\n  ],\n  \"reactions\": [\n    {\"reactants\": [<indices into molecules>], \"products\": [<indices into molecules>],\n     \"conditions\": [\"<verbatim text printed at/above/below the arrow>\"],\n     \"yield\": \"<verbatim yield text or null>\"}\n  ],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- bbox: pixel coordinates measured from the top-left corner of the full image, [x, y, width, height].\n  Include one molecules[] entry for EVERY distinct chemical structure drawing in the figure,\n  including structures drawn as condition/reagent entries. Reading order is not required.\n- role: \"reactant\" if the structure is on the left/entering side of an arrow, \"product\" if on the\n  right/leaving side, \"condition\" if it is a reagent/catalyst/solvent drawn as a structure, else\n  \"other\".\n- reactions: one entry per reaction arrow. reactants/products are indices into the molecules array.\n- diagramType: single = one reaction; multiple = several independent reactions; graph = a branched\n  network of reactions; tree = a divergent/convergent multi-step scheme.\n- conditions: copy the text verbatim (reagents, solvent, temperature, time). Put a percentage yield\n  in \"yield\", not in conditions.\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t4-op800033c-Scheme-c9",
+      "track": "T4"
+    }
+  ],
+  "track": "T4"
+}

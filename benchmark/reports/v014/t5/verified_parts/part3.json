@@ -1,0 +1,67 @@
+{
+  "schemaVersion": "chemex-v014-t5-verified-part/1.0.0",
+  "part": 3,
+  "verifier": "independent vision pass by a separate agent; NOT human verification",
+  "figures": {
+    "022e4972": {
+      "reactionCount": 7,
+      "exampleCount": 6,
+      "hasMarkush": false,
+      "rGroupLabels": [],
+      "conditionKeywords": ["PhCHO", "Standard conditions", "gram-scale"],
+      "yieldValues": ["78%", "82%", "62%", "52%", "72%", "47%", "99%"],
+      "stereoSigned": false,
+      "notes": "Clear image; central 2a has six arrows (a)-(f) to products 3a-3f plus a PhCHO->2a step (78%, gram-scale); arrows carry only letter codes, no reagent text; 3b alkene drawn trans but no E/Z label."
+    },
+    "0354e0f9": {
+      "reactionCount": 1,
+      "exampleCount": 3,
+      "hasMarkush": true,
+      "rGroupLabels": ["R", "R1"],
+      "conditionKeywords": ["Ni(COD)2 (10 mol%)", "dppm or PCy3 (10 mol%)", "K3PO4 (2.0 equiv)", "PhCH3 or dioxane", "100 °C", "toluene", "PCy3", "dppm"],
+      "yieldValues": ["85%", "56%", "76%"],
+      "stereoSigned": false,
+      "notes": "Clear; one three-component template (73+2+74->75, R and R1) plus three selected examples 75a-75c; proposed-mechanism catalytic cycle not counted as reaction arrows; 75c cinnamyl alkene drawn trans without E/Z label."
+    },
+    "00df3d3b": {
+      "reactionCount": 1,
+      "exampleCount": 5,
+      "hasMarkush": true,
+      "rGroupLabels": ["Ar", "R1", "R2", "R3"],
+      "conditionKeywords": ["cat. NHC-2", "Cs2CO3", "DMSO", "60 °C"],
+      "yieldValues": ["88%", "86%", "73%", "53%", "60%"],
+      "stereoSigned": false,
+      "notes": "Clear; one NHC-catalysed three-component template (Ar, R1, R2, R3) plus five selected-example products shown with yields only (no 3a-style compound labels); red/bold bonds are emphasis, not stereo wedges."
+    },
+    "00461ad9": {
+      "reactionCount": 1,
+      "exampleCount": 6,
+      "hasMarkush": true,
+      "rGroupLabels": ["R1", "R2"],
+      "conditionKeywords": ["Ni(cod)2 (10 mol%)", "PO5 (20 mol%)", "Al^iBu3 (30 mol%)", "toluene", "110 °C"],
+      "yieldValues": ["40-98%", "98%", "66%", "50%", "96%", "92%", "87%"],
+      "stereoSigned": true,
+      "notes": "Clear; one Ni-catalysed annulation (R1/R2 alkyne) with PO5 ligand box (ligand Ar = 3,5-tBu2-C6H3); 6 selected-example products with yields and %ee but no compound labels; text states 27 examples, 40-98% yields, 93-99% ee."
+    },
+    "00cd556a": {
+      "reactionCount": 3,
+      "exampleCount": 0,
+      "hasMarkush": true,
+      "rGroupLabels": ["Ar", "R", "EWG"],
+      "conditionKeywords": ["F- Source"],
+      "yieldValues": [],
+      "stereoSigned": false,
+      "notes": "Clear; three panels (a Stoltz [2+2] cycloaddition, b cascade [2+2] cycloadditions, c annulation), one transformation each; bracket 'via' intermediates are mechanistic detail; only condition printed is 'F- Source'; no yields or stereo labels."
+    },
+    "022cb07c": {
+      "reactionCount": 2,
+      "exampleCount": 17,
+      "hasMarkush": true,
+      "rGroupLabels": ["Ar"],
+      "conditionKeywords": ["Ir-catalyzed borylation", "Pd-catalyzed cross-coupling"],
+      "yieldValues": ["38%", "50%", "50%", "49%", "40%", "42%", "40%", "66%", "34%", "60%", "44%", "45%", "46%", "19%", "28%", "68%", "58%", "39%", "41%", "38%", "36%", "7%", "50%", "35%", "10%", "30%", "10%", "29%", "34%", "20%", "64%", "15%", "25%"],
+      "stereoSigned": false,
+      "notes": "Clear; two-step sequence (Ir-catalysed borylation, then Pd-catalysed cross-coupling) to 6; scope table labels 17 products 6a-6q with two yields each; grey ArBr coupling partners unlabelled; bold Ar bonds are emphasis, not wedges."
+    }
+  }
+}

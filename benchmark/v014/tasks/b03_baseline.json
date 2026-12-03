@@ -1,0 +1,48 @@
+{
+  "dataset": "RxnMiner-Dataset silver complex-scope subset (machine extracted; never human Gold)",
+  "generatedAt": "2026-12-03T16:21:43.703679Z",
+  "schemaVersion": "chemex-v014-tasklist/1.0.0",
+  "selection": {
+    "figureIds": [
+      "019d6770",
+      "0043840e"
+    ],
+    "rule": "pre-registered before any B03/B02 arm run: two Markush scope figures with moderate example counts"
+  },
+  "tasks": [
+    {
+      "inputFiles": [
+        {
+          "dst": "figure_a.png",
+          "src": "benchmark/fixtures/rxnminer-silver-v012/images/019d6770.jpg"
+        },
+        {
+          "dst": "figure_b.png",
+          "src": "benchmark/fixtures/rxnminer-silver-v012/images/0043840e.jpg"
+        }
+      ],
+      "meta": {
+        "figureA": {
+          "figureId": "019d6770",
+          "machineReference": "benchmark/fixtures/rxnminer-silver-v012/references/019d6770.json",
+          "machineReferenceSha256": "aa3af7d259655bc31ecedeb95316a306d6ea0b950615ed0dbec03d53427e92f5",
+          "sampleId": "silver-025-019d6770"
+        },
+        "figureB": {
+          "figureId": "0043840e",
+          "machineReference": "benchmark/fixtures/rxnminer-silver-v012/references/0043840e.json",
+          "machineReferenceSha256": "a2987d78cc1c8fd7dce212af033af6d68ba6362ff069cfc099affc1efbece422",
+          "sampleId": "silver-043-0043840e"
+        },
+        "imageHashes": {
+          "figure_a.png": "873b4d75bc689581d9f4c6778879671d4ec3e8c214eeb9e50566aee92d6e17fd",
+          "figure_b.png": "b9fbd95d31a9eb0c88750faec4ca93a284f203d43d0af8379a900bec073029d0"
+        }
+      },
+      "prompt": "You are solving a complex reaction-scope extraction problem over TWO figures from the same chemistry\ndomain. Both figures are in the current working directory: ./figure_a.png and ./figure_b.png.\n\nGoal: extract each figure's Markush template and R-group definitions, then enumerate the concrete\nproducts that the template + R-groups imply, and validate every structure with RDKit.\n\nYou may write helper scripts if you find it useful (this is optional):\n- if you write one, keep it under ./tools/ and record its sha256 and how you used it;\n- there is no requirement to reuse a script between the two figures.\n\nReturn exactly ONE JSON object inside a ```json fenced block:\n{\n  \"figures\": {\n    \"A\": {\"templateId\": \"<label>\",\n          \"reactants\": [{\"identifier\": \"1\", \"smiles\": \"<SMILES>\"}],\n          \"products\": [{\"identifier\": \"2\", \"smiles\": \"<SMILES with [*:1] dummy atoms>\"}],\n          \"rGroups\": [{\"label\": \"R1\", \"definitions\": [\"<SMILES or text>\"]}],\n          \"expansions\": [{\"smiles\": \"<concrete SMILES>\", \"formula\": \"<formula>\", \"mass\": <number>}],\n          \"conditions\": [\"<verbatim condition text>\"]},\n    \"B\": {\"templateId\": \"<label>\", \"reactants\": [], \"products\": [], \"rGroups\": [],\n          \"expansions\": [], \"conditions\": []}\n  },\n  \"tool\": {\"path\": \"tools/<name>.py\", \"purpose\": \"<one sentence>\", \"sha256\": \"<sha256>\",\n           \"invocations\": [{\"figure\": \"A\", \"command\": \"<command line used>\"},\n                           {\"figure\": \"B\", \"command\": \"<command line used>\"}]},\n  \"validation\": {\"templatesValid\": true, \"expansionsValidRate\": 0.0,\n                 \"dummyAtomsResolved\": true, \"notes\": \"<max 1 sentence>\"},\n  \"notes\": \"<max 2 sentences>\"\n}\n\nHard rules:\n- Every \"expansions\" entry must be produced BY THE TOOL, not hand-written: run the tool for figure A\n  and again for figure B.\n- Every expansion must have no dummy atoms left, be RDKit-parsable, and carry the formula computed\n  by RDKit (not by hand).\n- Never invent structures that are not in the figure. Keep variable positions as [*:1]-style dummy\n  atoms in the template SMILES.\n- Leave an rGroups definition empty list if the figure has no R-group table.\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".",
+      "taskId": "b03-baseline-pair-019d6770+0043840e",
+      "track": "B03-baseline"
+    }
+  ],
+  "track": "B03-baseline"
+}

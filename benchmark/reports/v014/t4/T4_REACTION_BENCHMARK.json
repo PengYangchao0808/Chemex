@@ -1,0 +1,3855 @@
+{
+  "arms": {
+    "v014-T4-B01": {
+      "aggregate": {
+        "associationScore": 0.7392080745341615,
+        "completionRate": 0.9583333333333334,
+        "diagramExactMatchRate": 0.2608695652173913,
+        "diagramTypeAccuracy": 0.4782608695652174,
+        "moleculeCountAbsError": 0.8260869565217391,
+        "moleculeF1": 0.8326390858360169,
+        "moleculePrecision": 0.8044669099016926,
+        "moleculeRecall": 0.8783879164313947,
+        "reactionCountExactRate": 0.7391304347826086,
+        "roleAccuracy": 0.977922077922078,
+        "scoreable": 23,
+        "sideExactRate": 0.6105590062111801,
+        "tasks": 24,
+        "validSmilesRate": 0.9335403726708075
+      },
+      "arm": "B01",
+      "perTask": [
+        {
+          "answerParsed": true,
+          "association": {
+            "associationScore": 1.0,
+            "goldReactions": 3,
+            "matchedReactions": 3,
+            "pairedDetail": [
+              {
+                "gold": 2,
+                "pred": 2,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 1,
+                "pred": 1,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 0,
+                "pred": 0,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              }
+            ],
+            "predReactions": 3
+          },
+          "diagramType": {
+            "correct": true,
+            "gold": "tree",
+            "pred": "tree"
+          },
+          "errorKind": null,
+          "moleculeDetection": {
+            "f1": 1.0,
+            "matched": 5,
+            "normalisedBoxesRescaled": 0,
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          "moleculesPred": 5,
+          "role": {
+            "accuracy": 1.0,
+            "correct": 4,
+            "evaluated": 4
+          },
+          "smiles": {
+            "invalidExamples": [],
+            "reported": 5,
+            "valid": 5,
+            "validRate": 1.0
+          },
+          "status": "ok",
+          "structuresGold": 5,
+          "taskId": "t4-acs.joc.5b00632-Scheme-c4",
+          "toolCallCount": 3,
+          "toolNames": [
+            "pwsh",
+            "read_image"
+          ],
+          "topology": {
+            "countAbsError": 0,
+            "countExact": true,
+            "countGold": 3,
+            "countPred": 3,
+            "diagramExactMatch": true,
+            "sideExact": 3,
+            "sideExactRate": 1.0
+          },
+          "track": "T4",
+          "wallTimeSeconds": 401.232
+        },
+        {
+          "answerParsed": true,
+          "association": {
+            "associationScore": 0.8333333333333334,
+            "goldReactions": 6,
+            "matchedReactions": 6,
+            "pairedDetail": [
+              {
+                "gold": 3,
+                "pred": 3,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 2,
+                "pred": 2,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 1,
+                "pred": 1,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 0,
+                "pred": 0,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 5,
+                "pred": 5,
+                "products": 1.0,
+                "reactants": 0.0,
+                "value": 0.5
+              },
+              {
+                "gold": 4,
+                "pred": 4,
+                "products": 0.0,
+                "reactants": 1.0,
+                "value": 0.5
+              }
+            ],
+            "predReactions": 6
+          },
+          "diagramType": {
+            "correct": false,
+            "gold": "graph",
+            "pred": "tree"
+          },
+          "errorKind": null,
+          "moleculeDetection": {
+            "f1": 0.9090909090909091,
+            "matched": 5,
+            "normalisedBoxesRescaled": 0,
+            "precision": 0.8333333333333334,
+            "recall": 1.0
+          },
+          "moleculesPred": 6,
+          "role": {
+            "accuracy": 1.0,
+            "correct": 5,
+            "evaluated": 5
+          },
+          "smiles": {
+            "invalidExamples": [],
+            "reported": 6,
+            "valid": 6,
+            "validRate": 1.0
+          },
+          "status": "ok",
+          "structuresGold": 5,
+          "taskId": "t4-acs.oprd.5b00027-Scheme-c2",
+          "toolCallCount": 5,
+          "toolNames": [
+            "glob",
+            "pwsh",
+            "read_image"
+          ],
+          "topology": {
+            "countAbsError": 0,
+            "countExact": true,
+            "countGold": 6,
+            "countPred": 6,
+            "diagramExactMatch": false,
+            "sideExact": 4,
+            "sideExactRate": 0.6666666666666666
+          },
+          "track": "T4",
+          "wallTimeSeconds": 403.432
+        },
+        {
+          "answerParsed": true,
+          "association": {
+            "associationScore": 0.6,
+            "goldReactions": 5,
+            "matchedReactions": 4,
+            "pairedDetail": [
+              {
+                "gold": 2,
+                "pred": 1,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 0,
+                "pred": 0,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 4,
+                "pred": 3,
+                "products": 0.5,
+                "reactants": 0.5,
+                "value": 0.5
+              },
+              {
+                "gold": 3,
+                "pred": 2,
+                "products": 0.5,
+                "reactants": 0.5,
+                "value": 0.5
+              }
+            ],
+            "predReactions": 4
+          },
+          "diagramType": {
+            "correct": true,
+            "gold": "graph",
+            "pred": "graph"
+          },
+          "errorKind": null,
+          "moleculeDetection": {
+            "f1": 1.0,
+            "matched": 3,
+            "normalisedBoxesRescaled": 0,
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          "moleculesPred": 3,
+          "role": {
+            "accuracy": 1.0,
+            "correct": 3,
+            "evaluated": 3
+          },
+          "smiles": {
+            "invalidExamples": [],
+            "reported": 3,
+            "valid": 3,
+            "validRate": 1.0
+          },
+          "status": "ok",
+          "structuresGold": 3,
+          "taskId": "t4-acs.oprd.5b00278-Figure-c2",
+          "toolCallCount": 2,
+          "toolNames": [
+            "pwsh",
+            "read_image"
+          ],
+          "topology": {
+            "countAbsError": 1,
+            "countExact": false,
+            "countGold": 5,
+            "countPred": 4,
+            "diagramExactMatch": false,
+            "sideExact": 2,
+            "sideExactRate": 0.4
+          },
+          "track": "T4",
+          "wallTimeSeconds": 140.287
+        },
+        {
+          "answerParsed": true,
+          "association": {
+            "associationScore": 0.32142857142857145,
+            "goldReactions": 7,
+            "matchedReactions": 4,
+            "pairedDetail": [
+              {
+                "gold": 0,
+                "pred": 0,
+                "products": 1.0,
+                "reactants": 0.5,
+                "value": 0.75
+              },
+              {
+                "gold": 4,
+                "pred": 4,
+                "products": 0.0,
+                "reactants": 1.0,
+                "value": 0.5
+              },
+              {
+                "gold": 3,
+                "pred": 3,
+                "products": 1.0,
+                "reactants": 0.0,
+                "value": 0.5
+              },
+              {
+                "gold": 1,
+                "pred": 1,
+                "products": 0.0,
+                "reactants": 1.0,
+                "value": 0.5
+              }
+            ],
+            "predReactions": 7
+          },
+          "diagramType": {
+            "correct": false,
+            "gold": "multiple",
+            "pred": "tree"
+          },
+          "errorKind": null,
+          "moleculeDetection": {
+            "f1": 0.36363636363636365,
+            "matched": 4,
+            "normalisedBoxesRescaled": 0,
+            "precision": 0.36363636363636365,
+            "recall": 0.36363636363636365
+          },
+          "moleculesPred": 11,
+          "role": {
+            "accuracy": 1.0,
+            "correct": 4,
+            "evaluated": 4
+          },
+          "smiles": {
+            "invalidExamples": [],
+            "reported": 11,
+            "valid": 11,
+            "validRate": 1.0
+          },
+          "status": "ok",
+          "structuresGold": 11,
+          "taskId": "t4-acs.oprd.6b00011-Table-c1",
+          "toolCallCount": 3,
+          "toolNames": [
+            "pwsh",
+            "read_image",
+            "skill"
+          ],
+          "topology": {
+            "countAbsError": 0,
+            "countExact": true,
+            "countGold": 7,
+            "countPred": 7,
+            "diagramExactMatch": false,
+            "sideExact": 0,
+            "sideExactRate": 0.0
+          },
+          "track": "T4",
+          "wallTimeSeconds": 395.997
+        },
+        {
+          "answerParsed": true,
+          "association": {
+            "associationScore": 0.5,
+            "goldReactions": 5,
+            "matchedReactions": 3,
+            "pairedDetail": [
+              {
+                "gold": 4,
+                "pred": 4,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 3,
+                "pred": 3,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 2,
+                "pred": 0,
+                "products": 1.0,
+                "reactants": 0.0,
+                "value": 0.5
+              }
+            ],
+            "predReactions": 5
+          },
+          "diagramType": {
+            "correct": false,
+            "gold": "tree",
+            "pred": "multiple"
+          },
+          "errorKind": null,
+          "moleculeDetection": {
+            "f1": 0.7777777777777777,
+            "matched": 7,
+            "normalisedBoxesRescaled": 0,
+            "precision": 0.7,
+            "recall": 0.875
+          },
+          "moleculesPred": 10,
+          "role": {
+            "accuracy": 0.7142857142857143,
+            "correct": 5,
+            "evaluated": 7
+          },
+          "smiles": {
+            "invalidExamples": [
+              "C([2H])[2H]c1c(O)c(C([2H])([2H])O)c(CO)c[nH+]1"
+            ],
+            "reported": 10,
+            "valid": 9,
+            "validRate": 0.9
+          },
+          "status": "ok",
+          "structuresGold": 8,
+          "taskId": "t4-ja030261j-Scheme-c2",
+          "toolCallCount": 4,
+          "toolNames": [
+            "pwsh",
+            "read_image"
+          ],
+          "topology": {
+            "countAbsError": 0,
+            "countExact": true,
+            "countGold": 5,
+            "countPred": 5,
+            "diagramExactMatch": false,
+            "sideExact": 2,
+            "sideExactRate": 0.4
+          },
+          "track": "T4",
+          "wallTimeSeconds": 194.745
+        },
+        {
+          "answerParsed": false,
+          "association": null,
+          "diagramType": null,
+          "errorKind": "unparseable_answer",
+          "moleculeDetection": null,
+          "role": null,
+          "smiles": null,
+          "status": "error",
+          "structuresGold": 4,
+          "taskId": "t4-ja408733f-Scheme-c1",
+          "toolCallCount": 5,
+          "toolNames": [
+            "pwsh",
+            "read_image",
+            "skill"
+          ],
+          "topology": null,
+          "track": "T4",
+          "wallTimeSeconds": 378.416
+        },
+        {
+          "answerParsed": true,
+          "association": {
+            "associationScore": 0.9166666666666666,
+            "goldReactions": 3,
+            "matchedReactions": 3,
+            "pairedDetail": [
+              {
+                "gold": 2,
+                "pred": 2,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 1,
+                "pred": 1,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 0,
+                "pred": 0,
+                "products": 0.5,
+                "reactants": 1.0,
+                "value": 0.75
+              }
+            ],
+            "predReactions": 3
+          },
+          "diagramType": {
+            "correct": true,
+            "gold": "graph",
+            "pred": "graph"
+          },
+          "errorKind": "command_failed",
+          "moleculeDetection": {
+            "f1": 0.923076923076923,
+            "matched": 6,
+            "normalisedBoxesRescaled": 0,
+            "precision": 0.8571428571428571,
+            "recall": 1.0
+          },
+          "moleculesPred": 7,
+          "role": {
+            "accuracy": 1.0,
+            "correct": 6,
+            "evaluated": 6
+          },
+          "smiles": {
+            "invalidExamples": [
+              "[*:1](c1c(C)c(C)c(C)c1C)(c2c(C)c(C)c(C)c2C)N([Si](C)(C)C)[Si](C)(C)C",
+              "[*:1]1(c2c(C)c(C)c(C)c2C)(c3c(C)c(C)c(C)c3C)NCCC=C1",
+              "[*:1](c1c(C)c(C)c(C)c1C)(c2c(C)c(C)c(C)c2C)CC3CCCN3"
+            ],
+            "reported": 7,
+            "valid": 4,
+            "validRate": 0.5714285714285714
+          },
+          "status": "ok",
+          "structuresGold": 6,
+          "taskId": "t4-ja9612413-Scheme-c1",
+          "toolCallCount": 3,
+          "toolNames": [
+            "pwsh",
+            "read_image"
+          ],
+          "topology": {
+            "countAbsError": 0,
+            "countExact": true,
+            "countGold": 3,
+            "countPred": 3,
+            "diagramExactMatch": false,
+            "sideExact": 2,
+            "sideExactRate": 0.6666666666666666
+          },
+          "track": "T4",
+          "wallTimeSeconds": 286.893
+        },
+        {
+          "answerParsed": true,
+          "association": {
+            "associationScore": 0.6,
+            "goldReactions": 4,
+            "matchedReactions": 4,
+            "pairedDetail": [
+              {
+                "gold": 3,
+                "pred": 3,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 1,
+                "pred": 1,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 2,
+                "pred": 2,
+                "products": 0.5,
+                "reactants": 0.5,
+                "value": 0.5
+              },
+              {
+                "gold": 0,
+                "pred": 0,
+                "products": 0.5,
+                "reactants": 0.5,
+                "value": 0.5
+              }
+            ],
+            "predReactions": 5
+          },
+          "diagramType": {
+            "correct": true,
+            "gold": "graph",
+            "pred": "graph"
+          },
+          "errorKind": null,
+          "moleculeDetection": {
+            "f1": 0.7692307692307692,
+            "matched": 5,
+            "normalisedBoxesRescaled": 0,
+            "precision": 0.7142857142857143,
+            "recall": 0.8333333333333334
+          },
+          "moleculesPred": 7,
+          "role": {
+            "accuracy": 1.0,
+            "correct": 5,
+            "evaluated": 5
+          },
+          "smiles": {
+            "invalidExamples": [],
+            "reported": 7,
+            "valid": 7,
+            "validRate": 1.0
+          },
+          "status": "ok",
+          "structuresGold": 6,
+          "taskId": "t4-ja9612413-Scheme-c2",
+          "toolCallCount": 3,
+          "toolNames": [
+            "pwsh",
+            "read_image",
+            "skill"
+          ],
+          "topology": {
+            "countAbsError": 1,
+            "countExact": false,
+            "countGold": 4,
+            "countPred": 5,
+            "diagramExactMatch": false,
+            "sideExact": 2,
+            "sideExactRate": 0.5
+          },
+          "track": "T4",
+          "wallTimeSeconds": 293.18
+        },
+        {
+          "answerParsed": true,
+          "association": {
+            "associationScore": 0.8,
+            "goldReactions": 5,
+            "matchedReactions": 5,
+            "pairedDetail": [
+              {
+                "gold": 2,
+                "pred": 2,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 1,
+                "pred": 1,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 0,
+                "pred": 0,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 4,
+                "pred": 4,
+                "products": 0.0,
+                "reactants": 1.0,
+                "value": 0.5
+              },
+              {
+                "gold": 3,
+                "pred": 3,
+                "products": 0.0,
+                "reactants": 1.0,
+                "value": 0.5
+              }
+            ],
+            "predReactions": 5
+          },
+          "diagramType": {
+            "correct": true,
+            "gold": "tree",
+            "pred": "tree"
+          },
+          "errorKind": null,
+          "moleculeDetection": {
+            "f1": 0.7142857142857143,
+            "matched": 5,
+            "normalisedBoxesRescaled": 0,
+            "precision": 0.7142857142857143,
+            "recall": 0.7142857142857143
+          },
+          "moleculesPred": 7,
+          "role": {
+            "accuracy": 1.0,
+            "correct": 4,
+            "evaluated": 4
+          },
+          "smiles": {
+            "invalidExamples": [],
+            "reported": 7,
+            "valid": 7,
+            "validRate": 1.0
+          },
+          "status": "ok",
+          "structuresGold": 7,
+          "taskId": "t4-jo010170+-Scheme-c4",
+          "toolCallCount": 3,
+          "toolNames": [
+            "glob",
+            "pwsh",
+            "read_image"
+          ],
+          "topology": {
+            "countAbsError": 0,
+            "countExact": true,
+            "countGold": 5,
+            "countPred": 5,
+            "diagramExactMatch": false,
+            "sideExact": 3,
+            "sideExactRate": 0.6
+          },
+          "track": "T4",
+          "wallTimeSeconds": 263.978
+        },
+        {
+          "answerParsed": true,
+          "association": {
+            "associationScore": 0.75,
+            "goldReactions": 5,
+            "matchedReactions": 4,
+            "pairedDetail": [
+              {
+                "gold": 0,
+                "pred": 3,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 4,
+                "pred": 2,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 3,
+                "pred": 1,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 2,
+                "pred": 0,
+                "products": 1.0,
+                "reactants": 0.5,
+                "value": 0.75
+              }
+            ],
+            "predReactions": 5
+          },
+          "diagramType": {
+            "correct": true,
+            "gold": "graph",
+            "pred": "graph"
+          },
+          "errorKind": "timeout",
+          "moleculeDetection": {
+            "f1": 1.0,
+            "matched": 6,
+            "normalisedBoxesRescaled": 0,
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          "moleculesPred": 6,
+          "role": {
+            "accuracy": 1.0,
+            "correct": 6,
+            "evaluated": 6
+          },
+          "smiles": {
+            "invalidExamples": [],
+            "reported": 6,
+            "valid": 6,
+            "validRate": 1.0
+          },
+          "status": "ok",
+          "structuresGold": 6,
+          "taskId": "t4-jo401608v-Scheme-c8",
+          "toolCallCount": 5,
+          "toolNames": [
+            "glob",
+            "pwsh",
+            "read_image"
+          ],
+          "topology": {
+            "countAbsError": 0,
+            "countExact": true,
+            "countGold": 5,
+            "countPred": 5,
+            "diagramExactMatch": false,
+            "sideExact": 3,
+            "sideExactRate": 0.6
+          },
+          "track": "T4",
+          "wallTimeSeconds": 357.102
+        },
+        {
+          "answerParsed": true,
+          "association": {
+            "associationScore": 0.8125,
+            "goldReactions": 4,
+            "matchedReactions": 4,
+            "pairedDetail": [
+              {
+                "gold": 3,
+                "pred": 3,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 2,
+                "pred": 2,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 1,
+                "pred": 1,
+                "products": 0.5,
+                "reactants": 1.0,
+                "value": 0.75
+              },
+              {
+                "gold": 0,
+                "pred": 0,
+                "products": 0.5,
+                "reactants": 0.5,
+                "value": 0.5
+              }
+            ],
+            "predReactions": 4
+          },
+          "diagramType": {
+            "correct": true,
+            "gold": "graph",
+            "pred": "graph"
+          },
+          "errorKind": null,
+          "moleculeDetection": {
+            "f1": 0.8571428571428571,
+            "matched": 6,
+            "normalisedBoxesRescaled": 0,
+            "precision": 0.75,
+            "recall": 1.0
+          },
+          "moleculesPred": 8,
+          "role": {
+            "accuracy": 1.0,
+            "correct": 6,
+            "evaluated": 6
+          },
+          "smiles": {
+            "invalidExamples": [],
+            "reported": 8,
+            "valid": 8,
+            "validRate": 1.0
+          },
+          "status": "ok",
+          "structuresGold": 6,
+          "taskId": "t4-jo960838y-Scheme-c4",
+          "toolCallCount": 2,
+          "toolNames": [
+            "pwsh",
+            "read_image"
+          ],
+          "topology": {
+            "countAbsError": 0,
+            "countExact": true,
+            "countGold": 4,
+            "countPred": 4,
+            "diagramExactMatch": false,
+            "sideExact": 2,
+            "sideExactRate": 0.5
+          },
+          "track": "T4",
+          "wallTimeSeconds": 223.562
+        },
+        {
+          "answerParsed": true,
+          "association": {
+            "associationScore": 0.75,
+            "goldReactions": 5,
+            "matchedReactions": 5,
+            "pairedDetail": [
+              {
+                "gold": 3,
+                "pred": 3,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 2,
+                "pred": 2,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 1,
+                "pred": 1,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 0,
+                "pred": 0,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 4,
+                "pred": 4,
+                "products": 1.0,
+                "reactants": 0.0,
+                "value": 0.5
+              }
+            ],
+            "predReactions": 6
+          },
+          "diagramType": {
+            "correct": false,
+            "gold": "multiple",
+            "pred": "graph"
+          },
+          "errorKind": "timeout",
+          "moleculeDetection": {
+            "f1": 1.0,
+            "matched": 6,
+            "normalisedBoxesRescaled": 0,
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          "moleculesPred": 6,
+          "role": {
+            "accuracy": 1.0,
+            "correct": 6,
+            "evaluated": 6
+          },
+          "smiles": {
+            "invalidExamples": [],
+            "reported": 6,
+            "valid": 6,
+            "validRate": 1.0
+          },
+          "status": "ok",
+          "structuresGold": 6,
+          "taskId": "t4-jo981397g-Scheme-c4",
+          "toolCallCount": 5,
+          "toolNames": [
+            "glob",
+            "pwsh",
+            "read_image",
+            "skill"
+          ],
+          "topology": {
+            "countAbsError": 1,
+            "countExact": false,
+            "countGold": 5,
+            "countPred": 6,
+            "diagramExactMatch": false,
+            "sideExact": 4,
+            "sideExactRate": 0.8
+          },
+          "track": "T4",
+          "wallTimeSeconds": 539.923
+        },
+        {
+          "answerParsed": true,
+          "association": {
+            "associationScore": 0.6666666666666666,
+            "goldReactions": 3,
+            "matchedReactions": 2,
+            "pairedDetail": [
+              {
+                "gold": 1,
+                "pred": 1,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 0,
+                "pred": 0,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              }
+            ],
+            "predReactions": 2
+          },
+          "diagramType": {
+            "correct": true,
+            "gold": "single",
+            "pred": "single"
+          },
+          "errorKind": null,
+          "moleculeDetection": {
+            "f1": 1.0,
+            "matched": 4,
+            "normalisedBoxesRescaled": 0,
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          "moleculesPred": 4,
+          "role": {
+            "accuracy": 1.0,
+            "correct": 4,
+            "evaluated": 4
+          },
+          "smiles": {
+            "invalidExamples": [],
+            "reported": 4,
+            "valid": 4,
+            "validRate": 1.0
+          },
+          "status": "ok",
+          "structuresGold": 4,
+          "taskId": "t4-ol502423k-Table-c1",
+          "toolCallCount": 4,
+          "toolNames": [
+            "pwsh",
+            "read_image",
+            "skill"
+          ],
+          "topology": {
+            "countAbsError": 1,
+            "countExact": false,
+            "countGold": 3,
+            "countPred": 2,
+            "diagramExactMatch": false,
+            "sideExact": 2,
+            "sideExactRate": 0.6666666666666666
+          },
+          "track": "T4",
+          "wallTimeSeconds": 117.831
+        },
+        {
+          "answerParsed": true,
+          "association": {
+            "associationScore": 1.0,
+            "goldReactions": 5,
+            "matchedReactions": 5,
+            "pairedDetail": [
+              {
+                "gold": 4,
+                "pred": 4,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 3,
+                "pred": 3,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 2,
+                "pred": 2,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 1,
+                "pred": 1,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 0,
+                "pred": 0,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              }
+            ],
+            "predReactions": 5
+          },
+          "diagramType": {
+            "correct": false,
+            "gold": "multiple",
+            "pred": "tree"
+          },
+          "errorKind": null,
+          "moleculeDetection": {
+            "f1": 1.0,
+            "matched": 6,
+            "normalisedBoxesRescaled": 0,
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          "moleculesPred": 6,
+          "role": {
+            "accuracy": 1.0,
+            "correct": 6,
+            "evaluated": 6
+          },
+          "smiles": {
+            "invalidExamples": [
+              "C23(N(C(=O)OC(C)(C)C)C(C)(C)OC3)C1C(CCN2(OCH2SC)c4cc(OC)c(Br)cc4N1)",
+              "C23(N(C(=O)OC(C)(C)C)C(C)(C)OC3)C1C(CCN2(OCH2SC)c4cc(OC)c(Br)cc4N1C(=O)C)",
+              "C23(N(C(=O)OC(C)(C)C)C(C)(C)OC3)C1C(CCN2(OCH2SC(=O)C)c4cc(OC)c(Br)cc4N1C(=O)C)",
+              "C2(NC(=O)OC(C)(C)C)(COS(=O)(=O)C)C1C(CCN2(OCH2SC(=O)C)c3cc(OC)c(Br)cc3N1)",
+              "C23(NC(=O)OC(C)(C)C)C1C(CCN2(OCSC3)c4cc(OC)c(Br)cc4N1)"
+            ],
+            "reported": 6,
+            "valid": 0,
+            "validRate": 0.0
+          },
+          "status": "ok",
+          "structuresGold": 6,
+          "taskId": "t4-ol800527p-Scheme-c4",
+          "toolCallCount": 4,
+          "toolNames": [
+            "pwsh",
+            "read_image",
+            "skill"
+          ],
+          "topology": {
+            "countAbsError": 0,
+            "countExact": true,
+            "countGold": 5,
+            "countPred": 5,
+            "diagramExactMatch": true,
+            "sideExact": 5,
+            "sideExactRate": 1.0
+          },
+          "track": "T4",
+          "wallTimeSeconds": 574.964
+        },
+        {
+          "answerParsed": true,
+          "association": {
+            "associationScore": 0.875,
+            "goldReactions": 2,
+            "matchedReactions": 2,
+            "pairedDetail": [
+              {
+                "gold": 0,
+                "pred": 0,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 1,
+                "pred": 1,
+                "products": 0.5,
+                "reactants": 1.0,
+                "value": 0.75
+              }
+            ],
+            "predReactions": 2
+          },
+          "diagramType": {
+            "correct": false,
+            "gold": "single",
+            "pred": "tree"
+          },
+          "errorKind": null,
+          "moleculeDetection": {
+            "f1": 1.0,
+            "matched": 3,
+            "normalisedBoxesRescaled": 0,
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          "moleculesPred": 3,
+          "role": {
+            "accuracy": 1.0,
+            "correct": 3,
+            "evaluated": 3
+          },
+          "smiles": {
+            "invalidExamples": [],
+            "reported": 3,
+            "valid": 3,
+            "validRate": 1.0
+          },
+          "status": "ok",
+          "structuresGold": 3,
+          "taskId": "t4-op030202q-Table-c4",
+          "toolCallCount": 4,
+          "toolNames": [
+            "pwsh",
+            "read_image",
+            "skill"
+          ],
+          "topology": {
+            "countAbsError": 0,
+            "countExact": true,
+            "countGold": 2,
+            "countPred": 2,
+            "diagramExactMatch": false,
+            "sideExact": 1,
+            "sideExactRate": 0.5
+          },
+          "track": "T4",
+          "wallTimeSeconds": 224.528
+        },
+        {
+          "answerParsed": true,
+          "association": {
+            "associationScore": 1.0,
+            "goldReactions": 2,
+            "matchedReactions": 2,
+            "pairedDetail": [
+              {
+                "gold": 1,
+                "pred": 1,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 0,
+                "pred": 0,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              }
+            ],
+            "predReactions": 2
+          },
+          "diagramType": {
+            "correct": true,
+            "gold": "multiple",
+            "pred": "multiple"
+          },
+          "errorKind": null,
+          "moleculeDetection": {
+            "f1": 1.0,
+            "matched": 4,
+            "normalisedBoxesRescaled": 0,
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          "moleculesPred": 4,
+          "role": {
+            "accuracy": 1.0,
+            "correct": 4,
+            "evaluated": 4
+          },
+          "smiles": {
+            "invalidExamples": [],
+            "reported": 4,
+            "valid": 4,
+            "validRate": 1.0
+          },
+          "status": "ok",
+          "structuresGold": 4,
+          "taskId": "t4-op0602270-Table-c2",
+          "toolCallCount": 3,
+          "toolNames": [
+            "pwsh",
+            "read_image",
+            "skill"
+          ],
+          "topology": {
+            "countAbsError": 0,
+            "countExact": true,
+            "countGold": 2,
+            "countPred": 2,
+            "diagramExactMatch": true,
+            "sideExact": 2,
+            "sideExactRate": 1.0
+          },
+          "track": "T4",
+          "wallTimeSeconds": 149.311
+        },
+        {
+          "answerParsed": true,
+          "association": {
+            "associationScore": 1.0,
+            "goldReactions": 2,
+            "matchedReactions": 2,
+            "pairedDetail": [
+              {
+                "gold": 1,
+                "pred": 1,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 0,
+                "pred": 0,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              }
+            ],
+            "predReactions": 2
+          },
+          "diagramType": {
+            "correct": true,
+            "gold": "multiple",
+            "pred": "multiple"
+          },
+          "errorKind": null,
+          "moleculeDetection": {
+            "f1": 1.0,
+            "matched": 4,
+            "normalisedBoxesRescaled": 0,
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          "moleculesPred": 4,
+          "role": {
+            "accuracy": 1.0,
+            "correct": 4,
+            "evaluated": 4
+          },
+          "smiles": {
+            "invalidExamples": [],
+            "reported": 4,
+            "valid": 4,
+            "validRate": 1.0
+          },
+          "status": "ok",
+          "structuresGold": 4,
+          "taskId": "t4-op0602270-Table-c3",
+          "toolCallCount": 2,
+          "toolNames": [
+            "pwsh",
+            "read_image"
+          ],
+          "topology": {
+            "countAbsError": 0,
+            "countExact": true,
+            "countGold": 2,
+            "countPred": 2,
+            "diagramExactMatch": true,
+            "sideExact": 2,
+            "sideExactRate": 1.0
+          },
+          "track": "T4",
+          "wallTimeSeconds": 98.168
+        },
+        {
+          "answerParsed": true,
+          "association": {
+            "associationScore": 0.5833333333333334,
+            "goldReactions": 2,
+            "matchedReactions": 2,
+            "pairedDetail": [
+              {
+                "gold": 1,
+                "pred": 1,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 0,
+                "pred": 0,
+                "products": 1.0,
+                "reactants": 0.5,
+                "value": 0.75
+              }
+            ],
+            "predReactions": 3
+          },
+          "diagramType": {
+            "correct": true,
+            "gold": "tree",
+            "pred": "tree"
+          },
+          "errorKind": null,
+          "moleculeDetection": {
+            "f1": 1.0,
+            "matched": 8,
+            "normalisedBoxesRescaled": 0,
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          "moleculesPred": 8,
+          "role": {
+            "accuracy": 0.8,
+            "correct": 4,
+            "evaluated": 5
+          },
+          "smiles": {
+            "invalidExamples": [],
+            "reported": 8,
+            "valid": 8,
+            "validRate": 1.0
+          },
+          "status": "ok",
+          "structuresGold": 8,
+          "taskId": "t4-op2003216-Scheme-c3",
+          "toolCallCount": 3,
+          "toolNames": [
+            "pwsh",
+            "read_image",
+            "skill"
+          ],
+          "topology": {
+            "countAbsError": 1,
+            "countExact": false,
+            "countGold": 2,
+            "countPred": 3,
+            "diagramExactMatch": false,
+            "sideExact": 1,
+            "sideExactRate": 0.5
+          },
+          "track": "T4",
+          "wallTimeSeconds": 134.672
+        },
+        {
+          "answerParsed": true,
+          "association": {
+            "associationScore": 1.0,
+            "goldReactions": 2,
+            "matchedReactions": 2,
+            "pairedDetail": [
+              {
+                "gold": 1,
+                "pred": 1,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 0,
+                "pred": 0,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              }
+            ],
+            "predReactions": 2
+          },
+          "diagramType": {
+            "correct": false,
+            "gold": "single",
+            "pred": "multiple"
+          },
+          "errorKind": null,
+          "moleculeDetection": {
+            "f1": 1.0,
+            "matched": 3,
+            "normalisedBoxesRescaled": 0,
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          "moleculesPred": 3,
+          "role": {
+            "accuracy": 1.0,
+            "correct": 3,
+            "evaluated": 3
+          },
+          "smiles": {
+            "invalidExamples": [],
+            "reported": 3,
+            "valid": 3,
+            "validRate": 1.0
+          },
+          "status": "ok",
+          "structuresGold": 3,
+          "taskId": "t4-op300205j-Figure-c1",
+          "toolCallCount": 2,
+          "toolNames": [
+            "pwsh",
+            "read_image"
+          ],
+          "topology": {
+            "countAbsError": 0,
+            "countExact": true,
+            "countGold": 2,
+            "countPred": 2,
+            "diagramExactMatch": true,
+            "sideExact": 2,
+            "sideExactRate": 1.0
+          },
+          "track": "T4",
+          "wallTimeSeconds": 20.707
+        },
+        {
+          "answerParsed": true,
+          "association": {
+            "associationScore": 1.0,
+            "goldReactions": 2,
+            "matchedReactions": 2,
+            "pairedDetail": [
+              {
+                "gold": 1,
+                "pred": 1,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 0,
+                "pred": 0,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              }
+            ],
+            "predReactions": 2
+          },
+          "diagramType": {
+            "correct": false,
+            "gold": "single",
+            "pred": "multiple"
+          },
+          "errorKind": null,
+          "moleculeDetection": {
+            "f1": 1.0,
+            "matched": 3,
+            "normalisedBoxesRescaled": 0,
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          "moleculesPred": 3,
+          "role": {
+            "accuracy": 1.0,
+            "correct": 3,
+            "evaluated": 3
+          },
+          "smiles": {
+            "invalidExamples": [],
+            "reported": 3,
+            "valid": 3,
+            "validRate": 1.0
+          },
+          "status": "ok",
+          "structuresGold": 3,
+          "taskId": "t4-op300235t-Table-c4",
+          "toolCallCount": 2,
+          "toolNames": [
+            "pwsh",
+            "read_image"
+          ],
+          "topology": {
+            "countAbsError": 0,
+            "countExact": true,
+            "countGold": 2,
+            "countPred": 2,
+            "diagramExactMatch": true,
+            "sideExact": 2,
+            "sideExactRate": 1.0
+          },
+          "track": "T4",
+          "wallTimeSeconds": 48.806
+        },
+        {
+          "answerParsed": true,
+          "association": {
+            "associationScore": 0.0,
+            "goldReactions": 4,
+            "matchedReactions": 0,
+            "pairedDetail": [],
+            "predReactions": 4
+          },
+          "diagramType": {
+            "correct": false,
+            "gold": "single",
+            "pred": "tree"
+          },
+          "errorKind": null,
+          "moleculeDetection": {
+            "f1": 0.0,
+            "matched": 0,
+            "normalisedBoxesRescaled": 0,
+            "precision": 0.0,
+            "recall": 0.0
+          },
+          "moleculesPred": 6,
+          "role": {
+            "accuracy": null,
+            "correct": 0,
+            "evaluated": 0
+          },
+          "smiles": {
+            "invalidExamples": [],
+            "reported": 6,
+            "valid": 6,
+            "validRate": 1.0
+          },
+          "status": "ok",
+          "structuresGold": 6,
+          "taskId": "t4-op300363s-Figure-c5",
+          "toolCallCount": 4,
+          "toolNames": [
+            "pwsh",
+            "read_image",
+            "skill"
+          ],
+          "topology": {
+            "countAbsError": 0,
+            "countExact": true,
+            "countGold": 4,
+            "countPred": 4,
+            "diagramExactMatch": false,
+            "sideExact": 0,
+            "sideExactRate": 0.0
+          },
+          "track": "T4",
+          "wallTimeSeconds": 563.408
+        },
+        {
+          "answerParsed": true,
+          "association": {
+            "associationScore": 0.39285714285714285,
+            "goldReactions": 7,
+            "matchedReactions": 4,
+            "pairedDetail": [
+              {
+                "gold": 5,
+                "pred": 0,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 0,
+                "pred": 2,
+                "products": 1.0,
+                "reactants": 0.5,
+                "value": 0.75
+              },
+              {
+                "gold": 4,
+                "pred": 4,
+                "products": 0.0,
+                "reactants": 1.0,
+                "value": 0.5
+              },
+              {
+                "gold": 3,
+                "pred": 3,
+                "products": 1.0,
+                "reactants": 0.0,
+                "value": 0.5
+              }
+            ],
+            "predReactions": 5
+          },
+          "diagramType": {
+            "correct": false,
+            "gold": "tree",
+            "pred": "graph"
+          },
+          "errorKind": null,
+          "moleculeDetection": {
+            "f1": 0.7142857142857143,
+            "matched": 5,
+            "normalisedBoxesRescaled": 0,
+            "precision": 0.625,
+            "recall": 0.8333333333333334
+          },
+          "moleculesPred": 8,
+          "role": {
+            "accuracy": 1.0,
+            "correct": 4,
+            "evaluated": 4
+          },
+          "smiles": {
+            "invalidExamples": [],
+            "reported": 8,
+            "valid": 8,
+            "validRate": 1.0
+          },
+          "status": "ok",
+          "structuresGold": 6,
+          "taskId": "t4-op700175d-Scheme-c3",
+          "toolCallCount": 2,
+          "toolNames": [
+            "pwsh",
+            "read_image"
+          ],
+          "topology": {
+            "countAbsError": 2,
+            "countExact": false,
+            "countGold": 7,
+            "countPred": 5,
+            "diagramExactMatch": false,
+            "sideExact": 1,
+            "sideExactRate": 0.14285714285714285
+          },
+          "track": "T4",
+          "wallTimeSeconds": 67.455
+        },
+        {
+          "answerParsed": true,
+          "association": {
+            "associationScore": 0.75,
+            "goldReactions": 2,
+            "matchedReactions": 2,
+            "pairedDetail": [
+              {
+                "gold": 1,
+                "pred": 1,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 0,
+                "pred": 0,
+                "products": 1.0,
+                "reactants": 0.0,
+                "value": 0.5
+              }
+            ],
+            "predReactions": 2
+          },
+          "diagramType": {
+            "correct": false,
+            "gold": "single",
+            "pred": "tree"
+          },
+          "errorKind": null,
+          "moleculeDetection": {
+            "f1": 0.3529411764705882,
+            "matched": 3,
+            "normalisedBoxesRescaled": 0,
+            "precision": 0.23076923076923078,
+            "recall": 0.75
+          },
+          "moleculesPred": 13,
+          "role": {
+            "accuracy": 1.0,
+            "correct": 3,
+            "evaluated": 3
+          },
+          "smiles": {
+            "invalidExamples": [],
+            "reported": 13,
+            "valid": 13,
+            "validRate": 1.0
+          },
+          "status": "ok",
+          "structuresGold": 4,
+          "taskId": "t4-op7002826-Table-c1",
+          "toolCallCount": 3,
+          "toolNames": [
+            "pwsh",
+            "read_image",
+            "skill"
+          ],
+          "topology": {
+            "countAbsError": 0,
+            "countExact": true,
+            "countGold": 2,
+            "countPred": 2,
+            "diagramExactMatch": false,
+            "sideExact": 1,
+            "sideExactRate": 0.5
+          },
+          "track": "T4",
+          "wallTimeSeconds": 97.893
+        },
+        {
+          "answerParsed": true,
+          "association": {
+            "associationScore": 0.85,
+            "goldReactions": 5,
+            "matchedReactions": 5,
+            "pairedDetail": [
+              {
+                "gold": 3,
+                "pred": 3,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 2,
+                "pred": 2,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 1,
+                "pred": 1,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 0,
+                "pred": 0,
+                "products": 1.0,
+                "reactants": 0.5,
+                "value": 0.75
+              },
+              {
+                "gold": 4,
+                "pred": 4,
+                "products": 0.0,
+                "reactants": 1.0,
+                "value": 0.5
+              }
+            ],
+            "predReactions": 5
+          },
+          "diagramType": {
+            "correct": false,
+            "gold": "multiple",
+            "pred": "tree"
+          },
+          "errorKind": null,
+          "moleculeDetection": {
+            "f1": 0.7692307692307692,
+            "matched": 5,
+            "normalisedBoxesRescaled": 0,
+            "precision": 0.7142857142857143,
+            "recall": 0.8333333333333334
+          },
+          "moleculesPred": 7,
+          "role": {
+            "accuracy": 1.0,
+            "correct": 5,
+            "evaluated": 5
+          },
+          "smiles": {
+            "invalidExamples": [],
+            "reported": 6,
+            "valid": 6,
+            "validRate": 1.0
+          },
+          "status": "ok",
+          "structuresGold": 6,
+          "taskId": "t4-op800033c-Scheme-c9",
+          "toolCallCount": 3,
+          "toolNames": [
+            "pwsh",
+            "read_image",
+            "skill"
+          ],
+          "topology": {
+            "countAbsError": 0,
+            "countExact": true,
+            "countGold": 5,
+            "countPred": 5,
+            "diagramExactMatch": false,
+            "sideExact": 3,
+            "sideExactRate": 0.6
+          },
+          "track": "T4",
+          "wallTimeSeconds": 256.488
+        }
+      ],
+      "runId": "v014-T4-B01"
+    },
+    "v014-T4-B02": {
+      "aggregate": {
+        "associationScore": 0.7792184265010352,
+        "completionRate": 0.9583333333333334,
+        "diagramExactMatchRate": 0.30434782608695654,
+        "diagramTypeAccuracy": 0.30434782608695654,
+        "moleculeCountAbsError": 0.21739130434782608,
+        "moleculeF1": 0.8935828664089535,
+        "moleculePrecision": 0.8821757952192735,
+        "moleculeRecall": 0.9083145115753812,
+        "reactionCountExactRate": 0.6086956521739131,
+        "roleAccuracy": 0.9550724637681158,
+        "scoreable": 23,
+        "sideExactRate": 0.6784679089026915,
+        "tasks": 24,
+        "validSmilesRate": 1.0
+      },
+      "arm": "B02",
+      "perTask": [
+        {
+          "answerParsed": true,
+          "association": {
+            "associationScore": 1.0,
+            "goldReactions": 3,
+            "matchedReactions": 3,
+            "pairedDetail": [
+              {
+                "gold": 2,
+                "pred": 2,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 1,
+                "pred": 1,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 0,
+                "pred": 0,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              }
+            ],
+            "predReactions": 3
+          },
+          "diagramType": {
+            "correct": false,
+            "gold": "tree",
+            "pred": "graph"
+          },
+          "errorKind": null,
+          "moleculeDetection": {
+            "f1": 1.0,
+            "matched": 5,
+            "normalisedBoxesRescaled": 0,
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          "moleculesPred": 5,
+          "role": {
+            "accuracy": 1.0,
+            "correct": 4,
+            "evaluated": 4
+          },
+          "smiles": {
+            "invalidExamples": [],
+            "reported": 5,
+            "valid": 5,
+            "validRate": 1.0
+          },
+          "status": "ok",
+          "structuresGold": 5,
+          "taskId": "t4-acs.joc.5b00632-Scheme-c4",
+          "toolCallCount": 18,
+          "toolNames": [
+            "chemdata_chem",
+            "chemdata_document",
+            "read_image"
+          ],
+          "topology": {
+            "countAbsError": 0,
+            "countExact": true,
+            "countGold": 3,
+            "countPred": 3,
+            "diagramExactMatch": true,
+            "sideExact": 3,
+            "sideExactRate": 1.0
+          },
+          "track": "T4",
+          "wallTimeSeconds": 330.182
+        },
+        {
+          "answerParsed": true,
+          "association": {
+            "associationScore": 0.75,
+            "goldReactions": 6,
+            "matchedReactions": 5,
+            "pairedDetail": [
+              {
+                "gold": 3,
+                "pred": 4,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 2,
+                "pred": 2,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 1,
+                "pred": 1,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 0,
+                "pred": 0,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 5,
+                "pred": 3,
+                "products": 1.0,
+                "reactants": 0.0,
+                "value": 0.5
+              }
+            ],
+            "predReactions": 5
+          },
+          "diagramType": {
+            "correct": true,
+            "gold": "graph",
+            "pred": "graph"
+          },
+          "errorKind": null,
+          "moleculeDetection": {
+            "f1": 1.0,
+            "matched": 5,
+            "normalisedBoxesRescaled": 0,
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          "moleculesPred": 5,
+          "role": {
+            "accuracy": 1.0,
+            "correct": 5,
+            "evaluated": 5
+          },
+          "smiles": {
+            "invalidExamples": [],
+            "reported": 5,
+            "valid": 5,
+            "validRate": 1.0
+          },
+          "status": "ok",
+          "structuresGold": 5,
+          "taskId": "t4-acs.oprd.5b00027-Scheme-c2",
+          "toolCallCount": 18,
+          "toolNames": [
+            "chemdata_chem",
+            "chemdata_document",
+            "pwsh",
+            "read_image"
+          ],
+          "topology": {
+            "countAbsError": 1,
+            "countExact": false,
+            "countGold": 6,
+            "countPred": 5,
+            "diagramExactMatch": false,
+            "sideExact": 4,
+            "sideExactRate": 0.6666666666666666
+          },
+          "track": "T4",
+          "wallTimeSeconds": 218.953
+        },
+        {
+          "answerParsed": true,
+          "association": {
+            "associationScore": 0.6,
+            "goldReactions": 5,
+            "matchedReactions": 4,
+            "pairedDetail": [
+              {
+                "gold": 2,
+                "pred": 1,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 0,
+                "pred": 0,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 4,
+                "pred": 3,
+                "products": 0.5,
+                "reactants": 0.5,
+                "value": 0.5
+              },
+              {
+                "gold": 3,
+                "pred": 2,
+                "products": 0.5,
+                "reactants": 0.5,
+                "value": 0.5
+              }
+            ],
+            "predReactions": 4
+          },
+          "diagramType": {
+            "correct": true,
+            "gold": "graph",
+            "pred": "graph"
+          },
+          "errorKind": null,
+          "moleculeDetection": {
+            "f1": 1.0,
+            "matched": 3,
+            "normalisedBoxesRescaled": 0,
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          "moleculesPred": 3,
+          "role": {
+            "accuracy": 1.0,
+            "correct": 3,
+            "evaluated": 3
+          },
+          "smiles": {
+            "invalidExamples": [],
+            "reported": 3,
+            "valid": 3,
+            "validRate": 1.0
+          },
+          "status": "ok",
+          "structuresGold": 3,
+          "taskId": "t4-acs.oprd.5b00278-Figure-c2",
+          "toolCallCount": 9,
+          "toolNames": [
+            "chemdata_chem",
+            "chemdata_document",
+            "read_image"
+          ],
+          "topology": {
+            "countAbsError": 1,
+            "countExact": false,
+            "countGold": 5,
+            "countPred": 4,
+            "diagramExactMatch": false,
+            "sideExact": 2,
+            "sideExactRate": 0.4
+          },
+          "track": "T4",
+          "wallTimeSeconds": 96.315
+        },
+        {
+          "answerParsed": true,
+          "association": {
+            "associationScore": 0.75,
+            "goldReactions": 7,
+            "matchedReactions": 7,
+            "pairedDetail": [
+              {
+                "gold": 5,
+                "pred": 5,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 4,
+                "pred": 4,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 3,
+                "pred": 3,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 6,
+                "pred": 6,
+                "products": 1.0,
+                "reactants": 0.5,
+                "value": 0.75
+              },
+              {
+                "gold": 0,
+                "pred": 0,
+                "products": 1.0,
+                "reactants": 0.5,
+                "value": 0.75
+              },
+              {
+                "gold": 2,
+                "pred": 2,
+                "products": 1.0,
+                "reactants": 0.0,
+                "value": 0.5
+              },
+              {
+                "gold": 1,
+                "pred": 1,
+                "products": 0.0,
+                "reactants": 0.5,
+                "value": 0.25
+              }
+            ],
+            "predReactions": 7
+          },
+          "diagramType": {
+            "correct": false,
+            "gold": "multiple",
+            "pred": "tree"
+          },
+          "errorKind": null,
+          "moleculeDetection": {
+            "f1": 0.9090909090909091,
+            "matched": 10,
+            "normalisedBoxesRescaled": 0,
+            "precision": 0.9090909090909091,
+            "recall": 0.9090909090909091
+          },
+          "moleculesPred": 11,
+          "role": {
+            "accuracy": 0.7,
+            "correct": 7,
+            "evaluated": 10
+          },
+          "smiles": {
+            "invalidExamples": [],
+            "reported": 11,
+            "valid": 11,
+            "validRate": 1.0
+          },
+          "status": "ok",
+          "structuresGold": 11,
+          "taskId": "t4-acs.oprd.6b00011-Table-c1",
+          "toolCallCount": 20,
+          "toolNames": [
+            "chemdata_chem",
+            "chemdata_document",
+            "pwsh",
+            "read_image"
+          ],
+          "topology": {
+            "countAbsError": 0,
+            "countExact": true,
+            "countGold": 7,
+            "countPred": 7,
+            "diagramExactMatch": false,
+            "sideExact": 3,
+            "sideExactRate": 0.42857142857142855
+          },
+          "track": "T4",
+          "wallTimeSeconds": 499.166
+        },
+        {
+          "answerParsed": true,
+          "association": {
+            "associationScore": 0.4,
+            "goldReactions": 5,
+            "matchedReactions": 4,
+            "pairedDetail": [
+              {
+                "gold": 4,
+                "pred": 3,
+                "products": 1.0,
+                "reactants": 0.0,
+                "value": 0.5
+              },
+              {
+                "gold": 3,
+                "pred": 2,
+                "products": 0.0,
+                "reactants": 1.0,
+                "value": 0.5
+              },
+              {
+                "gold": 1,
+                "pred": 1,
+                "products": 1.0,
+                "reactants": 0.0,
+                "value": 0.5
+              },
+              {
+                "gold": 2,
+                "pred": 0,
+                "products": 1.0,
+                "reactants": 0.0,
+                "value": 0.5
+              }
+            ],
+            "predReactions": 4
+          },
+          "diagramType": {
+            "correct": false,
+            "gold": "tree",
+            "pred": "multiple"
+          },
+          "errorKind": null,
+          "moleculeDetection": {
+            "f1": 0.625,
+            "matched": 5,
+            "normalisedBoxesRescaled": 0,
+            "precision": 0.625,
+            "recall": 0.625
+          },
+          "moleculesPred": 8,
+          "role": {
+            "accuracy": 0.8,
+            "correct": 4,
+            "evaluated": 5
+          },
+          "smiles": {
+            "invalidExamples": [],
+            "reported": 8,
+            "valid": 8,
+            "validRate": 1.0
+          },
+          "status": "ok",
+          "structuresGold": 8,
+          "taskId": "t4-ja030261j-Scheme-c2",
+          "toolCallCount": 21,
+          "toolNames": [
+            "chemdata_document",
+            "read_image"
+          ],
+          "topology": {
+            "countAbsError": 1,
+            "countExact": false,
+            "countGold": 5,
+            "countPred": 4,
+            "diagramExactMatch": false,
+            "sideExact": 0,
+            "sideExactRate": 0.0
+          },
+          "track": "T4",
+          "wallTimeSeconds": 143.553
+        },
+        {
+          "answerParsed": true,
+          "association": {
+            "associationScore": 1.0,
+            "goldReactions": 5,
+            "matchedReactions": 5,
+            "pairedDetail": [
+              {
+                "gold": 3,
+                "pred": 4,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 4,
+                "pred": 3,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 2,
+                "pred": 2,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 1,
+                "pred": 1,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 0,
+                "pred": 0,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              }
+            ],
+            "predReactions": 5
+          },
+          "diagramType": {
+            "correct": false,
+            "gold": "tree",
+            "pred": "graph"
+          },
+          "errorKind": null,
+          "moleculeDetection": {
+            "f1": 1.0,
+            "matched": 4,
+            "normalisedBoxesRescaled": 0,
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          "moleculesPred": 4,
+          "role": {
+            "accuracy": 1.0,
+            "correct": 4,
+            "evaluated": 4
+          },
+          "smiles": {
+            "invalidExamples": [],
+            "reported": 4,
+            "valid": 4,
+            "validRate": 1.0
+          },
+          "status": "ok",
+          "structuresGold": 4,
+          "taskId": "t4-ja408733f-Scheme-c1",
+          "toolCallCount": 17,
+          "toolNames": [
+            "chemdata_chem",
+            "chemdata_document",
+            "chemdata_ocsr",
+            "glob",
+            "pwsh",
+            "read_image"
+          ],
+          "topology": {
+            "countAbsError": 0,
+            "countExact": true,
+            "countGold": 5,
+            "countPred": 5,
+            "diagramExactMatch": true,
+            "sideExact": 5,
+            "sideExactRate": 1.0
+          },
+          "track": "T4",
+          "wallTimeSeconds": 266.195
+        },
+        {
+          "answerParsed": false,
+          "association": null,
+          "diagramType": null,
+          "errorKind": "unparseable_answer",
+          "moleculeDetection": null,
+          "role": null,
+          "smiles": null,
+          "status": "error",
+          "structuresGold": 6,
+          "taskId": "t4-ja9612413-Scheme-c1",
+          "toolCallCount": 9,
+          "toolNames": [
+            "chemdata_document",
+            "read_image"
+          ],
+          "topology": null,
+          "track": "T4",
+          "wallTimeSeconds": 206.539
+        },
+        {
+          "answerParsed": true,
+          "association": {
+            "associationScore": 0.7291666666666666,
+            "goldReactions": 4,
+            "matchedReactions": 4,
+            "pairedDetail": [
+              {
+                "gold": 1,
+                "pred": 2,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 3,
+                "pred": 0,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 0,
+                "pred": 1,
+                "products": 0.5,
+                "reactants": 0.5,
+                "value": 0.5
+              },
+              {
+                "gold": 2,
+                "pred": 3,
+                "products": 0.3333333333333333,
+                "reactants": 0.5,
+                "value": 0.41666666666666663
+              }
+            ],
+            "predReactions": 4
+          },
+          "diagramType": {
+            "correct": true,
+            "gold": "graph",
+            "pred": "graph"
+          },
+          "errorKind": "command_failed",
+          "moleculeDetection": {
+            "f1": 0.8333333333333334,
+            "matched": 5,
+            "normalisedBoxesRescaled": 0,
+            "precision": 0.8333333333333334,
+            "recall": 0.8333333333333334
+          },
+          "moleculesPred": 6,
+          "role": {
+            "accuracy": 1.0,
+            "correct": 5,
+            "evaluated": 5
+          },
+          "smiles": {
+            "invalidExamples": [],
+            "reported": 6,
+            "valid": 6,
+            "validRate": 1.0
+          },
+          "status": "ok",
+          "structuresGold": 6,
+          "taskId": "t4-ja9612413-Scheme-c2",
+          "toolCallCount": 12,
+          "toolNames": [
+            "chemdata_chem",
+            "chemdata_document",
+            "read_image"
+          ],
+          "topology": {
+            "countAbsError": 0,
+            "countExact": true,
+            "countGold": 4,
+            "countPred": 4,
+            "diagramExactMatch": false,
+            "sideExact": 2,
+            "sideExactRate": 0.5
+          },
+          "track": "T4",
+          "wallTimeSeconds": 218.627
+        },
+        {
+          "answerParsed": true,
+          "association": {
+            "associationScore": 0.9,
+            "goldReactions": 5,
+            "matchedReactions": 5,
+            "pairedDetail": [
+              {
+                "gold": 4,
+                "pred": 4,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 2,
+                "pred": 2,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 1,
+                "pred": 1,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 0,
+                "pred": 0,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 3,
+                "pred": 3,
+                "products": 0.0,
+                "reactants": 1.0,
+                "value": 0.5
+              }
+            ],
+            "predReactions": 5
+          },
+          "diagramType": {
+            "correct": true,
+            "gold": "tree",
+            "pred": "tree"
+          },
+          "errorKind": null,
+          "moleculeDetection": {
+            "f1": 0.8571428571428571,
+            "matched": 6,
+            "normalisedBoxesRescaled": 0,
+            "precision": 0.8571428571428571,
+            "recall": 0.8571428571428571
+          },
+          "moleculesPred": 7,
+          "role": {
+            "accuracy": 1.0,
+            "correct": 5,
+            "evaluated": 5
+          },
+          "smiles": {
+            "invalidExamples": [],
+            "reported": 7,
+            "valid": 7,
+            "validRate": 1.0
+          },
+          "status": "ok",
+          "structuresGold": 7,
+          "taskId": "t4-jo010170+-Scheme-c4",
+          "toolCallCount": 14,
+          "toolNames": [
+            "chemdata_chem",
+            "chemdata_document",
+            "glob",
+            "pwsh",
+            "read_image"
+          ],
+          "topology": {
+            "countAbsError": 0,
+            "countExact": true,
+            "countGold": 5,
+            "countPred": 5,
+            "diagramExactMatch": false,
+            "sideExact": 4,
+            "sideExactRate": 0.8
+          },
+          "track": "T4",
+          "wallTimeSeconds": 227.906
+        },
+        {
+          "answerParsed": true,
+          "association": {
+            "associationScore": 0.75,
+            "goldReactions": 5,
+            "matchedReactions": 4,
+            "pairedDetail": [
+              {
+                "gold": 0,
+                "pred": 3,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 4,
+                "pred": 2,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 3,
+                "pred": 1,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 2,
+                "pred": 0,
+                "products": 1.0,
+                "reactants": 0.5,
+                "value": 0.75
+              }
+            ],
+            "predReactions": 4
+          },
+          "diagramType": {
+            "correct": true,
+            "gold": "graph",
+            "pred": "graph"
+          },
+          "errorKind": null,
+          "moleculeDetection": {
+            "f1": 1.0,
+            "matched": 6,
+            "normalisedBoxesRescaled": 0,
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          "moleculesPred": 6,
+          "role": {
+            "accuracy": 1.0,
+            "correct": 6,
+            "evaluated": 6
+          },
+          "smiles": {
+            "invalidExamples": [],
+            "reported": 6,
+            "valid": 6,
+            "validRate": 1.0
+          },
+          "status": "ok",
+          "structuresGold": 6,
+          "taskId": "t4-jo401608v-Scheme-c8",
+          "toolCallCount": 12,
+          "toolNames": [
+            "chemdata_chem",
+            "chemdata_document",
+            "read_image"
+          ],
+          "topology": {
+            "countAbsError": 1,
+            "countExact": false,
+            "countGold": 5,
+            "countPred": 4,
+            "diagramExactMatch": false,
+            "sideExact": 3,
+            "sideExactRate": 0.6
+          },
+          "track": "T4",
+          "wallTimeSeconds": 180.686
+        },
+        {
+          "answerParsed": true,
+          "association": {
+            "associationScore": 0.5,
+            "goldReactions": 4,
+            "matchedReactions": 2,
+            "pairedDetail": [
+              {
+                "gold": 3,
+                "pred": 1,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 2,
+                "pred": 0,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              }
+            ],
+            "predReactions": 2
+          },
+          "diagramType": {
+            "correct": false,
+            "gold": "graph",
+            "pred": "multiple"
+          },
+          "errorKind": null,
+          "moleculeDetection": {
+            "f1": 0.8571428571428571,
+            "matched": 6,
+            "normalisedBoxesRescaled": 0,
+            "precision": 0.75,
+            "recall": 1.0
+          },
+          "moleculesPred": 8,
+          "role": {
+            "accuracy": 0.6666666666666666,
+            "correct": 4,
+            "evaluated": 6
+          },
+          "smiles": {
+            "invalidExamples": [],
+            "reported": 8,
+            "valid": 8,
+            "validRate": 1.0
+          },
+          "status": "ok",
+          "structuresGold": 6,
+          "taskId": "t4-jo960838y-Scheme-c4",
+          "toolCallCount": 11,
+          "toolNames": [
+            "chemdata_chem",
+            "chemdata_document",
+            "read_image"
+          ],
+          "topology": {
+            "countAbsError": 2,
+            "countExact": false,
+            "countGold": 4,
+            "countPred": 2,
+            "diagramExactMatch": false,
+            "sideExact": 2,
+            "sideExactRate": 0.5
+          },
+          "track": "T4",
+          "wallTimeSeconds": 157.072
+        },
+        {
+          "answerParsed": true,
+          "association": {
+            "associationScore": 0.6666666666666666,
+            "goldReactions": 5,
+            "matchedReactions": 5,
+            "pairedDetail": [
+              {
+                "gold": 1,
+                "pred": 5,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 3,
+                "pred": 3,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 0,
+                "pred": 0,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 4,
+                "pred": 4,
+                "products": 1.0,
+                "reactants": 0.0,
+                "value": 0.5
+              },
+              {
+                "gold": 2,
+                "pred": 2,
+                "products": 0.0,
+                "reactants": 1.0,
+                "value": 0.5
+              }
+            ],
+            "predReactions": 6
+          },
+          "diagramType": {
+            "correct": false,
+            "gold": "multiple",
+            "pred": "graph"
+          },
+          "errorKind": null,
+          "moleculeDetection": {
+            "f1": 1.0,
+            "matched": 6,
+            "normalisedBoxesRescaled": 0,
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          "moleculesPred": 6,
+          "role": {
+            "accuracy": 1.0,
+            "correct": 6,
+            "evaluated": 6
+          },
+          "smiles": {
+            "invalidExamples": [],
+            "reported": 6,
+            "valid": 6,
+            "validRate": 1.0
+          },
+          "status": "ok",
+          "structuresGold": 6,
+          "taskId": "t4-jo981397g-Scheme-c4",
+          "toolCallCount": 17,
+          "toolNames": [
+            "chemdata_chem",
+            "chemdata_document",
+            "glob",
+            "read_image"
+          ],
+          "topology": {
+            "countAbsError": 1,
+            "countExact": false,
+            "countGold": 5,
+            "countPred": 6,
+            "diagramExactMatch": false,
+            "sideExact": 3,
+            "sideExactRate": 0.6
+          },
+          "track": "T4",
+          "wallTimeSeconds": 592.33
+        },
+        {
+          "answerParsed": true,
+          "association": {
+            "associationScore": 0.6666666666666666,
+            "goldReactions": 3,
+            "matchedReactions": 2,
+            "pairedDetail": [
+              {
+                "gold": 1,
+                "pred": 1,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 0,
+                "pred": 0,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              }
+            ],
+            "predReactions": 2
+          },
+          "diagramType": {
+            "correct": false,
+            "gold": "single",
+            "pred": "multiple"
+          },
+          "errorKind": null,
+          "moleculeDetection": {
+            "f1": 1.0,
+            "matched": 4,
+            "normalisedBoxesRescaled": 0,
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          "moleculesPred": 4,
+          "role": {
+            "accuracy": 1.0,
+            "correct": 4,
+            "evaluated": 4
+          },
+          "smiles": {
+            "invalidExamples": [],
+            "reported": 4,
+            "valid": 4,
+            "validRate": 1.0
+          },
+          "status": "ok",
+          "structuresGold": 4,
+          "taskId": "t4-ol502423k-Table-c1",
+          "toolCallCount": 6,
+          "toolNames": [
+            "chemdata_chem",
+            "read_image"
+          ],
+          "topology": {
+            "countAbsError": 1,
+            "countExact": false,
+            "countGold": 3,
+            "countPred": 2,
+            "diagramExactMatch": false,
+            "sideExact": 2,
+            "sideExactRate": 0.6666666666666666
+          },
+          "track": "T4",
+          "wallTimeSeconds": 67.01
+        },
+        {
+          "answerParsed": true,
+          "association": {
+            "associationScore": 1.0,
+            "goldReactions": 5,
+            "matchedReactions": 5,
+            "pairedDetail": [
+              {
+                "gold": 4,
+                "pred": 4,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 3,
+                "pred": 3,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 2,
+                "pred": 2,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 1,
+                "pred": 1,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 0,
+                "pred": 0,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              }
+            ],
+            "predReactions": 5
+          },
+          "diagramType": {
+            "correct": false,
+            "gold": "multiple",
+            "pred": "tree"
+          },
+          "errorKind": null,
+          "moleculeDetection": {
+            "f1": 1.0,
+            "matched": 6,
+            "normalisedBoxesRescaled": 0,
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          "moleculesPred": 6,
+          "role": {
+            "accuracy": 1.0,
+            "correct": 6,
+            "evaluated": 6
+          },
+          "smiles": {
+            "invalidExamples": [],
+            "reported": 6,
+            "valid": 6,
+            "validRate": 1.0
+          },
+          "status": "ok",
+          "structuresGold": 6,
+          "taskId": "t4-ol800527p-Scheme-c4",
+          "toolCallCount": 26,
+          "toolNames": [
+            "chemdata_chem",
+            "chemdata_document",
+            "read_image"
+          ],
+          "topology": {
+            "countAbsError": 0,
+            "countExact": true,
+            "countGold": 5,
+            "countPred": 5,
+            "diagramExactMatch": true,
+            "sideExact": 5,
+            "sideExactRate": 1.0
+          },
+          "track": "T4",
+          "wallTimeSeconds": 444.877
+        },
+        {
+          "answerParsed": true,
+          "association": {
+            "associationScore": 0.75,
+            "goldReactions": 2,
+            "matchedReactions": 2,
+            "pairedDetail": [
+              {
+                "gold": 0,
+                "pred": 0,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 1,
+                "pred": 1,
+                "products": 0.0,
+                "reactants": 1.0,
+                "value": 0.5
+              }
+            ],
+            "predReactions": 2
+          },
+          "diagramType": {
+            "correct": false,
+            "gold": "single",
+            "pred": "multiple"
+          },
+          "errorKind": null,
+          "moleculeDetection": {
+            "f1": 0.6666666666666666,
+            "matched": 2,
+            "normalisedBoxesRescaled": 0,
+            "precision": 0.6666666666666666,
+            "recall": 0.6666666666666666
+          },
+          "moleculesPred": 3,
+          "role": {
+            "accuracy": 1.0,
+            "correct": 2,
+            "evaluated": 2
+          },
+          "smiles": {
+            "invalidExamples": [],
+            "reported": 3,
+            "valid": 3,
+            "validRate": 1.0
+          },
+          "status": "ok",
+          "structuresGold": 3,
+          "taskId": "t4-op030202q-Table-c4",
+          "toolCallCount": 3,
+          "toolNames": [
+            "chemdata_chem",
+            "read_image"
+          ],
+          "topology": {
+            "countAbsError": 0,
+            "countExact": true,
+            "countGold": 2,
+            "countPred": 2,
+            "diagramExactMatch": false,
+            "sideExact": 1,
+            "sideExactRate": 0.5
+          },
+          "track": "T4",
+          "wallTimeSeconds": 73.744
+        },
+        {
+          "answerParsed": true,
+          "association": {
+            "associationScore": 1.0,
+            "goldReactions": 2,
+            "matchedReactions": 2,
+            "pairedDetail": [
+              {
+                "gold": 1,
+                "pred": 1,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 0,
+                "pred": 0,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              }
+            ],
+            "predReactions": 2
+          },
+          "diagramType": {
+            "correct": true,
+            "gold": "multiple",
+            "pred": "multiple"
+          },
+          "errorKind": null,
+          "moleculeDetection": {
+            "f1": 1.0,
+            "matched": 4,
+            "normalisedBoxesRescaled": 0,
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          "moleculesPred": 4,
+          "role": {
+            "accuracy": 1.0,
+            "correct": 4,
+            "evaluated": 4
+          },
+          "smiles": {
+            "invalidExamples": [],
+            "reported": 4,
+            "valid": 4,
+            "validRate": 1.0
+          },
+          "status": "ok",
+          "structuresGold": 4,
+          "taskId": "t4-op0602270-Table-c2",
+          "toolCallCount": 5,
+          "toolNames": [
+            "chemdata_chem",
+            "read_image"
+          ],
+          "topology": {
+            "countAbsError": 0,
+            "countExact": true,
+            "countGold": 2,
+            "countPred": 2,
+            "diagramExactMatch": true,
+            "sideExact": 2,
+            "sideExactRate": 1.0
+          },
+          "track": "T4",
+          "wallTimeSeconds": 146.494
+        },
+        {
+          "answerParsed": true,
+          "association": {
+            "associationScore": 1.0,
+            "goldReactions": 2,
+            "matchedReactions": 2,
+            "pairedDetail": [
+              {
+                "gold": 1,
+                "pred": 1,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 0,
+                "pred": 0,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              }
+            ],
+            "predReactions": 2
+          },
+          "diagramType": {
+            "correct": true,
+            "gold": "multiple",
+            "pred": "multiple"
+          },
+          "errorKind": null,
+          "moleculeDetection": {
+            "f1": 1.0,
+            "matched": 4,
+            "normalisedBoxesRescaled": 0,
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          "moleculesPred": 4,
+          "role": {
+            "accuracy": 1.0,
+            "correct": 4,
+            "evaluated": 4
+          },
+          "smiles": {
+            "invalidExamples": [],
+            "reported": 4,
+            "valid": 4,
+            "validRate": 1.0
+          },
+          "status": "ok",
+          "structuresGold": 4,
+          "taskId": "t4-op0602270-Table-c3",
+          "toolCallCount": 3,
+          "toolNames": [
+            "chemdata_chem",
+            "read_image"
+          ],
+          "topology": {
+            "countAbsError": 0,
+            "countExact": true,
+            "countGold": 2,
+            "countPred": 2,
+            "diagramExactMatch": true,
+            "sideExact": 2,
+            "sideExactRate": 1.0
+          },
+          "track": "T4",
+          "wallTimeSeconds": 42.159
+        },
+        {
+          "answerParsed": true,
+          "association": {
+            "associationScore": 0.6666666666666666,
+            "goldReactions": 2,
+            "matchedReactions": 2,
+            "pairedDetail": [
+              {
+                "gold": 1,
+                "pred": 1,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 0,
+                "pred": 0,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              }
+            ],
+            "predReactions": 3
+          },
+          "diagramType": {
+            "correct": false,
+            "gold": "tree",
+            "pred": "graph"
+          },
+          "errorKind": null,
+          "moleculeDetection": {
+            "f1": 1.0,
+            "matched": 8,
+            "normalisedBoxesRescaled": 0,
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          "moleculesPred": 8,
+          "role": {
+            "accuracy": 0.8,
+            "correct": 4,
+            "evaluated": 5
+          },
+          "smiles": {
+            "invalidExamples": [],
+            "reported": 8,
+            "valid": 8,
+            "validRate": 1.0
+          },
+          "status": "ok",
+          "structuresGold": 8,
+          "taskId": "t4-op2003216-Scheme-c3",
+          "toolCallCount": 15,
+          "toolNames": [
+            "chemdata_chem",
+            "chemdata_document",
+            "pwsh",
+            "read_image"
+          ],
+          "topology": {
+            "countAbsError": 1,
+            "countExact": false,
+            "countGold": 2,
+            "countPred": 3,
+            "diagramExactMatch": false,
+            "sideExact": 2,
+            "sideExactRate": 1.0
+          },
+          "track": "T4",
+          "wallTimeSeconds": 209.999
+        },
+        {
+          "answerParsed": true,
+          "association": {
+            "associationScore": 1.0,
+            "goldReactions": 2,
+            "matchedReactions": 2,
+            "pairedDetail": [
+              {
+                "gold": 1,
+                "pred": 1,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 0,
+                "pred": 0,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              }
+            ],
+            "predReactions": 2
+          },
+          "diagramType": {
+            "correct": false,
+            "gold": "single",
+            "pred": "tree"
+          },
+          "errorKind": null,
+          "moleculeDetection": {
+            "f1": 1.0,
+            "matched": 3,
+            "normalisedBoxesRescaled": 0,
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          "moleculesPred": 3,
+          "role": {
+            "accuracy": 1.0,
+            "correct": 3,
+            "evaluated": 3
+          },
+          "smiles": {
+            "invalidExamples": [],
+            "reported": 3,
+            "valid": 3,
+            "validRate": 1.0
+          },
+          "status": "ok",
+          "structuresGold": 3,
+          "taskId": "t4-op300205j-Figure-c1",
+          "toolCallCount": 2,
+          "toolNames": [
+            "chemdata_chem",
+            "read_image"
+          ],
+          "topology": {
+            "countAbsError": 0,
+            "countExact": true,
+            "countGold": 2,
+            "countPred": 2,
+            "diagramExactMatch": true,
+            "sideExact": 2,
+            "sideExactRate": 1.0
+          },
+          "track": "T4",
+          "wallTimeSeconds": 26.715
+        },
+        {
+          "answerParsed": true,
+          "association": {
+            "associationScore": 1.0,
+            "goldReactions": 2,
+            "matchedReactions": 2,
+            "pairedDetail": [
+              {
+                "gold": 1,
+                "pred": 1,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 0,
+                "pred": 0,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              }
+            ],
+            "predReactions": 2
+          },
+          "diagramType": {
+            "correct": false,
+            "gold": "single",
+            "pred": "tree"
+          },
+          "errorKind": null,
+          "moleculeDetection": {
+            "f1": 1.0,
+            "matched": 3,
+            "normalisedBoxesRescaled": 0,
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          "moleculesPred": 3,
+          "role": {
+            "accuracy": 1.0,
+            "correct": 3,
+            "evaluated": 3
+          },
+          "smiles": {
+            "invalidExamples": [],
+            "reported": 3,
+            "valid": 3,
+            "validRate": 1.0
+          },
+          "status": "ok",
+          "structuresGold": 3,
+          "taskId": "t4-op300235t-Table-c4",
+          "toolCallCount": 4,
+          "toolNames": [
+            "chemdata_chem",
+            "read_image"
+          ],
+          "topology": {
+            "countAbsError": 0,
+            "countExact": true,
+            "countGold": 2,
+            "countPred": 2,
+            "diagramExactMatch": true,
+            "sideExact": 2,
+            "sideExactRate": 1.0
+          },
+          "track": "T4",
+          "wallTimeSeconds": 84.275
+        },
+        {
+          "answerParsed": true,
+          "association": {
+            "associationScore": 0.75,
+            "goldReactions": 4,
+            "matchedReactions": 4,
+            "pairedDetail": [
+              {
+                "gold": 3,
+                "pred": 3,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 2,
+                "pred": 0,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 0,
+                "pred": 2,
+                "products": 1.0,
+                "reactants": 0.0,
+                "value": 0.5
+              },
+              {
+                "gold": 1,
+                "pred": 1,
+                "products": 1.0,
+                "reactants": 0.0,
+                "value": 0.5
+              }
+            ],
+            "predReactions": 4
+          },
+          "diagramType": {
+            "correct": false,
+            "gold": "single",
+            "pred": "tree"
+          },
+          "errorKind": "rate_limited",
+          "moleculeDetection": {
+            "f1": 0.6666666666666666,
+            "matched": 4,
+            "normalisedBoxesRescaled": 0,
+            "precision": 0.6666666666666666,
+            "recall": 0.6666666666666666
+          },
+          "moleculesPred": 6,
+          "role": {
+            "accuracy": 1.0,
+            "correct": 4,
+            "evaluated": 4
+          },
+          "smiles": {
+            "invalidExamples": [],
+            "reported": 6,
+            "valid": 6,
+            "validRate": 1.0
+          },
+          "status": "ok",
+          "structuresGold": 6,
+          "taskId": "t4-op300363s-Figure-c5",
+          "toolCallCount": 26,
+          "toolNames": [
+            "chemdata_chem",
+            "chemdata_document",
+            "glob",
+            "pwsh",
+            "read_image"
+          ],
+          "topology": {
+            "countAbsError": 0,
+            "countExact": true,
+            "countGold": 4,
+            "countPred": 4,
+            "diagramExactMatch": false,
+            "sideExact": 2,
+            "sideExactRate": 0.5
+          },
+          "track": "T4",
+          "wallTimeSeconds": 558.421
+        },
+        {
+          "answerParsed": true,
+          "association": {
+            "associationScore": 0.39285714285714285,
+            "goldReactions": 7,
+            "matchedReactions": 4,
+            "pairedDetail": [
+              {
+                "gold": 5,
+                "pred": 1,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 0,
+                "pred": 2,
+                "products": 1.0,
+                "reactants": 0.5,
+                "value": 0.75
+              },
+              {
+                "gold": 4,
+                "pred": 4,
+                "products": 0.0,
+                "reactants": 1.0,
+                "value": 0.5
+              },
+              {
+                "gold": 3,
+                "pred": 3,
+                "products": 1.0,
+                "reactants": 0.0,
+                "value": 0.5
+              }
+            ],
+            "predReactions": 5
+          },
+          "diagramType": {
+            "correct": false,
+            "gold": "tree",
+            "pred": "graph"
+          },
+          "errorKind": null,
+          "moleculeDetection": {
+            "f1": 0.7142857142857143,
+            "matched": 5,
+            "normalisedBoxesRescaled": 0,
+            "precision": 0.625,
+            "recall": 0.8333333333333334
+          },
+          "moleculesPred": 8,
+          "role": {
+            "accuracy": 1.0,
+            "correct": 4,
+            "evaluated": 4
+          },
+          "smiles": {
+            "invalidExamples": [],
+            "reported": 8,
+            "valid": 8,
+            "validRate": 1.0
+          },
+          "status": "ok",
+          "structuresGold": 6,
+          "taskId": "t4-op700175d-Scheme-c3",
+          "toolCallCount": 6,
+          "toolNames": [
+            "chemdata_chem",
+            "read_image"
+          ],
+          "topology": {
+            "countAbsError": 2,
+            "countExact": false,
+            "countGold": 7,
+            "countPred": 5,
+            "diagramExactMatch": false,
+            "sideExact": 1,
+            "sideExactRate": 0.14285714285714285
+          },
+          "track": "T4",
+          "wallTimeSeconds": 48.447
+        },
+        {
+          "answerParsed": true,
+          "association": {
+            "associationScore": 0.75,
+            "goldReactions": 2,
+            "matchedReactions": 2,
+            "pairedDetail": [
+              {
+                "gold": 1,
+                "pred": 1,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 0,
+                "pred": 0,
+                "products": 1.0,
+                "reactants": 0.0,
+                "value": 0.5
+              }
+            ],
+            "predReactions": 2
+          },
+          "diagramType": {
+            "correct": false,
+            "gold": "single",
+            "pred": "multiple"
+          },
+          "errorKind": null,
+          "moleculeDetection": {
+            "f1": 0.5,
+            "matched": 2,
+            "normalisedBoxesRescaled": 0,
+            "precision": 0.5,
+            "recall": 0.5
+          },
+          "moleculesPred": 4,
+          "role": {
+            "accuracy": 1.0,
+            "correct": 2,
+            "evaluated": 2
+          },
+          "smiles": {
+            "invalidExamples": [],
+            "reported": 4,
+            "valid": 4,
+            "validRate": 1.0
+          },
+          "status": "ok",
+          "structuresGold": 4,
+          "taskId": "t4-op7002826-Table-c1",
+          "toolCallCount": 3,
+          "toolNames": [
+            "chemdata_chem",
+            "read_image"
+          ],
+          "topology": {
+            "countAbsError": 0,
+            "countExact": true,
+            "countGold": 2,
+            "countPred": 2,
+            "diagramExactMatch": false,
+            "sideExact": 1,
+            "sideExactRate": 0.5
+          },
+          "track": "T4",
+          "wallTimeSeconds": 87.25
+        },
+        {
+          "answerParsed": true,
+          "association": {
+            "associationScore": 0.9,
+            "goldReactions": 5,
+            "matchedReactions": 5,
+            "pairedDetail": [
+              {
+                "gold": 3,
+                "pred": 3,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 2,
+                "pred": 2,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 1,
+                "pred": 1,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 0,
+                "pred": 0,
+                "products": 1.0,
+                "reactants": 1.0,
+                "value": 1.0
+              },
+              {
+                "gold": 4,
+                "pred": 4,
+                "products": 0.0,
+                "reactants": 1.0,
+                "value": 0.5
+              }
+            ],
+            "predReactions": 5
+          },
+          "diagramType": {
+            "correct": false,
+            "gold": "multiple",
+            "pred": "tree"
+          },
+          "errorKind": null,
+          "moleculeDetection": {
+            "f1": 0.923076923076923,
+            "matched": 6,
+            "normalisedBoxesRescaled": 0,
+            "precision": 0.8571428571428571,
+            "recall": 1.0
+          },
+          "moleculesPred": 7,
+          "role": {
+            "accuracy": 1.0,
+            "correct": 6,
+            "evaluated": 6
+          },
+          "smiles": {
+            "invalidExamples": [],
+            "reported": 6,
+            "valid": 6,
+            "validRate": 1.0
+          },
+          "status": "ok",
+          "structuresGold": 6,
+          "taskId": "t4-op800033c-Scheme-c9",
+          "toolCallCount": 11,
+          "toolNames": [
+            "chemdata_document",
+            "glob",
+            "pwsh",
+            "read_image"
+          ],
+          "topology": {
+            "countAbsError": 0,
+            "countExact": true,
+            "countGold": 5,
+            "countPred": 5,
+            "diagramExactMatch": false,
+            "sideExact": 4,
+            "sideExactRate": 0.8
+          },
+          "track": "T4",
+          "wallTimeSeconds": 324.324
+        }
+      ],
+      "runId": "v014-T4-B02"
+    }
+  },
+  "dataset": "RxnScribe (Qian et al., JCIM 2023) test0 split, 24 annotated reaction diagrams",
+  "generatedAt": "2026-12-03T17:44:35.281747Z",
+  "out": "benchmark/reports/v014/t4",
+  "pairedComparison": {
+    "baselineRun": "v014-T4-B01",
+    "metrics": {
+      "associationScore": {
+        "baselineMean": 0.7392080745341615,
+        "ci95": {
+          "high": 0.13022186147186146,
+          "low": -0.03579545454545455
+        },
+        "mean": 0.038041125541125535,
+        "n": 22,
+        "treatmentMean": 0.7792184265010352
+      },
+      "diagramExactMatch": {
+        "baselineMean": 0.2608695652173913,
+        "ci95": {
+          "high": 0.125,
+          "low": 0.0
+        },
+        "mean": 0.041666666666666664,
+        "n": 24,
+        "treatmentMean": 0.30434782608695654
+      },
+      "moleculeF1": {
+        "baselineMean": 0.8326390858360169,
+        "ci95": {
+          "high": 0.15077439642947665,
+          "low": -0.016378823197005007
+        },
+        "mean": 0.06021744892065748,
+        "n": 22,
+        "treatmentMean": 0.8935828664089535
+      },
+      "reactionCountExact": {
+        "baselineMean": 0.7391304347826086,
+        "ci95": {
+          "high": 0.08333333333333333,
+          "low": -0.3333333333333333
+        },
+        "mean": -0.125,
+        "n": 24,
+        "treatmentMean": 0.6086956521739131
+      },
+      "roleAccuracy": {
+        "baselineMean": 0.977922077922078,
+        "ci95": {
+          "high": 0.008163265306122451,
+          "low": -0.07460317460317462
+        },
+        "mean": -0.026077097505668938,
+        "n": 21,
+        "treatmentMean": 0.9550724637681158
+      },
+      "validSmilesRate": {
+        "baselineMean": 0.9335403726708075,
+        "ci95": {
+          "high": 0.14545454545454548,
+          "low": 0.0
+        },
+        "mean": 0.05,
+        "n": 22,
+        "treatmentMean": 1.0
+      }
+    },
+    "pairedTasks": 24,
+    "treatmentRun": "v014-T4-B02"
+  },
+  "referenceProvenance": {
+    "annotationFile": "benchmark/fixtures/assoc-v013/t4-rxnscribe/test0.json",
+    "confidence": "human_annotated_upstream (RxnScribe COCO annotations)",
+    "identityLimited": "No reference SMILES per structure is published with these annotations; structure identity is not scored.",
+    "samples": 24
+  },
+  "schemaVersion": "chemex-v014-t4-reaction-benchmark/1.0.0",
+  "scoringRule": {
+    "association": "greedy one-to-one arrow pairing; score = mean(reactant Jaccard, product Jaccard) over max(#gold,#pred) arrows",
+    "moleculeMatching": "greedy one-to-one bbox matching at IoU >= 0.5 against category_id=1 boxes",
+    "role": "predicted role must be in the annotated role set of the matched bbox",
+    "smiles": "RDKit parse validity only (identity not scored)",
+    "topology": "arrow-count exactness, reactant/product side exactness, whole-diagram exact match"
+  },
+  "track": "T4"
+}

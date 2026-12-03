@@ -1,0 +1,41 @@
+{
+  "event": "provider 429 under over-concurrency (24 concurrent DSH tasks across 4 runs); runs discarded before any scored report, retried with capped backoff and lower concurrency",
+  "generatedAt": "2026-12-03T15:58:41.631775Z",
+  "resolution": "runner v2: retries=2 with 45/120/240s backoff, concurrency reduced, prompts capped at 20 tool calls; discarded runs kept only as this evidence file",
+  "runs": {
+    "v014-T4-B01": {
+      "classes": {
+        "command_failed": 6,
+        "ok": 5,
+        "unparseable_answer": 5
+      },
+      "rateLimited": 0,
+      "raw": 16
+    },
+    "v014-T4-B02": {
+      "classes": {
+        "command_failed": 6,
+        "unparseable_answer": 14
+      },
+      "rateLimited": 0,
+      "raw": 20
+    },
+    "v014-T5-B02": {
+      "classes": {
+        "command_failed": 7,
+        "unparseable_answer": 15
+      },
+      "rateLimited": 0,
+      "raw": 22
+    },
+    "v014-T5-B02S": {
+      "classes": {
+        "command_failed": 6,
+        "unparseable_answer": 17
+      },
+      "rateLimited": 0,
+      "raw": 23
+    }
+  },
+  "schemaVersion": "chemex-v014-runtime/1.0.0"
+}

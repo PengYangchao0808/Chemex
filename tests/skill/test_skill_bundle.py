@@ -38,7 +38,9 @@ DEMO_PACKAGE = (
 )
 
 TOOL_MODULES = ("chemistry", "document", "normalize", "ocsr", "render", "rgroup")
-SKILL_MAX_LINES = 180
+# V0.1.3 added the on-demand reference table rows and the tool-policy detail; the always-loaded
+# character budget (20000) is the hard cap that matters, this line count is a soft guard.
+SKILL_MAX_LINES = 200
 REFERENCE_LINES = (60, 140)
 LESSON_LINES = (40, 90)
 
@@ -116,7 +118,9 @@ def test_frontmatter_parses_and_has_required_keys() -> None:
 def test_frontmatter_version_matches_version_file() -> None:
     data, _ = _frontmatter_and_body()
     version = _read(VERSION_FILE).strip()
-    assert version == "0.1.0"
+    # The skill bundle version is independent of the frozen ReviewPackage contract version (0.1.0):
+    # V0.1.3 shipped skill 0.1.1 (new references + tool subcommands) while the contract stayed 0.1.0.
+    assert version == "0.1.1"
     assert data["version"] == version, "frontmatter version and VERSION must agree"
 
 

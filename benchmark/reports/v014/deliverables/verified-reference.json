@@ -1,0 +1,1036 @@
+{
+  "crossCheckAgainstSilver": {
+    "count": 27,
+    "disagreements": [
+      {
+        "field": "reactionCount",
+        "figureId": "01e07d9e",
+        "independentReading": 1,
+        "note": "definition differs: silver counts extracted reaction instances, the verification counts distinct drawn arrows",
+        "silverValue": 20
+      },
+      {
+        "field": "hasMarkush",
+        "figureId": "0043840e",
+        "independentReading": false,
+        "silverFlag": true
+      },
+      {
+        "field": "reactionCount",
+        "figureId": "0043840e",
+        "independentReading": 1,
+        "note": "definition differs: silver counts extracted reaction instances, the verification counts distinct drawn arrows",
+        "silverValue": 6
+      },
+      {
+        "field": "hasMarkush",
+        "figureId": "0311d91d",
+        "independentReading": false,
+        "silverFlag": true
+      },
+      {
+        "field": "reactionCount",
+        "figureId": "0311d91d",
+        "independentReading": 1,
+        "note": "definition differs: silver counts extracted reaction instances, the verification counts distinct drawn arrows",
+        "silverValue": 12
+      },
+      {
+        "field": "reactionCount",
+        "figureId": "003fb617",
+        "independentReading": 1,
+        "note": "definition differs: silver counts extracted reaction instances, the verification counts distinct drawn arrows",
+        "silverValue": 10
+      },
+      {
+        "field": "hasMarkush",
+        "figureId": "02dd8eb8",
+        "independentReading": false,
+        "silverFlag": true
+      },
+      {
+        "field": "reactionCount",
+        "figureId": "02dd8eb8",
+        "independentReading": 7,
+        "note": "definition differs: silver counts extracted reaction instances, the verification counts distinct drawn arrows",
+        "silverValue": 12
+      },
+      {
+        "field": "reactionCount",
+        "figureId": "002430a1",
+        "independentReading": 1,
+        "note": "definition differs: silver counts extracted reaction instances, the verification counts distinct drawn arrows",
+        "silverValue": 18
+      },
+      {
+        "field": "reactionCount",
+        "figureId": "02d80b2c",
+        "independentReading": 1,
+        "note": "definition differs: silver counts extracted reaction instances, the verification counts distinct drawn arrows",
+        "silverValue": 15
+      },
+      {
+        "field": "reactionCount",
+        "figureId": "036b3b15",
+        "independentReading": 1,
+        "note": "definition differs: silver counts extracted reaction instances, the verification counts distinct drawn arrows",
+        "silverValue": 10
+      },
+      {
+        "field": "hasMarkush",
+        "figureId": "022784c2",
+        "independentReading": true,
+        "silverFlag": false
+      },
+      {
+        "field": "reactionCount",
+        "figureId": "022784c2",
+        "independentReading": 14,
+        "note": "definition differs: silver counts extracted reaction instances, the verification counts distinct drawn arrows",
+        "silverValue": 6
+      },
+      {
+        "field": "hasMarkush",
+        "figureId": "00f8257a",
+        "independentReading": true,
+        "silverFlag": false
+      },
+      {
+        "field": "reactionCount",
+        "figureId": "00f8257a",
+        "independentReading": 3,
+        "note": "definition differs: silver counts extracted reaction instances, the verification counts distinct drawn arrows",
+        "silverValue": 4
+      },
+      {
+        "field": "reactionCount",
+        "figureId": "0295c709",
+        "independentReading": 1,
+        "note": "definition differs: silver counts extracted reaction instances, the verification counts distinct drawn arrows",
+        "silverValue": 3
+      },
+      {
+        "field": "hasMarkush",
+        "figureId": "030d055a",
+        "independentReading": true,
+        "silverFlag": false
+      },
+      {
+        "field": "reactionCount",
+        "figureId": "030d055a",
+        "independentReading": 10,
+        "note": "definition differs: silver counts extracted reaction instances, the verification counts distinct drawn arrows",
+        "silverValue": 3
+      },
+      {
+        "field": "reactionCount",
+        "figureId": "02f6a615",
+        "independentReading": 2,
+        "note": "definition differs: silver counts extracted reaction instances, the verification counts distinct drawn arrows",
+        "silverValue": 9
+      },
+      {
+        "field": "hasMarkush",
+        "figureId": "02e68dd3",
+        "independentReading": true,
+        "silverFlag": false
+      },
+      {
+        "field": "reactionCount",
+        "figureId": "02e68dd3",
+        "independentReading": 6,
+        "note": "definition differs: silver counts extracted reaction instances, the verification counts distinct drawn arrows",
+        "silverValue": 27
+      },
+      {
+        "field": "reactionCount",
+        "figureId": "01f61904",
+        "independentReading": 4,
+        "note": "definition differs: silver counts extracted reaction instances, the verification counts distinct drawn arrows",
+        "silverValue": 8
+      },
+      {
+        "field": "hasMarkush",
+        "figureId": "0354e0f9",
+        "independentReading": true,
+        "silverFlag": false
+      },
+      {
+        "field": "reactionCount",
+        "figureId": "0354e0f9",
+        "independentReading": 1,
+        "note": "definition differs: silver counts extracted reaction instances, the verification counts distinct drawn arrows",
+        "silverValue": 3
+      },
+      {
+        "field": "reactionCount",
+        "figureId": "00df3d3b",
+        "independentReading": 1,
+        "note": "definition differs: silver counts extracted reaction instances, the verification counts distinct drawn arrows",
+        "silverValue": 5
+      },
+      {
+        "field": "reactionCount",
+        "figureId": "00461ad9",
+        "independentReading": 1,
+        "note": "definition differs: silver counts extracted reaction instances, the verification counts distinct drawn arrows",
+        "silverValue": 6
+      },
+      {
+        "field": "reactionCount",
+        "figureId": "022cb07c",
+        "independentReading": 2,
+        "note": "definition differs: silver counts extracted reaction instances, the verification counts distinct drawn arrows",
+        "silverValue": 17
+      }
+    ]
+  },
+  "fieldDefinitions": {
+    "conditionKeywords": "readable reagent/solvent/catalyst/temperature words printed in the figure",
+    "exampleCount": "enumerated final example products that carry a printed label",
+    "hasMarkush": "figure uses variable R-groups / generic scope",
+    "rGroupLabels": "printed R-group labels",
+    "reactionCount": "distinct reaction arrows/transformations drawn in the figure",
+    "stereoSigned": "figure prints stereochemistry (wedge/hash, R/S, E/Z, racemic, dr/ee)",
+    "yieldValues": "printed yield percentages, verbatim"
+  },
+  "figures": {
+    "002430a1": {
+      "conditionKeywords": [
+        "Cu(OTf)2",
+        "3a",
+        "Et3N",
+        "MS5A",
+        "THF",
+        "10 °C"
+      ],
+      "exampleCount": 18,
+      "hasMarkush": true,
+      "humanVerified": false,
+      "notes": "Single generic reaction arrow (1a-p + 2a-d -> 5-22) with 18 enumerated products 5-22; R3 = Bn/Me/Et/H definitions, anti:syn/er lines and all 18 yields were legible at full resolution and in crops.",
+      "rGroupLabels": [
+        "R1",
+        "R2",
+        "R3"
+      ],
+      "reactionCount": 1,
+      "stereoSigned": true,
+      "verifiedBy": "independent vision pass part 1",
+      "yieldValues": [
+        "86%",
+        "85%",
+        "80%",
+        "90%",
+        "95%",
+        "83%",
+        "82%",
+        "88%",
+        "89%",
+        "95%",
+        "90%",
+        "92%",
+        "99%",
+        "60%",
+        "73%",
+        "60%",
+        "40%",
+        "99%"
+      ]
+    },
+    "003fb617": {
+      "conditionKeywords": [
+        "HP(O)Ph2",
+        "HP(O)(OEt)2",
+        "TBHP",
+        "decane",
+        "catalyst-1c (5 mol%)",
+        "GO-H (0.1 M)",
+        "rt",
+        "Ar"
+      ],
+      "exampleCount": 10,
+      "hasMarkush": true,
+      "humanVerified": false,
+      "notes": "Well-readable scope figure with 2a-2i plus 3a, bold stereo wedges and ee values, yields given in parentheses with times; the ORTEP drawing of 2a is small but legible.",
+      "rGroupLabels": [
+        "R",
+        "G"
+      ],
+      "reactionCount": 1,
+      "stereoSigned": true,
+      "verifiedBy": "independent vision pass part 0",
+      "yieldValues": [
+        "88/82%",
+        "76%",
+        "82%",
+        "77%",
+        "51%",
+        "18%",
+        "46%",
+        "60%",
+        "34%",
+        "62%"
+      ]
+    },
+    "0043840e": {
+      "conditionKeywords": [
+        "NiCl2·glyme (10 mol%)",
+        "L1 (15 mol%)",
+        "DMMS (4.0 equiv)",
+        "HFIP",
+        "RT",
+        "16 h"
+      ],
+      "exampleCount": 1,
+      "hasMarkush": false,
+      "humanVerified": false,
+      "notes": "Readable mechanistic/control figure with a single amination arrow, an N-source screen N1-N5 (all <1%), highlighted 2a (27%, (45%)^a) and a byproducts box; 3 is the only labelled reaction product.",
+      "rGroupLabels": [],
+      "reactionCount": 1,
+      "stereoSigned": false,
+      "verifiedBy": "independent vision pass part 0",
+      "yieldValues": [
+        "27%",
+        "(45%)",
+        "<1%",
+        "<1%",
+        "<1%",
+        "<1%",
+        "<1%"
+      ]
+    },
+    "00461ad9": {
+      "conditionKeywords": [
+        "Ni(cod)2 (10 mol%)",
+        "PO5 (20 mol%)",
+        "Al^iBu3 (30 mol%)",
+        "toluene",
+        "110 °C"
+      ],
+      "exampleCount": 6,
+      "hasMarkush": true,
+      "humanVerified": false,
+      "notes": "Clear; one Ni-catalysed annulation (R1/R2 alkyne) with PO5 ligand box (ligand Ar = 3,5-tBu2-C6H3); 6 selected-example products with yields and %ee but no compound labels; text states 27 examples, 40-98% yields, 93-99% ee.",
+      "rGroupLabels": [
+        "R1",
+        "R2"
+      ],
+      "reactionCount": 1,
+      "stereoSigned": true,
+      "verifiedBy": "independent vision pass part 3",
+      "yieldValues": [
+        "40-98%",
+        "98%",
+        "66%",
+        "50%",
+        "96%",
+        "92%",
+        "87%"
+      ]
+    },
+    "00520c38": {
+      "conditionKeywords": [
+        "KHMDS",
+        "CH3I",
+        "18-crown-6",
+        "PhSeBr",
+        "H2O2"
+      ],
+      "exampleCount": 4,
+      "hasMarkush": false,
+      "humanVerified": false,
+      "notes": "Three-step sequence 7->28+29->30->8 with step yields; all labels legible; exampleCount counts the four labelled arrow products 28,29,30,8 (28a appears only as the 3D enolate depiction of 28).",
+      "rGroupLabels": [],
+      "reactionCount": 3,
+      "stereoSigned": true,
+      "verifiedBy": "independent vision pass part 2",
+      "yieldValues": [
+        "72%",
+        "17%",
+        "83%",
+        "82%"
+      ]
+    },
+    "00cd556a": {
+      "conditionKeywords": [
+        "F- Source"
+      ],
+      "exampleCount": 0,
+      "hasMarkush": true,
+      "humanVerified": false,
+      "notes": "Clear; three panels (a Stoltz [2+2] cycloaddition, b cascade [2+2] cycloadditions, c annulation), one transformation each; bracket 'via' intermediates are mechanistic detail; only condition printed is 'F- Source'; no yields or stereo labels.",
+      "rGroupLabels": [
+        "Ar",
+        "R",
+        "EWG"
+      ],
+      "reactionCount": 3,
+      "stereoSigned": false,
+      "verifiedBy": "independent vision pass part 3",
+      "yieldValues": []
+    },
+    "00df3d3b": {
+      "conditionKeywords": [
+        "cat. NHC-2",
+        "Cs2CO3",
+        "DMSO",
+        "60 °C"
+      ],
+      "exampleCount": 5,
+      "hasMarkush": true,
+      "humanVerified": false,
+      "notes": "Clear; one NHC-catalysed three-component template (Ar, R1, R2, R3) plus five selected-example products shown with yields only (no 3a-style compound labels); red/bold bonds are emphasis, not stereo wedges.",
+      "rGroupLabels": [
+        "Ar",
+        "R1",
+        "R2",
+        "R3"
+      ],
+      "reactionCount": 1,
+      "stereoSigned": false,
+      "verifiedBy": "independent vision pass part 3",
+      "yieldValues": [
+        "88%",
+        "86%",
+        "73%",
+        "53%",
+        "60%"
+      ]
+    },
+    "00f8257a": {
+      "conditionKeywords": [
+        "toluene",
+        "cat-G",
+        "NBS",
+        "r.t.",
+        "1.5 h",
+        "-50 °C",
+        "18 h"
+      ],
+      "exampleCount": 3,
+      "hasMarkush": true,
+      "humanVerified": false,
+      "notes": "Three reaction arrows in panels a-c (compound 4a/(S)-4a labelled in each with yields and ee; chiral-axis stereo printed); panel d is a mechanism ('step 1: VQM generation' / 'step 2: nucleophilic addition') and was not counted as an extra reaction arrow; R1 appears as a colour-highlighted tag in panel d.",
+      "rGroupLabels": [
+        "R",
+        "R1"
+      ],
+      "reactionCount": 3,
+      "stereoSigned": true,
+      "verifiedBy": "independent vision pass part 1",
+      "yieldValues": [
+        "95%",
+        "95%",
+        "45%",
+        "42%"
+      ]
+    },
+    "016ff804": {
+      "conditionKeywords": [
+        "MeOH",
+        "CH3CN",
+        "CH3SO3H",
+        "HCOOH",
+        "RT",
+        "70 °C"
+      ],
+      "exampleCount": 0,
+      "hasMarkush": true,
+      "humanVerified": false,
+      "notes": "Journal web graphic (CESS header) with 4 arrows: MeOH MCR step, two divergent branch arrows (20:1 and 1:2), and a CH3SO3H/70 °C cyclisation; only a summary 'up to 91% yield' is printed (no per-compound yields) and no enumerated compound labels; wedge H/R2 and 'only one diastereomer' confirm stereo.",
+      "rGroupLabels": [
+        "R1",
+        "R2",
+        "R3"
+      ],
+      "reactionCount": 4,
+      "stereoSigned": true,
+      "verifiedBy": "independent vision pass part 1",
+      "yieldValues": [
+        "91%"
+      ]
+    },
+    "019d6770": {
+      "conditionKeywords": [
+        "MnBr(CO)5 (10 mol%)",
+        "NaOAc (50 mol%)",
+        "1,4-dioxane, 100 °C",
+        "DBU (1.5 equiv)",
+        "Mg, MeOH, 50 °C",
+        "[(Cp*RhCl2)2], Cu(OAc)2·H2O",
+        "DMF, 80 °C",
+        "Pd(PPh3)2Cl2, CuI, i-Pr2NH",
+        "Diphenylphosphate, cyclohexanone",
+        "O2, 180 °C"
+      ],
+      "exampleCount": 5,
+      "hasMarkush": true,
+      "humanVerified": false,
+      "notes": "Readable multi-step figure: one panel-a arrow plus four derivatization arrows around the R1/R2 hub 3; no wedge/hash or E/Z notation visible.",
+      "rGroupLabels": [
+        "R1",
+        "R2"
+      ],
+      "reactionCount": 5,
+      "stereoSigned": false,
+      "verifiedBy": "independent vision pass part 0",
+      "yieldValues": [
+        "62%",
+        "43%",
+        "72%",
+        "87%",
+        "41%"
+      ]
+    },
+    "01e07d9e": {
+      "conditionKeywords": [
+        "E_cell = 4.2-5.0 V",
+        "nBu4NBr (1.0 equiv)",
+        "D2O (80 equiv)",
+        "DMF (0.04 M)",
+        "rt"
+      ],
+      "exampleCount": 20,
+      "hasMarkush": true,
+      "humanVerified": false,
+      "notes": "Clear electrolysis scheme Ar-CF3 to Ar-CD3 with one arrow and 20 labelled examples (2a-2t); yields and %D are both printed and wedges are visible in 2g/2i.",
+      "rGroupLabels": [
+        "Ar"
+      ],
+      "reactionCount": 1,
+      "stereoSigned": true,
+      "verifiedBy": "independent vision pass part 0",
+      "yieldValues": [
+        "59%",
+        "64%",
+        "63%",
+        "76%",
+        "87%",
+        "48%",
+        "71%",
+        "89%",
+        "67%",
+        "60%",
+        "49%",
+        "94%",
+        "61%",
+        "89%",
+        "84%",
+        "53%",
+        "78%",
+        "68%",
+        "50%",
+        "62%"
+      ]
+    },
+    "01f61904": {
+      "conditionKeywords": [
+        "1 (2.5 mol%)",
+        "toluene (0.2 M)",
+        "r.t., 25 min",
+        "standard conditions",
+        "(1.5 equiv.)",
+        "(1.0 equiv.)"
+      ],
+      "exampleCount": 8,
+      "hasMarkush": true,
+      "humanVerified": false,
+      "notes": "Top general coupling (1 arrow) + panel B two 'standard conditions' arrows + 'rapid rearrangement' arrow = 4 arrows; panel A products 38-40 and rearrangement products 46-47 are drawn without arrows; cis-43 carries no yield printed; all text legible.",
+      "rGroupLabels": [
+        "R"
+      ],
+      "reactionCount": 4,
+      "stereoSigned": true,
+      "verifiedBy": "independent vision pass part 2",
+      "yieldValues": [
+        "66%",
+        "74%",
+        "61%",
+        "67%",
+        "81%",
+        "81%",
+        "77%"
+      ]
+    },
+    "022784c2": {
+      "conditionKeywords": [
+        "1H-tetrazole",
+        "TBHP",
+        "Ti(OiPr)4",
+        "BF3·OEt2",
+        "CuI",
+        "4 Å MS",
+        "DMF, 80 °C",
+        "Co(salen)(OTs)",
+        "DIPEA",
+        "TBME"
+      ],
+      "exampleCount": 0,
+      "hasMarkush": true,
+      "humanVerified": false,
+      "notes": "Seven-panel (A-G) review of phospholipid routes; 14 arrows counted, including '3 steps' and '4 steps' summary arrows (A:3, B:2, C:2, D:1, E:1, F:3, G:2); wedge/hash stereocentres printed; no yields or compound labels visible.",
+      "rGroupLabels": [
+        "R",
+        "R'"
+      ],
+      "reactionCount": 14,
+      "stereoSigned": true,
+      "verifiedBy": "independent vision pass part 1",
+      "yieldValues": []
+    },
+    "022cb07c": {
+      "conditionKeywords": [
+        "Ir-catalyzed borylation",
+        "Pd-catalyzed cross-coupling"
+      ],
+      "exampleCount": 17,
+      "hasMarkush": true,
+      "humanVerified": false,
+      "notes": "Clear; two-step sequence (Ir-catalysed borylation, then Pd-catalysed cross-coupling) to 6; scope table labels 17 products 6a-6q with two yields each; grey ArBr coupling partners unlabelled; bold Ar bonds are emphasis, not wedges.",
+      "rGroupLabels": [
+        "Ar"
+      ],
+      "reactionCount": 2,
+      "stereoSigned": false,
+      "verifiedBy": "independent vision pass part 3",
+      "yieldValues": [
+        "38%",
+        "50%",
+        "50%",
+        "49%",
+        "40%",
+        "42%",
+        "40%",
+        "66%",
+        "34%",
+        "60%",
+        "44%",
+        "45%",
+        "46%",
+        "19%",
+        "28%",
+        "68%",
+        "58%",
+        "39%",
+        "41%",
+        "38%",
+        "36%",
+        "7%",
+        "50%",
+        "35%",
+        "10%",
+        "30%",
+        "10%",
+        "29%",
+        "34%",
+        "20%",
+        "64%",
+        "15%",
+        "25%"
+      ]
+    },
+    "022e4972": {
+      "conditionKeywords": [
+        "PhCHO",
+        "Standard conditions",
+        "gram-scale"
+      ],
+      "exampleCount": 6,
+      "hasMarkush": false,
+      "humanVerified": false,
+      "notes": "Clear image; central 2a has six arrows (a)-(f) to products 3a-3f plus a PhCHO->2a step (78%, gram-scale); arrows carry only letter codes, no reagent text; 3b alkene drawn trans but no E/Z label.",
+      "rGroupLabels": [],
+      "reactionCount": 7,
+      "stereoSigned": false,
+      "verifiedBy": "independent vision pass part 3",
+      "yieldValues": [
+        "78%",
+        "82%",
+        "62%",
+        "52%",
+        "72%",
+        "47%",
+        "99%"
+      ]
+    },
+    "0295c709": {
+      "conditionKeywords": [
+        "2 mol% (R,R)-H",
+        "HCO2Na",
+        "CTAB",
+        "H2O",
+        "60 °C",
+        "5 h",
+        "45 °C",
+        "20 h",
+        "rt"
+      ],
+      "exampleCount": 1,
+      "hasMarkush": false,
+      "humanVerified": false,
+      "notes": "One arrow 5a->(R)-6a; conditions a-c are three condition sets for the same single product (er 73:27 / 90:10 / 95:5), so exampleCount=1; inset is only an intramolecular H-bonding annotation.",
+      "rGroupLabels": [],
+      "reactionCount": 1,
+      "stereoSigned": true,
+      "verifiedBy": "independent vision pass part 2",
+      "yieldValues": [
+        "70%",
+        "67%",
+        "77%"
+      ]
+    },
+    "02d80b2c": {
+      "conditionKeywords": [
+        "AgNO3",
+        "Et3N",
+        "Toluene",
+        "4Å MS",
+        "40-70 °C",
+        "3-48 h"
+      ],
+      "exampleCount": 15,
+      "hasMarkush": true,
+      "humanVerified": false,
+      "notes": "One generic arrow plus 15 labelled products (3a-3m, including 3l' and 3m'); E/Z stereochemistry is indicated by the Z-3m' X-ray label and wavy bonds on 3l'/3m'; small yield lines legible in crops.",
+      "rGroupLabels": [
+        "R1",
+        "R2",
+        "R"
+      ],
+      "reactionCount": 1,
+      "stereoSigned": true,
+      "verifiedBy": "independent vision pass part 1",
+      "yieldValues": [
+        "75%",
+        "84%",
+        "60%",
+        "53%",
+        "77%",
+        "64%",
+        "69%",
+        "90%",
+        "71%",
+        "80%",
+        "83%",
+        "40%",
+        "48%",
+        "38%",
+        "45%"
+      ]
+    },
+    "02dd8eb8": {
+      "conditionKeywords": [
+        "reducing agent",
+        "DMSO",
+        "TFA (2.0 equiv.)",
+        "CHCl3",
+        "Et3N",
+        "(i-Pr)2NEt",
+        "NaBH(OAc)3",
+        "Fe(SO4)·7H2O",
+        "rt",
+        "o/n"
+      ],
+      "exampleCount": 2,
+      "hasMarkush": false,
+      "humanVerified": false,
+      "notes": "Dense two-panel figure: panel A has five mechanistic step arrows (SET, XAT, [H+]) and panel B two reaction arrows plus a 10-entry yield table for products 3 and 4; no stereo notation visible.",
+      "rGroupLabels": [],
+      "reactionCount": 7,
+      "stereoSigned": false,
+      "verifiedBy": "independent vision pass part 0",
+      "yieldValues": [
+        "88%",
+        "95%",
+        "88%",
+        "75%",
+        "90%",
+        "90%",
+        "n.d.",
+        "n.d.",
+        "31%",
+        "69%",
+        "67%",
+        "22%",
+        "52%"
+      ]
+    },
+    "02e68dd3": {
+      "conditionKeywords": [
+        "CuI (5 mol %)",
+        "(Ra,S)-A1 (5 mol %)",
+        "Ag2CO3 (0.5 eq.)",
+        "toluene",
+        "rt",
+        "72 h"
+      ],
+      "exampleCount": 27,
+      "hasMarkush": true,
+      "humanVerified": false,
+      "notes": "Dense composite of a scope figure (22 products 23-44, tiny text legible only in 2x crops) plus Scheme 4 applications (5 arrows, products 45-49); compound 4 is drawn only as the Scheme-4 substrate with dr/ee and is not counted among the 27 enumerated products.",
+      "rGroupLabels": [
+        "Ar",
+        "Ar1",
+        "R2",
+        "R3"
+      ],
+      "reactionCount": 6,
+      "stereoSigned": true,
+      "verifiedBy": "independent vision pass part 2",
+      "yieldValues": [
+        "75%",
+        "65%",
+        "66%",
+        "66%",
+        "67%",
+        "78%",
+        "61%",
+        "55%",
+        "65%",
+        "83%",
+        "72%",
+        "70%",
+        "70%",
+        "72%",
+        "67%",
+        "75%",
+        "53%",
+        "55%",
+        "58%",
+        "42%",
+        "54%",
+        "48%",
+        "92%",
+        "68%",
+        "97%",
+        "93%",
+        "93%"
+      ]
+    },
+    "02f6a615": {
+      "conditionKeywords": [
+        "BF3·Et2O",
+        "SmI2",
+        "tBuOH",
+        "THF",
+        "-78 °C - -40 °C",
+        "1 h",
+        "TBAF/THF"
+      ],
+      "exampleCount": 9,
+      "hasMarkush": true,
+      "humanVerified": false,
+      "notes": "Main SmI2 coupling (11 + Ar-sulfones -> 12) plus a TBAF/THF desilylation shorthand 12->13 drawn as a curved arrow beside the 12/13 labels; 9 labelled products (12a-12h and 13, the latter without yield); the X-ray drawing of 13 is readable.",
+      "rGroupLabels": [
+        "Ar",
+        "R",
+        "X"
+      ],
+      "reactionCount": 2,
+      "stereoSigned": true,
+      "verifiedBy": "independent vision pass part 2",
+      "yieldValues": [
+        "74%",
+        "65%",
+        "78%",
+        "80%",
+        "78%",
+        "70%",
+        "67%",
+        "65%"
+      ]
+    },
+    "030d055a": {
+      "conditionKeywords": [
+        "base",
+        "[M]",
+        "BzO−",
+        "Pd0",
+        "BzOH",
+        "Cr(CO)3",
+        "β-H elimination",
+        "aromatization",
+        "π-Lewis base activation"
+      ],
+      "exampleCount": 0,
+      "hasMarkush": true,
+      "humanVerified": false,
+      "notes": "Mechanism/background figure: 1 arrow only in panel (a)(v) plus 9 arrows in panel (b) catalytic cycle (7 connecting arrows incl. two eta3/eta1 equilibria + 2 curved PdIIH/Pd0 turnover arrows); no enumerated example products, no yields.",
+      "rGroupLabels": [
+        "R",
+        "Ar",
+        "EWG",
+        "X",
+        "Y"
+      ],
+      "reactionCount": 10,
+      "stereoSigned": false,
+      "verifiedBy": "independent vision pass part 2",
+      "yieldValues": []
+    },
+    "0311d91d": {
+      "conditionKeywords": [
+        "Photocatalysts (2 mol%)",
+        "Base (1.5 equiv.)",
+        "Solvent",
+        "N2",
+        "12 h",
+        "456 nm",
+        "40 W blue LEDs",
+        "Cs2CO3",
+        "DCM",
+        "MeCN"
+      ],
+      "exampleCount": 1,
+      "hasMarkush": false,
+      "humanVerified": false,
+      "notes": "Dense but legible optimization figure: one photocatalyzed arrow, PC(I)-PC(IV) structures and a 12-entry condition table for the single product 3a, whose hashed wedge bond marks stereochemistry.",
+      "rGroupLabels": [],
+      "reactionCount": 1,
+      "stereoSigned": true,
+      "verifiedBy": "independent vision pass part 0",
+      "yieldValues": [
+        "49%",
+        "trace",
+        "65%",
+        "97% (95%)",
+        "60%",
+        "62%",
+        "32%",
+        "66%",
+        "4%",
+        "39%",
+        "NR",
+        "trace"
+      ]
+    },
+    "0354e0f9": {
+      "conditionKeywords": [
+        "Ni(COD)2 (10 mol%)",
+        "dppm or PCy3 (10 mol%)",
+        "K3PO4 (2.0 equiv)",
+        "PhCH3 or dioxane",
+        "100 °C",
+        "toluene",
+        "PCy3",
+        "dppm"
+      ],
+      "exampleCount": 3,
+      "hasMarkush": true,
+      "humanVerified": false,
+      "notes": "Clear; one three-component template (73+2+74->75, R and R1) plus three selected examples 75a-75c; proposed-mechanism catalytic cycle not counted as reaction arrows; 75c cinnamyl alkene drawn trans without E/Z label.",
+      "rGroupLabels": [
+        "R",
+        "R1"
+      ],
+      "reactionCount": 1,
+      "stereoSigned": false,
+      "verifiedBy": "independent vision pass part 3",
+      "yieldValues": [
+        "85%",
+        "56%",
+        "76%"
+      ]
+    },
+    "036b3b15": {
+      "conditionKeywords": [
+        "[Ir(cod)2]X",
+        "Ligand",
+        "1,4-dioxane",
+        "120 °C",
+        "72 h",
+        "BARF",
+        "OTf"
+      ],
+      "exampleCount": 0,
+      "hasMarkush": true,
+      "humanVerified": false,
+      "notes": "One reaction arrow (1a-e + alkene -> 2a-e) plus a 10-entry optimisation table; yields are printed as bare numbers under a 'Yield (%)' header; no enumerated product labels and no stereodescriptors or stereobonds (dashed arcs are ring-perspective drawing only).",
+      "rGroupLabels": [
+        "R"
+      ],
+      "reactionCount": 1,
+      "stereoSigned": false,
+      "verifiedBy": "independent vision pass part 1",
+      "yieldValues": [
+        "68",
+        "55",
+        "64",
+        "37",
+        "75 (73)",
+        "44",
+        "48",
+        "51",
+        "31",
+        "<10"
+      ]
+    }
+  },
+  "generatedAt": "2026-12-03T16:11:54.702635Z",
+  "parts": [
+    {
+      "figures": [
+        "003fb617",
+        "0043840e",
+        "019d6770",
+        "01e07d9e",
+        "02dd8eb8",
+        "0311d91d"
+      ],
+      "file": "benchmark/reports/v014/t5/verified_parts/part0.json",
+      "part": 0,
+      "sha256": "cb24aded7838f1cf34fbc98a51bcf09230d55fc25078341b8ce8b5fffac4e8cf",
+      "verifier": "independent vision pass by a separate agent; NOT human verification"
+    },
+    {
+      "figures": [
+        "002430a1",
+        "00f8257a",
+        "016ff804",
+        "022784c2",
+        "02d80b2c",
+        "036b3b15"
+      ],
+      "file": "benchmark/reports/v014/t5/verified_parts/part1.json",
+      "part": 1,
+      "sha256": "9712390e79f810e05475ba2c656b00da151a1fd9702ad386009354654329c3e9",
+      "verifier": "independent vision pass by a separate agent; NOT human verification"
+    },
+    {
+      "figures": [
+        "00520c38",
+        "01f61904",
+        "0295c709",
+        "02e68dd3",
+        "02f6a615",
+        "030d055a"
+      ],
+      "file": "benchmark/reports/v014/t5/verified_parts/part2.json",
+      "part": 2,
+      "sha256": "1061919b76a09f231cf19a6f271a5eec159dadaf904c1db88a8aee2c7c21122d",
+      "verifier": "independent vision pass by a separate agent; NOT human verification"
+    },
+    {
+      "figures": [
+        "00461ad9",
+        "00cd556a",
+        "00df3d3b",
+        "022cb07c",
+        "022e4972",
+        "0354e0f9"
+      ],
+      "file": "benchmark/reports/v014/t5/verified_parts/part3.json",
+      "part": 3,
+      "sha256": "e36582f59b93e2b02a9f59e8dc2928e50d252fd9704ce507d32bdb40833bc77b",
+      "verifier": "independent vision pass by a separate agent; NOT human verification"
+    }
+  ],
+  "provenance": {
+    "claim": "agent_verified_independent — reported with a non-human caveat; never called human Gold",
+    "file": "benchmark/reports/v014/t5/verified-reference.json",
+    "humanVerified": false,
+    "independence": "no silver machine reference, no gold file and no arm answer was available to the verifiers",
+    "method": "four independent vision passes, each in a separate agent session, reading only the figure images"
+  },
+  "schemaVersion": "chemex-v014-t5-verified-reference/1.0.0"
+}

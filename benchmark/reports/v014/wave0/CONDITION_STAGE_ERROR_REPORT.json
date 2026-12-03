@@ -1,0 +1,1264 @@
+{
+  "conclusion": {
+    "conditionVerdict": "treatment 17/32 vs baseline 18/32 (-1 field)",
+    "decision": "The V0.1.3 Condition-Guard candidate produced no positive measured effect on the paired dev set (-1 condition field, -1 yield field, both negative); the regressions are traceable to label extraction and RT normalisation rather than to the scanner tool itself. Recommendation: reject the Condition-Guard prompt/reference candidates in PATCH_ACCEPT_REJECT_LEDGER; keep the deterministic tool additions that have their own regression tests.",
+    "projectionLoss": {
+      "condition": 0,
+      "note": "no projection loss observed; the semantic-projection protection held on this paired set",
+      "yield": 0
+    },
+    "regressionDrivers": [
+      {
+        "detail": "a wrong entry label (e.g. 'Step 2' for gold '2') removes the whole experiment from the scorer's key join, so every condition and yield field of that experiment fails at once",
+        "driver": "experiment label extraction",
+        "labelMismatchCounts": {
+          "concentration": {
+            "baseline": 0,
+            "treatment": 0
+          },
+          "solvent": {
+            "baseline": 1,
+            "treatment": 2
+          },
+          "temperature": {
+            "baseline": 1,
+            "treatment": 2
+          },
+          "time": {
+            "baseline": 1,
+            "treatment": 2
+          },
+          "yield": {
+            "baseline": 2,
+            "treatment": 3
+          }
+        }
+      },
+      {
+        "detail": "raw text 'RT'/'room temperature' is emitted with operator '=' or value 25 instead of the frozen rule's qualifier '~' with a null value; the raw text itself is correct",
+        "driver": "room-temperature normalisation",
+        "normalisationErrorCounts": {
+          "concentration": {
+            "baseline": 0,
+            "treatment": 0
+          },
+          "solvent": {
+            "baseline": 0,
+            "treatment": 0
+          },
+          "temperature": {
+            "baseline": 3,
+            "treatment": 3
+          },
+          "time": {
+            "baseline": 0,
+            "treatment": 0
+          },
+          "yield": {
+            "baseline": 0,
+            "treatment": 0
+          }
+        }
+      },
+      {
+        "counts": {
+          "baseline": 3,
+          "treatment": 1
+        },
+        "detail": "three gold solvent lists repeat the same solvent entry, which the one-to-one solvent rule cannot match; those fields are measurement defects, not model errors",
+        "driver": "gold reference artifact"
+      }
+    ],
+    "transitions": {
+      "concentration": {},
+      "solvent": {
+        "stable_correct": 3,
+        "stable_wrong": 6,
+        "wrong_to_correct": 1
+      },
+      "temperature": {
+        "correct_to_wrong": 1,
+        "stable_correct": 4,
+        "stable_wrong": 6
+      },
+      "time": {
+        "correct_to_wrong": 1,
+        "stable_correct": 9,
+        "stable_wrong": 1
+      },
+      "yield": {
+        "correct_to_wrong": 1,
+        "stable_correct": 9,
+        "stable_wrong": 2
+      }
+    },
+    "yieldVerdict": "treatment 9/12 vs baseline 10/12 (-1 field)"
+  },
+  "design": {
+    "baselineRun": "v012-B02-dfa-dev20",
+    "pairedBy": "same taskId + same gold experiment record built by the frozen adapter",
+    "preProjectionSource": "raw record finalText parsed as JSON and passed through the same adapter",
+    "reconstructionCheck": "recomputed per-arm accuracy must equal the recorded O03B numbers; otherwise this analysis aborts",
+    "scorerRule": "benchmark.adapters.reviewpackage_to_gold + benchmark.scorers.fields (frozen V0.1.3 rule)",
+    "tasks": [
+      "task_chemu-0000",
+      "task_chemu-0001",
+      "task_chemu-0002",
+      "task_chemu-0003",
+      "task_chemu-0004",
+      "task_chemu-0005",
+      "task_chemu-0006",
+      "task_chemu-0007",
+      "task_chemu-0024",
+      "task_chemu-0025",
+      "task_chemu-0026",
+      "task_chemu-0027"
+    ],
+    "treatmentRun": "v013-O03b-B02-dev12"
+  },
+  "examples": {
+    "concentration": [],
+    "solvent": [
+      {
+        "baseline": {
+          "goldRaw": [
+            "dioxane"
+          ],
+          "predRaw": [
+            "dioxane",
+            "DMSO"
+          ],
+          "reason": "['dioxane', 'dmso'] != gold ['dioxane']",
+          "stage": "raw_capture_error",
+          "status": "fail"
+        },
+        "entryLabel": "194",
+        "goldRaw": [
+          "dioxane"
+        ],
+        "taskId": "task_chemu-0000",
+        "transition": "stable_wrong",
+        "treatment": {
+          "goldRaw": [
+            "dioxane"
+          ],
+          "predRaw": [
+            "dioxane",
+            "DMSO"
+          ],
+          "reason": "['dioxane', 'dmso'] != gold ['dioxane']",
+          "stage": "raw_capture_error",
+          "status": "fail"
+        }
+      },
+      {
+        "baseline": {
+          "goldRaw": [
+            "tetrahydrofuran"
+          ],
+          "predRaw": [
+            "tetrahydrofuran",
+            "water"
+          ],
+          "reason": "['tetrahydrofuran', 'water'] != gold ['tetrahydrofuran']",
+          "stage": "raw_capture_error",
+          "status": "fail"
+        },
+        "entryLabel": "16.8",
+        "goldRaw": [
+          "tetrahydrofuran"
+        ],
+        "taskId": "task_chemu-0001",
+        "transition": "stable_wrong",
+        "treatment": {
+          "goldRaw": [
+            "tetrahydrofuran"
+          ],
+          "predRaw": [
+            "tetrahydrofuran",
+            "water"
+          ],
+          "reason": "['tetrahydrofuran', 'water'] != gold ['tetrahydrofuran']",
+          "stage": "raw_capture_error",
+          "status": "fail"
+        }
+      },
+      {
+        "baseline": {
+          "reason": "gold duplicates a solvent entry; prediction is semantically equal",
+          "stage": "reference_artifact",
+          "status": "fail"
+        },
+        "entryLabel": "2",
+        "goldRaw": [
+          "THF",
+          "THF"
+        ],
+        "taskId": "task_chemu-0004",
+        "transition": "stable_wrong",
+        "treatment": {
+          "reason": "entry 'Step 2' != gold '2'",
+          "stage": "label_mismatch",
+          "status": "fail"
+        }
+      },
+      {
+        "baseline": {
+          "reason": "gold duplicates a solvent entry; prediction is semantically equal",
+          "stage": "reference_artifact",
+          "status": "fail"
+        },
+        "entryLabel": "2",
+        "goldRaw": [
+          "DCM",
+          "DCM"
+        ],
+        "taskId": "task_chemu-0005",
+        "transition": "wrong_to_correct",
+        "treatment": {
+          "status": "correct"
+        }
+      },
+      {
+        "baseline": {
+          "reason": "gold duplicates a solvent entry; prediction is semantically equal",
+          "stage": "reference_artifact",
+          "status": "fail"
+        },
+        "entryLabel": "8",
+        "goldRaw": [
+          "tetrahydrofuran",
+          "tetrahydrofuran",
+          "tetrahydrofuran"
+        ],
+        "taskId": "task_chemu-0007",
+        "transition": "stable_wrong",
+        "treatment": {
+          "reason": "gold duplicates a solvent entry; prediction is semantically equal",
+          "stage": "reference_artifact",
+          "status": "fail"
+        }
+      },
+      {
+        "baseline": {
+          "reason": "entry 'Step 3' != gold '3'",
+          "stage": "label_mismatch",
+          "status": "fail"
+        },
+        "entryLabel": "3",
+        "goldRaw": [
+          "1,2-dichloroethane"
+        ],
+        "taskId": "task_chemu-0025",
+        "transition": "stable_wrong",
+        "treatment": {
+          "reason": "entry 'Step 3' != gold '3'",
+          "stage": "label_mismatch",
+          "status": "fail"
+        }
+      },
+      {
+        "baseline": {
+          "goldRaw": [
+            "dichloromethane"
+          ],
+          "predRaw": [
+            "trifluoroacetic acid",
+            "dichloromethane"
+          ],
+          "reason": "['dichloromethane', 'trifluoroacetic acid'] != gold ['dichloromethane']",
+          "stage": "raw_capture_error",
+          "status": "fail"
+        },
+        "entryLabel": "15A",
+        "goldRaw": [
+          "dichloromethane"
+        ],
+        "taskId": "task_chemu-0026",
+        "transition": "stable_wrong",
+        "treatment": {
+          "goldRaw": [
+            "dichloromethane"
+          ],
+          "predRaw": [
+            "trifluoroacetic acid",
+            "dichloromethane",
+            "diethyl ether"
+          ],
+          "reason": "['dichloromethane', 'diethyl ether', 'trifluoroacetic acid'] != gold ['dichloromethane']",
+          "stage": "raw_capture_error",
+          "status": "fail"
+        }
+      }
+    ],
+    "temperature": [
+      {
+        "baseline": {
+          "goldRaw": "RT",
+          "predRaw": "RT",
+          "reason": "value missing",
+          "stage": "normalisation_error",
+          "status": "fail"
+        },
+        "entryLabel": "194",
+        "goldRaw": {
+          "operator": "~",
+          "range": null,
+          "raw": "RT",
+          "unit": "°C",
+          "value": null
+        },
+        "taskId": "task_chemu-0000",
+        "transition": "stable_wrong",
+        "treatment": {
+          "goldRaw": "RT",
+          "predRaw": "RT",
+          "reason": "value missing",
+          "stage": "normalisation_error",
+          "status": "fail"
+        }
+      },
+      {
+        "baseline": {
+          "goldRaw": "room temperature",
+          "predRaw": "room temperature",
+          "reason": "operator 'not_reported' != gold '~'",
+          "stage": "normalisation_error",
+          "status": "fail"
+        },
+        "entryLabel": "16.8",
+        "goldRaw": {
+          "operator": "~",
+          "range": null,
+          "raw": "room temperature",
+          "unit": "°C",
+          "value": null
+        },
+        "taskId": "task_chemu-0001",
+        "transition": "stable_wrong",
+        "treatment": {
+          "goldRaw": "room temperature",
+          "predRaw": "room temperature",
+          "reason": "value missing",
+          "stage": "normalisation_error",
+          "status": "fail"
+        }
+      },
+      {
+        "baseline": {
+          "goldRaw": "room temperature",
+          "predRaw": "80°C",
+          "reason": "operator '=' != gold '~'",
+          "stage": "raw_capture_error",
+          "status": "fail"
+        },
+        "entryLabel": "3",
+        "goldRaw": {
+          "operator": "~",
+          "range": null,
+          "raw": "room temperature",
+          "unit": "°C",
+          "value": null
+        },
+        "taskId": "task_chemu-0002",
+        "transition": "stable_wrong",
+        "treatment": {
+          "goldRaw": "room temperature",
+          "predRaw": "80°C",
+          "reason": "operator '=' != gold '~'",
+          "stage": "raw_capture_error",
+          "status": "fail"
+        }
+      },
+      {
+        "baseline": {
+          "status": "correct"
+        },
+        "entryLabel": "2",
+        "goldRaw": {
+          "operator": "=",
+          "range": null,
+          "raw": "0° C",
+          "unit": "°C",
+          "value": 0
+        },
+        "taskId": "task_chemu-0004",
+        "transition": "correct_to_wrong",
+        "treatment": {
+          "reason": "entry 'Step 2' != gold '2'",
+          "stage": "label_mismatch",
+          "status": "fail"
+        }
+      },
+      {
+        "baseline": {
+          "goldRaw": "room temperature",
+          "predRaw": "under reflux",
+          "reason": "operator 'not_reported' != gold '~'",
+          "stage": "raw_capture_error",
+          "status": "fail"
+        },
+        "entryLabel": "4",
+        "goldRaw": {
+          "operator": "~",
+          "range": null,
+          "raw": "room temperature",
+          "unit": "°C",
+          "value": null
+        },
+        "taskId": "task_chemu-0006",
+        "transition": "stable_wrong",
+        "treatment": {
+          "goldRaw": "room temperature",
+          "predRaw": "reflux",
+          "reason": "raw 'reflux' != gold 'room temperature' (no numeric value)",
+          "stage": "raw_capture_error",
+          "status": "fail"
+        }
+      },
+      {
+        "baseline": {
+          "reason": "entry 'Step 3' != gold '3'",
+          "stage": "label_mismatch",
+          "status": "fail"
+        },
+        "entryLabel": "3",
+        "goldRaw": {
+          "operator": "~",
+          "range": null,
+          "raw": "room temperature",
+          "unit": "°C",
+          "value": null
+        },
+        "taskId": "task_chemu-0025",
+        "transition": "stable_wrong",
+        "treatment": {
+          "reason": "entry 'Step 3' != gold '3'",
+          "stage": "label_mismatch",
+          "status": "fail"
+        }
+      },
+      {
+        "baseline": {
+          "goldRaw": "RT",
+          "predRaw": "RT",
+          "reason": "operator 'not_reported' != gold '~'",
+          "stage": "normalisation_error",
+          "status": "fail"
+        },
+        "entryLabel": "15A",
+        "goldRaw": {
+          "operator": "~",
+          "range": null,
+          "raw": "RT",
+          "unit": "°C",
+          "value": null
+        },
+        "taskId": "task_chemu-0026",
+        "transition": "stable_wrong",
+        "treatment": {
+          "goldRaw": "RT",
+          "predRaw": "RT",
+          "reason": "value missing",
+          "stage": "normalisation_error",
+          "status": "fail"
+        }
+      }
+    ],
+    "time": [
+      {
+        "baseline": {
+          "status": "correct"
+        },
+        "entryLabel": "2",
+        "goldRaw": {
+          "operator": "=",
+          "range": null,
+          "raw": "1 hour",
+          "unit": "h",
+          "value": 1
+        },
+        "taskId": "task_chemu-0004",
+        "transition": "correct_to_wrong",
+        "treatment": {
+          "reason": "entry 'Step 2' != gold '2'",
+          "stage": "label_mismatch",
+          "status": "fail"
+        }
+      },
+      {
+        "baseline": {
+          "reason": "entry 'Step 3' != gold '3'",
+          "stage": "label_mismatch",
+          "status": "fail"
+        },
+        "entryLabel": "3",
+        "goldRaw": {
+          "operator": "=",
+          "range": null,
+          "raw": "20 min",
+          "unit": "h",
+          "value": 0.3333333333
+        },
+        "taskId": "task_chemu-0025",
+        "transition": "stable_wrong",
+        "treatment": {
+          "reason": "entry 'Step 3' != gold '3'",
+          "stage": "label_mismatch",
+          "status": "fail"
+        }
+      }
+    ],
+    "yield": [
+      {
+        "baseline": {
+          "status": "correct"
+        },
+        "entryLabel": "2",
+        "goldRaw": [
+          "74%"
+        ],
+        "taskId": "task_chemu-0004",
+        "transition": "correct_to_wrong",
+        "treatment": {
+          "reason": "experiment label mismatch",
+          "stage": "label_mismatch",
+          "status": "fail"
+        }
+      },
+      {
+        "baseline": {
+          "reason": "experiment label mismatch",
+          "stage": "label_mismatch",
+          "status": "fail"
+        },
+        "entryLabel": "3",
+        "goldRaw": [
+          "33%"
+        ],
+        "taskId": "task_chemu-0025",
+        "transition": "stable_wrong",
+        "treatment": {
+          "reason": "experiment label mismatch",
+          "stage": "label_mismatch",
+          "status": "fail"
+        }
+      },
+      {
+        "baseline": {
+          "reason": "experiment label mismatch",
+          "stage": "label_mismatch",
+          "status": "fail"
+        },
+        "entryLabel": "4",
+        "goldRaw": [
+          "78%"
+        ],
+        "taskId": "task_chemu-0027",
+        "transition": "stable_wrong",
+        "treatment": {
+          "reason": "experiment label mismatch",
+          "stage": "label_mismatch",
+          "status": "fail"
+        }
+      }
+    ]
+  },
+  "experiment": "O03b paired baseline vs treatment, field-level stage attribution",
+  "generatedAt": "2026-12-03T16:10:24.322182Z",
+  "overall": {
+    "baseline": {
+      "conditionAccuracy": 0.5625,
+      "conditionCorrect": 18,
+      "conditionEvaluated": 32,
+      "yieldAccuracy": 0.8333333333333334,
+      "yieldCorrect": 10,
+      "yieldEvaluated": 12
+    },
+    "treatment": {
+      "conditionAccuracy": 0.53125,
+      "conditionCorrect": 17,
+      "conditionEvaluated": 32,
+      "yieldAccuracy": 0.75,
+      "yieldCorrect": 9,
+      "yieldEvaluated": 12
+    }
+  },
+  "perTask": {
+    "task_chemu-0000": {
+      "experiments": {
+        "194": {
+          "solvent": {
+            "baseline": {
+              "stage": "raw_capture_error",
+              "status": "fail"
+            },
+            "treatment": {
+              "stage": "raw_capture_error",
+              "status": "fail"
+            }
+          },
+          "temperature": {
+            "baseline": {
+              "stage": "normalisation_error",
+              "status": "fail"
+            },
+            "treatment": {
+              "stage": "normalisation_error",
+              "status": "fail"
+            }
+          },
+          "time": {
+            "baseline": {
+              "stage": null,
+              "status": "correct"
+            },
+            "treatment": {
+              "stage": null,
+              "status": "correct"
+            }
+          },
+          "yield": {
+            "baseline": {
+              "stage": null,
+              "status": "correct"
+            },
+            "treatment": {
+              "stage": null,
+              "status": "correct"
+            }
+          }
+        }
+      },
+      "paperId": "chemu-0000",
+      "taskId": "task_chemu-0000"
+    },
+    "task_chemu-0001": {
+      "experiments": {
+        "16.8": {
+          "solvent": {
+            "baseline": {
+              "stage": "raw_capture_error",
+              "status": "fail"
+            },
+            "treatment": {
+              "stage": "raw_capture_error",
+              "status": "fail"
+            }
+          },
+          "temperature": {
+            "baseline": {
+              "stage": "normalisation_error",
+              "status": "fail"
+            },
+            "treatment": {
+              "stage": "normalisation_error",
+              "status": "fail"
+            }
+          },
+          "time": {
+            "baseline": {
+              "stage": null,
+              "status": "correct"
+            },
+            "treatment": {
+              "stage": null,
+              "status": "correct"
+            }
+          },
+          "yield": {
+            "baseline": {
+              "stage": null,
+              "status": "correct"
+            },
+            "treatment": {
+              "stage": null,
+              "status": "correct"
+            }
+          }
+        }
+      },
+      "paperId": "chemu-0001",
+      "taskId": "task_chemu-0001"
+    },
+    "task_chemu-0002": {
+      "experiments": {
+        "3": {
+          "solvent": {
+            "baseline": {
+              "stage": null,
+              "status": "correct"
+            },
+            "treatment": {
+              "stage": null,
+              "status": "correct"
+            }
+          },
+          "temperature": {
+            "baseline": {
+              "stage": "raw_capture_error",
+              "status": "fail"
+            },
+            "treatment": {
+              "stage": "raw_capture_error",
+              "status": "fail"
+            }
+          },
+          "time": {
+            "baseline": {
+              "stage": null,
+              "status": "correct"
+            },
+            "treatment": {
+              "stage": null,
+              "status": "correct"
+            }
+          },
+          "yield": {
+            "baseline": {
+              "stage": null,
+              "status": "correct"
+            },
+            "treatment": {
+              "stage": null,
+              "status": "correct"
+            }
+          }
+        }
+      },
+      "paperId": "chemu-0002",
+      "taskId": "task_chemu-0002"
+    },
+    "task_chemu-0003": {
+      "experiments": {
+        "51-5": {
+          "temperature": {
+            "baseline": {
+              "stage": null,
+              "status": "correct"
+            },
+            "treatment": {
+              "stage": null,
+              "status": "correct"
+            }
+          },
+          "time": {
+            "baseline": {
+              "stage": null,
+              "status": "correct"
+            },
+            "treatment": {
+              "stage": null,
+              "status": "correct"
+            }
+          },
+          "yield": {
+            "baseline": {
+              "stage": null,
+              "status": "correct"
+            },
+            "treatment": {
+              "stage": null,
+              "status": "correct"
+            }
+          }
+        }
+      },
+      "paperId": "chemu-0003",
+      "taskId": "task_chemu-0003"
+    },
+    "task_chemu-0004": {
+      "experiments": {
+        "2": {
+          "solvent": {
+            "baseline": {
+              "stage": "reference_artifact",
+              "status": "fail"
+            },
+            "treatment": {
+              "stage": "label_mismatch",
+              "status": "fail"
+            }
+          },
+          "temperature": {
+            "baseline": {
+              "stage": null,
+              "status": "correct"
+            },
+            "treatment": {
+              "stage": "label_mismatch",
+              "status": "fail"
+            }
+          },
+          "time": {
+            "baseline": {
+              "stage": null,
+              "status": "correct"
+            },
+            "treatment": {
+              "stage": "label_mismatch",
+              "status": "fail"
+            }
+          },
+          "yield": {
+            "baseline": {
+              "stage": null,
+              "status": "correct"
+            },
+            "treatment": {
+              "stage": "label_mismatch",
+              "status": "fail"
+            }
+          }
+        }
+      },
+      "paperId": "chemu-0004",
+      "taskId": "task_chemu-0004"
+    },
+    "task_chemu-0005": {
+      "experiments": {
+        "2": {
+          "solvent": {
+            "baseline": {
+              "stage": "reference_artifact",
+              "status": "fail"
+            },
+            "treatment": {
+              "stage": null,
+              "status": "correct"
+            }
+          },
+          "temperature": {
+            "baseline": {
+              "stage": null,
+              "status": "correct"
+            },
+            "treatment": {
+              "stage": null,
+              "status": "correct"
+            }
+          },
+          "time": {
+            "baseline": {
+              "stage": null,
+              "status": "correct"
+            },
+            "treatment": {
+              "stage": null,
+              "status": "correct"
+            }
+          },
+          "yield": {
+            "baseline": {
+              "stage": null,
+              "status": "correct"
+            },
+            "treatment": {
+              "stage": null,
+              "status": "correct"
+            }
+          }
+        }
+      },
+      "paperId": "chemu-0005",
+      "taskId": "task_chemu-0005"
+    },
+    "task_chemu-0006": {
+      "experiments": {
+        "4": {
+          "solvent": {
+            "baseline": {
+              "stage": null,
+              "status": "correct"
+            },
+            "treatment": {
+              "stage": null,
+              "status": "correct"
+            }
+          },
+          "temperature": {
+            "baseline": {
+              "stage": "raw_capture_error",
+              "status": "fail"
+            },
+            "treatment": {
+              "stage": "raw_capture_error",
+              "status": "fail"
+            }
+          },
+          "time": {
+            "baseline": {
+              "stage": null,
+              "status": "correct"
+            },
+            "treatment": {
+              "stage": null,
+              "status": "correct"
+            }
+          },
+          "yield": {
+            "baseline": {
+              "stage": null,
+              "status": "correct"
+            },
+            "treatment": {
+              "stage": null,
+              "status": "correct"
+            }
+          }
+        }
+      },
+      "paperId": "chemu-0006",
+      "taskId": "task_chemu-0006"
+    },
+    "task_chemu-0007": {
+      "experiments": {
+        "8": {
+          "solvent": {
+            "baseline": {
+              "stage": "reference_artifact",
+              "status": "fail"
+            },
+            "treatment": {
+              "stage": "reference_artifact",
+              "status": "fail"
+            }
+          },
+          "temperature": {
+            "baseline": {
+              "stage": null,
+              "status": "correct"
+            },
+            "treatment": {
+              "stage": null,
+              "status": "correct"
+            }
+          },
+          "time": {
+            "baseline": {
+              "stage": null,
+              "status": "correct"
+            },
+            "treatment": {
+              "stage": null,
+              "status": "correct"
+            }
+          },
+          "yield": {
+            "baseline": {
+              "stage": null,
+              "status": "correct"
+            },
+            "treatment": {
+              "stage": null,
+              "status": "correct"
+            }
+          }
+        }
+      },
+      "paperId": "chemu-0007",
+      "taskId": "task_chemu-0007"
+    },
+    "task_chemu-0024": {
+      "experiments": {
+        "6": {
+          "solvent": {
+            "baseline": {
+              "stage": null,
+              "status": "correct"
+            },
+            "treatment": {
+              "stage": null,
+              "status": "correct"
+            }
+          },
+          "temperature": {
+            "baseline": {
+              "stage": null,
+              "status": "correct"
+            },
+            "treatment": {
+              "stage": null,
+              "status": "correct"
+            }
+          },
+          "time": {
+            "baseline": {
+              "stage": null,
+              "status": "correct"
+            },
+            "treatment": {
+              "stage": null,
+              "status": "correct"
+            }
+          },
+          "yield": {
+            "baseline": {
+              "stage": null,
+              "status": "correct"
+            },
+            "treatment": {
+              "stage": null,
+              "status": "correct"
+            }
+          }
+        }
+      },
+      "paperId": "chemu-0024",
+      "taskId": "task_chemu-0024"
+    },
+    "task_chemu-0025": {
+      "experiments": {
+        "3": {
+          "solvent": {
+            "baseline": {
+              "stage": "label_mismatch",
+              "status": "fail"
+            },
+            "treatment": {
+              "stage": "label_mismatch",
+              "status": "fail"
+            }
+          },
+          "temperature": {
+            "baseline": {
+              "stage": "label_mismatch",
+              "status": "fail"
+            },
+            "treatment": {
+              "stage": "label_mismatch",
+              "status": "fail"
+            }
+          },
+          "time": {
+            "baseline": {
+              "stage": "label_mismatch",
+              "status": "fail"
+            },
+            "treatment": {
+              "stage": "label_mismatch",
+              "status": "fail"
+            }
+          },
+          "yield": {
+            "baseline": {
+              "stage": "label_mismatch",
+              "status": "fail"
+            },
+            "treatment": {
+              "stage": "label_mismatch",
+              "status": "fail"
+            }
+          }
+        }
+      },
+      "paperId": "chemu-0025",
+      "taskId": "task_chemu-0025"
+    },
+    "task_chemu-0026": {
+      "experiments": {
+        "15A": {
+          "solvent": {
+            "baseline": {
+              "stage": "raw_capture_error",
+              "status": "fail"
+            },
+            "treatment": {
+              "stage": "raw_capture_error",
+              "status": "fail"
+            }
+          },
+          "temperature": {
+            "baseline": {
+              "stage": "normalisation_error",
+              "status": "fail"
+            },
+            "treatment": {
+              "stage": "normalisation_error",
+              "status": "fail"
+            }
+          },
+          "time": {
+            "baseline": {
+              "stage": null,
+              "status": "correct"
+            },
+            "treatment": {
+              "stage": null,
+              "status": "correct"
+            }
+          },
+          "yield": {
+            "baseline": {
+              "stage": null,
+              "status": "correct"
+            },
+            "treatment": {
+              "stage": null,
+              "status": "correct"
+            }
+          }
+        }
+      },
+      "paperId": "chemu-0026",
+      "taskId": "task_chemu-0026"
+    },
+    "task_chemu-0027": {
+      "experiments": {
+        "4": {
+          "yield": {
+            "baseline": {
+              "stage": "label_mismatch",
+              "status": "fail"
+            },
+            "treatment": {
+              "stage": "label_mismatch",
+              "status": "fail"
+            }
+          }
+        }
+      },
+      "paperId": "chemu-0027",
+      "taskId": "task_chemu-0027"
+    }
+  },
+  "reconstructionCheck": {
+    "matches": true,
+    "recomputedBaselineConditionAccuracy": 0.5625,
+    "recomputedTreatmentConditionAccuracy": 0.53125,
+    "recomputedTreatmentYieldAccuracy": 0.75,
+    "recordedBaselineConditionAccuracy": 0.5625,
+    "recordedTreatmentConditionAccuracy": 0.53125,
+    "recordedTreatmentYieldAccuracy": 0.75
+  },
+  "schemaVersion": "chemex-v014-condition-stage-errors/1.0.0",
+  "totals": {
+    "concentration": {
+      "baseline": {
+        "accuracy": null,
+        "byStage": {},
+        "correct": 0,
+        "evaluated": 0,
+        "failed": 0
+      },
+      "treatment": {
+        "accuracy": null,
+        "byStage": {},
+        "correct": 0,
+        "evaluated": 0,
+        "failed": 0
+      }
+    },
+    "solvent": {
+      "baseline": {
+        "accuracy": 0.3,
+        "byStage": {
+          "label_mismatch": 1,
+          "raw_capture_error": 3,
+          "reference_artifact": 3
+        },
+        "correct": 3,
+        "evaluated": 10,
+        "failed": 7
+      },
+      "treatment": {
+        "accuracy": 0.4,
+        "byStage": {
+          "label_mismatch": 2,
+          "raw_capture_error": 3,
+          "reference_artifact": 1
+        },
+        "correct": 4,
+        "evaluated": 10,
+        "failed": 6
+      }
+    },
+    "temperature": {
+      "baseline": {
+        "accuracy": 0.45454545454545453,
+        "byStage": {
+          "label_mismatch": 1,
+          "normalisation_error": 3,
+          "raw_capture_error": 2
+        },
+        "correct": 5,
+        "evaluated": 11,
+        "failed": 6
+      },
+      "treatment": {
+        "accuracy": 0.36363636363636365,
+        "byStage": {
+          "label_mismatch": 2,
+          "normalisation_error": 3,
+          "raw_capture_error": 2
+        },
+        "correct": 4,
+        "evaluated": 11,
+        "failed": 7
+      }
+    },
+    "time": {
+      "baseline": {
+        "accuracy": 0.9090909090909091,
+        "byStage": {
+          "label_mismatch": 1
+        },
+        "correct": 10,
+        "evaluated": 11,
+        "failed": 1
+      },
+      "treatment": {
+        "accuracy": 0.8181818181818182,
+        "byStage": {
+          "label_mismatch": 2
+        },
+        "correct": 9,
+        "evaluated": 11,
+        "failed": 2
+      }
+    },
+    "yield": {
+      "baseline": {
+        "accuracy": 0.8333333333333334,
+        "byStage": {
+          "label_mismatch": 2
+        },
+        "correct": 10,
+        "evaluated": 12,
+        "failed": 2
+      },
+      "treatment": {
+        "accuracy": 0.75,
+        "byStage": {
+          "label_mismatch": 3
+        },
+        "correct": 9,
+        "evaluated": 12,
+        "failed": 3
+      }
+    }
+  },
+  "transitions": {
+    "concentration": {},
+    "solvent": {
+      "stable_correct": 3,
+      "stable_wrong": 6,
+      "wrong_to_correct": 1
+    },
+    "temperature": {
+      "correct_to_wrong": 1,
+      "stable_correct": 4,
+      "stable_wrong": 6
+    },
+    "time": {
+      "correct_to_wrong": 1,
+      "stable_correct": 9,
+      "stable_wrong": 1
+    },
+    "yield": {
+      "correct_to_wrong": 1,
+      "stable_correct": 9,
+      "stable_wrong": 2
+    }
+  }
+}

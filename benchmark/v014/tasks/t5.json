@@ -1,0 +1,633 @@
+{
+  "dataset": "RxnMiner-Dataset silver complex-scope subset (UniParser, machine extracted; never human Gold)",
+  "generatedAt": "2026-12-03T17:36:35.675845Z",
+  "referenceNote": "Silver machine reference is used for consistency metrics only; accuracy claims require the independent verification reference under benchmark/reports/v014/t5/verified-reference.json.",
+  "schemaVersion": "chemex-v014-tasklist/1.0.0",
+  "tasks": [
+    {
+      "inputFiles": [
+        {
+          "dst": "figure.png",
+          "src": "benchmark/fixtures/rxnminer-silver-v012/images/01e07d9e.jpg"
+        }
+      ],
+      "meta": {
+        "conditionExpansion": false,
+        "conditionVariantCount": 1,
+        "figureId": "01e07d9e",
+        "humanVerified": false,
+        "imageSha256": "ed03222291b09ce703fb3cc98ba8e4d41306826e6f07bc9af75ebdad12e4b1e3",
+        "isScope": true,
+        "machineReference": "benchmark/fixtures/rxnminer-silver-v012/references/01e07d9e.json",
+        "machineReferenceSha256": "d5adbae7583a2f2a775b360953a7b71aec66e2ae306f1e6b1cdd9db06b34482d",
+        "markush": true,
+        "reactionCount": 20,
+        "referenceConfidence": "machine_extracted",
+        "sampleId": "silver-075-01e07d9e",
+        "templateCount": 1
+      },
+      "prompt": "You are extracting a complex reaction-scope / R-group figure (Markush table or scheme) into JSON.\n\nThe figure is the file ./figure.png in the current working directory. Read it with the read_image\ntool. Such figures define one or more reaction templates with variable R-groups and then enumerate\nconcrete examples, often with conditions and yields.\n\nReturn exactly this JSON shape:\n{\n  \"figureType\": \"markush_scope|condition_expansion|other\",\n  \"reactionCount\": <int: number of distinct reaction schemes/arrows>,\n  \"hasMarkush\": true|false,\n  \"rGroups\": [{\"label\": \"R1\", \"definition\": \"<verbatim definition or SMILES>\"}],\n  \"templates\": [\n    {\"templateId\": \"<label or index>\",\n     \"reactants\": [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\", \"markush\": true|false}],\n     \"products\":   [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\", \"markush\": true|false}],\n     \"conditions\": [{\"role\": \"solvent|reagent|catalyst|base|temperature|time|other\", \"text\": \"<verbatim>\"}]}\n  ],\n  \"examples\": [\n    {\"instanceId\": \"<printed example id>\", \"templateId\": \"<template id>\",\n     \"reactants\": [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\"}],\n     \"products\":   [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\"}],\n     \"conditions\": [{\"role\": \"...\", \"text\": \"<verbatim>\"}],\n     \"yield\": \"<verbatim yield text or null>\", \"stereo\": \"<E/Z, R/S, wedge/hash note or null>\"}\n  ],\n  \"yields\": [\"<verbatim yield texts>\"],\n  \"stereoDescriptors\": [\"<stereo descriptors printed in the figure>\"],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- Count a reaction scheme once per distinct arrow/transformation; repeated R-group variants of the\n  same transformation are examples, not new reactions.\n- Markush templates must keep the variable positions as [*:1]-style dummy atoms in SMILES.\n- R-group definitions: copy the table text verbatim when there is a table.\n- Copy conditions and yields verbatim; do not convert units or normalise.\n- List every enumerated example you can read (instanceId as printed, e.g. \"4a\", \"5b\").\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t5-silver-075-01e07d9e",
+      "track": "T5"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "figure.png",
+          "src": "benchmark/fixtures/rxnminer-silver-v012/images/019d6770.jpg"
+        }
+      ],
+      "meta": {
+        "conditionExpansion": true,
+        "conditionVariantCount": 5,
+        "figureId": "019d6770",
+        "humanVerified": false,
+        "imageSha256": "873b4d75bc689581d9f4c6778879671d4ec3e8c214eeb9e50566aee92d6e17fd",
+        "isScope": true,
+        "machineReference": "benchmark/fixtures/rxnminer-silver-v012/references/019d6770.json",
+        "machineReferenceSha256": "aa3af7d259655bc31ecedeb95316a306d6ea0b950615ed0dbec03d53427e92f5",
+        "markush": true,
+        "reactionCount": 5,
+        "referenceConfidence": "machine_extracted",
+        "sampleId": "silver-025-019d6770",
+        "templateCount": 1
+      },
+      "prompt": "You are extracting a complex reaction-scope / R-group figure (Markush table or scheme) into JSON.\n\nThe figure is the file ./figure.png in the current working directory. Read it with the read_image\ntool. Such figures define one or more reaction templates with variable R-groups and then enumerate\nconcrete examples, often with conditions and yields.\n\nReturn exactly this JSON shape:\n{\n  \"figureType\": \"markush_scope|condition_expansion|other\",\n  \"reactionCount\": <int: number of distinct reaction schemes/arrows>,\n  \"hasMarkush\": true|false,\n  \"rGroups\": [{\"label\": \"R1\", \"definition\": \"<verbatim definition or SMILES>\"}],\n  \"templates\": [\n    {\"templateId\": \"<label or index>\",\n     \"reactants\": [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\", \"markush\": true|false}],\n     \"products\":   [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\", \"markush\": true|false}],\n     \"conditions\": [{\"role\": \"solvent|reagent|catalyst|base|temperature|time|other\", \"text\": \"<verbatim>\"}]}\n  ],\n  \"examples\": [\n    {\"instanceId\": \"<printed example id>\", \"templateId\": \"<template id>\",\n     \"reactants\": [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\"}],\n     \"products\":   [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\"}],\n     \"conditions\": [{\"role\": \"...\", \"text\": \"<verbatim>\"}],\n     \"yield\": \"<verbatim yield text or null>\", \"stereo\": \"<E/Z, R/S, wedge/hash note or null>\"}\n  ],\n  \"yields\": [\"<verbatim yield texts>\"],\n  \"stereoDescriptors\": [\"<stereo descriptors printed in the figure>\"],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- Count a reaction scheme once per distinct arrow/transformation; repeated R-group variants of the\n  same transformation are examples, not new reactions.\n- Markush templates must keep the variable positions as [*:1]-style dummy atoms in SMILES.\n- R-group definitions: copy the table text verbatim when there is a table.\n- Copy conditions and yields verbatim; do not convert units or normalise.\n- List every enumerated example you can read (instanceId as printed, e.g. \"4a\", \"5b\").\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t5-silver-025-019d6770",
+      "track": "T5"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "figure.png",
+          "src": "benchmark/fixtures/rxnminer-silver-v012/images/0043840e.jpg"
+        }
+      ],
+      "meta": {
+        "conditionExpansion": false,
+        "conditionVariantCount": 1,
+        "figureId": "0043840e",
+        "humanVerified": false,
+        "imageSha256": "b9fbd95d31a9eb0c88750faec4ca93a284f203d43d0af8379a900bec073029d0",
+        "isScope": true,
+        "machineReference": "benchmark/fixtures/rxnminer-silver-v012/references/0043840e.json",
+        "machineReferenceSha256": "a2987d78cc1c8fd7dce212af033af6d68ba6362ff069cfc099affc1efbece422",
+        "markush": true,
+        "reactionCount": 6,
+        "referenceConfidence": "machine_extracted",
+        "sampleId": "silver-043-0043840e",
+        "templateCount": 1
+      },
+      "prompt": "You are extracting a complex reaction-scope / R-group figure (Markush table or scheme) into JSON.\n\nThe figure is the file ./figure.png in the current working directory. Read it with the read_image\ntool. Such figures define one or more reaction templates with variable R-groups and then enumerate\nconcrete examples, often with conditions and yields.\n\nReturn exactly this JSON shape:\n{\n  \"figureType\": \"markush_scope|condition_expansion|other\",\n  \"reactionCount\": <int: number of distinct reaction schemes/arrows>,\n  \"hasMarkush\": true|false,\n  \"rGroups\": [{\"label\": \"R1\", \"definition\": \"<verbatim definition or SMILES>\"}],\n  \"templates\": [\n    {\"templateId\": \"<label or index>\",\n     \"reactants\": [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\", \"markush\": true|false}],\n     \"products\":   [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\", \"markush\": true|false}],\n     \"conditions\": [{\"role\": \"solvent|reagent|catalyst|base|temperature|time|other\", \"text\": \"<verbatim>\"}]}\n  ],\n  \"examples\": [\n    {\"instanceId\": \"<printed example id>\", \"templateId\": \"<template id>\",\n     \"reactants\": [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\"}],\n     \"products\":   [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\"}],\n     \"conditions\": [{\"role\": \"...\", \"text\": \"<verbatim>\"}],\n     \"yield\": \"<verbatim yield text or null>\", \"stereo\": \"<E/Z, R/S, wedge/hash note or null>\"}\n  ],\n  \"yields\": [\"<verbatim yield texts>\"],\n  \"stereoDescriptors\": [\"<stereo descriptors printed in the figure>\"],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- Count a reaction scheme once per distinct arrow/transformation; repeated R-group variants of the\n  same transformation are examples, not new reactions.\n- Markush templates must keep the variable positions as [*:1]-style dummy atoms in SMILES.\n- R-group definitions: copy the table text verbatim when there is a table.\n- Copy conditions and yields verbatim; do not convert units or normalise.\n- List every enumerated example you can read (instanceId as printed, e.g. \"4a\", \"5b\").\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t5-silver-043-0043840e",
+      "track": "T5"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "figure.png",
+          "src": "benchmark/fixtures/rxnminer-silver-v012/images/0311d91d.jpg"
+        }
+      ],
+      "meta": {
+        "conditionExpansion": true,
+        "conditionVariantCount": 12,
+        "figureId": "0311d91d",
+        "humanVerified": false,
+        "imageSha256": "6b0386e3d96183ba558d00c3f281cd266cd91fa0be8b15b92bf11fea27644a49",
+        "isScope": true,
+        "machineReference": "benchmark/fixtures/rxnminer-silver-v012/references/0311d91d.json",
+        "machineReferenceSha256": "0ff0c8e81dc6e12717a9642b25d7446fda928e879380a2079fe584d76a8dc2bf",
+        "markush": true,
+        "reactionCount": 12,
+        "referenceConfidence": "machine_extracted",
+        "sampleId": "silver-045-0311d91d",
+        "templateCount": 1
+      },
+      "prompt": "You are extracting a complex reaction-scope / R-group figure (Markush table or scheme) into JSON.\n\nThe figure is the file ./figure.png in the current working directory. Read it with the read_image\ntool. Such figures define one or more reaction templates with variable R-groups and then enumerate\nconcrete examples, often with conditions and yields.\n\nReturn exactly this JSON shape:\n{\n  \"figureType\": \"markush_scope|condition_expansion|other\",\n  \"reactionCount\": <int: number of distinct reaction schemes/arrows>,\n  \"hasMarkush\": true|false,\n  \"rGroups\": [{\"label\": \"R1\", \"definition\": \"<verbatim definition or SMILES>\"}],\n  \"templates\": [\n    {\"templateId\": \"<label or index>\",\n     \"reactants\": [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\", \"markush\": true|false}],\n     \"products\":   [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\", \"markush\": true|false}],\n     \"conditions\": [{\"role\": \"solvent|reagent|catalyst|base|temperature|time|other\", \"text\": \"<verbatim>\"}]}\n  ],\n  \"examples\": [\n    {\"instanceId\": \"<printed example id>\", \"templateId\": \"<template id>\",\n     \"reactants\": [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\"}],\n     \"products\":   [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\"}],\n     \"conditions\": [{\"role\": \"...\", \"text\": \"<verbatim>\"}],\n     \"yield\": \"<verbatim yield text or null>\", \"stereo\": \"<E/Z, R/S, wedge/hash note or null>\"}\n  ],\n  \"yields\": [\"<verbatim yield texts>\"],\n  \"stereoDescriptors\": [\"<stereo descriptors printed in the figure>\"],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- Count a reaction scheme once per distinct arrow/transformation; repeated R-group variants of the\n  same transformation are examples, not new reactions.\n- Markush templates must keep the variable positions as [*:1]-style dummy atoms in SMILES.\n- R-group definitions: copy the table text verbatim when there is a table.\n- Copy conditions and yields verbatim; do not convert units or normalise.\n- List every enumerated example you can read (instanceId as printed, e.g. \"4a\", \"5b\").\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t5-silver-045-0311d91d",
+      "track": "T5"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "figure.png",
+          "src": "benchmark/fixtures/rxnminer-silver-v012/images/003fb617.jpg"
+        }
+      ],
+      "meta": {
+        "conditionExpansion": true,
+        "conditionVariantCount": 10,
+        "figureId": "003fb617",
+        "humanVerified": false,
+        "imageSha256": "445897bbac79d7d3b1a97f8557b2fc33771ce2e439ec337ca308678498d2f81c",
+        "isScope": true,
+        "machineReference": "benchmark/fixtures/rxnminer-silver-v012/references/003fb617.json",
+        "machineReferenceSha256": "5361baa37e679bc68b04a0158d0449e5cf262146db2d2796f0204e05e35e9308",
+        "markush": true,
+        "reactionCount": 10,
+        "referenceConfidence": "machine_extracted",
+        "sampleId": "silver-007-003fb617",
+        "templateCount": 1
+      },
+      "prompt": "You are extracting a complex reaction-scope / R-group figure (Markush table or scheme) into JSON.\n\nThe figure is the file ./figure.png in the current working directory. Read it with the read_image\ntool. Such figures define one or more reaction templates with variable R-groups and then enumerate\nconcrete examples, often with conditions and yields.\n\nReturn exactly this JSON shape:\n{\n  \"figureType\": \"markush_scope|condition_expansion|other\",\n  \"reactionCount\": <int: number of distinct reaction schemes/arrows>,\n  \"hasMarkush\": true|false,\n  \"rGroups\": [{\"label\": \"R1\", \"definition\": \"<verbatim definition or SMILES>\"}],\n  \"templates\": [\n    {\"templateId\": \"<label or index>\",\n     \"reactants\": [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\", \"markush\": true|false}],\n     \"products\":   [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\", \"markush\": true|false}],\n     \"conditions\": [{\"role\": \"solvent|reagent|catalyst|base|temperature|time|other\", \"text\": \"<verbatim>\"}]}\n  ],\n  \"examples\": [\n    {\"instanceId\": \"<printed example id>\", \"templateId\": \"<template id>\",\n     \"reactants\": [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\"}],\n     \"products\":   [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\"}],\n     \"conditions\": [{\"role\": \"...\", \"text\": \"<verbatim>\"}],\n     \"yield\": \"<verbatim yield text or null>\", \"stereo\": \"<E/Z, R/S, wedge/hash note or null>\"}\n  ],\n  \"yields\": [\"<verbatim yield texts>\"],\n  \"stereoDescriptors\": [\"<stereo descriptors printed in the figure>\"],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- Count a reaction scheme once per distinct arrow/transformation; repeated R-group variants of the\n  same transformation are examples, not new reactions.\n- Markush templates must keep the variable positions as [*:1]-style dummy atoms in SMILES.\n- R-group definitions: copy the table text verbatim when there is a table.\n- Copy conditions and yields verbatim; do not convert units or normalise.\n- List every enumerated example you can read (instanceId as printed, e.g. \"4a\", \"5b\").\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t5-silver-007-003fb617",
+      "track": "T5"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "figure.png",
+          "src": "benchmark/fixtures/rxnminer-silver-v012/images/02dd8eb8.jpg"
+        }
+      ],
+      "meta": {
+        "conditionExpansion": true,
+        "conditionVariantCount": 9,
+        "figureId": "02dd8eb8",
+        "humanVerified": false,
+        "imageSha256": "14f0c14d4073bed11fb510f9413a0e1d3b0f9c819eea18836291f4d056dc542a",
+        "isScope": true,
+        "machineReference": "benchmark/fixtures/rxnminer-silver-v012/references/02dd8eb8.json",
+        "machineReferenceSha256": "724687ba793f0713504f287a75ef26efe786ac9906a6d5b9cd2ea3e4fb21879f",
+        "markush": true,
+        "reactionCount": 12,
+        "referenceConfidence": "machine_extracted",
+        "sampleId": "silver-051-02dd8eb8",
+        "templateCount": 2
+      },
+      "prompt": "You are extracting a complex reaction-scope / R-group figure (Markush table or scheme) into JSON.\n\nThe figure is the file ./figure.png in the current working directory. Read it with the read_image\ntool. Such figures define one or more reaction templates with variable R-groups and then enumerate\nconcrete examples, often with conditions and yields.\n\nReturn exactly this JSON shape:\n{\n  \"figureType\": \"markush_scope|condition_expansion|other\",\n  \"reactionCount\": <int: number of distinct reaction schemes/arrows>,\n  \"hasMarkush\": true|false,\n  \"rGroups\": [{\"label\": \"R1\", \"definition\": \"<verbatim definition or SMILES>\"}],\n  \"templates\": [\n    {\"templateId\": \"<label or index>\",\n     \"reactants\": [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\", \"markush\": true|false}],\n     \"products\":   [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\", \"markush\": true|false}],\n     \"conditions\": [{\"role\": \"solvent|reagent|catalyst|base|temperature|time|other\", \"text\": \"<verbatim>\"}]}\n  ],\n  \"examples\": [\n    {\"instanceId\": \"<printed example id>\", \"templateId\": \"<template id>\",\n     \"reactants\": [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\"}],\n     \"products\":   [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\"}],\n     \"conditions\": [{\"role\": \"...\", \"text\": \"<verbatim>\"}],\n     \"yield\": \"<verbatim yield text or null>\", \"stereo\": \"<E/Z, R/S, wedge/hash note or null>\"}\n  ],\n  \"yields\": [\"<verbatim yield texts>\"],\n  \"stereoDescriptors\": [\"<stereo descriptors printed in the figure>\"],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- Count a reaction scheme once per distinct arrow/transformation; repeated R-group variants of the\n  same transformation are examples, not new reactions.\n- Markush templates must keep the variable positions as [*:1]-style dummy atoms in SMILES.\n- R-group definitions: copy the table text verbatim when there is a table.\n- Copy conditions and yields verbatim; do not convert units or normalise.\n- List every enumerated example you can read (instanceId as printed, e.g. \"4a\", \"5b\").\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t5-silver-051-02dd8eb8",
+      "track": "T5"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "figure.png",
+          "src": "benchmark/fixtures/rxnminer-silver-v012/images/002430a1.jpg"
+        }
+      ],
+      "meta": {
+        "conditionExpansion": true,
+        "conditionVariantCount": 7,
+        "figureId": "002430a1",
+        "humanVerified": false,
+        "imageSha256": "06e16273b3ebe34fc416cc9dbd7d854394867c627b756c1668607fe987594190",
+        "isScope": true,
+        "machineReference": "benchmark/fixtures/rxnminer-silver-v012/references/002430a1.json",
+        "machineReferenceSha256": "81a1f989d62d0b03a450454e2ada77e95767d4a4144f055fa04ff9657d6ecf44",
+        "markush": true,
+        "reactionCount": 18,
+        "referenceConfidence": "machine_extracted",
+        "sampleId": "silver-009-002430a1",
+        "templateCount": 1
+      },
+      "prompt": "You are extracting a complex reaction-scope / R-group figure (Markush table or scheme) into JSON.\n\nThe figure is the file ./figure.png in the current working directory. Read it with the read_image\ntool. Such figures define one or more reaction templates with variable R-groups and then enumerate\nconcrete examples, often with conditions and yields.\n\nReturn exactly this JSON shape:\n{\n  \"figureType\": \"markush_scope|condition_expansion|other\",\n  \"reactionCount\": <int: number of distinct reaction schemes/arrows>,\n  \"hasMarkush\": true|false,\n  \"rGroups\": [{\"label\": \"R1\", \"definition\": \"<verbatim definition or SMILES>\"}],\n  \"templates\": [\n    {\"templateId\": \"<label or index>\",\n     \"reactants\": [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\", \"markush\": true|false}],\n     \"products\":   [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\", \"markush\": true|false}],\n     \"conditions\": [{\"role\": \"solvent|reagent|catalyst|base|temperature|time|other\", \"text\": \"<verbatim>\"}]}\n  ],\n  \"examples\": [\n    {\"instanceId\": \"<printed example id>\", \"templateId\": \"<template id>\",\n     \"reactants\": [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\"}],\n     \"products\":   [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\"}],\n     \"conditions\": [{\"role\": \"...\", \"text\": \"<verbatim>\"}],\n     \"yield\": \"<verbatim yield text or null>\", \"stereo\": \"<E/Z, R/S, wedge/hash note or null>\"}\n  ],\n  \"yields\": [\"<verbatim yield texts>\"],\n  \"stereoDescriptors\": [\"<stereo descriptors printed in the figure>\"],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- Count a reaction scheme once per distinct arrow/transformation; repeated R-group variants of the\n  same transformation are examples, not new reactions.\n- Markush templates must keep the variable positions as [*:1]-style dummy atoms in SMILES.\n- R-group definitions: copy the table text verbatim when there is a table.\n- Copy conditions and yields verbatim; do not convert units or normalise.\n- List every enumerated example you can read (instanceId as printed, e.g. \"4a\", \"5b\").\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t5-silver-009-002430a1",
+      "track": "T5"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "figure.png",
+          "src": "benchmark/fixtures/rxnminer-silver-v012/images/02d80b2c.jpg"
+        }
+      ],
+      "meta": {
+        "conditionExpansion": true,
+        "conditionVariantCount": 7,
+        "figureId": "02d80b2c",
+        "humanVerified": false,
+        "imageSha256": "103081f956d8abef2964e0a7097202671065a32e73fdd8807e236597c786bab2",
+        "isScope": true,
+        "machineReference": "benchmark/fixtures/rxnminer-silver-v012/references/02d80b2c.json",
+        "machineReferenceSha256": "fb4710e9bb51dcedc8b0beb4e6d3747f144bdfcd12a355db2e845080c002888b",
+        "markush": true,
+        "reactionCount": 15,
+        "referenceConfidence": "machine_extracted",
+        "sampleId": "silver-046-02d80b2c",
+        "templateCount": 1
+      },
+      "prompt": "You are extracting a complex reaction-scope / R-group figure (Markush table or scheme) into JSON.\n\nThe figure is the file ./figure.png in the current working directory. Read it with the read_image\ntool. Such figures define one or more reaction templates with variable R-groups and then enumerate\nconcrete examples, often with conditions and yields.\n\nReturn exactly this JSON shape:\n{\n  \"figureType\": \"markush_scope|condition_expansion|other\",\n  \"reactionCount\": <int: number of distinct reaction schemes/arrows>,\n  \"hasMarkush\": true|false,\n  \"rGroups\": [{\"label\": \"R1\", \"definition\": \"<verbatim definition or SMILES>\"}],\n  \"templates\": [\n    {\"templateId\": \"<label or index>\",\n     \"reactants\": [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\", \"markush\": true|false}],\n     \"products\":   [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\", \"markush\": true|false}],\n     \"conditions\": [{\"role\": \"solvent|reagent|catalyst|base|temperature|time|other\", \"text\": \"<verbatim>\"}]}\n  ],\n  \"examples\": [\n    {\"instanceId\": \"<printed example id>\", \"templateId\": \"<template id>\",\n     \"reactants\": [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\"}],\n     \"products\":   [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\"}],\n     \"conditions\": [{\"role\": \"...\", \"text\": \"<verbatim>\"}],\n     \"yield\": \"<verbatim yield text or null>\", \"stereo\": \"<E/Z, R/S, wedge/hash note or null>\"}\n  ],\n  \"yields\": [\"<verbatim yield texts>\"],\n  \"stereoDescriptors\": [\"<stereo descriptors printed in the figure>\"],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- Count a reaction scheme once per distinct arrow/transformation; repeated R-group variants of the\n  same transformation are examples, not new reactions.\n- Markush templates must keep the variable positions as [*:1]-style dummy atoms in SMILES.\n- R-group definitions: copy the table text verbatim when there is a table.\n- Copy conditions and yields verbatim; do not convert units or normalise.\n- List every enumerated example you can read (instanceId as printed, e.g. \"4a\", \"5b\").\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t5-silver-046-02d80b2c",
+      "track": "T5"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "figure.png",
+          "src": "benchmark/fixtures/rxnminer-silver-v012/images/036b3b15.jpg"
+        }
+      ],
+      "meta": {
+        "conditionExpansion": true,
+        "conditionVariantCount": 6,
+        "figureId": "036b3b15",
+        "humanVerified": false,
+        "imageSha256": "1d3b25b3c8ff749fe7b727d32875335d833da0ebc2be8d5c85f9c9dc98361121",
+        "isScope": true,
+        "machineReference": "benchmark/fixtures/rxnminer-silver-v012/references/036b3b15.json",
+        "machineReferenceSha256": "e49ae4e8259f69061c07d9bef82ba14d86ca8b8f62179f7002882259b9d6649f",
+        "markush": true,
+        "reactionCount": 10,
+        "referenceConfidence": "machine_extracted",
+        "sampleId": "silver-058-036b3b15",
+        "templateCount": 1
+      },
+      "prompt": "You are extracting a complex reaction-scope / R-group figure (Markush table or scheme) into JSON.\n\nThe figure is the file ./figure.png in the current working directory. Read it with the read_image\ntool. Such figures define one or more reaction templates with variable R-groups and then enumerate\nconcrete examples, often with conditions and yields.\n\nReturn exactly this JSON shape:\n{\n  \"figureType\": \"markush_scope|condition_expansion|other\",\n  \"reactionCount\": <int: number of distinct reaction schemes/arrows>,\n  \"hasMarkush\": true|false,\n  \"rGroups\": [{\"label\": \"R1\", \"definition\": \"<verbatim definition or SMILES>\"}],\n  \"templates\": [\n    {\"templateId\": \"<label or index>\",\n     \"reactants\": [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\", \"markush\": true|false}],\n     \"products\":   [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\", \"markush\": true|false}],\n     \"conditions\": [{\"role\": \"solvent|reagent|catalyst|base|temperature|time|other\", \"text\": \"<verbatim>\"}]}\n  ],\n  \"examples\": [\n    {\"instanceId\": \"<printed example id>\", \"templateId\": \"<template id>\",\n     \"reactants\": [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\"}],\n     \"products\":   [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\"}],\n     \"conditions\": [{\"role\": \"...\", \"text\": \"<verbatim>\"}],\n     \"yield\": \"<verbatim yield text or null>\", \"stereo\": \"<E/Z, R/S, wedge/hash note or null>\"}\n  ],\n  \"yields\": [\"<verbatim yield texts>\"],\n  \"stereoDescriptors\": [\"<stereo descriptors printed in the figure>\"],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- Count a reaction scheme once per distinct arrow/transformation; repeated R-group variants of the\n  same transformation are examples, not new reactions.\n- Markush templates must keep the variable positions as [*:1]-style dummy atoms in SMILES.\n- R-group definitions: copy the table text verbatim when there is a table.\n- Copy conditions and yields verbatim; do not convert units or normalise.\n- List every enumerated example you can read (instanceId as printed, e.g. \"4a\", \"5b\").\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t5-silver-058-036b3b15",
+      "track": "T5"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "figure.png",
+          "src": "benchmark/fixtures/rxnminer-silver-v012/images/022784c2.jpg"
+        }
+      ],
+      "meta": {
+        "conditionExpansion": true,
+        "conditionVariantCount": 5,
+        "figureId": "022784c2",
+        "humanVerified": false,
+        "imageSha256": "f077da468b78f8a0b068f9ec7fe58edb1378cb4ecff56d7cd29d273950b51bb0",
+        "isScope": true,
+        "machineReference": "benchmark/fixtures/rxnminer-silver-v012/references/022784c2.json",
+        "machineReferenceSha256": "6390a526b102cf3993ff88ac7c7da9afeac2593fa9c181e7346e08b1dc769c85",
+        "markush": false,
+        "reactionCount": 6,
+        "referenceConfidence": "machine_extracted",
+        "sampleId": "silver-061-022784c2",
+        "templateCount": 14
+      },
+      "prompt": "You are extracting a complex reaction-scope / R-group figure (Markush table or scheme) into JSON.\n\nThe figure is the file ./figure.png in the current working directory. Read it with the read_image\ntool. Such figures define one or more reaction templates with variable R-groups and then enumerate\nconcrete examples, often with conditions and yields.\n\nReturn exactly this JSON shape:\n{\n  \"figureType\": \"markush_scope|condition_expansion|other\",\n  \"reactionCount\": <int: number of distinct reaction schemes/arrows>,\n  \"hasMarkush\": true|false,\n  \"rGroups\": [{\"label\": \"R1\", \"definition\": \"<verbatim definition or SMILES>\"}],\n  \"templates\": [\n    {\"templateId\": \"<label or index>\",\n     \"reactants\": [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\", \"markush\": true|false}],\n     \"products\":   [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\", \"markush\": true|false}],\n     \"conditions\": [{\"role\": \"solvent|reagent|catalyst|base|temperature|time|other\", \"text\": \"<verbatim>\"}]}\n  ],\n  \"examples\": [\n    {\"instanceId\": \"<printed example id>\", \"templateId\": \"<template id>\",\n     \"reactants\": [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\"}],\n     \"products\":   [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\"}],\n     \"conditions\": [{\"role\": \"...\", \"text\": \"<verbatim>\"}],\n     \"yield\": \"<verbatim yield text or null>\", \"stereo\": \"<E/Z, R/S, wedge/hash note or null>\"}\n  ],\n  \"yields\": [\"<verbatim yield texts>\"],\n  \"stereoDescriptors\": [\"<stereo descriptors printed in the figure>\"],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- Count a reaction scheme once per distinct arrow/transformation; repeated R-group variants of the\n  same transformation are examples, not new reactions.\n- Markush templates must keep the variable positions as [*:1]-style dummy atoms in SMILES.\n- R-group definitions: copy the table text verbatim when there is a table.\n- Copy conditions and yields verbatim; do not convert units or normalise.\n- List every enumerated example you can read (instanceId as printed, e.g. \"4a\", \"5b\").\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t5-silver-061-022784c2",
+      "track": "T5"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "figure.png",
+          "src": "benchmark/fixtures/rxnminer-silver-v012/images/016ff804.jpg"
+        }
+      ],
+      "meta": {
+        "conditionExpansion": true,
+        "conditionVariantCount": 4,
+        "figureId": "016ff804",
+        "humanVerified": false,
+        "imageSha256": "6ade34d166247a69000cf358ea3581a9f1c91c2320fbc546747821758f334b0c",
+        "isScope": true,
+        "machineReference": "benchmark/fixtures/rxnminer-silver-v012/references/016ff804.json",
+        "machineReferenceSha256": "a7cfca2ac0a239f52c4614f8dbcff2d90cdde245dcb7febc0633d8eae8e27abf",
+        "markush": true,
+        "reactionCount": 4,
+        "referenceConfidence": "machine_extracted",
+        "sampleId": "silver-018-016ff804",
+        "templateCount": 4
+      },
+      "prompt": "You are extracting a complex reaction-scope / R-group figure (Markush table or scheme) into JSON.\n\nThe figure is the file ./figure.png in the current working directory. Read it with the read_image\ntool. Such figures define one or more reaction templates with variable R-groups and then enumerate\nconcrete examples, often with conditions and yields.\n\nReturn exactly this JSON shape:\n{\n  \"figureType\": \"markush_scope|condition_expansion|other\",\n  \"reactionCount\": <int: number of distinct reaction schemes/arrows>,\n  \"hasMarkush\": true|false,\n  \"rGroups\": [{\"label\": \"R1\", \"definition\": \"<verbatim definition or SMILES>\"}],\n  \"templates\": [\n    {\"templateId\": \"<label or index>\",\n     \"reactants\": [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\", \"markush\": true|false}],\n     \"products\":   [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\", \"markush\": true|false}],\n     \"conditions\": [{\"role\": \"solvent|reagent|catalyst|base|temperature|time|other\", \"text\": \"<verbatim>\"}]}\n  ],\n  \"examples\": [\n    {\"instanceId\": \"<printed example id>\", \"templateId\": \"<template id>\",\n     \"reactants\": [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\"}],\n     \"products\":   [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\"}],\n     \"conditions\": [{\"role\": \"...\", \"text\": \"<verbatim>\"}],\n     \"yield\": \"<verbatim yield text or null>\", \"stereo\": \"<E/Z, R/S, wedge/hash note or null>\"}\n  ],\n  \"yields\": [\"<verbatim yield texts>\"],\n  \"stereoDescriptors\": [\"<stereo descriptors printed in the figure>\"],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- Count a reaction scheme once per distinct arrow/transformation; repeated R-group variants of the\n  same transformation are examples, not new reactions.\n- Markush templates must keep the variable positions as [*:1]-style dummy atoms in SMILES.\n- R-group definitions: copy the table text verbatim when there is a table.\n- Copy conditions and yields verbatim; do not convert units or normalise.\n- List every enumerated example you can read (instanceId as printed, e.g. \"4a\", \"5b\").\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t5-silver-018-016ff804",
+      "track": "T5"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "figure.png",
+          "src": "benchmark/fixtures/rxnminer-silver-v012/images/00f8257a.jpg"
+        }
+      ],
+      "meta": {
+        "conditionExpansion": true,
+        "conditionVariantCount": 3,
+        "figureId": "00f8257a",
+        "humanVerified": false,
+        "imageSha256": "7c9b003192f950b531aa7a0d891a0fd1fc5a28e3df5a5e8810c176388ed0c736",
+        "isScope": true,
+        "machineReference": "benchmark/fixtures/rxnminer-silver-v012/references/00f8257a.json",
+        "machineReferenceSha256": "6648545bd5a8f8e63916e0127e8f0602213203e261eb1a086dc107383dc52e6e",
+        "markush": false,
+        "reactionCount": 4,
+        "referenceConfidence": "machine_extracted",
+        "sampleId": "silver-030-00f8257a",
+        "templateCount": 1
+      },
+      "prompt": "You are extracting a complex reaction-scope / R-group figure (Markush table or scheme) into JSON.\n\nThe figure is the file ./figure.png in the current working directory. Read it with the read_image\ntool. Such figures define one or more reaction templates with variable R-groups and then enumerate\nconcrete examples, often with conditions and yields.\n\nReturn exactly this JSON shape:\n{\n  \"figureType\": \"markush_scope|condition_expansion|other\",\n  \"reactionCount\": <int: number of distinct reaction schemes/arrows>,\n  \"hasMarkush\": true|false,\n  \"rGroups\": [{\"label\": \"R1\", \"definition\": \"<verbatim definition or SMILES>\"}],\n  \"templates\": [\n    {\"templateId\": \"<label or index>\",\n     \"reactants\": [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\", \"markush\": true|false}],\n     \"products\":   [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\", \"markush\": true|false}],\n     \"conditions\": [{\"role\": \"solvent|reagent|catalyst|base|temperature|time|other\", \"text\": \"<verbatim>\"}]}\n  ],\n  \"examples\": [\n    {\"instanceId\": \"<printed example id>\", \"templateId\": \"<template id>\",\n     \"reactants\": [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\"}],\n     \"products\":   [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\"}],\n     \"conditions\": [{\"role\": \"...\", \"text\": \"<verbatim>\"}],\n     \"yield\": \"<verbatim yield text or null>\", \"stereo\": \"<E/Z, R/S, wedge/hash note or null>\"}\n  ],\n  \"yields\": [\"<verbatim yield texts>\"],\n  \"stereoDescriptors\": [\"<stereo descriptors printed in the figure>\"],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- Count a reaction scheme once per distinct arrow/transformation; repeated R-group variants of the\n  same transformation are examples, not new reactions.\n- Markush templates must keep the variable positions as [*:1]-style dummy atoms in SMILES.\n- R-group definitions: copy the table text verbatim when there is a table.\n- Copy conditions and yields verbatim; do not convert units or normalise.\n- List every enumerated example you can read (instanceId as printed, e.g. \"4a\", \"5b\").\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t5-silver-030-00f8257a",
+      "track": "T5"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "figure.png",
+          "src": "benchmark/fixtures/rxnminer-silver-v012/images/00520c38.jpg"
+        }
+      ],
+      "meta": {
+        "conditionExpansion": true,
+        "conditionVariantCount": 3,
+        "figureId": "00520c38",
+        "humanVerified": false,
+        "imageSha256": "5759938e5fe30607c2333c6eb37eaa3b5fc23c187cba7cd0f135371526c245b8",
+        "isScope": true,
+        "machineReference": "benchmark/fixtures/rxnminer-silver-v012/references/00520c38.json",
+        "machineReferenceSha256": "a0039c0c1eebe040b337bbf1ce56e3767bb4d6d72943c31ac0af72ad17a7a9ca",
+        "markush": false,
+        "reactionCount": 3,
+        "referenceConfidence": "machine_extracted",
+        "sampleId": "silver-031-00520c38",
+        "templateCount": 3
+      },
+      "prompt": "You are extracting a complex reaction-scope / R-group figure (Markush table or scheme) into JSON.\n\nThe figure is the file ./figure.png in the current working directory. Read it with the read_image\ntool. Such figures define one or more reaction templates with variable R-groups and then enumerate\nconcrete examples, often with conditions and yields.\n\nReturn exactly this JSON shape:\n{\n  \"figureType\": \"markush_scope|condition_expansion|other\",\n  \"reactionCount\": <int: number of distinct reaction schemes/arrows>,\n  \"hasMarkush\": true|false,\n  \"rGroups\": [{\"label\": \"R1\", \"definition\": \"<verbatim definition or SMILES>\"}],\n  \"templates\": [\n    {\"templateId\": \"<label or index>\",\n     \"reactants\": [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\", \"markush\": true|false}],\n     \"products\":   [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\", \"markush\": true|false}],\n     \"conditions\": [{\"role\": \"solvent|reagent|catalyst|base|temperature|time|other\", \"text\": \"<verbatim>\"}]}\n  ],\n  \"examples\": [\n    {\"instanceId\": \"<printed example id>\", \"templateId\": \"<template id>\",\n     \"reactants\": [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\"}],\n     \"products\":   [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\"}],\n     \"conditions\": [{\"role\": \"...\", \"text\": \"<verbatim>\"}],\n     \"yield\": \"<verbatim yield text or null>\", \"stereo\": \"<E/Z, R/S, wedge/hash note or null>\"}\n  ],\n  \"yields\": [\"<verbatim yield texts>\"],\n  \"stereoDescriptors\": [\"<stereo descriptors printed in the figure>\"],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- Count a reaction scheme once per distinct arrow/transformation; repeated R-group variants of the\n  same transformation are examples, not new reactions.\n- Markush templates must keep the variable positions as [*:1]-style dummy atoms in SMILES.\n- R-group definitions: copy the table text verbatim when there is a table.\n- Copy conditions and yields verbatim; do not convert units or normalise.\n- List every enumerated example you can read (instanceId as printed, e.g. \"4a\", \"5b\").\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t5-silver-031-00520c38",
+      "track": "T5"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "figure.png",
+          "src": "benchmark/fixtures/rxnminer-silver-v012/images/0295c709.jpg"
+        }
+      ],
+      "meta": {
+        "conditionExpansion": true,
+        "conditionVariantCount": 3,
+        "figureId": "0295c709",
+        "humanVerified": false,
+        "imageSha256": "f5892511586ad9784bf521b8be9465e102150a26fdf714281d38b053183cb9d9",
+        "isScope": true,
+        "machineReference": "benchmark/fixtures/rxnminer-silver-v012/references/0295c709.json",
+        "machineReferenceSha256": "fdd16d7f1c997e0c2ef6cf25115e138cb74a2d2e0b025d0dd699879b527576d8",
+        "markush": false,
+        "reactionCount": 3,
+        "referenceConfidence": "machine_extracted",
+        "sampleId": "silver-067-0295c709",
+        "templateCount": 1
+      },
+      "prompt": "You are extracting a complex reaction-scope / R-group figure (Markush table or scheme) into JSON.\n\nThe figure is the file ./figure.png in the current working directory. Read it with the read_image\ntool. Such figures define one or more reaction templates with variable R-groups and then enumerate\nconcrete examples, often with conditions and yields.\n\nReturn exactly this JSON shape:\n{\n  \"figureType\": \"markush_scope|condition_expansion|other\",\n  \"reactionCount\": <int: number of distinct reaction schemes/arrows>,\n  \"hasMarkush\": true|false,\n  \"rGroups\": [{\"label\": \"R1\", \"definition\": \"<verbatim definition or SMILES>\"}],\n  \"templates\": [\n    {\"templateId\": \"<label or index>\",\n     \"reactants\": [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\", \"markush\": true|false}],\n     \"products\":   [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\", \"markush\": true|false}],\n     \"conditions\": [{\"role\": \"solvent|reagent|catalyst|base|temperature|time|other\", \"text\": \"<verbatim>\"}]}\n  ],\n  \"examples\": [\n    {\"instanceId\": \"<printed example id>\", \"templateId\": \"<template id>\",\n     \"reactants\": [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\"}],\n     \"products\":   [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\"}],\n     \"conditions\": [{\"role\": \"...\", \"text\": \"<verbatim>\"}],\n     \"yield\": \"<verbatim yield text or null>\", \"stereo\": \"<E/Z, R/S, wedge/hash note or null>\"}\n  ],\n  \"yields\": [\"<verbatim yield texts>\"],\n  \"stereoDescriptors\": [\"<stereo descriptors printed in the figure>\"],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- Count a reaction scheme once per distinct arrow/transformation; repeated R-group variants of the\n  same transformation are examples, not new reactions.\n- Markush templates must keep the variable positions as [*:1]-style dummy atoms in SMILES.\n- R-group definitions: copy the table text verbatim when there is a table.\n- Copy conditions and yields verbatim; do not convert units or normalise.\n- List every enumerated example you can read (instanceId as printed, e.g. \"4a\", \"5b\").\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t5-silver-067-0295c709",
+      "track": "T5"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "figure.png",
+          "src": "benchmark/fixtures/rxnminer-silver-v012/images/030d055a.jpg"
+        }
+      ],
+      "meta": {
+        "conditionExpansion": true,
+        "conditionVariantCount": 3,
+        "figureId": "030d055a",
+        "humanVerified": false,
+        "imageSha256": "37520ca4dbb1f436042dfa0ca2fcfbab15a8c5f01f2529e6d5b028cc96f3322f",
+        "isScope": true,
+        "machineReference": "benchmark/fixtures/rxnminer-silver-v012/references/030d055a.json",
+        "machineReferenceSha256": "16602e0cd01dba1f8b660bef9ca00985b2625c71525f7446a65993579228e7c7",
+        "markush": false,
+        "reactionCount": 3,
+        "referenceConfidence": "machine_extracted",
+        "sampleId": "silver-068-030d055a",
+        "templateCount": 3
+      },
+      "prompt": "You are extracting a complex reaction-scope / R-group figure (Markush table or scheme) into JSON.\n\nThe figure is the file ./figure.png in the current working directory. Read it with the read_image\ntool. Such figures define one or more reaction templates with variable R-groups and then enumerate\nconcrete examples, often with conditions and yields.\n\nReturn exactly this JSON shape:\n{\n  \"figureType\": \"markush_scope|condition_expansion|other\",\n  \"reactionCount\": <int: number of distinct reaction schemes/arrows>,\n  \"hasMarkush\": true|false,\n  \"rGroups\": [{\"label\": \"R1\", \"definition\": \"<verbatim definition or SMILES>\"}],\n  \"templates\": [\n    {\"templateId\": \"<label or index>\",\n     \"reactants\": [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\", \"markush\": true|false}],\n     \"products\":   [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\", \"markush\": true|false}],\n     \"conditions\": [{\"role\": \"solvent|reagent|catalyst|base|temperature|time|other\", \"text\": \"<verbatim>\"}]}\n  ],\n  \"examples\": [\n    {\"instanceId\": \"<printed example id>\", \"templateId\": \"<template id>\",\n     \"reactants\": [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\"}],\n     \"products\":   [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\"}],\n     \"conditions\": [{\"role\": \"...\", \"text\": \"<verbatim>\"}],\n     \"yield\": \"<verbatim yield text or null>\", \"stereo\": \"<E/Z, R/S, wedge/hash note or null>\"}\n  ],\n  \"yields\": [\"<verbatim yield texts>\"],\n  \"stereoDescriptors\": [\"<stereo descriptors printed in the figure>\"],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- Count a reaction scheme once per distinct arrow/transformation; repeated R-group variants of the\n  same transformation are examples, not new reactions.\n- Markush templates must keep the variable positions as [*:1]-style dummy atoms in SMILES.\n- R-group definitions: copy the table text verbatim when there is a table.\n- Copy conditions and yields verbatim; do not convert units or normalise.\n- List every enumerated example you can read (instanceId as printed, e.g. \"4a\", \"5b\").\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t5-silver-068-030d055a",
+      "track": "T5"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "figure.png",
+          "src": "benchmark/fixtures/rxnminer-silver-v012/images/02f6a615.jpg"
+        }
+      ],
+      "meta": {
+        "conditionExpansion": true,
+        "conditionVariantCount": 2,
+        "figureId": "02f6a615",
+        "humanVerified": false,
+        "imageSha256": "a2ff59b9b12b53520dfc008fb19d31b725211f638a68691920c92886cc839b67",
+        "isScope": true,
+        "machineReference": "benchmark/fixtures/rxnminer-silver-v012/references/02f6a615.json",
+        "machineReferenceSha256": "7fe24cb38c61aff3f3c30f28f6ff0d7e51cb0b9072190b3805c4e46cd8b9adbe",
+        "markush": true,
+        "reactionCount": 9,
+        "referenceConfidence": "machine_extracted",
+        "sampleId": "silver-059-02f6a615",
+        "templateCount": 1
+      },
+      "prompt": "You are extracting a complex reaction-scope / R-group figure (Markush table or scheme) into JSON.\n\nThe figure is the file ./figure.png in the current working directory. Read it with the read_image\ntool. Such figures define one or more reaction templates with variable R-groups and then enumerate\nconcrete examples, often with conditions and yields.\n\nReturn exactly this JSON shape:\n{\n  \"figureType\": \"markush_scope|condition_expansion|other\",\n  \"reactionCount\": <int: number of distinct reaction schemes/arrows>,\n  \"hasMarkush\": true|false,\n  \"rGroups\": [{\"label\": \"R1\", \"definition\": \"<verbatim definition or SMILES>\"}],\n  \"templates\": [\n    {\"templateId\": \"<label or index>\",\n     \"reactants\": [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\", \"markush\": true|false}],\n     \"products\":   [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\", \"markush\": true|false}],\n     \"conditions\": [{\"role\": \"solvent|reagent|catalyst|base|temperature|time|other\", \"text\": \"<verbatim>\"}]}\n  ],\n  \"examples\": [\n    {\"instanceId\": \"<printed example id>\", \"templateId\": \"<template id>\",\n     \"reactants\": [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\"}],\n     \"products\":   [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\"}],\n     \"conditions\": [{\"role\": \"...\", \"text\": \"<verbatim>\"}],\n     \"yield\": \"<verbatim yield text or null>\", \"stereo\": \"<E/Z, R/S, wedge/hash note or null>\"}\n  ],\n  \"yields\": [\"<verbatim yield texts>\"],\n  \"stereoDescriptors\": [\"<stereo descriptors printed in the figure>\"],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- Count a reaction scheme once per distinct arrow/transformation; repeated R-group variants of the\n  same transformation are examples, not new reactions.\n- Markush templates must keep the variable positions as [*:1]-style dummy atoms in SMILES.\n- R-group definitions: copy the table text verbatim when there is a table.\n- Copy conditions and yields verbatim; do not convert units or normalise.\n- List every enumerated example you can read (instanceId as printed, e.g. \"4a\", \"5b\").\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t5-silver-059-02f6a615",
+      "track": "T5"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "figure.png",
+          "src": "benchmark/fixtures/rxnminer-silver-v012/images/02e68dd3.jpg"
+        }
+      ],
+      "meta": {
+        "conditionExpansion": true,
+        "conditionVariantCount": 2,
+        "figureId": "02e68dd3",
+        "humanVerified": false,
+        "imageSha256": "9a9efc329d5736133d84a31f3053abd7387636afdcacc873978128b6d37c6f09",
+        "isScope": true,
+        "machineReference": "benchmark/fixtures/rxnminer-silver-v012/references/02e68dd3.json",
+        "machineReferenceSha256": "b7075fa2e815eb0ac4f2353be09944e11eaebec08faff6406dbeb58583e289cf",
+        "markush": false,
+        "reactionCount": 27,
+        "referenceConfidence": "machine_extracted",
+        "sampleId": "silver-064-02e68dd3",
+        "templateCount": 1
+      },
+      "prompt": "You are extracting a complex reaction-scope / R-group figure (Markush table or scheme) into JSON.\n\nThe figure is the file ./figure.png in the current working directory. Read it with the read_image\ntool. Such figures define one or more reaction templates with variable R-groups and then enumerate\nconcrete examples, often with conditions and yields.\n\nReturn exactly this JSON shape:\n{\n  \"figureType\": \"markush_scope|condition_expansion|other\",\n  \"reactionCount\": <int: number of distinct reaction schemes/arrows>,\n  \"hasMarkush\": true|false,\n  \"rGroups\": [{\"label\": \"R1\", \"definition\": \"<verbatim definition or SMILES>\"}],\n  \"templates\": [\n    {\"templateId\": \"<label or index>\",\n     \"reactants\": [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\", \"markush\": true|false}],\n     \"products\":   [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\", \"markush\": true|false}],\n     \"conditions\": [{\"role\": \"solvent|reagent|catalyst|base|temperature|time|other\", \"text\": \"<verbatim>\"}]}\n  ],\n  \"examples\": [\n    {\"instanceId\": \"<printed example id>\", \"templateId\": \"<template id>\",\n     \"reactants\": [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\"}],\n     \"products\":   [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\"}],\n     \"conditions\": [{\"role\": \"...\", \"text\": \"<verbatim>\"}],\n     \"yield\": \"<verbatim yield text or null>\", \"stereo\": \"<E/Z, R/S, wedge/hash note or null>\"}\n  ],\n  \"yields\": [\"<verbatim yield texts>\"],\n  \"stereoDescriptors\": [\"<stereo descriptors printed in the figure>\"],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- Count a reaction scheme once per distinct arrow/transformation; repeated R-group variants of the\n  same transformation are examples, not new reactions.\n- Markush templates must keep the variable positions as [*:1]-style dummy atoms in SMILES.\n- R-group definitions: copy the table text verbatim when there is a table.\n- Copy conditions and yields verbatim; do not convert units or normalise.\n- List every enumerated example you can read (instanceId as printed, e.g. \"4a\", \"5b\").\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t5-silver-064-02e68dd3",
+      "track": "T5"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "figure.png",
+          "src": "benchmark/fixtures/rxnminer-silver-v012/images/01f61904.jpg"
+        }
+      ],
+      "meta": {
+        "conditionExpansion": true,
+        "conditionVariantCount": 2,
+        "figureId": "01f61904",
+        "humanVerified": false,
+        "imageSha256": "aa5197ae965a0ae08c738cb7c8443bf1efd1a8f7d1b643d23a96d3015ee1a165",
+        "isScope": true,
+        "machineReference": "benchmark/fixtures/rxnminer-silver-v012/references/01f61904.json",
+        "machineReferenceSha256": "427bddba2f067705ec6a48db5040ee7c70c49e659e1f54c6ed22bcf0b3c2e284",
+        "markush": true,
+        "reactionCount": 8,
+        "referenceConfidence": "machine_extracted",
+        "sampleId": "silver-066-01f61904",
+        "templateCount": 3
+      },
+      "prompt": "You are extracting a complex reaction-scope / R-group figure (Markush table or scheme) into JSON.\n\nThe figure is the file ./figure.png in the current working directory. Read it with the read_image\ntool. Such figures define one or more reaction templates with variable R-groups and then enumerate\nconcrete examples, often with conditions and yields.\n\nReturn exactly this JSON shape:\n{\n  \"figureType\": \"markush_scope|condition_expansion|other\",\n  \"reactionCount\": <int: number of distinct reaction schemes/arrows>,\n  \"hasMarkush\": true|false,\n  \"rGroups\": [{\"label\": \"R1\", \"definition\": \"<verbatim definition or SMILES>\"}],\n  \"templates\": [\n    {\"templateId\": \"<label or index>\",\n     \"reactants\": [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\", \"markush\": true|false}],\n     \"products\":   [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\", \"markush\": true|false}],\n     \"conditions\": [{\"role\": \"solvent|reagent|catalyst|base|temperature|time|other\", \"text\": \"<verbatim>\"}]}\n  ],\n  \"examples\": [\n    {\"instanceId\": \"<printed example id>\", \"templateId\": \"<template id>\",\n     \"reactants\": [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\"}],\n     \"products\":   [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\"}],\n     \"conditions\": [{\"role\": \"...\", \"text\": \"<verbatim>\"}],\n     \"yield\": \"<verbatim yield text or null>\", \"stereo\": \"<E/Z, R/S, wedge/hash note or null>\"}\n  ],\n  \"yields\": [\"<verbatim yield texts>\"],\n  \"stereoDescriptors\": [\"<stereo descriptors printed in the figure>\"],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- Count a reaction scheme once per distinct arrow/transformation; repeated R-group variants of the\n  same transformation are examples, not new reactions.\n- Markush templates must keep the variable positions as [*:1]-style dummy atoms in SMILES.\n- R-group definitions: copy the table text verbatim when there is a table.\n- Copy conditions and yields verbatim; do not convert units or normalise.\n- List every enumerated example you can read (instanceId as printed, e.g. \"4a\", \"5b\").\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t5-silver-066-01f61904",
+      "track": "T5"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "figure.png",
+          "src": "benchmark/fixtures/rxnminer-silver-v012/images/022e4972.jpg"
+        }
+      ],
+      "meta": {
+        "conditionExpansion": true,
+        "conditionVariantCount": 2,
+        "figureId": "022e4972",
+        "humanVerified": false,
+        "imageSha256": "7752863e408bd64882800f616913c0b69080b0123fcadf6be2bc7c4afd6d5bed",
+        "isScope": true,
+        "machineReference": "benchmark/fixtures/rxnminer-silver-v012/references/022e4972.json",
+        "machineReferenceSha256": "45b83097b629f95c795a064b4b40dbbe27a2a7ae73689a4fb80492a64bb49aa4",
+        "markush": false,
+        "reactionCount": 7,
+        "referenceConfidence": "machine_extracted",
+        "sampleId": "silver-069-022e4972",
+        "templateCount": 2
+      },
+      "prompt": "You are extracting a complex reaction-scope / R-group figure (Markush table or scheme) into JSON.\n\nThe figure is the file ./figure.png in the current working directory. Read it with the read_image\ntool. Such figures define one or more reaction templates with variable R-groups and then enumerate\nconcrete examples, often with conditions and yields.\n\nReturn exactly this JSON shape:\n{\n  \"figureType\": \"markush_scope|condition_expansion|other\",\n  \"reactionCount\": <int: number of distinct reaction schemes/arrows>,\n  \"hasMarkush\": true|false,\n  \"rGroups\": [{\"label\": \"R1\", \"definition\": \"<verbatim definition or SMILES>\"}],\n  \"templates\": [\n    {\"templateId\": \"<label or index>\",\n     \"reactants\": [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\", \"markush\": true|false}],\n     \"products\":   [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\", \"markush\": true|false}],\n     \"conditions\": [{\"role\": \"solvent|reagent|catalyst|base|temperature|time|other\", \"text\": \"<verbatim>\"}]}\n  ],\n  \"examples\": [\n    {\"instanceId\": \"<printed example id>\", \"templateId\": \"<template id>\",\n     \"reactants\": [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\"}],\n     \"products\":   [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\"}],\n     \"conditions\": [{\"role\": \"...\", \"text\": \"<verbatim>\"}],\n     \"yield\": \"<verbatim yield text or null>\", \"stereo\": \"<E/Z, R/S, wedge/hash note or null>\"}\n  ],\n  \"yields\": [\"<verbatim yield texts>\"],\n  \"stereoDescriptors\": [\"<stereo descriptors printed in the figure>\"],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- Count a reaction scheme once per distinct arrow/transformation; repeated R-group variants of the\n  same transformation are examples, not new reactions.\n- Markush templates must keep the variable positions as [*:1]-style dummy atoms in SMILES.\n- R-group definitions: copy the table text verbatim when there is a table.\n- Copy conditions and yields verbatim; do not convert units or normalise.\n- List every enumerated example you can read (instanceId as printed, e.g. \"4a\", \"5b\").\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t5-silver-069-022e4972",
+      "track": "T5"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "figure.png",
+          "src": "benchmark/fixtures/rxnminer-silver-v012/images/0354e0f9.jpg"
+        }
+      ],
+      "meta": {
+        "conditionExpansion": true,
+        "conditionVariantCount": 2,
+        "figureId": "0354e0f9",
+        "humanVerified": false,
+        "imageSha256": "cad6b31088b5031004f9870c67f2d4b9150b1166da3657b11930c1b0b1dee1ca",
+        "isScope": true,
+        "machineReference": "benchmark/fixtures/rxnminer-silver-v012/references/0354e0f9.json",
+        "machineReferenceSha256": "61db5dc6e8a4449cf30d1494b895528b1887bcfb30c9ef37a1b94c5cba2324f5",
+        "markush": false,
+        "reactionCount": 3,
+        "referenceConfidence": "machine_extracted",
+        "sampleId": "silver-070-0354e0f9",
+        "templateCount": 1
+      },
+      "prompt": "You are extracting a complex reaction-scope / R-group figure (Markush table or scheme) into JSON.\n\nThe figure is the file ./figure.png in the current working directory. Read it with the read_image\ntool. Such figures define one or more reaction templates with variable R-groups and then enumerate\nconcrete examples, often with conditions and yields.\n\nReturn exactly this JSON shape:\n{\n  \"figureType\": \"markush_scope|condition_expansion|other\",\n  \"reactionCount\": <int: number of distinct reaction schemes/arrows>,\n  \"hasMarkush\": true|false,\n  \"rGroups\": [{\"label\": \"R1\", \"definition\": \"<verbatim definition or SMILES>\"}],\n  \"templates\": [\n    {\"templateId\": \"<label or index>\",\n     \"reactants\": [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\", \"markush\": true|false}],\n     \"products\":   [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\", \"markush\": true|false}],\n     \"conditions\": [{\"role\": \"solvent|reagent|catalyst|base|temperature|time|other\", \"text\": \"<verbatim>\"}]}\n  ],\n  \"examples\": [\n    {\"instanceId\": \"<printed example id>\", \"templateId\": \"<template id>\",\n     \"reactants\": [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\"}],\n     \"products\":   [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\"}],\n     \"conditions\": [{\"role\": \"...\", \"text\": \"<verbatim>\"}],\n     \"yield\": \"<verbatim yield text or null>\", \"stereo\": \"<E/Z, R/S, wedge/hash note or null>\"}\n  ],\n  \"yields\": [\"<verbatim yield texts>\"],\n  \"stereoDescriptors\": [\"<stereo descriptors printed in the figure>\"],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- Count a reaction scheme once per distinct arrow/transformation; repeated R-group variants of the\n  same transformation are examples, not new reactions.\n- Markush templates must keep the variable positions as [*:1]-style dummy atoms in SMILES.\n- R-group definitions: copy the table text verbatim when there is a table.\n- Copy conditions and yields verbatim; do not convert units or normalise.\n- List every enumerated example you can read (instanceId as printed, e.g. \"4a\", \"5b\").\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t5-silver-070-0354e0f9",
+      "track": "T5"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "figure.png",
+          "src": "benchmark/fixtures/rxnminer-silver-v012/images/00df3d3b.jpg"
+        }
+      ],
+      "meta": {
+        "conditionExpansion": false,
+        "conditionVariantCount": 1,
+        "figureId": "00df3d3b",
+        "humanVerified": false,
+        "imageSha256": "c38bdfb2227513977521e00f3d6833840fac617aaa251f511c7cf34fc0241406",
+        "isScope": true,
+        "machineReference": "benchmark/fixtures/rxnminer-silver-v012/references/00df3d3b.json",
+        "machineReferenceSha256": "760294fc37ce6040cf58882caaa7b768211836a2a654847a6c2428d74ada8dec",
+        "markush": true,
+        "reactionCount": 5,
+        "referenceConfidence": "machine_extracted",
+        "sampleId": "silver-034-00df3d3b",
+        "templateCount": 1
+      },
+      "prompt": "You are extracting a complex reaction-scope / R-group figure (Markush table or scheme) into JSON.\n\nThe figure is the file ./figure.png in the current working directory. Read it with the read_image\ntool. Such figures define one or more reaction templates with variable R-groups and then enumerate\nconcrete examples, often with conditions and yields.\n\nReturn exactly this JSON shape:\n{\n  \"figureType\": \"markush_scope|condition_expansion|other\",\n  \"reactionCount\": <int: number of distinct reaction schemes/arrows>,\n  \"hasMarkush\": true|false,\n  \"rGroups\": [{\"label\": \"R1\", \"definition\": \"<verbatim definition or SMILES>\"}],\n  \"templates\": [\n    {\"templateId\": \"<label or index>\",\n     \"reactants\": [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\", \"markush\": true|false}],\n     \"products\":   [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\", \"markush\": true|false}],\n     \"conditions\": [{\"role\": \"solvent|reagent|catalyst|base|temperature|time|other\", \"text\": \"<verbatim>\"}]}\n  ],\n  \"examples\": [\n    {\"instanceId\": \"<printed example id>\", \"templateId\": \"<template id>\",\n     \"reactants\": [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\"}],\n     \"products\":   [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\"}],\n     \"conditions\": [{\"role\": \"...\", \"text\": \"<verbatim>\"}],\n     \"yield\": \"<verbatim yield text or null>\", \"stereo\": \"<E/Z, R/S, wedge/hash note or null>\"}\n  ],\n  \"yields\": [\"<verbatim yield texts>\"],\n  \"stereoDescriptors\": [\"<stereo descriptors printed in the figure>\"],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- Count a reaction scheme once per distinct arrow/transformation; repeated R-group variants of the\n  same transformation are examples, not new reactions.\n- Markush templates must keep the variable positions as [*:1]-style dummy atoms in SMILES.\n- R-group definitions: copy the table text verbatim when there is a table.\n- Copy conditions and yields verbatim; do not convert units or normalise.\n- List every enumerated example you can read (instanceId as printed, e.g. \"4a\", \"5b\").\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t5-silver-034-00df3d3b",
+      "track": "T5"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "figure.png",
+          "src": "benchmark/fixtures/rxnminer-silver-v012/images/00461ad9.jpg"
+        }
+      ],
+      "meta": {
+        "conditionExpansion": false,
+        "conditionVariantCount": 1,
+        "figureId": "00461ad9",
+        "humanVerified": false,
+        "imageSha256": "c377eef2666d6cd93351fa8f7df02f1b94540d895a523eb6143359ed8740e36c",
+        "isScope": true,
+        "machineReference": "benchmark/fixtures/rxnminer-silver-v012/references/00461ad9.json",
+        "machineReferenceSha256": "4c84f86ac0c9cebb496bee8fff5a0f2f410c9f800c6447ef759be4c289675ef7",
+        "markush": true,
+        "reactionCount": 6,
+        "referenceConfidence": "machine_extracted",
+        "sampleId": "silver-037-00461ad9",
+        "templateCount": 1
+      },
+      "prompt": "You are extracting a complex reaction-scope / R-group figure (Markush table or scheme) into JSON.\n\nThe figure is the file ./figure.png in the current working directory. Read it with the read_image\ntool. Such figures define one or more reaction templates with variable R-groups and then enumerate\nconcrete examples, often with conditions and yields.\n\nReturn exactly this JSON shape:\n{\n  \"figureType\": \"markush_scope|condition_expansion|other\",\n  \"reactionCount\": <int: number of distinct reaction schemes/arrows>,\n  \"hasMarkush\": true|false,\n  \"rGroups\": [{\"label\": \"R1\", \"definition\": \"<verbatim definition or SMILES>\"}],\n  \"templates\": [\n    {\"templateId\": \"<label or index>\",\n     \"reactants\": [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\", \"markush\": true|false}],\n     \"products\":   [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\", \"markush\": true|false}],\n     \"conditions\": [{\"role\": \"solvent|reagent|catalyst|base|temperature|time|other\", \"text\": \"<verbatim>\"}]}\n  ],\n  \"examples\": [\n    {\"instanceId\": \"<printed example id>\", \"templateId\": \"<template id>\",\n     \"reactants\": [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\"}],\n     \"products\":   [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\"}],\n     \"conditions\": [{\"role\": \"...\", \"text\": \"<verbatim>\"}],\n     \"yield\": \"<verbatim yield text or null>\", \"stereo\": \"<E/Z, R/S, wedge/hash note or null>\"}\n  ],\n  \"yields\": [\"<verbatim yield texts>\"],\n  \"stereoDescriptors\": [\"<stereo descriptors printed in the figure>\"],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- Count a reaction scheme once per distinct arrow/transformation; repeated R-group variants of the\n  same transformation are examples, not new reactions.\n- Markush templates must keep the variable positions as [*:1]-style dummy atoms in SMILES.\n- R-group definitions: copy the table text verbatim when there is a table.\n- Copy conditions and yields verbatim; do not convert units or normalise.\n- List every enumerated example you can read (instanceId as printed, e.g. \"4a\", \"5b\").\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t5-silver-037-00461ad9",
+      "track": "T5"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "figure.png",
+          "src": "benchmark/fixtures/rxnminer-silver-v012/images/00cd556a.jpg"
+        }
+      ],
+      "meta": {
+        "conditionExpansion": false,
+        "conditionVariantCount": 1,
+        "figureId": "00cd556a",
+        "humanVerified": false,
+        "imageSha256": "d979d9848eae2d1063c2596c035779c525ba1df035b8ff80c9139ba8078c73e1",
+        "isScope": true,
+        "machineReference": "benchmark/fixtures/rxnminer-silver-v012/references/00cd556a.json",
+        "machineReferenceSha256": "34e1df13d87bfa4679e6c7be1ac6571da407a6322222ec3af71513349577e077",
+        "markush": true,
+        "reactionCount": 3,
+        "referenceConfidence": "machine_extracted",
+        "sampleId": "silver-042-00cd556a",
+        "templateCount": 3
+      },
+      "prompt": "You are extracting a complex reaction-scope / R-group figure (Markush table or scheme) into JSON.\n\nThe figure is the file ./figure.png in the current working directory. Read it with the read_image\ntool. Such figures define one or more reaction templates with variable R-groups and then enumerate\nconcrete examples, often with conditions and yields.\n\nReturn exactly this JSON shape:\n{\n  \"figureType\": \"markush_scope|condition_expansion|other\",\n  \"reactionCount\": <int: number of distinct reaction schemes/arrows>,\n  \"hasMarkush\": true|false,\n  \"rGroups\": [{\"label\": \"R1\", \"definition\": \"<verbatim definition or SMILES>\"}],\n  \"templates\": [\n    {\"templateId\": \"<label or index>\",\n     \"reactants\": [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\", \"markush\": true|false}],\n     \"products\":   [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\", \"markush\": true|false}],\n     \"conditions\": [{\"role\": \"solvent|reagent|catalyst|base|temperature|time|other\", \"text\": \"<verbatim>\"}]}\n  ],\n  \"examples\": [\n    {\"instanceId\": \"<printed example id>\", \"templateId\": \"<template id>\",\n     \"reactants\": [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\"}],\n     \"products\":   [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\"}],\n     \"conditions\": [{\"role\": \"...\", \"text\": \"<verbatim>\"}],\n     \"yield\": \"<verbatim yield text or null>\", \"stereo\": \"<E/Z, R/S, wedge/hash note or null>\"}\n  ],\n  \"yields\": [\"<verbatim yield texts>\"],\n  \"stereoDescriptors\": [\"<stereo descriptors printed in the figure>\"],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- Count a reaction scheme once per distinct arrow/transformation; repeated R-group variants of the\n  same transformation are examples, not new reactions.\n- Markush templates must keep the variable positions as [*:1]-style dummy atoms in SMILES.\n- R-group definitions: copy the table text verbatim when there is a table.\n- Copy conditions and yields verbatim; do not convert units or normalise.\n- List every enumerated example you can read (instanceId as printed, e.g. \"4a\", \"5b\").\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t5-silver-042-00cd556a",
+      "track": "T5"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "figure.png",
+          "src": "benchmark/fixtures/rxnminer-silver-v012/images/022cb07c.jpg"
+        }
+      ],
+      "meta": {
+        "conditionExpansion": false,
+        "conditionVariantCount": 1,
+        "figureId": "022cb07c",
+        "humanVerified": false,
+        "imageSha256": "050f28a45f15fc80c5f8adeb5a288b6e8e4411f14cbce29741c4dc90b4bbf3d1",
+        "isScope": true,
+        "machineReference": "benchmark/fixtures/rxnminer-silver-v012/references/022cb07c.json",
+        "machineReferenceSha256": "49285ee197df58abe7c6982bd27ca099e8d25058ba0cafb5e216c0ec92239250",
+        "markush": true,
+        "reactionCount": 17,
+        "referenceConfidence": "machine_extracted",
+        "sampleId": "silver-079-022cb07c",
+        "templateCount": 1
+      },
+      "prompt": "You are extracting a complex reaction-scope / R-group figure (Markush table or scheme) into JSON.\n\nThe figure is the file ./figure.png in the current working directory. Read it with the read_image\ntool. Such figures define one or more reaction templates with variable R-groups and then enumerate\nconcrete examples, often with conditions and yields.\n\nReturn exactly this JSON shape:\n{\n  \"figureType\": \"markush_scope|condition_expansion|other\",\n  \"reactionCount\": <int: number of distinct reaction schemes/arrows>,\n  \"hasMarkush\": true|false,\n  \"rGroups\": [{\"label\": \"R1\", \"definition\": \"<verbatim definition or SMILES>\"}],\n  \"templates\": [\n    {\"templateId\": \"<label or index>\",\n     \"reactants\": [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\", \"markush\": true|false}],\n     \"products\":   [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\", \"markush\": true|false}],\n     \"conditions\": [{\"role\": \"solvent|reagent|catalyst|base|temperature|time|other\", \"text\": \"<verbatim>\"}]}\n  ],\n  \"examples\": [\n    {\"instanceId\": \"<printed example id>\", \"templateId\": \"<template id>\",\n     \"reactants\": [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\"}],\n     \"products\":   [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\"}],\n     \"conditions\": [{\"role\": \"...\", \"text\": \"<verbatim>\"}],\n     \"yield\": \"<verbatim yield text or null>\", \"stereo\": \"<E/Z, R/S, wedge/hash note or null>\"}\n  ],\n  \"yields\": [\"<verbatim yield texts>\"],\n  \"stereoDescriptors\": [\"<stereo descriptors printed in the figure>\"],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- Count a reaction scheme once per distinct arrow/transformation; repeated R-group variants of the\n  same transformation are examples, not new reactions.\n- Markush templates must keep the variable positions as [*:1]-style dummy atoms in SMILES.\n- R-group definitions: copy the table text verbatim when there is a table.\n- Copy conditions and yields verbatim; do not convert units or normalise.\n- List every enumerated example you can read (instanceId as printed, e.g. \"4a\", \"5b\").\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t5-silver-079-022cb07c",
+      "track": "T5"
+    }
+  ],
+  "track": "T5"
+}

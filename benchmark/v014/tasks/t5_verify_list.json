@@ -1,0 +1,149 @@
+{
+  "figures": [
+    {
+      "figureId": "01e07d9e",
+      "imagePath": "benchmark/fixtures/rxnminer-silver-v012/images/01e07d9e.jpg",
+      "imageSha256": "ed03222291b09ce703fb3cc98ba8e4d41306826e6f07bc9af75ebdad12e4b1e3",
+      "taskId": "t5-silver-075-01e07d9e"
+    },
+    {
+      "figureId": "019d6770",
+      "imagePath": "benchmark/fixtures/rxnminer-silver-v012/images/019d6770.jpg",
+      "imageSha256": "873b4d75bc689581d9f4c6778879671d4ec3e8c214eeb9e50566aee92d6e17fd",
+      "taskId": "t5-silver-025-019d6770"
+    },
+    {
+      "figureId": "0043840e",
+      "imagePath": "benchmark/fixtures/rxnminer-silver-v012/images/0043840e.jpg",
+      "imageSha256": "b9fbd95d31a9eb0c88750faec4ca93a284f203d43d0af8379a900bec073029d0",
+      "taskId": "t5-silver-043-0043840e"
+    },
+    {
+      "figureId": "0311d91d",
+      "imagePath": "benchmark/fixtures/rxnminer-silver-v012/images/0311d91d.jpg",
+      "imageSha256": "6b0386e3d96183ba558d00c3f281cd266cd91fa0be8b15b92bf11fea27644a49",
+      "taskId": "t5-silver-045-0311d91d"
+    },
+    {
+      "figureId": "003fb617",
+      "imagePath": "benchmark/fixtures/rxnminer-silver-v012/images/003fb617.jpg",
+      "imageSha256": "445897bbac79d7d3b1a97f8557b2fc33771ce2e439ec337ca308678498d2f81c",
+      "taskId": "t5-silver-007-003fb617"
+    },
+    {
+      "figureId": "02dd8eb8",
+      "imagePath": "benchmark/fixtures/rxnminer-silver-v012/images/02dd8eb8.jpg",
+      "imageSha256": "14f0c14d4073bed11fb510f9413a0e1d3b0f9c819eea18836291f4d056dc542a",
+      "taskId": "t5-silver-051-02dd8eb8"
+    },
+    {
+      "figureId": "002430a1",
+      "imagePath": "benchmark/fixtures/rxnminer-silver-v012/images/002430a1.jpg",
+      "imageSha256": "06e16273b3ebe34fc416cc9dbd7d854394867c627b756c1668607fe987594190",
+      "taskId": "t5-silver-009-002430a1"
+    },
+    {
+      "figureId": "02d80b2c",
+      "imagePath": "benchmark/fixtures/rxnminer-silver-v012/images/02d80b2c.jpg",
+      "imageSha256": "103081f956d8abef2964e0a7097202671065a32e73fdd8807e236597c786bab2",
+      "taskId": "t5-silver-046-02d80b2c"
+    },
+    {
+      "figureId": "036b3b15",
+      "imagePath": "benchmark/fixtures/rxnminer-silver-v012/images/036b3b15.jpg",
+      "imageSha256": "1d3b25b3c8ff749fe7b727d32875335d833da0ebc2be8d5c85f9c9dc98361121",
+      "taskId": "t5-silver-058-036b3b15"
+    },
+    {
+      "figureId": "022784c2",
+      "imagePath": "benchmark/fixtures/rxnminer-silver-v012/images/022784c2.jpg",
+      "imageSha256": "f077da468b78f8a0b068f9ec7fe58edb1378cb4ecff56d7cd29d273950b51bb0",
+      "taskId": "t5-silver-061-022784c2"
+    },
+    {
+      "figureId": "016ff804",
+      "imagePath": "benchmark/fixtures/rxnminer-silver-v012/images/016ff804.jpg",
+      "imageSha256": "6ade34d166247a69000cf358ea3581a9f1c91c2320fbc546747821758f334b0c",
+      "taskId": "t5-silver-018-016ff804"
+    },
+    {
+      "figureId": "00f8257a",
+      "imagePath": "benchmark/fixtures/rxnminer-silver-v012/images/00f8257a.jpg",
+      "imageSha256": "7c9b003192f950b531aa7a0d891a0fd1fc5a28e3df5a5e8810c176388ed0c736",
+      "taskId": "t5-silver-030-00f8257a"
+    },
+    {
+      "figureId": "00520c38",
+      "imagePath": "benchmark/fixtures/rxnminer-silver-v012/images/00520c38.jpg",
+      "imageSha256": "5759938e5fe30607c2333c6eb37eaa3b5fc23c187cba7cd0f135371526c245b8",
+      "taskId": "t5-silver-031-00520c38"
+    },
+    {
+      "figureId": "0295c709",
+      "imagePath": "benchmark/fixtures/rxnminer-silver-v012/images/0295c709.jpg",
+      "imageSha256": "f5892511586ad9784bf521b8be9465e102150a26fdf714281d38b053183cb9d9",
+      "taskId": "t5-silver-067-0295c709"
+    },
+    {
+      "figureId": "030d055a",
+      "imagePath": "benchmark/fixtures/rxnminer-silver-v012/images/030d055a.jpg",
+      "imageSha256": "37520ca4dbb1f436042dfa0ca2fcfbab15a8c5f01f2529e6d5b028cc96f3322f",
+      "taskId": "t5-silver-068-030d055a"
+    },
+    {
+      "figureId": "02f6a615",
+      "imagePath": "benchmark/fixtures/rxnminer-silver-v012/images/02f6a615.jpg",
+      "imageSha256": "a2ff59b9b12b53520dfc008fb19d31b725211f638a68691920c92886cc839b67",
+      "taskId": "t5-silver-059-02f6a615"
+    },
+    {
+      "figureId": "02e68dd3",
+      "imagePath": "benchmark/fixtures/rxnminer-silver-v012/images/02e68dd3.jpg",
+      "imageSha256": "9a9efc329d5736133d84a31f3053abd7387636afdcacc873978128b6d37c6f09",
+      "taskId": "t5-silver-064-02e68dd3"
+    },
+    {
+      "figureId": "01f61904",
+      "imagePath": "benchmark/fixtures/rxnminer-silver-v012/images/01f61904.jpg",
+      "imageSha256": "aa5197ae965a0ae08c738cb7c8443bf1efd1a8f7d1b643d23a96d3015ee1a165",
+      "taskId": "t5-silver-066-01f61904"
+    },
+    {
+      "figureId": "022e4972",
+      "imagePath": "benchmark/fixtures/rxnminer-silver-v012/images/022e4972.jpg",
+      "imageSha256": "7752863e408bd64882800f616913c0b69080b0123fcadf6be2bc7c4afd6d5bed",
+      "taskId": "t5-silver-069-022e4972"
+    },
+    {
+      "figureId": "0354e0f9",
+      "imagePath": "benchmark/fixtures/rxnminer-silver-v012/images/0354e0f9.jpg",
+      "imageSha256": "cad6b31088b5031004f9870c67f2d4b9150b1166da3657b11930c1b0b1dee1ca",
+      "taskId": "t5-silver-070-0354e0f9"
+    },
+    {
+      "figureId": "00df3d3b",
+      "imagePath": "benchmark/fixtures/rxnminer-silver-v012/images/00df3d3b.jpg",
+      "imageSha256": "c38bdfb2227513977521e00f3d6833840fac617aaa251f511c7cf34fc0241406",
+      "taskId": "t5-silver-034-00df3d3b"
+    },
+    {
+      "figureId": "00461ad9",
+      "imagePath": "benchmark/fixtures/rxnminer-silver-v012/images/00461ad9.jpg",
+      "imageSha256": "c377eef2666d6cd93351fa8f7df02f1b94540d895a523eb6143359ed8740e36c",
+      "taskId": "t5-silver-037-00461ad9"
+    },
+    {
+      "figureId": "00cd556a",
+      "imagePath": "benchmark/fixtures/rxnminer-silver-v012/images/00cd556a.jpg",
+      "imageSha256": "d979d9848eae2d1063c2596c035779c525ba1df035b8ff80c9139ba8078c73e1",
+      "taskId": "t5-silver-042-00cd556a"
+    },
+    {
+      "figureId": "022cb07c",
+      "imagePath": "benchmark/fixtures/rxnminer-silver-v012/images/022cb07c.jpg",
+      "imageSha256": "050f28a45f15fc80c5f8adeb5a288b6e8e4411f14cbce29741c4dc90b4bbf3d1",
+      "taskId": "t5-silver-079-022cb07c"
+    }
+  ],
+  "schemaVersion": "chemex-v014-t5-verify-list/1.0.0"
+}

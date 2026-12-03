@@ -108,3 +108,14 @@ benchmark/fixtures/rxnminer-silver-v012/
 tmp/
 benchmark/fixtures/assoc-v013/
 benchmark/fixtures/assoc-v013/images/
+# Local scratch packages from earlier ChemEx versions (never part of a release)
+.tmp-chemu-*/
+.tmp_chemu*/
+build_chemu_*.py
+build_pkg.py
+build_package.py
+chemu-0*.json
+tmp_chemu*.json
+tmp_out.json
+.tmp_chemu*
+work/

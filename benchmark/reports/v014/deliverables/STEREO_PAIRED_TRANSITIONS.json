@@ -1,0 +1,1884 @@
+{
+  "schemaVersion": "chemex-v014-wave0-stereo-paired-transitions/1.0.0",
+  "generatedAt": "2026-12-03T15:52:43Z",
+  "status": "measured",
+  "question": "Per molecule sample, what changes when the V0.1.3 stereo guard (S03 agreement-gated correction) replaces the paired baseline (S00 recorded V0.1.2 prediction)?",
+  "design": {
+    "paired": "same sampleId in both arms; only samples whose gold reference SMILES is RDKit-parseable",
+    "baselineArm": {
+      "stage": "S00",
+      "definition": "recorded V0.1.2 predictions, no stereo guard"
+    },
+    "treatedArm": {
+      "stage": "S03",
+      "definition": "stereo guard: for each connectivity-preserving conflict with the second model, accept the re-checked answer only when it keeps connectivity and canonicalises exactly to the second model's answer"
+    },
+    "connectivityAwareCorrectness": "connectivity(prediction) == connectivity(gold), non-null (stereo-blind RDKit canonical SMILES)",
+    "stereoAwareCorrectness": "canonical(prediction) == canonical(gold) (stereo-aware RDKit canonical SMILES)",
+    "scoreablePair": "sampleId present in both arms AND goldParseable (gold SMILES parses with RDKit)",
+    "goldUsage": "gold is used only for scoring; it never triggers or gates an accepted correction"
+  },
+  "runIdsAndFiles": {
+    "rawRunId": "v012-molecule-vision-200",
+    "rawRunDirectory": "benchmark/runs/v012-molecule-vision-200",
+    "sourceSamples": {
+      "path": "benchmark/runs/v012-molecule-vision-200/samples.jsonl",
+      "sha256": "4b1972837c5695d1b8f77eab129b370f45252dcffda448467c46769ab7e2f519",
+      "records": 200
+    },
+    "rawPerSampleDirectory": {
+      "path": "benchmark/runs/v012-molecule-vision-200/raw",
+      "files": 200
+    },
+    "recordedRunScores": {
+      "path": "benchmark/runs/v012-molecule-vision-200/scores.json",
+      "sha256": "a08f4bcea35ee1432467c094ec977801cda71714c0abbfe8afdb319c16a4f71f"
+    },
+    "ablationReport": {
+      "path": "benchmark/reports/v013/stereo/STEREO_ABLATION.json",
+      "sha256": "7460edc9e4a8146798d070c8b0401426590530f98d80c6d990dc81dc41a41c18"
+    },
+    "o04Summary": {
+      "path": "benchmark/reports/v013/stereo/O04_SUMMARY.json",
+      "sha256": "5b807c13e63bf476022e263eb0f9bc4b2d0543fac3cac59601ad1f88a0d04d77"
+    },
+    "split": {
+      "path": "benchmark/reports/v013/stereo/SPLIT.json",
+      "sha256": "621f2c7800d827d5a10dd6cb9a258e37011fea75707cd0c703db0f2679b506cf",
+      "sourceSha256CitedBySplit": "4b1972837c5695d1b8f77eab129b370f45252dcffda448467c46769ab7e2f519",
+      "sourceSha256Matches": true
+    },
+    "leadT3Denominators": {
+      "path": "benchmark/reports/v013/stereo/lead_t3_denominators.json",
+      "sha256": "822da38c5da796cece7302076f1492140ea168c5309a6b73bcc3c3f03bf414c6"
+    },
+    "reconstructionInputs": {
+      "s00": "samples.jsonl field predictedSmiles",
+      "s02SecondOpinionCalls": {
+        "path": "tmp/v013-stereo/cache",
+        "pattern": "*__claude-haiku-5-5__second.json",
+        "files": 200
+      },
+      "s03StereoRecheckCalls": {
+        "path": "tmp/v013-stereo/cache",
+        "pattern": "*__gemini-4-argon__stereo.json",
+        "files": 26
+      }
+    },
+    "reconstructionRule": "replayed benchmark/v013/stereo/run_stereo_ablation.py stage_split(): S02 conflict = second opinion parses, keeps the base connectivity and differs from the base canonical SMILES; S03 replaces the base prediction only when the cached stereo re-check parses, keeps connectivity and canonicalises exactly to the second opinion"
+  },
+  "validation": {
+    "ablationAggregates": {
+      "dev": {
+        "S00": {
+          "match": true,
+          "checks": {
+            "samples": {
+              "recomputed": 60,
+              "reported": 60,
+              "match": true
+            },
+            "goldParseable": {
+              "recomputed": 54,
+              "reported": 54,
+              "match": true
+            },
+            "connectivityMatched": {
+              "recomputed": 51,
+              "reported": 51,
+              "match": true
+            },
+            "stereoMatched": {
+              "recomputed": 45,
+              "reported": 45,
+              "match": true
+            },
+            "connectivityExactMatch": {
+              "recomputed": 0.9444444444444444,
+              "reported": 0.9444444444444444,
+              "match": true
+            },
+            "stereoAwareExactMatch": {
+              "recomputed": 0.8333333333333334,
+              "reported": 0.8333333333333334,
+              "match": true
+            },
+            "connectivityEndToEnd": {
+              "recomputed": 0.85,
+              "reported": 0.85,
+              "match": true
+            },
+            "stereoEndToEnd": {
+              "recomputed": 0.75,
+              "reported": 0.75,
+              "match": true
+            },
+            "invalidSmiles": {
+              "recomputed": 2,
+              "reported": 2,
+              "match": true
+            },
+            "invalidSmilesRate": {
+              "recomputed": 0.03333333333333333,
+              "reported": 0.03333333333333333,
+              "match": true
+            }
+          }
+        },
+        "S01": {
+          "match": true,
+          "checks": {
+            "flaggedForReview": {
+              "recomputed": 14,
+              "reported": 14,
+              "match": true
+            },
+            "flaggedIds": {
+              "recomputed": [
+                "ACS-0009",
+                "ACS-0022",
+                "ACS-0036",
+                "ACS-0041",
+                "ACS-0042",
+                "ACS-0046",
+                "ACS-0062",
+                "ACS-0068",
+                "CLEF-0003",
+                "CLEF-0019",
+                "CLEF-0048",
+                "JPO-0016",
+                "JPO-0017",
+                "JPO-0031"
+              ],
+              "reported": [
+                "ACS-0009",
+                "ACS-0022",
+                "ACS-0036",
+                "ACS-0041",
+                "ACS-0042",
+                "ACS-0046",
+                "ACS-0062",
+                "ACS-0068",
+                "CLEF-0003",
+                "CLEF-0019",
+                "CLEF-0048",
+                "JPO-0016",
+                "JPO-0017",
+                "JPO-0031"
+              ],
+              "match": true
+            }
+          }
+        },
+        "S02": {
+          "match": true,
+          "checks": {
+            "secondModelAnswers": {
+              "recomputed": 45,
+              "reported": 45,
+              "match": true
+            },
+            "conflicts": {
+              "recomputed": 5,
+              "reported": 5,
+              "match": true
+            },
+            "conflictIds": {
+              "recomputed": [
+                "ACS-0010",
+                "ACS-0061",
+                "ACS-0078",
+                "CLEF-0019",
+                "JPO-0017"
+              ],
+              "reported": [
+                "ACS-0010",
+                "ACS-0061",
+                "ACS-0078",
+                "CLEF-0019",
+                "JPO-0017"
+              ],
+              "match": true
+            }
+          }
+        },
+        "N01": {
+          "match": true,
+          "checks": {
+            "samples": {
+              "recomputed": 60,
+              "reported": 60,
+              "match": true
+            },
+            "goldParseable": {
+              "recomputed": 54,
+              "reported": 54,
+              "match": true
+            },
+            "connectivityMatched": {
+              "recomputed": 51,
+              "reported": 51,
+              "match": true
+            },
+            "stereoMatched": {
+              "recomputed": 44,
+              "reported": 44,
+              "match": true
+            },
+            "connectivityExactMatch": {
+              "recomputed": 0.9444444444444444,
+              "reported": 0.9444444444444444,
+              "match": true
+            },
+            "stereoAwareExactMatch": {
+              "recomputed": 0.8148148148148148,
+              "reported": 0.8148148148148148,
+              "match": true
+            },
+            "connectivityEndToEnd": {
+              "recomputed": 0.85,
+              "reported": 0.85,
+              "match": true
+            },
+            "stereoEndToEnd": {
+              "recomputed": 0.7333333333333333,
+              "reported": 0.7333333333333333,
+              "match": true
+            },
+            "invalidSmiles": {
+              "recomputed": 2,
+              "reported": 2,
+              "match": true
+            },
+            "invalidSmilesRate": {
+              "recomputed": 0.03333333333333333,
+              "reported": 0.03333333333333333,
+              "match": true
+            }
+          }
+        },
+        "S03": {
+          "match": true,
+          "checks": {
+            "conflictsRechecked": {
+              "recomputed": 5,
+              "reported": 5,
+              "match": true
+            },
+            "acceptedOnAgreement": {
+              "recomputed": 2,
+              "reported": 2,
+              "match": true
+            },
+            "acceptedIds": {
+              "recomputed": [
+                "ACS-0061",
+                "ACS-0078"
+              ],
+              "reported": [
+                "ACS-0061",
+                "ACS-0078"
+              ],
+              "match": true
+            },
+            "samples": {
+              "recomputed": 60,
+              "reported": 60,
+              "match": true
+            },
+            "goldParseable": {
+              "recomputed": 54,
+              "reported": 54,
+              "match": true
+            },
+            "connectivityMatched": {
+              "recomputed": 51,
+              "reported": 51,
+              "match": true
+            },
+            "stereoMatched": {
+              "recomputed": 46,
+              "reported": 46,
+              "match": true
+            },
+            "connectivityExactMatch": {
+              "recomputed": 0.9444444444444444,
+              "reported": 0.9444444444444444,
+              "match": true
+            },
+            "stereoAwareExactMatch": {
+              "recomputed": 0.8518518518518519,
+              "reported": 0.8518518518518519,
+              "match": true
+            },
+            "connectivityEndToEnd": {
+              "recomputed": 0.85,
+              "reported": 0.85,
+              "match": true
+            },
+            "stereoEndToEnd": {
+              "recomputed": 0.7666666666666667,
+              "reported": 0.7666666666666667,
+              "match": true
+            },
+            "invalidSmiles": {
+              "recomputed": 2,
+              "reported": 2,
+              "match": true
+            },
+            "invalidSmilesRate": {
+              "recomputed": 0.03333333333333333,
+              "reported": 0.03333333333333333,
+              "match": true
+            }
+          }
+        }
+      },
+      "holdout": {
+        "S00": {
+          "match": true,
+          "checks": {
+            "samples": {
+              "recomputed": 140,
+              "reported": 140,
+              "match": true
+            },
+            "goldParseable": {
+              "recomputed": 130,
+              "reported": 130,
+              "match": true
+            },
+            "connectivityMatched": {
+              "recomputed": 117,
+              "reported": 117,
+              "match": true
+            },
+            "stereoMatched": {
+              "recomputed": 101,
+              "reported": 101,
+              "match": true
+            },
+            "connectivityExactMatch": {
+              "recomputed": 0.9,
+              "reported": 0.9,
+              "match": true
+            },
+            "stereoAwareExactMatch": {
+              "recomputed": 0.7769230769230769,
+              "reported": 0.7769230769230769,
+              "match": true
+            },
+            "connectivityEndToEnd": {
+              "recomputed": 0.8357142857142857,
+              "reported": 0.8357142857142857,
+              "match": true
+            },
+            "stereoEndToEnd": {
+              "recomputed": 0.7214285714285714,
+              "reported": 0.7214285714285714,
+              "match": true
+            },
+            "invalidSmiles": {
+              "recomputed": 1,
+              "reported": 1,
+              "match": true
+            },
+            "invalidSmilesRate": {
+              "recomputed": 0.007142857142857143,
+              "reported": 0.007142857142857143,
+              "match": true
+            }
+          }
+        },
+        "S01": {
+          "match": true,
+          "checks": {
+            "flaggedForReview": {
+              "recomputed": 30,
+              "reported": 30,
+              "match": true
+            },
+            "flaggedIds": {
+              "recomputed": [
+                "ACS-0020",
+                "ACS-0023",
+                "ACS-0043",
+                "ACS-0049",
+                "ACS-0064",
+                "ACS-0071",
+                "ACS-0079",
+                "CLEF-0008",
+                "CLEF-0013",
+                "CLEF-0021",
+                "CLEF-0023",
+                "CLEF-0039",
+                "CLEF-0041",
+                "CLEF-0045",
+                "CLEF-0052",
+                "CLEF-0054",
+                "JPO-0005",
+                "JPO-0007",
+                "JPO-0011",
+                "JPO-0012",
+                "JPO-0015",
+                "JPO-0019",
+                "JPO-0026",
+                "JPO-0032",
+                "JPO-0035",
+                "JPO-0037",
+                "JPO-0046",
+                "JPO-0051",
+                "JPO-0056",
+                "JPO-0057"
+              ],
+              "reported": [
+                "ACS-0020",
+                "ACS-0023",
+                "ACS-0043",
+                "ACS-0049",
+                "ACS-0064",
+                "ACS-0071",
+                "ACS-0079",
+                "CLEF-0008",
+                "CLEF-0013",
+                "CLEF-0021",
+                "CLEF-0023",
+                "CLEF-0039",
+                "CLEF-0041",
+                "CLEF-0045",
+                "CLEF-0052",
+                "CLEF-0054",
+                "JPO-0005",
+                "JPO-0007",
+                "JPO-0011",
+                "JPO-0012",
+                "JPO-0015",
+                "JPO-0019",
+                "JPO-0026",
+                "JPO-0032",
+                "JPO-0035",
+                "JPO-0037",
+                "JPO-0046",
+                "JPO-0051",
+                "JPO-0056",
+                "JPO-0057"
+              ],
+              "match": true
+            }
+          }
+        },
+        "S02": {
+          "match": true,
+          "checks": {
+            "secondModelAnswers": {
+              "recomputed": 107,
+              "reported": 107,
+              "match": true
+            },
+            "conflicts": {
+              "recomputed": 9,
+              "reported": 9,
+              "match": true
+            },
+            "conflictIds": {
+              "recomputed": [
+                "ACS-0044",
+                "ACS-0051",
+                "ACS-0052",
+                "ACS-0054",
+                "ACS-0059",
+                "CLEF-0032",
+                "CLEF-0041",
+                "JPO-0015",
+                "JPO-0033"
+              ],
+              "reported": [
+                "ACS-0044",
+                "ACS-0051",
+                "ACS-0052",
+                "ACS-0054",
+                "ACS-0059",
+                "CLEF-0032",
+                "CLEF-0041",
+                "JPO-0015",
+                "JPO-0033"
+              ],
+              "match": true
+            }
+          }
+        },
+        "N01": {
+          "match": true,
+          "checks": {
+            "samples": {
+              "recomputed": 140,
+              "reported": 140,
+              "match": true
+            },
+            "goldParseable": {
+              "recomputed": 130,
+              "reported": 130,
+              "match": true
+            },
+            "connectivityMatched": {
+              "recomputed": 117,
+              "reported": 117,
+              "match": true
+            },
+            "stereoMatched": {
+              "recomputed": 104,
+              "reported": 104,
+              "match": true
+            },
+            "connectivityExactMatch": {
+              "recomputed": 0.9,
+              "reported": 0.9,
+              "match": true
+            },
+            "stereoAwareExactMatch": {
+              "recomputed": 0.8,
+              "reported": 0.8,
+              "match": true
+            },
+            "connectivityEndToEnd": {
+              "recomputed": 0.8357142857142857,
+              "reported": 0.8357142857142857,
+              "match": true
+            },
+            "stereoEndToEnd": {
+              "recomputed": 0.7428571428571429,
+              "reported": 0.7428571428571429,
+              "match": true
+            },
+            "invalidSmiles": {
+              "recomputed": 1,
+              "reported": 1,
+              "match": true
+            },
+            "invalidSmilesRate": {
+              "recomputed": 0.007142857142857143,
+              "reported": 0.007142857142857143,
+              "match": true
+            }
+          }
+        },
+        "S03": {
+          "match": true,
+          "checks": {
+            "conflictsRechecked": {
+              "recomputed": 9,
+              "reported": 9,
+              "match": true
+            },
+            "acceptedOnAgreement": {
+              "recomputed": 5,
+              "reported": 5,
+              "match": true
+            },
+            "acceptedIds": {
+              "recomputed": [
+                "ACS-0051",
+                "ACS-0052",
+                "CLEF-0032",
+                "CLEF-0041",
+                "JPO-0033"
+              ],
+              "reported": [
+                "ACS-0051",
+                "ACS-0052",
+                "CLEF-0032",
+                "CLEF-0041",
+                "JPO-0033"
+              ],
+              "match": true
+            },
+            "samples": {
+              "recomputed": 140,
+              "reported": 140,
+              "match": true
+            },
+            "goldParseable": {
+              "recomputed": 130,
+              "reported": 130,
+              "match": true
+            },
+            "connectivityMatched": {
+              "recomputed": 117,
+              "reported": 117,
+              "match": true
+            },
+            "stereoMatched": {
+              "recomputed": 104,
+              "reported": 104,
+              "match": true
+            },
+            "connectivityExactMatch": {
+              "recomputed": 0.9,
+              "reported": 0.9,
+              "match": true
+            },
+            "stereoAwareExactMatch": {
+              "recomputed": 0.8,
+              "reported": 0.8,
+              "match": true
+            },
+            "connectivityEndToEnd": {
+              "recomputed": 0.8357142857142857,
+              "reported": 0.8357142857142857,
+              "match": true
+            },
+            "stereoEndToEnd": {
+              "recomputed": 0.7428571428571429,
+              "reported": 0.7428571428571429,
+              "match": true
+            },
+            "invalidSmiles": {
+              "recomputed": 1,
+              "reported": 1,
+              "match": true
+            },
+            "invalidSmilesRate": {
+              "recomputed": 0.007142857142857143,
+              "reported": 0.007142857142857143,
+              "match": true
+            }
+          }
+        }
+      }
+    },
+    "o04SummaryMetrics": {
+      "stereoFixed": {
+        "recomputed": 4,
+        "reported": 4,
+        "match": true
+      },
+      "stereoDelta": {
+        "recomputed": 0.021739130434782608,
+        "reported": 0.021739130434782608,
+        "match": true
+      },
+      "baselineStereoAwareExactMatch": {
+        "recomputed": 0.7934782608695652,
+        "reported": 0.7934782608695652,
+        "match": true
+      },
+      "stereoAwareExactMatch": {
+        "recomputed": 0.8152173913043478,
+        "reported": 0.8152173913043478,
+        "match": true
+      },
+      "baselineConnectivityExactMatch": {
+        "recomputed": 0.9130434782608695,
+        "reported": 0.9130434782608695,
+        "match": true
+      },
+      "connectivityExactMatch": {
+        "recomputed": 0.9130434782608695,
+        "reported": 0.9130434782608695,
+        "match": true
+      }
+    },
+    "reportedAcceptedIds": {
+      "dev": [
+        "ACS-0061",
+        "ACS-0078"
+      ],
+      "holdout": [
+        "ACS-0051",
+        "ACS-0052",
+        "CLEF-0032",
+        "CLEF-0041",
+        "JPO-0033"
+      ]
+    },
+    "recomputedAcceptedIds": {
+      "dev": [
+        "ACS-0061",
+        "ACS-0078"
+      ],
+      "holdout": [
+        "ACS-0051",
+        "ACS-0052",
+        "CLEF-0032",
+        "CLEF-0041",
+        "JPO-0033"
+      ]
+    },
+    "recomputedStages": {
+      "dev": {
+        "S00": {
+          "samples": 60,
+          "goldParseable": 54,
+          "connectivityMatched": 51,
+          "stereoMatched": 45,
+          "connectivityExactMatch": 0.9444444444444444,
+          "stereoAwareExactMatch": 0.8333333333333334,
+          "connectivityEndToEnd": 0.85,
+          "stereoEndToEnd": 0.75,
+          "invalidSmiles": 2,
+          "invalidSmilesRate": 0.03333333333333333
+        },
+        "S01": {
+          "flaggedForReview": 14,
+          "flaggedIds": [
+            "ACS-0009",
+            "ACS-0022",
+            "ACS-0036",
+            "ACS-0041",
+            "ACS-0042",
+            "ACS-0046",
+            "ACS-0062",
+            "ACS-0068",
+            "CLEF-0003",
+            "CLEF-0019",
+            "CLEF-0048",
+            "JPO-0016",
+            "JPO-0017",
+            "JPO-0031"
+          ]
+        },
+        "S02": {
+          "secondModelAnswers": 45,
+          "conflicts": 5,
+          "conflictIds": [
+            "ACS-0010",
+            "ACS-0061",
+            "ACS-0078",
+            "CLEF-0019",
+            "JPO-0017"
+          ]
+        },
+        "N01": {
+          "samples": 60,
+          "goldParseable": 54,
+          "connectivityMatched": 51,
+          "stereoMatched": 44,
+          "connectivityExactMatch": 0.9444444444444444,
+          "stereoAwareExactMatch": 0.8148148148148148,
+          "connectivityEndToEnd": 0.85,
+          "stereoEndToEnd": 0.7333333333333333,
+          "invalidSmiles": 2,
+          "invalidSmilesRate": 0.03333333333333333
+        },
+        "S03": {
+          "conflictsRechecked": 5,
+          "acceptedOnAgreement": 2,
+          "acceptedIds": [
+            "ACS-0061",
+            "ACS-0078"
+          ],
+          "samples": 60,
+          "goldParseable": 54,
+          "connectivityMatched": 51,
+          "stereoMatched": 46,
+          "connectivityExactMatch": 0.9444444444444444,
+          "stereoAwareExactMatch": 0.8518518518518519,
+          "connectivityEndToEnd": 0.85,
+          "stereoEndToEnd": 0.7666666666666667,
+          "invalidSmiles": 2,
+          "invalidSmilesRate": 0.03333333333333333
+        },
+        "split": "dev"
+      },
+      "holdout": {
+        "S00": {
+          "samples": 140,
+          "goldParseable": 130,
+          "connectivityMatched": 117,
+          "stereoMatched": 101,
+          "connectivityExactMatch": 0.9,
+          "stereoAwareExactMatch": 0.7769230769230769,
+          "connectivityEndToEnd": 0.8357142857142857,
+          "stereoEndToEnd": 0.7214285714285714,
+          "invalidSmiles": 1,
+          "invalidSmilesRate": 0.007142857142857143
+        },
+        "S01": {
+          "flaggedForReview": 30,
+          "flaggedIds": [
+            "ACS-0020",
+            "ACS-0023",
+            "ACS-0043",
+            "ACS-0049",
+            "ACS-0064",
+            "ACS-0071",
+            "ACS-0079",
+            "CLEF-0008",
+            "CLEF-0013",
+            "CLEF-0021",
+            "CLEF-0023",
+            "CLEF-0039",
+            "CLEF-0041",
+            "CLEF-0045",
+            "CLEF-0052",
+            "CLEF-0054",
+            "JPO-0005",
+            "JPO-0007",
+            "JPO-0011",
+            "JPO-0012",
+            "JPO-0015",
+            "JPO-0019",
+            "JPO-0026",
+            "JPO-0032",
+            "JPO-0035",
+            "JPO-0037",
+            "JPO-0046",
+            "JPO-0051",
+            "JPO-0056",
+            "JPO-0057"
+          ]
+        },
+        "S02": {
+          "secondModelAnswers": 107,
+          "conflicts": 9,
+          "conflictIds": [
+            "ACS-0044",
+            "ACS-0051",
+            "ACS-0052",
+            "ACS-0054",
+            "ACS-0059",
+            "CLEF-0032",
+            "CLEF-0041",
+            "JPO-0015",
+            "JPO-0033"
+          ]
+        },
+        "N01": {
+          "samples": 140,
+          "goldParseable": 130,
+          "connectivityMatched": 117,
+          "stereoMatched": 104,
+          "connectivityExactMatch": 0.9,
+          "stereoAwareExactMatch": 0.8,
+          "connectivityEndToEnd": 0.8357142857142857,
+          "stereoEndToEnd": 0.7428571428571429,
+          "invalidSmiles": 1,
+          "invalidSmilesRate": 0.007142857142857143
+        },
+        "S03": {
+          "conflictsRechecked": 9,
+          "acceptedOnAgreement": 5,
+          "acceptedIds": [
+            "ACS-0051",
+            "ACS-0052",
+            "CLEF-0032",
+            "CLEF-0041",
+            "JPO-0033"
+          ],
+          "samples": 140,
+          "goldParseable": 130,
+          "connectivityMatched": 117,
+          "stereoMatched": 104,
+          "connectivityExactMatch": 0.9,
+          "stereoAwareExactMatch": 0.8,
+          "connectivityEndToEnd": 0.8357142857142857,
+          "stereoEndToEnd": 0.7428571428571429,
+          "invalidSmiles": 1,
+          "invalidSmilesRate": 0.007142857142857143
+        },
+        "split": "holdout"
+      }
+    },
+    "consistencyIssues": []
+  },
+  "denominators": {
+    "attemptedSamples": 200,
+    "scoreablePairs": 184,
+    "scoreablePairsBySplit": {
+      "dev": 54,
+      "holdout": 130
+    },
+    "notScoreableGoldUnparseable": 16,
+    "notScoreableIds": [
+      "ACS-0000",
+      "ACS-0008",
+      "ACS-0020",
+      "ACS-0031",
+      "ACS-0032",
+      "ACS-0033",
+      "ACS-0036",
+      "ACS-0041",
+      "ACS-0050",
+      "ACS-0055",
+      "ACS-0062",
+      "ACS-0063",
+      "ACS-0065",
+      "ACS-0066",
+      "CLEF-0007",
+      "CLEF-0055"
+    ],
+    "excludedFromTransitions": "samples whose gold SMILES does not parse are excluded from BOTH arms",
+    "baselineInvalidPredictions": 3,
+    "treatedInvalidPredictions": 3,
+    "reportedEndToEndDenominator": 200,
+    "reportedScoreableOnlyDenominator": 184
+  },
+  "pairedTransitions": {
+    "overall": {
+      "connectivityAware": {
+        "counts": {
+          "correct_to_wrong": 0,
+          "wrong_to_correct": 0,
+          "stable_correct": 168,
+          "stable_wrong": 16
+        },
+        "sampleIds": {
+          "correct_to_wrong": [],
+          "wrong_to_correct": [],
+          "stable_correct": [
+            "ACS-0001",
+            "ACS-0002",
+            "ACS-0006",
+            "ACS-0009",
+            "ACS-0010",
+            "ACS-0012",
+            "ACS-0013",
+            "ACS-0015",
+            "ACS-0022",
+            "ACS-0029",
+            "ACS-0038",
+            "ACS-0040",
+            "ACS-0042",
+            "ACS-0046",
+            "ACS-0048",
+            "ACS-0053",
+            "ACS-0058",
+            "ACS-0061",
+            "ACS-0068",
+            "ACS-0073",
+            "ACS-0076",
+            "CLEF-0002",
+            "CLEF-0003",
+            "CLEF-0006",
+            "CLEF-0018",
+            "CLEF-0019",
+            "CLEF-0020",
+            "CLEF-0024",
+            "CLEF-0025",
+            "CLEF-0026",
+            "CLEF-0028",
+            "CLEF-0036",
+            "CLEF-0046",
+            "CLEF-0047",
+            "CLEF-0048",
+            "CLEF-0050",
+            "CLEF-0059",
+            "JPO-0002",
+            "JPO-0006",
+            "JPO-0013",
+            "JPO-0014",
+            "JPO-0016",
+            "JPO-0017",
+            "JPO-0023",
+            "JPO-0025",
+            "JPO-0028",
+            "JPO-0029",
+            "JPO-0031",
+            "JPO-0038",
+            "JPO-0050",
+            "JPO-0054",
+            "ACS-0003",
+            "ACS-0004",
+            "ACS-0005",
+            "ACS-0007",
+            "ACS-0011",
+            "ACS-0014",
+            "ACS-0016",
+            "ACS-0017",
+            "ACS-0018",
+            "ACS-0019",
+            "ACS-0021",
+            "ACS-0023",
+            "ACS-0024",
+            "ACS-0025",
+            "ACS-0026",
+            "ACS-0027",
+            "ACS-0028",
+            "ACS-0030",
+            "ACS-0034",
+            "ACS-0035",
+            "ACS-0037",
+            "ACS-0043",
+            "ACS-0044",
+            "ACS-0045",
+            "ACS-0047",
+            "ACS-0049",
+            "ACS-0051",
+            "ACS-0052",
+            "ACS-0054",
+            "ACS-0056",
+            "ACS-0057",
+            "ACS-0059",
+            "ACS-0060",
+            "ACS-0064",
+            "ACS-0067",
+            "ACS-0069",
+            "ACS-0070",
+            "ACS-0071",
+            "ACS-0072",
+            "ACS-0075",
+            "ACS-0077",
+            "ACS-0079",
+            "CLEF-0000",
+            "CLEF-0001",
+            "CLEF-0004",
+            "CLEF-0005",
+            "CLEF-0008",
+            "CLEF-0009",
+            "CLEF-0010",
+            "CLEF-0011",
+            "CLEF-0015",
+            "CLEF-0017",
+            "CLEF-0022",
+            "CLEF-0023",
+            "CLEF-0027",
+            "CLEF-0029",
+            "CLEF-0030",
+            "CLEF-0031",
+            "CLEF-0032",
+            "CLEF-0033",
+            "CLEF-0034",
+            "CLEF-0035",
+            "CLEF-0037",
+            "CLEF-0038",
+            "CLEF-0040",
+            "CLEF-0041",
+            "CLEF-0042",
+            "CLEF-0043",
+            "CLEF-0044",
+            "CLEF-0045",
+            "CLEF-0049",
+            "CLEF-0051",
+            "CLEF-0052",
+            "CLEF-0054",
+            "CLEF-0056",
+            "CLEF-0057",
+            "CLEF-0058",
+            "JPO-0000",
+            "JPO-0003",
+            "JPO-0004",
+            "JPO-0005",
+            "JPO-0007",
+            "JPO-0008",
+            "JPO-0009",
+            "JPO-0010",
+            "JPO-0011",
+            "JPO-0012",
+            "JPO-0015",
+            "JPO-0018",
+            "JPO-0019",
+            "JPO-0020",
+            "JPO-0021",
+            "JPO-0022",
+            "JPO-0024",
+            "JPO-0026",
+            "JPO-0027",
+            "JPO-0030",
+            "JPO-0033",
+            "JPO-0034",
+            "JPO-0039",
+            "JPO-0040",
+            "JPO-0041",
+            "JPO-0042",
+            "JPO-0043",
+            "JPO-0045",
+            "JPO-0046",
+            "JPO-0047",
+            "JPO-0048",
+            "JPO-0049",
+            "JPO-0051",
+            "JPO-0052",
+            "JPO-0053",
+            "JPO-0055",
+            "JPO-0056",
+            "JPO-0057",
+            "JPO-0058",
+            "JPO-0059"
+          ],
+          "stable_wrong": [
+            "ACS-0078",
+            "CLEF-0016",
+            "JPO-0036",
+            "ACS-0039",
+            "ACS-0074",
+            "CLEF-0012",
+            "CLEF-0013",
+            "CLEF-0014",
+            "CLEF-0021",
+            "CLEF-0039",
+            "CLEF-0053",
+            "JPO-0001",
+            "JPO-0032",
+            "JPO-0035",
+            "JPO-0037",
+            "JPO-0044"
+          ]
+        },
+        "fixed": 0,
+        "broken": 0,
+        "netChange": 0
+      },
+      "stereoAware": {
+        "counts": {
+          "correct_to_wrong": 1,
+          "wrong_to_correct": 5,
+          "stable_correct": 145,
+          "stable_wrong": 33
+        },
+        "sampleIds": {
+          "correct_to_wrong": [
+            "ACS-0052"
+          ],
+          "wrong_to_correct": [
+            "ACS-0061",
+            "ACS-0051",
+            "CLEF-0032",
+            "CLEF-0041",
+            "JPO-0033"
+          ],
+          "stable_correct": [
+            "ACS-0001",
+            "ACS-0002",
+            "ACS-0006",
+            "ACS-0009",
+            "ACS-0010",
+            "ACS-0012",
+            "ACS-0013",
+            "ACS-0015",
+            "ACS-0022",
+            "ACS-0029",
+            "ACS-0038",
+            "ACS-0046",
+            "ACS-0048",
+            "ACS-0053",
+            "ACS-0058",
+            "ACS-0068",
+            "ACS-0076",
+            "CLEF-0002",
+            "CLEF-0003",
+            "CLEF-0006",
+            "CLEF-0018",
+            "CLEF-0020",
+            "CLEF-0024",
+            "CLEF-0025",
+            "CLEF-0026",
+            "CLEF-0028",
+            "CLEF-0036",
+            "CLEF-0046",
+            "CLEF-0047",
+            "CLEF-0050",
+            "CLEF-0059",
+            "JPO-0002",
+            "JPO-0006",
+            "JPO-0013",
+            "JPO-0014",
+            "JPO-0016",
+            "JPO-0017",
+            "JPO-0023",
+            "JPO-0025",
+            "JPO-0028",
+            "JPO-0029",
+            "JPO-0031",
+            "JPO-0038",
+            "JPO-0050",
+            "JPO-0054",
+            "ACS-0003",
+            "ACS-0004",
+            "ACS-0005",
+            "ACS-0007",
+            "ACS-0011",
+            "ACS-0014",
+            "ACS-0016",
+            "ACS-0018",
+            "ACS-0019",
+            "ACS-0021",
+            "ACS-0023",
+            "ACS-0024",
+            "ACS-0025",
+            "ACS-0026",
+            "ACS-0027",
+            "ACS-0028",
+            "ACS-0030",
+            "ACS-0034",
+            "ACS-0035",
+            "ACS-0037",
+            "ACS-0045",
+            "ACS-0047",
+            "ACS-0049",
+            "ACS-0056",
+            "ACS-0057",
+            "ACS-0060",
+            "ACS-0067",
+            "ACS-0069",
+            "ACS-0070",
+            "ACS-0071",
+            "ACS-0072",
+            "ACS-0075",
+            "ACS-0077",
+            "ACS-0079",
+            "CLEF-0000",
+            "CLEF-0001",
+            "CLEF-0004",
+            "CLEF-0005",
+            "CLEF-0009",
+            "CLEF-0010",
+            "CLEF-0011",
+            "CLEF-0015",
+            "CLEF-0017",
+            "CLEF-0022",
+            "CLEF-0023",
+            "CLEF-0027",
+            "CLEF-0029",
+            "CLEF-0030",
+            "CLEF-0031",
+            "CLEF-0033",
+            "CLEF-0034",
+            "CLEF-0037",
+            "CLEF-0038",
+            "CLEF-0040",
+            "CLEF-0042",
+            "CLEF-0043",
+            "CLEF-0044",
+            "CLEF-0045",
+            "CLEF-0049",
+            "CLEF-0051",
+            "CLEF-0052",
+            "CLEF-0054",
+            "CLEF-0056",
+            "CLEF-0057",
+            "JPO-0000",
+            "JPO-0003",
+            "JPO-0004",
+            "JPO-0007",
+            "JPO-0008",
+            "JPO-0009",
+            "JPO-0010",
+            "JPO-0012",
+            "JPO-0015",
+            "JPO-0018",
+            "JPO-0019",
+            "JPO-0020",
+            "JPO-0021",
+            "JPO-0022",
+            "JPO-0024",
+            "JPO-0026",
+            "JPO-0027",
+            "JPO-0030",
+            "JPO-0034",
+            "JPO-0039",
+            "JPO-0040",
+            "JPO-0041",
+            "JPO-0042",
+            "JPO-0043",
+            "JPO-0045",
+            "JPO-0047",
+            "JPO-0048",
+            "JPO-0049",
+            "JPO-0051",
+            "JPO-0052",
+            "JPO-0053",
+            "JPO-0055",
+            "JPO-0056",
+            "JPO-0057",
+            "JPO-0058",
+            "JPO-0059"
+          ],
+          "stable_wrong": [
+            "ACS-0040",
+            "ACS-0042",
+            "ACS-0073",
+            "ACS-0078",
+            "CLEF-0016",
+            "CLEF-0019",
+            "CLEF-0048",
+            "JPO-0036",
+            "ACS-0017",
+            "ACS-0039",
+            "ACS-0043",
+            "ACS-0044",
+            "ACS-0054",
+            "ACS-0059",
+            "ACS-0064",
+            "ACS-0074",
+            "CLEF-0008",
+            "CLEF-0012",
+            "CLEF-0013",
+            "CLEF-0014",
+            "CLEF-0021",
+            "CLEF-0035",
+            "CLEF-0039",
+            "CLEF-0053",
+            "CLEF-0058",
+            "JPO-0001",
+            "JPO-0005",
+            "JPO-0011",
+            "JPO-0032",
+            "JPO-0035",
+            "JPO-0037",
+            "JPO-0044",
+            "JPO-0046"
+          ]
+        },
+        "fixed": 5,
+        "broken": 1,
+        "netChange": 4
+      }
+    },
+    "bySplit": {
+      "dev": {
+        "connectivityAware": {
+          "counts": {
+            "correct_to_wrong": 0,
+            "wrong_to_correct": 0,
+            "stable_correct": 51,
+            "stable_wrong": 3
+          },
+          "sampleIds": {
+            "correct_to_wrong": [],
+            "wrong_to_correct": [],
+            "stable_correct": [
+              "ACS-0001",
+              "ACS-0002",
+              "ACS-0006",
+              "ACS-0009",
+              "ACS-0010",
+              "ACS-0012",
+              "ACS-0013",
+              "ACS-0015",
+              "ACS-0022",
+              "ACS-0029",
+              "ACS-0038",
+              "ACS-0040",
+              "ACS-0042",
+              "ACS-0046",
+              "ACS-0048",
+              "ACS-0053",
+              "ACS-0058",
+              "ACS-0061",
+              "ACS-0068",
+              "ACS-0073",
+              "ACS-0076",
+              "CLEF-0002",
+              "CLEF-0003",
+              "CLEF-0006",
+              "CLEF-0018",
+              "CLEF-0019",
+              "CLEF-0020",
+              "CLEF-0024",
+              "CLEF-0025",
+              "CLEF-0026",
+              "CLEF-0028",
+              "CLEF-0036",
+              "CLEF-0046",
+              "CLEF-0047",
+              "CLEF-0048",
+              "CLEF-0050",
+              "CLEF-0059",
+              "JPO-0002",
+              "JPO-0006",
+              "JPO-0013",
+              "JPO-0014",
+              "JPO-0016",
+              "JPO-0017",
+              "JPO-0023",
+              "JPO-0025",
+              "JPO-0028",
+              "JPO-0029",
+              "JPO-0031",
+              "JPO-0038",
+              "JPO-0050",
+              "JPO-0054"
+            ],
+            "stable_wrong": [
+              "ACS-0078",
+              "CLEF-0016",
+              "JPO-0036"
+            ]
+          },
+          "fixed": 0,
+          "broken": 0,
+          "netChange": 0
+        },
+        "stereoAware": {
+          "counts": {
+            "correct_to_wrong": 0,
+            "wrong_to_correct": 1,
+            "stable_correct": 45,
+            "stable_wrong": 8
+          },
+          "sampleIds": {
+            "correct_to_wrong": [],
+            "wrong_to_correct": [
+              "ACS-0061"
+            ],
+            "stable_correct": [
+              "ACS-0001",
+              "ACS-0002",
+              "ACS-0006",
+              "ACS-0009",
+              "ACS-0010",
+              "ACS-0012",
+              "ACS-0013",
+              "ACS-0015",
+              "ACS-0022",
+              "ACS-0029",
+              "ACS-0038",
+              "ACS-0046",
+              "ACS-0048",
+              "ACS-0053",
+              "ACS-0058",
+              "ACS-0068",
+              "ACS-0076",
+              "CLEF-0002",
+              "CLEF-0003",
+              "CLEF-0006",
+              "CLEF-0018",
+              "CLEF-0020",
+              "CLEF-0024",
+              "CLEF-0025",
+              "CLEF-0026",
+              "CLEF-0028",
+              "CLEF-0036",
+              "CLEF-0046",
+              "CLEF-0047",
+              "CLEF-0050",
+              "CLEF-0059",
+              "JPO-0002",
+              "JPO-0006",
+              "JPO-0013",
+              "JPO-0014",
+              "JPO-0016",
+              "JPO-0017",
+              "JPO-0023",
+              "JPO-0025",
+              "JPO-0028",
+              "JPO-0029",
+              "JPO-0031",
+              "JPO-0038",
+              "JPO-0050",
+              "JPO-0054"
+            ],
+            "stable_wrong": [
+              "ACS-0040",
+              "ACS-0042",
+              "ACS-0073",
+              "ACS-0078",
+              "CLEF-0016",
+              "CLEF-0019",
+              "CLEF-0048",
+              "JPO-0036"
+            ]
+          },
+          "fixed": 1,
+          "broken": 0,
+          "netChange": 1
+        }
+      },
+      "holdout": {
+        "connectivityAware": {
+          "counts": {
+            "correct_to_wrong": 0,
+            "wrong_to_correct": 0,
+            "stable_correct": 117,
+            "stable_wrong": 13
+          },
+          "sampleIds": {
+            "correct_to_wrong": [],
+            "wrong_to_correct": [],
+            "stable_correct": [
+              "ACS-0003",
+              "ACS-0004",
+              "ACS-0005",
+              "ACS-0007",
+              "ACS-0011",
+              "ACS-0014",
+              "ACS-0016",
+              "ACS-0017",
+              "ACS-0018",
+              "ACS-0019",
+              "ACS-0021",
+              "ACS-0023",
+              "ACS-0024",
+              "ACS-0025",
+              "ACS-0026",
+              "ACS-0027",
+              "ACS-0028",
+              "ACS-0030",
+              "ACS-0034",
+              "ACS-0035",
+              "ACS-0037",
+              "ACS-0043",
+              "ACS-0044",
+              "ACS-0045",
+              "ACS-0047",
+              "ACS-0049",
+              "ACS-0051",
+              "ACS-0052",
+              "ACS-0054",
+              "ACS-0056",
+              "ACS-0057",
+              "ACS-0059",
+              "ACS-0060",
+              "ACS-0064",
+              "ACS-0067",
+              "ACS-0069",
+              "ACS-0070",
+              "ACS-0071",
+              "ACS-0072",
+              "ACS-0075",
+              "ACS-0077",
+              "ACS-0079",
+              "CLEF-0000",
+              "CLEF-0001",
+              "CLEF-0004",
+              "CLEF-0005",
+              "CLEF-0008",
+              "CLEF-0009",
+              "CLEF-0010",
+              "CLEF-0011",
+              "CLEF-0015",
+              "CLEF-0017",
+              "CLEF-0022",
+              "CLEF-0023",
+              "CLEF-0027",
+              "CLEF-0029",
+              "CLEF-0030",
+              "CLEF-0031",
+              "CLEF-0032",
+              "CLEF-0033",
+              "CLEF-0034",
+              "CLEF-0035",
+              "CLEF-0037",
+              "CLEF-0038",
+              "CLEF-0040",
+              "CLEF-0041",
+              "CLEF-0042",
+              "CLEF-0043",
+              "CLEF-0044",
+              "CLEF-0045",
+              "CLEF-0049",
+              "CLEF-0051",
+              "CLEF-0052",
+              "CLEF-0054",
+              "CLEF-0056",
+              "CLEF-0057",
+              "CLEF-0058",
+              "JPO-0000",
+              "JPO-0003",
+              "JPO-0004",
+              "JPO-0005",
+              "JPO-0007",
+              "JPO-0008",
+              "JPO-0009",
+              "JPO-0010",
+              "JPO-0011",
+              "JPO-0012",
+              "JPO-0015",
+              "JPO-0018",
+              "JPO-0019",
+              "JPO-0020",
+              "JPO-0021",
+              "JPO-0022",
+              "JPO-0024",
+              "JPO-0026",
+              "JPO-0027",
+              "JPO-0030",
+              "JPO-0033",
+              "JPO-0034",
+              "JPO-0039",
+              "JPO-0040",
+              "JPO-0041",
+              "JPO-0042",
+              "JPO-0043",
+              "JPO-0045",
+              "JPO-0046",
+              "JPO-0047",
+              "JPO-0048",
+              "JPO-0049",
+              "JPO-0051",
+              "JPO-0052",
+              "JPO-0053",
+              "JPO-0055",
+              "JPO-0056",
+              "JPO-0057",
+              "JPO-0058",
+              "JPO-0059"
+            ],
+            "stable_wrong": [
+              "ACS-0039",
+              "ACS-0074",
+              "CLEF-0012",
+              "CLEF-0013",
+              "CLEF-0014",
+              "CLEF-0021",
+              "CLEF-0039",
+              "CLEF-0053",
+              "JPO-0001",
+              "JPO-0032",
+              "JPO-0035",
+              "JPO-0037",
+              "JPO-0044"
+            ]
+          },
+          "fixed": 0,
+          "broken": 0,
+          "netChange": 0
+        },
+        "stereoAware": {
+          "counts": {
+            "correct_to_wrong": 1,
+            "wrong_to_correct": 4,
+            "stable_correct": 100,
+            "stable_wrong": 25
+          },
+          "sampleIds": {
+            "correct_to_wrong": [
+              "ACS-0052"
+            ],
+            "wrong_to_correct": [
+              "ACS-0051",
+              "CLEF-0032",
+              "CLEF-0041",
+              "JPO-0033"
+            ],
+            "stable_correct": [
+              "ACS-0003",
+              "ACS-0004",
+              "ACS-0005",
+              "ACS-0007",
+              "ACS-0011",
+              "ACS-0014",
+              "ACS-0016",
+              "ACS-0018",
+              "ACS-0019",
+              "ACS-0021",
+              "ACS-0023",
+              "ACS-0024",
+              "ACS-0025",
+              "ACS-0026",
+              "ACS-0027",
+              "ACS-0028",
+              "ACS-0030",
+              "ACS-0034",
+              "ACS-0035",
+              "ACS-0037",
+              "ACS-0045",
+              "ACS-0047",
+              "ACS-0049",
+              "ACS-0056",
+              "ACS-0057",
+              "ACS-0060",
+              "ACS-0067",
+              "ACS-0069",
+              "ACS-0070",
+              "ACS-0071",
+              "ACS-0072",
+              "ACS-0075",
+              "ACS-0077",
+              "ACS-0079",
+              "CLEF-0000",
+              "CLEF-0001",
+              "CLEF-0004",
+              "CLEF-0005",
+              "CLEF-0009",
+              "CLEF-0010",
+              "CLEF-0011",
+              "CLEF-0015",
+              "CLEF-0017",
+              "CLEF-0022",
+              "CLEF-0023",
+              "CLEF-0027",
+              "CLEF-0029",
+              "CLEF-0030",
+              "CLEF-0031",
+              "CLEF-0033",
+              "CLEF-0034",
+              "CLEF-0037",
+              "CLEF-0038",
+              "CLEF-0040",
+              "CLEF-0042",
+              "CLEF-0043",
+              "CLEF-0044",
+              "CLEF-0045",
+              "CLEF-0049",
+              "CLEF-0051",
+              "CLEF-0052",
+              "CLEF-0054",
+              "CLEF-0056",
+              "CLEF-0057",
+              "JPO-0000",
+              "JPO-0003",
+              "JPO-0004",
+              "JPO-0007",
+              "JPO-0008",
+              "JPO-0009",
+              "JPO-0010",
+              "JPO-0012",
+              "JPO-0015",
+              "JPO-0018",
+              "JPO-0019",
+              "JPO-0020",
+              "JPO-0021",
+              "JPO-0022",
+              "JPO-0024",
+              "JPO-0026",
+              "JPO-0027",
+              "JPO-0030",
+              "JPO-0034",
+              "JPO-0039",
+              "JPO-0040",
+              "JPO-0041",
+              "JPO-0042",
+              "JPO-0043",
+              "JPO-0045",
+              "JPO-0047",
+              "JPO-0048",
+              "JPO-0049",
+              "JPO-0051",
+              "JPO-0052",
+              "JPO-0053",
+              "JPO-0055",
+              "JPO-0056",
+              "JPO-0057",
+              "JPO-0058",
+              "JPO-0059"
+            ],
+            "stable_wrong": [
+              "ACS-0017",
+              "ACS-0039",
+              "ACS-0043",
+              "ACS-0044",
+              "ACS-0054",
+              "ACS-0059",
+              "ACS-0064",
+              "ACS-0074",
+              "CLEF-0008",
+              "CLEF-0012",
+              "CLEF-0013",
+              "CLEF-0014",
+              "CLEF-0021",
+              "CLEF-0035",
+              "CLEF-0039",
+              "CLEF-0053",
+              "CLEF-0058",
+              "JPO-0001",
+              "JPO-0005",
+              "JPO-0011",
+              "JPO-0032",
+              "JPO-0035",
+              "JPO-0037",
+              "JPO-0044",
+              "JPO-0046"
+            ]
+          },
+          "fixed": 4,
+          "broken": 1,
+          "netChange": 3
+        }
+      }
+    },
+    "stereoGuardAppliedCount": 7,
+    "stereoGuardApplied": [
+      {
+        "sampleId": "ACS-0061",
+        "split": "dev",
+        "beforeSmiles": "CCOC(=O)/C=C/Oc1ccccc1/C=C(/C)[N+](=O)[O-]",
+        "afterSmiles": "CCOC(=O)/C=C/Oc1ccccc1/C=C(\\C)[N+](=O)[O-]",
+        "stereoCorrectBefore": false,
+        "stereoCorrectAfter": true,
+        "connectivityCorrectBefore": true,
+        "connectivityCorrectAfter": true,
+        "effect": "wrong_to_correct"
+      },
+      {
+        "sampleId": "ACS-0078",
+        "split": "dev",
+        "beforeSmiles": "Cc1ccc(S(=O)(=O)N[C@@H](c2ccccc2)[C@H](C)CO)cc1",
+        "afterSmiles": "Cc1ccc(S(=O)(=O)N[C@H](c2ccccc2)[C@H](C)CO)cc1",
+        "stereoCorrectBefore": false,
+        "stereoCorrectAfter": false,
+        "connectivityCorrectBefore": false,
+        "connectivityCorrectAfter": false,
+        "effect": "accepted_but_still_wrong"
+      },
+      {
+        "sampleId": "ACS-0051",
+        "split": "holdout",
+        "beforeSmiles": "CCOP(=O)(OCC)[C@@]([2H])(N)c1ccccc1",
+        "afterSmiles": "CCOP(=O)(OCC)[C@]([2H])(N)c1ccccc1",
+        "stereoCorrectBefore": false,
+        "stereoCorrectAfter": true,
+        "connectivityCorrectBefore": true,
+        "connectivityCorrectAfter": true,
+        "effect": "wrong_to_correct"
+      },
+      {
+        "sampleId": "ACS-0052",
+        "split": "holdout",
+        "beforeSmiles": "C1CCN(CC1)C[C@H](NCCCN[C@H](CN2CCCCC2)c3ccccc3)c4ccccc4",
+        "afterSmiles": "C1CCN(CC1)C[C@@H](c2ccccc2)NCCCN[C@@H](CN3CCCCC3)c4ccccc4",
+        "stereoCorrectBefore": true,
+        "stereoCorrectAfter": false,
+        "connectivityCorrectBefore": true,
+        "connectivityCorrectAfter": true,
+        "effect": "correct_to_wrong"
+      },
+      {
+        "sampleId": "CLEF-0032",
+        "split": "holdout",
+        "beforeSmiles": "C[C@H](N1CCNCC1)c1ccc(F)cc1",
+        "afterSmiles": "C[C@H](c1ccc(F)cc1)N1CCNCC1",
+        "stereoCorrectBefore": false,
+        "stereoCorrectAfter": true,
+        "connectivityCorrectBefore": true,
+        "connectivityCorrectAfter": true,
+        "effect": "wrong_to_correct"
+      },
+      {
+        "sampleId": "CLEF-0041",
+        "split": "holdout",
+        "beforeSmiles": "O=C(O)c1ccc(CCN2C(=O)CC[C@H]2/C=C/C(O)C2(c3ccc(F)cc3)CCCC2)cc1",
+        "afterSmiles": "O=C(O)c1ccc(CCN2C(=O)CC[C@@H]2/C=C/C(O)C2(c3ccc(F)cc3)CCCC2)cc1",
+        "stereoCorrectBefore": false,
+        "stereoCorrectAfter": true,
+        "connectivityCorrectBefore": true,
+        "connectivityCorrectAfter": true,
+        "effect": "wrong_to_correct"
+      },
+      {
+        "sampleId": "JPO-0033",
+        "split": "holdout",
+        "beforeSmiles": "C(/C=C/c1ccc(Nc2cccc(Cc3cccc(Nc4ccc(/C=C/C=C/c5ccccc5)cc4)c3)c2)cc1)=C/c1ccccc1",
+        "afterSmiles": "c1ccc(/C=C/C=C/c2ccc(Nc3cccc(Cc4cccc(Nc5ccc(/C=C/C=C/c6ccccc6)cc5)c4)c3)cc2)cc1",
+        "stereoCorrectBefore": false,
+        "stereoCorrectAfter": true,
+        "connectivityCorrectBefore": true,
+        "connectivityCorrectAfter": true,
+        "effect": "wrong_to_correct"
+      }
+    ],
+    "fixDefinition": "stereo-aware wrong_to_correct among scoreable pairs",
+    "breakDefinition": "stereo-aware correct_to_wrong among scoreable pairs",
+    "netChangeDefinition": "stereo-aware fixes - breaks (must equal O04 stereoFixed)",
+    "reportedO04StereoFixed": 4,
+    "recomputedO04StereoFixed": 4,
+    "fixCount": 5,
+    "breakCount": 1,
+    "netChange": 4
+  },
+  "evidencePaths": [
+    "benchmark/runs/v012-molecule-vision-200/samples.jsonl",
+    "benchmark/runs/v012-molecule-vision-200/scores.json",
+    "benchmark/reports/v013/stereo/STEREO_ABLATION.json",
+    "benchmark/reports/v013/stereo/O04_SUMMARY.json",
+    "benchmark/reports/v013/stereo/SPLIT.json",
+    "benchmark/reports/v013/stereo/lead_t3_denominators.json",
+    "benchmark/reports/v013/stereo/STEREO_ERROR_REPORT.json",
+    "benchmark/reports/v013/deliverables/STEREO_ERROR_REPORT.json"
+  ],
+  "notes": [
+    "S01/S02/N01 are reported only as validation context; the paired transition deliverable is S03 vs S00.",
+    "The stereo guard only replaces a prediction when connectivity is preserved, so a connectivity-aware transition may only appear if the reconstruction failed its validation; the observed connectivity transitions are reported for exactly that check.",
+    "The 22-sample connectivity-wrong population in the V0.1.2 error report is baseline-only; it is not a transition and is excluded here because those samples are not scoreable as stereo pairs."
+  ]
+}

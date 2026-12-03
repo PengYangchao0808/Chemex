@@ -1627,7 +1627,7 @@ window.__ModuleLoader__.load({
       ],
       "provenance": {
         "modelId": "human-seed-import",
-        "skillVersion": "0.1.0",
+        "skillVersion": "0.1.1",
         "toolVersions": [],
         "generatedToolRefs": [],
         "createdAt": "2026-11-30T00:00:00Z"

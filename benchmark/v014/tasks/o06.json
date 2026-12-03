@@ -1,0 +1,483 @@
+{
+  "composition": {
+    "T1-text": 6,
+    "T3-stereo": 4,
+    "T4": 8,
+    "T5": 6
+  },
+  "generatedAt": "2026-12-03T17:36:35.747542Z",
+  "schemaVersion": "chemex-v014-tasklist/1.0.0",
+  "tasks": [
+    {
+      "inputFiles": [
+        {
+          "dst": "source.txt",
+          "src": "benchmark/fixtures/chemu-v012/source/chemu-0000.txt"
+        }
+      ],
+      "meta": {
+        "goldRef": "benchmark/fixtures/chemu-v012/gold-seed.json",
+        "paperId": "chemu-0000"
+      },
+      "prompt": "You are extracting one reported experiment from the plain-text source ./source.txt in the current\nworking directory.\n\nReturn exactly this JSON object:\n{\n  \"experiments\": [\n    {\"label\": \"<example label>\",\n     \"temperature\": {\"raw\": \"<verbatim>\", \"value\": <number or null>, \"operator\": \"=|<|>|<=\", \"unit\": \"C|K|F|null\"},\n     \"time\": {\"raw\": \"<verbatim>\", \"value\": <number or null>, \"operator\": \"=|<|>|<=\", \"unit\": \"h|min|null\"},\n     \"solvent\": [\"<verbatim solvent>\"],\n     \"product\": \"<verbatim product name>\",\n     \"yield\": {\"raw\": \"<verbatim yield>\", \"value\": <number or null>, \"operator\": \"=|<|>|<=\", \"unit\": \"%|null\"}\n    }\n  ],\n  \"notes\": \"<max 1 sentence>\"\n}\n\nCopy raw text verbatim; never normalise in \"raw\", and never invent a number that is not written.\nIf a field is absent, use null (or [] for solvent).\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t1-chemu-0000",
+      "track": "T1-text"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "source.txt",
+          "src": "benchmark/fixtures/chemu-v012/source/chemu-0001.txt"
+        }
+      ],
+      "meta": {
+        "goldRef": "benchmark/fixtures/chemu-v012/gold-seed.json",
+        "paperId": "chemu-0001"
+      },
+      "prompt": "You are extracting one reported experiment from the plain-text source ./source.txt in the current\nworking directory.\n\nReturn exactly this JSON object:\n{\n  \"experiments\": [\n    {\"label\": \"<example label>\",\n     \"temperature\": {\"raw\": \"<verbatim>\", \"value\": <number or null>, \"operator\": \"=|<|>|<=\", \"unit\": \"C|K|F|null\"},\n     \"time\": {\"raw\": \"<verbatim>\", \"value\": <number or null>, \"operator\": \"=|<|>|<=\", \"unit\": \"h|min|null\"},\n     \"solvent\": [\"<verbatim solvent>\"],\n     \"product\": \"<verbatim product name>\",\n     \"yield\": {\"raw\": \"<verbatim yield>\", \"value\": <number or null>, \"operator\": \"=|<|>|<=\", \"unit\": \"%|null\"}\n    }\n  ],\n  \"notes\": \"<max 1 sentence>\"\n}\n\nCopy raw text verbatim; never normalise in \"raw\", and never invent a number that is not written.\nIf a field is absent, use null (or [] for solvent).\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t1-chemu-0001",
+      "track": "T1-text"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "source.txt",
+          "src": "benchmark/fixtures/chemu-v012/source/chemu-0002.txt"
+        }
+      ],
+      "meta": {
+        "goldRef": "benchmark/fixtures/chemu-v012/gold-seed.json",
+        "paperId": "chemu-0002"
+      },
+      "prompt": "You are extracting one reported experiment from the plain-text source ./source.txt in the current\nworking directory.\n\nReturn exactly this JSON object:\n{\n  \"experiments\": [\n    {\"label\": \"<example label>\",\n     \"temperature\": {\"raw\": \"<verbatim>\", \"value\": <number or null>, \"operator\": \"=|<|>|<=\", \"unit\": \"C|K|F|null\"},\n     \"time\": {\"raw\": \"<verbatim>\", \"value\": <number or null>, \"operator\": \"=|<|>|<=\", \"unit\": \"h|min|null\"},\n     \"solvent\": [\"<verbatim solvent>\"],\n     \"product\": \"<verbatim product name>\",\n     \"yield\": {\"raw\": \"<verbatim yield>\", \"value\": <number or null>, \"operator\": \"=|<|>|<=\", \"unit\": \"%|null\"}\n    }\n  ],\n  \"notes\": \"<max 1 sentence>\"\n}\n\nCopy raw text verbatim; never normalise in \"raw\", and never invent a number that is not written.\nIf a field is absent, use null (or [] for solvent).\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t1-chemu-0002",
+      "track": "T1-text"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "source.txt",
+          "src": "benchmark/fixtures/chemu-v012/source/chemu-0003.txt"
+        }
+      ],
+      "meta": {
+        "goldRef": "benchmark/fixtures/chemu-v012/gold-seed.json",
+        "paperId": "chemu-0003"
+      },
+      "prompt": "You are extracting one reported experiment from the plain-text source ./source.txt in the current\nworking directory.\n\nReturn exactly this JSON object:\n{\n  \"experiments\": [\n    {\"label\": \"<example label>\",\n     \"temperature\": {\"raw\": \"<verbatim>\", \"value\": <number or null>, \"operator\": \"=|<|>|<=\", \"unit\": \"C|K|F|null\"},\n     \"time\": {\"raw\": \"<verbatim>\", \"value\": <number or null>, \"operator\": \"=|<|>|<=\", \"unit\": \"h|min|null\"},\n     \"solvent\": [\"<verbatim solvent>\"],\n     \"product\": \"<verbatim product name>\",\n     \"yield\": {\"raw\": \"<verbatim yield>\", \"value\": <number or null>, \"operator\": \"=|<|>|<=\", \"unit\": \"%|null\"}\n    }\n  ],\n  \"notes\": \"<max 1 sentence>\"\n}\n\nCopy raw text verbatim; never normalise in \"raw\", and never invent a number that is not written.\nIf a field is absent, use null (or [] for solvent).\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t1-chemu-0003",
+      "track": "T1-text"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "source.txt",
+          "src": "benchmark/fixtures/chemu-v012/source/chemu-0004.txt"
+        }
+      ],
+      "meta": {
+        "goldRef": "benchmark/fixtures/chemu-v012/gold-seed.json",
+        "paperId": "chemu-0004"
+      },
+      "prompt": "You are extracting one reported experiment from the plain-text source ./source.txt in the current\nworking directory.\n\nReturn exactly this JSON object:\n{\n  \"experiments\": [\n    {\"label\": \"<example label>\",\n     \"temperature\": {\"raw\": \"<verbatim>\", \"value\": <number or null>, \"operator\": \"=|<|>|<=\", \"unit\": \"C|K|F|null\"},\n     \"time\": {\"raw\": \"<verbatim>\", \"value\": <number or null>, \"operator\": \"=|<|>|<=\", \"unit\": \"h|min|null\"},\n     \"solvent\": [\"<verbatim solvent>\"],\n     \"product\": \"<verbatim product name>\",\n     \"yield\": {\"raw\": \"<verbatim yield>\", \"value\": <number or null>, \"operator\": \"=|<|>|<=\", \"unit\": \"%|null\"}\n    }\n  ],\n  \"notes\": \"<max 1 sentence>\"\n}\n\nCopy raw text verbatim; never normalise in \"raw\", and never invent a number that is not written.\nIf a field is absent, use null (or [] for solvent).\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t1-chemu-0004",
+      "track": "T1-text"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "source.txt",
+          "src": "benchmark/fixtures/chemu-v012/source/chemu-0005.txt"
+        }
+      ],
+      "meta": {
+        "goldRef": "benchmark/fixtures/chemu-v012/gold-seed.json",
+        "paperId": "chemu-0005"
+      },
+      "prompt": "You are extracting one reported experiment from the plain-text source ./source.txt in the current\nworking directory.\n\nReturn exactly this JSON object:\n{\n  \"experiments\": [\n    {\"label\": \"<example label>\",\n     \"temperature\": {\"raw\": \"<verbatim>\", \"value\": <number or null>, \"operator\": \"=|<|>|<=\", \"unit\": \"C|K|F|null\"},\n     \"time\": {\"raw\": \"<verbatim>\", \"value\": <number or null>, \"operator\": \"=|<|>|<=\", \"unit\": \"h|min|null\"},\n     \"solvent\": [\"<verbatim solvent>\"],\n     \"product\": \"<verbatim product name>\",\n     \"yield\": {\"raw\": \"<verbatim yield>\", \"value\": <number or null>, \"operator\": \"=|<|>|<=\", \"unit\": \"%|null\"}\n    }\n  ],\n  \"notes\": \"<max 1 sentence>\"\n}\n\nCopy raw text verbatim; never normalise in \"raw\", and never invent a number that is not written.\nIf a field is absent, use null (or [] for solvent).\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t1-chemu-0005",
+      "track": "T1-text"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "molecule.png",
+          "src": "tmp/v013-stereo/images/ACS-0003.png"
+        }
+      ],
+      "meta": {
+        "goldSmiles": "O=[N+](/C=C/C1=CC=CC=C1)[O-]",
+        "imageSha256": "0199fb7d20e949814835b634fc866a4f6a87821bd9d0473f720050f5cffb479b",
+        "sampleId": "ACS-0003"
+      },
+      "prompt": "You are given one molecular structure image as ./molecule.png in the current working directory.\n\nReturn exactly this JSON object:\n{\"smiles\": \"<one SMILES string>\", \"stereo\": \"<R/S and E/Z descriptors you can see, or null>\",\n  \"notes\": \"<max 1 sentence>\"}\n\nRead the image with read_image. Include stereochemistry (@/@@ and / \\) exactly as drawn when the\ndrawing shows wedges, hashes, or E/Z geometry. Do not guess stereochemistry that is not drawn.\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t3-ACS-0003",
+      "track": "T3-stereo"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "molecule.png",
+          "src": "tmp/v013-stereo/images/ACS-0010.png"
+        }
+      ],
+      "meta": {
+        "goldSmiles": "O=C(/C(C)=C1OC(C2=C\\1C=CC=C2)=O)C3=CC=C(Br)C=C3",
+        "imageSha256": "733696dea2efc041b1009ee3c0e9908a13e2ab2f8bde3c67a338e2be46b179f8",
+        "sampleId": "ACS-0010"
+      },
+      "prompt": "You are given one molecular structure image as ./molecule.png in the current working directory.\n\nReturn exactly this JSON object:\n{\"smiles\": \"<one SMILES string>\", \"stereo\": \"<R/S and E/Z descriptors you can see, or null>\",\n  \"notes\": \"<max 1 sentence>\"}\n\nRead the image with read_image. Include stereochemistry (@/@@ and / \\) exactly as drawn when the\ndrawing shows wedges, hashes, or E/Z geometry. Do not guess stereochemistry that is not drawn.\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t3-ACS-0010",
+      "track": "T3-stereo"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "molecule.png",
+          "src": "tmp/v013-stereo/images/ACS-0012.png"
+        }
+      ],
+      "meta": {
+        "goldSmiles": "C1(/C=C2CC\\2)=CC=CC=C1",
+        "imageSha256": "4e4f383aa0f1dcc443339262a007425ca3e3b2002b45117599888da7df840b67",
+        "sampleId": "ACS-0012"
+      },
+      "prompt": "You are given one molecular structure image as ./molecule.png in the current working directory.\n\nReturn exactly this JSON object:\n{\"smiles\": \"<one SMILES string>\", \"stereo\": \"<R/S and E/Z descriptors you can see, or null>\",\n  \"notes\": \"<max 1 sentence>\"}\n\nRead the image with read_image. Include stereochemistry (@/@@ and / \\) exactly as drawn when the\ndrawing shows wedges, hashes, or E/Z geometry. Do not guess stereochemistry that is not drawn.\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t3-ACS-0012",
+      "track": "T3-stereo"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "molecule.png",
+          "src": "tmp/v013-stereo/images/ACS-0017.png"
+        }
+      ],
+      "meta": {
+        "goldSmiles": "BrC1=CSC([C@H]2[C@H]3[C@@](CCCC3)(OCC4)[C@@H]4CO2)=C1",
+        "imageSha256": "847bf00e68ceb1338a71c8ba70c1991dcb7012c1b1f9cd0a407b6897ea79a850",
+        "sampleId": "ACS-0017"
+      },
+      "prompt": "You are given one molecular structure image as ./molecule.png in the current working directory.\n\nReturn exactly this JSON object:\n{\"smiles\": \"<one SMILES string>\", \"stereo\": \"<R/S and E/Z descriptors you can see, or null>\",\n  \"notes\": \"<max 1 sentence>\"}\n\nRead the image with read_image. Include stereochemistry (@/@@ and / \\) exactly as drawn when the\ndrawing shows wedges, hashes, or E/Z geometry. Do not guess stereochemistry that is not drawn.\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t3-ACS-0017",
+      "track": "T3-stereo"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "diagram.png",
+          "src": "benchmark/fixtures/assoc-v013/t4-rxnscribe/images/acs.joc.5b00632-Scheme-c4.png"
+        }
+      ],
+      "meta": {
+        "annotationFile": "benchmark/fixtures/assoc-v013/t4-rxnscribe/test0.json",
+        "annotationImageId": 914,
+        "diagramType": "tree",
+        "goldReactionCount": 3,
+        "goldStructureCount": 5,
+        "imageName": "acs.joc.5b00632-Scheme-c4.png",
+        "imageSha256": "99914587927a8109a0730cd4303f9b43257cf308a9f40503ab5bcd75084c851d"
+      },
+      "prompt": "You are extracting a reaction-scheme diagram (chemistry figure) into machine-readable JSON.\n\nThe diagram is the file ./diagram.png in the current working directory. Read it with the read_image\ntool. The figure may contain one or several reaction arrows, Markush/R-group structures, compound\nnumber labels, reagents over arrows, and yields.\n\nReturn exactly this JSON shape:\n{\n  \"diagramType\": \"single|multiple|graph|tree\",\n  \"molecules\": [\n    {\"bbox\": [x, y, width, height], \"smiles\": \"<SMILES>\", \"label\": \"<printed label or null>\",\n     \"role\": \"reactant|product|condition|other\"}\n  ],\n  \"reactions\": [\n    {\"reactants\": [<indices into molecules>], \"products\": [<indices into molecules>],\n     \"conditions\": [\"<verbatim text printed at/above/below the arrow>\"],\n     \"yield\": \"<verbatim yield text or null>\"}\n  ],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- bbox: pixel coordinates measured from the top-left corner of the full image, [x, y, width, height].\n  Include one molecules[] entry for EVERY distinct chemical structure drawing in the figure,\n  including structures drawn as condition/reagent entries. Reading order is not required.\n- role: \"reactant\" if the structure is on the left/entering side of an arrow, \"product\" if on the\n  right/leaving side, \"condition\" if it is a reagent/catalyst/solvent drawn as a structure, else\n  \"other\".\n- reactions: one entry per reaction arrow. reactants/products are indices into the molecules array.\n- diagramType: single = one reaction; multiple = several independent reactions; graph = a branched\n  network of reactions; tree = a divergent/convergent multi-step scheme.\n- conditions: copy the text verbatim (reagents, solvent, temperature, time). Put a percentage yield\n  in \"yield\", not in conditions.\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t4-acs.joc.5b00632-Scheme-c4",
+      "track": "T4"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "diagram.png",
+          "src": "benchmark/fixtures/assoc-v013/t4-rxnscribe/images/acs.oprd.6b00011-Table-c1.png"
+        }
+      ],
+      "meta": {
+        "annotationFile": "benchmark/fixtures/assoc-v013/t4-rxnscribe/test0.json",
+        "annotationImageId": 603,
+        "diagramType": "multiple",
+        "goldReactionCount": 7,
+        "goldStructureCount": 11,
+        "imageName": "acs.oprd.6b00011-Table-c1.png",
+        "imageSha256": "d2b3e6ab7f5bc82cbcbe4ea9b8b8855004ba2959c68afc5a1de901229f195483"
+      },
+      "prompt": "You are extracting a reaction-scheme diagram (chemistry figure) into machine-readable JSON.\n\nThe diagram is the file ./diagram.png in the current working directory. Read it with the read_image\ntool. The figure may contain one or several reaction arrows, Markush/R-group structures, compound\nnumber labels, reagents over arrows, and yields.\n\nReturn exactly this JSON shape:\n{\n  \"diagramType\": \"single|multiple|graph|tree\",\n  \"molecules\": [\n    {\"bbox\": [x, y, width, height], \"smiles\": \"<SMILES>\", \"label\": \"<printed label or null>\",\n     \"role\": \"reactant|product|condition|other\"}\n  ],\n  \"reactions\": [\n    {\"reactants\": [<indices into molecules>], \"products\": [<indices into molecules>],\n     \"conditions\": [\"<verbatim text printed at/above/below the arrow>\"],\n     \"yield\": \"<verbatim yield text or null>\"}\n  ],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- bbox: pixel coordinates measured from the top-left corner of the full image, [x, y, width, height].\n  Include one molecules[] entry for EVERY distinct chemical structure drawing in the figure,\n  including structures drawn as condition/reagent entries. Reading order is not required.\n- role: \"reactant\" if the structure is on the left/entering side of an arrow, \"product\" if on the\n  right/leaving side, \"condition\" if it is a reagent/catalyst/solvent drawn as a structure, else\n  \"other\".\n- reactions: one entry per reaction arrow. reactants/products are indices into the molecules array.\n- diagramType: single = one reaction; multiple = several independent reactions; graph = a branched\n  network of reactions; tree = a divergent/convergent multi-step scheme.\n- conditions: copy the text verbatim (reagents, solvent, temperature, time). Put a percentage yield\n  in \"yield\", not in conditions.\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t4-acs.oprd.6b00011-Table-c1",
+      "track": "T4"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "diagram.png",
+          "src": "benchmark/fixtures/assoc-v013/t4-rxnscribe/images/ja9612413-Scheme-c1.png"
+        }
+      ],
+      "meta": {
+        "annotationFile": "benchmark/fixtures/assoc-v013/t4-rxnscribe/test0.json",
+        "annotationImageId": 1006,
+        "diagramType": "graph",
+        "goldReactionCount": 3,
+        "goldStructureCount": 6,
+        "imageName": "ja9612413-Scheme-c1.png",
+        "imageSha256": "02fcda4079223e84cdcf2922e757996b59a3374e4f79d08140b0fe1db13bd212"
+      },
+      "prompt": "You are extracting a reaction-scheme diagram (chemistry figure) into machine-readable JSON.\n\nThe diagram is the file ./diagram.png in the current working directory. Read it with the read_image\ntool. The figure may contain one or several reaction arrows, Markush/R-group structures, compound\nnumber labels, reagents over arrows, and yields.\n\nReturn exactly this JSON shape:\n{\n  \"diagramType\": \"single|multiple|graph|tree\",\n  \"molecules\": [\n    {\"bbox\": [x, y, width, height], \"smiles\": \"<SMILES>\", \"label\": \"<printed label or null>\",\n     \"role\": \"reactant|product|condition|other\"}\n  ],\n  \"reactions\": [\n    {\"reactants\": [<indices into molecules>], \"products\": [<indices into molecules>],\n     \"conditions\": [\"<verbatim text printed at/above/below the arrow>\"],\n     \"yield\": \"<verbatim yield text or null>\"}\n  ],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- bbox: pixel coordinates measured from the top-left corner of the full image, [x, y, width, height].\n  Include one molecules[] entry for EVERY distinct chemical structure drawing in the figure,\n  including structures drawn as condition/reagent entries. Reading order is not required.\n- role: \"reactant\" if the structure is on the left/entering side of an arrow, \"product\" if on the\n  right/leaving side, \"condition\" if it is a reagent/catalyst/solvent drawn as a structure, else\n  \"other\".\n- reactions: one entry per reaction arrow. reactants/products are indices into the molecules array.\n- diagramType: single = one reaction; multiple = several independent reactions; graph = a branched\n  network of reactions; tree = a divergent/convergent multi-step scheme.\n- conditions: copy the text verbatim (reagents, solvent, temperature, time). Put a percentage yield\n  in \"yield\", not in conditions.\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t4-ja9612413-Scheme-c1",
+      "track": "T4"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "diagram.png",
+          "src": "benchmark/fixtures/assoc-v013/t4-rxnscribe/images/jo401608v-Scheme-c8.png"
+        }
+      ],
+      "meta": {
+        "annotationFile": "benchmark/fixtures/assoc-v013/t4-rxnscribe/test0.json",
+        "annotationImageId": 1071,
+        "diagramType": "graph",
+        "goldReactionCount": 5,
+        "goldStructureCount": 6,
+        "imageName": "jo401608v-Scheme-c8.png",
+        "imageSha256": "32ceeba910fa770d8038b831323ae32eabf560d46c5e689aec445de8f0042fad"
+      },
+      "prompt": "You are extracting a reaction-scheme diagram (chemistry figure) into machine-readable JSON.\n\nThe diagram is the file ./diagram.png in the current working directory. Read it with the read_image\ntool. The figure may contain one or several reaction arrows, Markush/R-group structures, compound\nnumber labels, reagents over arrows, and yields.\n\nReturn exactly this JSON shape:\n{\n  \"diagramType\": \"single|multiple|graph|tree\",\n  \"molecules\": [\n    {\"bbox\": [x, y, width, height], \"smiles\": \"<SMILES>\", \"label\": \"<printed label or null>\",\n     \"role\": \"reactant|product|condition|other\"}\n  ],\n  \"reactions\": [\n    {\"reactants\": [<indices into molecules>], \"products\": [<indices into molecules>],\n     \"conditions\": [\"<verbatim text printed at/above/below the arrow>\"],\n     \"yield\": \"<verbatim yield text or null>\"}\n  ],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- bbox: pixel coordinates measured from the top-left corner of the full image, [x, y, width, height].\n  Include one molecules[] entry for EVERY distinct chemical structure drawing in the figure,\n  including structures drawn as condition/reagent entries. Reading order is not required.\n- role: \"reactant\" if the structure is on the left/entering side of an arrow, \"product\" if on the\n  right/leaving side, \"condition\" if it is a reagent/catalyst/solvent drawn as a structure, else\n  \"other\".\n- reactions: one entry per reaction arrow. reactants/products are indices into the molecules array.\n- diagramType: single = one reaction; multiple = several independent reactions; graph = a branched\n  network of reactions; tree = a divergent/convergent multi-step scheme.\n- conditions: copy the text verbatim (reagents, solvent, temperature, time). Put a percentage yield\n  in \"yield\", not in conditions.\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t4-jo401608v-Scheme-c8",
+      "track": "T4"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "diagram.png",
+          "src": "benchmark/fixtures/assoc-v013/t4-rxnscribe/images/ol502423k-Table-c1.png"
+        }
+      ],
+      "meta": {
+        "annotationFile": "benchmark/fixtures/assoc-v013/t4-rxnscribe/test0.json",
+        "annotationImageId": 623,
+        "diagramType": "single",
+        "goldReactionCount": 3,
+        "goldStructureCount": 4,
+        "imageName": "ol502423k-Table-c1.png",
+        "imageSha256": "d8689a9149c627b7c282822818c9bcad272ed7268e7280b744edd63a3eb749d8"
+      },
+      "prompt": "You are extracting a reaction-scheme diagram (chemistry figure) into machine-readable JSON.\n\nThe diagram is the file ./diagram.png in the current working directory. Read it with the read_image\ntool. The figure may contain one or several reaction arrows, Markush/R-group structures, compound\nnumber labels, reagents over arrows, and yields.\n\nReturn exactly this JSON shape:\n{\n  \"diagramType\": \"single|multiple|graph|tree\",\n  \"molecules\": [\n    {\"bbox\": [x, y, width, height], \"smiles\": \"<SMILES>\", \"label\": \"<printed label or null>\",\n     \"role\": \"reactant|product|condition|other\"}\n  ],\n  \"reactions\": [\n    {\"reactants\": [<indices into molecules>], \"products\": [<indices into molecules>],\n     \"conditions\": [\"<verbatim text printed at/above/below the arrow>\"],\n     \"yield\": \"<verbatim yield text or null>\"}\n  ],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- bbox: pixel coordinates measured from the top-left corner of the full image, [x, y, width, height].\n  Include one molecules[] entry for EVERY distinct chemical structure drawing in the figure,\n  including structures drawn as condition/reagent entries. Reading order is not required.\n- role: \"reactant\" if the structure is on the left/entering side of an arrow, \"product\" if on the\n  right/leaving side, \"condition\" if it is a reagent/catalyst/solvent drawn as a structure, else\n  \"other\".\n- reactions: one entry per reaction arrow. reactants/products are indices into the molecules array.\n- diagramType: single = one reaction; multiple = several independent reactions; graph = a branched\n  network of reactions; tree = a divergent/convergent multi-step scheme.\n- conditions: copy the text verbatim (reagents, solvent, temperature, time). Put a percentage yield\n  in \"yield\", not in conditions.\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t4-ol502423k-Table-c1",
+      "track": "T4"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "diagram.png",
+          "src": "benchmark/fixtures/assoc-v013/t4-rxnscribe/images/op0602270-Table-c2.png"
+        }
+      ],
+      "meta": {
+        "annotationFile": "benchmark/fixtures/assoc-v013/t4-rxnscribe/test0.json",
+        "annotationImageId": 177,
+        "diagramType": "multiple",
+        "goldReactionCount": 2,
+        "goldStructureCount": 4,
+        "imageName": "op0602270-Table-c2.png",
+        "imageSha256": "559fc805fb4c2082f2afa7280611a3ec2da378081baeeb234a0a527db096121b"
+      },
+      "prompt": "You are extracting a reaction-scheme diagram (chemistry figure) into machine-readable JSON.\n\nThe diagram is the file ./diagram.png in the current working directory. Read it with the read_image\ntool. The figure may contain one or several reaction arrows, Markush/R-group structures, compound\nnumber labels, reagents over arrows, and yields.\n\nReturn exactly this JSON shape:\n{\n  \"diagramType\": \"single|multiple|graph|tree\",\n  \"molecules\": [\n    {\"bbox\": [x, y, width, height], \"smiles\": \"<SMILES>\", \"label\": \"<printed label or null>\",\n     \"role\": \"reactant|product|condition|other\"}\n  ],\n  \"reactions\": [\n    {\"reactants\": [<indices into molecules>], \"products\": [<indices into molecules>],\n     \"conditions\": [\"<verbatim text printed at/above/below the arrow>\"],\n     \"yield\": \"<verbatim yield text or null>\"}\n  ],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- bbox: pixel coordinates measured from the top-left corner of the full image, [x, y, width, height].\n  Include one molecules[] entry for EVERY distinct chemical structure drawing in the figure,\n  including structures drawn as condition/reagent entries. Reading order is not required.\n- role: \"reactant\" if the structure is on the left/entering side of an arrow, \"product\" if on the\n  right/leaving side, \"condition\" if it is a reagent/catalyst/solvent drawn as a structure, else\n  \"other\".\n- reactions: one entry per reaction arrow. reactants/products are indices into the molecules array.\n- diagramType: single = one reaction; multiple = several independent reactions; graph = a branched\n  network of reactions; tree = a divergent/convergent multi-step scheme.\n- conditions: copy the text verbatim (reagents, solvent, temperature, time). Put a percentage yield\n  in \"yield\", not in conditions.\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t4-op0602270-Table-c2",
+      "track": "T4"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "diagram.png",
+          "src": "benchmark/fixtures/assoc-v013/t4-rxnscribe/images/op300205j-Figure-c1.png"
+        }
+      ],
+      "meta": {
+        "annotationFile": "benchmark/fixtures/assoc-v013/t4-rxnscribe/test0.json",
+        "annotationImageId": 429,
+        "diagramType": "single",
+        "goldReactionCount": 2,
+        "goldStructureCount": 3,
+        "imageName": "op300205j-Figure-c1.png",
+        "imageSha256": "9a2360cb184c0de105a39e0f97575dadb120a6940b7413f4bbcaa18400213afc"
+      },
+      "prompt": "You are extracting a reaction-scheme diagram (chemistry figure) into machine-readable JSON.\n\nThe diagram is the file ./diagram.png in the current working directory. Read it with the read_image\ntool. The figure may contain one or several reaction arrows, Markush/R-group structures, compound\nnumber labels, reagents over arrows, and yields.\n\nReturn exactly this JSON shape:\n{\n  \"diagramType\": \"single|multiple|graph|tree\",\n  \"molecules\": [\n    {\"bbox\": [x, y, width, height], \"smiles\": \"<SMILES>\", \"label\": \"<printed label or null>\",\n     \"role\": \"reactant|product|condition|other\"}\n  ],\n  \"reactions\": [\n    {\"reactants\": [<indices into molecules>], \"products\": [<indices into molecules>],\n     \"conditions\": [\"<verbatim text printed at/above/below the arrow>\"],\n     \"yield\": \"<verbatim yield text or null>\"}\n  ],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- bbox: pixel coordinates measured from the top-left corner of the full image, [x, y, width, height].\n  Include one molecules[] entry for EVERY distinct chemical structure drawing in the figure,\n  including structures drawn as condition/reagent entries. Reading order is not required.\n- role: \"reactant\" if the structure is on the left/entering side of an arrow, \"product\" if on the\n  right/leaving side, \"condition\" if it is a reagent/catalyst/solvent drawn as a structure, else\n  \"other\".\n- reactions: one entry per reaction arrow. reactants/products are indices into the molecules array.\n- diagramType: single = one reaction; multiple = several independent reactions; graph = a branched\n  network of reactions; tree = a divergent/convergent multi-step scheme.\n- conditions: copy the text verbatim (reagents, solvent, temperature, time). Put a percentage yield\n  in \"yield\", not in conditions.\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t4-op300205j-Figure-c1",
+      "track": "T4"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "diagram.png",
+          "src": "benchmark/fixtures/assoc-v013/t4-rxnscribe/images/op700175d-Scheme-c3.png"
+        }
+      ],
+      "meta": {
+        "annotationFile": "benchmark/fixtures/assoc-v013/t4-rxnscribe/test0.json",
+        "annotationImageId": 1347,
+        "diagramType": "tree",
+        "goldReactionCount": 7,
+        "goldStructureCount": 6,
+        "imageName": "op700175d-Scheme-c3.png",
+        "imageSha256": "5af803775df7edb6bbf0b3545ed8330247a1f0af091a146ad0922e6a70f61561"
+      },
+      "prompt": "You are extracting a reaction-scheme diagram (chemistry figure) into machine-readable JSON.\n\nThe diagram is the file ./diagram.png in the current working directory. Read it with the read_image\ntool. The figure may contain one or several reaction arrows, Markush/R-group structures, compound\nnumber labels, reagents over arrows, and yields.\n\nReturn exactly this JSON shape:\n{\n  \"diagramType\": \"single|multiple|graph|tree\",\n  \"molecules\": [\n    {\"bbox\": [x, y, width, height], \"smiles\": \"<SMILES>\", \"label\": \"<printed label or null>\",\n     \"role\": \"reactant|product|condition|other\"}\n  ],\n  \"reactions\": [\n    {\"reactants\": [<indices into molecules>], \"products\": [<indices into molecules>],\n     \"conditions\": [\"<verbatim text printed at/above/below the arrow>\"],\n     \"yield\": \"<verbatim yield text or null>\"}\n  ],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- bbox: pixel coordinates measured from the top-left corner of the full image, [x, y, width, height].\n  Include one molecules[] entry for EVERY distinct chemical structure drawing in the figure,\n  including structures drawn as condition/reagent entries. Reading order is not required.\n- role: \"reactant\" if the structure is on the left/entering side of an arrow, \"product\" if on the\n  right/leaving side, \"condition\" if it is a reagent/catalyst/solvent drawn as a structure, else\n  \"other\".\n- reactions: one entry per reaction arrow. reactants/products are indices into the molecules array.\n- diagramType: single = one reaction; multiple = several independent reactions; graph = a branched\n  network of reactions; tree = a divergent/convergent multi-step scheme.\n- conditions: copy the text verbatim (reagents, solvent, temperature, time). Put a percentage yield\n  in \"yield\", not in conditions.\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t4-op700175d-Scheme-c3",
+      "track": "T4"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "figure.png",
+          "src": "benchmark/fixtures/rxnminer-silver-v012/images/01e07d9e.jpg"
+        }
+      ],
+      "meta": {
+        "conditionExpansion": false,
+        "conditionVariantCount": 1,
+        "figureId": "01e07d9e",
+        "humanVerified": false,
+        "imageSha256": "ed03222291b09ce703fb3cc98ba8e4d41306826e6f07bc9af75ebdad12e4b1e3",
+        "isScope": true,
+        "machineReference": "benchmark/fixtures/rxnminer-silver-v012/references/01e07d9e.json",
+        "machineReferenceSha256": "d5adbae7583a2f2a775b360953a7b71aec66e2ae306f1e6b1cdd9db06b34482d",
+        "markush": true,
+        "reactionCount": 20,
+        "referenceConfidence": "machine_extracted",
+        "sampleId": "silver-075-01e07d9e",
+        "templateCount": 1
+      },
+      "prompt": "You are extracting a complex reaction-scope / R-group figure (Markush table or scheme) into JSON.\n\nThe figure is the file ./figure.png in the current working directory. Read it with the read_image\ntool. Such figures define one or more reaction templates with variable R-groups and then enumerate\nconcrete examples, often with conditions and yields.\n\nReturn exactly this JSON shape:\n{\n  \"figureType\": \"markush_scope|condition_expansion|other\",\n  \"reactionCount\": <int: number of distinct reaction schemes/arrows>,\n  \"hasMarkush\": true|false,\n  \"rGroups\": [{\"label\": \"R1\", \"definition\": \"<verbatim definition or SMILES>\"}],\n  \"templates\": [\n    {\"templateId\": \"<label or index>\",\n     \"reactants\": [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\", \"markush\": true|false}],\n     \"products\":   [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\", \"markush\": true|false}],\n     \"conditions\": [{\"role\": \"solvent|reagent|catalyst|base|temperature|time|other\", \"text\": \"<verbatim>\"}]}\n  ],\n  \"examples\": [\n    {\"instanceId\": \"<printed example id>\", \"templateId\": \"<template id>\",\n     \"reactants\": [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\"}],\n     \"products\":   [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\"}],\n     \"conditions\": [{\"role\": \"...\", \"text\": \"<verbatim>\"}],\n     \"yield\": \"<verbatim yield text or null>\", \"stereo\": \"<E/Z, R/S, wedge/hash note or null>\"}\n  ],\n  \"yields\": [\"<verbatim yield texts>\"],\n  \"stereoDescriptors\": [\"<stereo descriptors printed in the figure>\"],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- Count a reaction scheme once per distinct arrow/transformation; repeated R-group variants of the\n  same transformation are examples, not new reactions.\n- Markush templates must keep the variable positions as [*:1]-style dummy atoms in SMILES.\n- R-group definitions: copy the table text verbatim when there is a table.\n- Copy conditions and yields verbatim; do not convert units or normalise.\n- List every enumerated example you can read (instanceId as printed, e.g. \"4a\", \"5b\").\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t5-silver-075-01e07d9e",
+      "track": "T5"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "figure.png",
+          "src": "benchmark/fixtures/rxnminer-silver-v012/images/003fb617.jpg"
+        }
+      ],
+      "meta": {
+        "conditionExpansion": true,
+        "conditionVariantCount": 10,
+        "figureId": "003fb617",
+        "humanVerified": false,
+        "imageSha256": "445897bbac79d7d3b1a97f8557b2fc33771ce2e439ec337ca308678498d2f81c",
+        "isScope": true,
+        "machineReference": "benchmark/fixtures/rxnminer-silver-v012/references/003fb617.json",
+        "machineReferenceSha256": "5361baa37e679bc68b04a0158d0449e5cf262146db2d2796f0204e05e35e9308",
+        "markush": true,
+        "reactionCount": 10,
+        "referenceConfidence": "machine_extracted",
+        "sampleId": "silver-007-003fb617",
+        "templateCount": 1
+      },
+      "prompt": "You are extracting a complex reaction-scope / R-group figure (Markush table or scheme) into JSON.\n\nThe figure is the file ./figure.png in the current working directory. Read it with the read_image\ntool. Such figures define one or more reaction templates with variable R-groups and then enumerate\nconcrete examples, often with conditions and yields.\n\nReturn exactly this JSON shape:\n{\n  \"figureType\": \"markush_scope|condition_expansion|other\",\n  \"reactionCount\": <int: number of distinct reaction schemes/arrows>,\n  \"hasMarkush\": true|false,\n  \"rGroups\": [{\"label\": \"R1\", \"definition\": \"<verbatim definition or SMILES>\"}],\n  \"templates\": [\n    {\"templateId\": \"<label or index>\",\n     \"reactants\": [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\", \"markush\": true|false}],\n     \"products\":   [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\", \"markush\": true|false}],\n     \"conditions\": [{\"role\": \"solvent|reagent|catalyst|base|temperature|time|other\", \"text\": \"<verbatim>\"}]}\n  ],\n  \"examples\": [\n    {\"instanceId\": \"<printed example id>\", \"templateId\": \"<template id>\",\n     \"reactants\": [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\"}],\n     \"products\":   [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\"}],\n     \"conditions\": [{\"role\": \"...\", \"text\": \"<verbatim>\"}],\n     \"yield\": \"<verbatim yield text or null>\", \"stereo\": \"<E/Z, R/S, wedge/hash note or null>\"}\n  ],\n  \"yields\": [\"<verbatim yield texts>\"],\n  \"stereoDescriptors\": [\"<stereo descriptors printed in the figure>\"],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- Count a reaction scheme once per distinct arrow/transformation; repeated R-group variants of the\n  same transformation are examples, not new reactions.\n- Markush templates must keep the variable positions as [*:1]-style dummy atoms in SMILES.\n- R-group definitions: copy the table text verbatim when there is a table.\n- Copy conditions and yields verbatim; do not convert units or normalise.\n- List every enumerated example you can read (instanceId as printed, e.g. \"4a\", \"5b\").\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t5-silver-007-003fb617",
+      "track": "T5"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "figure.png",
+          "src": "benchmark/fixtures/rxnminer-silver-v012/images/036b3b15.jpg"
+        }
+      ],
+      "meta": {
+        "conditionExpansion": true,
+        "conditionVariantCount": 6,
+        "figureId": "036b3b15",
+        "humanVerified": false,
+        "imageSha256": "1d3b25b3c8ff749fe7b727d32875335d833da0ebc2be8d5c85f9c9dc98361121",
+        "isScope": true,
+        "machineReference": "benchmark/fixtures/rxnminer-silver-v012/references/036b3b15.json",
+        "machineReferenceSha256": "e49ae4e8259f69061c07d9bef82ba14d86ca8b8f62179f7002882259b9d6649f",
+        "markush": true,
+        "reactionCount": 10,
+        "referenceConfidence": "machine_extracted",
+        "sampleId": "silver-058-036b3b15",
+        "templateCount": 1
+      },
+      "prompt": "You are extracting a complex reaction-scope / R-group figure (Markush table or scheme) into JSON.\n\nThe figure is the file ./figure.png in the current working directory. Read it with the read_image\ntool. Such figures define one or more reaction templates with variable R-groups and then enumerate\nconcrete examples, often with conditions and yields.\n\nReturn exactly this JSON shape:\n{\n  \"figureType\": \"markush_scope|condition_expansion|other\",\n  \"reactionCount\": <int: number of distinct reaction schemes/arrows>,\n  \"hasMarkush\": true|false,\n  \"rGroups\": [{\"label\": \"R1\", \"definition\": \"<verbatim definition or SMILES>\"}],\n  \"templates\": [\n    {\"templateId\": \"<label or index>\",\n     \"reactants\": [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\", \"markush\": true|false}],\n     \"products\":   [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\", \"markush\": true|false}],\n     \"conditions\": [{\"role\": \"solvent|reagent|catalyst|base|temperature|time|other\", \"text\": \"<verbatim>\"}]}\n  ],\n  \"examples\": [\n    {\"instanceId\": \"<printed example id>\", \"templateId\": \"<template id>\",\n     \"reactants\": [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\"}],\n     \"products\":   [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\"}],\n     \"conditions\": [{\"role\": \"...\", \"text\": \"<verbatim>\"}],\n     \"yield\": \"<verbatim yield text or null>\", \"stereo\": \"<E/Z, R/S, wedge/hash note or null>\"}\n  ],\n  \"yields\": [\"<verbatim yield texts>\"],\n  \"stereoDescriptors\": [\"<stereo descriptors printed in the figure>\"],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- Count a reaction scheme once per distinct arrow/transformation; repeated R-group variants of the\n  same transformation are examples, not new reactions.\n- Markush templates must keep the variable positions as [*:1]-style dummy atoms in SMILES.\n- R-group definitions: copy the table text verbatim when there is a table.\n- Copy conditions and yields verbatim; do not convert units or normalise.\n- List every enumerated example you can read (instanceId as printed, e.g. \"4a\", \"5b\").\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t5-silver-058-036b3b15",
+      "track": "T5"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "figure.png",
+          "src": "benchmark/fixtures/rxnminer-silver-v012/images/00520c38.jpg"
+        }
+      ],
+      "meta": {
+        "conditionExpansion": true,
+        "conditionVariantCount": 3,
+        "figureId": "00520c38",
+        "humanVerified": false,
+        "imageSha256": "5759938e5fe30607c2333c6eb37eaa3b5fc23c187cba7cd0f135371526c245b8",
+        "isScope": true,
+        "machineReference": "benchmark/fixtures/rxnminer-silver-v012/references/00520c38.json",
+        "machineReferenceSha256": "a0039c0c1eebe040b337bbf1ce56e3767bb4d6d72943c31ac0af72ad17a7a9ca",
+        "markush": false,
+        "reactionCount": 3,
+        "referenceConfidence": "machine_extracted",
+        "sampleId": "silver-031-00520c38",
+        "templateCount": 3
+      },
+      "prompt": "You are extracting a complex reaction-scope / R-group figure (Markush table or scheme) into JSON.\n\nThe figure is the file ./figure.png in the current working directory. Read it with the read_image\ntool. Such figures define one or more reaction templates with variable R-groups and then enumerate\nconcrete examples, often with conditions and yields.\n\nReturn exactly this JSON shape:\n{\n  \"figureType\": \"markush_scope|condition_expansion|other\",\n  \"reactionCount\": <int: number of distinct reaction schemes/arrows>,\n  \"hasMarkush\": true|false,\n  \"rGroups\": [{\"label\": \"R1\", \"definition\": \"<verbatim definition or SMILES>\"}],\n  \"templates\": [\n    {\"templateId\": \"<label or index>\",\n     \"reactants\": [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\", \"markush\": true|false}],\n     \"products\":   [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\", \"markush\": true|false}],\n     \"conditions\": [{\"role\": \"solvent|reagent|catalyst|base|temperature|time|other\", \"text\": \"<verbatim>\"}]}\n  ],\n  \"examples\": [\n    {\"instanceId\": \"<printed example id>\", \"templateId\": \"<template id>\",\n     \"reactants\": [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\"}],\n     \"products\":   [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\"}],\n     \"conditions\": [{\"role\": \"...\", \"text\": \"<verbatim>\"}],\n     \"yield\": \"<verbatim yield text or null>\", \"stereo\": \"<E/Z, R/S, wedge/hash note or null>\"}\n  ],\n  \"yields\": [\"<verbatim yield texts>\"],\n  \"stereoDescriptors\": [\"<stereo descriptors printed in the figure>\"],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- Count a reaction scheme once per distinct arrow/transformation; repeated R-group variants of the\n  same transformation are examples, not new reactions.\n- Markush templates must keep the variable positions as [*:1]-style dummy atoms in SMILES.\n- R-group definitions: copy the table text verbatim when there is a table.\n- Copy conditions and yields verbatim; do not convert units or normalise.\n- List every enumerated example you can read (instanceId as printed, e.g. \"4a\", \"5b\").\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t5-silver-031-00520c38",
+      "track": "T5"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "figure.png",
+          "src": "benchmark/fixtures/rxnminer-silver-v012/images/02e68dd3.jpg"
+        }
+      ],
+      "meta": {
+        "conditionExpansion": true,
+        "conditionVariantCount": 2,
+        "figureId": "02e68dd3",
+        "humanVerified": false,
+        "imageSha256": "9a9efc329d5736133d84a31f3053abd7387636afdcacc873978128b6d37c6f09",
+        "isScope": true,
+        "machineReference": "benchmark/fixtures/rxnminer-silver-v012/references/02e68dd3.json",
+        "machineReferenceSha256": "b7075fa2e815eb0ac4f2353be09944e11eaebec08faff6406dbeb58583e289cf",
+        "markush": false,
+        "reactionCount": 27,
+        "referenceConfidence": "machine_extracted",
+        "sampleId": "silver-064-02e68dd3",
+        "templateCount": 1
+      },
+      "prompt": "You are extracting a complex reaction-scope / R-group figure (Markush table or scheme) into JSON.\n\nThe figure is the file ./figure.png in the current working directory. Read it with the read_image\ntool. Such figures define one or more reaction templates with variable R-groups and then enumerate\nconcrete examples, often with conditions and yields.\n\nReturn exactly this JSON shape:\n{\n  \"figureType\": \"markush_scope|condition_expansion|other\",\n  \"reactionCount\": <int: number of distinct reaction schemes/arrows>,\n  \"hasMarkush\": true|false,\n  \"rGroups\": [{\"label\": \"R1\", \"definition\": \"<verbatim definition or SMILES>\"}],\n  \"templates\": [\n    {\"templateId\": \"<label or index>\",\n     \"reactants\": [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\", \"markush\": true|false}],\n     \"products\":   [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\", \"markush\": true|false}],\n     \"conditions\": [{\"role\": \"solvent|reagent|catalyst|base|temperature|time|other\", \"text\": \"<verbatim>\"}]}\n  ],\n  \"examples\": [\n    {\"instanceId\": \"<printed example id>\", \"templateId\": \"<template id>\",\n     \"reactants\": [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\"}],\n     \"products\":   [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\"}],\n     \"conditions\": [{\"role\": \"...\", \"text\": \"<verbatim>\"}],\n     \"yield\": \"<verbatim yield text or null>\", \"stereo\": \"<E/Z, R/S, wedge/hash note or null>\"}\n  ],\n  \"yields\": [\"<verbatim yield texts>\"],\n  \"stereoDescriptors\": [\"<stereo descriptors printed in the figure>\"],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- Count a reaction scheme once per distinct arrow/transformation; repeated R-group variants of the\n  same transformation are examples, not new reactions.\n- Markush templates must keep the variable positions as [*:1]-style dummy atoms in SMILES.\n- R-group definitions: copy the table text verbatim when there is a table.\n- Copy conditions and yields verbatim; do not convert units or normalise.\n- List every enumerated example you can read (instanceId as printed, e.g. \"4a\", \"5b\").\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t5-silver-064-02e68dd3",
+      "track": "T5"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "figure.png",
+          "src": "benchmark/fixtures/rxnminer-silver-v012/images/00df3d3b.jpg"
+        }
+      ],
+      "meta": {
+        "conditionExpansion": false,
+        "conditionVariantCount": 1,
+        "figureId": "00df3d3b",
+        "humanVerified": false,
+        "imageSha256": "c38bdfb2227513977521e00f3d6833840fac617aaa251f511c7cf34fc0241406",
+        "isScope": true,
+        "machineReference": "benchmark/fixtures/rxnminer-silver-v012/references/00df3d3b.json",
+        "machineReferenceSha256": "760294fc37ce6040cf58882caaa7b768211836a2a654847a6c2428d74ada8dec",
+        "markush": true,
+        "reactionCount": 5,
+        "referenceConfidence": "machine_extracted",
+        "sampleId": "silver-034-00df3d3b",
+        "templateCount": 1
+      },
+      "prompt": "You are extracting a complex reaction-scope / R-group figure (Markush table or scheme) into JSON.\n\nThe figure is the file ./figure.png in the current working directory. Read it with the read_image\ntool. Such figures define one or more reaction templates with variable R-groups and then enumerate\nconcrete examples, often with conditions and yields.\n\nReturn exactly this JSON shape:\n{\n  \"figureType\": \"markush_scope|condition_expansion|other\",\n  \"reactionCount\": <int: number of distinct reaction schemes/arrows>,\n  \"hasMarkush\": true|false,\n  \"rGroups\": [{\"label\": \"R1\", \"definition\": \"<verbatim definition or SMILES>\"}],\n  \"templates\": [\n    {\"templateId\": \"<label or index>\",\n     \"reactants\": [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\", \"markush\": true|false}],\n     \"products\":   [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\", \"markush\": true|false}],\n     \"conditions\": [{\"role\": \"solvent|reagent|catalyst|base|temperature|time|other\", \"text\": \"<verbatim>\"}]}\n  ],\n  \"examples\": [\n    {\"instanceId\": \"<printed example id>\", \"templateId\": \"<template id>\",\n     \"reactants\": [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\"}],\n     \"products\":   [{\"identifier\": \"<printed number>\", \"smiles\": \"<SMILES>\"}],\n     \"conditions\": [{\"role\": \"...\", \"text\": \"<verbatim>\"}],\n     \"yield\": \"<verbatim yield text or null>\", \"stereo\": \"<E/Z, R/S, wedge/hash note or null>\"}\n  ],\n  \"yields\": [\"<verbatim yield texts>\"],\n  \"stereoDescriptors\": [\"<stereo descriptors printed in the figure>\"],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- Count a reaction scheme once per distinct arrow/transformation; repeated R-group variants of the\n  same transformation are examples, not new reactions.\n- Markush templates must keep the variable positions as [*:1]-style dummy atoms in SMILES.\n- R-group definitions: copy the table text verbatim when there is a table.\n- Copy conditions and yields verbatim; do not convert units or normalise.\n- List every enumerated example you can read (instanceId as printed, e.g. \"4a\", \"5b\").\n\nRules:\n- Work only inside the current working directory. Do not read, list or search any path outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Use valid RDKit-parsable SMILES. Use [*:1], [*:2] dummy atoms for R-groups / variable positions.\n- Never invent structures, numbers or labels that are not visible in the image. If something is\n  unreadable, leave the field null and say so in \"notes\".\n- Tool budget: use at most 20 tool calls for the whole task. When you reach it, stop inspecting and\n  answer with the best JSON you can produce from what you have seen.\n",
+      "taskId": "t5-silver-034-00df3d3b",
+      "track": "T5"
+    }
+  ],
+  "track": "O06-Live"
+}

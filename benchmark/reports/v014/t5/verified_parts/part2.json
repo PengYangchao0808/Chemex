@@ -1,0 +1,186 @@
+{
+  "schemaVersion": "chemex-v014-t5-verified-part/1.0.0",
+  "part": 2,
+  "verifier": "independent vision pass by a separate agent; NOT human verification",
+  "figures": {
+    "00520c38": {
+      "reactionCount": 3,
+      "exampleCount": 4,
+      "hasMarkush": false,
+      "rGroupLabels": [],
+      "conditionKeywords": [
+        "KHMDS",
+        "CH3I",
+        "18-crown-6",
+        "PhSeBr",
+        "H2O2"
+      ],
+      "yieldValues": [
+        "72%",
+        "17%",
+        "83%",
+        "82%"
+      ],
+      "stereoSigned": true,
+      "notes": "Three-step sequence 7->28+29->30->8 with step yields; all labels legible; exampleCount counts the four labelled arrow products 28,29,30,8 (28a appears only as the 3D enolate depiction of 28)."
+    },
+    "0295c709": {
+      "reactionCount": 1,
+      "exampleCount": 1,
+      "hasMarkush": false,
+      "rGroupLabels": [],
+      "conditionKeywords": [
+        "2 mol% (R,R)-H",
+        "HCO2Na",
+        "CTAB",
+        "H2O",
+        "60 \u00b0C",
+        "5 h",
+        "45 \u00b0C",
+        "20 h",
+        "rt"
+      ],
+      "yieldValues": [
+        "70%",
+        "67%",
+        "77%"
+      ],
+      "stereoSigned": true,
+      "notes": "One arrow 5a->(R)-6a; conditions a-c are three condition sets for the same single product (er 73:27 / 90:10 / 95:5), so exampleCount=1; inset is only an intramolecular H-bonding annotation."
+    },
+    "030d055a": {
+      "reactionCount": 10,
+      "exampleCount": 0,
+      "hasMarkush": true,
+      "rGroupLabels": [
+        "R",
+        "Ar",
+        "EWG",
+        "X",
+        "Y"
+      ],
+      "conditionKeywords": [
+        "base",
+        "[M]",
+        "BzO\u2212",
+        "Pd0",
+        "BzOH",
+        "Cr(CO)3",
+        "\u03b2-H elimination",
+        "aromatization",
+        "\u03c0-Lewis base activation"
+      ],
+      "yieldValues": [],
+      "stereoSigned": false,
+      "notes": "Mechanism/background figure: 1 arrow only in panel (a)(v) plus 9 arrows in panel (b) catalytic cycle (7 connecting arrows incl. two eta3/eta1 equilibria + 2 curved PdIIH/Pd0 turnover arrows); no enumerated example products, no yields."
+    },
+    "02f6a615": {
+      "reactionCount": 2,
+      "exampleCount": 9,
+      "hasMarkush": true,
+      "rGroupLabels": [
+        "Ar",
+        "R",
+        "X"
+      ],
+      "conditionKeywords": [
+        "BF3\u00b7Et2O",
+        "SmI2",
+        "tBuOH",
+        "THF",
+        "-78 \u00b0C - -40 \u00b0C",
+        "1 h",
+        "TBAF/THF"
+      ],
+      "yieldValues": [
+        "74%",
+        "65%",
+        "78%",
+        "80%",
+        "78%",
+        "70%",
+        "67%",
+        "65%"
+      ],
+      "stereoSigned": true,
+      "notes": "Main SmI2 coupling (11 + Ar-sulfones -> 12) plus a TBAF/THF desilylation shorthand 12->13 drawn as a curved arrow beside the 12/13 labels; 9 labelled products (12a-12h and 13, the latter without yield); the X-ray drawing of 13 is readable."
+    },
+    "02e68dd3": {
+      "reactionCount": 6,
+      "exampleCount": 27,
+      "hasMarkush": true,
+      "rGroupLabels": [
+        "Ar",
+        "Ar1",
+        "R2",
+        "R3"
+      ],
+      "conditionKeywords": [
+        "CuI (5 mol %)",
+        "(Ra,S)-A1 (5 mol %)",
+        "Ag2CO3 (0.5 eq.)",
+        "toluene",
+        "rt",
+        "72 h"
+      ],
+      "yieldValues": [
+        "75%",
+        "65%",
+        "66%",
+        "66%",
+        "67%",
+        "78%",
+        "61%",
+        "55%",
+        "65%",
+        "83%",
+        "72%",
+        "70%",
+        "70%",
+        "72%",
+        "67%",
+        "75%",
+        "53%",
+        "55%",
+        "58%",
+        "42%",
+        "54%",
+        "48%",
+        "92%",
+        "68%",
+        "97%",
+        "93%",
+        "93%"
+      ],
+      "stereoSigned": true,
+      "notes": "Dense composite of a scope figure (22 products 23-44, tiny text legible only in 2x crops) plus Scheme 4 applications (5 arrows, products 45-49); compound 4 is drawn only as the Scheme-4 substrate with dr/ee and is not counted among the 27 enumerated products."
+    },
+    "01f61904": {
+      "reactionCount": 4,
+      "exampleCount": 8,
+      "hasMarkush": true,
+      "rGroupLabels": [
+        "R"
+      ],
+      "conditionKeywords": [
+        "1 (2.5 mol%)",
+        "toluene (0.2 M)",
+        "r.t., 25 min",
+        "standard conditions",
+        "(1.5 equiv.)",
+        "(1.0 equiv.)"
+      ],
+      "yieldValues": [
+        "66%",
+        "74%",
+        "61%",
+        "67%",
+        "81%",
+        "81%",
+        "77%"
+      ],
+      "stereoSigned": true,
+      "notes": "Top general coupling (1 arrow) + panel B two 'standard conditions' arrows + 'rapid rearrangement' arrow = 4 arrows; panel A products 38-40 and rearrangement products 46-47 are drawn without arrows; cis-43 carries no yield printed; all text legible."
+    }
+  }
+}

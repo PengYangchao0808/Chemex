@@ -1,0 +1,231 @@
+{
+  "files": [
+    {
+      "bytes": 23051,
+      "path": "O06_LIVE_REPORT.json",
+      "required": true,
+      "sha256": "ab31ec919767c7d48b188ab9ecc2d07a1dd63fa8fb64403f728848149136cf70",
+      "source": "benchmark/reports/v014/o06/O06_LIVE_REPORT.json"
+    },
+    {
+      "bytes": 32508,
+      "path": "CONDITION_STAGE_ERROR_REPORT.json",
+      "required": true,
+      "sha256": "8704146d519373e105f132e4538a0be07be5b15dfe8d6815e89ce5b71e4ce31d",
+      "source": "benchmark/reports/v014/wave0/CONDITION_STAGE_ERROR_REPORT.json"
+    },
+    {
+      "bytes": 54659,
+      "path": "STEREO_PAIRED_TRANSITIONS.json",
+      "required": true,
+      "sha256": "b645b3bb5373a0080b4903031ae109d6f19e51b6c4affe616d44024be2dd6ae7",
+      "source": "benchmark/reports/v014/wave0/STEREO_PAIRED_TRANSITIONS.json"
+    },
+    {
+      "bytes": 104202,
+      "path": "T4_REACTION_BENCHMARK.json",
+      "required": true,
+      "sha256": "8c590bfbdb5d6b2968915d5f89f9d9a602a6b36b5114e4bd78f3a294fc0781c9",
+      "source": "benchmark/reports/v014/t4/T4_REACTION_BENCHMARK.json"
+    },
+    {
+      "bytes": 237720,
+      "path": "T5_RGROUP_BENCHMARK.json",
+      "required": true,
+      "sha256": "96e6272f836c77a0e2dddf59f071ee2de42a9b4127af271df61a9b1e428350ca",
+      "source": "benchmark/reports/v014/t5/T5_RGROUP_BENCHMARK.json"
+    },
+    {
+      "bytes": 98927,
+      "path": "SKILL_TOOL_FACTORIAL_ANALYSIS.json",
+      "required": true,
+      "sha256": "5fe94b0bb9cfa2710e3d2a84e3fbee2032933e1c8186c478c9fae8fb4ea804e7",
+      "source": "benchmark/reports/v014/factorial/SKILL_TOOL_FACTORIAL_ANALYSIS.json"
+    },
+    {
+      "bytes": 5951,
+      "path": "B03_AUTONOMOUS_TOOL_REPORT.json",
+      "required": true,
+      "sha256": "8d28fac6af8859876a351807751ff0117f15e500454e9ba155de6026fe661f1e",
+      "source": "benchmark/reports/v014/b03/B03_AUTONOMOUS_TOOL_REPORT.json"
+    },
+    {
+      "bytes": 46267,
+      "path": "PATCH_ACCEPT_REJECT_LEDGER.jsonl",
+      "required": true,
+      "sha256": "2fc03328c17eb8cebe4119fbb39e449a8e686904ad829d56edfc7dffa621cbc2",
+      "source": "benchmark/reports/v014/wave0/PATCH_ACCEPT_REJECT_LEDGER.jsonl"
+    },
+    {
+      "bytes": 6879,
+      "path": "INDEPENDENT_RELEASE_AUDIT.md",
+      "required": true,
+      "sha256": "c61ae63dbd3a92fccfc537058d0c3ef1f64abcc2fb73c60a73f5dd27d2b7ac74",
+      "source": "benchmark/reports/v014/audit/INDEPENDENT_RELEASE_AUDIT.md"
+    },
+    {
+      "bytes": 4837,
+      "path": "STEREO_GUARD_COST_BENEFIT.json",
+      "required": false,
+      "sha256": "28e0a973b522e80dd5f9973363f1dfc6b3a9569a67cffe7cc12ba36c2cc00000",
+      "source": "benchmark/reports/v014/wave0/STEREO_GUARD_COST_BENEFIT.json"
+    },
+    {
+      "bytes": 564,
+      "path": "PATCH_DECISION_SUMMARY.json",
+      "required": false,
+      "sha256": "a2870df76e47eb3eb812566b3387017c9e631ee60fb8dd254daf0a032c8ed235",
+      "source": "benchmark/reports/v014/wave0/PATCH_DECISION_SUMMARY.json"
+    },
+    {
+      "bytes": 29529,
+      "path": "verified-reference.json",
+      "required": false,
+      "sha256": "76ac029c0d05d8211e80cc36b11e3ea3f80779f601b08e3dfa07c59fd189bebc",
+      "source": "benchmark/reports/v014/t5/verified-reference.json"
+    },
+    {
+      "bytes": 22016,
+      "path": "FREEZE_V014.json",
+      "required": false,
+      "sha256": "c752e3b25c0f111b9259b988c033a949f46d123ceeb55323fc777cbf1094df09",
+      "source": "benchmark/reports/v014/freeze/FREEZE_V014.json"
+    },
+    {
+      "bytes": 3096,
+      "path": "BASELINE_INTEGRITY.json",
+      "required": false,
+      "sha256": "459a94887493ba98d475f8c883acde80883907439e9b3a91515af842d6294113",
+      "source": "benchmark/reports/v014/freeze/BASELINE_INTEGRITY.json"
+    },
+    {
+      "bytes": 11733,
+      "path": "AUDIT.json",
+      "required": false,
+      "sha256": "6ee2f2ba30c99d2fa0389982297cf1296363a90fea006e8824fa8e71a26e8962",
+      "source": "benchmark/reports/v014/audit/AUDIT.json"
+    }
+  ],
+  "generatedAt": "2026-12-03T18:25:45.640895Z",
+  "generatedBy": "benchmark/v014/assemble_deliverables.py",
+  "notes": [
+    "Required deliverables are copied byte-for-byte from their scored source; sha256 is re-read from the copy.",
+    "Supporting files are included for traceability but are not part of the nine-deliverable contract.",
+    "Raw run records stay under benchmark/runs/<runId>/ (gitignored) and are pinned by run.json/manifest.json hashes above."
+  ],
+  "requiredDeliverables": [
+    "O06_LIVE_REPORT.json",
+    "CONDITION_STAGE_ERROR_REPORT.json",
+    "STEREO_PAIRED_TRANSITIONS.json",
+    "T4_REACTION_BENCHMARK.json",
+    "T5_RGROUP_BENCHMARK.json",
+    "SKILL_TOOL_FACTORIAL_ANALYSIS.json",
+    "B03_AUTONOMOUS_TOOL_REPORT.json",
+    "PATCH_ACCEPT_REJECT_LEDGER.jsonl",
+    "INDEPENDENT_RELEASE_AUDIT.md"
+  ],
+  "runs": [
+    {
+      "arm": "B02",
+      "completionRate": 1.0,
+      "manifestSha256": "62c867f6f249689e5ad95b2405f210a6e8e020bd9fe125bda741fcdf295320b2",
+      "permissionMode": "workspace-write",
+      "relaxedPermissionsUsed": false,
+      "runId": "v014-B02-B03base",
+      "runJsonSha256": "72123923fa0802a1228b04abccdf233e1da22f5e95c9e8a9a140d5bb93522b52",
+      "taskCount": 1,
+      "tasksOk": 1
+    },
+    {
+      "arm": "B03",
+      "completionRate": 1.0,
+      "manifestSha256": "dbb7fdaf2c5ad72823dd0e7b82abc47c0f4ba6e96d76d4b5a9d319c37457ffb5",
+      "permissionMode": "workspace-write",
+      "relaxedPermissionsUsed": false,
+      "runId": "v014-B03",
+      "runJsonSha256": "0136830f419bfb68630b9ab71719affdf649630de962f60d9d7f200b68263a80",
+      "taskCount": 1,
+      "tasksOk": 1
+    },
+    {
+      "arm": "O06",
+      "completionRate": 1.0,
+      "manifestSha256": "da9004828679de5317072a1b6e2347b652ab3ea03084c963c09c2adf62b24217",
+      "permissionMode": "workspace-write",
+      "relaxedPermissionsUsed": false,
+      "runId": "v014-O06",
+      "runJsonSha256": "b942eb6de6a90a1a8262177c34aee09c60a89a5bb4c368e1f4c6d910c6c376bc",
+      "taskCount": 20,
+      "tasksOk": 20
+    },
+    {
+      "arm": "B01",
+      "completionRate": 0.9583333333333334,
+      "manifestSha256": "5d90e4ccf3c0cd0bfc561faefbda774cfabe29b904235f16abfa4e21833b2c73",
+      "permissionMode": "workspace-write",
+      "relaxedPermissionsUsed": false,
+      "runId": "v014-T4-B01",
+      "runJsonSha256": "4c768b5288717bb0dcdc9e75fbb307e05ac998aa0001790bb0205150f651e7d1",
+      "taskCount": 24,
+      "tasksOk": 23
+    },
+    {
+      "arm": "B02",
+      "completionRate": 0.9583333333333334,
+      "manifestSha256": "9895e6b070e01b5c7477e731abc918e922a391a2ff5ca021db645011b0886d43",
+      "permissionMode": "workspace-write",
+      "relaxedPermissionsUsed": false,
+      "runId": "v014-T4-B02",
+      "runJsonSha256": "6d71712ad77df399a5383f603c80f26b273476eab57a5ed2a1f4c7c08672cc28",
+      "taskCount": 24,
+      "tasksOk": 23
+    },
+    {
+      "arm": "B01",
+      "completionRate": 0.95,
+      "manifestSha256": "a3f372a0a3b966ecab3a435a5174e28c58b0da9123c67a226a7694045df10d70",
+      "permissionMode": "workspace-write",
+      "relaxedPermissionsUsed": false,
+      "runId": "v014-T5-B01",
+      "runJsonSha256": "917e7b76ff58b6301d0a8bd57f7499b5040400dfe1937532ee96d19bd23237e7",
+      "taskCount": 20,
+      "tasksOk": 19
+    },
+    {
+      "arm": "B02",
+      "completionRate": 1.0,
+      "manifestSha256": "d7caa7dc2b6403a9d2b776b4a06f4d27b73639b351b0841e2340c5263d21468e",
+      "permissionMode": "workspace-write",
+      "relaxedPermissionsUsed": false,
+      "runId": "v014-T5-B02",
+      "runJsonSha256": "d3ef781af40ad56752c3f8daca0de1eea97c631498d041ec774db39d89cd0911",
+      "taskCount": 20,
+      "tasksOk": 20
+    },
+    {
+      "arm": "B02-S",
+      "completionRate": 0.95,
+      "manifestSha256": "359bb6a2179082c2570cd47b617b3906ca6bb40454d365337b4d0bb16fa08d2a",
+      "permissionMode": "workspace-write",
+      "relaxedPermissionsUsed": false,
+      "runId": "v014-T5-B02S",
+      "runJsonSha256": "47cd46af0c3ad1628ca7cf99b80118b4232c672bb929f6c66fa87cb54103933b",
+      "taskCount": 20,
+      "tasksOk": 19
+    },
+    {
+      "arm": "B02-T",
+      "completionRate": 1.0,
+      "manifestSha256": "a6fde3a7e197985ab9a759e0bf823c74ab6797bd21a514b251838f2fcff0b1f4",
+      "permissionMode": "workspace-write",
+      "relaxedPermissionsUsed": false,
+      "runId": "v014-T5-B02T",
+      "runJsonSha256": "bf0db241e5b983bc2c4dd5e6a0a91cd58c392c06efad51dcc5b6f4719962f04e",
+      "taskCount": 20,
+      "tasksOk": 20
+    }
+  ],
+  "schemaVersion": "chemex-v014-deliverable-manifest/1.0.0",
+  "title": "Reaction-level Agent Optimization",
+  "version": "0.1.4"
+}

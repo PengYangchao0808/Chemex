@@ -1,0 +1,44 @@
+{
+  "capabilities": {
+    "chemdataTools": false,
+    "generatedTools": false,
+    "skill": true
+  },
+  "configId": "B02-S",
+  "execution": {
+    "concurrency": 6,
+    "retries": 2,
+    "timeoutSeconds": 600
+  },
+  "generatedAt": "2026-12-03T17:45:16.628017Z",
+  "isolation": {
+    "relaxedPermissions": false,
+    "taskWorkspace": "tmp/v014-workspaces/<runId>/<taskId>/ (only declared inputs copied in)",
+    "writesConfined": "DSH workspace-write preset (verified by probe)"
+  },
+  "model": {
+    "modelId": "deepseek-v4.1-flash",
+    "provider": "opencode-go",
+    "reasoningEffort": "low",
+    "temperature": 0
+  },
+  "runner": {
+    "approvalPolicy": "never",
+    "cliPath": "scripts/benchmark/v014-dsh-wrapper.cmd",
+    "env": {},
+    "patches": [
+      "benchmark/v012/autonomous/b02-skill-only.patch.yml"
+    ],
+    "permissionMode": "workspace-write",
+    "profile": "headless",
+    "retries": 2,
+    "sanitizedEnv": [
+      "DSH_PERMISSION_MODE"
+    ],
+    "timeoutSeconds": 600,
+    "type": "dsh"
+  },
+  "schemaVersion": "chemex-v014-arm-config/1.0.0",
+  "taskFile": "benchmark/v014/tasks/t5-core20.json",
+  "title": "ChemData skill only (chemdata_* tools denied at agent creation)"
+}

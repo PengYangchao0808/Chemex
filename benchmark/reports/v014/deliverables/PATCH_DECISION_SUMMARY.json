@@ -1,0 +1,23 @@
+{
+  "decisions": {
+    "accept": 48,
+    "defer": 1,
+    "reject": 1
+  },
+  "deferred": [
+    "P44"
+  ],
+  "generatedAt": "2026-12-03T16:19:56.381775Z",
+  "rejected": [
+    "P41"
+  ],
+  "rollbackApplied": [
+    "P40",
+    "P41"
+  ],
+  "rollbackVerified": true,
+  "roller": "deleted skills/chemdata/references/condition-disambiguation.md; SKILL.md step 5 and reference table rolled back to non-Condition-Guard guidance",
+  "rows": 50,
+  "schemaVersion": "chemex-v014-patch-decision-summary/1.0.0",
+  "source": "benchmark/reports/v013/feedback/PATCH_LEDGER.jsonl"
+}

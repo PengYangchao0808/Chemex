@@ -1,0 +1,133 @@
+{
+  "schemaVersion": "chemex-v014-t5-verified-part/1.0.0",
+  "part": 0,
+  "verifier": "independent vision pass by a separate agent; NOT human verification",
+  "figures": {
+    "01e07d9e": {
+      "reactionCount": 1,
+      "exampleCount": 20,
+      "hasMarkush": true,
+      "rGroupLabels": ["Ar"],
+      "conditionKeywords": [
+        "E_cell = 4.2-5.0 V",
+        "nBu4NBr (1.0 equiv)",
+        "D2O (80 equiv)",
+        "DMF (0.04 M)",
+        "rt"
+      ],
+      "yieldValues": [
+        "59%", "64%", "63%", "76%", "87%", "48%", "71%", "89%", "67%", "60%",
+        "49%", "94%", "61%", "89%", "84%", "53%", "78%", "68%", "50%", "62%"
+      ],
+      "stereoSigned": true,
+      "notes": "Clear electrolysis scheme Ar-CF3 to Ar-CD3 with one arrow and 20 labelled examples (2a-2t); yields and %D are both printed and wedges are visible in 2g/2i."
+    },
+    "019d6770": {
+      "reactionCount": 5,
+      "exampleCount": 5,
+      "hasMarkush": true,
+      "rGroupLabels": ["R1", "R2"],
+      "conditionKeywords": [
+        "MnBr(CO)5 (10 mol%)",
+        "NaOAc (50 mol%)",
+        "1,4-dioxane, 100 °C",
+        "DBU (1.5 equiv)",
+        "Mg, MeOH, 50 °C",
+        "[(Cp*RhCl2)2], Cu(OAc)2·H2O",
+        "DMF, 80 °C",
+        "Pd(PPh3)2Cl2, CuI, i-Pr2NH",
+        "Diphenylphosphate, cyclohexanone",
+        "O2, 180 °C"
+      ],
+      "yieldValues": ["62%", "43%", "72%", "87%", "41%"],
+      "stereoSigned": false,
+      "notes": "Readable multi-step figure: one panel-a arrow plus four derivatization arrows around the R1/R2 hub 3; no wedge/hash or E/Z notation visible."
+    },
+    "0043840e": {
+      "reactionCount": 1,
+      "exampleCount": 1,
+      "hasMarkush": false,
+      "rGroupLabels": [],
+      "conditionKeywords": [
+        "NiCl2·glyme (10 mol%)",
+        "L1 (15 mol%)",
+        "DMMS (4.0 equiv)",
+        "HFIP",
+        "RT",
+        "16 h"
+      ],
+      "yieldValues": ["27%", "(45%)", "<1%", "<1%", "<1%", "<1%", "<1%"],
+      "stereoSigned": false,
+      "notes": "Readable mechanistic/control figure with a single amination arrow, an N-source screen N1-N5 (all <1%), highlighted 2a (27%, (45%)^a) and a byproducts box; 3 is the only labelled reaction product."
+    },
+    "0311d91d": {
+      "reactionCount": 1,
+      "exampleCount": 1,
+      "hasMarkush": false,
+      "rGroupLabels": [],
+      "conditionKeywords": [
+        "Photocatalysts (2 mol%)",
+        "Base (1.5 equiv.)",
+        "Solvent",
+        "N2",
+        "12 h",
+        "456 nm",
+        "40 W blue LEDs",
+        "Cs2CO3",
+        "DCM",
+        "MeCN"
+      ],
+      "yieldValues": [
+        "49%", "trace", "65%", "97% (95%)", "60%", "62%",
+        "32%", "66%", "4%", "39%", "NR", "trace"
+      ],
+      "stereoSigned": true,
+      "notes": "Dense but legible optimization figure: one photocatalyzed arrow, PC(I)-PC(IV) structures and a 12-entry condition table for the single product 3a, whose hashed wedge bond marks stereochemistry."
+    },
+    "003fb617": {
+      "reactionCount": 1,
+      "exampleCount": 10,
+      "hasMarkush": true,
+      "rGroupLabels": ["R", "G"],
+      "conditionKeywords": [
+        "HP(O)Ph2",
+        "HP(O)(OEt)2",
+        "TBHP",
+        "decane",
+        "catalyst-1c (5 mol%)",
+        "GO-H (0.1 M)",
+        "rt",
+        "Ar"
+      ],
+      "yieldValues": [
+        "88/82%", "76%", "82%", "77%", "51%", "18%", "46%", "60%", "34%", "62%"
+      ],
+      "stereoSigned": true,
+      "notes": "Well-readable scope figure with 2a-2i plus 3a, bold stereo wedges and ee values, yields given in parentheses with times; the ORTEP drawing of 2a is small but legible."
+    },
+    "02dd8eb8": {
+      "reactionCount": 7,
+      "exampleCount": 2,
+      "hasMarkush": false,
+      "rGroupLabels": [],
+      "conditionKeywords": [
+        "reducing agent",
+        "DMSO",
+        "TFA (2.0 equiv.)",
+        "CHCl3",
+        "Et3N",
+        "(i-Pr)2NEt",
+        "NaBH(OAc)3",
+        "Fe(SO4)·7H2O",
+        "rt",
+        "o/n"
+      ],
+      "yieldValues": [
+        "88%", "95%", "88%", "75%", "90%", "90%", "n.d.", "n.d.", "31%",
+        "69%", "67%", "22%", "52%"
+      ],
+      "stereoSigned": false,
+      "notes": "Dense two-panel figure: panel A has five mechanistic step arrows (SET, XAT, [H+]) and panel B two reaction arrows plus a 10-entry yield table for products 3 and 4; no stereo notation visible."
+    }
+  }
+}

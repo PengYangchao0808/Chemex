@@ -1,0 +1,66 @@
+{
+  "generatedAt": "2026-12-03T18:25:35.749419Z",
+  "schemaVersion": "chemex-v014-baseline-integrity/1.0.0",
+  "v012Freeze": {
+    "checked": 47,
+    "expectedDeviations": [
+      {
+        "actual": "76078d4bb1afa974e536e92c688e945f53603322e3175c46cb2f1bbd989b4699",
+        "frozen": "509cb40be9d8ab4589cf0bc4170ddcffcc78e1e04a5a2b67e4eecd25b1f1e82e",
+        "issue": "changed",
+        "path": "benchmark/contract_repair.py",
+        "reason": "V0.1.3 patch ledger: RC-PROJECTION-SEMANTICS: approximation operators were rewritten to not_reported; adds sema"
+      },
+      {
+        "actual": "d696274e401b7b61bd3ddd1c8d0fe9790fdf5bbed1f36bed97024e02f296e9e5",
+        "frozen": "541e91c11ee04dc8acbae4a9fb6300d8fdd84e941acd26b2d8c85e7a15f5eebd",
+        "issue": "changed",
+        "path": "benchmark/scorers/fields.py",
+        "reason": "V0.1.3 patch ledger: RC-SCORER-RT: gold fields with operator '~' and a null value were unmatchable by any predi"
+      },
+      {
+        "actual": "544b49c91c9f4753bada9e67ec463deffd5a07ebcf1367e9fa7d4634cbd43c6e",
+        "frozen": "063fab92f07b08583dead3bf04ab6692c0a40a65a3c3a5a4c34b11a7c18a9744",
+        "issue": "changed",
+        "path": "skills/chemdata/SKILL.md",
+        "reason": "P40: Condition-Guard step-5 guidance and reference-table row rolled back"
+      },
+      {
+        "actual": "32271e5d1d7bde08e5e4ee982c8d62e65178130ed10ce3b661af9abcc5a38b70",
+        "frozen": "c917d554cbbdd7cf3db9dba063d5370d42dfa0e39644bb183df5a4aa030d95a7",
+        "issue": "changed",
+        "path": "skills/chemdata/references/package-skeleton.md",
+        "reason": "V0.1.4 test-contract fix: added the required **Load when** / **Load when not** markers"
+      },
+      {
+        "actual": "6f9680c23c497f3095bc1575ab214a8de19e8cb5a62eb87ef85cb7c2eeb4eafa",
+        "frozen": "c3b44279ccff42c2e5a3a37677631c9de345a104541f57f4b864e0793a617739",
+        "issue": "changed",
+        "path": "skills/chemdata/scripts/chemistry.py",
+        "reason": "V0.1.3 patch ledger: RC-STEREO-DIAGNOSIS: stereo could only be compared as whole-SMILES equality; adds stereo-a"
+      },
+      {
+        "actual": "9abd8b05baf9b15b1551f7648022853dd80fb99e853a772abbf2d4a259405251",
+        "frozen": "20d11b524a7db4c021424746621fa5fcb15f3aae73b21e3f851d200e218d93af",
+        "issue": "changed",
+        "path": "skills/chemdata/scripts/normalize.py",
+        "reason": "V0.1.3 patch ledger: RC-COND-ENUMERATION: conditions were enumerated by free generation, so omissions and misse"
+      }
+    ],
+    "frozenAggregate": "a3dd5805044134f51d3eb9bc9b7ab3456234ed9405fd2903823f9c60292d52c6",
+    "frozenFiles": 47,
+    "manifest": "benchmark/reports/v013/baseline/freeze.json",
+    "recomputedFrozenAggregateOfManifest": "bd31469a3ff882276681bd3fb24589037c9971c109cc8fdd671f096a7bbbcfc5",
+    "unchanged": 41,
+    "unexpectedDeviations": [],
+    "verdict": "pass"
+  },
+  "v013Deliverables": {
+    "expected": 10,
+    "failures": [],
+    "manifest": "benchmark/reports/v013/deliverable-manifest.json",
+    "verdict": "pass",
+    "verified": 10
+  },
+  "verdict": "pass"
+}

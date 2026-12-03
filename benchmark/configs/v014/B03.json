@@ -1,0 +1,42 @@
+{
+  "capabilities": {
+    "chemdataTools": true,
+    "generatedTools": true,
+    "skill": true
+  },
+  "configId": "B03",
+  "execution": {
+    "concurrency": 6,
+    "retries": 2,
+    "timeoutSeconds": 600
+  },
+  "generatedAt": "2026-12-03T17:45:16.629018Z",
+  "isolation": {
+    "relaxedPermissions": false,
+    "taskWorkspace": "tmp/v014-workspaces/<runId>/<taskId>/ (only declared inputs copied in)",
+    "writesConfined": "DSH workspace-write preset (verified by probe)"
+  },
+  "model": {
+    "modelId": "deepseek-v4.1-flash",
+    "provider": "opencode-go",
+    "reasoningEffort": "low",
+    "temperature": 0
+  },
+  "runner": {
+    "approvalPolicy": "never",
+    "cliPath": "scripts/benchmark/v014-dsh-wrapper.cmd",
+    "env": {},
+    "patches": [],
+    "permissionMode": "workspace-write",
+    "profile": "headless",
+    "retries": 2,
+    "sanitizedEnv": [
+      "DSH_PERMISSION_MODE"
+    ],
+    "timeoutSeconds": 600,
+    "type": "dsh"
+  },
+  "schemaVersion": "chemex-v014-arm-config/1.0.0",
+  "taskFile": "benchmark/v014/tasks/b03_tool.json",
+  "title": "Autonomous generated-tool arm (workspace tools/ allowed)"
+}

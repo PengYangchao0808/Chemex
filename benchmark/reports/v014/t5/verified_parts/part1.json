@@ -1,0 +1,67 @@
+{
+  "schemaVersion": "chemex-v014-t5-verified-part/1.0.0",
+  "part": 1,
+  "verifier": "independent vision pass by a separate agent; NOT human verification",
+  "figures": {
+    "002430a1": {
+      "reactionCount": 1,
+      "exampleCount": 18,
+      "hasMarkush": true,
+      "rGroupLabels": ["R1", "R2", "R3"],
+      "conditionKeywords": ["Cu(OTf)2", "3a", "Et3N", "MS5A", "THF", "10 °C"],
+      "yieldValues": ["86%", "85%", "80%", "90%", "95%", "83%", "82%", "88%", "89%", "95%", "90%", "92%", "99%", "60%", "73%", "60%", "40%", "99%"],
+      "stereoSigned": true,
+      "notes": "Single generic reaction arrow (1a-p + 2a-d -> 5-22) with 18 enumerated products 5-22; R3 = Bn/Me/Et/H definitions, anti:syn/er lines and all 18 yields were legible at full resolution and in crops."
+    },
+    "02d80b2c": {
+      "reactionCount": 1,
+      "exampleCount": 15,
+      "hasMarkush": true,
+      "rGroupLabels": ["R1", "R2", "R"],
+      "conditionKeywords": ["AgNO3", "Et3N", "Toluene", "4Å MS", "40-70 °C", "3-48 h"],
+      "yieldValues": ["75%", "84%", "60%", "53%", "77%", "64%", "69%", "90%", "71%", "80%", "83%", "40%", "48%", "38%", "45%"],
+      "stereoSigned": true,
+      "notes": "One generic arrow plus 15 labelled products (3a-3m, including 3l' and 3m'); E/Z stereochemistry is indicated by the Z-3m' X-ray label and wavy bonds on 3l'/3m'; small yield lines legible in crops."
+    },
+    "036b3b15": {
+      "reactionCount": 1,
+      "exampleCount": 0,
+      "hasMarkush": true,
+      "rGroupLabels": ["R"],
+      "conditionKeywords": ["[Ir(cod)2]X", "Ligand", "1,4-dioxane", "120 °C", "72 h", "BARF", "OTf"],
+      "yieldValues": ["68", "55", "64", "37", "75 (73)", "44", "48", "51", "31", "<10"],
+      "stereoSigned": false,
+      "notes": "One reaction arrow (1a-e + alkene -> 2a-e) plus a 10-entry optimisation table; yields are printed as bare numbers under a 'Yield (%)' header; no enumerated product labels and no stereodescriptors or stereobonds (dashed arcs are ring-perspective drawing only)."
+    },
+    "022784c2": {
+      "reactionCount": 14,
+      "exampleCount": 0,
+      "hasMarkush": true,
+      "rGroupLabels": ["R", "R'"],
+      "conditionKeywords": ["1H-tetrazole", "TBHP", "Ti(OiPr)4", "BF3·OEt2", "CuI", "4 Å MS", "DMF, 80 °C", "Co(salen)(OTs)", "DIPEA", "TBME"],
+      "yieldValues": [],
+      "stereoSigned": true,
+      "notes": "Seven-panel (A-G) review of phospholipid routes; 14 arrows counted, including '3 steps' and '4 steps' summary arrows (A:3, B:2, C:2, D:1, E:1, F:3, G:2); wedge/hash stereocentres printed; no yields or compound labels visible."
+    },
+    "016ff804": {
+      "reactionCount": 4,
+      "exampleCount": 0,
+      "hasMarkush": true,
+      "rGroupLabels": ["R1", "R2", "R3"],
+      "conditionKeywords": ["MeOH", "CH3CN", "CH3SO3H", "HCOOH", "RT", "70 °C"],
+      "yieldValues": ["91%"],
+      "stereoSigned": true,
+      "notes": "Journal web graphic (CESS header) with 4 arrows: MeOH MCR step, two divergent branch arrows (20:1 and 1:2), and a CH3SO3H/70 °C cyclisation; only a summary 'up to 91% yield' is printed (no per-compound yields) and no enumerated compound labels; wedge H/R2 and 'only one diastereomer' confirm stereo."
+    },
+    "00f8257a": {
+      "reactionCount": 3,
+      "exampleCount": 3,
+      "hasMarkush": true,
+      "rGroupLabels": ["R", "R1"],
+      "conditionKeywords": ["toluene", "cat-G", "NBS", "r.t.", "1.5 h", "-50 °C", "18 h"],
+      "yieldValues": ["95%", "95%", "45%", "42%"],
+      "stereoSigned": true,
+      "notes": "Three reaction arrows in panels a-c (compound 4a/(S)-4a labelled in each with yields and ee; chiral-axis stereo printed); panel d is a mechanism ('step 1: VQM generation' / 'step 2: nucleophilic addition') and was not counted as an extra reaction arrow; R1 appears as a colour-highlighted tag in panel d."
+    }
+  }
+}

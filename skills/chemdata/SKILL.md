@@ -1,7 +1,7 @@
 ---
 name: chemdata
 description: Use when the job is to turn a chemistry paper, supporting information, scheme, figure, table, or an imported spreadsheet into one schema-valid ChemData ReviewPackage, or to audit, repair, or review such a package. That means locating the reported reaction conditions and yields, associating entries across schemes/tables/SI, validating and canonicalising structures and units with the local RDKit-backed tools, and grounding every key field in an evidence anchor. Also use for substrate/R-group template reconstruction, yield-qualifier and step-scope disambiguation, and evidence-gap triage. Do NOT use for mechanism, activated-species, transition-state, kinetic, or reaction-pathway inference (that belongs to the RPH layer); do NOT use for retrosynthesis planning, catalyst design, or predicting unreported results; do NOT use for writing or styling the paper itself; and do NOT use when the task is only to read a DOI, a title, or a bibliography entry.
-version: 0.1.0
+version: 0.1.1
 whenToUse: A paper, SI, figure set, table, or spreadsheet must become a ReviewPackage (or an existing package must be reviewed or repaired) under the frozen v0.1.0 contract.
 allowed-tools: read, grep, glob, write, edit, pwsh
 ---
@@ -39,15 +39,12 @@ Do not skip step 10. If step 9 finds a hard stop, stop extracting and emit the f
    compound names/prose per `references/textual-extraction.md`. Every structure must pass
    `chemistry.py validate`, then `chemistry.py canonicalize`, before it is accepted. If the structure
    cannot be read without inventing atoms, stop and flag it.
-5. **Extract conditions and yields.** For a passage that reports more than one temperature or
-   duration, or that mixes reaction with workup/purification/drying, enumerate candidates first with
-   `chemdata_normalize command=scan-text`, normalise the list with `command=batch`, and attribute each
-   candidate to a stage per `references/condition-disambiguation.md`. Run the Condition Coverage Check
-   before emitting: every candidate is attached, excluded as another stage, or flagged — none may
-   disappear silently. Then normalise with `normalize.py`
+5. **Extract conditions and yields.** Normalise with `normalize.py`
    (`temperature`, `time`, `yield`, `pressure`, `concentration`, `equivalents`, `amount`). Pass the
    whole cell first: if it parses, its `scopeHint` and `basisHint` are reported facts to use. Keep the
-   reported string in `raw`; never hand-convert a unit or a qualifier.
+   reported string in `raw`; never hand-convert a unit or a qualifier. If a passage reports several
+   temperatures or durations, keep every candidate as its own reported field or flag it — none may
+   disappear silently.
 6. **Associate outcomes.** Attach every product row to its experiment; mark `desired`, `competing`,
    `side`, or `unassigned`. Two product rows for one entry is normal; two experiments is not.
 7. **Reconstruct or expand templates.** If the paper draws a Markush or R-group scheme, peel the
@@ -77,7 +74,6 @@ Do not skip step 10. If step 9 finds a hard stop, stop extracting and emit the f
 | Reading SI prose, names, equivalents, "general procedure" | `references/textual-extraction.md` |
 | Linking entry ↔ scheme ↔ table ↔ SI, condition inheritance | `references/reaction-association.md` |
 | Shared scaffold, R-group peel/fill, template assembly | `references/rgroup-reconstruction.md` |
-| Several temperatures/durations, workup/purification/drying in one entry | `references/condition-disambiguation.md` |
 | Wedges, dashes, E/Z, molblock conversion, R-group expansion stereo | `references/stereo-audit.md` |
 | Units, qualifiers, ranges, yield basis, step scope, `n.r.`/`n.d.` | `references/experimental-conditions.md` |
 | Building anchors, quote minimality, bbox, conflicts | `references/evidence-grounding.md` |
@@ -100,7 +96,8 @@ The closed error-code set is `invalid_smiles`, `cannot_map`, `provider_not_confi
   detected, never assumed: missing `pypdf` gives `provider_not_configured`. It never claims OCR.
 - `chemistry.py` — `validate`, `canonicalize`, `reaction-check`, `same-structure`, `substructure`,
   `mcs`, `formula`, `mass`, `inchi`, `reaction-canonicalize`, molblock conversions.
-- `normalize.py` — the unit and qualifier grammar. Subcommands as listed in step 5.
+- `normalize.py` — the unit and qualifier grammar. Subcommands: `temperature`, `time`, `yield`,
+  `pressure`, `concentration`, `equivalents`, `amount`, plus `scan-text`/`batch` in the tool registry.
 - `render.py` — `molecule`, `reaction`: deterministic SVG for the visual self-check. Atom-map notes
   are drawn, and unmapped atoms are marked with `?`, so a mismatch between the two sides of a
   reaction is visible in the rendered image.

@@ -1,0 +1,73 @@
+{
+  "generatedAt": "2026-12-03T17:45:16.629018Z",
+  "permissionMode": "workspace-write",
+  "relaxedPermissionsUsed": false,
+  "runs": {
+    "B03": {
+      "purpose": "autonomous tool generation + reuse, with a paired no-reuse baseline",
+      "runs": [
+        {
+          "configId": "B03",
+          "runId": "v014-B03",
+          "tasks": "benchmark/v014/tasks/b03_tool.json"
+        },
+        {
+          "configId": "B02",
+          "runId": "v014-B02-B03base",
+          "tasks": "benchmark/v014/tasks/b03_baseline.json"
+        }
+      ]
+    },
+    "O06": {
+      "purpose": "one integrated live arm on the mixed 24-task set (T1 text / T3 stereo / T4 / T5)",
+      "runs": [
+        {
+          "configId": "O06",
+          "runId": "v014-O06",
+          "tasks": "benchmark/v014/tasks/o06.json"
+        }
+      ]
+    },
+    "T4": {
+      "purpose": "real reaction-diagram extraction, B01 vs B02 on 24 annotated RxnScribe diagrams",
+      "runs": [
+        {
+          "configId": "B01",
+          "runId": "v014-T4-B01",
+          "tasks": "benchmark/v014/tasks/t4.json"
+        },
+        {
+          "configId": "B02",
+          "runId": "v014-T4-B02",
+          "tasks": "benchmark/v014/tasks/t4.json"
+        }
+      ]
+    },
+    "T5": {
+      "purpose": "2x2 skill/tool factorial on the shared 20 complex-scope figures",
+      "runs": [
+        {
+          "configId": "B01",
+          "runId": "v014-T5-B01",
+          "tasks": "benchmark/v014/tasks/t5-core20.json"
+        },
+        {
+          "configId": "B02-S",
+          "runId": "v014-T5-B02S",
+          "tasks": "benchmark/v014/tasks/t5-core20.json"
+        },
+        {
+          "configId": "B02-T",
+          "runId": "v014-T5-B02T",
+          "tasks": "benchmark/v014/tasks/t5-core20.json"
+        },
+        {
+          "configId": "B02",
+          "runId": "v014-T5-B02",
+          "tasks": "benchmark/v014/tasks/t5-core20.json"
+        }
+      ]
+    }
+  },
+  "schemaVersion": "chemex-v014-run-plan/1.0.0"
+}
