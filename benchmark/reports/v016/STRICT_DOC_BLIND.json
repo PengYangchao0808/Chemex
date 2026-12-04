@@ -1,0 +1,723 @@
+{
+  "generatedAt": "2026-12-04T12:34:38.017451Z",
+  "matchingDiscipline": "One-to-one maximum-cardinality bipartite matching per task between predicted reaction entries and reference reactions. Reference reactions are a multiset (duplicate signatures are distinct instances). A Reaxys reference that maps to several extracted instances yields at most one TP; the other extracted instances are FPs and unmatched references are FNs. TP counts are invariant to which equal-cardinality matching is chosen, so no tie-break preference is recorded.",
+  "metricContract": {
+    "conditionTokenF1": "V0.1.5 condition-token F1 on matched pairs (documents: figure-annotation overlap subset)",
+    "evidenceSupport": "document only: verbatim page-quote rate and page-location rate, V0.1.5 rule",
+    "productExactMatch": "complete stereo-aware product multiset equality (reactants ignored), one-to-one",
+    "reactantExactMatch": "complete stereo-aware reactant multiset equality (products ignored), one-to-one",
+    "reactionPrecisionRecallAgainstReference": "Reaxys (document), OpenChemIE (reconstruction), ChemEAGLE annotation (figure); document reference matched connectivity-only because Reaxys carries no stereo",
+    "reactionsPerAgentHour": "predicted reaction entries divided by summed agent wall-clock hours",
+    "softF1": "ChemEAGLE-compatible structures-only F1 (existing benchmark.v015.chemeagle_compat path, unchanged)",
+    "stereoAwareness": "connectivity-matched pairs whose stereo differs, reported separately",
+    "strictReaction": "complete stereo-aware reactant multiset AND product multiset equality, one-to-one maximum matching",
+    "strictReactionConnectivity": "same as strictReaction without stereochemistry",
+    "tokensPerCorrectReaction": "measured tokens (session store / costs JSON) divided by strict matches; null when unmeasured",
+    "yieldExactOnMatched": "predicted yield number intersects the matched reference yield number"
+  },
+  "pairedComparisons": {
+    "E04-minus-E00": {
+      "productF1": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "cluster": "task",
+        "contrast": "B-A",
+        "metric": "productF1",
+        "n_clusters": 2,
+        "pDeltaGt0": 0.0,
+        "pointDelta": 0.0,
+        "rounds": 2000,
+        "seed": 20261204
+      },
+      "softF1": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "cluster": "task",
+        "contrast": "B-A",
+        "metric": "softF1",
+        "n_clusters": 2,
+        "pDeltaGt0": 0.0,
+        "pointDelta": 0.0,
+        "rounds": 2000,
+        "seed": 20261204
+      },
+      "strictConnectivityF1": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "cluster": "task",
+        "contrast": "B-A",
+        "metric": "strictConnectivityF1",
+        "n_clusters": 2,
+        "pDeltaGt0": 0.0,
+        "pointDelta": 0.0,
+        "rounds": 2000,
+        "seed": 20261204
+      },
+      "strictF1": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "cluster": "task",
+        "contrast": "B-A",
+        "metric": "strictF1",
+        "n_clusters": 2,
+        "pDeltaGt0": 0.0,
+        "pointDelta": 0.0,
+        "rounds": 2000,
+        "seed": 20261204
+      }
+    }
+  },
+  "runs": {
+    "E00": {
+      "overall": {
+        "completionRate": 1.0,
+        "conditionTokenF1": {
+          "denominator": "predicted reactions that match a figure annotation of the same paper (figure-overlap subset)",
+          "denominatorValue": 0,
+          "numerator": "sum of per-matched-pair condition-token F1",
+          "numeratorValue": null,
+          "value": null
+        },
+        "cost": {
+          "reactionsPerAgentHour": {
+            "denominator": "summed agent wall-clock seconds of the scored tasks / 3600",
+            "denominatorValue": 0.2691705555555556,
+            "numerator": "all predicted reaction entries",
+            "numeratorValue": 59,
+            "value": 219.19187958068716
+          },
+          "source": "DSH session store assistant/message usage objects",
+          "strictCorrectReactionsPerAgentHour": {
+            "denominator": "summed agent wall-clock seconds / 3600",
+            "denominatorValue": 0.2691705555555556,
+            "numerator": "strict stereo-aware complete reaction matches",
+            "numeratorValue": 0,
+            "value": null
+          },
+          "tokensAvailable": true,
+          "tokensPerConnectivityCorrectReaction": {
+            "denominator": "strict connectivity-only complete reaction matches",
+            "denominatorValue": 0,
+            "numerator": "measured provider tokens",
+            "numeratorValue": 1529412,
+            "value": null
+          },
+          "tokensPerCorrectReaction": {
+            "denominator": "strict stereo-aware complete reaction matches",
+            "denominatorValue": 0,
+            "numerator": "measured provider tokens (input+output+cache read, DSH session store)",
+            "numeratorValue": 1529412,
+            "value": null
+          },
+          "totalTokens": 1529412,
+          "wallTimeSeconds": 969.014
+        },
+        "evidenceSupport": {
+          "cited": 59,
+          "missing": 0,
+          "pageLocationRate": {
+            "denominator": "all predicted reaction entries",
+            "denominatorValue": 59,
+            "numerator": "predictions whose sourcePage is a 1-based page that exists in that paper's PDF",
+            "numeratorValue": 59,
+            "value": 1.0
+          },
+          "pageValid": 59,
+          "partial": 0,
+          "predictedReactions": 59,
+          "quoteVerbatimRate": {
+            "denominator": "predictions citing a valid page with a >=20-character quote",
+            "denominatorValue": 59,
+            "numerator": "whitespace-normalised quote is a verbatim substring of the cited page",
+            "numeratorValue": 59,
+            "value": 1.0
+          },
+          "supportOrPartialRate": {
+            "denominator": "predictions citing a valid page with a >=20-character quote",
+            "denominatorValue": 59,
+            "numerator": "verbatim or >=60% longest-common-match quote",
+            "numeratorValue": 59,
+            "value": 1.0
+          },
+          "supported": 59
+        },
+        "productExactMatch": {
+          "f1": 0.3291139240506329,
+          "numerator": "complete stereo-aware product multiset matches (reactants ignored) (one-to-one maximum matching)",
+          "precision": 0.4406779661016949,
+          "precisionDenominator": "all predicted reaction entries",
+          "predicted": 59,
+          "recall": 0.26262626262626265,
+          "recallDenominator": "reference reactions",
+          "reference": 99,
+          "tp": 26
+        },
+        "reactantExactMatch": {
+          "f1": 0.0,
+          "numerator": "complete stereo-aware reactant multiset matches (products ignored) (one-to-one maximum matching)",
+          "precision": 0.0,
+          "precisionDenominator": "all predicted reaction entries",
+          "predicted": 59,
+          "recall": 0.0,
+          "recallDenominator": "reference reactions",
+          "reference": 99,
+          "tp": 0
+        },
+        "reactionPrecisionRecallAgainstReference": {
+          "primary": "reaxys",
+          "reaxys": {
+            "f1": 0.0,
+            "numerator": "predictions whose complete connectivity reactant+product sets equal a reaxys reference (one-to-one maximum matching)",
+            "precision": 0.0,
+            "precisionDenominator": "all predicted reaction entries",
+            "predicted": 59,
+            "recall": 0.0,
+            "recallDenominator": "reaxys reference reactions (multiset)",
+            "reference": 99,
+            "tp": 0
+          },
+          "union": {
+            "f1": 0.0,
+            "numerator": "predictions whose complete connectivity reactant+product sets equal a union reference (one-to-one maximum matching)",
+            "precision": 0.0,
+            "precisionDenominator": "all predicted reaction entries",
+            "predicted": 59,
+            "recall": 0.0,
+            "recallDenominator": "union reference reactions (multiset)",
+            "reference": 113,
+            "tp": 0
+          }
+        },
+        "softF1": {
+          "f1": 0.3037974683544304,
+          "numerator": "ChemEAGLE-compatible soft one-to-one matches (one-to-one maximum matching)",
+          "precision": 0.4067796610169492,
+          "precisionDenominator": "predicted reactions with at least one parsable structure per side (V0.1.5 denominator)",
+          "predicted": 59,
+          "recall": 0.24242424242424243,
+          "recallDenominator": "Reaxys reference reactions",
+          "reference": 99,
+          "tp": 24
+        },
+        "softF1OnChemicallyValidPredictions": {
+          "f1": 0.3037974683544304,
+          "numerator": "ChemEAGLE-compatible soft one-to-one matches (one-to-one maximum matching)",
+          "precision": 0.4067796610169492,
+          "precisionDenominator": "predicted reactions with at least one parsable structure per side (V0.1.5 denominator)",
+          "predicted": 59,
+          "recall": 0.24242424242424243,
+          "recallDenominator": "Reaxys reference reactions",
+          "reference": 99,
+          "tp": 24
+        },
+        "stereoAwareness": {
+          "connectivityMatches": 0,
+          "note": "stereo-aware strict matching is the primary strictF1 when the reference carries stereo; the document Reaxys reference carries no stereo, so its stereo-aware number is reference-limited and the connectivity variant is the document primary",
+          "stereoAwareMatches": 0,
+          "stereoMismatchOnConnectivityMatch": 0,
+          "stereoMismatchRate": {
+            "denominator": "connectivity-only strict matched pairs",
+            "denominatorValue": 0,
+            "numerator": "connectivity-identical pairs whose stereo differs",
+            "numeratorValue": 0,
+            "value": null
+          }
+        },
+        "strictReaction": {
+          "f1": 0.0,
+          "numerator": "complete stereo-aware reactant multiset AND product multiset matches (one-to-one maximum matching)",
+          "precision": 0.0,
+          "precisionDenominator": "all predicted reaction entries",
+          "predicted": 59,
+          "recall": 0.0,
+          "recallDenominator": "reference reactions",
+          "reference": 99,
+          "tp": 0
+        },
+        "strictReactionConnectivity": {
+          "f1": 0.0,
+          "numerator": "complete connectivity-only reactant multiset AND product multiset matches (one-to-one maximum matching)",
+          "precision": 0.0,
+          "precisionDenominator": "all predicted reaction entries",
+          "predicted": 59,
+          "recall": 0.0,
+          "recallDenominator": "reference reactions",
+          "reference": 99,
+          "tp": 0
+        },
+        "taskCount": 2,
+        "tasksOk": 2,
+        "toolCallCount": 54,
+        "validity": {
+          "invalidRate": {
+            "denominator": "all predicted reaction entries",
+            "denominatorValue": 59,
+            "numerator": "predicted reaction entries with an unparsable/empty side",
+            "numeratorValue": 0,
+            "value": 0.0
+          },
+          "invalidStrictRows": 0,
+          "predictedRows": 59
+        },
+        "wallTimeSeconds": 969.014,
+        "yieldExactOnMatched": {
+          "denominator": "matched pairs whose reference carries a yield",
+          "denominatorValue": 0,
+          "numerator": "matched pairs whose predicted yield number intersects the reference yield number",
+          "numeratorValue": null,
+          "value": null
+        }
+      },
+      "perTask": {
+        "v016-doc-blind-02": {
+          "conditionPairs": 0,
+          "conditionTokenF1": null,
+          "evidence": {
+            "cited": 31,
+            "missing": 0,
+            "outOfRangePage": 0,
+            "pageLocationRate": {
+              "denominator": "all predicted reaction entries",
+              "denominatorValue": 31,
+              "numerator": "predictions whose sourcePage is a 1-based page that exists in the PDF",
+              "numeratorValue": 31,
+              "value": 1.0
+            },
+            "pageTextsError": null,
+            "pageValid": 31,
+            "partial": 0,
+            "predictedReactions": 31,
+            "quoteVerbatimRate": {
+              "denominator": "predictions citing a valid page with a quote of >=20 characters",
+              "denominatorValue": 31,
+              "numerator": "predictions whose whitespace-normalised quote is a verbatim substring of the cited page",
+              "numeratorValue": 31,
+              "value": 1.0
+            },
+            "supportOrPartialRate": {
+              "denominator": "predictions citing a valid page with a quote of >=20 characters",
+              "denominatorValue": 31,
+              "numerator": "verbatim or >=60% longest-common-match quote",
+              "numeratorValue": 31,
+              "value": 1.0
+            },
+            "supported": 31
+          },
+          "goldRows": 78,
+          "invalidPredRows": 0,
+          "key": "acs.joc.3c00766.pdf",
+          "predRows": 31,
+          "productTp": 26,
+          "reactantTp": 0,
+          "sessionId": "session-df3dff56-cec6-4bfa-8df7-68d32b004e39",
+          "softTp": 24,
+          "status": "ok",
+          "stereoMismatchOnConnectivityMatch": 0,
+          "strictConnectivityTp": 0,
+          "strictTp": 0,
+          "toolCallCount": 31,
+          "wallTimeSeconds": 502.738,
+          "yieldExact": null,
+          "yieldPairs": 0
+        },
+        "v016-doc-blind-03": {
+          "conditionPairs": 0,
+          "conditionTokenF1": null,
+          "evidence": {
+            "cited": 28,
+            "missing": 0,
+            "outOfRangePage": 0,
+            "pageLocationRate": {
+              "denominator": "all predicted reaction entries",
+              "denominatorValue": 28,
+              "numerator": "predictions whose sourcePage is a 1-based page that exists in the PDF",
+              "numeratorValue": 28,
+              "value": 1.0
+            },
+            "pageTextsError": null,
+            "pageValid": 28,
+            "partial": 0,
+            "predictedReactions": 28,
+            "quoteVerbatimRate": {
+              "denominator": "predictions citing a valid page with a quote of >=20 characters",
+              "denominatorValue": 28,
+              "numerator": "predictions whose whitespace-normalised quote is a verbatim substring of the cited page",
+              "numeratorValue": 28,
+              "value": 1.0
+            },
+            "supportOrPartialRate": {
+              "denominator": "predictions citing a valid page with a quote of >=20 characters",
+              "denominatorValue": 28,
+              "numerator": "verbatim or >=60% longest-common-match quote",
+              "numeratorValue": 28,
+              "value": 1.0
+            },
+            "supported": 28
+          },
+          "goldRows": 21,
+          "invalidPredRows": 0,
+          "key": "acs.joc.3c00972.pdf",
+          "predRows": 28,
+          "productTp": 0,
+          "reactantTp": 0,
+          "sessionId": "session-f75f162d-3a16-47cb-bf79-087cd9bea2b3",
+          "softTp": 0,
+          "status": "ok",
+          "stereoMismatchOnConnectivityMatch": 0,
+          "strictConnectivityTp": 0,
+          "strictTp": 0,
+          "toolCallCount": 23,
+          "wallTimeSeconds": 466.276,
+          "yieldExact": null,
+          "yieldPairs": 0
+        }
+      },
+      "runId": "v016-doc-blind-E00",
+      "runManifest": {
+        "arm": "B02",
+        "completionRate": 1.0,
+        "permissionMode": "workspace-write",
+        "phase": "E00",
+        "relaxedPermissionsUsed": false,
+        "repoHead": "d7afb11ad5f7e76653b5ce2d3d959b9b4b4b2849",
+        "runId": "v016-doc-blind-E00",
+        "taskFile": "benchmark/datasets/v016/doc_blind_subset.json",
+        "taskFileSha256": "c868b3d89d11500f5c4ccfcb925a7ef9c26d6a50eb8c869722d3f50049ef97cf",
+        "toolsetFingerprint": "358b5fc1f0c332d032c1c080a43d108e3f2e7ef6e0513d4e71935d995c29a1cb"
+      },
+      "track": "document"
+    },
+    "E04": {
+      "overall": {
+        "completionRate": 1.0,
+        "conditionTokenF1": {
+          "denominator": "predicted reactions that match a figure annotation of the same paper (figure-overlap subset)",
+          "denominatorValue": 0,
+          "numerator": "sum of per-matched-pair condition-token F1",
+          "numeratorValue": null,
+          "value": null
+        },
+        "cost": {
+          "reactionsPerAgentHour": {
+            "denominator": "summed agent wall-clock seconds of the scored tasks / 3600",
+            "denominatorValue": 0.34027,
+            "numerator": "all predicted reaction entries",
+            "numeratorValue": 59,
+            "value": 173.3917183413172
+          },
+          "source": "DSH session store assistant/message usage objects",
+          "strictCorrectReactionsPerAgentHour": {
+            "denominator": "summed agent wall-clock seconds / 3600",
+            "denominatorValue": 0.34027,
+            "numerator": "strict stereo-aware complete reaction matches",
+            "numeratorValue": 0,
+            "value": null
+          },
+          "tokensAvailable": true,
+          "tokensPerConnectivityCorrectReaction": {
+            "denominator": "strict connectivity-only complete reaction matches",
+            "denominatorValue": 0,
+            "numerator": "measured provider tokens",
+            "numeratorValue": 2341098,
+            "value": null
+          },
+          "tokensPerCorrectReaction": {
+            "denominator": "strict stereo-aware complete reaction matches",
+            "denominatorValue": 0,
+            "numerator": "measured provider tokens (input+output+cache read, DSH session store)",
+            "numeratorValue": 2341098,
+            "value": null
+          },
+          "totalTokens": 2341098,
+          "wallTimeSeconds": 1224.972
+        },
+        "evidenceSupport": {
+          "cited": 59,
+          "missing": 0,
+          "pageLocationRate": {
+            "denominator": "all predicted reaction entries",
+            "denominatorValue": 59,
+            "numerator": "predictions whose sourcePage is a 1-based page that exists in that paper's PDF",
+            "numeratorValue": 59,
+            "value": 1.0
+          },
+          "pageValid": 59,
+          "partial": 0,
+          "predictedReactions": 59,
+          "quoteVerbatimRate": {
+            "denominator": "predictions citing a valid page with a >=20-character quote",
+            "denominatorValue": 59,
+            "numerator": "whitespace-normalised quote is a verbatim substring of the cited page",
+            "numeratorValue": 59,
+            "value": 1.0
+          },
+          "supportOrPartialRate": {
+            "denominator": "predictions citing a valid page with a >=20-character quote",
+            "denominatorValue": 59,
+            "numerator": "verbatim or >=60% longest-common-match quote",
+            "numeratorValue": 59,
+            "value": 1.0
+          },
+          "supported": 59
+        },
+        "productExactMatch": {
+          "f1": 0.3291139240506329,
+          "numerator": "complete stereo-aware product multiset matches (reactants ignored) (one-to-one maximum matching)",
+          "precision": 0.4406779661016949,
+          "precisionDenominator": "all predicted reaction entries",
+          "predicted": 59,
+          "recall": 0.26262626262626265,
+          "recallDenominator": "reference reactions",
+          "reference": 99,
+          "tp": 26
+        },
+        "reactantExactMatch": {
+          "f1": 0.0,
+          "numerator": "complete stereo-aware reactant multiset matches (products ignored) (one-to-one maximum matching)",
+          "precision": 0.0,
+          "precisionDenominator": "all predicted reaction entries",
+          "predicted": 59,
+          "recall": 0.0,
+          "recallDenominator": "reference reactions",
+          "reference": 99,
+          "tp": 0
+        },
+        "reactionPrecisionRecallAgainstReference": {
+          "primary": "reaxys",
+          "reaxys": {
+            "f1": 0.0,
+            "numerator": "predictions whose complete connectivity reactant+product sets equal a reaxys reference (one-to-one maximum matching)",
+            "precision": 0.0,
+            "precisionDenominator": "all predicted reaction entries",
+            "predicted": 59,
+            "recall": 0.0,
+            "recallDenominator": "reaxys reference reactions (multiset)",
+            "reference": 99,
+            "tp": 0
+          },
+          "union": {
+            "f1": 0.0,
+            "numerator": "predictions whose complete connectivity reactant+product sets equal a union reference (one-to-one maximum matching)",
+            "precision": 0.0,
+            "precisionDenominator": "all predicted reaction entries",
+            "predicted": 59,
+            "recall": 0.0,
+            "recallDenominator": "union reference reactions (multiset)",
+            "reference": 113,
+            "tp": 0
+          }
+        },
+        "softF1": {
+          "f1": 0.3037974683544304,
+          "numerator": "ChemEAGLE-compatible soft one-to-one matches (one-to-one maximum matching)",
+          "precision": 0.4067796610169492,
+          "precisionDenominator": "predicted reactions with at least one parsable structure per side (V0.1.5 denominator)",
+          "predicted": 59,
+          "recall": 0.24242424242424243,
+          "recallDenominator": "Reaxys reference reactions",
+          "reference": 99,
+          "tp": 24
+        },
+        "softF1OnChemicallyValidPredictions": {
+          "f1": 0.3037974683544304,
+          "numerator": "ChemEAGLE-compatible soft one-to-one matches (one-to-one maximum matching)",
+          "precision": 0.4067796610169492,
+          "precisionDenominator": "predicted reactions with at least one parsable structure per side (V0.1.5 denominator)",
+          "predicted": 59,
+          "recall": 0.24242424242424243,
+          "recallDenominator": "Reaxys reference reactions",
+          "reference": 99,
+          "tp": 24
+        },
+        "stereoAwareness": {
+          "connectivityMatches": 0,
+          "note": "stereo-aware strict matching is the primary strictF1 when the reference carries stereo; the document Reaxys reference carries no stereo, so its stereo-aware number is reference-limited and the connectivity variant is the document primary",
+          "stereoAwareMatches": 0,
+          "stereoMismatchOnConnectivityMatch": 0,
+          "stereoMismatchRate": {
+            "denominator": "connectivity-only strict matched pairs",
+            "denominatorValue": 0,
+            "numerator": "connectivity-identical pairs whose stereo differs",
+            "numeratorValue": 0,
+            "value": null
+          }
+        },
+        "strictReaction": {
+          "f1": 0.0,
+          "numerator": "complete stereo-aware reactant multiset AND product multiset matches (one-to-one maximum matching)",
+          "precision": 0.0,
+          "precisionDenominator": "all predicted reaction entries",
+          "predicted": 59,
+          "recall": 0.0,
+          "recallDenominator": "reference reactions",
+          "reference": 99,
+          "tp": 0
+        },
+        "strictReactionConnectivity": {
+          "f1": 0.0,
+          "numerator": "complete connectivity-only reactant multiset AND product multiset matches (one-to-one maximum matching)",
+          "precision": 0.0,
+          "precisionDenominator": "all predicted reaction entries",
+          "predicted": 59,
+          "recall": 0.0,
+          "recallDenominator": "reference reactions",
+          "reference": 99,
+          "tp": 0
+        },
+        "taskCount": 2,
+        "tasksOk": 2,
+        "toolCallCount": 89,
+        "validity": {
+          "invalidRate": {
+            "denominator": "all predicted reaction entries",
+            "denominatorValue": 59,
+            "numerator": "predicted reaction entries with an unparsable/empty side",
+            "numeratorValue": 0,
+            "value": 0.0
+          },
+          "invalidStrictRows": 0,
+          "predictedRows": 59
+        },
+        "wallTimeSeconds": 1224.972,
+        "yieldExactOnMatched": {
+          "denominator": "matched pairs whose reference carries a yield",
+          "denominatorValue": 0,
+          "numerator": "matched pairs whose predicted yield number intersects the reference yield number",
+          "numeratorValue": null,
+          "value": null
+        }
+      },
+      "perTask": {
+        "v016-doc-blind-02": {
+          "conditionPairs": 0,
+          "conditionTokenF1": null,
+          "evidence": {
+            "cited": 31,
+            "missing": 0,
+            "outOfRangePage": 0,
+            "pageLocationRate": {
+              "denominator": "all predicted reaction entries",
+              "denominatorValue": 31,
+              "numerator": "predictions whose sourcePage is a 1-based page that exists in the PDF",
+              "numeratorValue": 31,
+              "value": 1.0
+            },
+            "pageTextsError": null,
+            "pageValid": 31,
+            "partial": 0,
+            "predictedReactions": 31,
+            "quoteVerbatimRate": {
+              "denominator": "predictions citing a valid page with a quote of >=20 characters",
+              "denominatorValue": 31,
+              "numerator": "predictions whose whitespace-normalised quote is a verbatim substring of the cited page",
+              "numeratorValue": 31,
+              "value": 1.0
+            },
+            "supportOrPartialRate": {
+              "denominator": "predictions citing a valid page with a quote of >=20 characters",
+              "denominatorValue": 31,
+              "numerator": "verbatim or >=60% longest-common-match quote",
+              "numeratorValue": 31,
+              "value": 1.0
+            },
+            "supported": 31
+          },
+          "goldRows": 78,
+          "invalidPredRows": 0,
+          "key": "acs.joc.3c00766.pdf",
+          "predRows": 31,
+          "productTp": 26,
+          "reactantTp": 0,
+          "sessionId": "session-715e6220-7ee3-4acf-9960-5ead4168006e",
+          "softTp": 24,
+          "status": "ok",
+          "stereoMismatchOnConnectivityMatch": 0,
+          "strictConnectivityTp": 0,
+          "strictTp": 0,
+          "toolCallCount": 40,
+          "wallTimeSeconds": 735.839,
+          "yieldExact": null,
+          "yieldPairs": 0
+        },
+        "v016-doc-blind-03": {
+          "conditionPairs": 0,
+          "conditionTokenF1": null,
+          "evidence": {
+            "cited": 28,
+            "missing": 0,
+            "outOfRangePage": 0,
+            "pageLocationRate": {
+              "denominator": "all predicted reaction entries",
+              "denominatorValue": 28,
+              "numerator": "predictions whose sourcePage is a 1-based page that exists in the PDF",
+              "numeratorValue": 28,
+              "value": 1.0
+            },
+            "pageTextsError": null,
+            "pageValid": 28,
+            "partial": 0,
+            "predictedReactions": 28,
+            "quoteVerbatimRate": {
+              "denominator": "predictions citing a valid page with a quote of >=20 characters",
+              "denominatorValue": 28,
+              "numerator": "predictions whose whitespace-normalised quote is a verbatim substring of the cited page",
+              "numeratorValue": 28,
+              "value": 1.0
+            },
+            "supportOrPartialRate": {
+              "denominator": "predictions citing a valid page with a quote of >=20 characters",
+              "denominatorValue": 28,
+              "numerator": "verbatim or >=60% longest-common-match quote",
+              "numeratorValue": 28,
+              "value": 1.0
+            },
+            "supported": 28
+          },
+          "goldRows": 21,
+          "invalidPredRows": 0,
+          "key": "acs.joc.3c00972.pdf",
+          "predRows": 28,
+          "productTp": 0,
+          "reactantTp": 0,
+          "sessionId": "session-f81a8e97-8d1c-41e7-a1e3-e8b78b62c3cf",
+          "softTp": 0,
+          "status": "ok",
+          "stereoMismatchOnConnectivityMatch": 0,
+          "strictConnectivityTp": 0,
+          "strictTp": 0,
+          "toolCallCount": 49,
+          "wallTimeSeconds": 489.133,
+          "yieldExact": null,
+          "yieldPairs": 0
+        }
+      },
+      "runId": "v016-doc-blind-E04",
+      "runManifest": {
+        "arm": "B02",
+        "completionRate": 1.0,
+        "permissionMode": "workspace-write",
+        "phase": "E04",
+        "relaxedPermissionsUsed": false,
+        "repoHead": "d7afb11ad5f7e76653b5ce2d3d959b9b4b4b2849",
+        "runId": "v016-doc-blind-E04",
+        "taskFile": "benchmark/datasets/v016/doc_blind_subset.json",
+        "taskFileSha256": "c868b3d89d11500f5c4ccfcb925a7ef9c26d6a50eb8c869722d3f50049ef97cf",
+        "toolsetFingerprint": "d21d72d977ab08e42c8dffe52a0abf584b8aa948745f2992e5f9223c8e3b1b56"
+      },
+      "track": "document"
+    }
+  },
+  "schema": "chemex.v016.strict-scores/1",
+  "taskCount": 2,
+  "taskFile": "benchmark/datasets/v016/doc_blind_subset.json",
+  "taskFileSha256": "c868b3d89d11500f5c4ccfcb925a7ef9c26d6a50eb8c869722d3f50049ef97cf",
+  "track": "document"
+}

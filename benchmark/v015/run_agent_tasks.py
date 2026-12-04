@@ -139,8 +139,9 @@ def parse_events(stdout: str) -> dict:
     }
 
 
-def prepare_workspace(run_id: str, task: dict) -> tuple[Path, dict]:
-    workspace = WORKSPACES / run_id / task["taskId"]
+def prepare_workspace(run_id: str, task: dict, workspaces: Path | None = None) -> tuple[Path, dict]:
+    root = Path(workspaces) if workspaces is not None else WORKSPACES
+    workspace = root / run_id / task["taskId"]
     if workspace.exists():
         shutil.rmtree(workspace)
     workspace.mkdir(parents=True, exist_ok=True)
@@ -169,11 +170,13 @@ def _escape_audit(tool_calls: list[dict], workspace: Path) -> list[dict]:
     return flagged
 
 
-def invoke_once(arm: dict, task: dict, run_id: str, default_timeout: int) -> dict:
+def invoke_once(
+    arm: dict, task: dict, run_id: str, default_timeout: int, workspaces: Path | None = None
+) -> dict:
     prompt = task["prompt"]
     timeout = int(task.get("timeoutSeconds") or (DOC_TIMEOUT_SECONDS if task.get("track") == "document" else default_timeout))
     started = time.perf_counter()
-    workspace, input_hashes = prepare_workspace(run_id, task)
+    workspace, input_hashes = prepare_workspace(run_id, task, workspaces)
     command = build_command(arm)
     completed = subprocess.run(
         command,
@@ -235,7 +238,16 @@ def invoke_once(arm: dict, task: dict, run_id: str, default_timeout: int) -> dic
     return record
 
 
-def run_one(arm_id: str, arm: dict, task: dict, run_id: str, timeout: int, retries: int, fingerprint: dict) -> dict:
+def run_one(
+    arm_id: str,
+    arm: dict,
+    task: dict,
+    run_id: str,
+    timeout: int,
+    retries: int,
+    fingerprint: dict,
+    workspaces: Path | None = None,
+) -> dict:
     run_dir = RUNS / run_id
     raw_dir = run_dir / "raw"
     raw_dir.mkdir(parents=True, exist_ok=True)
@@ -272,7 +284,7 @@ def run_one(arm_id: str, arm: dict, task: dict, run_id: str, timeout: int, retri
     for attempt in range(retries + 1):
         record["attempts"] = attempt + 1
         try:
-            attempt_record = invoke_once(arm, task, run_id, timeout)
+            attempt_record = invoke_once(arm, task, run_id, timeout, workspaces)
         except subprocess.TimeoutExpired:
             attempt_record = {
                 "status": "error",
@@ -317,6 +329,11 @@ def main() -> int:
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--phase", default="", help="baseline | optimized | optimized-v2 | test")
     parser.add_argument("--concurrency", type=int, default=DEFAULT_CONCURRENCY)
+    parser.add_argument(
+        "--workspaces",
+        default=str(WORKSPACES),
+        help="per-run workspace root (default: tmp/v015-workspaces; V0.1.6 uses tmp/v016-workspaces)",
+    )
     parser.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT_SECONDS)
     parser.add_argument("--retries", type=int, default=2)
     parser.add_argument("--limit", type=int, default=0)
@@ -371,7 +388,17 @@ def main() -> int:
     started = time.perf_counter()
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.concurrency) as pool:
         futures = {
-            pool.submit(run_one, args.arm, arm, task, args.run_id, args.timeout, args.retries, fingerprint): task
+            pool.submit(
+                run_one,
+                args.arm,
+                arm,
+                task,
+                args.run_id,
+                args.timeout,
+                args.retries,
+                fingerprint,
+                Path(args.workspaces),
+            ): task
             for task in tasks
         }
         for index, future in enumerate(concurrent.futures.as_completed(futures), 1):

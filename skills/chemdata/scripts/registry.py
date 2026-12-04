@@ -7,16 +7,25 @@ idempotent: adding the same compound twice returns status "duplicate" and only
 appends new evidence; a label reused for a different structure returns status
 "conflict" and keeps both entries.
 
+V0.1.6 adds `build`: derive a whole-paper `compound_registry.json` from the
+deterministic Chemical Document Index (`docindex.py`).  That command is zero
+model calls; it collects candidate names from the indexed context, resolves them
+with the existing OPSIN helper (`name2structure.py`, never re-implemented) and
+reports where a printed label is NOT globally unique.
+
 CLI:
     python registry.py add-compound --path registry.json --label 3a \
         --smiles "COc1ccc(C=O)cc1" --page 4 --source figure --json
     python registry.py lookup --path registry.json --label 3a --json
+    python registry.py build --index document_index.json --out compound_registry.json --json
 """
 
 from __future__ import annotations
 
 import json
 import os
+import re
+import unicodedata
 from datetime import datetime, timezone
 from typing import Any
 
@@ -26,15 +35,18 @@ from _common import (
     main,
     parse_argv,
     parse_bbox,
+    read_bytes,
     read_text,
     require_option,
+    sha256_bytes,
     write_bytes,
 )
 from chemistry import canonicalize
 
 TOOL = "registry"
 SCHEMA = "chemdata.registry/1"
-SUBCOMMANDS = ("add-compound", "lookup", "add-reaction", "conflicts", "stats", "export")
+COMPOUND_REGISTRY_SCHEMA = "chemdata.compound-registry/1"
+SUBCOMMANDS = ("add-compound", "lookup", "add-reaction", "conflicts", "stats", "export", "build")
 _SOURCES = frozenset({"figure", "scheme", "text", "name"})
 
 
@@ -412,9 +424,386 @@ def _stats(options: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+# ---------------------------------------------------------------------------
+# V0.1.6: whole-paper compound registry derived from the document index
+# ---------------------------------------------------------------------------
+_COLLAPSE_WS = re.compile(r"\s+")
+_NAME_FORBIDDEN = re.compile(r"\b(?:Scheme|Figure|Table|Chart|Supporting)\b", re.IGNORECASE)
+# Prose that can never appear inside a systematic chemical name.  This is the guard that stops
+# a sentence ending in "(3a)" from being offered to OPSIN as a compound name.
+_PROSE_WORDS = re.compile(
+    r"\b(?:the|and|was|were|is|are|to|of|in|with|when|which|that|this|these|those|"
+    r"reaction|reactions|results?|products?|compounds?|yields?|from|for|showed|show|"
+    r"gave|give|gave|using|used|obtained|because|then|also|can|could|would|should|"
+    r"highest|lowest|better|investigation|commence|test|idea|desired|afford|afforded|"
+    r"treatment|addition|mixture|solution|according|reported|described|prepared|purified)\b",
+    re.IGNORECASE,
+)
+
+
+def _collapse(text: str) -> str:
+    return _COLLAPSE_WS.sub(" ", text or "").strip()
+
+
+def _deterministic_stamp() -> str:
+    raw = os.environ.get("SOURCE_DATE_EPOCH")
+    if raw and str(raw).strip().isdigit():
+        stamp = datetime.fromtimestamp(int(str(raw).strip()), timezone.utc)
+        return stamp.isoformat(timespec="seconds").replace("+00:00", "Z")
+    return "1970-01-01T00:00:00Z"
+
+
+def _clean_name(raw: str) -> str | None:
+    # PDF extraction keeps typographic ligatures ("triﬂuoromethyl"); OPSIN needs the expanded
+    # spelling, so NFKC is applied to the name only (the index keeps the printed text verbatim).
+    name = unicodedata.normalize("NFKC", raw or "")
+    name = name.replace("\u2032", "'").replace("\u2019", "'")
+    name = re.sub(r"[\u2010\u2011\u2012\u2013\u2014\u2212]", "-", name)
+    name = _collapse(name).strip(" .,;:-[]")
+    if _PROSE_WORDS.search(name):
+        return None
+    # Trim an unmatched leading fragment such as "phenyl)-methanone" -> "methanone".
+    while name.count(")") > name.count("(") and ")" in name:
+        name = name[name.find(")") + 1:].strip(" -")
+    if len(name) < 4 or len(name) > 160:
+        return None
+    if not re.search(r"[A-Za-z]{3}", name):
+        return None
+    if _NAME_FORBIDDEN.search(name):
+        return None
+    letters = sum(1 for char in name if char.isalpha())
+    if letters < 0.5 * len(name):
+        return None
+    return name
+
+
+def _candidate_names(index: dict[str, Any], compound: dict[str, Any]) -> list[dict[str, Any]]:
+    """Candidate name strings around the printed label, with the page they came from.
+
+    The index's ``nameHints`` are full names recovered from a sentence boundary before a
+    ``(3a)`` label; those are trusted first.  Only when a label has no such hint do we fall
+    back to scanning the +/-160 character context snippets (which yields name fragments).
+    """
+    label = str(compound.get("label") or "")
+    if not label:
+        return []
+    found: list[dict[str, Any]] = []
+    seen: set[str] = set()
+
+    def add(name: str | None, page: int | None) -> None:
+        cleaned = _clean_name(name or "")
+        if not cleaned or cleaned in seen:
+            return
+        seen.add(cleaned)
+        found.append({"name": cleaned, "page": page})
+
+    primary = compound.get("nameHints") or []
+    for hint in primary:
+        if isinstance(hint, dict):
+            add(str(hint.get("name") or ""), hint.get("page"))
+        else:
+            add(str(hint), None)
+    if found:
+        return found[:8]
+    pattern = re.compile(
+        r"(?P<name>[A-Za-z][A-Za-z0-9\u2032'(),\[\]+\-\u2010-\u2011\u2012\u2013\u2014 ]{3,140}?)"
+        r"\s*\(\s*" + re.escape(label) + r"\s*\)"
+    )
+    for snippet in compound.get("contextSnippets") or []:
+        text = snippet.get("text") if isinstance(snippet, dict) else str(snippet)
+        page = snippet.get("page") if isinstance(snippet, dict) else None
+        for match in pattern.finditer(text or ""):
+            add(match.group("name"), page)
+    return found[:8]
+
+
+def _label_pattern(label: str) -> re.Pattern[str]:
+    return re.compile(
+        r"(?<![A-Za-z0-9.])" + re.escape(label) + r"(?![A-Za-z0-9])"
+    )
+
+
+def _label_sources(index: dict[str, Any], label: str) -> list[dict[str, Any]]:
+    pattern = _label_pattern(label)
+    sources: list[dict[str, Any]] = []
+    for figure in index.get("figures") or []:
+        text = " ".join(
+            part for part in (figure.get("caption"), figure.get("context")) if part
+        )
+        if pattern.search(text):
+            sources.append(
+                {
+                    "kind": figure.get("kind"),
+                    "id": figure.get("id"),
+                    "label": figure.get("label"),
+                    "page": figure.get("page"),
+                }
+            )
+    for table in index.get("tables") or []:
+        text = " ".join(part for part in (table.get("caption"), table.get("context")) if part)
+        if pattern.search(text):
+            sources.append(
+                {
+                    "kind": "table",
+                    "id": table.get("id"),
+                    "label": table.get("label"),
+                    "page": table.get("page"),
+                }
+            )
+    return sources
+
+
+def _opsin_results(names: list[str]) -> tuple[bool, dict[str, Any], str | None]:
+    """Resolve names through the existing OPSIN helper; never re-implement it."""
+    if not names:
+        return True, {}, None
+    try:
+        import name2structure  # noqa: PLC0415 - lazy sibling import
+    except Exception as exc:  # noqa: BLE001
+        return False, {}, "name2structure import failed: {}".format(exc)
+    ensure = getattr(name2structure, "_ensure", None)
+    if not callable(ensure):
+        return False, {}, "name2structure does not expose the batch resolver"
+    try:
+        results = ensure(names)
+    except ChemDataError as exc:
+        return False, {}, "{}: {}".format(exc.code, exc.message)
+    except Exception as exc:  # noqa: BLE001 - OPSIN/java missing is not a crash
+        return False, {}, "{}: {}".format(type(exc).__name__, exc)
+    if not isinstance(results, dict):
+        return False, {}, "name2structure returned an unexpected payload"
+    return True, results, None
+
+
+def _compound_record(
+    index: dict[str, Any],
+    compound: dict[str, Any],
+    *,
+    opsin_available: bool,
+    opsin_results: dict[str, Any],
+) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    label = str(compound.get("label"))
+    names = _candidate_names(index, compound)
+    name_candidates: list[dict[str, Any]] = []
+    structures: dict[str, dict[str, Any]] = {}
+    for candidate in names:
+        payload = opsin_results.get(candidate["name"]) if opsin_available else None
+        if payload is None:
+            status = "opsin_unavailable" if not opsin_available else "not_resolved"
+        elif payload.get("status") == "ok":
+            status = "resolved"
+        else:
+            status = "unparsed"
+        entry: dict[str, Any] = {
+            "name": candidate["name"],
+            "page": candidate["page"],
+            "status": status,
+        }
+        if payload and payload.get("status") == "ok":
+            entry.update(
+                {
+                    "canonicalSmiles": payload.get("canonicalSmiles"),
+                    "formula": payload.get("formula"),
+                    "inchiKey": payload.get("inchiKey"),
+                }
+            )
+            key = str(payload.get("canonicalSmiles"))
+            group = structures.setdefault(
+                key,
+                {
+                    "canonicalSmiles": key,
+                    "formula": payload.get("formula"),
+                    "inchiKey": payload.get("inchiKey"),
+                    "names": [],
+                    "pages": [],
+                },
+            )
+            if candidate["name"] not in group["names"]:
+                group["names"].append(candidate["name"])
+            if candidate["page"] is not None and candidate["page"] not in group["pages"]:
+                group["pages"].append(candidate["page"])
+        name_candidates.append(entry)
+
+    sources = _label_sources(index, label)
+    pages = [int(page) for page in (compound.get("pages") or [])]
+    resolved = len(structures) >= 1
+    opsin_status = (
+        "resolved"
+        if resolved
+        else ("opsin_unavailable" if not opsin_available else ("unparsed" if name_candidates else "no_name_candidates"))
+    )
+    distinct_names = {candidate["name"] for candidate in name_candidates}
+    record = {
+        "label": label,
+        "firstPage": compound.get("firstPage"),
+        "pages": pages,
+        "occurrenceCount": compound.get("occurrenceCount"),
+        "confidence": compound.get("confidence"),
+        "nameCandidates": name_candidates,
+        "smilesCandidates": [
+            dict(structures[key], names=sorted(structures[key]["names"]),
+                 pages=sorted(structures[key]["pages"]))
+            for key in sorted(structures)
+        ],
+        "aliases": sorted(distinct_names) if len(distinct_names) >= 2 and len(structures) == 1 else [],
+        "sources": sources,
+        "opsinStatus": opsin_status,
+    }
+
+    conflicts: list[dict[str, Any]] = []
+    if len(structures) >= 2:
+        conflicts.append(
+            {
+                "label": label,
+                "kind": "structure_conflict",
+                "reason": "the same printed label resolved to more than one structure",
+                "structures": [
+                    {
+                        "canonicalSmiles": structures[key]["canonicalSmiles"],
+                        "formula": structures[key]["formula"],
+                        "names": sorted(structures[key]["names"]),
+                    }
+                    for key in sorted(structures)
+                ],
+                "pages": pages,
+            }
+        )
+    if len(distinct_names) >= 2 and len(structures) == 0:
+        conflicts.append(
+            {
+                "label": label,
+                "kind": "multiple_names_unverified" if opsin_available else "name_conflict_unverified",
+                "reason": (
+                    "several names occur next to this label but none resolved to a structure, "
+                    "so the names were not compared as structures"
+                    if opsin_available
+                    else "several names occur next to this label and OPSIN was unavailable"
+                ),
+                "names": sorted(distinct_names),
+            }
+        )
+    distinct_sources = {(source["kind"], source["id"]) for source in sources}
+    if len(distinct_sources) >= 2:
+        conflicts.append(
+            {
+                "label": label,
+                "kind": "reused_across_sources",
+                "reason": "compound numbers are not globally unique; this label is cited by more "
+                          "than one scheme/figure/table",
+                "sources": sorted(
+                    [source for source in sources if (source["kind"], source["id"]) in distinct_sources],
+                    key=lambda source: (source.get("page") or 0, str(source.get("id"))),
+                ),
+            }
+        )
+    return record, conflicts
+
+
+def _build_from_index(options: dict[str, Any]) -> dict[str, Any]:
+    index_path = str(
+        require_option(
+            options,
+            "--index",
+            what="document index path",
+            example="--index document_index.json",
+        )
+    )
+    if not os.path.isfile(index_path):
+        raise _fail(
+            "document index not found: {}".format(index_path),
+            "build it first with: document.py index-build --pdf paper.pdf --out index.json",
+        )
+    try:
+        import docindex  # noqa: PLC0415 - lazy sibling import
+    except Exception as exc:  # noqa: BLE001
+        raise _fail(
+            "cannot import the document-index module: {}".format(exc),
+            "run the tool from the skills/chemdata/scripts directory",
+        ) from exc
+    index = docindex.load_index(index_path)
+    use_opsin = not bool(options.get("--no-opsin"))
+    max_names = _int_option(options, "--max-names") or 400
+
+    compounds = list(index.get("compounds") or [])
+    names: list[str] = []
+    for compound in compounds:
+        for candidate in _candidate_names(index, compound):
+            if candidate["name"] not in names:
+                names.append(candidate["name"])
+        if len(names) >= max_names:
+            break
+    names = sorted(names)[:max_names]
+    opsin_available, opsin_results, opsin_error = (
+        _opsin_results(names) if use_opsin else (False, {}, "OPSIN resolution disabled by --no-opsin")
+    )
+
+    records: list[dict[str, Any]] = []
+    conflicts: list[dict[str, Any]] = []
+    for compound in compounds:
+        record, record_conflicts = _compound_record(
+            index,
+            compound,
+            opsin_available=opsin_available,
+            opsin_results=opsin_results,
+        )
+        records.append(record)
+        conflicts.extend(record_conflicts)
+    records.sort(key=lambda record: (int(record.get("firstPage") or 0), str(record.get("label"))))
+    conflicts.sort(key=lambda conflict: (str(conflict.get("label")), str(conflict.get("kind"))))
+
+    payload = {
+        "schema": COMPOUND_REGISTRY_SCHEMA,
+        "producedAt": _deterministic_stamp(),
+        "pdf": index.get("pdf"),
+        "index": {
+            "path": os.path.abspath(index_path),
+            "sha256": sha256_bytes(read_bytes(index_path, what="document index")),
+        },
+        "opsin": {
+            "requested": use_opsin,
+            "available": opsin_available,
+            "resolvedNames": sum(
+                1 for result in opsin_results.values() if result.get("status") == "ok"
+            ) if opsin_available else 0,
+            "unresolvedNames": sum(
+                1 for result in opsin_results.values() if result.get("status") != "ok"
+            ) if opsin_available else 0,
+            "error": opsin_error,
+        },
+        "compounds": records,
+        "conflicts": conflicts,
+        "totals": {
+            "labels": len(records),
+            "labelsWithResolvedStructure": sum(1 for record in records if record["smilesCandidates"]),
+            "labelsWithNameCandidates": sum(1 for record in records if record["nameCandidates"]),
+            "conflicts": len(conflicts),
+            "structureConflicts": sum(1 for c in conflicts if c["kind"] == "structure_conflict"),
+            "reusedAcrossSources": sum(1 for c in conflicts if c["kind"] == "reused_across_sources"),
+        },
+    }
+    out = options.get("--out")
+    destination = (
+        str(out)
+        if out
+        else os.path.join(os.path.dirname(os.path.abspath(index_path)), "compound_registry.json")
+    )
+    body = (dumps(payload) + "\n").encode("utf-8")
+    write_bytes(destination, body)
+    return {
+        "out": os.path.abspath(destination),
+        "bytes": len(body),
+        "sha256": sha256_bytes(body),
+        "opsin": payload["opsin"],
+        "totals": payload["totals"],
+        "conflicts": conflicts[:20],
+        "conflictCount": len(conflicts),
+    }
+
+
 _VALUE_FLAGS = (
     "--path", "--label", "--smiles", "--name", "--page", "--bbox", "--source",
     "--evidence", "--reactants", "--products", "--conditions", "--reaction-id",
+    "--index", "--out", "--max-names",
 )
 
 _HANDLERS = {
@@ -424,11 +813,14 @@ _HANDLERS = {
     "conflicts": _conflicts,
     "stats": _stats,
     "export": lambda options: _load(_path_option(options)),
+    "build": _build_from_index,
 }
 
 
 def dispatch(argv: list[str]) -> tuple[str, dict[str, Any]]:
-    positionals, options = parse_argv(argv, value_flags=_VALUE_FLAGS)
+    positionals, options = parse_argv(
+        argv, value_flags=_VALUE_FLAGS, bool_flags={"--json", "--no-opsin"}
+    )
     if not positionals:
         raise _fail("missing registry subcommand", "subcommands: " + ", ".join(SUBCOMMANDS))
     command = positionals[0].lower()

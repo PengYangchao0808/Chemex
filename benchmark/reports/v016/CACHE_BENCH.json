@@ -1,0 +1,658 @@
+{
+  "cache": {
+    "callsPerPhase": 10,
+    "finalInventory": {
+      "bytes": 745695,
+      "enabled": true,
+      "entries": 4,
+      "hitRate": 0.9091,
+      "namespaces": {
+        "document.crop": {
+          "bytes": 54328,
+          "entries": 1
+        },
+        "document.render-page": {
+          "bytes": 680461,
+          "entries": 1
+        },
+        "reconstruct.assemble": {
+          "bytes": 954,
+          "entries": 1
+        },
+        "render.molecule": {
+          "bytes": 9952,
+          "entries": 1
+        }
+      },
+      "process": {
+        "corrupt": 0,
+        "disabled": 0,
+        "errors": 0,
+        "hits": 10,
+        "misses": 1,
+        "writes": 1
+      },
+      "root": "C:\\Users\\彭扬超\\AppData\\Local\\Temp\\chemdata-cachebench-q7gzucsa\\cache",
+      "schema": "chemdata.cache/1"
+    },
+    "keyDefinition": "sha256(canonical JSON of {namespace, version, key})",
+    "layout": "<root>/<namespace>/<key[:2]>/<key>.json",
+    "root": "C:\\Users\\彭扬超\\AppData\\Local\\Temp\\chemdata-cachebench-q7gzucsa\\cache"
+  },
+  "environment": {
+    "java": "java version \"22.0.1\" 2024-04-16",
+    "pillow": "10.4.0",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "pymupdf": "2.2",
+    "pypdf": "7.1.1",
+    "python": "3.12.7",
+    "rdkit": "2026.03.3"
+  },
+  "generatedAt": "2026-12-04T11:33:17.199930Z",
+  "inputs": {
+    "cropBoxes": [
+      "60,80,520,420",
+      "100,150,700,520",
+      "40,40,400,300",
+      "200,300,800,700",
+      "50,500,600,900",
+      "300,100,900,450",
+      "80,200,480,560",
+      "150,700,750,1100",
+      "20,20,360,260",
+      "400,400,1000,760"
+    ],
+    "opsinNames": [
+      "[1,2,4]triazolo[1,5-a]pyrimidine",
+      "2-methyl-[1,2,4]triazolo[1,5-a]pyrimidine",
+      "3-methyl-[1,2,4]triazolo[1,5-a]pyrimidine",
+      "5-methyl-[1,2,4]triazolo[1,5-a]pyrimidine",
+      "6-methyl-[1,2,4]triazolo[1,5-a]pyrimidine",
+      "7-methyl-[1,2,4]triazolo[1,5-a]pyrimidine",
+      "3-(trifluoromethyl)-[1,2,4]triazolo[1,5-a]pyrimidine",
+      "5-fluoro-3-(trifluoromethyl)-[1,2,4]triazolo[1,5-a]pyrimidine",
+      "5-chloro-3-(trifluoromethyl)-[1,2,4]triazolo[1,5-a]pyrimidine",
+      "(5-amino-3-(trifluoromethyl)-2,3-dihydro-1H-1,2,4-triazol-1-yl)(phenyl)methanone"
+    ],
+    "pageCount": 11,
+    "pageProvider": "pymupdf",
+    "pdf": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\dsh-plugin-chemdata\\_data\\v015\\chemeagle\\extracted\\PDF_groundtruth\\acs.joc.2c00176.pdf",
+    "rasterizer": {
+      "pdf2image": false,
+      "pymupdf": true
+    },
+    "reconstructExamples": [
+      {
+        "exampleId": "3a",
+        "substituents": {
+          "1": "c1ccccc1"
+        }
+      },
+      {
+        "exampleId": "3b",
+        "substituents": {
+          "1": "c1ccccc1C"
+        }
+      },
+      {
+        "exampleId": "3c",
+        "substituents": {
+          "1": "c1cccc(C)c1"
+        }
+      },
+      {
+        "exampleId": "3d",
+        "substituents": {
+          "1": "c1ccc(Cl)cc1"
+        }
+      },
+      {
+        "exampleId": "3e",
+        "substituents": {
+          "1": "c1ccc2ccccc2c1"
+        }
+      },
+      {
+        "exampleId": "3f",
+        "substituents": {
+          "1": "c1cccs1"
+        }
+      },
+      {
+        "exampleId": "3g",
+        "substituents": {
+          "1": "C(C)C"
+        }
+      },
+      {
+        "exampleId": "3h",
+        "substituents": {
+          "1": "CCCCCCCCCCC"
+        }
+      },
+      {
+        "exampleId": "5a",
+        "substituents": {
+          "1": "c1ccc(C(C)(C)C)cc1"
+        }
+      },
+      {
+        "exampleId": "5b",
+        "substituents": {
+          "1": "c1ccc(F)cc1"
+        }
+      }
+    ],
+    "reconstructTemplate": {
+      "conditions": [
+        {
+          "role": "reagent",
+          "text": "NBS"
+        },
+        {
+          "role": "solvent",
+          "text": "DCM"
+        },
+        {
+          "role": "temperature",
+          "text": "reflux"
+        },
+        {
+          "role": "other",
+          "text": "0.2 mmol 2 and 1.5 equiv of NBS in 2 mL of CH2Cl2 at 40 °C"
+        }
+      ],
+      "products": [
+        {
+          "markush": true,
+          "smiles": "O=C([*:1])N1N=C(C(F)(F)F)N=C1N"
+        }
+      ],
+      "reactants": [
+        {
+          "markush": true,
+          "smiles": "O=C([*:1])N1NC(C(F)(F)F)N=C1N"
+        }
+      ],
+      "templateId": "3"
+    },
+    "renderSmiles": [
+      "NC1=NC(C(F)(F)F)NN1C(=O)c1ccccc1",
+      "O=C(NN=CC(F)(F)F)c1ccccc1",
+      "NC#N",
+      "NC1=NC(C(F)(F)F)NN1C(=O)c1ccccc1C",
+      "O=C(NN=CC(F)(F)F)c1ccccc1C",
+      "NC1=NC(C(F)(F)F)NN1C(=O)c1cccc(C)c1",
+      "O=C(NN=CC(F)(F)F)c1cccc(C)c1",
+      "NC1=NC(C(F)(F)F)NN1C(=O)c1ccc(C)cc1",
+      "O=C(NN=CC(F)(F)F)c1ccc(C)cc1",
+      "NC1=NC(C(F)(F)F)NN1C(=O)c1ccc(OC)cc1",
+      "O=C(NN=CC(F)(F)F)c1ccc(OC)cc1"
+    ]
+  },
+  "limitations": [
+    "Cold latency includes first-call overhead that a long-lived process would pay once; the medians are honest per-call numbers for the agent/CLI view, not a warm-process steady state.",
+    "The page-render and reconstruct operations are benchmarked through the exact cache wrapper the lead wiring uses; document.py and reconstruct.py themselves are not edited by Agent C.",
+    "Crop latency is millisecond-scale; its cache matters less than page rasterisation and OPSIN.",
+    "These measurements use one machine and one run; no confidence interval is claimed beyond the min/median/p95 spread reported per operation."
+  ],
+  "method": {
+    "cold": "cache namespace cleared before every call, so every call is a miss and runs the real operation",
+    "determinism": "same dict-key insertion order permuted -> same key; key recomputed in a fresh subprocess; cold and warm canonical-JSON values compared; one cold recompute after warm",
+    "inputs": "real V0.1.5 inputs: OPSIN names submitted by the v015 agents / the tool's own test list, SMILES produced by the v015 agents, a real paper PDF and rendered page, a real Markush template + enumerated substituents from the v015 reconstruction run",
+    "latencyScope": "in-process operation latency. A CLI invocation additionally pays Python + RDKit startup (~0.7-1.2 s), which the cache does not remove; the cached saving is the operation itself.",
+    "warm": "entry present; the operation still materialises its output file, only the derivation is skipped"
+  },
+  "operations": {
+    "document.crop": {
+      "calls": 10,
+      "cold": {
+        "calls": 10,
+        "maxMs": 33.229,
+        "meanMs": 25.45,
+        "medianMs": 25.732,
+        "minMs": 19.22,
+        "p95Ms": 33.229,
+        "stdevMs": 4.125
+      },
+      "coldCacheStats": {
+        "corrupt": 0,
+        "disabled": 0,
+        "errors": 0,
+        "hits": 0,
+        "misses": 1,
+        "writes": 1
+      },
+      "determinism": {
+        "coldRecomputeAfterWarm": {
+          "ms": 32.213,
+          "valueEqual": true
+        },
+        "coldValueSha256": [
+          "575463b838bb14d1dce3364bb6efa327477955467b0162a4b35b244f87bd5d81",
+          "13dfdaa3e25ba2bd10d85e8726c9da6af9e713f2ab0753957270f36823048fed",
+          "57a1a61f77f363b184358986b472ad1583a3a4c52407c338bd3dca52d46cef27",
+          "e8ff085cf92a205ca3ba9734347c4b3dc82f408cc94aef56c675be7401e1573a",
+          "df7c62cb032523d94c66cba4638257d37d27ef75aa6698f2b597500052c1a78f",
+          "1af1bf5b56d4174cc26358a143a9a06487f4fdce55122103c718652de0d5ddf5",
+          "cf1c0328136baf3c818183c20eb1214b6a02c2b59cc40bcb2232ae013397872f",
+          "c70c2b08663eef56303e6285a6cfb46fc7e4debdd02c2d7b5fffd7f2e912754d",
+          "8e9a0712713edd3afef040cdf05216504568972ccbfd7f1f551496c662359159",
+          "567bb6957997c17890293807cdeccf7fd9cb3dd60ac9d47396f74fb658b60bc1"
+        ],
+        "keyEqualAcrossProcess": true,
+        "keyStableInProcess": true,
+        "valueEqualColdVsWarm": true
+      },
+      "inputs": [
+        "60,80,520,420",
+        "100,150,700,520",
+        "40,40,400,300",
+        "200,300,800,700",
+        "50,500,600,900",
+        "300,100,900,450",
+        "80,200,480,560",
+        "150,700,750,1100",
+        "20,20,360,260",
+        "400,400,1000,760"
+      ],
+      "namespace": "document.crop",
+      "speedupMedian": 1.99,
+      "version": "crop-v1+pillow:10.4.0",
+      "warm": {
+        "calls": 10,
+        "maxMs": 14.061,
+        "meanMs": 12.805,
+        "medianMs": 12.93,
+        "minMs": 11.487,
+        "p95Ms": 14.061,
+        "stdevMs": 0.908
+      },
+      "warmCacheStats": {
+        "corrupt": 0,
+        "disabled": 0,
+        "errors": 0,
+        "hits": 10,
+        "misses": 0,
+        "writes": 0
+      },
+      "warmHitRatio": 1.0,
+      "wirePath": "skills/chemdata/scripts/_common.py::crop_image (covers document.py crop)",
+      "wired": true
+    },
+    "document.render-page": {
+      "calls": 10,
+      "cold": {
+        "calls": 10,
+        "maxMs": 143.375,
+        "meanMs": 123.814,
+        "medianMs": 127.734,
+        "minMs": 98.718,
+        "p95Ms": 143.375,
+        "stdevMs": 16.485
+      },
+      "coldCacheStats": {
+        "corrupt": 0,
+        "disabled": 0,
+        "errors": 0,
+        "hits": 0,
+        "misses": 1,
+        "writes": 1
+      },
+      "determinism": {
+        "coldRecomputeAfterWarm": {
+          "ms": 132.751,
+          "valueEqual": true
+        },
+        "coldValueSha256": [
+          "665c6d655a2c070b601c85453158f68f0db122f08c9fedde2ddac74314a3743b",
+          "3b4eee6af7edc3fd20e13a08b178507e93ba73bc170e0fe2f349310acde09d29",
+          "71abdc50c13bcc85a3ae59f7e0ff086f2e54edb6e829fe3e4df443065d2f3923",
+          "2fcc2710f71fdee1515538d041eaae0d9146a75dbe7fecc733ce4f2de8f68f07",
+          "9b1052c7e16389421fb8a9c87d95a9a11c237fa05f0c4d4ec2f74d1654770beb",
+          "001602b37b3277a7d20950c27e4734cc513db944c4a7d3b20be0ba5cdfc3519f",
+          "b76fa6d4932f2c52bdae57b7e38c82e44f01bec9dda769b32ab02fb459bd32be",
+          "49ceb64845a6ab25ea69b85da320b3899c4f313d8ab8b7bba7916479094efcc3",
+          "1e4096c668fd786239ece091c2ba39c5832fbfa7273ecdd84dadfcec5131851f",
+          "d9f722d2e9cabcb04d73e40fd213c4548dd5d1bfcba44afada32676a670ad3d2"
+        ],
+        "keyEqualAcrossProcess": true,
+        "keyStableInProcess": true,
+        "valueEqualColdVsWarm": true
+      },
+      "inputs": [
+        "acs.joc.2c00176.pdf#page1",
+        "acs.joc.2c00176.pdf#page2",
+        "acs.joc.2c00176.pdf#page3",
+        "acs.joc.2c00176.pdf#page4",
+        "acs.joc.2c00176.pdf#page5",
+        "acs.joc.2c00176.pdf#page6",
+        "acs.joc.2c00176.pdf#page7",
+        "acs.joc.2c00176.pdf#page8",
+        "acs.joc.2c00176.pdf#page9",
+        "acs.joc.2c00176.pdf#page10"
+      ],
+      "namespace": "document.render-page",
+      "speedupMedian": 33.2,
+      "version": "render-page-v1+pymupdf",
+      "warm": {
+        "calls": 10,
+        "maxMs": 4.833,
+        "meanMs": 3.559,
+        "medianMs": 3.847,
+        "minMs": 1.921,
+        "p95Ms": 4.833,
+        "stdevMs": 1.0
+      },
+      "warmCacheStats": {
+        "corrupt": 0,
+        "disabled": 0,
+        "errors": 0,
+        "hits": 10,
+        "misses": 0,
+        "writes": 0
+      },
+      "warmHitRatio": 1.0,
+      "wirePath": "snippet in this report / handed to the lead; document.py is owned by doc-index",
+      "wired": false
+    },
+    "opsin.resolve": {
+      "calls": 10,
+      "cold": {
+        "calls": 10,
+        "maxMs": 602.834,
+        "meanMs": 508.611,
+        "medianMs": 560.596,
+        "minMs": 0.012,
+        "p95Ms": 602.834,
+        "stdevMs": 179.633
+      },
+      "coldCacheStats": {
+        "corrupt": 0,
+        "disabled": 0,
+        "errors": 0,
+        "hits": 0,
+        "misses": 1,
+        "writes": 1
+      },
+      "determinism": {
+        "coldRecomputeAfterWarm": {
+          "ms": 0.023,
+          "valueEqual": true
+        },
+        "coldValueSha256": [
+          "6b813a6f7cd69b7eb15415a5b4450414b0bc1ace7f2a696c0376a137908e946e",
+          "ee9dfcf98ad9b9db39fa2204979fb22bfe9faecb80465e296f9f1ebb7eaf0ba5",
+          "831be69c2b641e34b96c609a8db1c4c174bac483da857d0dd756147958d05fd2",
+          "ee6b372d2aaf442895e24a0b57c8a4ce01be2155a34605be9215f7ec221437f8",
+          "08a9333437abd9549f989884b03e67413707f6af9c95e9dd06c2503ec084e165",
+          "0ccbf536b9a528e0dba4dcb3cc218c16c3ca63902d0eccf251c0a179c2ce2806",
+          "39c319fd77e4ba2814dc7a535c7500ee6c7bb18192a901524bb00f0ae643e4a7",
+          "3733afcba163035a316f07911fb6634744c8bb7d2f6580ffb8deabfb1c6f18b9",
+          "7510830a0b112cdeb1a90affaa626498fac1081fcd284040677698c8d9d77fdd",
+          "3b9c1adcc10596b39458bd593ccb4346c096cbd5ea05d3209c6a6930e89b9e8a"
+        ],
+        "keyEqualAcrossProcess": true,
+        "keyStableInProcess": true,
+        "valueEqualColdVsWarm": true
+      },
+      "inputs": [
+        "[1,2,4]triazolo[1,5-a]pyrimidine",
+        "2-methyl-[1,2,4]triazolo[1,5-a]pyrimidine",
+        "3-methyl-[1,2,4]triazolo[1,5-a]pyrimidine",
+        "5-methyl-[1,2,4]triazolo[1,5-a]pyrimidine",
+        "6-methyl-[1,2,4]triazolo[1,5-a]pyrimidine",
+        "7-methyl-[1,2,4]triazolo[1,5-a]pyrimidine",
+        "3-(trifluoromethyl)-[1,2,4]triazolo[1,5-a]pyrimidine",
+        "5-fluoro-3-(trifluoromethyl)-[1,2,4]triazolo[1,5-a]pyrimidine",
+        "5-chloro-3-(trifluoromethyl)-[1,2,4]triazolo[1,5-a]pyrimidine",
+        "(5-amino-3-(trifluoromethyl)-2,3-dihydro-1H-1,2,4-triazol-1-yl)(phenyl)methanone"
+      ],
+      "namespace": "name2structure",
+      "speedupMedian": 583.04,
+      "version": "0.1.0+opsin:300f6635384eb097",
+      "warm": {
+        "calls": 10,
+        "maxMs": 1.011,
+        "meanMs": 0.874,
+        "medianMs": 0.961,
+        "minMs": 0.007,
+        "p95Ms": 1.011,
+        "stdevMs": 0.306
+      },
+      "warmCacheStats": {
+        "corrupt": 0,
+        "disabled": 0,
+        "errors": 0,
+        "hits": 9,
+        "misses": 0,
+        "writes": 0
+      },
+      "warmHitRatio": 1.0,
+      "wirePath": "skills/chemdata/scripts/name2structure.py::_ensure (shared cache; process cache kept)",
+      "wired": true
+    },
+    "reconstruct.assemble": {
+      "calls": 10,
+      "cold": {
+        "calls": 10,
+        "maxMs": 6.602,
+        "meanMs": 5.32,
+        "medianMs": 5.271,
+        "minMs": 4.635,
+        "p95Ms": 6.602,
+        "stdevMs": 0.581
+      },
+      "coldCacheStats": {
+        "corrupt": 0,
+        "disabled": 0,
+        "errors": 0,
+        "hits": 0,
+        "misses": 1,
+        "writes": 1
+      },
+      "determinism": {
+        "coldRecomputeAfterWarm": {
+          "ms": 5.435,
+          "valueEqual": true
+        },
+        "coldValueSha256": [
+          "3cb2636a950b73b212c1bc752165a68d4711bd872e063a4daa16e80f8231e315",
+          "139315c265d27a45b3c65ee7372552c5ff97decd96474886d434c07c1dbbafe0",
+          "46fe01bf9a8878a3b2b6f22715f50d955acae20631686785573036645d5830bf",
+          "0bfba89ecbdbd12be5e8fe122967bdcc60a871deabf476aa27623b186780f64f",
+          "5e5f34a66aecba9cc54db9d9e212eee9b9a5cc7abf1bc520ffb1ebb15abbbbcb",
+          "c9228688c578aa780dd3dbaf1651e5be3fed92c24a6888dc36b839d6b81b5a9c",
+          "4a25bde623eb5b02f0c44477bdf2c1ff37246ae42b5c373554d582fb9099c658",
+          "0e1e62184a12041f9a9591faa1d5c1d05fad1b85d188e692461011fa0b08c6a3",
+          "3f67c88bb60392f63845efceef0a725c98f471e240f667c02732471a18f6ce15",
+          "990802409974158d662eba4a0507deef328fdc449c128b2cbbd5d9355e1ff6d1"
+        ],
+        "keyEqualAcrossProcess": true,
+        "keyStableInProcess": true,
+        "valueEqualColdVsWarm": true
+      },
+      "inputs": [
+        "3:3a",
+        "3:3b",
+        "3:3c",
+        "3:3d",
+        "3:3e",
+        "3:3f",
+        "3:3g",
+        "3:3h",
+        "3:5a",
+        "3:5b"
+      ],
+      "namespace": "reconstruct.assemble",
+      "speedupMedian": 11.74,
+      "version": "reconstruct-v1+rdkit:2026.03.3",
+      "warm": {
+        "calls": 10,
+        "maxMs": 0.577,
+        "meanMs": 0.458,
+        "medianMs": 0.449,
+        "minMs": 0.404,
+        "p95Ms": 0.577,
+        "stdevMs": 0.052
+      },
+      "warmCacheStats": {
+        "corrupt": 0,
+        "disabled": 0,
+        "errors": 0,
+        "hits": 10,
+        "misses": 0,
+        "writes": 0
+      },
+      "warmHitRatio": 1.0,
+      "wirePath": "snippet in this report / handed to the lead; reconstruct.py wiring is the lead's",
+      "wired": false
+    },
+    "render.molecule": {
+      "calls": 10,
+      "cold": {
+        "calls": 10,
+        "maxMs": 7.425,
+        "meanMs": 6.483,
+        "medianMs": 6.566,
+        "minMs": 5.192,
+        "p95Ms": 7.425,
+        "stdevMs": 0.698
+      },
+      "coldCacheStats": {
+        "corrupt": 0,
+        "disabled": 0,
+        "errors": 0,
+        "hits": 0,
+        "misses": 1,
+        "writes": 1
+      },
+      "determinism": {
+        "coldRecomputeAfterWarm": {
+          "ms": 6.781,
+          "valueEqual": true
+        },
+        "coldValueSha256": [
+          "6a546e81206cf14fa5547efbef888dc3af81ccf8b9db1795a13e3bca97a3b5d7",
+          "7e9d07978f4761a1e63436308a8998ab3bc942d692c0fb7fb029f9acc1feafd2",
+          "a8934f9e24c968e896f35d48cd49a261f7bcd9cc4b31cbd9d9687c7565e78459",
+          "17f1449131eaa8fd42d37cc470b135847b16a1b32eef38b9e14b61f0a43056a8",
+          "e95bea26b6ebc22677781f0b6c85c27c00dfd6d86cb53822e307911abd63422b",
+          "c1fd1f4d88bde64f74186998106b2d7621c7979535e2fc229d5d4273d2e33bf8",
+          "4e70c5313dc483a8e0086b737a61a6498a5c3a2b7b1e60e5f8682f2730bfd408",
+          "434f38843cb89c962ddfdaea78c35d8c03b2defa9e49d36feb1980075c9cde83",
+          "e6c8f2737fd3f6080748c42e955c2d94ec29c912c23b62d64a0588ef1d8d5927",
+          "e6b43967d1a1a7c506fe33aa7976f245a51eedd8b50ad0ba484df5cb54eb5932"
+        ],
+        "keyEqualAcrossProcess": true,
+        "keyStableInProcess": true,
+        "valueEqualColdVsWarm": true
+      },
+      "inputs": [
+        "NC1=NC(C(F)(F)F)NN1C(=O)c1ccccc1",
+        "O=C(NN=CC(F)(F)F)c1ccccc1",
+        "NC#N",
+        "NC1=NC(C(F)(F)F)NN1C(=O)c1ccccc1C",
+        "O=C(NN=CC(F)(F)F)c1ccccc1C",
+        "NC1=NC(C(F)(F)F)NN1C(=O)c1cccc(C)c1",
+        "O=C(NN=CC(F)(F)F)c1cccc(C)c1",
+        "NC1=NC(C(F)(F)F)NN1C(=O)c1ccc(C)cc1",
+        "O=C(NN=CC(F)(F)F)c1ccc(C)cc1",
+        "NC1=NC(C(F)(F)F)NN1C(=O)c1ccc(OC)cc1",
+        "O=C(NN=CC(F)(F)F)c1ccc(OC)cc1"
+      ],
+      "namespace": "render.molecule",
+      "speedupMedian": 7.49,
+      "version": "render-v1+rdkit:2026.03.3",
+      "warm": {
+        "calls": 10,
+        "maxMs": 1.255,
+        "meanMs": 0.888,
+        "medianMs": 0.877,
+        "minMs": 0.635,
+        "p95Ms": 1.255,
+        "stdevMs": 0.201
+      },
+      "warmCacheStats": {
+        "corrupt": 0,
+        "disabled": 0,
+        "errors": 0,
+        "hits": 10,
+        "misses": 0,
+        "writes": 0
+      },
+      "warmHitRatio": 1.0,
+      "wirePath": "skills/chemdata/scripts/render.py::render_molecule",
+      "wired": true
+    }
+  },
+  "schema": "chemex.v016.cache-bench/1",
+  "summary": {
+    "allColdWarmValuesEqual": true,
+    "allKeysDeterministic": true,
+    "allWarmPhasesHit": true,
+    "medianSpeedupByOperation": {
+      "document.crop": 1.99,
+      "document.render-page": 33.2,
+      "opsin.resolve": 583.04,
+      "reconstruct.assemble": 11.74,
+      "render.molecule": 7.49
+    },
+    "operations": 5,
+    "pendingWiring": [
+      "document.render-page",
+      "reconstruct.assemble"
+    ],
+    "predictions": {
+      "dominantPerTaskSavings": "page rasterisation (150 dpi) and OPSIN JVM parsing are the expensive cached operations; crop is already fast. Re-reading the same page/crop inside one task or across retries is where the cache removes work.",
+      "tokenSavings": "the cache removes latency, and indirectly tokens only when a tool result is materialised again instead of being re-read from a page; the token audit covers that separately."
+    },
+    "wiredOperations": [
+      "document.crop",
+      "opsin.resolve",
+      "render.molecule"
+    ]
+  },
+  "wiring": {
+    "appliedByAgentC": {
+      "document.crop": "skills/chemdata/scripts/_common.py::crop_image: the PNG bytes are cached on {sourceSha256, pixelBbox, sourceSize} with version crop-v1+pillow:<version>; document.py crop therefore uses the cache without being edited.",
+      "name2structure.resolve/batch": "skills/chemdata/scripts/name2structure.py::_ensure: per-name payloads are read/written through the shared cache (key = normalised name, version = tool + OPSIN jar digest), so the JVM only starts for names that are not yet cached.",
+      "render.molecule / render.reaction": "skills/chemdata/scripts/render.py: the SVG document is cached on {smiles|reactionSmiles, width, height, highlight} with version render-v1+rdkit:<version>; the file is still written on every call."
+    },
+    "snippetsForLead": {
+      "document.render_page": [
+        "import base64",
+        "from cache import get_or_compute",
+        "",
+        "def _raster() -> dict:",
+        "    ...existing pymupdf / pdf2image branch, returning image_bytes...",
+        "    return {\"pngBase64\": base64.b64encode(image_bytes).decode(\"ascii\")}",
+        "",
+        "cached, _hit = get_or_compute(",
+        "    \"document.render-page\",",
+        "    f\"render-page-v1+{provider}\",",
+        "    {\"pdfSha256\": meta[\"sha256\"], \"page\": page, \"dpi\": dpi},",
+        "    _raster,",
+        ")",
+        "info = write_bytes(out_path, base64.b64decode(cached[\"pngBase64\"]))"
+      ],
+      "optional_next_target": "document.text() is also deterministic and measured at ~300 ms/call on the v015 paper; the same wrapper on {pdfSha256, page} with version text-v1+pypdf:<version> would remove the repeated text layer extraction.",
+      "reconstruct.assemble": [
+        "from cache import get_or_compute",
+        "",
+        "# rename the current assemble() body to _assemble_uncached() and wrap it:",
+        "def assemble(template: dict[str, Any], substituents: Any) -> dict[str, Any]:",
+        "    try:",
+        "        value, _hit = get_or_compute(",
+        "            \"reconstruct.assemble\",",
+        "            f\"reconstruct-v1+rdkit:{rdbase.rdkitVersion}\",",
+        "            {\"template\": template, \"substituents\": substituents},",
+        "            lambda: _assemble_uncached(template, substituents),",
+        "        )",
+        "        return value",
+        "    except TypeError:  # Python-API callers may pass non-JSON objects; stay uncached",
+        "        return _assemble_uncached(template, substituents)"
+      ]
+    }
+  }
+}

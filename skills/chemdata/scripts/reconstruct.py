@@ -24,11 +24,35 @@ from typing import Any
 from rdkit import Chem
 
 from _common import ChemDataError, main, parse_argv, require_option, sorted_unique
-from rgroup import _canonical, _dummy_label, _mol, expand, reverse_rgroup
+from rgroup import (
+    _canonical,
+    _dummy_label,
+    _mol,
+    assemble_sites,
+    bind_sites,
+    decompose_molecule,
+    expand,
+    reverse_rgroup,
+    roundtrip,
+    transfer_sites,
+)
+
+import attachment as _attachment
 
 TOOL = "reconstruct"
-SUBCOMMANDS = ("assemble", "assemble-batch", "check", "derive", "stats")
+SUBCOMMANDS = (
+    "assemble",
+    "assemble-batch",
+    "check",
+    "derive",
+    "stats",
+    "bind",
+    "transfer",
+    "roundtrip",
+    "decompose",
+)
 METHOD = "chemdata_reconstruct/1"
+METHOD_SITES = "chemdata_reconstruct/attachment-graph"
 _SIDES = ("reactants", "products")
 _ALL_SIDES = ("reactants", "agents", "products")
 _MAP_KEY = re.compile(r"^\[\s*\*:\s*(\d+)\s*\]$")
@@ -36,6 +60,77 @@ _ISOTOPE_KEY = re.compile(r"^\[\s*(\d+)\s*\*\s*\]$")
 _NUMBER_KEY = re.compile(r"^(?:[Rr])?(\d+)$")
 _BARE_KEY = frozenset({"r", "*", "[*]"})
 _OBJECT_HINT = '{"reactants":["..."],"products":["..."]}'
+
+
+def _is_attachment_graph(value: Any) -> bool:
+    return isinstance(value, dict) and "sites" in value and "assignments" in value
+
+
+def _graph_site_groups(graph: dict[str, Any], side: str, index: int) -> dict[int, Any]:
+    """Site groups of one template molecule from an Attachment Graph, keyed by atom index."""
+    component = f"{side.rstrip('s')}_{index + 1}"
+    groups: dict[int, Any] = {}
+    by_id = {}
+    for site in graph.get("sites") or []:
+        if not isinstance(site, dict):
+            continue
+        component_id = str(site.get("componentId") or "")
+        if component_id and component_id not in (
+            component, f"{side}_{index + 1}", "molecule_1", ""
+        ):
+            continue
+        site_id = str(site.get("siteId"))
+        by_id[site_id] = site
+        if site_id in (graph.get("assignments") or {}):
+            groups[int(site["atomIndex"])] = graph["assignments"][site_id]
+    return groups
+
+
+def _assemble_with_graph(template: dict[str, Any], graph: dict[str, Any]) -> dict[str, Any]:
+    parsed = _template(template)
+    side_results: dict[str, list[dict[str, Any]]] = {}
+    problems: list[dict[str, Any]] = []
+    for side in _ALL_SIDES:
+        items = []
+        for index, item in enumerate(parsed[side]):
+            dummies = [atom.GetIdx() for atom in item["mol"].GetAtoms()
+                       if atom.GetAtomicNum() == 0]
+            if not dummies:
+                items.append({"canonicalSmiles": _canonical(item["mol"]), "valid": True,
+                              "dummiesReplaced": 0})
+                continue
+            result = assemble_sites(item["smiles"], _graph_site_groups(graph, side, index))
+            items.append(result)
+            if not result.get("valid"):
+                problems.extend({"side": side, "index": index, "message": message}
+                                for message in result.get("problems") or ["assembly_failed"])
+        side_results[side] = items
+    reactants = [item.get("smiles") for item in side_results["reactants"]]
+    products = [item.get("smiles") for item in side_results["products"]]
+    valid = not problems and all(reactants) and all(products)
+    data: dict[str, Any] = {
+        "template": template,
+        "substituents": graph,
+        "reactants": reactants,
+        "products": products,
+        "reactionSmiles": None,
+        "valid": valid,
+        "problems": problems,
+        "dummiesReplaced": sum(int(item.get("dummiesReplaced") or 0)
+                               for side in _ALL_SIDES for item in side_results[side]),
+        "method": METHOD_SITES,
+        "form": "attachment-graph",
+    }
+    if parsed["agents"]:
+        data["agents"] = [item.get("smiles") for item in side_results["agents"]]
+    if valid:
+        if parsed["agents"]:
+            data["reactionSmiles"] = ">".join(
+                ".".join(side) for side in (reactants, data["agents"], products)
+            )
+        else:
+            data["reactionSmiles"] = ".".join(reactants) + ">>" + ".".join(products)
+    return data
 
 
 def _coerce_object(value: Any, what: str) -> dict[str, Any]:
@@ -233,6 +328,8 @@ def _dummy_count(template: dict[str, list[dict[str, Any]]]) -> int:
 
 
 def assemble(template: dict[str, Any], substituents: Any) -> dict[str, Any]:
+    if _is_attachment_graph(substituents):
+        return _assemble_with_graph(template, substituents)
     parsed = _template(template)
     normalised = _normalise_substituents(substituents)
     expanded = expand(_reaction_text(parsed), _build_groups(parsed, normalised))
@@ -291,11 +388,20 @@ def _core_candidates(
 
 
 def derive(template: dict[str, Any], concrete: dict[str, Any]) -> dict[str, Any]:
+    """Reverse-derive substituents from a concrete reaction.
+
+    The exhaustive ``decompose_molecule`` operator is used first (it keeps only a
+    decomposition that reassembles the concrete structure exactly).  The legacy greedy
+    ``reverse_rgroup`` path is kept as a fallback and flags the result as ``approximate``.
+    The result carries an ``attachmentGraph`` with the exact sites and attachment atoms.
+    """
     parsed = _template(template)
     parsed_concrete = _template(concrete)
     substituents: dict[str, str] = {}
     matches: list[dict[str, Any]] = []
     warnings: list[str] = []
+    graph_sites: list[dict[str, Any]] = []
+    graph_assignments: dict[str, Any] = {}
     found_dummy = False
     for side in _SIDES:
         for index, item in enumerate(parsed[side]):
@@ -310,7 +416,45 @@ def derive(template: dict[str, Any], concrete: dict[str, Any]) -> dict[str, Any]
                     "concrete substituents cannot be assigned to them",
                     hint="rewrite the template with labelled attachment points: [*:1], [*:2], ...",
                 )
-            raw_to_effective = {raw: candidates[0] for raw, candidates in pairs}
+            block = None
+            concrete_index = None
+            for candidate_index, candidate_item in enumerate(parsed_concrete[side]):
+                candidate = decompose_molecule(item["smiles"], candidate_item["smiles"])
+                if candidate["status"] == "ok":
+                    block = candidate
+                    concrete_index = candidate_index
+                    break
+            if block is not None:
+                best = block["decompositions"][0]
+                template_graph = _attachment.attachment_graph(
+                    item["smiles"], template_id=f"{side}_{index + 1}",
+                    component_id=f"{side}_{index + 1}",
+                )
+                site_by_index = {site["atomIndex"]: site for site in template_graph["sites"]}
+                for label, value in (best.get("labelGroups") or {}).items():
+                    display = _display_label(str(label))
+                    matches.append({"side": side, "label": display, "templateIndex": index,
+                                    "concreteIndex": concrete_index,
+                                    "isHydrogen": value == "[H]",
+                                    "substituentSmiles": value,
+                                    "method": "exhaustive-decomposition"})
+                    if display in substituents and substituents[display] != value:
+                        warnings.append(f"conflicting_substituent:{display}")
+                    else:
+                        substituents.setdefault(display, value)
+                for atom_key, value in (best.get("siteGroups") or {}).items():
+                    atom_index = int(str(atom_key))
+                    site = site_by_index.get(atom_index)
+                    if site is None:
+                        continue
+                    spec = _attachment.resolve_group(value, key=str(atom_index))
+                    assignment: dict[str, Any] = {"smiles": value}
+                    if spec["status"] == "ok" and spec.get("attachAtom") is not None:
+                        assignment["attachAtom"] = spec["attachAtom"]
+                    graph_sites.append(site)
+                    graph_assignments[site["siteId"]] = assignment
+                continue
+            # legacy fallback (approximate, recorded as such)
             reduced = _remove_dummies(item["mol"])
             if reduced.GetNumAtoms() == 0:
                 warnings.append(f"only_dummies:{side}[{index}]")
@@ -326,8 +470,7 @@ def derive(template: dict[str, Any], concrete: dict[str, Any]) -> dict[str, Any]
             if reversed_result["matchCount"] > 1:
                 warnings.append(f"ambiguous_rgroup_assignment:{side}[{index}]")
             for entry in reversed_result["rgroups"]:
-                effective = raw_to_effective.get(str(entry["label"]), str(entry["label"]))
-                display = _display_label(effective)
+                display = _display_label(str(entry["label"]))
                 value = "[H]" if entry["isHydrogen"] else entry["groupSmiles"]
                 if value is None:
                     warnings.append(f"no_substituent:{side}[{index}]:{display}")
@@ -335,16 +478,19 @@ def derive(template: dict[str, Any], concrete: dict[str, Any]) -> dict[str, Any]
                 matches.append({"side": side, "label": display, "templateIndex": index,
                                 "concreteIndex": concrete_index,
                                 "isHydrogen": bool(entry["isHydrogen"]),
-                                "substituentSmiles": value})
-                if effective in substituents and substituents[effective] != value:
+                                "substituentSmiles": value,
+                                "method": "legacy-reverse-rgroup"})
+                if display in substituents and substituents[display] != value:
                     warnings.append(f"conflicting_substituent:{display}")
                 else:
-                    substituents.setdefault(effective, value)
+                    substituents.setdefault(display, value)
+            warnings.append(f"approximate_reverse_rgroup:{side}[{index}]")
     if not found_dummy:
         warnings.append("template_has_no_dummies")
     ordered = sorted(((_display_label(key), value) for key, value in substituents.items()),
                      key=lambda item: _label_sort_key(item[0]))
     return {"substituents": dict(ordered), "matches": matches,
+            "attachmentGraph": {"sites": graph_sites, "assignments": graph_assignments},
             "warnings": sorted_unique(warnings)}
 
 
@@ -429,7 +575,59 @@ def _handle_derive(options: dict[str, Any]) -> dict[str, Any]:
                   _json_object(options, "--concrete", "concrete reaction"))
 
 
-_VALUE_FLAGS = ("--template", "--substituents", "--concrete", "--cases")
+def _smiles_template_option(options: dict[str, Any]) -> str:
+    """--template may be a single SMILES or a template JSON object (product used)."""
+    raw = str(require_option(options, "--template", what="template",
+                             example='--template "[*:1]c1ccccc1"'))
+    try:
+        parsed = json.loads(raw)
+    except json.JSONDecodeError:
+        return raw.strip()
+    if isinstance(parsed, dict):
+        products = parsed.get("products") or []
+        if products:
+            item = products[0]
+            if isinstance(item, str):
+                return item
+            if isinstance(item, dict) and isinstance(item.get("smiles"), str):
+                return item["smiles"]
+    return raw.strip()
+
+
+def _handle_bind(options: dict[str, Any]) -> dict[str, Any]:
+    template = _smiles_template_option(options)
+    groups = _json_object(options, "--rgroups", "groups")
+    hint = None
+    if options.get("--site-hint"):
+        hint = _json_object(options, "--site-hint", "site hint")
+    return bind_sites(template, groups, site_hint=hint)
+
+
+def _handle_transfer(options: dict[str, Any]) -> dict[str, Any]:
+    reactant = str(require_option(options, "--reactant-template", what="reactant template",
+                                  example='--reactant-template "[*:1]C(=O)O"'))
+    product = str(require_option(options, "--product-template", what="product template",
+                                 example='--product-template "[*:1]C(=O)N"'))
+    assignments = _json_object(options, "--assignments", "reactant assignments")
+    return transfer_sites(reactant, product, assignments)
+
+
+def _handle_decompose(options: dict[str, Any]) -> dict[str, Any]:
+    template = _smiles_template_option(options)
+    concrete = str(require_option(options, "--concrete", what="concrete structure",
+                                  example='--concrete "CCc1ccccc1"'))
+    return decompose_molecule(template, concrete)
+
+
+def _handle_roundtrip(options: dict[str, Any]) -> dict[str, Any]:
+    template = _smiles_template_option(options)
+    sites = _json_object(options, "--sites", "site groups")
+    return roundtrip(template, sites)
+
+
+_VALUE_FLAGS = ("--template", "--substituents", "--concrete", "--cases", "--rgroups",
+                "--sites", "--site-hint", "--assignments", "--reactant-template",
+                "--product-template")
 
 _HANDLERS = {
     "assemble": _handle_assemble,
@@ -437,6 +635,10 @@ _HANDLERS = {
     "check": _handle_check,
     "derive": _handle_derive,
     "stats": lambda options: stats(_json_object(options, "--template", "template")),
+    "bind": _handle_bind,
+    "transfer": _handle_transfer,
+    "roundtrip": _handle_roundtrip,
+    "decompose": _handle_decompose,
 }
 
 

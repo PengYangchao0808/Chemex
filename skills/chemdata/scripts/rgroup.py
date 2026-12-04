@@ -32,11 +32,24 @@ from rdkit import Chem, RDLogger
 
 from _common import ChemDataError, main, parse_argv, sorted_unique
 
+import attachment as _attachment
+
 RDLogger.DisableLog("rdApp.*")
 
 TOOL = "rgroup"
 
-SUBCOMMANDS = ("expand", "reverse-assemble", "reverse-rgroup", "detect-dummies")
+SUBCOMMANDS = (
+    "expand",
+    "reverse-assemble",
+    "reverse-rgroup",
+    "detect-dummies",
+    "assemble-sites",
+    "bind",
+    "decompose",
+    "transfer",
+    "roundtrip",
+    "attachment-graph",
+)
 
 METHOD_EXPAND = "explicit-graph-substitution"
 METHOD_REVERSE = "acyclic-single-bond-cleavage"
@@ -344,6 +357,22 @@ def expand(template: str, rgroups: dict[str, str]) -> dict[str, Any]:
         warnings.append("unused_rgroups:" + ",".join(unused))
     if not used_labels and labels_available:
         warnings.append("template_has_no_dummies")
+    # Legacy honesty: this label-keyed expand() attaches a bare fragment through atom 0,
+    # which is a convention, not a chemical inference (~22% correct on the dev corpus).
+    bare = []
+    for label, group in sorted(rgroups.items()):
+        try:
+            group_mol = _mol(group)
+        except ChemDataError:
+            continue
+        if not any(atom.GetAtomicNum() == 0 for atom in group_mol.GetAtoms()):
+            bare.append(label)
+    if bare:
+        warnings.append(
+            "legacy_bare_fragment_atom0:" + ",".join(bare)
+            + " (pass a dummy-marked fragment such as '[*]CC' or use assemble-sites/bind "
+              "for a chemically resolved attachment atom)"
+        )
     problems = [
         {"side": item["side"], "index": item["index"], "message": item["problem"]}
         for side in (expanded_reactants, expanded_agents, expanded_products)
@@ -740,9 +769,212 @@ def reverse_rgroup(product: str, template: str) -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
+# V0.1.6 Attachment-Graph operators
+#
+# These four functions are the deterministic reconstruction core.  They are
+# site-keyed (template dummy *atom index*), accept the three interchangeable
+# group forms, and never guess: anything ambiguous comes back as ``ambiguous``
+# with the candidates that were considered.
+# ---------------------------------------------------------------------------
+METHOD_ASSEMBLE_SITES = "attachment-graph-site-keyed-surgery"
+METHOD_DECOMPOSE = "exhaustive-core-match-exact-reassembly"
+METHOD_TRANSFER = "site-correspondence-transfer"
+METHOD_BIND = "semantic-uniqueness-binding"
+METHOD_ROUNDTRIP = "expand-then-exhaustive-redecompose"
+
+
+def _site_group_key(index: int, site: dict[str, Any]) -> str:
+    return f"site_{index}"
+
+
+def _resolve_assemble_specs(info: dict[str, Any], site_groups: Any) -> dict[str, Any]:
+    """Resolve site groups for ``assemble_sites``; bare fragments need binding, not atom 0."""
+    problems: list[str] = []
+    groups, normalise_problems = _attachment.normalise_site_groups(info, site_groups)
+    problems.extend(normalise_problems)
+    specs: dict[int, dict[str, Any]] = {}
+    binding: dict[str, Any] = {}
+    ambiguous = False
+    for site in info.get("sites") or []:
+        index = site["index"]
+        key = _site_group_key(index, site)
+        value = groups.get(index)
+        if value is None:
+            problems.append(f"missing group for site {index} ({site.get('label')})")
+            continue
+        whole = site.get("kind") == "whole-molecule"
+        spec = _attachment.resolve_group(value, key=str(index))
+        if spec["status"] != "ok":
+            problems.extend(spec.get("problems") or [])
+            continue
+        if whole:
+            spec = dict(spec)
+            spec["wholeMolecule"] = True
+        elif spec.get("form") == _attachment.FORM_BARE:
+            # a bare fragment must be resolved by semantic uniqueness, never atom 0
+            candidates = _attachment._candidate_attachment_atoms(spec)
+            variants: dict[str, int] = {}
+            trial_valid: list[int] = []
+            for attach in candidates:
+                trial_spec = dict(spec)
+                trial_spec["attachAtom"] = attach
+                trial = dict(specs)
+                trial[index] = trial_spec
+                for other_site in info.get("sites") or []:
+                    other_index = other_site["index"]
+                    if other_index == index or other_index in trial:
+                        continue
+                    other_value = groups.get(other_index)
+                    if other_value is None:
+                        continue
+                    other_spec = _attachment.resolve_group(
+                        other_value, key=str(other_index),
+                        allow_bare=other_site.get("kind") == "whole-molecule",
+                    )
+                    if other_spec["status"] != "ok":
+                        continue
+                    if other_spec.get("form") == _attachment.FORM_BARE:
+                        other_spec["attachAtom"] = 0
+                    if other_site.get("kind") == "whole-molecule":
+                        other_spec["wholeMolecule"] = True
+                    trial[other_index] = other_spec
+                probe = _attachment.assemble(info, trial)
+                if probe["valid"] and probe.get("smiles"):
+                    variants.setdefault(probe["smiles"], attach)
+                    trial_valid.append(attach)
+            binding[key] = {
+                "smiles": spec["smiles"],
+                "candidates": [
+                    {"attachAtom": attach, "assembled": smiles}
+                    for smiles, attach in sorted(variants.items(), key=lambda item: item[1])
+                ],
+                "unique": len(variants) <= 1,
+                "candidateCount": len(candidates),
+            }
+            if len(variants) == 1:
+                attach = next(iter(variants.values()))
+                spec = dict(spec)
+                spec["attachAtom"] = attach
+            else:
+                ambiguous = True
+                problems.append(
+                    f"site {index}: bare fragment {spec['smiles']!r} is not semantically "
+                    "unique; pass a dummy-marked fragment or an explicit attachAtom"
+                )
+                continue
+        specs[index] = spec
+    return {"specs": specs, "problems": problems, "ambiguous": ambiguous,
+            "binding": binding, "groups": groups}
+
+
+def assemble_sites(template_smiles: str, site_groups: Any) -> dict[str, Any]:
+    """Assemble a template using per-site (template dummy atom index) assignments.
+
+    ``site_groups`` may be keyed by template dummy atom index (int or string), by
+    ``site_<index>``, or be a full Attachment Graph (``{"sites": [...],
+    "assignments": {...}}``).  A group is one of the three accepted forms:
+    an Attachment-Graph assignment with ``attachAtom``, a dummy-marked fragment SMILES
+    (``*CC`` / ``[*:1]CC``), or a bare fragment SMILES.  A bare fragment is resolved by
+    semantic uniqueness; when that is impossible the result is ``ambiguous`` with the
+    candidate expansions, never a silent atom-0 attachment.
+    """
+    info = _attachment.template_info(template_smiles)
+    if info["status"] != "ok":
+        return {"valid": False, "smiles": None,
+                "problems": info.get("problems") or [info["status"]],
+                "status": info["status"], "ambiguous": False}
+    resolved = _resolve_assemble_specs(info, site_groups)
+    if resolved["ambiguous"] or resolved["problems"]:
+        return {
+            "valid": False,
+            "smiles": None,
+            "status": "ambiguous" if resolved["ambiguous"] else "unusable_sites",
+            "problems": resolved["problems"],
+            "binding": resolved["binding"],
+            "ambiguous": resolved["ambiguous"],
+            "method": METHOD_ASSEMBLE_SITES,
+        }
+    assembled = _attachment.assemble(info, resolved["specs"])
+    return {
+        "valid": assembled["valid"],
+        "smiles": assembled.get("smiles"),
+        "status": "ok" if assembled["valid"] else "assembly_failed",
+        "problems": assembled.get("problems") or [],
+        "dummiesReplaced": assembled.get("dummiesReplaced", 0),
+        "stereoCorrectedSites": assembled.get("stereoCorrectedSites") or [],
+        "binding": resolved["binding"],
+        "ambiguous": False,
+        "method": METHOD_ASSEMBLE_SITES,
+    }
+
+
+def bind_sites(template_smiles: str, groups: dict[str, Any], *,
+               site_hint: Any = None) -> dict[str, Any]:
+    """Resolve bare fragment attachment atoms by semantic uniqueness.
+
+    ``groups`` maps printed labels (``R1``/``1``/``R``) to groups.  ``site_hint`` may be a
+    full Attachment Graph (whose assignments are trusted) or a mapping of site key to
+    assignment.  Uniqueness is *semantic*: every candidate attachment atom is expanded and
+    the answer is unique only when all candidates give the same canonical structure.
+    """
+    info = _attachment.template_info(template_smiles)
+    if info["status"] != "ok":
+        return {"status": "unmappable", "sites": {}, "ambiguous": False,
+                "expansions": [], "problems": info.get("problems") or [info["status"]]}
+    result = _attachment.bind_sites(info, groups, site_hint=site_hint)
+    result["method"] = METHOD_BIND
+    result["template"] = template_smiles
+    return result
+
+
+def decompose_molecule(template_smiles: str, concrete_smiles: str) -> dict[str, Any]:
+    """Exhaustively decompose a concrete structure against a Markush template.
+
+    Every core match is enumerated (two matching tiers); a decomposition is kept only when
+    it reassembles the concrete molecule exactly.  This is the deterministic reverse
+    operator: unlike ``reverse_rgroup`` it does not take the first substructure match and it
+    does not pair template molecules greedily.
+    """
+    result = _attachment.decompose_molecule(template_smiles, concrete_smiles)
+    result["method"] = METHOD_DECOMPOSE
+    result.setdefault("ambiguous", bool(result.get("decompositions")
+                                        and len(result["decompositions"]) > 1))
+    return result
+
+
+def roundtrip(template_smiles: str, site_groups: Any) -> dict[str, Any]:
+    """Expand a template from site groups, then re-decompose the expansion and compare."""
+    result = _attachment.roundtrip_check(template_smiles, site_groups)
+    result["method"] = METHOD_ROUNDTRIP
+    return result
+
+
+def transfer_sites(reactant_template: str, product_template: str,
+                   reactant_assignments: Any, *,
+                   require_consistency: bool = True) -> dict[str, Any]:
+    """Move reactant-derived substituents onto the product template.
+
+    Sites correspond by (i) printed dummy labels, (ii) atom-map numbers, (iii) graph
+    context (a label-independent Weisfeiler-Lehman signature of the attachment atom).
+    When several correspondences give chemically plausible but different products the
+    result is ``ambiguous`` with every candidate; the caller must read the figure.
+    """
+    result = _attachment.transfer_between(
+        reactant_template, product_template, reactant_assignments,
+        require_consistency=require_consistency,
+    )
+    result["method"] = METHOD_TRANSFER
+    return result
+
+
+# ---------------------------------------------------------------------------
 # CLI
 # ---------------------------------------------------------------------------
-_VALUE_FLAGS = ("--template", "--rgroups", "--product", "--core", "--reagent", "--smiles")
+_VALUE_FLAGS = (
+    "--template", "--rgroups", "--product", "--core", "--reagent", "--smiles",
+    "--sites", "--concrete", "--reactant-template", "--product-template",
+    "--assignments", "--site-hint",
+)
 
 
 def _option(options: dict[str, Any], flag: str, what: str, example: str) -> str:
@@ -806,11 +1038,86 @@ def _handle_reverse_rgroup(positionals: list[str], options: dict[str, Any]) -> d
     return reverse_rgroup(product, template)
 
 
+def _json_option(options: dict[str, Any], flag: str, what: str, example: str) -> Any:
+    raw = _option(options, flag, what, example)
+    try:
+        return json.loads(raw)
+    except json.JSONDecodeError as exc:
+        raise ChemDataError(
+            "missing_input", f"{flag} is not valid JSON: {exc}", hint=f"example: {example}"
+        ) from exc
+
+
+def _handle_assemble_sites(positionals: list[str], options: dict[str, Any]) -> dict[str, Any]:
+    template = _option(options, "--template", "template",
+                       'assemble-sites --template "[*:1]c1ccccc1" --sites \'{"0": {"smiles": "CC", "attachAtom": 0}}\'')
+    site_groups = _json_option(
+        options, "--sites", "site groups JSON",
+        '--sites \'{"0": {"smiles": "c1ccccc1", "attachAtom": 0}}\'',
+    )
+    return assemble_sites(template, site_groups)
+
+
+def _handle_bind(positionals: list[str], options: dict[str, Any]) -> dict[str, Any]:
+    template = _option(options, "--template", "template",
+                       'bind --template "[*:1]c1ccccc1" --rgroups \'{"R1": "CC"}\'')
+    groups = _json_option(options, "--rgroups", "groups JSON", '--rgroups \'{"R1": "CC"}\'')
+    hint = None
+    if options.get("--site-hint"):
+        hint = _json_option(options, "--site-hint", "site hint JSON",
+                            '--site-hint \'{"attachments": ...}\'')
+    return bind_sites(template, groups, site_hint=hint)
+
+
+def _handle_decompose(positionals: list[str], options: dict[str, Any]) -> dict[str, Any]:
+    template = _option(options, "--template", "template",
+                       'decompose --template "[*:1]c1ccccc1" --concrete "CCc1ccccc1"')
+    concrete = options.get("--concrete") or options.get("--product")
+    if not concrete:
+        raise ChemDataError(
+            "missing_input", "missing concrete structure",
+            hint='example: decompose --template "[*:1]c1ccccc1" --concrete "CCc1ccccc1"',
+        )
+    return decompose_molecule(template, str(concrete))
+
+
+def _handle_transfer(positionals: list[str], options: dict[str, Any]) -> dict[str, Any]:
+    reactant = _option(options, "--reactant-template", "reactant template",
+                       'transfer --reactant-template "[*:1]C(=O)O" --product-template "[*:1]C(=O)N" --assignments \'{"R1":"CC"}\'')
+    product = _option(options, "--product-template", "product template",
+                      'transfer --product-template "[*:1]C(=O)N" --assignments \'{"R1":"CC"}\'')
+    assignments = _json_option(
+        options, "--assignments", "reactant assignments",
+        '--assignments \'{"labelGroups": {"R1": "*CC"}}\'',
+    )
+    return transfer_sites(reactant, product, assignments)
+
+
+def _handle_roundtrip(positionals: list[str], options: dict[str, Any]) -> dict[str, Any]:
+    template = _option(options, "--template", "template",
+                       'roundtrip --template "[*:1]c1ccccc1" --sites \'{"0": {"smiles": "CC", "attachAtom": 0}}\'')
+    site_groups = _json_option(options, "--sites", "site groups JSON",
+                               '--sites \'{"0": {"smiles": "CC", "attachAtom": 0}}\'')
+    return roundtrip(template, site_groups)
+
+
+def _handle_attachment_graph(positionals: list[str], options: dict[str, Any]) -> dict[str, Any]:
+    template = _option(options, "--template", "template",
+                       'attachment-graph --template "[*:1]c1ccccc1"')
+    return _attachment.attachment_graph(template)
+
+
 _HANDLERS = {
     "expand": _handle_expand,
     "reverse-assemble": _handle_reverse_assemble,
     "reverse-rgroup": _handle_reverse_rgroup,
     "detect-dummies": _handle_detect_dummies,
+    "assemble-sites": _handle_assemble_sites,
+    "bind": _handle_bind,
+    "decompose": _handle_decompose,
+    "transfer": _handle_transfer,
+    "roundtrip": _handle_roundtrip,
+    "attachment-graph": _handle_attachment_graph,
 }
 
 

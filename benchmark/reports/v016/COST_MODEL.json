@@ -1,0 +1,891 @@
+{
+  "comparisons": {
+    "documentDev": {
+      "C_reaction": {
+        "baseline": null,
+        "optimized": null,
+        "reductionPct": null,
+        "unit": null
+      },
+      "baselineLabel": "documentDevBaseline",
+      "optimizedLabel": "documentDevOptimized",
+      "tokens": {
+        "baseline": 10345622,
+        "optimized": 2821978,
+        "reductionPct": 72.72
+      },
+      "tokensPerCorrectReaction": {
+        "baseline": 156751.8,
+        "optimized": 35721.2,
+        "reductionPct": 77.21
+      }
+    },
+    "documentTest": {
+      "C_reaction": {
+        "baseline": null,
+        "optimized": null,
+        "reductionPct": null,
+        "unit": null
+      },
+      "baselineLabel": "documentTestBaseline",
+      "optimizedLabel": "documentTestOptimized",
+      "tokens": {
+        "baseline": 1884553,
+        "optimized": 2889193,
+        "reductionPct": -53.31
+      },
+      "tokensPerCorrectReaction": {
+        "baseline": 36952.0,
+        "optimized": 57783.9,
+        "reductionPct": -56.38
+      }
+    },
+    "figureDev": {
+      "C_reaction": {
+        "baseline": null,
+        "optimized": null,
+        "reductionPct": null,
+        "unit": null
+      },
+      "baselineLabel": "figureDevBaseline",
+      "optimizedLabel": "figureDevOptimized",
+      "tokens": {
+        "baseline": 8838179,
+        "optimized": 6170413,
+        "reductionPct": 30.18
+      },
+      "tokensPerCorrectReaction": {
+        "baseline": 117842.4,
+        "optimized": 78106.5,
+        "reductionPct": 33.72
+      }
+    },
+    "figureTest": {
+      "C_reaction": {
+        "baseline": null,
+        "optimized": null,
+        "reductionPct": null,
+        "unit": null
+      },
+      "baselineLabel": "figureTestBaseline",
+      "optimizedLabel": "figureTestOptimized",
+      "tokens": {
+        "baseline": 7498574,
+        "optimized": 5396699,
+        "reductionPct": 28.03
+      },
+      "tokensPerCorrectReaction": {
+        "baseline": 277725.0,
+        "optimized": 317452.9,
+        "reductionPct": -14.3
+      }
+    },
+    "reconDev": {
+      "C_reaction": {
+        "baseline": null,
+        "optimized": null,
+        "reductionPct": null,
+        "unit": null
+      },
+      "baselineLabel": "reconDevBaseline",
+      "optimizedLabel": "reconDevOptimized",
+      "tokens": {
+        "baseline": 11539087,
+        "optimized": 7241882,
+        "reductionPct": 37.24
+      },
+      "tokensPerCorrectReaction": {
+        "baseline": 217718.6,
+        "optimized": 134108.9,
+        "reductionPct": 38.4
+      }
+    },
+    "reconTest": {
+      "C_reaction": {
+        "baseline": null,
+        "optimized": null,
+        "reductionPct": null,
+        "unit": null
+      },
+      "baselineLabel": "reconTestBaseline",
+      "optimizedLabel": "reconTestOptimized",
+      "tokens": {
+        "baseline": 4264310,
+        "optimized": 3610358,
+        "reductionPct": 15.34
+      },
+      "tokensPerCorrectReaction": {
+        "baseline": 101531.2,
+        "optimized": 83961.8,
+        "reductionPct": 17.3
+      }
+    }
+  },
+  "formula": {
+    "C_reaction": "(machine_cost + human_audit_cost) / correctly_extracted_reactions",
+    "VRPH": "verified_reactions / human_review_hours",
+    "definitions": {
+      "correctly_extracted_reaction": "figure tracks: hard one-to-one ChemEAGLE reaction match; document tracks: union-reference true positive (the Reaxys reference is incomplete, so union precision is a lower bound); reconstruction tracks: product-match true positive",
+      "unit": "usd_per_correct_reaction only when pricing is supplied; otherwise token counts per correct reaction with the human component reported separately"
+    },
+    "human_review_hours": "(evidence_supported*25 + evidence_partial*150 + evidence_missing*180) / 3600; records with no evidence classification are counted but not timed, and a track with no classification reports null review hours instead of an invented per-record time",
+    "machine_cost": "inputTokens/1e6*inputUsdPerMTok + cacheReadTokens/1e6*cachedInputUsdPerMTok + outputTokens/1e6*outputUsdPerMTok",
+    "tokens_per_correct": "measured_tokens / correctly_extracted_reactions"
+  },
+  "generatedAt": "2026-12-04T11:29:17.063431Z",
+  "inputs": {
+    "humanAudit": {
+      "mode": "modelled",
+      "pluggableFile": "--human-audit JSON with reviewHours/reviewSeconds and a source",
+      "source": "V0.1.5 declared per-record model",
+      "tokensPerHumanHour": null
+    },
+    "measurements": {
+      "humanAuditFiles": null,
+      "runCount": 13,
+      "source": "V0.1.5 measured runs (default input)"
+    },
+    "pricing": null,
+    "pricingSupplied": false
+  },
+  "limitations": [
+    "The human-audit component is a declared planning model (V0.1.5 constants), not a measured human study; it is marked modelled and can be replaced with --human-audit.",
+    "Machine tokens are provider token volume, not price: cached input tokens are cheaper, so a token reduction does not translate one-to-one into USD without --pricing.",
+    "n is small (2 papers for document tracks, 7-12 tasks for other tracks); per-correct ratios are run level, not stable per-item rates.",
+    "The document union reference is incomplete, so union correctness is a lower bound on true correctness."
+  ],
+  "runs": [
+    {
+      "C_reaction": {
+        "missing": [
+          "machine pricing (--pricing)",
+          "human hourly rate (--pricing humanHourlyRateUsd)"
+        ],
+        "note": "the human-audit component is explicitly modelled until a real audit measurement is supplied; C_reaction is null rather than mixing tokens with an unpriced hour",
+        "unit": null,
+        "value": null
+      },
+      "correctReactions": 75,
+      "humanAudit": {
+        "assumptionsSeconds": {
+          "missing": 180,
+          "partial": 150,
+          "supported": 25
+        },
+        "evidenceMissing": 0,
+        "evidencePartial": 0,
+        "evidenceSupported": 0,
+        "evidenceUnclassified": 111,
+        "mode": "modelled-not-applicable",
+        "predictedReactions": 111,
+        "reviewHours": null,
+        "reviewSeconds": null,
+        "source": "no evidence classification exists for this track in the V0.1.5 reports, so no modelled per-record time is applied; supply a measured human audit (--human-audit)",
+        "usd": null
+      },
+      "humanReview": {
+        "note": "VRPH = correctly extracted reactions per human-review hour; vrphEvidenceSupported reproduces the v015 COST_AND_VRPH convention (evidence-supported records per modelled review hour)",
+        "reviewHours": null,
+        "vrph": null,
+        "vrphEvidenceSupported": null
+      },
+      "label": "figureDevBaseline",
+      "machineCost": {
+        "mode": "unpriced",
+        "note": "no pricing supplied; machine cost is reported as measured tokens, never as an invented price",
+        "usd": null
+      },
+      "nGt": 127,
+      "phase": "baseline",
+      "predReactions": 111,
+      "runId": "v015-fig-dev-B02-baseline",
+      "source": "benchmark/reports/v015/COST.json + score reports (measured)",
+      "tokens": {
+        "cacheReadTokens": 7708672,
+        "inputTokens": 658401,
+        "outputTokens": 471106,
+        "totalTokens": 8838179
+      },
+      "tokensPerCorrectReaction": 117842.4,
+      "track": "figure"
+    },
+    {
+      "C_reaction": {
+        "missing": [
+          "machine pricing (--pricing)",
+          "human hourly rate (--pricing humanHourlyRateUsd)"
+        ],
+        "note": "the human-audit component is explicitly modelled until a real audit measurement is supplied; C_reaction is null rather than mixing tokens with an unpriced hour",
+        "unit": null,
+        "value": null
+      },
+      "correctReactions": 61,
+      "humanAudit": {
+        "assumptionsSeconds": {
+          "missing": 180,
+          "partial": 150,
+          "supported": 25
+        },
+        "evidenceMissing": 0,
+        "evidencePartial": 0,
+        "evidenceSupported": 0,
+        "evidenceUnclassified": 124,
+        "mode": "modelled-not-applicable",
+        "predictedReactions": 124,
+        "reviewHours": null,
+        "reviewSeconds": null,
+        "source": "no evidence classification exists for this track in the V0.1.5 reports, so no modelled per-record time is applied; supply a measured human audit (--human-audit)",
+        "usd": null
+      },
+      "humanReview": {
+        "note": "VRPH = correctly extracted reactions per human-review hour; vrphEvidenceSupported reproduces the v015 COST_AND_VRPH convention (evidence-supported records per modelled review hour)",
+        "reviewHours": null,
+        "vrph": null,
+        "vrphEvidenceSupported": null
+      },
+      "label": "figureDevOptPreFix",
+      "machineCost": {
+        "mode": "unpriced",
+        "note": "no pricing supplied; machine cost is reported as measured tokens, never as an invented price",
+        "usd": null
+      },
+      "nGt": 127,
+      "phase": "optimized",
+      "predReactions": 124,
+      "runId": "v015-fig-dev-B02-opt",
+      "source": "benchmark/reports/v015/COST.json + score reports (measured)",
+      "tokens": {
+        "cacheReadTokens": 7950208,
+        "inputTokens": 586902,
+        "outputTokens": 396934,
+        "totalTokens": 8934044
+      },
+      "tokensPerCorrectReaction": 146459.7,
+      "track": "figure"
+    },
+    {
+      "C_reaction": {
+        "missing": [
+          "machine pricing (--pricing)",
+          "human hourly rate (--pricing humanHourlyRateUsd)"
+        ],
+        "note": "the human-audit component is explicitly modelled until a real audit measurement is supplied; C_reaction is null rather than mixing tokens with an unpriced hour",
+        "unit": null,
+        "value": null
+      },
+      "correctReactions": 79,
+      "humanAudit": {
+        "assumptionsSeconds": {
+          "missing": 180,
+          "partial": 150,
+          "supported": 25
+        },
+        "evidenceMissing": 0,
+        "evidencePartial": 0,
+        "evidenceSupported": 0,
+        "evidenceUnclassified": 113,
+        "mode": "modelled-not-applicable",
+        "predictedReactions": 113,
+        "reviewHours": null,
+        "reviewSeconds": null,
+        "source": "no evidence classification exists for this track in the V0.1.5 reports, so no modelled per-record time is applied; supply a measured human audit (--human-audit)",
+        "usd": null
+      },
+      "humanReview": {
+        "note": "VRPH = correctly extracted reactions per human-review hour; vrphEvidenceSupported reproduces the v015 COST_AND_VRPH convention (evidence-supported records per modelled review hour)",
+        "reviewHours": null,
+        "vrph": null,
+        "vrphEvidenceSupported": null
+      },
+      "label": "figureDevOptimized",
+      "machineCost": {
+        "mode": "unpriced",
+        "note": "no pricing supplied; machine cost is reported as measured tokens, never as an invented price",
+        "usd": null
+      },
+      "nGt": 127,
+      "phase": "optimized-v2",
+      "predReactions": 113,
+      "runId": "v015-fig-dev-B02-opt2",
+      "source": "benchmark/reports/v015/COST.json + score reports (measured)",
+      "tokens": {
+        "cacheReadTokens": 5408384,
+        "inputTokens": 453545,
+        "outputTokens": 308484,
+        "totalTokens": 6170413
+      },
+      "tokensPerCorrectReaction": 78106.5,
+      "track": "figure"
+    },
+    {
+      "C_reaction": {
+        "missing": [
+          "machine pricing (--pricing)",
+          "human hourly rate (--pricing humanHourlyRateUsd)"
+        ],
+        "note": "the human-audit component is explicitly modelled until a real audit measurement is supplied; C_reaction is null rather than mixing tokens with an unpriced hour",
+        "unit": null,
+        "value": null
+      },
+      "correctReactions": 27,
+      "humanAudit": {
+        "assumptionsSeconds": {
+          "missing": 180,
+          "partial": 150,
+          "supported": 25
+        },
+        "evidenceMissing": 0,
+        "evidencePartial": 0,
+        "evidenceSupported": 0,
+        "evidenceUnclassified": 51,
+        "mode": "modelled-not-applicable",
+        "predictedReactions": 51,
+        "reviewHours": null,
+        "reviewSeconds": null,
+        "source": "no evidence classification exists for this track in the V0.1.5 reports, so no modelled per-record time is applied; supply a measured human audit (--human-audit)",
+        "usd": null
+      },
+      "humanReview": {
+        "note": "VRPH = correctly extracted reactions per human-review hour; vrphEvidenceSupported reproduces the v015 COST_AND_VRPH convention (evidence-supported records per modelled review hour)",
+        "reviewHours": null,
+        "vrph": null,
+        "vrphEvidenceSupported": null
+      },
+      "label": "figureTestBaseline",
+      "machineCost": {
+        "mode": "unpriced",
+        "note": "no pricing supplied; machine cost is reported as measured tokens, never as an invented price",
+        "usd": null
+      },
+      "nGt": 59,
+      "phase": "blind-test-baseline",
+      "predReactions": 51,
+      "runId": "v015-fig-test-B02-baseline",
+      "source": "benchmark/reports/v015/COST.json + score reports (measured)",
+      "tokens": {
+        "cacheReadTokens": 6720512,
+        "inputTokens": 467465,
+        "outputTokens": 310597,
+        "totalTokens": 7498574
+      },
+      "tokensPerCorrectReaction": 277725.0,
+      "track": "figuretestbaseline"
+    },
+    {
+      "C_reaction": {
+        "missing": [
+          "machine pricing (--pricing)",
+          "human hourly rate (--pricing humanHourlyRateUsd)"
+        ],
+        "note": "the human-audit component is explicitly modelled until a real audit measurement is supplied; C_reaction is null rather than mixing tokens with an unpriced hour",
+        "unit": null,
+        "value": null
+      },
+      "correctReactions": 17,
+      "humanAudit": {
+        "assumptionsSeconds": {
+          "missing": 180,
+          "partial": 150,
+          "supported": 25
+        },
+        "evidenceMissing": 0,
+        "evidencePartial": 0,
+        "evidenceSupported": 0,
+        "evidenceUnclassified": 56,
+        "mode": "modelled-not-applicable",
+        "predictedReactions": 56,
+        "reviewHours": null,
+        "reviewSeconds": null,
+        "source": "no evidence classification exists for this track in the V0.1.5 reports, so no modelled per-record time is applied; supply a measured human audit (--human-audit)",
+        "usd": null
+      },
+      "humanReview": {
+        "note": "VRPH = correctly extracted reactions per human-review hour; vrphEvidenceSupported reproduces the v015 COST_AND_VRPH convention (evidence-supported records per modelled review hour)",
+        "reviewHours": null,
+        "vrph": null,
+        "vrphEvidenceSupported": null
+      },
+      "label": "figureTestOptimized",
+      "machineCost": {
+        "mode": "unpriced",
+        "note": "no pricing supplied; machine cost is reported as measured tokens, never as an invented price",
+        "usd": null
+      },
+      "nGt": 59,
+      "phase": "blind-test",
+      "predReactions": 56,
+      "runId": "v015-fig-test-B02-opt",
+      "source": "benchmark/reports/v015/COST.json + score reports (measured)",
+      "tokens": {
+        "cacheReadTokens": 4736896,
+        "inputTokens": 388782,
+        "outputTokens": 271021,
+        "totalTokens": 5396699
+      },
+      "tokensPerCorrectReaction": 317452.9,
+      "track": "figuretestoptimized"
+    },
+    {
+      "C_reaction": {
+        "missing": [
+          "machine pricing (--pricing)",
+          "human hourly rate (--pricing humanHourlyRateUsd)"
+        ],
+        "note": "the human-audit component is explicitly modelled until a real audit measurement is supplied; C_reaction is null rather than mixing tokens with an unpriced hour",
+        "unit": null,
+        "value": null
+      },
+      "correctReactions": 66,
+      "humanAudit": {
+        "assumptionsSeconds": {
+          "missing": 180,
+          "partial": 150,
+          "supported": 25
+        },
+        "evidenceMissing": 0,
+        "evidencePartial": 0,
+        "evidenceSupported": 39,
+        "evidenceUnclassified": 58,
+        "mode": "modelled",
+        "predictedReactions": 97,
+        "reviewHours": 0.2708,
+        "reviewSeconds": 975,
+        "source": "declared per-record review-time model carried from benchmark/v015/cost_vrph.py (25 s evidence-supported, 150 s partial, 180 s missing); planning estimate, not a measured human study; records with no evidence classification are counted but not timed",
+        "usd": null
+      },
+      "humanReview": {
+        "note": "VRPH = correctly extracted reactions per human-review hour; vrphEvidenceSupported reproduces the v015 COST_AND_VRPH convention (evidence-supported records per modelled review hour)",
+        "reviewHours": 0.2708,
+        "vrph": 243.72,
+        "vrphEvidenceSupported": 144.02
+      },
+      "label": "documentDevBaseline",
+      "machineCost": {
+        "mode": "unpriced",
+        "note": "no pricing supplied; machine cost is reported as measured tokens, never as an invented price",
+        "usd": null
+      },
+      "nGt": 163,
+      "phase": "baseline",
+      "predReactions": 97,
+      "runId": "v015-doc-dev-B02-baseline",
+      "source": "benchmark/reports/v015/COST.json + score reports (measured)",
+      "tokens": {
+        "cacheReadTokens": 9993600,
+        "inputTokens": 224858,
+        "outputTokens": 127164,
+        "totalTokens": 10345622
+      },
+      "tokensPerCorrectReaction": 156751.8,
+      "track": "document"
+    },
+    {
+      "C_reaction": {
+        "missing": [
+          "machine pricing (--pricing)",
+          "human hourly rate (--pricing humanHourlyRateUsd)"
+        ],
+        "note": "the human-audit component is explicitly modelled until a real audit measurement is supplied; C_reaction is null rather than mixing tokens with an unpriced hour",
+        "unit": null,
+        "value": null
+      },
+      "correctReactions": 79,
+      "humanAudit": {
+        "assumptionsSeconds": {
+          "missing": 180,
+          "partial": 150,
+          "supported": 25
+        },
+        "evidenceMissing": 0,
+        "evidencePartial": 0,
+        "evidenceSupported": 111,
+        "evidenceUnclassified": 0,
+        "mode": "modelled",
+        "predictedReactions": 111,
+        "reviewHours": 0.7708,
+        "reviewSeconds": 2775,
+        "source": "declared per-record review-time model carried from benchmark/v015/cost_vrph.py (25 s evidence-supported, 150 s partial, 180 s missing); planning estimate, not a measured human study; records with no evidence classification are counted but not timed",
+        "usd": null
+      },
+      "humanReview": {
+        "note": "VRPH = correctly extracted reactions per human-review hour; vrphEvidenceSupported reproduces the v015 COST_AND_VRPH convention (evidence-supported records per modelled review hour)",
+        "reviewHours": 0.7708,
+        "vrph": 102.49,
+        "vrphEvidenceSupported": 144.01
+      },
+      "label": "documentDevOptimized",
+      "machineCost": {
+        "mode": "unpriced",
+        "note": "no pricing supplied; machine cost is reported as measured tokens, never as an invented price",
+        "usd": null
+      },
+      "nGt": 163,
+      "phase": "optimized-v2",
+      "predReactions": 111,
+      "runId": "v015-doc-dev-B02-opt2",
+      "source": "benchmark/reports/v015/COST.json + score reports (measured)",
+      "tokens": {
+        "cacheReadTokens": 2558848,
+        "inputTokens": 163723,
+        "outputTokens": 99407,
+        "totalTokens": 2821978
+      },
+      "tokensPerCorrectReaction": 35721.2,
+      "track": "document"
+    },
+    {
+      "C_reaction": {
+        "missing": [
+          "machine pricing (--pricing)",
+          "human hourly rate (--pricing humanHourlyRateUsd)"
+        ],
+        "note": "the human-audit component is explicitly modelled until a real audit measurement is supplied; C_reaction is null rather than mixing tokens with an unpriced hour",
+        "unit": null,
+        "value": null
+      },
+      "correctReactions": 51,
+      "humanAudit": {
+        "assumptionsSeconds": {
+          "missing": 180,
+          "partial": 150,
+          "supported": 25
+        },
+        "evidenceMissing": 0,
+        "evidencePartial": 25,
+        "evidenceSupported": 32,
+        "evidenceUnclassified": 18,
+        "mode": "modelled",
+        "predictedReactions": 75,
+        "reviewHours": 1.2639,
+        "reviewSeconds": 4550,
+        "source": "declared per-record review-time model carried from benchmark/v015/cost_vrph.py (25 s evidence-supported, 150 s partial, 180 s missing); planning estimate, not a measured human study; records with no evidence classification are counted but not timed",
+        "usd": null
+      },
+      "humanReview": {
+        "note": "VRPH = correctly extracted reactions per human-review hour; vrphEvidenceSupported reproduces the v015 COST_AND_VRPH convention (evidence-supported records per modelled review hour)",
+        "reviewHours": 1.2639,
+        "vrph": 40.35,
+        "vrphEvidenceSupported": 25.32
+      },
+      "label": "documentTestBaseline",
+      "machineCost": {
+        "mode": "unpriced",
+        "note": "no pricing supplied; machine cost is reported as measured tokens, never as an invented price",
+        "usd": null
+      },
+      "nGt": 233,
+      "phase": "blind-test-baseline",
+      "predReactions": 75,
+      "runId": "v015-doc-test-B02-baseline",
+      "source": "benchmark/reports/v015/COST.json + score reports (measured)",
+      "tokens": {
+        "cacheReadTokens": 1663232,
+        "inputTokens": 128868,
+        "outputTokens": 92453,
+        "totalTokens": 1884553
+      },
+      "tokensPerCorrectReaction": 36952.0,
+      "track": "documenttestbaseline"
+    },
+    {
+      "C_reaction": {
+        "missing": [
+          "machine pricing (--pricing)",
+          "human hourly rate (--pricing humanHourlyRateUsd)"
+        ],
+        "note": "the human-audit component is explicitly modelled until a real audit measurement is supplied; C_reaction is null rather than mixing tokens with an unpriced hour",
+        "unit": null,
+        "value": null
+      },
+      "correctReactions": 50,
+      "humanAudit": {
+        "assumptionsSeconds": {
+          "missing": 180,
+          "partial": 150,
+          "supported": 25
+        },
+        "evidenceMissing": 0,
+        "evidencePartial": 0,
+        "evidenceSupported": 91,
+        "evidenceUnclassified": 0,
+        "mode": "modelled",
+        "predictedReactions": 91,
+        "reviewHours": 0.6319,
+        "reviewSeconds": 2275,
+        "source": "declared per-record review-time model carried from benchmark/v015/cost_vrph.py (25 s evidence-supported, 150 s partial, 180 s missing); planning estimate, not a measured human study; records with no evidence classification are counted but not timed",
+        "usd": null
+      },
+      "humanReview": {
+        "note": "VRPH = correctly extracted reactions per human-review hour; vrphEvidenceSupported reproduces the v015 COST_AND_VRPH convention (evidence-supported records per modelled review hour)",
+        "reviewHours": 0.6319,
+        "vrph": 79.13,
+        "vrphEvidenceSupported": 144.01
+      },
+      "label": "documentTestOptimized",
+      "machineCost": {
+        "mode": "unpriced",
+        "note": "no pricing supplied; machine cost is reported as measured tokens, never as an invented price",
+        "usd": null
+      },
+      "nGt": 233,
+      "phase": "blind-test",
+      "predReactions": 91,
+      "runId": "v015-doc-test-B02-opt",
+      "source": "benchmark/reports/v015/COST.json + score reports (measured)",
+      "tokens": {
+        "cacheReadTokens": 2669056,
+        "inputTokens": 131780,
+        "outputTokens": 88357,
+        "totalTokens": 2889193
+      },
+      "tokensPerCorrectReaction": 57783.9,
+      "track": "documenttestoptimized"
+    },
+    {
+      "C_reaction": {
+        "missing": [
+          "machine pricing (--pricing)",
+          "human hourly rate (--pricing humanHourlyRateUsd)"
+        ],
+        "note": "the human-audit component is explicitly modelled until a real audit measurement is supplied; C_reaction is null rather than mixing tokens with an unpriced hour",
+        "unit": null,
+        "value": null
+      },
+      "correctReactions": 53,
+      "humanAudit": {
+        "assumptionsSeconds": {
+          "missing": 180,
+          "partial": 150,
+          "supported": 25
+        },
+        "evidenceMissing": 0,
+        "evidencePartial": 0,
+        "evidenceSupported": 0,
+        "evidenceUnclassified": 79,
+        "mode": "modelled-not-applicable",
+        "predictedReactions": 79,
+        "reviewHours": null,
+        "reviewSeconds": null,
+        "source": "no evidence classification exists for this track in the V0.1.5 reports, so no modelled per-record time is applied; supply a measured human audit (--human-audit)",
+        "usd": null
+      },
+      "humanReview": {
+        "note": "VRPH = correctly extracted reactions per human-review hour; vrphEvidenceSupported reproduces the v015 COST_AND_VRPH convention (evidence-supported records per modelled review hour)",
+        "reviewHours": null,
+        "vrph": null,
+        "vrphEvidenceSupported": null
+      },
+      "label": "reconDevBaseline",
+      "machineCost": {
+        "mode": "unpriced",
+        "note": "no pricing supplied; machine cost is reported as measured tokens, never as an invented price",
+        "usd": null
+      },
+      "nGt": 79,
+      "phase": "baseline",
+      "predReactions": 79,
+      "runId": "v015-recon-dev-B02-baseline",
+      "source": "benchmark/reports/v015/COST.json + score reports (measured)",
+      "tokens": {
+        "cacheReadTokens": 10646144,
+        "inputTokens": 543959,
+        "outputTokens": 348984,
+        "totalTokens": 11539087
+      },
+      "tokensPerCorrectReaction": 217718.6,
+      "track": "recon"
+    },
+    {
+      "C_reaction": {
+        "missing": [
+          "machine pricing (--pricing)",
+          "human hourly rate (--pricing humanHourlyRateUsd)"
+        ],
+        "note": "the human-audit component is explicitly modelled until a real audit measurement is supplied; C_reaction is null rather than mixing tokens with an unpriced hour",
+        "unit": null,
+        "value": null
+      },
+      "correctReactions": 54,
+      "humanAudit": {
+        "assumptionsSeconds": {
+          "missing": 180,
+          "partial": 150,
+          "supported": 25
+        },
+        "evidenceMissing": 0,
+        "evidencePartial": 0,
+        "evidenceSupported": 0,
+        "evidenceUnclassified": 79,
+        "mode": "modelled-not-applicable",
+        "predictedReactions": 79,
+        "reviewHours": null,
+        "reviewSeconds": null,
+        "source": "no evidence classification exists for this track in the V0.1.5 reports, so no modelled per-record time is applied; supply a measured human audit (--human-audit)",
+        "usd": null
+      },
+      "humanReview": {
+        "note": "VRPH = correctly extracted reactions per human-review hour; vrphEvidenceSupported reproduces the v015 COST_AND_VRPH convention (evidence-supported records per modelled review hour)",
+        "reviewHours": null,
+        "vrph": null,
+        "vrphEvidenceSupported": null
+      },
+      "label": "reconDevOptimized",
+      "machineCost": {
+        "mode": "unpriced",
+        "note": "no pricing supplied; machine cost is reported as measured tokens, never as an invented price",
+        "usd": null
+      },
+      "nGt": 79,
+      "phase": "optimized-v2",
+      "predReactions": 79,
+      "runId": "v015-recon-dev-B02-opt2",
+      "source": "benchmark/reports/v015/COST.json + score reports (measured)",
+      "tokens": {
+        "cacheReadTokens": 6539776,
+        "inputTokens": 428179,
+        "outputTokens": 273927,
+        "totalTokens": 7241882
+      },
+      "tokensPerCorrectReaction": 134108.9,
+      "track": "recon"
+    },
+    {
+      "C_reaction": {
+        "missing": [
+          "machine pricing (--pricing)",
+          "human hourly rate (--pricing humanHourlyRateUsd)"
+        ],
+        "note": "the human-audit component is explicitly modelled until a real audit measurement is supplied; C_reaction is null rather than mixing tokens with an unpriced hour",
+        "unit": null,
+        "value": null
+      },
+      "correctReactions": 42,
+      "humanAudit": {
+        "assumptionsSeconds": {
+          "missing": 180,
+          "partial": 150,
+          "supported": 25
+        },
+        "evidenceMissing": 0,
+        "evidencePartial": 0,
+        "evidenceSupported": 0,
+        "evidenceUnclassified": 94,
+        "mode": "modelled-not-applicable",
+        "predictedReactions": 94,
+        "reviewHours": null,
+        "reviewSeconds": null,
+        "source": "no evidence classification exists for this track in the V0.1.5 reports, so no modelled per-record time is applied; supply a measured human audit (--human-audit)",
+        "usd": null
+      },
+      "humanReview": {
+        "note": "VRPH = correctly extracted reactions per human-review hour; vrphEvidenceSupported reproduces the v015 COST_AND_VRPH convention (evidence-supported records per modelled review hour)",
+        "reviewHours": null,
+        "vrph": null,
+        "vrphEvidenceSupported": null
+      },
+      "label": "reconTestBaseline",
+      "machineCost": {
+        "mode": "unpriced",
+        "note": "no pricing supplied; machine cost is reported as measured tokens, never as an invented price",
+        "usd": null
+      },
+      "nGt": 92,
+      "phase": "blind-test-baseline",
+      "predReactions": 94,
+      "runId": "v015-recon-test-B02-baseline",
+      "source": "benchmark/reports/v015/COST.json + score reports (measured)",
+      "tokens": {
+        "cacheReadTokens": 3757184,
+        "inputTokens": 319179,
+        "outputTokens": 187947,
+        "totalTokens": 4264310
+      },
+      "tokensPerCorrectReaction": 101531.2,
+      "track": "recontestbaseline"
+    },
+    {
+      "C_reaction": {
+        "missing": [
+          "machine pricing (--pricing)",
+          "human hourly rate (--pricing humanHourlyRateUsd)"
+        ],
+        "note": "the human-audit component is explicitly modelled until a real audit measurement is supplied; C_reaction is null rather than mixing tokens with an unpriced hour",
+        "unit": null,
+        "value": null
+      },
+      "correctReactions": 43,
+      "humanAudit": {
+        "assumptionsSeconds": {
+          "missing": 180,
+          "partial": 150,
+          "supported": 25
+        },
+        "evidenceMissing": 0,
+        "evidencePartial": 0,
+        "evidenceSupported": 0,
+        "evidenceUnclassified": 95,
+        "mode": "modelled-not-applicable",
+        "predictedReactions": 95,
+        "reviewHours": null,
+        "reviewSeconds": null,
+        "source": "no evidence classification exists for this track in the V0.1.5 reports, so no modelled per-record time is applied; supply a measured human audit (--human-audit)",
+        "usd": null
+      },
+      "humanReview": {
+        "note": "VRPH = correctly extracted reactions per human-review hour; vrphEvidenceSupported reproduces the v015 COST_AND_VRPH convention (evidence-supported records per modelled review hour)",
+        "reviewHours": null,
+        "vrph": null,
+        "vrphEvidenceSupported": null
+      },
+      "label": "reconTestOptimized",
+      "machineCost": {
+        "mode": "unpriced",
+        "note": "no pricing supplied; machine cost is reported as measured tokens, never as an invented price",
+        "usd": null
+      },
+      "nGt": 92,
+      "phase": "blind-test",
+      "predReactions": 95,
+      "runId": "v015-recon-test-B02-opt",
+      "source": "benchmark/reports/v015/COST.json + score reports (measured)",
+      "tokens": {
+        "cacheReadTokens": 3210368,
+        "inputTokens": 239865,
+        "outputTokens": 160125,
+        "totalTokens": 3610358
+      },
+      "tokensPerCorrectReaction": 83961.8,
+      "track": "recontestoptimized"
+    }
+  ],
+  "schema": "chemex.v016.cost-model/1",
+  "v016BaselineToUse": {
+    "document": {
+      "C_reaction": {
+        "missing": [
+          "machine pricing (--pricing)",
+          "human hourly rate (--pricing humanHourlyRateUsd)"
+        ],
+        "note": "the human-audit component is explicitly modelled until a real audit measurement is supplied; C_reaction is null rather than mixing tokens with an unpriced hour",
+        "unit": null,
+        "value": null
+      },
+      "tokensPerCorrectReaction": 156751.8,
+      "tokensPerPaper": 5172811.0
+    },
+    "figure": {
+      "C_reaction": {
+        "missing": [
+          "machine pricing (--pricing)",
+          "human hourly rate (--pricing humanHourlyRateUsd)"
+        ],
+        "note": "the human-audit component is explicitly modelled until a real audit measurement is supplied; C_reaction is null rather than mixing tokens with an unpriced hour",
+        "unit": null,
+        "value": null
+      },
+      "tokensPerCorrectReaction": 117842.4,
+      "tokensPerTask": 736514.9
+    },
+    "note": "V0.1.6 must be compared on the same track and the same accuracy denominator; the >=50% token target is a statement about tokens per correctly extracted reaction, not about task totals."
+  }
+}

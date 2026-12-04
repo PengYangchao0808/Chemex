@@ -1,0 +1,15 @@
+{
+  "generatedAt": "2026-12-04T11:29:43.782218Z",
+  "hint": "run the arms with benchmark.v016.run_arms --execute, score with benchmark.v016.score_strict, then re-run this command",
+  "missing": [
+    "no V0.1.6 run directories under benchmark/runs/ (v016-*)",
+    "no STRICT_<TRACK>_<SPLIT>.json score reports under benchmark/reports/v016/",
+    "missing score reports: ['STRICT_FIG_DEV.json', 'STRICT_FIG_BLIND.json', 'STRICT_FIG_HIST.json', 'STRICT_DOC_DEV.json', 'STRICT_DOC_BLIND.json', 'STRICT_DOC_HIST.json', 'STRICT_RECON_DEV.json', 'STRICT_RECON_BLIND.json', 'STRICT_RECON_HIST.json']",
+    "blind score reports for fig/doc/recon are not all present",
+    "the frozen V0.1.5 baseline arm E00 is missing from at least one score report"
+  ],
+  "runDirectories": [],
+  "schema": "chemex.v016.aggregate-status/1",
+  "scoreReports": [],
+  "status": "not_ready"
+}

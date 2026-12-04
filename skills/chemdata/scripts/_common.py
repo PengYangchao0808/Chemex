@@ -386,6 +386,7 @@ def crop_image(
     """Crop a raster image with PIL and write a PNG."""
     try:
         from PIL import Image  # noqa: PLC0415 - optional dependency, lazy import
+        from PIL import __version__ as pillow_version
     except ImportError as exc:  # pragma: no cover - PIL is present on this machine
         raise ChemDataError(
             "provider_not_configured",
@@ -426,15 +427,25 @@ def crop_image(
     if crop.mode not in ("RGB", "RGBA", "L"):
         crop = crop.convert("RGB")
     ensure_parent(out_path)
-    try:
-        crop.save(out_path, format="PNG")
-    except OSError as exc:
-        raise ChemDataError(
-            "missing_input",
-            f"cannot write cropped PNG {out_path}: {exc}",
-            hint="check the output directory is writable",
-        ) from exc
-    written = read_bytes(out_path, what="output image")
+
+    # v0.1.6 deterministic cache: a crop is a pure function of the source bytes and the
+    # pixel bbox, so an identical crop is written from the cache instead of re-encoding.
+    def _encode_png() -> dict[str, str]:
+        buffer = __import__("io").BytesIO()
+        crop.save(buffer, format="PNG")
+        return {"pngBase64": base64_bytes(buffer.getvalue())}
+
+    payload, _cache_hit = cache_get_or_compute(
+        "document.crop",
+        f"crop-v1+pillow:{pillow_version}",
+        {
+            "sourceSha256": sha256_bytes(data),
+            "bbox": [left, upper, right, lower],
+            "sourceSize": [width, height],
+        },
+        _encode_png,
+    )
+    written = write_bytes(out_path, base64.b64decode(payload["pngBase64"]))
     return {
         "out": os.path.abspath(out_path),
         "source": os.path.abspath(image_path),
@@ -442,8 +453,8 @@ def crop_image(
         "bbox": [left, upper, right, lower],
         "size": [right - left, lower - upper],
         "provider": "PIL",
-        "bytes": len(written),
-        "sha256": sha256_bytes(written),
+        "bytes": written["bytes"],
+        "sha256": written["sha256"],
     }
 
 
@@ -472,6 +483,44 @@ def image_ref(path: str) -> dict[str, Any]:
 
 def base64_bytes(data: bytes) -> str:
     return base64.b64encode(data).decode("ascii")
+
+
+# ---------------------------------------------------------------------------
+# Deterministic cache hook (v0.1.6)
+#
+# ``cache.py`` is the shared, versioned, hash-keyed cache.  A deterministic
+# derivation that is expensive (page rasterisation, OPSIN parsing, RDKit drawing,
+# template assembly) should be wrapped as:
+#
+#     from cache import get_or_compute
+#     value, cache_hit = get_or_compute(
+#         "document.render-page", f"render-page-v1+{provider}", {"pdfSha256": sha, "page": page, "dpi": dpi},
+#         builder)
+#
+# ``version`` MUST change when the derivation changes (parser/backend algorithm), and
+# the key must contain every input that can change the result.  Values must be
+# JSON-serialisable.  The helpers below keep the import optional and give callers a
+# single tested entry point.
+# ---------------------------------------------------------------------------
+def cache_get_or_compute(namespace: str, version: str, key: Any, builder: Callable[[], Any]) -> tuple[Any, bool]:
+    """Cache wrapper: return ``(value, cache_hit)`` using the shared deterministic cache."""
+    from cache import get_or_compute  # noqa: PLC0415 - local import keeps cache.py optional
+
+    return get_or_compute(namespace, version, key, builder)
+
+
+def cache_stats() -> dict[str, Any]:
+    """Return cache counters and on-disk inventory (diagnostics only)."""
+    from cache import stats  # noqa: PLC0415
+
+    return stats()
+
+
+def cache_clear(namespace: str | None = None) -> dict[str, Any]:
+    """Delete cached entries, optionally for one namespace (diagnostics only)."""
+    from cache import clear  # noqa: PLC0415
+
+    return clear(namespace)
 
 
 # ---------------------------------------------------------------------------

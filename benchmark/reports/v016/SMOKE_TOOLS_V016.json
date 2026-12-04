@@ -1,0 +1,22 @@
+{
+  "callCount": 0,
+  "eventTypes": [
+    "final",
+    "session",
+    "status",
+    "text",
+    "thinking",
+    "tool_call",
+    "tool_result"
+  ],
+  "exitCode": 0,
+  "generatedAt": "2026-12-04T11:47:45.304511Z",
+  "indexWritten": true,
+  "ok": true,
+  "registryWritten": true,
+  "schema": "chemex.v016.smoke-tools/1",
+  "stderrTail": "",
+  "stdoutTail": "ult shows \\\"[*:1]C(=O)OC\\\" — probably picked product template? Anyway status ok.\\n\\nReport JSON. Status: for each include status field. For document index-build, status maybe \\\"ok\\\"/\\\"built\\\". I'll use returned status where available; index-build/lookup have no status field — use \\\"ok\\\". Better to reflect meaningful status: \\\"ok\\\".\"}\n{\"type\":\"text\",\"text\":\"{\\\"calls\\\": [{\\\"tool\\\": \\\"chemdata_document\\\", \\\"command\\\": \\\"index-build\\\", \\\"ok\\\": true, \\\"status\\\": \\\"ok\\\"}, {\\\"tool\\\": \\\"chemdata_document\\\", \\\"command\\\": \\\"index-lookup\\\", \\\"ok\\\": true, \\\"status\\\": \\\"ok\\\"}, {\\\"tool\\\": \\\"chemdata_registry\\\", \\\"command\\\": \\\"build\\\", \\\"ok\\\": true, \\\"status\\\": \\\"ok\\\"}, {\\\"tool\\\": \\\"chemdata_reconstruct\\\", \\\"command\\\": \\\"bind\\\", \\\"ok\\\": true, \\\"status\\\": \\\"ok\\\"}]}\"}\n{\"type\":\"status\",\"phase\":\"step_end\",\"turn\":1,\"step\":5,\"usage\":{\"inputTokens\":350,\"outputTokens\":203,\"totalTokens\":14249,\"cacheReadTokens\":13696}}\n{\"type\":\"status\",\"phase\":\"turn_end\",\"turn\":1,\"reason\":{\"kind\":\"completed\"}}\n{\"type\":\"final\",\"sessionId\":\"session-f6ffa7d5-6bd6-4f8a-a8aa-1c839ae55c08\",\"reason\":{\"kind\":\"completed\"},\"text\":\"{\\\"calls\\\": [{\\\"tool\\\": \\\"chemdata_document\\\", \\\"command\\\": \\\"index-build\\\", \\\"ok\\\": true, \\\"status\\\": \\\"ok\\\"}, {\\\"tool\\\": \\\"chemdata_document\\\", \\\"command\\\": \\\"index-lookup\\\", \\\"ok\\\": true, \\\"status\\\": \\\"ok\\\"}, {\\\"tool\\\": \\\"chemdata_registry\\\", \\\"command\\\": \\\"build\\\", \\\"ok\\\": true, \\\"status\\\": \\\"ok\\\"}, {\\\"tool\\\": \\\"chemdata_reconstruct\\\", \\\"command\\\": \\\"bind\\\", \\\"ok\\\": true, \\\"status\\\": \\\"ok\\\"}]}\"}\n",
+  "toolCalls": [],
+  "workdir": "C:\\Users\\彭扬超\\AppData\\Local\\Temp\\v016-smoke-1z_h3qj_"
+}

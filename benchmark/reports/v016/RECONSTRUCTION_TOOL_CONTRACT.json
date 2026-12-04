@@ -1,0 +1,582 @@
+{
+  "attachmentGraph": {
+    "notes": [
+      "atomIndex is the placeholder atom index in the template molecule; neighbourIndex its single bonded neighbour.",
+      "componentId selects the template molecule of a multi-molecule side (e.g. product_1); molecule_1 or empty means the only molecule.",
+      "attachAtom is the atom index inside the group SMILES that forms the new bond.",
+      "Placeholders are dummy atoms (* / [*:n] / [n*]) and the OpenChemIE [Rf] convention (Z=104).",
+      "A placeholder with zero neighbours (a lone * or [Rf]) means the whole free molecule is the group."
+    ],
+    "shape": {
+      "assignments": {
+        "p01_s01": {
+          "attachAtom": 0,
+          "smiles": "c1ccccc1"
+        }
+      },
+      "sites": [
+        {
+          "atomIndex": 12,
+          "atomMap": 3,
+          "bondType": "SINGLE",
+          "componentId": "product_1",
+          "label": "R1",
+          "neighbourIndex": 14,
+          "siteId": "p01_s01"
+        }
+      ],
+      "templateId": "tpl_01"
+    }
+  },
+  "cli": {
+    "reconstruct": {
+      "subcommands": {
+        "assemble": {
+          "attachmentGraphSupport": "--substituents may be an Attachment Graph; sites match by componentId (reactant_1/product_1/molecule_1) or atomIndex",
+          "exampleInvocation": "python -X utf8 skills/chemdata/scripts/reconstruct.py assemble --template '{\"reactants\":[\"[*:1]C(=O)O\"],\"products\":[\"[*:1]C(=O)OC\"]}' --substituents '{\"sites\":[{\"siteId\":\"p1\",\"componentId\":\"reactant_1\",\"atomIndex\":0},{\"siteId\":\"s1\",\"componentId\":\"product_1\",\"atomIndex\":0}],\"assignments\":{\"p1\":{\"smiles\":\"c1ccccc1\",\"attachAtom\":0},\"s1\":{\"smiles\":\"c1ccccc1\",\"attachAtom\":0}}}' --json"
+        },
+        "assemble-batch": {
+          "attachmentGraphSupport": "each case may use an Attachment Graph as its substituents value"
+        },
+        "bind": {
+          "exampleInvocation": "python -X utf8 skills/chemdata/scripts/reconstruct.py bind --template [*:1]c1ccccc1 --rgroups '{\"R1\":\"CC\"}' --json",
+          "flags": [
+            "--template <SMILES or template JSON; product used>",
+            "--rgroups <JSON>",
+            "--site-hint optional"
+          ]
+        },
+        "check": {
+          "attachmentGraphSupport": "graph substituents accepted through assemble"
+        },
+        "decompose": {
+          "exampleInvocation": "python -X utf8 skills/chemdata/scripts/reconstruct.py decompose --template \"[2*]OC(=O)[C@H]([7*])NC(=O)c1ccccc1\" --concrete \"CC(C)(C)OC(=O)[C@H](Cc1ccccc1)NC(=O)c1ccccc1\" --json",
+          "flags": [
+            "--template <SMILES or template JSON; product used>",
+            "--concrete <SMILES>"
+          ]
+        },
+        "derive": {
+          "attachmentGraphSupport": "returns an attachmentGraph with exact sites+attachAtom; the exhaustive decompose_molecule is used first, legacy reverse_rgroup is a flagged fallback"
+        },
+        "roundtrip": {
+          "exampleInvocation": "python -X utf8 skills/chemdata/scripts/reconstruct.py roundtrip --template [2*]OC(=O)[C@H]([7*])NC(=O)c1ccccc1 --sites '{\"0\":{\"smiles\":\"CC(C)C\",\"attachAtom\":1},\"5\":{\"smiles\":\"Cc1ccccc1\",\"attachAtom\":0}}' --json",
+          "flags": [
+            "--template <SMILES>",
+            "--sites <JSON>"
+          ]
+        },
+        "transfer": {
+          "exampleInvocation": "python -X utf8 skills/chemdata/scripts/reconstruct.py transfer --reactant-template [*:1]C(=O)Oc1ccccc1 --product-template [*:1]C(=O)Nc1ccccc1 --assignments '{\"labelGroups\":{\"R1\":\"*c1ccccc1\"}}' --json",
+          "flags": [
+            "--reactant-template",
+            "--product-template",
+            "--assignments"
+          ]
+        },
+        "unchanged": [
+          "stats"
+        ]
+      }
+    },
+    "rgroup": {
+      "subcommands": {
+        "assemble-sites": {
+          "exampleInvocation": "python -X utf8 skills/chemdata/scripts/rgroup.py assemble-sites --template [2*]OC(=O)[C@H]([7*])NC(=O)c1ccccc1 --sites '{\"0\":{\"smiles\":\"CC(C)C\",\"attachAtom\":1},\"5\":{\"smiles\":\"Cc1ccccc1\",\"attachAtom\":0}}' --json",
+          "flags": [
+            "--template <SMILES>",
+            "--sites <JSON: {atomIndex|siteKey: group} or AttachmentGraph>",
+            "--json"
+          ]
+        },
+        "attachment-graph": {
+          "exampleInvocation": "python -X utf8 skills/chemdata/scripts/rgroup.py attachment-graph --template [*:1]c1ccccc1 --json",
+          "flags": [
+            "--template <SMILES>",
+            "--json"
+          ]
+        },
+        "bind": {
+          "exampleInvocation": "python -X utf8 skills/chemdata/scripts/rgroup.py bind --template [*:1]c1ccccc1 --rgroups '{\"R1\":\"c1ccccc1\"}' --json",
+          "flags": [
+            "--template <SMILES>",
+            "--rgroups <JSON label->group>",
+            "--site-hint <JSON AttachmentGraph|assignment> optional",
+            "--json"
+          ]
+        },
+        "decompose": {
+          "exampleInvocation": "python -X utf8 skills/chemdata/scripts/rgroup.py decompose --template [2*]OC(=O)[C@H]([7*])NC(=O)c1ccccc1 --concrete CC(C)(C)OC(=O)[C@H](Cc1ccccc1)NC(=O)c1ccccc1 --json",
+          "flags": [
+            "--template <SMILES>",
+            "--concrete <SMILES> (or --product)",
+            "--json"
+          ]
+        },
+        "roundtrip": {
+          "exampleInvocation": "python -X utf8 skills/chemdata/scripts/rgroup.py roundtrip --template [2*]OC(=O)[C@H]([7*])NC(=O)c1ccccc1 --sites '{\"0\":{\"smiles\":\"CC(C)C\",\"attachAtom\":1},\"5\":{\"smiles\":\"Cc1ccccc1\",\"attachAtom\":0}}' --json",
+          "flags": [
+            "--template <SMILES>",
+            "--sites <JSON>",
+            "--json"
+          ]
+        },
+        "transfer": {
+          "exampleInvocation": "python -X utf8 skills/chemdata/scripts/rgroup.py transfer --reactant-template [*:1]C(=O)Oc1ccccc1 --product-template [*:1]C(=O)Nc1ccccc1 --assignments '{\"labelGroups\":{\"R1\":\"*c1ccccc1\"}}' --json",
+          "flags": [
+            "--reactant-template <SMILES>",
+            "--product-template <SMILES>",
+            "--assignments <JSON>",
+            "--json"
+          ]
+        },
+        "unchanged": [
+          "expand",
+          "reverse-assemble",
+          "reverse-rgroup",
+          "detect-dummies"
+        ]
+      }
+    }
+  },
+  "files": {
+    "benchmark/v016/agent_a_eval.py": "Agent A dev-split measurement script (writes RECON_TOOL_EVAL.json).",
+    "skills/chemdata/scripts/attachment.py": "Attachment Graph representation, group resolution, stereo-preserving graph surgery, exhaustive decomposition, binding, transfer and roundtrip internals (new module; the public operators are re-exported from rgroup.py).",
+    "skills/chemdata/scripts/reconstruct.py": "Agent-facing reaction-level CLI: Attachment Graph support in assemble/assemble-batch/check/derive plus new bind/transfer/roundtrip subcommands.",
+    "skills/chemdata/scripts/rgroup.py": "Public operator functions + rgroup CLI subcommands (existing subcommands unchanged).",
+    "tests/skill/test_reconstruction_v016.py": "Contract/regression tests for every operator and CLI subcommand (27 tests)."
+  },
+  "generatedAt": "2026-12-04",
+  "groupForms": [
+    {
+      "form": "attachment-graph",
+      "trust": "highest; attachAtom explicit",
+      "value": {
+        "attachAtom": 0,
+        "smiles": "c1ccccc1"
+      }
+    },
+    {
+      "form": "dummy-marked fragment",
+      "trust": "high; the single terminal dummy marks the attachment atom",
+      "value": "*c1ccccc1 or [*:1]c1ccccc1"
+    },
+    {
+      "form": "bare fragment",
+      "trust": "unknown attachment; assemble_sites resolves by semantic uniqueness or returns ambiguous; bind_sites enumerates candidates",
+      "value": "CC(C)O"
+    }
+  ],
+  "owner": "recon-algo (Agent A)",
+  "pythonApi": {
+    "assemble_sites": {
+      "example": {
+        "resultSmiles": "CC(C)(C)OC(=O)[C@H](Cc1ccccc1)NC(=O)c1ccccc1",
+        "site_groups": {
+          "0": {
+            "attachAtom": 1,
+            "smiles": "CC(C)C"
+          },
+          "5": {
+            "attachAtom": 0,
+            "smiles": "Cc1ccccc1"
+          }
+        },
+        "template": "[2*]OC(=O)[C@H]([7*])NC(=O)c1ccccc1"
+      },
+      "returns": [
+        "valid: bool",
+        "smiles: str|null",
+        "status: ok|ambiguous|unusable_sites|assembly_failed",
+        "problems: [str]",
+        "binding: {siteKey: {candidates, unique}}",
+        "dummiesReplaced: int",
+        "stereoCorrectedSites: [int]"
+      ],
+      "signature": "assemble_sites(template_smiles: str, site_groups: dict | AttachmentGraph) -> dict"
+    },
+    "bind_sites": {
+      "example": {
+        "groups": {
+          "R1": "c1ccccc1"
+        },
+        "resultExpansions": [
+          "c1ccc(-c2ccccc2)cc1"
+        ],
+        "resultStatus": "ok",
+        "template": "[*:1]c1ccccc1"
+      },
+      "returns": [
+        "status: ok|ambiguous|unmappable",
+        "ambiguous: bool",
+        "sites: {siteKey: {smiles, attachAtom, candidates: [{attachAtom, assembled, valid}], unique, needsBinding}}",
+        "expansions: [str]"
+      ],
+      "signature": "bind_sites(template_smiles: str, groups: dict[str,str|dict], *, site_hint: AttachmentGraph|dict|None = None) -> dict"
+    },
+    "decompose_molecule": {
+      "example": {
+        "concrete": "CC(C)(C)OC(=O)[C@H](Cc1ccccc1)NC(=O)c1ccccc1",
+        "resultStatus": "ok",
+        "siteGroups": {
+          "0": "*C(C)(C)C",
+          "5": "*Cc1ccccc1"
+        },
+        "template": "[2*]OC(=O)[C@H]([7*])NC(=O)c1ccccc1"
+      },
+      "returns": [
+        "status: ok|no_core_match|assembled_but_wrong|substituent_multi_attachment|substituted_fixed_position|shared_attachment_atom|core_unsanitizable|gold_unresolved|fixed_ok|fixed_mismatch|concrete_multicomponent|dummy_not_terminal",
+        "decompositions: [{siteGroups, labelGroups, labelsConsistent, assembled, exact, exactConnectivityOnly, tier}]",
+        "ambiguous: bool",
+        "reason: str",
+        "tier: core|smart|dummy-only"
+      ],
+      "signature": "decompose_molecule(template_smiles: str, concrete_smiles: str) -> dict"
+    },
+    "roundtrip": {
+      "example": {
+        "resultConsistent": true,
+        "site_groups": {
+          "0": {
+            "attachAtom": 1,
+            "smiles": "CC(C)C"
+          },
+          "5": {
+            "attachAtom": 0,
+            "smiles": "Cc1ccccc1"
+          }
+        },
+        "template": "[2*]OC(=O)[C@H]([7*])NC(=O)c1ccccc1"
+      },
+      "returns": [
+        "consistent: bool",
+        "status: ok|site_set_mismatch|assembly_failed|not_redecomposable|site_groups_unusable",
+        "assembled: str|null",
+        "differences: [{site, atomIndex, expected, recovered}]"
+      ],
+      "signature": "roundtrip(template_smiles: str, site_groups: dict | AttachmentGraph) -> dict"
+    },
+    "transfer_sites": {
+      "correspondenceStages": [
+        "printed dummy label",
+        "atom-map number",
+        "graph-context (label-independent Weisfeiler-Lehman signature)",
+        "core isomorphism (shared dummy-free template core)"
+      ],
+      "example": {
+        "assignments": {
+          "labelGroups": {
+            "R1": "*c1ccccc1"
+          }
+        },
+        "product": "[*:1]C(=O)Nc1ccccc1",
+        "reactant": "[*:1]C(=O)Oc1ccccc1",
+        "resultAssembled": "O=C(Nc1ccccc1)c1ccccc1",
+        "resultStatus": "ok"
+      },
+      "returns": [
+        "status: ok|ambiguous|missing_label|impossible",
+        "ambiguous: bool",
+        "ambiguousSites: [str]",
+        "assignments: {productSiteKey: {reactantSite, reason, label}}",
+        "siteGroups: {atomIndex: group}",
+        "candidates: [{assembled, assignments}]",
+        "conservation: {formulaBalanced, chargeBalanced, groupsConserved}"
+      ],
+      "signature": "transfer_sites(reactant_template: str, product_template: str, reactant_assignments: dict, *, require_consistency: bool = True) -> dict"
+    }
+  },
+  "registrationNotesForLead": {
+    "auditIntegration": "benchmark/v016/decompose.py can import exactly rgroup.assemble_sites / rgroup.bind_sites / rgroup.transfer_sites / rgroup.roundtrip / rgroup.decompose_molecule; all are pure functions returning JSON-able dicts.",
+    "confirmedDispatch": {
+      "reconstruct.py": [
+        "assemble",
+        "assemble-batch",
+        "check",
+        "derive",
+        "stats",
+        "bind",
+        "transfer",
+        "roundtrip",
+        "decompose"
+      ],
+      "rgroup.py": [
+        "expand",
+        "reverse-assemble",
+        "reverse-rgroup",
+        "detect-dummies",
+        "assemble-sites",
+        "bind",
+        "decompose",
+        "transfer",
+        "roundtrip",
+        "attachment-graph"
+      ]
+    },
+    "src/tools.js": "RGROUP_COMMANDS: unchanged enum in the host schema; the new rgroup.py subcommands are assemble-sites, bind, decompose, transfer, roundtrip, attachment-graph. RECONSTRUCT_COMMANDS: assemble, assemble-batch, check, derive, stats, bind, transfer, roundtrip, decompose. Forwarded value flags: --template, --substituents, --rgroups, --cases, --concrete, --sites, --site-hint, --assignments, --reactant-template, --product-template."
+  },
+  "schema": "chemex.v016.reconstruction-tool-contract/1",
+  "semantics": {
+    "RfPlaceholder": "[Rf] (Z=104) is treated exactly like a dummy atom in template parsing, matching and assembly; a lone * or [Rf] means the whole molecule is the group.",
+    "ambiguity": "anything not provable is ambiguous with candidates: transfer returns ambiguous + ambiguousSites + candidates; decompose returns multiple exact decompositions + ambiguous: true; bind returns candidate expansions.",
+    "aromaticNitrogen": "The core matching tier repairs attachment atoms with an explicit hydrogen before sanitisation, which makes *n1ccc(...)n1 matchable instead of core_unsanitizable; a wildcard tier covers the remaining cases.",
+    "bareFragmentPolicy": "New operators never attach a bare fragment at atom 0: assemble_sites resolves by semantic uniqueness or returns ambiguous with candidates; bind_sites enumerates every candidate and reports uniqueness semantically. The V0.1.5 label-keyed expand() keeps its atom-0 convention for backward compatibility and emits legacy_bare_fragment_atom0 in warnings.",
+    "determinism": "no randomness, no network, no model; canonical SMILES keys and sorted enumeration make JSON byte-identical for identical input.",
+    "explicitHydrogen": "[H] (and legacy H) groups are supported and replace the placeholder without forming a new heavy-atom bond.",
+    "isotopeCharge": "Atoms are copied with isotope, formal charge, radical electrons, explicit H count, noImplicit and atom-map; TLC for transfer reports formula/charge conservation checks.",
+    "stereo": "Preserved exactly. Assembly uses RWMol.ReplaceAtom so the attachment bond keeps its slot in the template atom bond list; a stereogenic incoming group attachment atom gets an explicit parity correction. decompose_molecule keeps only exact reassemblies and reports exactConnectivityOnly separately.",
+    "unsupported": "substituent_multi_attachment (ring-closing/fused substituent), substituted_fixed_position (extra substituent on a template atom without a site), dummy_not_terminal, concrete_multicomponent, arity_mismatch are explicit statuses; never a guessed molecule."
+  },
+  "statusTaxonomy": {
+    "ambiguous": "several chemically plausible completions; the agent must read the figure",
+    "assembly_failed": "tool bug: list it",
+    "gold_unresolved": "the annotated concrete structure still has placeholders",
+    "missing_label / impossible": "transfer cannot prove the correspondence",
+    "no_core_match / fixed_mismatch": "template and annotation disagree (reference inconsistency) or the skeleton is not expressible; report, do not guess",
+    "ok": "exact and unique",
+    "substituent_multi_attachment": "ring-closing/fused substituent: representational limit",
+    "substituted_fixed_position": "template omits a fixed-position substituent: reference inconsistency"
+  },
+  "toolVersion": "ChemEx V0.1.6",
+  "verifiedExamples": [
+    {
+      "exitCode": 0,
+      "invocation": [
+        "python",
+        "-X",
+        "utf8",
+        "skills/chemdata/scripts/rgroup.py",
+        "assemble-sites",
+        "--template",
+        "[2*]OC(=O)[C@H]([7*])NC(=O)c1ccccc1",
+        "--sites",
+        "{\"0\":{\"smiles\":\"CC(C)C\",\"attachAtom\":1},\"5\":{\"smiles\":\"Cc1ccccc1\",\"attachAtom\":0}}",
+        "--json"
+      ],
+      "ok": true,
+      "summary": {
+        "ambiguous": false,
+        "method": "attachment-graph-site-keyed-surgery",
+        "smiles": "CC(C)(C)OC(=O)[C@H](Cc1ccccc1)NC(=O)c1ccccc1",
+        "status": "ok",
+        "valid": true
+      }
+    },
+    {
+      "exitCode": 0,
+      "invocation": [
+        "python",
+        "-X",
+        "utf8",
+        "skills/chemdata/scripts/rgroup.py",
+        "bind",
+        "--template",
+        "[*:1]c1ccccc1",
+        "--rgroups",
+        "{\"R1\":\"c1ccccc1\"}",
+        "--json"
+      ],
+      "ok": true,
+      "summary": {
+        "ambiguous": false,
+        "expansions": [
+          "c1ccc(-c2ccccc2)cc1"
+        ],
+        "method": "semantic-uniqueness-binding",
+        "status": "ok"
+      }
+    },
+    {
+      "exitCode": 0,
+      "invocation": [
+        "python",
+        "-X",
+        "utf8",
+        "skills/chemdata/scripts/rgroup.py",
+        "decompose",
+        "--template",
+        "[2*]OC(=O)[C@H]([7*])NC(=O)c1ccccc1",
+        "--concrete",
+        "CC(C)(C)OC(=O)[C@H](Cc1ccccc1)NC(=O)c1ccccc1",
+        "--json"
+      ],
+      "ok": true,
+      "summary": {
+        "ambiguous": false,
+        "method": "exhaustive-core-match-exact-reassembly",
+        "status": "ok"
+      }
+    },
+    {
+      "exitCode": 0,
+      "invocation": [
+        "python",
+        "-X",
+        "utf8",
+        "skills/chemdata/scripts/rgroup.py",
+        "transfer",
+        "--reactant-template",
+        "[*:1]C(=O)Oc1ccccc1",
+        "--product-template",
+        "[*:1]C(=O)Nc1ccccc1",
+        "--assignments",
+        "{\"labelGroups\":{\"R1\":\"*c1ccccc1\"}}",
+        "--json"
+      ],
+      "ok": true,
+      "summary": {
+        "ambiguous": false,
+        "method": "site-correspondence-transfer",
+        "status": "ok"
+      }
+    },
+    {
+      "exitCode": 0,
+      "invocation": [
+        "python",
+        "-X",
+        "utf8",
+        "skills/chemdata/scripts/rgroup.py",
+        "roundtrip",
+        "--template",
+        "[2*]OC(=O)[C@H]([7*])NC(=O)c1ccccc1",
+        "--sites",
+        "{\"0\":{\"smiles\":\"CC(C)C\",\"attachAtom\":1},\"5\":{\"smiles\":\"Cc1ccccc1\",\"attachAtom\":0}}",
+        "--json"
+      ],
+      "ok": true,
+      "summary": {
+        "consistent": true,
+        "method": "expand-then-exhaustive-redecompose",
+        "status": "ok"
+      }
+    },
+    {
+      "exitCode": 0,
+      "invocation": [
+        "python",
+        "-X",
+        "utf8",
+        "skills/chemdata/scripts/rgroup.py",
+        "attachment-graph",
+        "--template",
+        "[*:1]c1ccccc1",
+        "--json"
+      ],
+      "ok": true,
+      "summary": {
+        "status": "ok"
+      }
+    },
+    {
+      "exitCode": 0,
+      "invocation": [
+        "python",
+        "-X",
+        "utf8",
+        "skills/chemdata/scripts/reconstruct.py",
+        "assemble",
+        "--template",
+        "{\"reactants\":[\"[*:1]C(=O)O\"],\"products\":[\"[*:1]C(=O)OC\"]}",
+        "--substituents",
+        "{\"sites\":[{\"siteId\":\"p1\",\"componentId\":\"reactant_1\",\"atomIndex\":0},{\"siteId\":\"s1\",\"componentId\":\"product_1\",\"atomIndex\":0}],\"assignments\":{\"p1\":{\"smiles\":\"c1ccccc1\",\"attachAtom\":0},\"s1\":{\"smiles\":\"c1ccccc1\",\"attachAtom\":0}}}",
+        "--json"
+      ],
+      "ok": true,
+      "summary": {
+        "method": "chemdata_reconstruct/attachment-graph",
+        "reactionSmiles": "O=C(O)c1ccccc1>>COC(=O)c1ccccc1",
+        "valid": true
+      }
+    },
+    {
+      "exitCode": 0,
+      "invocation": [
+        "python",
+        "-X",
+        "utf8",
+        "skills/chemdata/scripts/reconstruct.py",
+        "bind",
+        "--template",
+        "[*:1]c1ccccc1",
+        "--rgroups",
+        "{\"R1\":\"CC\"}",
+        "--json"
+      ],
+      "ok": true,
+      "summary": {
+        "ambiguous": false,
+        "expansions": [
+          "CCc1ccccc1"
+        ],
+        "method": "semantic-uniqueness-binding",
+        "status": "ok"
+      }
+    },
+    {
+      "exitCode": 0,
+      "invocation": [
+        "python",
+        "-X",
+        "utf8",
+        "skills/chemdata/scripts/reconstruct.py",
+        "transfer",
+        "--reactant-template",
+        "[*:1]C(=O)Oc1ccccc1",
+        "--product-template",
+        "[*:1]C(=O)Nc1ccccc1",
+        "--assignments",
+        "{\"labelGroups\":{\"R1\":\"*c1ccccc1\"}}",
+        "--json"
+      ],
+      "ok": true,
+      "summary": {
+        "ambiguous": false,
+        "method": "site-correspondence-transfer",
+        "status": "ok"
+      }
+    },
+    {
+      "exitCode": 0,
+      "invocation": [
+        "python",
+        "-X",
+        "utf8",
+        "skills/chemdata/scripts/reconstruct.py",
+        "roundtrip",
+        "--template",
+        "[2*]OC(=O)[C@H]([7*])NC(=O)c1ccccc1",
+        "--sites",
+        "{\"0\":{\"smiles\":\"CC(C)C\",\"attachAtom\":1},\"5\":{\"smiles\":\"Cc1ccccc1\",\"attachAtom\":0}}",
+        "--json"
+      ],
+      "ok": true,
+      "summary": {
+        "consistent": true,
+        "method": "expand-then-exhaustive-redecompose",
+        "status": "ok"
+      }
+    },
+    {
+      "exitCode": 0,
+      "invocation": [
+        "python",
+        "-X",
+        "utf8",
+        "skills/chemdata/scripts/reconstruct.py",
+        "decompose",
+        "--template",
+        "[2*]OC(=O)[C@H]([7*])NC(=O)c1ccccc1",
+        "--concrete",
+        "CC(C)(C)OC(=O)[C@H](Cc1ccccc1)NC(=O)c1ccccc1",
+        "--json"
+      ],
+      "ok": true,
+      "summary": {
+        "ambiguous": false,
+        "method": "exhaustive-core-match-exact-reassembly",
+        "status": "ok"
+      }
+    }
+  ]
+}

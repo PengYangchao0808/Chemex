@@ -1,0 +1,2130 @@
+{
+  "generatedAt": "2026-12-04T13:08:25.230143Z",
+  "limitations": [
+    "coverage is page-span based; two schemes on one page cannot be distinguished",
+    "the index is deterministic text/layout extraction; rasterised scheme labels are invisible",
+    "the 2 blind papers are the only scored document arms; dev papers are a scope check",
+    "no Supporting Information exists in the archive, so SI sources are out of scope"
+  ],
+  "method": "for each document-run paper the cached deterministic document_index.json enumerates candidate reaction sources (schemes, figures, tables, experimental procedures, experimental/results sections); a source is 'covered' when a predicted reaction cites a page inside its span.  candidateInstances is null when the index cannot determine the number of printed entries, and is never invented; an 'unprocessed' source is a diagnosis prompt, not a claim that a reaction was missed.",
+  "papers": {
+    "acs.joc.2c00176.pdf": {
+      "doc-dev-E04": {
+        "citedPages": 3,
+        "counts": {
+          "covered": 12,
+          "partial": 0,
+          "unprocessed": 28
+        },
+        "index": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\dsh-plugin-chemdata\\_data\\v015\\chemeagle\\extracted\\PDF_groundtruth\\acs.joc.2c00176.pdf",
+        "indexShell": {
+          "compoundLabels": 23,
+          "pages": 11,
+          "sources": 40
+        },
+        "predictions": 37,
+        "sources": [
+          {
+            "candidateInstances": null,
+            "kind": "scheme",
+            "label": "Figure 1",
+            "page": 2,
+            "sourceId": "figure-1",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "scheme",
+            "label": "Scheme 1",
+            "page": 2,
+            "sourceId": "scheme-1",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "scheme",
+            "label": "Scheme 2",
+            "page": 4,
+            "sourceId": "scheme-2",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "scheme",
+            "label": "Scheme 3",
+            "page": 6,
+            "sourceId": "scheme-3",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "scheme",
+            "label": "Scheme 4",
+            "page": 6,
+            "sourceId": "scheme-4",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "figure",
+            "label": "Figure 1",
+            "page": 2,
+            "sourceId": "figure-1",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "scheme",
+            "label": "Scheme 1",
+            "page": 2,
+            "sourceId": "scheme-1",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "scheme",
+            "label": "Scheme 2",
+            "page": 4,
+            "sourceId": "scheme-2",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "scheme",
+            "label": "Scheme 3",
+            "page": 6,
+            "sourceId": "scheme-3",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "scheme",
+            "label": "Scheme 4",
+            "page": 6,
+            "sourceId": "scheme-4",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "table",
+            "label": "Table 1",
+            "page": 3,
+            "sourceId": "table-1",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "table",
+            "label": "Table 2",
+            "page": 4,
+            "sourceId": "table-2",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "table",
+            "label": "Table 3",
+            "page": 5,
+            "sourceId": "table-3",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "table",
+            "label": "Table 4",
+            "page": 5,
+            "sourceId": "table-4",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 3,
+            "sourceId": "proc-1",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 3,
+            "sourceId": "proc-2",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 5,
+            "sourceId": "proc-3",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 5,
+            "sourceId": "proc-4",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 6,
+            "sourceId": "proc-5",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 7,
+            "sourceId": "proc-6",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 7,
+            "sourceId": "proc-7",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 7,
+            "sourceId": "proc-8",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 7,
+            "sourceId": "proc-9",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 7,
+            "sourceId": "proc-10",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 8,
+            "sourceId": "proc-11",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 8,
+            "sourceId": "proc-12",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 8,
+            "sourceId": "proc-13",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 8,
+            "sourceId": "proc-14",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 8,
+            "sourceId": "proc-15",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 8,
+            "sourceId": "proc-16",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 8,
+            "sourceId": "proc-17",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 8,
+            "sourceId": "proc-18",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 8,
+            "sourceId": "proc-19",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 8,
+            "sourceId": "proc-20",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 8,
+            "sourceId": "proc-21",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 8,
+            "sourceId": "proc-22",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 8,
+            "sourceId": "proc-23",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 9,
+            "sourceId": "proc-24",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 9,
+            "sourceId": "proc-25",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 9,
+            "sourceId": "proc-26",
+            "status": "unprocessed"
+          }
+        ],
+        "status": "ok"
+      }
+    },
+    "acs.joc.3c00766.pdf": {
+      "doc-blind-E00": {
+        "citedPages": 3,
+        "counts": {
+          "covered": 14,
+          "partial": 0,
+          "unprocessed": 29
+        },
+        "index": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\dsh-plugin-chemdata\\_data\\v015\\chemeagle\\extracted\\PDF_groundtruth\\acs.joc.3c00766.pdf",
+        "indexShell": {
+          "compoundLabels": 18,
+          "pages": 10,
+          "sources": 43
+        },
+        "predictions": 31,
+        "sources": [
+          {
+            "candidateInstances": null,
+            "kind": "scheme",
+            "label": "Figure 1",
+            "page": 1,
+            "sourceId": "figure-1",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "scheme",
+            "label": "Scheme 1",
+            "page": 2,
+            "sourceId": "scheme-1",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "scheme",
+            "label": "Scheme 2",
+            "page": 3,
+            "sourceId": "scheme-2",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "scheme",
+            "label": "Scheme 3",
+            "page": 4,
+            "sourceId": "scheme-3",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "scheme",
+            "label": "Scheme 4",
+            "page": 4,
+            "sourceId": "scheme-4",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "scheme",
+            "label": "Scheme 5",
+            "page": 5,
+            "sourceId": "scheme-5",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "scheme",
+            "label": "Scheme 6",
+            "page": 5,
+            "sourceId": "scheme-6",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "scheme",
+            "label": "Figure 2",
+            "page": 6,
+            "sourceId": "figure-2",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "figure",
+            "label": "Figure 1",
+            "page": 1,
+            "sourceId": "figure-1",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "scheme",
+            "label": "Scheme 1",
+            "page": 2,
+            "sourceId": "scheme-1",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "scheme",
+            "label": "Scheme 2",
+            "page": 3,
+            "sourceId": "scheme-2",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "scheme",
+            "label": "Scheme 3",
+            "page": 4,
+            "sourceId": "scheme-3",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "scheme",
+            "label": "Scheme 4",
+            "page": 4,
+            "sourceId": "scheme-4",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "scheme",
+            "label": "Scheme 5",
+            "page": 5,
+            "sourceId": "scheme-5",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "scheme",
+            "label": "Scheme 6",
+            "page": 5,
+            "sourceId": "scheme-6",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "figure",
+            "label": "Figure 2",
+            "page": 6,
+            "sourceId": "figure-2",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "table",
+            "label": "Table 1",
+            "page": 2,
+            "sourceId": "table-1",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "table",
+            "label": "Table 2",
+            "page": 5,
+            "sourceId": "table-2",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 2,
+            "sourceId": "proc-1",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 4,
+            "sourceId": "proc-2",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 4,
+            "sourceId": "proc-3",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 4,
+            "sourceId": "proc-4",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 6,
+            "sourceId": "proc-5",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 7,
+            "sourceId": "proc-6",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 7,
+            "sourceId": "proc-7",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 7,
+            "sourceId": "proc-8",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 7,
+            "sourceId": "proc-9",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 7,
+            "sourceId": "proc-10",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 7,
+            "sourceId": "proc-11",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 7,
+            "sourceId": "proc-12",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 8,
+            "sourceId": "proc-13",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 8,
+            "sourceId": "proc-14",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 8,
+            "sourceId": "proc-15",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 8,
+            "sourceId": "proc-16",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 8,
+            "sourceId": "proc-17",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 8,
+            "sourceId": "proc-18",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 8,
+            "sourceId": "proc-19",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 8,
+            "sourceId": "proc-20",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 9,
+            "sourceId": "proc-21",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 9,
+            "sourceId": "proc-22",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 9,
+            "sourceId": "proc-23",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 9,
+            "sourceId": "proc-24",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 9,
+            "sourceId": "proc-25",
+            "status": "unprocessed"
+          }
+        ],
+        "status": "ok"
+      },
+      "doc-blind-E04": {
+        "citedPages": 3,
+        "counts": {
+          "covered": 14,
+          "partial": 0,
+          "unprocessed": 29
+        },
+        "index": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\dsh-plugin-chemdata\\_data\\v015\\chemeagle\\extracted\\PDF_groundtruth\\acs.joc.3c00766.pdf",
+        "indexShell": {
+          "compoundLabels": 18,
+          "pages": 10,
+          "sources": 43
+        },
+        "predictions": 31,
+        "sources": [
+          {
+            "candidateInstances": null,
+            "kind": "scheme",
+            "label": "Figure 1",
+            "page": 1,
+            "sourceId": "figure-1",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "scheme",
+            "label": "Scheme 1",
+            "page": 2,
+            "sourceId": "scheme-1",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "scheme",
+            "label": "Scheme 2",
+            "page": 3,
+            "sourceId": "scheme-2",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "scheme",
+            "label": "Scheme 3",
+            "page": 4,
+            "sourceId": "scheme-3",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "scheme",
+            "label": "Scheme 4",
+            "page": 4,
+            "sourceId": "scheme-4",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "scheme",
+            "label": "Scheme 5",
+            "page": 5,
+            "sourceId": "scheme-5",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "scheme",
+            "label": "Scheme 6",
+            "page": 5,
+            "sourceId": "scheme-6",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "scheme",
+            "label": "Figure 2",
+            "page": 6,
+            "sourceId": "figure-2",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "figure",
+            "label": "Figure 1",
+            "page": 1,
+            "sourceId": "figure-1",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "scheme",
+            "label": "Scheme 1",
+            "page": 2,
+            "sourceId": "scheme-1",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "scheme",
+            "label": "Scheme 2",
+            "page": 3,
+            "sourceId": "scheme-2",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "scheme",
+            "label": "Scheme 3",
+            "page": 4,
+            "sourceId": "scheme-3",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "scheme",
+            "label": "Scheme 4",
+            "page": 4,
+            "sourceId": "scheme-4",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "scheme",
+            "label": "Scheme 5",
+            "page": 5,
+            "sourceId": "scheme-5",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "scheme",
+            "label": "Scheme 6",
+            "page": 5,
+            "sourceId": "scheme-6",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "figure",
+            "label": "Figure 2",
+            "page": 6,
+            "sourceId": "figure-2",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "table",
+            "label": "Table 1",
+            "page": 2,
+            "sourceId": "table-1",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "table",
+            "label": "Table 2",
+            "page": 5,
+            "sourceId": "table-2",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 2,
+            "sourceId": "proc-1",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 4,
+            "sourceId": "proc-2",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 4,
+            "sourceId": "proc-3",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 4,
+            "sourceId": "proc-4",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 6,
+            "sourceId": "proc-5",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 7,
+            "sourceId": "proc-6",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 7,
+            "sourceId": "proc-7",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 7,
+            "sourceId": "proc-8",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 7,
+            "sourceId": "proc-9",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 7,
+            "sourceId": "proc-10",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 7,
+            "sourceId": "proc-11",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 7,
+            "sourceId": "proc-12",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 8,
+            "sourceId": "proc-13",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 8,
+            "sourceId": "proc-14",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 8,
+            "sourceId": "proc-15",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 8,
+            "sourceId": "proc-16",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 8,
+            "sourceId": "proc-17",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 8,
+            "sourceId": "proc-18",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 8,
+            "sourceId": "proc-19",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 8,
+            "sourceId": "proc-20",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 9,
+            "sourceId": "proc-21",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 9,
+            "sourceId": "proc-22",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 9,
+            "sourceId": "proc-23",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 9,
+            "sourceId": "proc-24",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 9,
+            "sourceId": "proc-25",
+            "status": "unprocessed"
+          }
+        ],
+        "status": "ok"
+      }
+    },
+    "acs.joc.3c00972.pdf": {
+      "doc-blind-E00": {
+        "citedPages": 2,
+        "counts": {
+          "covered": 15,
+          "partial": 0,
+          "unprocessed": 20
+        },
+        "index": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\dsh-plugin-chemdata\\_data\\v015\\chemeagle\\extracted\\PDF_groundtruth\\acs.joc.3c00972.pdf",
+        "indexShell": {
+          "compoundLabels": 17,
+          "pages": 8,
+          "sources": 35
+        },
+        "predictions": 28,
+        "sources": [
+          {
+            "candidateInstances": null,
+            "kind": "scheme",
+            "label": "Scheme 1",
+            "page": 3,
+            "sourceId": "scheme-1",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "scheme",
+            "label": "Scheme 2",
+            "page": 4,
+            "sourceId": "scheme-2",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "scheme",
+            "label": "Scheme 1",
+            "page": 3,
+            "sourceId": "scheme-1",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "scheme",
+            "label": "Scheme 2",
+            "page": 4,
+            "sourceId": "scheme-2",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "table",
+            "label": "Table 1",
+            "page": 2,
+            "sourceId": "table-1",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 1,
+            "sourceId": "proc-1",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 2,
+            "sourceId": "proc-2",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 2,
+            "sourceId": "proc-3",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 3,
+            "sourceId": "proc-4",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 3,
+            "sourceId": "proc-5",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 3,
+            "sourceId": "proc-6",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 3,
+            "sourceId": "proc-7",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 3,
+            "sourceId": "proc-8",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 3,
+            "sourceId": "proc-9",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 3,
+            "sourceId": "proc-10",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 3,
+            "sourceId": "proc-11",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 4,
+            "sourceId": "proc-12",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 4,
+            "sourceId": "proc-13",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 4,
+            "sourceId": "proc-14",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 5,
+            "sourceId": "proc-15",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 5,
+            "sourceId": "proc-16",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 5,
+            "sourceId": "proc-17",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 5,
+            "sourceId": "proc-18",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 5,
+            "sourceId": "proc-19",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 5,
+            "sourceId": "proc-20",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 5,
+            "sourceId": "proc-21",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 5,
+            "sourceId": "proc-22",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 6,
+            "sourceId": "proc-23",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 6,
+            "sourceId": "proc-24",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 6,
+            "sourceId": "proc-25",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 6,
+            "sourceId": "proc-26",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 6,
+            "sourceId": "proc-27",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 6,
+            "sourceId": "proc-28",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 6,
+            "sourceId": "proc-29",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 6,
+            "sourceId": "proc-30",
+            "status": "unprocessed"
+          }
+        ],
+        "status": "ok"
+      },
+      "doc-blind-E04": {
+        "citedPages": 2,
+        "counts": {
+          "covered": 15,
+          "partial": 0,
+          "unprocessed": 20
+        },
+        "index": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\dsh-plugin-chemdata\\_data\\v015\\chemeagle\\extracted\\PDF_groundtruth\\acs.joc.3c00972.pdf",
+        "indexShell": {
+          "compoundLabels": 17,
+          "pages": 8,
+          "sources": 35
+        },
+        "predictions": 28,
+        "sources": [
+          {
+            "candidateInstances": null,
+            "kind": "scheme",
+            "label": "Scheme 1",
+            "page": 3,
+            "sourceId": "scheme-1",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "scheme",
+            "label": "Scheme 2",
+            "page": 4,
+            "sourceId": "scheme-2",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "scheme",
+            "label": "Scheme 1",
+            "page": 3,
+            "sourceId": "scheme-1",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "scheme",
+            "label": "Scheme 2",
+            "page": 4,
+            "sourceId": "scheme-2",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "table",
+            "label": "Table 1",
+            "page": 2,
+            "sourceId": "table-1",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 1,
+            "sourceId": "proc-1",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 2,
+            "sourceId": "proc-2",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 2,
+            "sourceId": "proc-3",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 3,
+            "sourceId": "proc-4",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 3,
+            "sourceId": "proc-5",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 3,
+            "sourceId": "proc-6",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 3,
+            "sourceId": "proc-7",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 3,
+            "sourceId": "proc-8",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 3,
+            "sourceId": "proc-9",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 3,
+            "sourceId": "proc-10",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 3,
+            "sourceId": "proc-11",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 4,
+            "sourceId": "proc-12",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 4,
+            "sourceId": "proc-13",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 4,
+            "sourceId": "proc-14",
+            "status": "covered"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 5,
+            "sourceId": "proc-15",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 5,
+            "sourceId": "proc-16",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 5,
+            "sourceId": "proc-17",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 5,
+            "sourceId": "proc-18",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 5,
+            "sourceId": "proc-19",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 5,
+            "sourceId": "proc-20",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 5,
+            "sourceId": "proc-21",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 5,
+            "sourceId": "proc-22",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 6,
+            "sourceId": "proc-23",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 6,
+            "sourceId": "proc-24",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 6,
+            "sourceId": "proc-25",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 6,
+            "sourceId": "proc-26",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 6,
+            "sourceId": "proc-27",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 6,
+            "sourceId": "proc-28",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 6,
+            "sourceId": "proc-29",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 6,
+            "sourceId": "proc-30",
+            "status": "unprocessed"
+          }
+        ],
+        "status": "ok"
+      }
+    },
+    "acs.joc.3c01355.pdf": {
+      "doc-dev-E04": {
+        "citedPages": 0,
+        "counts": {
+          "covered": 0,
+          "partial": 0,
+          "unprocessed": 52
+        },
+        "index": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\dsh-plugin-chemdata\\_data\\v015\\chemeagle\\extracted\\PDF_groundtruth\\acs.joc.3c01355.pdf",
+        "indexShell": {
+          "compoundLabels": 33,
+          "pages": 13,
+          "sources": 52
+        },
+        "predictions": 0,
+        "sources": [
+          {
+            "candidateInstances": null,
+            "kind": "scheme",
+            "label": "Figure 1",
+            "page": 2,
+            "sourceId": "figure-1",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "scheme",
+            "label": "Scheme 1",
+            "page": 6,
+            "sourceId": "scheme-1",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "scheme",
+            "label": "Scheme 2",
+            "page": 7,
+            "sourceId": "scheme-2",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "scheme",
+            "label": "Scheme 3",
+            "page": 8,
+            "sourceId": "scheme-3",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "figure",
+            "label": "Figure 1",
+            "page": 2,
+            "sourceId": "figure-1",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "scheme",
+            "label": "Scheme 1",
+            "page": 6,
+            "sourceId": "scheme-1",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "scheme",
+            "label": "Scheme 2",
+            "page": 7,
+            "sourceId": "scheme-2",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "scheme",
+            "label": "Scheme 3",
+            "page": 8,
+            "sourceId": "scheme-3",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "table",
+            "label": "Table 1",
+            "page": 2,
+            "sourceId": "table-1",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "table",
+            "label": "Table 3",
+            "page": 3,
+            "sourceId": "table-3",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "table",
+            "label": "Table 2",
+            "page": 3,
+            "sourceId": "table-2",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "table",
+            "label": "Table 4",
+            "page": 4,
+            "sourceId": "table-4",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "table",
+            "label": "Table 5",
+            "page": 5,
+            "sourceId": "table-5",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 2,
+            "sourceId": "proc-1",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 3,
+            "sourceId": "proc-2",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 4,
+            "sourceId": "proc-3",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 4,
+            "sourceId": "proc-4",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 5,
+            "sourceId": "proc-5",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 6,
+            "sourceId": "proc-6",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 7,
+            "sourceId": "proc-7",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 7,
+            "sourceId": "proc-8",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 7,
+            "sourceId": "proc-9",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 8,
+            "sourceId": "proc-10",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 8,
+            "sourceId": "proc-11",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 8,
+            "sourceId": "proc-12",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 8,
+            "sourceId": "proc-13",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 8,
+            "sourceId": "proc-14",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 9,
+            "sourceId": "proc-15",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 9,
+            "sourceId": "proc-16",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 9,
+            "sourceId": "proc-17",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 9,
+            "sourceId": "proc-18",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 9,
+            "sourceId": "proc-19",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 9,
+            "sourceId": "proc-20",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 9,
+            "sourceId": "proc-21",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 9,
+            "sourceId": "proc-22",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 9,
+            "sourceId": "proc-23",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 10,
+            "sourceId": "proc-24",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 10,
+            "sourceId": "proc-25",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 10,
+            "sourceId": "proc-26",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 10,
+            "sourceId": "proc-27",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 10,
+            "sourceId": "proc-28",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 10,
+            "sourceId": "proc-29",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 10,
+            "sourceId": "proc-30",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 10,
+            "sourceId": "proc-31",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 10,
+            "sourceId": "proc-32",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 10,
+            "sourceId": "proc-33",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 10,
+            "sourceId": "proc-34",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 10,
+            "sourceId": "proc-35",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 10,
+            "sourceId": "proc-36",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 10,
+            "sourceId": "proc-37",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 11,
+            "sourceId": "proc-38",
+            "status": "unprocessed"
+          },
+          {
+            "candidateInstances": null,
+            "kind": "procedure",
+            "label": null,
+            "page": 11,
+            "sourceId": "proc-39",
+            "status": "unprocessed"
+          }
+        ],
+        "status": "ok"
+      }
+    }
+  },
+  "schema": "chemex.v016.document-coverage/1",
+  "totals": {
+    "doc-blind-E00": {
+      "covered": 29,
+      "partial": 0,
+      "unprocessed": 49
+    },
+    "doc-blind-E04": {
+      "covered": 29,
+      "partial": 0,
+      "unprocessed": 49
+    },
+    "doc-dev-E04": {
+      "covered": 12,
+      "partial": 0,
+      "unprocessed": 80
+    }
+  }
+}

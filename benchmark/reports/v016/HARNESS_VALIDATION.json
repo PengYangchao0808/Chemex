@@ -1,0 +1,94 @@
+{
+  "schema": "chemex.v016.harness-validation/1",
+  "generatedAt": "2026-12-04T11:32:00Z",
+  "release": "V0.1.6",
+  "status": "harness_frozen_runs_pending",
+  "splits": {
+    "file": "benchmark/datasets/v016/SPLITS_V016.json",
+    "sha256": "5922418b8b0b20ad726ad6c5ca3ec00958b3358124339a5b72ab184f89daa450",
+    "invariantChecks": 23,
+    "allInvariantsTrue": true,
+    "counts": {
+      "document": {"dev": 5, "blind": 8, "historical": 6},
+      "figure": {"dev": 30, "blind": 60, "devReactions": 324, "blindReactions": 526, "repositoryFigures": 324, "remainingForFuture": 234},
+      "reconstruction": {"dev": 60, "blind": 18, "devReactions": 777, "blindReactions": 230}
+    },
+    "taskFiles": {
+      "benchmark/datasets/v016/tasks_fig_dev.json": {"tasks": 30, "sha256": "dfe66a4fc3fe7c7c61b3960cec14cda9c0b7e55b423f31f05331a22489d9c0bc"},
+      "benchmark/datasets/v016/tasks_fig_blind.json": {"tasks": 60, "sha256": "7f47e0f6fe1ba276dddf9a0739e8abeb7f8929400bc441267761feb861e6dbe5"},
+      "benchmark/datasets/v016/tasks_doc_dev.json": {"tasks": 5, "sha256": "81041fb70191d7b4efbb7bc345a21b63214390df9c09ed07e31a1078f9273322"},
+      "benchmark/datasets/v016/tasks_doc_blind.json": {"tasks": 8, "sha256": "3d13f328cc2b369a1445347bce95d02129fb6352dfc704ca52bd3c884b532a0f"},
+      "benchmark/datasets/v016/tasks_recon_dev.json": {"tasks": 60, "sha256": "cf2f54a3644b2f40887c0f0f4b78a89697f99fbee907f4208a4dd6f00499b44b"},
+      "benchmark/datasets/v016/tasks_recon_blind.json": {"tasks": 18, "sha256": "7c88cf669b5ff95d708ae95ef32df4ae31271c2bf17813aff3ac353b935b7082"}
+    },
+    "builderCheck": "python -X utf8 -m benchmark.v016.build_tasks_v016 --check -> 6 task files, 181 tasks, recorded task hashes reproduce"
+  },
+  "frozenV015Baseline": {
+    "aggregateSha256": "358b5fc1f0c332d032c1c080a43d108e3f2e7ef6e0513d4e71935d995c29a1cb",
+    "fileCount": 30,
+    "verifiedAgainst": [
+      "benchmark/runs/v015-fig-test-B02-opt/manifest.json",
+      "benchmark/runs/v015-doc-test-B02-opt/manifest.json",
+      "benchmark/runs/v015-recon-test-B02-opt/manifest.json",
+      "benchmark/v015/release_snapshot/SNAPSHOT.json"
+    ],
+    "materialisationTest": "E00 state materialised in an isolated copy of the fingerprint tree -> aggregate 358b5fc1f0c332... reproduced exactly; restore returned the pre-test fingerprint"
+  },
+  "argmValidation": {
+    "selfTestRuns": "tmp/v016-selftest/runs (synthetic, not model runs)",
+    "perfectPredictions": {
+      "figure": {"rows": 324, "strictF1": 1.0},
+      "document": {"rows": 523, "strictF1": 1.0, "evidenceQuoteVerbatimRate": 1.0, "evidencePageLocationRate": 1.0},
+      "reconstruction": {"rows": 777, "strictF1": 1.0}
+    },
+    "degradedPredictions": {"figure": {"strictF1": 0.3752}, "document": {"strictF1": 0.8593}, "reconstruction": {"strictF1": 0.6898}},
+    "stereoDiscrimination": {"structure": "gold figure stereo stripped (445 structures)", "strictF1": 0.3735, "strictConnectivityF1": 1.0, "softF1": 1.0, "stereoMismatchOnConnectivityMatch": 203, "connectivityMatches": 324},
+    "bootstrap": {"contrast": "stereo-stripped-minus-perfect", "metric": "strictF1", "pointDelta": -0.6265, "ci95": [-0.8367, -0.4368], "nClusters": 30, "rounds": 300},
+    "v015RegressionMatches": {
+      "figureTest": {"v016SoftF1": 0.6260869565217392, "v015ReportedSoftF1": 0.6260869565217392, "tp": 36, "nPred": 56, "nGt": 59},
+      "documentTest": {"v016SoftF1": 0.3105590062111801, "v015ReportedF1": 0.3105590062111801, "tp": 50, "nPred": 91, "nGt": 231, "v016EvidenceQuoteRate": 1.0, "v015EvidenceSupportRate": 1.0},
+      "reconTest": {"v016ProductF1": 0.45989304812834225, "v015ReportedProductF1": 0.45989304812834225, "v016StrictF1": 0.1925133689839572, "v015ReportedStrictF1": 0.1925133689839572}
+    },
+    "measuredTokenExtraction": {
+      "source": "DSH session store assistant/message usage objects (benchmark.v015.cost path)",
+      "note": "measured on existing V0.1.5 runs to prove the extractor works; these are NOT V0.1.6 arm numbers",
+      "v015FigTestOpt": {"runId": "v015-fig-test-B02-opt", "totalTokens": 5396699, "strictTp": 15, "tokensPerCorrectReaction": 359779.93},
+      "v015DocTestOpt": {"runId": "v015-doc-test-B02-opt", "totalTokens": 2889193, "strictTp": 50, "tokensPerCorrectReaction": 57783.86},
+      "v015ReconTestOpt": {"runId": "v015-recon-test-B02-opt", "totalTokens": 3610358, "strictTp": 18, "tokensPerCorrectReaction": 200575.44}
+    }
+  },
+  "auditSelfTest": {
+    "runs": "6 synthetic v016-* runs (figure/document/reconstruction dev)",
+    "status": "ready",
+    "verdict": "pass",
+    "checks": "34/34",
+    "secondImplementationReproduced": ["strictReaction", "strictReactionConnectivity", "productExactMatch", "reactantExactMatch", "softF1", "referenceRecall", "evidenceSupport", "bootstrapPointDelta"]
+  },
+  "armStateTest": {
+    "isolatedCopyMaterialisation": {"expected": "358b5fc1f0c332d032c1c080a43d108e3f2e7ef6e0513d4e71935d995c29a1cb", "materialised": "358b5fc1f0c332d032c1c080a43d108e3f2e7ef6e0513d4e71935d995c29a1cb", "restored": true},
+    "layeredArmTest": {"layer": "cache-converged-skill (one file)", "fingerprintDiffersFromFrozen": true, "restored": true},
+    "e01WithoutLayerManifest": {"dryRun": "not_computable_arm_layers_missing", "execute": "refused (ArmStateError / SystemExit) before any model call"}
+  },
+  "goldIsolationTest": {
+    "stagedPlugin": {"path": "tmp/v016-isolated/plugin", "sourceFingerprint": "fce5011ef8ba227fbaee1e7c86580ca71fc373040fc7a4f19890f823cff77c20", "stagedFingerprint": "fce5011ef8ba227fbaee1e7c86580ca71fc373040fc7a4f19890f823cff77c20", "forbiddenDirsFound": [], "goldless": true, "stagedFileCount": 33},
+    "aclNegativeControl": {"target": "_data/v015/derived/GT_FIGURE.json", "locked": true, "helperProbe": "PermissionError", "independentProbe": "PermissionError", "unlocked": true, "sha256Unchanged": true, "integrityOk": true},
+    "protocol": "benchmark/v016/eval_protocol.md",
+    "residualRisk": "ACL deny applies to the same OS user; a deliberately adversarial agent with WRITE_DAC could remove it. Not a security boundary against a hostile agent."
+  },
+  "runPlan": {
+    "file": "benchmark/reports/v016/RUN_PLAN.json",
+    "runs": 45,
+    "tasks": 1000,
+    "matrix": "5 arms (E00-E04) x 3 tracks (fig/doc/recon) x 3 splits (dev/blind/hist)",
+    "e00ExpectedFingerprint": "358b5fc1f0c332d032c1c080a43d108e3f2e7ef6e0513d4e71935d995c29a1cb",
+    "e01E02E03": "not computable until benchmark/datasets/v016/ARM_LAYERS.json exists",
+    "e04": "current worktree fingerprint at plan time (re-verified before execution)"
+  },
+  "pendingFromLead": [
+    "patch benchmark/v015/run_agent_tasks.py with --workspaces (exact diff in eval_protocol.md section 3)",
+    "freeze benchmark/datasets/v016/ARM_LAYERS.json for E01-E03",
+    "exclusive freeze window for the arm sweep (E00 restores frozen V0.1.5 bytes in the working tree)",
+    "optional costs JSON for the efficiency arm; otherwise tokens come from the DSH session store"
+  ],
+  "currentReadiness": {"aggregateV016": "not_ready (no v016 runs / strict reports / acceptance report)", "auditV016": "not_ready: 19/19 split+isolation checks pass, missing only V0.1.6 runs, strict reports and the acceptance report"}
+}

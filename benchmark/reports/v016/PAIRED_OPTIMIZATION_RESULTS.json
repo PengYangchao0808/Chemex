@@ -1,0 +1,335 @@
+{
+  "blind": {
+    "document": {
+      "arms": {
+        "E00": {
+          "evidence": null,
+          "softF1": 0.3037974683544304,
+          "strictReactionConnectivity": 0.0,
+          "tokens": 1529412
+        },
+        "E04": {
+          "evidence": null,
+          "softF1": 0.3037974683544304,
+          "strictReactionConnectivity": 0.0,
+          "tokens": 2341098
+        }
+      },
+      "pairedDeltas": {
+        "softF1": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "cluster": "task",
+          "contrast": "B-A",
+          "metric": "softF1",
+          "n_clusters": 2,
+          "pDeltaGt0": 0.0,
+          "pointDelta": 0.0,
+          "rounds": 2000,
+          "seed": 20261204
+        },
+        "strictConnectivityF1": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "cluster": "task",
+          "contrast": "B-A",
+          "metric": "strictConnectivityF1",
+          "n_clusters": 2,
+          "pDeltaGt0": 0.0,
+          "pointDelta": 0.0,
+          "rounds": 2000,
+          "seed": 20261204
+        }
+      },
+      "report": "benchmark/reports/v016/STRICT_DOC_BLIND.json",
+      "sha256": "2373486b88fd39c9e62a0f85ef2003c973b20599c0541cdf505b9e3cf606385d",
+      "tasks": 2
+    },
+    "figure": {
+      "arms": {
+        "E00": {
+          "productExactMatch": 0.5511811023622046,
+          "reactantExactMatch": 0.4409448818897638,
+          "softF1": 0.8976377952755905,
+          "strictReaction": 0.2834645669291339,
+          "tokens": 5654472
+        },
+        "E04": {
+          "productExactMatch": 0.6562500000000001,
+          "reactantExactMatch": 0.5156250000000001,
+          "softF1": 0.640625,
+          "strictReaction": 0.34375,
+          "tokens": 4429229
+        }
+      },
+      "pairedDeltas": {
+        "productF1": {
+          "ci95": [
+            -0.06106870229007638,
+            0.36585365853658536
+          ],
+          "cluster": "task",
+          "contrast": "B-A",
+          "metric": "productF1",
+          "n_clusters": 8,
+          "pDeltaGt0": 0.716,
+          "pointDelta": 0.10506889763779526,
+          "rounds": 2000,
+          "seed": 20261204
+        },
+        "softF1": {
+          "ci95": [
+            -0.5652913385826772,
+            0.018702513150204547
+          ],
+          "cluster": "task",
+          "contrast": "B-A",
+          "metric": "softF1",
+          "n_clusters": 8,
+          "pDeltaGt0": 0.0685,
+          "pointDelta": -0.2570127952755905,
+          "rounds": 2000,
+          "seed": 20261204
+        },
+        "strictConnectivityF1": {
+          "ci95": [
+            -0.5652913385826772,
+            0.018702513150204547
+          ],
+          "cluster": "task",
+          "contrast": "B-A",
+          "metric": "strictConnectivityF1",
+          "n_clusters": 8,
+          "pDeltaGt0": 0.0685,
+          "pointDelta": -0.2570127952755905,
+          "rounds": 2000,
+          "seed": 20261204
+        },
+        "strictF1": {
+          "ci95": [
+            0.0,
+            0.18310834198684664
+          ],
+          "cluster": "task",
+          "contrast": "B-A",
+          "metric": "strictF1",
+          "n_clusters": 8,
+          "pDeltaGt0": 0.888,
+          "pointDelta": 0.060285433070866146,
+          "rounds": 2000,
+          "seed": 20261204
+        }
+      },
+      "report": "benchmark/reports/v016/STRICT_FIG_BLIND.json",
+      "sha256": "48c9f7d0a33363c73c8fa482c200dde2e79d2351050f3e143e61bdb47dedf62f",
+      "tasks": 8
+    },
+    "note": "fresh runs on the frozen V0.1.6 blind subsets, E00 = byte-exact V0.1.5 plugin (fingerprint 358b5fc1...), E04 = integrated V0.1.6 (fingerprint d21d72d9...); reference answers deny-read for the current OS user during both arms with a 45/45 negative control"
+  },
+  "dev": {
+    "document": {
+      "arms": {
+        "E04": {
+          "softF1": 0.27083333333333337,
+          "tokens": 2456442
+        }
+      },
+      "report": "benchmark/reports/v016/STRICT_DOC_DEV.json"
+    },
+    "figure": {
+      "arms": {
+        "E04": {
+          "softF1": 0.7555555555555556,
+          "strictReaction": 0.06666666666666665,
+          "tokens": 5011388
+        }
+      },
+      "report": "benchmark/reports/v016/STRICT_FIG_DEV.json"
+    },
+    "note": "single integrated arm (E04) on the declared dev subsets; the V0.1.5-era numbers are the declared lineage baseline, not a paired re-run",
+    "reconstruction": {
+      "arms": {
+        "E04": {
+          "productF1": null,
+          "strictReaction": 0.28346456692913385,
+          "tokens": 5164127
+        }
+      },
+      "report": "benchmark/reports/v016/STRICT_RECON_DEV.json"
+    }
+  },
+  "generatedAt": "2026-12-04T12:58:30.730766Z",
+  "metricContract": {
+    "documentPrimary": "reaction instance recall against the Reaxys-linked reference + evidence support + tokens",
+    "documentSecondary": [
+      "softF1",
+      "strictReactionConnectivity (reported but ~0 by construction: the reference carries full reagent sets, so complete-set equality is not achievable from a figure-based extraction)"
+    ],
+    "figurePrimary": "softF1 (ChemEAGLE-compatible, connectivity-based) — historically comparable",
+    "figureSecondary": [
+      "strictReaction (stereo-aware complete reaction)",
+      "productExactMatch",
+      "reactantExactMatch"
+    ],
+    "note": "a strict metric that is 0 for every arm is not evidence of a broken scorer; it is a property of the reference (Reaxys complete reagent sets) and is disclosed as such",
+    "reconstruction": "zero-token R10-R13 audit is primary; the model arm is a scope test"
+  },
+  "provenance": {
+    "freeze": "benchmark/reports/v016/FREEZE_V016.json",
+    "runPlan": [
+      "tmp/v016-run-plan-e00-blind.json",
+      "tmp/v016-run-plan-e04-blind.json",
+      "tmp/v016-run-plan-dev.json"
+    ],
+    "splits": "benchmark/datasets/v016/SPLITS_V016.json",
+    "subsets": "benchmark/datasets/v016/SUBSETS_V016.json"
+  },
+  "reconstruction": {
+    "verdict": {
+      "R10": 1.0,
+      "R10Note": "site-keyed assembly given correct attachment sites (target >= 0.98)",
+      "R12Transfer": 0.8133,
+      "R13Roundtrip": 0.9468,
+      "baselineProducts": 0.7063,
+      "baselineTransfer": 0.5728,
+      "invalidAssembly": 0.0,
+      "productsRepresentableConnectivity": 0.9151,
+      "productsRepresentableStereo": 0.8829,
+      "reactantsRepresentableConnectivity": 0.9189,
+      "reactantsRepresentableStereo": 0.7619
+    },
+    "zeroTokenAudit": {
+      "greedyReplay": {
+        "all": {
+          "a0ProductExact": 0.6946,
+          "a0ReactantExact": 0.7232,
+          "a1ProductExact": 0.5536,
+          "attempted": 979,
+          "examples": 1007,
+          "goldUnresolved": 28
+        },
+        "dev": {
+          "a0ProductExact": 0.7063,
+          "a0ReactantExact": 0.753,
+          "a1ProductExact": 0.5728,
+          "attempted": 749,
+          "examples": 777,
+          "goldUnresolved": 28
+        },
+        "test": {
+          "a0ProductExact": 0.6565,
+          "a0ReactantExact": 0.6261,
+          "a1ProductExact": 0.4913,
+          "attempted": 230,
+          "examples": 230,
+          "goldUnresolved": 0
+        }
+      },
+      "oracleReport": "benchmark/reports/v016/RECONSTRUCTION_ORACLE_REPORT.json",
+      "protocolCeiling": {
+        "all": {
+          "bothSidesRepresentable": 0.7478,
+          "examples": 1007,
+          "goldUnresolved": 28,
+          "goldUnresolvedRate": 0.0278,
+          "productsAmbiguous": 0.0,
+          "productsConnectivityRepresentable": 0.9245,
+          "productsRepresentable": 0.7676,
+          "r10Exact": 1.0,
+          "r11NaiveCorrect": 0.2151,
+          "r11NeedsBinding": 0.918,
+          "r11Unique": 0.082,
+          "reactantsAmbiguous": 0.0,
+          "reactantsConnectivityRepresentable": 0.8967,
+          "reactantsRepresentable": 0.8967,
+          "transferExactOfExamples": 0.6385,
+          "transferExactOfRepresentable": 0.8539,
+          "transferStatus": {
+            "transfer_label_missing": 77,
+            "transfer_ok": 676,
+            "transfer_skipped": 226
+          }
+        },
+        "dev": {
+          "bothSidesRepresentable": 0.7259,
+          "examples": 777,
+          "goldUnresolved": 28,
+          "goldUnresolvedRate": 0.036,
+          "productsAmbiguous": 0.0,
+          "productsConnectivityRepresentable": 0.9073,
+          "productsRepresentable": 0.7516,
+          "r10Exact": 1.0,
+          "r11NaiveCorrect": 0.2083,
+          "r11NeedsBinding": 0.912,
+          "r11Unique": 0.088,
+          "reactantsAmbiguous": 0.0039,
+          "reactantsConnectivityRepresentable": 0.8739,
+          "reactantsRepresentable": 0.8739,
+          "transferExactOfExamples": 0.6615,
+          "transferExactOfRepresentable": 0.9113,
+          "transferStatus": {
+            "transfer_label_missing": 34,
+            "transfer_ok": 530,
+            "transfer_skipped": 185
+          }
+        },
+        "test": {
+          "bothSidesRepresentable": 0.8217,
+          "examples": 230,
+          "goldUnresolved": 0,
+          "goldUnresolvedRate": 0.0,
+          "productsAmbiguous": 0.2304,
+          "productsConnectivityRepresentable": 0.9826,
+          "productsRepresentable": 0.8217,
+          "r10Exact": 1.0,
+          "r11NaiveCorrect": 0.2353,
+          "r11NeedsBinding": 0.9358,
+          "r11Unique": 0.0642,
+          "reactantsAmbiguous": 0.1261,
+          "reactantsConnectivityRepresentable": 0.9739,
+          "reactantsRepresentable": 0.9739,
+          "transferExactOfExamples": 0.5609,
+          "transferExactOfRepresentable": 0.6825,
+          "transferStatus": {
+            "transfer_label_missing": 43,
+            "transfer_ok": 146,
+            "transfer_skipped": 41
+          }
+        }
+      },
+      "shippedV015Path": {
+        "a0ProductExact": 0.7063,
+        "a0ReactantExact": 0.753,
+        "a1ProductExact": 0.5728,
+        "examples": 777
+      },
+      "tool": {
+        "R10_exact": 1.0,
+        "R10_invalidRate": 0.0,
+        "R11_ambiguityRate": 0.8892,
+        "R11_correctWhenUnique": 0.9605,
+        "R11_graphCorrect": 0.9796,
+        "R11_naiveCorrect": 0.2157,
+        "R11_unique": 0.1108,
+        "R12_ambiguousRate": 0.0279,
+        "R12_exactOfRepresentable": 0.8133,
+        "R13_exact": 0.9468,
+        "bothSidesRepresentable": 0.7375,
+        "examples": 777,
+        "goldUnresolved": 28,
+        "productsAmbiguous": 0.0,
+        "productsConnectivityRepresentable": 0.9151,
+        "productsRepresentable": 0.8829,
+        "reactantsAmbiguous": 0.0,
+        "reactantsConnectivityRepresentable": 0.9189,
+        "reactantsRepresentable": 0.7619
+      },
+      "toolEvaluation": "benchmark/reports/v016/RECON_TOOL_EVAL.json"
+    }
+  },
+  "schema": "chemex.v016.paired-optimization/1"
+}

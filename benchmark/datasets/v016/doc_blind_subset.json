@@ -1,0 +1,45 @@
+{
+  "generatedAt": "2026-12-04T11:11:52.608896Z",
+  "rule": "hash order over the 8 blind papers",
+  "schema": "chemex.v016.task-subset/1",
+  "sourceTaskFile": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\dsh-plugin-chemdata\\benchmark\\datasets\\v016\\tasks_doc_blind.json",
+  "subset": "doc_blind",
+  "tasks": [
+    {
+      "inputFiles": [
+        {
+          "dst": "paper.pdf",
+          "src": "_data/v015/chemeagle/extracted/PDF_groundtruth/acs.joc.3c00972.pdf"
+        }
+      ],
+      "meta": {
+        "origin": "v016-new",
+        "paper": "acs.joc.3c00972.pdf",
+        "reaxysReactions": 21,
+        "split": "blind"
+      },
+      "prompt": "You are extracting the reported chemical reactions of ONE complete research article.\n\nThe article is ./paper.pdf in the current working directory (main text; no Supporting Information).\nYou do not know in advance which pages contain schemes: inspect the document yourself. Page\nrendering is available when your environment provides a document tool; otherwise use the text layer.\n\nReturn exactly this JSON shape:\n{\n  \"paper\": \"<title or file name>\",\n  \"reactions\": [\n    {\n      \"reactants\": [{\"smiles\": \"<SMILES>\", \"label\": \"<printed number or null>\"}],\n      \"products\":  [{\"smiles\": \"<SMILES>\", \"label\": \"<printed number or null>\"}],\n      \"conditions\": [\n        {\"role\": \"reagent|solvent|catalyst|base|temperature|time|yield|dr|ee|other\",\n         \"text\": \"<verbatim printed text>\",\n         \"smiles\": \"<SMILES when the structure is DRAWN, else null>\",\n         \"label\": \"<printed label of the drawn structure, else null>\"}\n      ],\n      \"sourcePage\": <1-based PDF page number of the scheme/table you read this from>,\n      \"evidenceQuote\": \"<verbatim sentence or caption fragment from that page>\"\n    }\n  ],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- Extract the reactions the paper actually reports (schemes, scope tables, experimental yields).\n  Do not invent transformations, and do not output speculative or hypothetical reactions.\n- sourcePage must be the page you actually used; evidenceQuote must be a verbatim fragment of that\n  page's text (a scheme caption, a table title, or an experimental sentence), at least 20 characters.\n- Structures may be drawn in the article: transcribe them as SMILES. Markush/scope entries should be\n  listed as the concrete examples the paper reports; if a structure is only defined by an R-group\n  definition, keep the dummy labels in that SMILES.\n- Do not omit conditions or yields that are printed next to the arrow; copy the text verbatim.\n\nRules:\n- Work only inside the current working directory. Do not read, list or search anything outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Every structure must be valid RDKit-parsable SMILES. Markush attachment points are written as\n  [*:1], [*:2], ... in the template (never a bare * in a concrete structure).\n- Never invent structures, numbers, labels or evidence that are not in the documents. If something\n  is unreadable, use null and say so in \"notes\". A wrong confident value is worse than null.\n- Prefer a deterministic tool over hand-written structures when your environment provides one for\n  the operation (template expansion, naming, validation). You remain responsible for the chemistry.\n- Budget: at most 100 tool calls for the whole task; then answer with the best JSON you have.\n",
+      "taskId": "v016-doc-blind-03",
+      "timeoutSeconds": 3600,
+      "track": "document"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "paper.pdf",
+          "src": "_data/v015/chemeagle/extracted/PDF_groundtruth/acs.joc.3c00766.pdf"
+        }
+      ],
+      "meta": {
+        "origin": "v016-new",
+        "paper": "acs.joc.3c00766.pdf",
+        "reaxysReactions": 78,
+        "split": "blind"
+      },
+      "prompt": "You are extracting the reported chemical reactions of ONE complete research article.\n\nThe article is ./paper.pdf in the current working directory (main text; no Supporting Information).\nYou do not know in advance which pages contain schemes: inspect the document yourself. Page\nrendering is available when your environment provides a document tool; otherwise use the text layer.\n\nReturn exactly this JSON shape:\n{\n  \"paper\": \"<title or file name>\",\n  \"reactions\": [\n    {\n      \"reactants\": [{\"smiles\": \"<SMILES>\", \"label\": \"<printed number or null>\"}],\n      \"products\":  [{\"smiles\": \"<SMILES>\", \"label\": \"<printed number or null>\"}],\n      \"conditions\": [\n        {\"role\": \"reagent|solvent|catalyst|base|temperature|time|yield|dr|ee|other\",\n         \"text\": \"<verbatim printed text>\",\n         \"smiles\": \"<SMILES when the structure is DRAWN, else null>\",\n         \"label\": \"<printed label of the drawn structure, else null>\"}\n      ],\n      \"sourcePage\": <1-based PDF page number of the scheme/table you read this from>,\n      \"evidenceQuote\": \"<verbatim sentence or caption fragment from that page>\"\n    }\n  ],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- Extract the reactions the paper actually reports (schemes, scope tables, experimental yields).\n  Do not invent transformations, and do not output speculative or hypothetical reactions.\n- sourcePage must be the page you actually used; evidenceQuote must be a verbatim fragment of that\n  page's text (a scheme caption, a table title, or an experimental sentence), at least 20 characters.\n- Structures may be drawn in the article: transcribe them as SMILES. Markush/scope entries should be\n  listed as the concrete examples the paper reports; if a structure is only defined by an R-group\n  definition, keep the dummy labels in that SMILES.\n- Do not omit conditions or yields that are printed next to the arrow; copy the text verbatim.\n\nRules:\n- Work only inside the current working directory. Do not read, list or search anything outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Every structure must be valid RDKit-parsable SMILES. Markush attachment points are written as\n  [*:1], [*:2], ... in the template (never a bare * in a concrete structure).\n- Never invent structures, numbers, labels or evidence that are not in the documents. If something\n  is unreadable, use null and say so in \"notes\". A wrong confident value is worse than null.\n- Prefer a deterministic tool over hand-written structures when your environment provides one for\n  the operation (template expansion, naming, validation). You remain responsible for the chemistry.\n- Budget: at most 100 tool calls for the whole task; then answer with the best JSON you have.\n",
+      "taskId": "v016-doc-blind-02",
+      "timeoutSeconds": 3600,
+      "track": "document"
+    }
+  ]
+}

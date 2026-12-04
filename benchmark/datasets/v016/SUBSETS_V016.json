@@ -1,0 +1,102 @@
+{
+  "declaredBeforeRuns": true,
+  "generatedAt": "2026-12-04T11:11:52.610895Z",
+  "note": "the subsets are a declared, outcome-blind sample of the frozen V0.1.6 split; the full split stays frozen for a future full sweep and is reported as the population",
+  "schema": "chemex.v016.subsets/1",
+  "seed": "chemex-v016-subsets",
+  "selections": {
+    "doc_blind": {
+      "papers": [
+        "acs.joc.3c00766.pdf",
+        "acs.joc.3c00972.pdf"
+      ],
+      "pool": 8,
+      "rule": "hash order over the 8 blind papers",
+      "size": 2,
+      "taskIds": [
+        "v016-doc-blind-03",
+        "v016-doc-blind-02"
+      ]
+    },
+    "doc_dev": {
+      "papers": [
+        "acs.joc.2c00176.pdf",
+        "acs.joc.3c01355.pdf"
+      ],
+      "pool": 5,
+      "rule": "the two V0.1.5 document-dev papers (continuity), then hash order",
+      "size": 2,
+      "taskIds": [
+        "v016-doc-dev-01",
+        "v016-doc-dev-02"
+      ]
+    },
+    "fig_blind": {
+      "papers": [
+        "164.pdf",
+        "18603_image_4_1.pdf",
+        "231_image_2_2.pdf",
+        "24101_image_3_2.pdf",
+        "250.pdf",
+        "252_image_2_2.pdf",
+        "75_image_2_3.pdf",
+        "GC_2015.pdf_page007_picture_02_s0.76.pdf"
+      ],
+      "pool": 60,
+      "rule": "hash order, at most one figure per paper",
+      "size": 8,
+      "taskIds": [
+        "v016-fig-blind-44",
+        "v016-fig-blind-13",
+        "v016-fig-blind-04",
+        "v016-fig-blind-26",
+        "v016-fig-blind-15",
+        "v016-fig-blind-27",
+        "v016-fig-blind-60",
+        "v016-fig-blind-23"
+      ]
+    },
+    "fig_dev": {
+      "papers": [
+        "125_image_2_2.pdf",
+        "152_image_3_1.pdf",
+        "226.pdf",
+        "305.pdf",
+        "CHEM02_01.pdf",
+        "acs.joc.3c00062.pdf"
+      ],
+      "pool": 30,
+      "rule": "two inherited V0.1.5 dev figures first, then hash order, one per paper",
+      "size": 6,
+      "taskIds": [
+        "v016-fig-dev-20",
+        "v016-fig-dev-15",
+        "v016-fig-dev-26",
+        "v016-fig-dev-02",
+        "v016-fig-dev-03",
+        "v016-fig-dev-24"
+      ]
+    },
+    "recon_dev": {
+      "papers": [
+        "acs.joc.2c00176.pdf",
+        "acs.joc.2c02738.pdf",
+        "ajoc.202200383.pdf",
+        "ajoc.202200550.pdf",
+        "ajoc.202200622.pdf",
+        "ejoc.202300506.pdf"
+      ],
+      "pool": 60,
+      "rule": "one figure per template stratum first, then hash order, one per paper",
+      "size": 6,
+      "taskIds": [
+        "v016-recon-dev-29",
+        "v016-recon-dev-04",
+        "v016-recon-dev-47",
+        "v016-recon-dev-38",
+        "v016-recon-dev-07",
+        "v016-recon-dev-42"
+      ]
+    }
+  }
+}

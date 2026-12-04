@@ -106,11 +106,11 @@ const CHEM_COMMANDS = [
 
 const NORMALIZE_COMMANDS = ['temperature', 'time', 'yield', 'pressure', 'concentration', 'equivalents', 'amount', 'scan-text', 'batch']
 const RGROUP_COMMANDS = ['expand', 'reverse-assemble', 'reverse-rgroup', 'detect-dummies']
-const RECONSTRUCT_COMMANDS = ['assemble', 'assemble-batch', 'check', 'derive', 'stats']
-const REGISTRY_COMMANDS = ['add-compound', 'lookup', 'add-reaction', 'conflicts', 'stats', 'export']
+const RECONSTRUCT_COMMANDS = ['assemble', 'assemble-batch', 'check', 'derive', 'stats', 'bind', 'transfer', 'roundtrip', 'decompose']
+const REGISTRY_COMMANDS = ['add-compound', 'lookup', 'add-reaction', 'conflicts', 'stats', 'export', 'build']
 const NAME_COMMANDS = ['resolve', 'batch', 'compare']
-const EVIDENCE_COMMANDS = ['verify', 'record', 'list', 'audit']
-const DOCUMENT_COMMANDS = ['pages', 'text', 'search', 'render-page', 'crop', 'sha256', 'inspect']
+const EVIDENCE_COMMANDS = ['verify', 'record', 'list', 'audit', 'semantic-audit']
+const DOCUMENT_COMMANDS = ['pages', 'text', 'search', 'render-page', 'crop', 'sha256', 'inspect', 'index-build', 'index-lookup', 'index-section', 'index-coverage']
 const OCSR_COMMANDS = ['detect', 'detect-batch', 'crop-region']
 const REVIEW_COMMANDS = ['list', 'get', 'stats', 'apply', 'reopen']
 
@@ -329,12 +329,23 @@ export function createToolDefinitions(services) {
         image: { type: 'string', description: 'Path to an image (crop).' },
         bbox: { type: 'string', description: 'Bounding box "x0,y0,x1,y1".' },
         password: { type: 'string', description: 'PDF password when the file is encrypted.' },
+        index: { type: 'string', description: 'Path to a document_index.json (index-lookup / index-section / index-coverage).' },
+        label: { type: 'string', description: 'Printed compound label to look up, e.g. 3a (index-lookup).' },
+        kind: { type: 'string', description: 'Restrict index-lookup to scheme|figure|chart|table|procedure|compound|section|reference|text.' },
+        scheme: { type: 'string', description: 'Source label to look up, e.g. "Scheme 1" (index-lookup).' },
+        text: { type: 'string', description: 'Free-text query for index-lookup (bounded hits, not full text).' },
+        maxHits: { type: 'integer', minimum: 1, description: 'index-lookup hit cap (default 10).' },
+        snippetChars: { type: 'integer', minimum: 40, description: 'index-lookup snippet length cap (default 240, hard cap 300).' },
+        maxChars: { type: 'integer', minimum: 200, description: 'index-section text budget in characters.' },
+        package: { type: 'string', description: 'ReviewPackage/reaction-package JSON for index-coverage.' },
+        cacheDir: { type: 'string', description: 'Override the document index cache root.' },
+        noCache: { type: 'boolean', description: 'Force a fresh index build and bypass the cache.' },
       },
       required: ['command'],
     },
     output: { schema: OUTPUT_SCHEMA, render: textRender },
     execute: guard(async (args, exec) => {
-      const referenced = args.pdf || args.file || args.image
+      const referenced = args.pdf || args.file || args.image || args.index
       if (referenced && !existsSync(referenced)) {
         return bad(fail('file_missing', `source file not found: ${referenced}`, { path: referenced, command: args.command }))
       }
@@ -349,6 +360,17 @@ export function createToolDefinitions(services) {
       pushFlag(argv, '--dpi', args.dpi)
       pushFlag(argv, '--bbox', args.bbox)
       pushFlag(argv, '--password', args.password)
+      pushFlag(argv, '--index', args.index)
+      pushFlag(argv, '--label', args.label)
+      pushFlag(argv, '--kind', args.kind)
+      pushFlag(argv, '--scheme', args.scheme)
+      pushFlag(argv, '--text', args.text)
+      pushFlag(argv, '--max-hits', args.maxHits)
+      pushFlag(argv, '--snippet-chars', args.snippetChars)
+      pushFlag(argv, '--max-chars', args.maxChars)
+      pushFlag(argv, '--package', args.package)
+      pushFlag(argv, '--cache-dir', args.cacheDir)
+      pushBool(argv, '--no-cache', args.noCache)
       return fromPython(await python.run('document.py', argv, { signal: exec?.signal }))
     }),
   })
@@ -769,6 +791,12 @@ export function createToolDefinitions(services) {
         substituents: { type: 'string', description: 'JSON object mapping dummy labels to fragment SMILES, e.g. {"1":"[*]c1ccccc1","2":"H"}.' },
         cases: { type: 'string', description: 'JSON list for assemble-batch: [{"id","template","substituents"}].' },
         concrete: { type: 'string', description: 'Concrete reaction JSON (check / derive).' },
+        rgroups: { type: 'string', description: 'JSON object mapping R labels to fragment SMILES (bind).' },
+        sites: { type: 'string', description: 'JSON Attachment Graph or site-keyed group map (assemble-sites / bind).' },
+        siteHint: { type: 'string', description: 'Optional Attachment-Graph site that resolves a bare-fragment ambiguity (bind).' },
+        assignments: { type: 'string', description: 'JSON label/site assignments of the reactant side (transfer).' },
+        reactantTemplate: { type: 'string', description: 'Reactant-side Markush template SMILES or template JSON (transfer).' },
+        productTemplate: { type: 'string', description: 'Product-side Markush template SMILES or template JSON (transfer).' },
       },
       required: ['command'],
     },
@@ -779,6 +807,12 @@ export function createToolDefinitions(services) {
       pushFlag(argv, '--substituents', args.substituents)
       pushFlag(argv, '--cases', args.cases)
       pushFlag(argv, '--concrete', args.concrete)
+      pushFlag(argv, '--rgroups', args.rgroups)
+      pushFlag(argv, '--sites', args.sites)
+      pushFlag(argv, '--site-hint', args.siteHint)
+      pushFlag(argv, '--assignments', args.assignments)
+      pushFlag(argv, '--reactant-template', args.reactantTemplate)
+      pushFlag(argv, '--product-template', args.productTemplate)
       return fromPython(await python.run('reconstruct.py', argv, { signal: exec?.signal }))
     }),
   })
@@ -805,8 +839,12 @@ export function createToolDefinitions(services) {
         products: { type: 'string', description: 'JSON list for add-reaction.' },
         conditions: { type: 'string', description: 'JSON list of conditions for add-reaction.' },
         reactionId: { type: 'string', description: 'Optional explicit reaction id.' },
+        index: { type: 'string', description: 'Path to a document_index.json (build).' },
+        out: { type: 'string', description: 'Output path for the compound registry (build).' },
+        maxNames: { type: 'integer', minimum: 1, description: 'Cap on name candidates per compound (build).' },
+        noOpsin: { type: 'boolean', description: 'Skip OPSIN name resolution (build).' },
       },
-      required: ['command', 'path'],
+      required: ['command'],
     },
     output: { schema: OUTPUT_SCHEMA, render: textRender },
     execute: guard(async (args, exec) => {
@@ -823,6 +861,10 @@ export function createToolDefinitions(services) {
       pushFlag(argv, '--products', args.products)
       pushFlag(argv, '--conditions', args.conditions)
       pushFlag(argv, '--reaction-id', args.reactionId)
+      pushFlag(argv, '--index', args.index)
+      pushFlag(argv, '--out', args.out)
+      pushFlag(argv, '--max-names', args.maxNames)
+      pushBool(argv, '--no-opsin', args.noOpsin)
       return fromPython(await python.run('registry.py', argv, { signal: exec?.signal }))
     }),
   })
@@ -871,6 +913,8 @@ export function createToolDefinitions(services) {
         path: { type: 'string', description: 'Evidence JSON file in the workspace (record/list/audit).' },
         kind: { type: 'string', description: 'reaction|condition|structure|yield.' },
         id: { type: 'string', description: 'Optional record id the evidence supports.' },
+        index: { type: 'string', description: 'Path to a document_index.json (semantic-audit).' },
+        reactionId: { type: 'string', description: 'Optional reaction id the claim belongs to (semantic-audit).' },
       },
       required: ['command'],
     },
@@ -883,6 +927,8 @@ export function createToolDefinitions(services) {
       pushFlag(argv, '--path', args.path)
       pushFlag(argv, '--kind', args.kind)
       pushFlag(argv, '--id', args.id)
+      pushFlag(argv, '--index', args.index)
+      pushFlag(argv, '--reaction-id', args.reactionId)
       return fromPython(await python.run('evidence.py', argv, { signal: exec?.signal }))
     }),
   })

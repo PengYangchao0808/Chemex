@@ -1,0 +1,1744 @@
+{
+  "buckets": {
+    "dev": {
+      "annotation_still_contains_dummies": 28,
+      "products:assembly_mismatch": 6,
+      "products:ring_closing_rgroup_pair": 17,
+      "products:template_concrete_mismatch": 21,
+      "reactants:ring_closing_rgroup_pair": 14,
+      "reactants:stereo_tool_bug": 13,
+      "reactants:template_concrete_mismatch": 43
+    },
+    "test": {
+      "products:ring_closing_rgroup_pair": 3,
+      "products:template_concrete_mismatch": 1,
+      "reactants:ring_closing_rgroup_pair": 3,
+      "reactants:template_concrete_mismatch": 3
+    }
+  },
+  "byReason": {
+    "assembled_but_wrong": {
+      "count": 6,
+      "label": "assembly_mismatch",
+      "meaning": "assembly-level defect, not a chemistry limit"
+    },
+    "fixed_mismatch": {
+      "count": 38,
+      "label": "template_concrete_mismatch",
+      "meaning": "the template core is not a substructure of the concrete structure: this proves a template/concrete mismatch independently of the unknown R groups"
+    },
+    "no_core_match": {
+      "count": 22,
+      "label": "template_concrete_mismatch",
+      "meaning": "the template core is not a substructure of the concrete structure: this proves a template/concrete mismatch independently of the unknown R groups"
+    },
+    "stereo_transfer": {
+      "count": 13,
+      "label": "stereo_tool_bug",
+      "meaning": "assembly-level defect, not a chemistry limit"
+    },
+    "substituent_multi_attachment": {
+      "count": 37,
+      "label": "ring_closing_rgroup_pair",
+      "meaning": "the Markush form joins two R groups into a ring: not expressible as independent one-bond substituents"
+    },
+    "substituted_fixed_position": {
+      "count": 8,
+      "label": "template_concrete_mismatch",
+      "meaning": "the template core is not a substructure of the concrete structure: this proves a template/concrete mismatch independently of the unknown R groups"
+    }
+  },
+  "dataset": "OpenChemIE 78 figures / 1007 annotated reactions",
+  "evidence": [
+    {
+      "bucket": "ring_closing_rgroup_pair",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "c1ccc2c(c1)CCc1ccccc1N=N2"
+      ],
+      "decompositionReason": "substituent_multi_attachment",
+      "elementDelta": {
+        "C": 14
+      },
+      "example": "h",
+      "figure": "10.1002:anie.202313578 example 1.png",
+      "sameElementHistogram": false,
+      "side": "reactants",
+      "split": "dev",
+      "templateSmiles": [
+        "*/N=N/*"
+      ]
+    },
+    {
+      "bucket": "ring_closing_rgroup_pair",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "c1ccc2c(c1)CCc1ccccc1NN2"
+      ],
+      "decompositionReason": "substituent_multi_attachment",
+      "elementDelta": {
+        "C": 14
+      },
+      "example": "h",
+      "figure": "10.1002:anie.202313578 example 1.png",
+      "sameElementHistogram": false,
+      "side": "products",
+      "split": "dev",
+      "templateSmiles": [
+        "*N([H])N(*)[H]"
+      ]
+    },
+    {
+      "bucket": "template_concrete_mismatch",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "Cc1ccc(C(=O)[C@@H]2[C@@H](C(=O)c3ccccc3)N2c2ccccc2C)cc1"
+      ],
+      "decompositionReason": "substituted_fixed_position",
+      "elementDelta": {
+        "C": 8
+      },
+      "example": "aba",
+      "figure": "acs.joc.3c00062 example 2.png",
+      "sameElementHistogram": false,
+      "side": "products",
+      "split": "dev",
+      "templateSmiles": [
+        "[4*]N1[C@H](C(=O)c2ccccc2)[C@H]1C(=O)c1ccccc1"
+      ]
+    },
+    {
+      "bucket": "template_concrete_mismatch",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "COC(OC)c1cccnc1-c1ccc(-c2ncccc2C(OC)OC)cc1"
+      ],
+      "decompositionReason": "no_core_match",
+      "elementDelta": {
+        "C": 15,
+        "N": 1,
+        "O": 2
+      },
+      "example": "n",
+      "figure": "acs.joc.3c00067 example 1.png",
+      "sameElementHistogram": false,
+      "side": "products",
+      "split": "dev",
+      "templateSmiles": [
+        "*c1ncccc1C(=O)OC"
+      ]
+    },
+    {
+      "bucket": "template_concrete_mismatch",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "Cc1ccc(S(=O)(=O)N(CCCO[Si](C)(C)C(C)(C)C)CC(=O)c2ccccc2)cc1"
+      ],
+      "decompositionReason": "no_core_match",
+      "elementDelta": {
+        "C": 7
+      },
+      "example": "u",
+      "figure": "acs.joc.3c00690 example 1.png",
+      "sameElementHistogram": false,
+      "side": "reactants",
+      "split": "dev",
+      "templateSmiles": [
+        "[1*]C(=O)CN(C([2*])C([3*])O[Si](C)(C)C(C)(C)C)S(=O)(=O)c1ccc(C)cc1"
+      ]
+    },
+    {
+      "bucket": "template_concrete_mismatch",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "Cc1ccc(S(=O)(=O)N2CCCOC2C(=O)c2ccccc2)cc1"
+      ],
+      "decompositionReason": "no_core_match",
+      "elementDelta": {
+        "C": 7
+      },
+      "example": "u",
+      "figure": "acs.joc.3c00690 example 1.png",
+      "sameElementHistogram": false,
+      "side": "products",
+      "split": "dev",
+      "templateSmiles": [
+        "[1*]C(=O)C1OC([3*])C([2*])N1S(=O)(=O)c1ccc(C)cc1"
+      ]
+    },
+    {
+      "bucket": "template_concrete_mismatch",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "C#Cc1ccccc1C(=O)O",
+        "Cc1cccc(C)c1O"
+      ],
+      "decompositionReason": "fixed_mismatch",
+      "elementDelta": {
+        "C": 8,
+        "O": 1
+      },
+      "example": "a",
+      "figure": "acs.joc.3c00760 example 1.png",
+      "sameElementHistogram": false,
+      "side": "reactants",
+      "split": "dev",
+      "templateSmiles": [
+        "C#Cc1ccccc1C(=O)O",
+        "*"
+      ]
+    },
+    {
+      "bucket": "template_concrete_mismatch",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "C#Cc1ccccc1C(=O)O",
+        "COc1cc(O)cc(OC)c1"
+      ],
+      "decompositionReason": "fixed_mismatch",
+      "elementDelta": {
+        "C": 8,
+        "O": 3
+      },
+      "example": "b",
+      "figure": "acs.joc.3c00760 example 1.png",
+      "sameElementHistogram": false,
+      "side": "reactants",
+      "split": "dev",
+      "templateSmiles": [
+        "C#Cc1ccccc1C(=O)O",
+        "*"
+      ]
+    },
+    {
+      "bucket": "template_concrete_mismatch",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "C#Cc1ccccc1C(=O)O",
+        "Oc1c(Br)cccc1Br"
+      ],
+      "decompositionReason": "fixed_mismatch",
+      "elementDelta": {
+        "Br": 2,
+        "C": 6,
+        "O": 1
+      },
+      "example": "c",
+      "figure": "acs.joc.3c00760 example 1.png",
+      "sameElementHistogram": false,
+      "side": "reactants",
+      "split": "dev",
+      "templateSmiles": [
+        "C#Cc1ccccc1C(=O)O",
+        "*"
+      ]
+    },
+    {
+      "bucket": "template_concrete_mismatch",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "C#Cc1ccccc1C(=O)O",
+        "Oc1cc(Br)cc(Br)c1"
+      ],
+      "decompositionReason": "fixed_mismatch",
+      "elementDelta": {
+        "Br": 2,
+        "C": 6,
+        "O": 1
+      },
+      "example": "d",
+      "figure": "acs.joc.3c00760 example 1.png",
+      "sameElementHistogram": false,
+      "side": "reactants",
+      "split": "dev",
+      "templateSmiles": [
+        "C#Cc1ccccc1C(=O)O",
+        "*"
+      ]
+    },
+    {
+      "bucket": "template_concrete_mismatch",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "C#Cc1ccccc1C(=O)O",
+        "Oc1cccc2ccccc12"
+      ],
+      "decompositionReason": "fixed_mismatch",
+      "elementDelta": {
+        "C": 10,
+        "O": 1
+      },
+      "example": "e",
+      "figure": "acs.joc.3c00760 example 1.png",
+      "sameElementHistogram": false,
+      "side": "reactants",
+      "split": "dev",
+      "templateSmiles": [
+        "C#Cc1ccccc1C(=O)O",
+        "*"
+      ]
+    },
+    {
+      "bucket": "template_concrete_mismatch",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "C#Cc1ccccc1C(=O)O",
+        "Oc1ccc2ccccc2c1"
+      ],
+      "decompositionReason": "fixed_mismatch",
+      "elementDelta": {
+        "C": 10,
+        "O": 1
+      },
+      "example": "f",
+      "figure": "acs.joc.3c00760 example 1.png",
+      "sameElementHistogram": false,
+      "side": "reactants",
+      "split": "dev",
+      "templateSmiles": [
+        "C#Cc1ccccc1C(=O)O",
+        "*"
+      ]
+    },
+    {
+      "bucket": "template_concrete_mismatch",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "C#Cc1ccccc1C(=O)O",
+        "c1ccccc1"
+      ],
+      "decompositionReason": "fixed_mismatch",
+      "elementDelta": {
+        "C": 6
+      },
+      "example": "g",
+      "figure": "acs.joc.3c00760 example 1.png",
+      "sameElementHistogram": false,
+      "side": "reactants",
+      "split": "dev",
+      "templateSmiles": [
+        "C#Cc1ccccc1C(=O)O",
+        "*"
+      ]
+    },
+    {
+      "bucket": "template_concrete_mismatch",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "C#Cc1ccccc1C(=O)O",
+        "Cc1ccccc1"
+      ],
+      "decompositionReason": "fixed_mismatch",
+      "elementDelta": {
+        "C": 7
+      },
+      "example": "h",
+      "figure": "acs.joc.3c00760 example 1.png",
+      "sameElementHistogram": false,
+      "side": "reactants",
+      "split": "dev",
+      "templateSmiles": [
+        "C#Cc1ccccc1C(=O)O",
+        "*"
+      ]
+    },
+    {
+      "bucket": "template_concrete_mismatch",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "C#Cc1ccccc1C(=O)O",
+        "COc1ccccc1"
+      ],
+      "decompositionReason": "fixed_mismatch",
+      "elementDelta": {
+        "C": 7,
+        "O": 1
+      },
+      "example": "ia",
+      "figure": "acs.joc.3c00760 example 1.png",
+      "sameElementHistogram": false,
+      "side": "reactants",
+      "split": "dev",
+      "templateSmiles": [
+        "C#Cc1ccccc1C(=O)O",
+        "*"
+      ]
+    },
+    {
+      "bucket": "template_concrete_mismatch",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "C#Cc1ccccc1C(=O)O",
+        "COc1ccccc1"
+      ],
+      "decompositionReason": "fixed_mismatch",
+      "elementDelta": {
+        "C": 7,
+        "O": 1
+      },
+      "example": "ib",
+      "figure": "acs.joc.3c00760 example 1.png",
+      "sameElementHistogram": false,
+      "side": "reactants",
+      "split": "dev",
+      "templateSmiles": [
+        "C#Cc1ccccc1C(=O)O",
+        "*"
+      ]
+    },
+    {
+      "bucket": "template_concrete_mismatch",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "C#Cc1ccccc1C(=O)O",
+        "Cc1ccc(OC)cc1"
+      ],
+      "decompositionReason": "fixed_mismatch",
+      "elementDelta": {
+        "C": 8,
+        "O": 1
+      },
+      "example": "j",
+      "figure": "acs.joc.3c00760 example 1.png",
+      "sameElementHistogram": false,
+      "side": "reactants",
+      "split": "dev",
+      "templateSmiles": [
+        "C#Cc1ccccc1C(=O)O",
+        "*"
+      ]
+    },
+    {
+      "bucket": "template_concrete_mismatch",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "C#Cc1ccccc1C(=O)O",
+        "CC(C)(C)Oc1ccccc1"
+      ],
+      "decompositionReason": "fixed_mismatch",
+      "elementDelta": {
+        "C": 10,
+        "O": 1
+      },
+      "example": "k",
+      "figure": "acs.joc.3c00760 example 1.png",
+      "sameElementHistogram": false,
+      "side": "reactants",
+      "split": "dev",
+      "templateSmiles": [
+        "C#Cc1ccccc1C(=O)O",
+        "*"
+      ]
+    },
+    {
+      "bucket": "template_concrete_mismatch",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "C#Cc1ccccc1C(=O)O",
+        "c1cccs1"
+      ],
+      "decompositionReason": "fixed_mismatch",
+      "elementDelta": {
+        "C": 4,
+        "S": 1
+      },
+      "example": "l",
+      "figure": "acs.joc.3c00760 example 1.png",
+      "sameElementHistogram": false,
+      "side": "reactants",
+      "split": "dev",
+      "templateSmiles": [
+        "C#Cc1ccccc1C(=O)O",
+        "*"
+      ]
+    },
+    {
+      "bucket": "template_concrete_mismatch",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "C#Cc1ccccc1C(=O)O",
+        "Cc1cccs1"
+      ],
+      "decompositionReason": "fixed_mismatch",
+      "elementDelta": {
+        "C": 5,
+        "S": 1
+      },
+      "example": "m",
+      "figure": "acs.joc.3c00760 example 1.png",
+      "sameElementHistogram": false,
+      "side": "reactants",
+      "split": "dev",
+      "templateSmiles": [
+        "C#Cc1ccccc1C(=O)O",
+        "*"
+      ]
+    },
+    {
+      "bucket": "template_concrete_mismatch",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "C#Cc1ccccc1C(=O)O",
+        "Cc1ccsc1"
+      ],
+      "decompositionReason": "fixed_mismatch",
+      "elementDelta": {
+        "C": 5,
+        "S": 1
+      },
+      "example": "n",
+      "figure": "acs.joc.3c00760 example 1.png",
+      "sameElementHistogram": false,
+      "side": "reactants",
+      "split": "dev",
+      "templateSmiles": [
+        "C#Cc1ccccc1C(=O)O",
+        "*"
+      ]
+    },
+    {
+      "bucket": "template_concrete_mismatch",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "C#Cc1ccccc1C(=O)O",
+        "Cn1cccc1"
+      ],
+      "decompositionReason": "fixed_mismatch",
+      "elementDelta": {
+        "C": 5,
+        "N": 1
+      },
+      "example": "o",
+      "figure": "acs.joc.3c00760 example 1.png",
+      "sameElementHistogram": false,
+      "side": "reactants",
+      "split": "dev",
+      "templateSmiles": [
+        "C#Cc1ccccc1C(=O)O",
+        "*"
+      ]
+    },
+    {
+      "bucket": "template_concrete_mismatch",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "C#Cc1ccccc1C(=O)O",
+        "Cc1ccc[nH]1"
+      ],
+      "decompositionReason": "fixed_mismatch",
+      "elementDelta": {
+        "C": 5,
+        "N": 1
+      },
+      "example": "p",
+      "figure": "acs.joc.3c00760 example 1.png",
+      "sameElementHistogram": false,
+      "side": "reactants",
+      "split": "dev",
+      "templateSmiles": [
+        "C#Cc1ccccc1C(=O)O",
+        "*"
+      ]
+    },
+    {
+      "bucket": "template_concrete_mismatch",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "C#Cc1ccccc1C(=O)O",
+        "Cc1ccco1"
+      ],
+      "decompositionReason": "fixed_mismatch",
+      "elementDelta": {
+        "C": 5,
+        "O": 1
+      },
+      "example": "q",
+      "figure": "acs.joc.3c00760 example 1.png",
+      "sameElementHistogram": false,
+      "side": "reactants",
+      "split": "dev",
+      "templateSmiles": [
+        "C#Cc1ccccc1C(=O)O",
+        "*"
+      ]
+    },
+    {
+      "bucket": "template_concrete_mismatch",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "C#Cc1ccccc1C(=O)O",
+        "Clc1ccccc1"
+      ],
+      "decompositionReason": "fixed_mismatch",
+      "elementDelta": {
+        "C": 6,
+        "Cl": 1
+      },
+      "example": "r",
+      "figure": "acs.joc.3c00760 example 1.png",
+      "sameElementHistogram": false,
+      "side": "reactants",
+      "split": "dev",
+      "templateSmiles": [
+        "C#Cc1ccccc1C(=O)O",
+        "*"
+      ]
+    },
+    {
+      "bucket": "template_concrete_mismatch",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "C#Cc1ccccc1C(=O)O",
+        "O=[N+]([O-])c1ccccc1"
+      ],
+      "decompositionReason": "fixed_mismatch",
+      "elementDelta": {
+        "C": 6,
+        "N": 1,
+        "O": 2
+      },
+      "example": "s",
+      "figure": "acs.joc.3c00760 example 1.png",
+      "sameElementHistogram": false,
+      "side": "reactants",
+      "split": "dev",
+      "templateSmiles": [
+        "C#Cc1ccccc1C(=O)O",
+        "*"
+      ]
+    },
+    {
+      "bucket": "ring_closing_rgroup_pair",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "C.O=c1c2ccccc2nc2n1C(c1ccccc1C#Cc1ccccc1)Nc1ccccc1-2"
+      ],
+      "decompositionReason": "substituent_multi_attachment",
+      "elementDelta": {
+        "C": 15
+      },
+      "example": "n",
+      "figure": "acs.joc.3c00766 example 1.png",
+      "sameElementHistogram": false,
+      "side": "products",
+      "split": "dev",
+      "templateSmiles": [
+        "*C1Nc2ccccc2-c2nc3ccccc3c(=O)n21"
+      ]
+    },
+    {
+      "bucket": "template_concrete_mismatch",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "Brc1ccccc1",
+        "CC(C)(C)OC(=O)[C@@H]([NH3+])Cc1ccccc1.[Cl-]"
+      ],
+      "decompositionReason": "fixed_mismatch",
+      "elementDelta": {
+        "C": 11
+      },
+      "example": "a",
+      "figure": "acs.joc.3c00972 example 1.png",
+      "sameElementHistogram": false,
+      "side": "reactants",
+      "split": "dev",
+      "templateSmiles": [
+        "Brc1ccccc1",
+        "[Cl-].[2*]OC(=O)[C@H]([7*])[NH3+]"
+      ]
+    },
+    {
+      "bucket": "template_concrete_mismatch",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "Brc1ccccc1",
+        "COC(=O)[C@H](C)[NH3+].[Cl-]"
+      ],
+      "decompositionReason": "fixed_mismatch",
+      "elementDelta": {
+        "C": 2
+      },
+      "example": "b",
+      "figure": "acs.joc.3c00972 example 1.png",
+      "sameElementHistogram": false,
+      "side": "reactants",
+      "split": "dev",
+      "templateSmiles": [
+        "Brc1ccccc1",
+        "[Cl-].[2*]OC(=O)[C@H]([7*])[NH3+]"
+      ]
+    },
+    {
+      "bucket": "template_concrete_mismatch",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "Brc1ccccc1",
+        "COC(=O)[C@@H]([NH3+])C(C)C.[Cl-]"
+      ],
+      "decompositionReason": "fixed_mismatch",
+      "elementDelta": {
+        "C": 4
+      },
+      "example": "c",
+      "figure": "acs.joc.3c00972 example 1.png",
+      "sameElementHistogram": false,
+      "side": "reactants",
+      "split": "dev",
+      "templateSmiles": [
+        "Brc1ccccc1",
+        "[Cl-].[2*]OC(=O)[C@H]([7*])[NH3+]"
+      ]
+    },
+    {
+      "bucket": "template_concrete_mismatch",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "Brc1ccccc1",
+        "CC[C@H](C)[C@H]([NH3+])C(=O)OC.[Cl-]"
+      ],
+      "decompositionReason": "fixed_mismatch",
+      "elementDelta": {
+        "C": 5
+      },
+      "example": "d",
+      "figure": "acs.joc.3c00972 example 1.png",
+      "sameElementHistogram": false,
+      "side": "reactants",
+      "split": "dev",
+      "templateSmiles": [
+        "Brc1ccccc1",
+        "[Cl-].[2*]OC(=O)[C@H]([7*])[NH3+]"
+      ]
+    },
+    {
+      "bucket": "template_concrete_mismatch",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "Brc1ccccc1",
+        "COC(=O)[C@@H]([NH3+])CC(C)C.[Cl-]"
+      ],
+      "decompositionReason": "fixed_mismatch",
+      "elementDelta": {
+        "C": 5
+      },
+      "example": "e",
+      "figure": "acs.joc.3c00972 example 1.png",
+      "sameElementHistogram": false,
+      "side": "reactants",
+      "split": "dev",
+      "templateSmiles": [
+        "Brc1ccccc1",
+        "[Cl-].[2*]OC(=O)[C@H]([7*])[NH3+]"
+      ]
+    },
+    {
+      "bucket": "template_concrete_mismatch",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "Brc1ccccc1",
+        "COC(=O)[C@@H]([NH3+])Cc1ccc(OC(C)(C)C)cc1.[Cl-]"
+      ],
+      "decompositionReason": "fixed_mismatch",
+      "elementDelta": {
+        "C": 12,
+        "O": 1
+      },
+      "example": "g",
+      "figure": "acs.joc.3c00972 example 1.png",
+      "sameElementHistogram": false,
+      "side": "reactants",
+      "split": "dev",
+      "templateSmiles": [
+        "Brc1ccccc1",
+        "[Cl-].[2*]OC(=O)[C@H]([7*])[NH3+]"
+      ]
+    },
+    {
+      "bucket": "template_concrete_mismatch",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "Brc1ccccc1",
+        "COC(=O)[C@@H]([NH3+])COC(C)(C)C.[Cl-]"
+      ],
+      "decompositionReason": "fixed_mismatch",
+      "elementDelta": {
+        "C": 6,
+        "O": 1
+      },
+      "example": "h",
+      "figure": "acs.joc.3c00972 example 1.png",
+      "sameElementHistogram": false,
+      "side": "reactants",
+      "split": "dev",
+      "templateSmiles": [
+        "Brc1ccccc1",
+        "[Cl-].[2*]OC(=O)[C@H]([7*])[NH3+]"
+      ]
+    },
+    {
+      "bucket": "template_concrete_mismatch",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "Brc1ccccc1",
+        "COC(=O)[C@@H]([NH3+])[C@@H](C)OC(C)(C)C.[Cl-]"
+      ],
+      "decompositionReason": "fixed_mismatch",
+      "elementDelta": {
+        "C": 7,
+        "O": 1
+      },
+      "example": "i",
+      "figure": "acs.joc.3c00972 example 1.png",
+      "sameElementHistogram": false,
+      "side": "reactants",
+      "split": "dev",
+      "templateSmiles": [
+        "Brc1ccccc1",
+        "[Cl-].[2*]OC(=O)[C@H]([7*])[NH3+]"
+      ]
+    },
+    {
+      "bucket": "template_concrete_mismatch",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "Brc1ccccc1",
+        "COC(=O)[C@@H]([NH3+])CCC(=O)OC(C)(C)C.[Cl-]"
+      ],
+      "decompositionReason": "fixed_mismatch",
+      "elementDelta": {
+        "C": 8,
+        "O": 2
+      },
+      "example": "j",
+      "figure": "acs.joc.3c00972 example 1.png",
+      "sameElementHistogram": false,
+      "side": "reactants",
+      "split": "dev",
+      "templateSmiles": [
+        "Brc1ccccc1",
+        "[Cl-].[2*]OC(=O)[C@H]([7*])[NH3+]"
+      ]
+    },
+    {
+      "bucket": "template_concrete_mismatch",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "Brc1ccccc1",
+        "CC(C)(C)OC(=O)[C@@H]1CCC[NH2+]1.[Cl-]"
+      ],
+      "decompositionReason": "fixed_mismatch",
+      "elementDelta": {
+        "C": 7
+      },
+      "example": "k",
+      "figure": "acs.joc.3c00972 example 1.png",
+      "sameElementHistogram": false,
+      "side": "reactants",
+      "split": "dev",
+      "templateSmiles": [
+        "Brc1ccccc1",
+        "[Cl-].[2*]OC(=O)[C@H]([7*])[NH3+]"
+      ]
+    },
+    {
+      "bucket": "ring_closing_rgroup_pair",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "CC(C)(C)OC(=O)[C@@H]1CCCN1C(=O)c1ccccc1"
+      ],
+      "decompositionReason": "substituent_multi_attachment",
+      "elementDelta": {
+        "C": 7
+      },
+      "example": "k",
+      "figure": "acs.joc.3c00972 example 1.png",
+      "sameElementHistogram": false,
+      "side": "products",
+      "split": "dev",
+      "templateSmiles": [
+        "[2*]OC(=O)[C@H]([7*])NC(=O)c1ccccc1"
+      ]
+    },
+    {
+      "bucket": "template_concrete_mismatch",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "Brc1ccccc1",
+        "COC(=O)[C@@H]([NH3+])CCCCNC(=O)OC(C)(C)C.[Cl-]"
+      ],
+      "decompositionReason": "fixed_mismatch",
+      "elementDelta": {
+        "C": 10,
+        "N": 1,
+        "O": 2
+      },
+      "example": "l",
+      "figure": "acs.joc.3c00972 example 1.png",
+      "sameElementHistogram": false,
+      "side": "reactants",
+      "split": "dev",
+      "templateSmiles": [
+        "Brc1ccccc1",
+        "[Cl-].[2*]OC(=O)[C@H]([7*])[NH3+]"
+      ]
+    },
+    {
+      "bucket": "ring_closing_rgroup_pair",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "Cl.O=C(CC[C@H]1C(=O)OC=C(C#Cc2ccccc2)[C@H]1c1ccccc1)c1cccc(Br)c1"
+      ],
+      "decompositionReason": "substituent_multi_attachment",
+      "elementDelta": {
+        "Br": 1,
+        "C": 6,
+        "Cl": 1
+      },
+      "example": "h",
+      "figure": "acs.joc.3c01171 example 1.png",
+      "sameElementHistogram": false,
+      "side": "products",
+      "split": "dev",
+      "templateSmiles": [
+        "[1*]C(=O)CC[C@H]1C(=O)OC=C(C#Cc2ccccc2)[C@H]1c1ccccc1"
+      ]
+    },
+    {
+      "bucket": "ring_closing_rgroup_pair",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "c1ccccc1C#CN2CCOC2=O"
+      ],
+      "decompositionReason": "substituent_multi_attachment",
+      "elementDelta": {
+        "C": 9,
+        "O": 2
+      },
+      "example": "f",
+      "figure": "acs.orglett.2c03811 example 1.png",
+      "sameElementHistogram": false,
+      "side": "reactants",
+      "split": "test",
+      "templateSmiles": [
+        "[1*]C#CN([2*])[3*]"
+      ]
+    },
+    {
+      "bucket": "ring_closing_rgroup_pair",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "Cc1nc(N2CCOC2=O)c(-c2ccccc2)o1"
+      ],
+      "decompositionReason": "substituent_multi_attachment",
+      "elementDelta": {
+        "C": 9,
+        "O": 2
+      },
+      "example": "f",
+      "figure": "acs.orglett.2c03811 example 1.png",
+      "sameElementHistogram": false,
+      "side": "products",
+      "split": "test",
+      "templateSmiles": [
+        "[2*]N([3*])c1nc(C)oc1[7*]"
+      ]
+    },
+    {
+      "bucket": "ring_closing_rgroup_pair",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "c3cccc1c3c2ccccc2n1-C#Cc1ccccc1"
+      ],
+      "decompositionReason": "substituent_multi_attachment",
+      "elementDelta": {
+        "C": 18
+      },
+      "example": "h",
+      "figure": "acs.orglett.2c03811 example 1.png",
+      "sameElementHistogram": false,
+      "side": "reactants",
+      "split": "test",
+      "templateSmiles": [
+        "[1*]C#CN([2*])[3*]"
+      ]
+    },
+    {
+      "bucket": "ring_closing_rgroup_pair",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "c3cccc1c3c2ccccc2n1-c1nc(C)oc1-c1ccccc1"
+      ],
+      "decompositionReason": "substituent_multi_attachment",
+      "elementDelta": {
+        "C": 18
+      },
+      "example": "h",
+      "figure": "acs.orglett.2c03811 example 1.png",
+      "sameElementHistogram": false,
+      "side": "products",
+      "split": "test",
+      "templateSmiles": [
+        "[2*]N([3*])c1nc(C)oc1[7*]"
+      ]
+    },
+    {
+      "bucket": "ring_closing_rgroup_pair",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "CCOC(=O)c1cc2ccccc2n1-C#Cc1ccccc1"
+      ],
+      "decompositionReason": "substituent_multi_attachment",
+      "elementDelta": {
+        "C": 17,
+        "O": 2
+      },
+      "example": "i",
+      "figure": "acs.orglett.2c03811 example 1.png",
+      "sameElementHistogram": false,
+      "side": "reactants",
+      "split": "test",
+      "templateSmiles": [
+        "[1*]C#CN([2*])[3*]"
+      ]
+    },
+    {
+      "bucket": "ring_closing_rgroup_pair",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "CCOC(=O)c1cc2ccccc2n1-c1nc(C)oc1-c1ccccc1"
+      ],
+      "decompositionReason": "substituent_multi_attachment",
+      "elementDelta": {
+        "C": 17,
+        "O": 2
+      },
+      "example": "i",
+      "figure": "acs.orglett.2c03811 example 1.png",
+      "sameElementHistogram": false,
+      "side": "products",
+      "split": "test",
+      "templateSmiles": [
+        "[2*]N([3*])c1nc(C)oc1[7*]"
+      ]
+    },
+    {
+      "bucket": "template_concrete_mismatch",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "C(=C)(n2nnn(C)c2=S)C(F)(F)F",
+        "COc1ccc(CN)cc1"
+      ],
+      "decompositionReason": "no_core_match",
+      "elementDelta": {
+        "C": 1,
+        "S": 1
+      },
+      "example": "m",
+      "figure": "acs.orglett.2c03900 example 1.png",
+      "sameElementHistogram": false,
+      "side": "reactants",
+      "split": "dev",
+      "templateSmiles": [
+        "*c1nnn(C(=C)C(F)(F)F)n1",
+        "COc1ccc(CN)cc1"
+      ]
+    },
+    {
+      "bucket": "template_concrete_mismatch",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "COc1ccc(CNCC(n2nnn(C)c2=S)C(F)(F)F)cc1"
+      ],
+      "decompositionReason": "no_core_match",
+      "elementDelta": {
+        "C": 1,
+        "S": 1
+      },
+      "example": "m",
+      "figure": "acs.orglett.2c03900 example 1.png",
+      "sameElementHistogram": false,
+      "side": "products",
+      "split": "dev",
+      "templateSmiles": [
+        "*c1nnn(C(CNCc2ccc(OC)cc2)C(F)(F)F)n1"
+      ]
+    },
+    {
+      "bucket": "ring_closing_rgroup_pair",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "O=CC=Cc1ccccc1",
+        "CC(C)(C)c1cc(Br)ccc1NC1=CC(=O)N(Cc2ccccc2)C1=O"
+      ],
+      "decompositionReason": "substituent_multi_attachment",
+      "elementDelta": {
+        "Br": 1,
+        "C": 17
+      },
+      "example": "aa",
+      "figure": "ajoc.202200383 example 1.png",
+      "sameElementHistogram": false,
+      "side": "reactants",
+      "split": "dev",
+      "templateSmiles": [
+        "*/C=C/C([H])=O",
+        "[1*]c1ccccc1NC1=CC(=O)N([2*])C1=O"
+      ]
+    },
+    {
+      "bucket": "template_concrete_mismatch",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "Brc1ccc(-n2c3c(c(-c4ccccc4)cc2=O)C(=O)N(Cc2ccccc2)C3=O)c(C(C)(C)C)c1"
+      ],
+      "decompositionReason": "substituted_fixed_position",
+      "elementDelta": {
+        "Br": 1,
+        "C": 17
+      },
+      "example": "aa",
+      "figure": "ajoc.202200383 example 1.png",
+      "sameElementHistogram": false,
+      "side": "products",
+      "split": "dev",
+      "templateSmiles": [
+        "*c1cc(=O)n(-c2ccccc2[7*])c2c1C(=O)N([2*])C2=O"
+      ]
+    },
+    {
+      "bucket": "ring_closing_rgroup_pair",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "O=CC=Cc1ccccc1",
+        "CC(C)(C)c1cc(I)ccc1NC1=CC(=O)N(Cc2ccccc2)C1=O"
+      ],
+      "decompositionReason": "substituent_multi_attachment",
+      "elementDelta": {
+        "C": 17,
+        "I": 1
+      },
+      "example": "ab",
+      "figure": "ajoc.202200383 example 1.png",
+      "sameElementHistogram": false,
+      "side": "reactants",
+      "split": "dev",
+      "templateSmiles": [
+        "*/C=C/C([H])=O",
+        "[1*]c1ccccc1NC1=CC(=O)N([2*])C1=O"
+      ]
+    },
+    {
+      "bucket": "template_concrete_mismatch",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "Ic1ccc(-n2c3c(c(-c4ccccc4)cc2=O)C(=O)N(Cc2ccccc2)C3=O)c(C(C)(C)C)c1"
+      ],
+      "decompositionReason": "substituted_fixed_position",
+      "elementDelta": {
+        "C": 17,
+        "I": 1
+      },
+      "example": "ab",
+      "figure": "ajoc.202200383 example 1.png",
+      "sameElementHistogram": false,
+      "side": "products",
+      "split": "dev",
+      "templateSmiles": [
+        "*c1cc(=O)n(-c2ccccc2[7*])c2c1C(=O)N([2*])C2=O"
+      ]
+    },
+    {
+      "bucket": "ring_closing_rgroup_pair",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "O=CC=Cc1ccccc1",
+        "CC(C)(C)c1cc(-c2ccccc2)ccc1NC1=CC(=O)N(Cc2ccccc2)C1=O"
+      ],
+      "decompositionReason": "substituent_multi_attachment",
+      "elementDelta": {
+        "C": 23
+      },
+      "example": "ac",
+      "figure": "ajoc.202200383 example 1.png",
+      "sameElementHistogram": false,
+      "side": "reactants",
+      "split": "dev",
+      "templateSmiles": [
+        "*/C=C/C([H])=O",
+        "[1*]c1ccccc1NC1=CC(=O)N([2*])C1=O"
+      ]
+    },
+    {
+      "bucket": "template_concrete_mismatch",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "c1ccccc1-c1ccc(-n2c3c(c(-c4ccccc4)cc2=O)C(=O)N(Cc2ccccc2)C3=O)c(C(C)(C)C)c1"
+      ],
+      "decompositionReason": "substituted_fixed_position",
+      "elementDelta": {
+        "C": 23
+      },
+      "example": "ac",
+      "figure": "ajoc.202200383 example 1.png",
+      "sameElementHistogram": false,
+      "side": "products",
+      "split": "dev",
+      "templateSmiles": [
+        "*c1cc(=O)n(-c2ccccc2[7*])c2c1C(=O)N([2*])C2=O"
+      ]
+    },
+    {
+      "bucket": "stereo_tool_bug",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "COC(=O)/C=C",
+        "FC(F)/C(Br)=N/Nc1ccccc1"
+      ],
+      "decompositionReason": "stereo_transfer",
+      "elementDelta": {
+        "C": 1,
+        "O": 1
+      },
+      "example": "a",
+      "figure": "ajoc.202200438 example 3.png",
+      "sameElementHistogram": false,
+      "side": "reactants",
+      "split": "dev",
+      "templateSmiles": [
+        "*C(=O)/C=C/[4*]",
+        "FC(F)/C(Br)=N/Nc1ccccc1"
+      ]
+    },
+    {
+      "bucket": "assembly_mismatch",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "COC(=O)[C@H]1[C@H]C(C(F)F)=NN1c1ccccc1"
+      ],
+      "decompositionReason": "assembled_but_wrong",
+      "elementDelta": {
+        "C": 1,
+        "O": 1
+      },
+      "example": "a",
+      "figure": "ajoc.202200438 example 3.png",
+      "sameElementHistogram": false,
+      "side": "products",
+      "split": "dev",
+      "templateSmiles": [
+        "*C(=O)[C@H]1[C@H]([4*])C(C(F)F)=NN1c1ccccc1"
+      ]
+    },
+    {
+      "bucket": "stereo_tool_bug",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "CCOC(=O)/C=C",
+        "FC(F)/C(Br)=N/Nc1ccccc1"
+      ],
+      "decompositionReason": "stereo_transfer",
+      "elementDelta": {
+        "C": 2,
+        "O": 1
+      },
+      "example": "b",
+      "figure": "ajoc.202200438 example 3.png",
+      "sameElementHistogram": false,
+      "side": "reactants",
+      "split": "dev",
+      "templateSmiles": [
+        "*C(=O)/C=C/[4*]",
+        "FC(F)/C(Br)=N/Nc1ccccc1"
+      ]
+    },
+    {
+      "bucket": "assembly_mismatch",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "CCOC(=O)[C@H]1[C@H]C(C(F)F)=NN1c1ccccc1"
+      ],
+      "decompositionReason": "assembled_but_wrong",
+      "elementDelta": {
+        "C": 2,
+        "O": 1
+      },
+      "example": "b",
+      "figure": "ajoc.202200438 example 3.png",
+      "sameElementHistogram": false,
+      "side": "products",
+      "split": "dev",
+      "templateSmiles": [
+        "*C(=O)[C@H]1[C@H]([4*])C(C(F)F)=NN1c1ccccc1"
+      ]
+    },
+    {
+      "bucket": "stereo_tool_bug",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "COC(=O)/C=C/C",
+        "FC(F)/C(Br)=N/Nc1ccccc1"
+      ],
+      "decompositionReason": "stereo_transfer",
+      "elementDelta": {
+        "C": 2,
+        "O": 1
+      },
+      "example": "c",
+      "figure": "ajoc.202200438 example 3.png",
+      "sameElementHistogram": false,
+      "side": "reactants",
+      "split": "dev",
+      "templateSmiles": [
+        "*C(=O)/C=C/[4*]",
+        "FC(F)/C(Br)=N/Nc1ccccc1"
+      ]
+    },
+    {
+      "bucket": "stereo_tool_bug",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "COC(=O)/C=C/CCC",
+        "FC(F)/C(Br)=N/Nc1ccccc1"
+      ],
+      "decompositionReason": "stereo_transfer",
+      "elementDelta": {
+        "C": 4,
+        "O": 1
+      },
+      "example": "d",
+      "figure": "ajoc.202200438 example 3.png",
+      "sameElementHistogram": false,
+      "side": "reactants",
+      "split": "dev",
+      "templateSmiles": [
+        "*C(=O)/C=C/[4*]",
+        "FC(F)/C(Br)=N/Nc1ccccc1"
+      ]
+    },
+    {
+      "bucket": "stereo_tool_bug",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "COC(=O)/C=C/c1ccccc1",
+        "FC(F)/C(Br)=N/Nc1ccccc1"
+      ],
+      "decompositionReason": "stereo_transfer",
+      "elementDelta": {
+        "C": 7,
+        "O": 1
+      },
+      "example": "e",
+      "figure": "ajoc.202200438 example 3.png",
+      "sameElementHistogram": false,
+      "side": "reactants",
+      "split": "dev",
+      "templateSmiles": [
+        "*C(=O)/C=C/[4*]",
+        "FC(F)/C(Br)=N/Nc1ccccc1"
+      ]
+    },
+    {
+      "bucket": "stereo_tool_bug",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "CCOC(=O)/C=C/c1ccc(C)cc1",
+        "FC(F)/C(Br)=N/Nc1ccccc1"
+      ],
+      "decompositionReason": "stereo_transfer",
+      "elementDelta": {
+        "C": 9,
+        "O": 1
+      },
+      "example": "f",
+      "figure": "ajoc.202200438 example 3.png",
+      "sameElementHistogram": false,
+      "side": "reactants",
+      "split": "dev",
+      "templateSmiles": [
+        "*C(=O)/C=C/[4*]",
+        "FC(F)/C(Br)=N/Nc1ccccc1"
+      ]
+    },
+    {
+      "bucket": "stereo_tool_bug",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "COC(=O)/C=C/c1ccc(Cl)cc1",
+        "FC(F)/C(Br)=N/Nc1ccccc1"
+      ],
+      "decompositionReason": "stereo_transfer",
+      "elementDelta": {
+        "C": 7,
+        "Cl": 1,
+        "O": 1
+      },
+      "example": "g",
+      "figure": "ajoc.202200438 example 3.png",
+      "sameElementHistogram": false,
+      "side": "reactants",
+      "split": "dev",
+      "templateSmiles": [
+        "*C(=O)/C=C/[4*]",
+        "FC(F)/C(Br)=N/Nc1ccccc1"
+      ]
+    },
+    {
+      "bucket": "stereo_tool_bug",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "COC(=O)/C=C/C(=O)OC",
+        "FC(F)/C(Br)=N/Nc1ccccc1"
+      ],
+      "decompositionReason": "stereo_transfer",
+      "elementDelta": {
+        "C": 3,
+        "O": 3
+      },
+      "example": "h",
+      "figure": "ajoc.202200438 example 3.png",
+      "sameElementHistogram": false,
+      "side": "reactants",
+      "split": "dev",
+      "templateSmiles": [
+        "*C(=O)/C=C/[4*]",
+        "FC(F)/C(Br)=N/Nc1ccccc1"
+      ]
+    },
+    {
+      "bucket": "stereo_tool_bug",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "NC(=O)/C=C",
+        "FC(F)/C(Br)=N/Nc1ccccc1"
+      ],
+      "decompositionReason": "stereo_transfer",
+      "elementDelta": {
+        "N": 1
+      },
+      "example": "i",
+      "figure": "ajoc.202200438 example 3.png",
+      "sameElementHistogram": false,
+      "side": "reactants",
+      "split": "dev",
+      "templateSmiles": [
+        "*C(=O)/C=C/[4*]",
+        "FC(F)/C(Br)=N/Nc1ccccc1"
+      ]
+    },
+    {
+      "bucket": "assembly_mismatch",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "NC(=O)[C@H]1[C@H]C(C(F)F)=NN1c1ccccc1"
+      ],
+      "decompositionReason": "assembled_but_wrong",
+      "elementDelta": {
+        "N": 1
+      },
+      "example": "i",
+      "figure": "ajoc.202200438 example 3.png",
+      "sameElementHistogram": false,
+      "side": "products",
+      "split": "dev",
+      "templateSmiles": [
+        "*C(=O)[C@H]1[C@H]([4*])C(C(F)F)=NN1c1ccccc1"
+      ]
+    },
+    {
+      "bucket": "stereo_tool_bug",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "CN(C)C(=O)/C=C",
+        "FC(F)/C(Br)=N/Nc1ccccc1"
+      ],
+      "decompositionReason": "stereo_transfer",
+      "elementDelta": {
+        "C": 2,
+        "N": 1
+      },
+      "example": "j",
+      "figure": "ajoc.202200438 example 3.png",
+      "sameElementHistogram": false,
+      "side": "reactants",
+      "split": "dev",
+      "templateSmiles": [
+        "*C(=O)/C=C/[4*]",
+        "FC(F)/C(Br)=N/Nc1ccccc1"
+      ]
+    },
+    {
+      "bucket": "assembly_mismatch",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "CN(C)C(=O)[C@H]1[C@H]C(C(F)F)=NN1c1ccccc1"
+      ],
+      "decompositionReason": "assembled_but_wrong",
+      "elementDelta": {
+        "C": 2,
+        "N": 1
+      },
+      "example": "j",
+      "figure": "ajoc.202200438 example 3.png",
+      "sameElementHistogram": false,
+      "side": "products",
+      "split": "dev",
+      "templateSmiles": [
+        "*C(=O)[C@H]1[C@H]([4*])C(C(F)F)=NN1c1ccccc1"
+      ]
+    },
+    {
+      "bucket": "stereo_tool_bug",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "c1ccccc1CNC(=O)/C=C",
+        "FC(F)/C(Br)=N/Nc1ccccc1"
+      ],
+      "decompositionReason": "stereo_transfer",
+      "elementDelta": {
+        "C": 7,
+        "N": 1
+      },
+      "example": "k",
+      "figure": "ajoc.202200438 example 3.png",
+      "sameElementHistogram": false,
+      "side": "reactants",
+      "split": "dev",
+      "templateSmiles": [
+        "*C(=O)/C=C/[4*]",
+        "FC(F)/C(Br)=N/Nc1ccccc1"
+      ]
+    },
+    {
+      "bucket": "assembly_mismatch",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "c1ccccc1CNC(=O)[C@H]1[C@H]C(C(F)F)=NN1c1ccccc1"
+      ],
+      "decompositionReason": "assembled_but_wrong",
+      "elementDelta": {
+        "C": 7,
+        "N": 1
+      },
+      "example": "k",
+      "figure": "ajoc.202200438 example 3.png",
+      "sameElementHistogram": false,
+      "side": "products",
+      "split": "dev",
+      "templateSmiles": [
+        "*C(=O)[C@H]1[C@H]([4*])C(C(F)F)=NN1c1ccccc1"
+      ]
+    },
+    {
+      "bucket": "stereo_tool_bug",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "c1ccccc1-NC(=O)/C=C",
+        "FC(F)/C(Br)=N/Nc1ccccc1"
+      ],
+      "decompositionReason": "stereo_transfer",
+      "elementDelta": {
+        "C": 6,
+        "N": 1
+      },
+      "example": "l",
+      "figure": "ajoc.202200438 example 3.png",
+      "sameElementHistogram": false,
+      "side": "reactants",
+      "split": "dev",
+      "templateSmiles": [
+        "*C(=O)/C=C/[4*]",
+        "FC(F)/C(Br)=N/Nc1ccccc1"
+      ]
+    },
+    {
+      "bucket": "assembly_mismatch",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "c1ccccc1-NC(=O)[C@H]1[C@H]C(C(F)F)=NN1c1ccccc1"
+      ],
+      "decompositionReason": "assembled_but_wrong",
+      "elementDelta": {
+        "C": 6,
+        "N": 1
+      },
+      "example": "l",
+      "figure": "ajoc.202200438 example 3.png",
+      "sameElementHistogram": false,
+      "side": "products",
+      "split": "dev",
+      "templateSmiles": [
+        "*C(=O)[C@H]1[C@H]([4*])C(C(F)F)=NN1c1ccccc1"
+      ]
+    },
+    {
+      "bucket": "stereo_tool_bug",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "NC(=O)/C=C/c1ccccc1",
+        "FC(F)/C(Br)=N/Nc1ccccc1"
+      ],
+      "decompositionReason": "stereo_transfer",
+      "elementDelta": {
+        "C": 6,
+        "N": 1
+      },
+      "example": "n",
+      "figure": "ajoc.202200438 example 3.png",
+      "sameElementHistogram": false,
+      "side": "reactants",
+      "split": "dev",
+      "templateSmiles": [
+        "*C(=O)/C=C/[4*]",
+        "FC(F)/C(Br)=N/Nc1ccccc1"
+      ]
+    },
+    {
+      "bucket": "template_concrete_mismatch",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "C=C(c1ccccc1)C1(O[Si](C)(C)C)COC1",
+        "O=S(=O)(NS(=O)(=O)c1ccccc1)c1ccccc1"
+      ],
+      "decompositionReason": "no_core_match",
+      "elementDelta": {
+        "C": 11,
+        "O": 3,
+        "S": 1
+      },
+      "example": "l",
+      "figure": "ajoc.202200531 example 1.png",
+      "sameElementHistogram": false,
+      "side": "reactants",
+      "split": "dev",
+      "templateSmiles": [
+        "*C(=C)C1(O[Si](C)(C)C)CCC1",
+        "[1*]NS(=O)(=O)c1ccccc1"
+      ]
+    },
+    {
+      "bucket": "template_concrete_mismatch",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "O=C1COCC1(CN(S(=O)(=O)c1ccccc1)S(=O)(=O)c1ccccc1)c1ccccc1"
+      ],
+      "decompositionReason": "no_core_match",
+      "elementDelta": {
+        "C": 11,
+        "O": 3,
+        "S": 1
+      },
+      "example": "l",
+      "figure": "ajoc.202200531 example 1.png",
+      "sameElementHistogram": false,
+      "side": "products",
+      "split": "dev",
+      "templateSmiles": [
+        "*C1(CN([1*])S(=O)(=O)c2ccccc2)CCCC1=O"
+      ]
+    },
+    {
+      "bucket": "template_concrete_mismatch",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "O=C1CCCC1(CN([SH](=O)=O)S(=O)(=O)c1ccc(Br)cc1)c1ccccc1"
+      ],
+      "decompositionReason": "substituted_fixed_position",
+      "elementDelta": {
+        "Br": 1,
+        "C": 6,
+        "O": 2,
+        "S": 1
+      },
+      "example": "m",
+      "figure": "ajoc.202200531 example 1.png",
+      "sameElementHistogram": false,
+      "side": "products",
+      "split": "dev",
+      "templateSmiles": [
+        "*C1(CN([1*])S(=O)(=O)c2ccccc2)CCCC1=O"
+      ]
+    },
+    {
+      "bucket": "template_concrete_mismatch",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "O=C1CCCC1(CN([SH](=O)=O)S(=O)(=O)c1ccc([N+](=O)[O-])cc1)c1ccccc1"
+      ],
+      "decompositionReason": "substituted_fixed_position",
+      "elementDelta": {
+        "C": 6,
+        "N": 1,
+        "O": 4,
+        "S": 1
+      },
+      "example": "n",
+      "figure": "ajoc.202200531 example 1.png",
+      "sameElementHistogram": false,
+      "side": "products",
+      "split": "dev",
+      "templateSmiles": [
+        "*C1(CN([1*])S(=O)(=O)c2ccccc2)CCCC1=O"
+      ]
+    },
+    {
+      "bucket": "template_concrete_mismatch",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "COc1ccc(-c2c(F)c(F)c(-c3cc4sccc4c(=O)[nH]3)c3nsnc23)cc1"
+      ],
+      "decompositionReason": "no_core_match",
+      "elementDelta": {
+        "C": -2,
+        "S": 1
+      },
+      "example": "f",
+      "figure": "ajoc.202200603 example 1.png",
+      "sameElementHistogram": false,
+      "side": "reactants",
+      "split": "test",
+      "templateSmiles": [
+        "*c1ccc2c(=O)n([H])c(-c3c(F)c(F)c(-c4ccc(OC)cc4)c4nsnc34)cc2c1"
+      ]
+    },
+    {
+      "bucket": "template_concrete_mismatch",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "COc1ccc(-c2c(F)c(F)c(-c3cc4sccc4c(OS(=O)(=O)C(F)(F)F)n3)c3nsnc23)cc1"
+      ],
+      "decompositionReason": "no_core_match",
+      "elementDelta": {
+        "C": -2,
+        "S": 1
+      },
+      "example": "f",
+      "figure": "ajoc.202200603 example 1.png",
+      "sameElementHistogram": false,
+      "side": "products",
+      "split": "test",
+      "templateSmiles": [
+        "*c1ccc2c(OS(=O)(=O)C(F)(F)F)nc(-c3c(F)c(F)c(-c4ccc(OC)cc4)c4nsnc34)cc2c1"
+      ]
+    },
+    {
+      "bucket": "template_concrete_mismatch",
+      "chargeDelta": 0,
+      "concreteSmiles": [
+        "C=C[C@@H]1CN(S(=O)(=O)c2ccc(C)cc2)C=C1[C@H]"
+      ],
+      "decompositionReason": "no_core_match",
+      "elementDelta": {},
+      "example": "a",
+      "figure": "ajoc.202300468 example 1.png",
+      "sameElementHistogram": true,
+      "side": "products",
+      "split": "dev",
+      "templateSmiles": [
+        "[1*][C@@H]C1=CN(S(=O)(=O)c2ccc(C)cc2)C[C@@H]1C([2*])=C"
+      ]
+    }
+  ],
+  "generatedAt": "2026-12-04T11:03:39.631167Z",
+  "method": "every side that the exhaustive attachment-graph decomposition cannot represent is classified by the decomposition reason; the element histogram and total formal charge of the template side and the annotated concrete side are recorded as evidence.  A different element histogram proves the annotation pairs two different molecules; an identical histogram with a representational limit means the Markush form itself is not expressible as independent one-bond substituents.",
+  "schema": "chemex.v016.reference-inconsistency/2"
+}

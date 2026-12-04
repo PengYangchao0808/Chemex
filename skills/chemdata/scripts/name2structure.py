@@ -18,6 +18,7 @@ CLI:
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -30,13 +31,16 @@ from typing import Any
 from rdkit import Chem, RDLogger
 from rdkit.Chem import rdMolDescriptors
 
-from _common import ChemDataError, main, parse_argv, read_text, require_option
+from _common import TOOL_VERSION, ChemDataError, main, parse_argv, read_text, require_option
+from cache import get as cache_get
+from cache import put as cache_put
 from rgroup import _canonical, _mol
 
 RDLogger.DisableLog("rdApp.*")
 
 TOOL = "name2structure"
 SUBCOMMANDS = ("resolve", "batch", "compare")
+CACHE_NAMESPACE = "name2structure"
 
 _OPSIN_TIMEOUT_SECONDS = 180
 _ERROR_EXCERPT = 300
@@ -203,14 +207,57 @@ def _interpret(name: str, smiles: str, stderr: str) -> dict[str, Any]:
 
 
 def _ensure(names: list[str]) -> dict[str, dict[str, Any]]:
-    """Resolve every normalised name not yet cached, then return cache hits."""
+    """Resolve every normalised name not yet cached, then return cache hits.
+
+    Two cache layers are used: the per-process ``_CACHE`` (free) and the shared
+    deterministic disk cache in ``cache.py`` keyed on the normalised name and the
+    OPSIN jar digest.  The jar digest in the version string means a different OPSIN
+    build cannot silently reuse an older parse.
+    """
     pending = sorted({name for name in names if name not in _CACHE})
-    if pending:
-        raw = _run_opsin(pending)
+    if not pending:
+        return {name: _CACHE[name] for name in names}
+    version = _algorithm_version()
+    misses: list[str] = []
+    for name in pending:
+        try:
+            value = cache_get(CACHE_NAMESPACE, version, name)
+        except Exception:  # noqa: BLE001 - cache must never break name resolution
+            value = None
+        if isinstance(value, dict):
+            _CACHE[name] = value
+        else:
+            misses.append(name)
+    if misses:
+        raw = _run_opsin(misses)
         stderr = raw["stderr"]
-        for name in pending:
-            _CACHE[name] = _interpret(name, raw["smiles"].get(name, ""), stderr)
+        for name in misses:
+            payload = _interpret(name, raw["smiles"].get(name, ""), stderr)
+            _CACHE[name] = payload
+            try:
+                cache_put(CACHE_NAMESPACE, version, name, payload)
+            except Exception:  # noqa: BLE001 - a cache failure must not lose the result
+                pass
     return {name: _CACHE[name] for name in names}
+
+
+_JAR_DIGEST: str | None = None
+
+
+def _algorithm_version() -> str:
+    """Cache version: tool version + the OPSIN jar digest (the parser implementation)."""
+    global _JAR_DIGEST
+    jar = _jar_path()
+    if _JAR_DIGEST is None:
+        try:
+            _JAR_DIGEST = hashlib.sha256(jar.read_bytes()).hexdigest()[:16]
+        except OSError as exc:
+            raise ChemDataError(
+                "provider_not_configured",
+                f"cannot read OPSIN jar {jar}: {exc}",
+                hint="set CHEMEX_OPSIN_JAR to a readable opsin-cli.jar",
+            ) from exc
+    return f"{TOOL_VERSION}+opsin:{_JAR_DIGEST}"
 
 
 # ---------------------------------------------------------------------------

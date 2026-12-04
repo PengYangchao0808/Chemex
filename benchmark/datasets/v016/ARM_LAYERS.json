@@ -1,0 +1,48 @@
+{
+  "schema": "chemex.v016.arm-layers/1",
+  "base": "v015-frozen",
+  "frozenBy": "lead",
+  "frozenReason": "the V0.1.6 component arms E01-E03 are DELIBERATELY not materialised; see decision below",
+  "layers": {},
+  "decision": {
+    "status": "not_materialised",
+    "scope": ["E01", "E02", "E03"],
+    "why": [
+      "A reconstruction-only layer and a document-index-only layer must both replace src/tools.js: the host tool registration is one file, and a layer manifest requires file-disjoint layers, so at most one of E01/E02 could carry the registration. An arm without the registration cannot call the new subcommands at all, so it would measure a capability the agent cannot reach.",
+      "The skill body (skills/chemdata/SKILL.md) is the only place that tells the agent to build the index first and to hand attachment-marked fragments to the reconstruction tool. SKILL.md is E03's deliverable, so an E01/E02 arm built from the frozen V0.1.5 skill would not use its own component, and an E01/E02 arm with the V0.1.6 skill would already contain E03.",
+      "The frozen V0.1.5 baseline files are 30 files and the integrated tree is 36; a layer can only add/replace files visible to the toolset fingerprint, and a partially layered tree is not a state any release ever had, so its numbers would not be attributable to one component.",
+      "The brief allows zero-token Oracle screening for E01 and small paired dev tests for E02/E03; that is what V0.1.6 reports instead of three extra model arms."
+    ],
+    "surrogates": {
+      "E01_reconstruction": [
+        "benchmark/reports/v016/RECONSTRUCTION_ORACLE_REPORT.json - zero-token R10-R13 audit on 777 dev + 230 held-out reactions",
+        "benchmark/reports/v016/RECONSTRUCTION_ERROR_TAXONOMY.jsonl - per-instance failure taxonomy",
+        "benchmark/reports/v016/REFERENCE_INCONSISTENCIES.json - what is a reference error rather than a tool error",
+        "v016-recon-dev-E04 model run on 6 dev figures versus the V0.1.5-era reconstruction-dev lineage (declared)"
+      ],
+      "E02_document_index": [
+        "benchmark/reports/v016/DOCUMENT_INDEX_EVAL.json - deterministic index build/lookup/coverage over all 19 papers",
+        "v016-doc-dev-E04 model run on 2 dev papers: recall, evidence support and tokens versus the declared V0.1.5 doc-dev lineage",
+        "v016-doc-blind-E00 vs v016-doc-blind-E04 on 2 blind papers"
+      ],
+      "E03_cache_converged_skill": [
+        "benchmark/reports/v016/TOKEN_ATTRIBUTION_REPORT.json - measured per-run token accounting",
+        "benchmark/reports/v016/CACHE_BENCH.json - cold vs warm deterministic-tool latency",
+        "v016-fig-dev-E04 and v016-fig-blind-* token counts versus the declared V0.1.5 figure lineage"
+      ]
+    }
+  },
+  "runsExecuted": {
+    "E00": [
+      "v016-fig-blind-E00",
+      "v016-doc-blind-E00"
+    ],
+    "E04": [
+      "v016-fig-blind-E04",
+      "v016-doc-blind-E04",
+      "v016-recon-dev-E04",
+      "v016-fig-dev-E04",
+      "v016-doc-dev-E04"
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "byTrack": {
+    "doc": 8,
+    "recon": 8
+  },
+  "generatedAt": "2026-12-04T13:00:25.471582Z",
+  "protocolFile": "benchmark/reports/v016/human_audit/HUMAN_AUDIT_PROTOCOL.md",
+  "rows": 16,
+  "sampleFile": "benchmark/reports/v016/human_audit/HUMAN_AUDIT_SAMPLE.jsonl",
+  "schema": "chemex.v016.human-audit-package/1",
+  "status": "prepared_not_performed",
+  "vrph": {
+    "measured": false,
+    "mode": "modelled"
+  }
+}

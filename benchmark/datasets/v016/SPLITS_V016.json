@@ -1,0 +1,1329 @@
+{
+  "archivePapers": [
+    "acs.joc.2c00176.pdf",
+    "acs.joc.2c02738.pdf",
+    "acs.joc.3c00062.pdf",
+    "acs.joc.3c00067.pdf",
+    "acs.joc.3c00690.pdf",
+    "acs.joc.3c00760.pdf",
+    "acs.joc.3c00766.pdf",
+    "acs.joc.3c00972.pdf",
+    "acs.joc.3c00976.pdf",
+    "acs.joc.3c00999.pdf",
+    "acs.joc.3c01171.pdf",
+    "acs.joc.3c01355.pdf",
+    "acs.joc.3c01427.pdf",
+    "acs.orglett.2c02717.pdf",
+    "acs.orglett.2c03765.pdf",
+    "acs.orglett.2c03800.pdf",
+    "acs.orglett.2c03811.pdf",
+    "acs.orglett.2c03900.pdf",
+    "acs.orglett.3c01437.pdf"
+  ],
+  "checks": {
+    "allDocumentPdfsExist": true,
+    "allFigureImagesExist": true,
+    "allReconDiagramsExist": true,
+    "blindInputPathsDisjointFromAllV015InputPaths": true,
+    "documentBlindPapersNotInV015DocTasks": true,
+    "documentBlindPapersNotV015DevOrTestPapers": true,
+    "documentDevBlindDisjoint": true,
+    "documentPartitionCoversArchiveExactlyOnce": true,
+    "documentTaskPapersMatchRoleLists": true,
+    "figureBlindFiguresNewInV016": true,
+    "figureBlindNotV015FigureOrReconInput": true,
+    "figureDevBlindFigureDisjoint": true,
+    "figureDevBlindPaperDisjoint": true,
+    "figureDevKeepsTwelveV015Figures": true,
+    "historicalRegressionDocumentSetIsV015DocTest": true,
+    "newFigureDevFiguresNotV015FigureInputs": true,
+    "promptsImportedNotForked": true,
+    "reconDevBlindFigureDisjoint": true,
+    "reconHeldOutFiguresAbsentFromAnyReconDevTask": true,
+    "reconHeldOutOverlapWithOtherDevTracksDisclosed": true,
+    "reconSplitConsumedReadOnly": true,
+    "reconTaskFigureSetsEqualFrozenSplit": true,
+    "taskIdsUnique": true
+  },
+  "disclosures": [
+    "One inherited V0.1.5 figure-dev figure is also an OpenChemIE algorithm held-out figure: ['acs.joc.3c01355 example 1.png']. It stays in figure dev because the V0.1.6 composition requires the 12 inherited figures; it is NOT used by a reconstruction dev task, and no reconstruction annotation of it is read by this builder.",
+    "Two of the three new document-dev papers (acs.joc.3c00062, acs.joc.3c00690) were in the V0.1.5 development paper pool (never blind); the third (acs.joc.3c00067) was never used by any V0.1.5 task. This was the only assignment that keeps all eight document-blind papers completely unused by any V0.1.5 task.",
+    "Five of the 18 new figure-dev figures are linked OpenChemIE figures of document-dev papers; three of them (acs.joc.3c00062 examples 1-3) were also inputs to V0.1.5 reconstruction-dev tasks. Development recycling is intentional; no blind input is recycled.",
+    "The figure blind set contains research/review figures only, matching the composition of the V0.1.5 figure test set, so the figure metric stays historically comparable.",
+    "Blind figure task metadata deliberately omits the per-figure reaction count; the count is recorded only in this registry for composition reporting."
+  ],
+  "document": {
+    "blindPapers": [
+      "acs.joc.3c00760.pdf",
+      "acs.joc.3c00766.pdf",
+      "acs.joc.3c00972.pdf",
+      "acs.joc.3c01171.pdf",
+      "acs.orglett.2c02717.pdf",
+      "acs.orglett.2c03800.pdf",
+      "acs.orglett.2c03811.pdf",
+      "acs.orglett.2c03900.pdf"
+    ],
+    "counts": {
+      "blind": 8,
+      "dev": 5,
+      "historical": 6
+    },
+    "devPapers": [
+      "acs.joc.2c00176.pdf",
+      "acs.joc.3c01355.pdf",
+      "acs.joc.3c00690.pdf",
+      "acs.joc.3c00062.pdf",
+      "acs.joc.3c00067.pdf"
+    ],
+    "historicalRegressionPapers": [
+      "acs.orglett.2c03765.pdf",
+      "acs.joc.3c00999.pdf",
+      "acs.joc.3c00976.pdf",
+      "acs.joc.3c01427.pdf",
+      "acs.orglett.3c01437.pdf",
+      "acs.joc.2c02738.pdf"
+    ],
+    "v015DocDevPapers": [
+      "acs.joc.2c00176.pdf",
+      "acs.joc.3c01355.pdf"
+    ],
+    "v015DocTestPapers": [
+      "acs.orglett.2c03765.pdf",
+      "acs.joc.3c00999.pdf"
+    ]
+  },
+  "figure": {
+    "blind": [
+      {
+        "figureName": "SCI02_01.png",
+        "gtReactions": 16,
+        "origin": "v016-new",
+        "paper": "SCI02_01.pdf",
+        "subset": "research",
+        "taskId": "v016-fig-blind-01"
+      },
+      {
+        "figureName": "243_image_2_1.png",
+        "gtReactions": 12,
+        "origin": "v016-new",
+        "paper": "243_image_2_1.pdf",
+        "subset": "research",
+        "taskId": "v016-fig-blind-02"
+      },
+      {
+        "figureName": "170_image_1_1.png",
+        "gtReactions": 15,
+        "origin": "v016-new",
+        "paper": "170_image_1_1.pdf",
+        "subset": "research",
+        "taskId": "v016-fig-blind-03"
+      },
+      {
+        "figureName": "24101_image_3_2.png",
+        "gtReactions": 11,
+        "origin": "v016-new",
+        "paper": "24101_image_3_2.pdf",
+        "subset": "research",
+        "taskId": "v016-fig-blind-04"
+      },
+      {
+        "figureName": "24102_image_2_1.png",
+        "gtReactions": 12,
+        "origin": "v016-new",
+        "paper": "24102_image_2_1.pdf",
+        "subset": "research",
+        "taskId": "v016-fig-blind-05"
+      },
+      {
+        "figureName": "18507_image_3_1.png",
+        "gtReactions": 23,
+        "origin": "v016-new",
+        "paper": "18507_image_3_1.pdf",
+        "subset": "research",
+        "taskId": "v016-fig-blind-06"
+      },
+      {
+        "figureName": "18504_image_1_1.png",
+        "gtReactions": 13,
+        "origin": "v016-new",
+        "paper": "18504_image_1_1.pdf",
+        "subset": "research",
+        "taskId": "v016-fig-blind-07"
+      },
+      {
+        "figureName": "ACScat_2020.pdf_page003_picture_01_s0.93.png",
+        "gtReactions": 8,
+        "origin": "v016-new",
+        "paper": "ACScat_2020.pdf_page003_picture_01_s0.93.pdf",
+        "subset": "research",
+        "taskId": "v016-fig-blind-08"
+      },
+      {
+        "figureName": "203_image_3_1.png",
+        "gtReactions": 5,
+        "origin": "v016-new",
+        "paper": "203_image_3_1.pdf",
+        "subset": "research",
+        "taskId": "v016-fig-blind-09"
+      },
+      {
+        "figureName": "18804_image_2_2.png",
+        "gtReactions": 13,
+        "origin": "v016-new",
+        "paper": "18804_image_2_2.pdf",
+        "subset": "research",
+        "taskId": "v016-fig-blind-10"
+      },
+      {
+        "figureName": "18804_image_2_1.png",
+        "gtReactions": 9,
+        "origin": "v016-new",
+        "paper": "18804_image_2_1.pdf",
+        "subset": "research",
+        "taskId": "v016-fig-blind-11"
+      },
+      {
+        "figureName": "244_image_4_2.png",
+        "gtReactions": 13,
+        "origin": "v016-new",
+        "paper": "244_image_4_2.pdf",
+        "subset": "research",
+        "taskId": "v016-fig-blind-12"
+      },
+      {
+        "figureName": "252_image_2_2.png",
+        "gtReactions": 12,
+        "origin": "v016-new",
+        "paper": "252_image_2_2.pdf",
+        "subset": "research",
+        "taskId": "v016-fig-blind-13"
+      },
+      {
+        "figureName": "CEJ_2016.pdf_page002_table_02_s0.91.png",
+        "gtReactions": 14,
+        "origin": "v016-new",
+        "paper": "CEJ_2016.pdf_page002_table_02_s0.91.pdf",
+        "subset": "research",
+        "taskId": "v016-fig-blind-14"
+      },
+      {
+        "figureName": "18603_image_4_1.png",
+        "gtReactions": 8,
+        "origin": "v016-new",
+        "paper": "18603_image_4_1.pdf",
+        "subset": "research",
+        "taskId": "v016-fig-blind-15"
+      },
+      {
+        "figureName": "18507_image_2_2.png",
+        "gtReactions": 17,
+        "origin": "v016-new",
+        "paper": "18507_image_2_2.pdf",
+        "subset": "research",
+        "taskId": "v016-fig-blind-16"
+      },
+      {
+        "figureName": "NC03_01.png",
+        "gtReactions": 13,
+        "origin": "v016-new",
+        "paper": "NC03_01.pdf",
+        "subset": "research",
+        "taskId": "v016-fig-blind-17"
+      },
+      {
+        "figureName": "11-2_oc.png",
+        "gtReactions": 5,
+        "origin": "v016-new",
+        "paper": "11-2_oc.pdf",
+        "subset": "research",
+        "taskId": "v016-fig-blind-18"
+      },
+      {
+        "figureName": "244_image_6_2.png",
+        "gtReactions": 9,
+        "origin": "v016-new",
+        "paper": "244_image_6_2.pdf",
+        "subset": "research",
+        "taskId": "v016-fig-blind-19"
+      },
+      {
+        "figureName": "NATURE02_01.png",
+        "gtReactions": 10,
+        "origin": "v016-new",
+        "paper": "NATURE02_01.pdf",
+        "subset": "research",
+        "taskId": "v016-fig-blind-20"
+      },
+      {
+        "figureName": "NATURE01_01.png",
+        "gtReactions": 8,
+        "origin": "v016-new",
+        "paper": "NATURE01_01.pdf",
+        "subset": "research",
+        "taskId": "v016-fig-blind-21"
+      },
+      {
+        "figureName": "150_image_4_1.png",
+        "gtReactions": 18,
+        "origin": "v016-new",
+        "paper": "150_image_4_1.pdf",
+        "subset": "research",
+        "taskId": "v016-fig-blind-22"
+      },
+      {
+        "figureName": "231_image_2_2.png",
+        "gtReactions": 12,
+        "origin": "v016-new",
+        "paper": "231_image_2_2.pdf",
+        "subset": "research",
+        "taskId": "v016-fig-blind-23"
+      },
+      {
+        "figureName": "250_image_2_1.png",
+        "gtReactions": 16,
+        "origin": "v016-new",
+        "paper": "250_image_2_1.pdf",
+        "subset": "research",
+        "taskId": "v016-fig-blind-24"
+      },
+      {
+        "figureName": "CHEM03_02.png",
+        "gtReactions": 14,
+        "origin": "v016-new",
+        "paper": "CHEM03_02.pdf",
+        "subset": "research",
+        "taskId": "v016-fig-blind-25"
+      },
+      {
+        "figureName": "75_image_2_3.png",
+        "gtReactions": 8,
+        "origin": "v016-new",
+        "paper": "75_image_2_3.pdf",
+        "subset": "research",
+        "taskId": "v016-fig-blind-26"
+      },
+      {
+        "figureName": "GC_2015.pdf_page007_picture_02_s0.76.png",
+        "gtReactions": 5,
+        "origin": "v016-new",
+        "paper": "GC_2015.pdf_page007_picture_02_s0.76.pdf",
+        "subset": "research",
+        "taskId": "v016-fig-blind-27"
+      },
+      {
+        "figureName": "159_image_12_1.png",
+        "gtReactions": 9,
+        "origin": "v016-new",
+        "paper": "159_image_12_1.pdf",
+        "subset": "research",
+        "taskId": "v016-fig-blind-28"
+      },
+      {
+        "figureName": "159_image_13_1.png",
+        "gtReactions": 21,
+        "origin": "v016-new",
+        "paper": "159_image_13_1.pdf",
+        "subset": "research",
+        "taskId": "v016-fig-blind-29"
+      },
+      {
+        "figureName": "11802_image_2_1.png",
+        "gtReactions": 6,
+        "origin": "v016-new",
+        "paper": "11802_image_2_1.pdf",
+        "subset": "research",
+        "taskId": "v016-fig-blind-30"
+      },
+      {
+        "figureName": "293.jpg",
+        "gtReactions": 7,
+        "origin": "v016-new",
+        "paper": "293.pdf",
+        "subset": "review",
+        "taskId": "v016-fig-blind-31"
+      },
+      {
+        "figureName": "298.jpg",
+        "gtReactions": 7,
+        "origin": "v016-new",
+        "paper": "298.pdf",
+        "subset": "review",
+        "taskId": "v016-fig-blind-32"
+      },
+      {
+        "figureName": "267.jpg",
+        "gtReactions": 7,
+        "origin": "v016-new",
+        "paper": "267.pdf",
+        "subset": "review",
+        "taskId": "v016-fig-blind-33"
+      },
+      {
+        "figureName": "146.jpg",
+        "gtReactions": 4,
+        "origin": "v016-new",
+        "paper": "146.pdf",
+        "subset": "review",
+        "taskId": "v016-fig-blind-34"
+      },
+      {
+        "figureName": "193.jpg",
+        "gtReactions": 6,
+        "origin": "v016-new",
+        "paper": "193.pdf",
+        "subset": "review",
+        "taskId": "v016-fig-blind-35"
+      },
+      {
+        "figureName": "332.jpg",
+        "gtReactions": 7,
+        "origin": "v016-new",
+        "paper": "332.pdf",
+        "subset": "review",
+        "taskId": "v016-fig-blind-36"
+      },
+      {
+        "figureName": "156.jpg",
+        "gtReactions": 7,
+        "origin": "v016-new",
+        "paper": "156.pdf",
+        "subset": "review",
+        "taskId": "v016-fig-blind-37"
+      },
+      {
+        "figureName": "168.jpg",
+        "gtReactions": 5,
+        "origin": "v016-new",
+        "paper": "168.pdf",
+        "subset": "review",
+        "taskId": "v016-fig-blind-38"
+      },
+      {
+        "figureName": "170.jpg",
+        "gtReactions": 4,
+        "origin": "v016-new",
+        "paper": "170.pdf",
+        "subset": "review",
+        "taskId": "v016-fig-blind-39"
+      },
+      {
+        "figureName": "253.jpg",
+        "gtReactions": 9,
+        "origin": "v016-new",
+        "paper": "253.pdf",
+        "subset": "review",
+        "taskId": "v016-fig-blind-40"
+      },
+      {
+        "figureName": "184.jpg",
+        "gtReactions": 4,
+        "origin": "v016-new",
+        "paper": "184.pdf",
+        "subset": "review",
+        "taskId": "v016-fig-blind-41"
+      },
+      {
+        "figureName": "300.jpg",
+        "gtReactions": 4,
+        "origin": "v016-new",
+        "paper": "300.pdf",
+        "subset": "review",
+        "taskId": "v016-fig-blind-42"
+      },
+      {
+        "figureName": "302.jpg",
+        "gtReactions": 7,
+        "origin": "v016-new",
+        "paper": "302.pdf",
+        "subset": "review",
+        "taskId": "v016-fig-blind-43"
+      },
+      {
+        "figureName": "250.jpg",
+        "gtReactions": 7,
+        "origin": "v016-new",
+        "paper": "250.pdf",
+        "subset": "review",
+        "taskId": "v016-fig-blind-44"
+      },
+      {
+        "figureName": "172.jpg",
+        "gtReactions": 4,
+        "origin": "v016-new",
+        "paper": "172.pdf",
+        "subset": "review",
+        "taskId": "v016-fig-blind-45"
+      },
+      {
+        "figureName": "244.jpg",
+        "gtReactions": 4,
+        "origin": "v016-new",
+        "paper": "244.pdf",
+        "subset": "review",
+        "taskId": "v016-fig-blind-46"
+      },
+      {
+        "figureName": "316.jpg",
+        "gtReactions": 6,
+        "origin": "v016-new",
+        "paper": "316.pdf",
+        "subset": "review",
+        "taskId": "v016-fig-blind-47"
+      },
+      {
+        "figureName": "212.jpg",
+        "gtReactions": 7,
+        "origin": "v016-new",
+        "paper": "212.pdf",
+        "subset": "review",
+        "taskId": "v016-fig-blind-48"
+      },
+      {
+        "figureName": "99.jpg",
+        "gtReactions": 7,
+        "origin": "v016-new",
+        "paper": "99.pdf",
+        "subset": "review",
+        "taskId": "v016-fig-blind-49"
+      },
+      {
+        "figureName": "104-1.jpg",
+        "gtReactions": 4,
+        "origin": "v016-new",
+        "paper": "104-1.pdf",
+        "subset": "review",
+        "taskId": "v016-fig-blind-50"
+      },
+      {
+        "figureName": "118.jpg",
+        "gtReactions": 5,
+        "origin": "v016-new",
+        "paper": "118.pdf",
+        "subset": "review",
+        "taskId": "v016-fig-blind-51"
+      },
+      {
+        "figureName": "157.jpg",
+        "gtReactions": 4,
+        "origin": "v016-new",
+        "paper": "157.pdf",
+        "subset": "review",
+        "taskId": "v016-fig-blind-52"
+      },
+      {
+        "figureName": "281.jpg",
+        "gtReactions": 6,
+        "origin": "v016-new",
+        "paper": "281.pdf",
+        "subset": "review",
+        "taskId": "v016-fig-blind-53"
+      },
+      {
+        "figureName": "233.jpg",
+        "gtReactions": 7,
+        "origin": "v016-new",
+        "paper": "233.pdf",
+        "subset": "review",
+        "taskId": "v016-fig-blind-54"
+      },
+      {
+        "figureName": "154.jpg",
+        "gtReactions": 4,
+        "origin": "v016-new",
+        "paper": "154.pdf",
+        "subset": "review",
+        "taskId": "v016-fig-blind-55"
+      },
+      {
+        "figureName": "179.jpg",
+        "gtReactions": 5,
+        "origin": "v016-new",
+        "paper": "179.pdf",
+        "subset": "review",
+        "taskId": "v016-fig-blind-56"
+      },
+      {
+        "figureName": "336.jpg",
+        "gtReactions": 7,
+        "origin": "v016-new",
+        "paper": "336.pdf",
+        "subset": "review",
+        "taskId": "v016-fig-blind-57"
+      },
+      {
+        "figureName": "166.jpg",
+        "gtReactions": 5,
+        "origin": "v016-new",
+        "paper": "166.pdf",
+        "subset": "review",
+        "taskId": "v016-fig-blind-58"
+      },
+      {
+        "figureName": "309.jpg",
+        "gtReactions": 7,
+        "origin": "v016-new",
+        "paper": "309.pdf",
+        "subset": "review",
+        "taskId": "v016-fig-blind-59"
+      },
+      {
+        "figureName": "164.jpg",
+        "gtReactions": 4,
+        "origin": "v016-new",
+        "paper": "164.pdf",
+        "subset": "review",
+        "taskId": "v016-fig-blind-60"
+      }
+    ],
+    "counts": {
+      "blind": 60,
+      "blindReactions": 526,
+      "dev": 30,
+      "devReactions": 324,
+      "remainingForFuture": 234,
+      "repositoryFigures": 324
+    },
+    "dev": [
+      {
+        "figureName": "125_image_3_1.png",
+        "gtReactions": 10,
+        "origin": "v015-fig-dev",
+        "paper": "125_image_3_1.pdf",
+        "subset": "research",
+        "taskId": "v016-fig-dev-01"
+      },
+      {
+        "figureName": "152_image_3_1.png",
+        "gtReactions": 13,
+        "origin": "v015-fig-dev",
+        "paper": "152_image_3_1.pdf",
+        "subset": "research",
+        "taskId": "v016-fig-dev-02"
+      },
+      {
+        "figureName": "CHEM02_01.png",
+        "gtReactions": 7,
+        "origin": "v015-fig-dev",
+        "paper": "CHEM02_01.pdf",
+        "subset": "research",
+        "taskId": "v016-fig-dev-03"
+      },
+      {
+        "figureName": "SA01_02.png",
+        "gtReactions": 7,
+        "origin": "v015-fig-dev",
+        "paper": "SA01_02.pdf",
+        "subset": "research",
+        "taskId": "v016-fig-dev-04"
+      },
+      {
+        "figureName": "147.jpg",
+        "gtReactions": 4,
+        "origin": "v015-fig-dev",
+        "paper": "147.pdf",
+        "subset": "review",
+        "taskId": "v016-fig-dev-05"
+      },
+      {
+        "figureName": "206.jpg",
+        "gtReactions": 7,
+        "origin": "v015-fig-dev",
+        "paper": "206.pdf",
+        "subset": "review",
+        "taskId": "v016-fig-dev-06"
+      },
+      {
+        "figureName": "289.png",
+        "gtReactions": 4,
+        "origin": "v015-fig-dev",
+        "paper": "289.pdf",
+        "subset": "review",
+        "taskId": "v016-fig-dev-07"
+      },
+      {
+        "figureName": "299.jpg",
+        "gtReactions": 4,
+        "origin": "v015-fig-dev",
+        "paper": "299.pdf",
+        "subset": "review",
+        "taskId": "v016-fig-dev-08"
+      },
+      {
+        "figureName": "acs.joc.2c00176 example 1.png",
+        "gtReactions": 25,
+        "origin": "v015-fig-dev",
+        "paper": "acs.joc.2c00176.pdf",
+        "subset": "openchemie",
+        "taskId": "v016-fig-dev-09"
+      },
+      {
+        "figureName": "acs.joc.2c00176 example 2.png",
+        "gtReactions": 9,
+        "origin": "v015-fig-dev",
+        "paper": "acs.joc.2c00176.pdf",
+        "subset": "openchemie",
+        "taskId": "v016-fig-dev-10"
+      },
+      {
+        "figureName": "acs.joc.2c02738 example 1.png",
+        "gtReactions": 12,
+        "origin": "v015-fig-dev",
+        "paper": "acs.joc.2c02738.pdf",
+        "subset": "openchemie",
+        "taskId": "v016-fig-dev-11"
+      },
+      {
+        "figureName": "acs.joc.3c01355 example 1.png",
+        "gtReactions": 25,
+        "origin": "v015-fig-dev",
+        "paper": "acs.joc.3c01355.pdf",
+        "subset": "openchemie",
+        "taskId": "v016-fig-dev-12"
+      },
+      {
+        "figureName": "acs.joc.3c00062 example 1.png",
+        "gtReactions": 14,
+        "origin": "v016-new",
+        "paper": "acs.joc.3c00062.pdf",
+        "subset": "openchemie",
+        "taskId": "v016-fig-dev-13"
+      },
+      {
+        "figureName": "acs.joc.3c00062 example 2.png",
+        "gtReactions": 14,
+        "origin": "v016-new",
+        "paper": "acs.joc.3c00062.pdf",
+        "subset": "openchemie",
+        "taskId": "v016-fig-dev-14"
+      },
+      {
+        "figureName": "acs.joc.3c00062 example 3.png",
+        "gtReactions": 13,
+        "origin": "v016-new",
+        "paper": "acs.joc.3c00062.pdf",
+        "subset": "openchemie",
+        "taskId": "v016-fig-dev-15"
+      },
+      {
+        "figureName": "acs.joc.3c00067 example 1.png",
+        "gtReactions": 16,
+        "origin": "v016-new",
+        "paper": "acs.joc.3c00067.pdf",
+        "subset": "openchemie",
+        "taskId": "v016-fig-dev-16"
+      },
+      {
+        "figureName": "acs.joc.3c00690 example 1.png",
+        "gtReactions": 21,
+        "origin": "v016-new",
+        "paper": "acs.joc.3c00690.pdf",
+        "subset": "openchemie",
+        "taskId": "v016-fig-dev-17"
+      },
+      {
+        "figureName": "109.jpg",
+        "gtReactions": 7,
+        "origin": "v016-new",
+        "paper": "109.pdf",
+        "subset": "review",
+        "taskId": "v016-fig-dev-18"
+      },
+      {
+        "figureName": "121.jpg",
+        "gtReactions": 4,
+        "origin": "v016-new",
+        "paper": "121.pdf",
+        "subset": "review",
+        "taskId": "v016-fig-dev-19"
+      },
+      {
+        "figureName": "125_image_2_2.png",
+        "gtReactions": 6,
+        "origin": "v016-new",
+        "paper": "125_image_2_2.pdf",
+        "subset": "research",
+        "taskId": "v016-fig-dev-20"
+      },
+      {
+        "figureName": "150_image_3_1.png",
+        "gtReactions": 10,
+        "origin": "v016-new",
+        "paper": "150_image_3_1.pdf",
+        "subset": "research",
+        "taskId": "v016-fig-dev-21"
+      },
+      {
+        "figureName": "173_image_2_1.png",
+        "gtReactions": 14,
+        "origin": "v016-new",
+        "paper": "173_image_2_1.pdf",
+        "subset": "research",
+        "taskId": "v016-fig-dev-22"
+      },
+      {
+        "figureName": "18704_image_3_1.png",
+        "gtReactions": 10,
+        "origin": "v016-new",
+        "paper": "18704_image_3_1.pdf",
+        "subset": "research",
+        "taskId": "v016-fig-dev-23"
+      },
+      {
+        "figureName": "226.jpg",
+        "gtReactions": 4,
+        "origin": "v016-new",
+        "paper": "226.pdf",
+        "subset": "review",
+        "taskId": "v016-fig-dev-24"
+      },
+      {
+        "figureName": "250_image_3_2.png",
+        "gtReactions": 18,
+        "origin": "v016-new",
+        "paper": "250_image_3_2.pdf",
+        "subset": "research",
+        "taskId": "v016-fig-dev-25"
+      },
+      {
+        "figureName": "305.jpg",
+        "gtReactions": 7,
+        "origin": "v016-new",
+        "paper": "305.pdf",
+        "subset": "review",
+        "taskId": "v016-fig-dev-26"
+      },
+      {
+        "figureName": "312.jpg",
+        "gtReactions": 7,
+        "origin": "v016-new",
+        "paper": "312.pdf",
+        "subset": "review",
+        "taskId": "v016-fig-dev-27"
+      },
+      {
+        "figureName": "320.jpg",
+        "gtReactions": 5,
+        "origin": "v016-new",
+        "paper": "320.pdf",
+        "subset": "review",
+        "taskId": "v016-fig-dev-28"
+      },
+      {
+        "figureName": "82_image_2_1.png",
+        "gtReactions": 15,
+        "origin": "v016-new",
+        "paper": "82_image_2_1.pdf",
+        "subset": "research",
+        "taskId": "v016-fig-dev-29"
+      },
+      {
+        "figureName": "SCI01_02.png",
+        "gtReactions": 12,
+        "origin": "v016-new",
+        "paper": "SCI01_02.pdf",
+        "subset": "research",
+        "taskId": "v016-fig-dev-30"
+      }
+    ],
+    "historicalRegression": {
+      "figureNames": [
+        "212_image_4_2.png",
+        "212_image_5_2.png",
+        "24201_image_2_1.png",
+        "GC_2015.pdf_page006_picture_01_s0.86.png",
+        "NC02_01.png",
+        "113.jpg",
+        "165.jpg",
+        "247.jpg",
+        "277.jpg",
+        "291.jpg"
+      ],
+      "sha256": "80ddbb3d5f7313e0caa2635e2302b1556f332ec22b0d32f95e7ea7abb1b2d563",
+      "taskFile": "benchmark/datasets/v015/tasks_fig_test.json"
+    },
+    "subsetComposition": {
+      "blind": {
+        "openchemie": 0,
+        "research": 30,
+        "review": 30
+      },
+      "dev": {
+        "openchemie": 9,
+        "research": 11,
+        "review": 10
+      }
+    }
+  },
+  "generatedAt": "2026-12-04T10:54:53.978912Z",
+  "goldContentBlindness": "Selection used only figure/paper identity and per-figure reaction counts (the V0.1.5 answerable-size band); no reaction structures, conditions or annotations of the new blind figures/papers were read by the split builder.",
+  "openChemieHeldOutOverlap": {
+    "figuresAlsoInFigureDev": [
+      "acs.joc.3c01355 example 1.png"
+    ],
+    "reconDevTasksUsingHeldOutFigures": []
+  },
+  "reconstruction": {
+    "blind": {
+      "figures": 18,
+      "reactions": 230,
+      "taskFile": "benchmark/datasets/v016/tasks_recon_blind.json"
+    },
+    "dev": {
+      "figures": 60,
+      "reactions": 777,
+      "taskFile": "benchmark/datasets/v016/tasks_recon_dev.json"
+    },
+    "frozenSplit": {
+      "path": "benchmark/datasets/v016/SPLITS_RECON_V016.json",
+      "sha256": "dd4c07867914b9f94b4a8e1f5580af7de59094bd548bad7e6ca85f2aee96632a"
+    },
+    "historicalRegression": {
+      "figureNames": [
+        "acs.joc.3c00976 example 1.png",
+        "acs.joc.3c00999 example 1.png",
+        "acs.joc.3c01427 example 1.png",
+        "acs.joc.3c01427 example 2.png",
+        "acs.orglett.2c03765 example 1.png",
+        "acs.orglett.3c01437 example 1.png",
+        "acs.orglett.3c01437 example 2.png"
+      ],
+      "sha256": "7b009a45887eda6003030a87459a3254fe54d606aa4a4962d00698e5ced8bdcb",
+      "taskFile": "benchmark/datasets/v015/tasks_recon_test.json"
+    },
+    "note": "the OpenChemIE algorithm split is the lead's frozen file; this builder never rewrites it"
+  },
+  "rule": "document: 2 inherited V0.1.5 doc-dev + 3 new-to-document papers (2 from the V0.1.5 development pool, 1 never used) = 5 dev; the 8 remaining never-used papers = blind; 2 V0.1.5 doc-test + 4 leftover = historical regression only. figure: 12 inherited V0.1.5 figure-dev + 18 new (5 linked figures of document-dev papers + 7 research + 6 review picked by sha256 hash order) = 30 dev; 60 never-used research/review figures (30 + 30 hash order, 3..24 annotated reactions per figure so the task size is answerable) = blind; the 10 V0.1.5 figure-test figures stay as historical regression.  reconstruction: materialised from the lead-frozen SPLITS_RECON_V016.json, consumed read-only.",
+  "schema": "chemex.v016.splits/1",
+  "seed": "chemex-v016-splits",
+  "taskFiles": {
+    "doc_blind": "benchmark/datasets/v016/tasks_doc_blind.json",
+    "doc_dev": "benchmark/datasets/v016/tasks_doc_dev.json",
+    "fig_blind": "benchmark/datasets/v016/tasks_fig_blind.json",
+    "fig_dev": "benchmark/datasets/v016/tasks_fig_dev.json",
+    "recon_blind": "benchmark/datasets/v016/tasks_recon_blind.json",
+    "recon_dev": "benchmark/datasets/v016/tasks_recon_dev.json"
+  },
+  "taskHashes": {
+    "doc_blind": {
+      "v016-doc-blind-01": "fff0b02339c62565e2bb294f427765373c9099b3b207833bdb1873613d0da23d",
+      "v016-doc-blind-02": "d4be9429fbd81ff944ff168d14320f85630a458dd5ebbacc821ab061d641b2b8",
+      "v016-doc-blind-03": "80f30809795eff53d7a0c64e2c7a34da47f8277ec8671c32f8392eb113295ca1",
+      "v016-doc-blind-04": "f43b1d2ee904224e4acbf6149ab4dd01752fb66be8ee15169f03f8ccbd0f9b84",
+      "v016-doc-blind-05": "99d0bbe2af09e34e1d62ef2cc9c59c3a2c773a9e6e025a05592b19f4132fa8f3",
+      "v016-doc-blind-06": "ad2203ee55e83afd7763268072a3a84ec0b4605818ec80eab73c2e60f6abc3cf",
+      "v016-doc-blind-07": "5770abb8930524bc9cc5362d860ff8685c7b484804f9dfa4fe6dba09379c8a85",
+      "v016-doc-blind-08": "69d1fc2a332bfd5ec0dbca4f10a21eb85d33f19f459cd173f403479d6ec025c8"
+    },
+    "doc_dev": {
+      "v016-doc-dev-01": "e96d94ccf283d166d73c844b75b6390e0f51417daebe3bc1d38c499336da21f5",
+      "v016-doc-dev-02": "faaf99b0f1c86d80e1377103366745665ebdd24285d04db10cfd967c32f7e809",
+      "v016-doc-dev-03": "5c1233cad1970bb4ead52de382d827e9e3e3837836019a28319872831600c1be",
+      "v016-doc-dev-04": "619ea0225b95bcfc21aac76f1114d30d1edd9b94532c8ac1e9d558fa17e6e9cb",
+      "v016-doc-dev-05": "075a133742ea8eefe3984a264b8b8cd1b9b67a91745f63655dbd15b66ed603f5"
+    },
+    "fig_blind": {
+      "v016-fig-blind-01": "2acfdbf1f541c0f97f8454411a56ab85e3ae405a7834c5004a6989bce41c2c30",
+      "v016-fig-blind-02": "8ce5738b4860a21e4455415ec03ccb2bbaa4a6eb463cbb46e2e25783e5969943",
+      "v016-fig-blind-03": "860870dbb8763e7446fb44dc10ee20fc76876c2f3c64bebe1b201cdd124b6029",
+      "v016-fig-blind-04": "10346af430cc8ad215780d047e2b1139ea25a1ef998b388018a8c78624c6cd99",
+      "v016-fig-blind-05": "c147e30188a69cd64caf6f5357575f8423a36d1d1de1d945ab76777aa8e839da",
+      "v016-fig-blind-06": "32f71b64951d762423bb15bae1ee0e4288c45beba5426acf1e443a29f2ccab83",
+      "v016-fig-blind-07": "8339e83164f135c42251eb32e57a09229cbf760a1d17d53aacabc47c19f30b9d",
+      "v016-fig-blind-08": "2e285715af546312c2dce039ac3cf7b59f3fbf7b14e0a5833ec10902f26ff337",
+      "v016-fig-blind-09": "5c68d7cf31912591b486238c1b9d948b9dc18faa023cae4cd17af6e546523ce1",
+      "v016-fig-blind-10": "ad28290a6111b06f1254e08093e38ec766ea2105304fd8e77fea0f2fffaa1da8",
+      "v016-fig-blind-11": "f15861c49ed5a6e9d890ee5cad6317a57e5d691e1b194dd0621a79e4c0fc3176",
+      "v016-fig-blind-12": "59c745a0c98333eb9c7e5ad05b3bbf3e002a44466e72d592bff85f554699347f",
+      "v016-fig-blind-13": "a7086406438efa27086d23eaf4d2d3288788b69a482c43a7368fd481f23ffc28",
+      "v016-fig-blind-14": "f781cfc3230648e3075c36fab43ee4acde70707c6e033000f644927088ea51a7",
+      "v016-fig-blind-15": "3483653f5de3ed40aaed381a3600020f6e176d4c46791d1dc3cee982a25ed0e1",
+      "v016-fig-blind-16": "080a1125bbdd06782fbd98e525d01b2026f9f6557904415f56513aa2166419d2",
+      "v016-fig-blind-17": "5dddb82fa164d76ee213c0fa1011e9db83d4e93c770a2da6cd726babb0d9a729",
+      "v016-fig-blind-18": "bc1e76362b6fadaf239524a8d7a6a9a0ab0e5ac0ea7ab61156cc853052815b12",
+      "v016-fig-blind-19": "292b310b325d2374effd2d5ee73818fd32e14610940d75c4fcfd661c1bbe5fc4",
+      "v016-fig-blind-20": "0679899926a22f6b5f5ac6ad03634784dfa257ce76fa984a45bf368f16dd6fc2",
+      "v016-fig-blind-21": "6c1d393718e517f5533cd272342d47457f9d9b09da1edf76b42aea8e1f412815",
+      "v016-fig-blind-22": "74aabcfe0b883c7e34b2cc7d8013bb4f9a2915f3891e7e8442df3af2585a88ff",
+      "v016-fig-blind-23": "1fc73f588f1e43ad6557c5ceb2383fdf82fe22e642d93914f27cd7a3731cd56c",
+      "v016-fig-blind-24": "f7091ad30bdb50ae1b8ffa5a13f6c03dae6dbde66322ff2e73e690ee42051899",
+      "v016-fig-blind-25": "dee5e140cc9b386db1d205a5e4ab8e503572b7a7ef2a8a753b9f88f79e411438",
+      "v016-fig-blind-26": "1556668c5f8aa326fd48c6f30ab12ca94d28c9911bcaac4a703996cd5624d15b",
+      "v016-fig-blind-27": "5a88a4759ca38176cfa97e933c1a8c79868954b3a6e83cac6ab662fc9f60472d",
+      "v016-fig-blind-28": "f69401b410c6c02456fa7cd2819e8c3b5fcfca6828de7439c51c0d572591b1c3",
+      "v016-fig-blind-29": "9aefcd6623946a8a886842e151b2c306aab144d0225f8f151fe86bae294581b0",
+      "v016-fig-blind-30": "64596d590de2884f93c099d9fbd14d6ac0361c383601b695e35857f94b184381",
+      "v016-fig-blind-31": "65d3c3a8dfa3aa29a873585d128bcc614b4ff24e7e39b79c43108cb41fe31e54",
+      "v016-fig-blind-32": "43a57e6bfedbac8936a0fe0f418698215d7cb482e14cd2e968632b2c6300094d",
+      "v016-fig-blind-33": "01b7f2308c409b82d69af7b4aa3099fba6c068eded86eadb3f34a8bdecbd6807",
+      "v016-fig-blind-34": "caa1f557ce846e2a9cf7563a0737ca105709b9cbb8257b9716ba513892da09cd",
+      "v016-fig-blind-35": "969e2896978478e7eed15e657eccfee402536565a4ff373a95267c64db97ceb5",
+      "v016-fig-blind-36": "8a2a0d9db955a4324c48b3d278dabd418d60612f270be7f7ff91fd29b8bf5d39",
+      "v016-fig-blind-37": "640d33bb0fdfd965ce71d7296889adaa69955adf8f5bf412a62680d675a4bd80",
+      "v016-fig-blind-38": "f9f410f48c6479b57000748e23648247a7dba8bead2794cd15c2e75837c0b7ec",
+      "v016-fig-blind-39": "a3233c8221289609f420780b1a3d4f8605499250e7f475b3f338491e886ddc27",
+      "v016-fig-blind-40": "194351d0c45872ce1c726c8d37582c2215c5b76a887874446083ad78161669da",
+      "v016-fig-blind-41": "d2004bc376d6c563f7630816b7835eeff2f5224ae4df5957e94e6cd35116e118",
+      "v016-fig-blind-42": "f697c58ebecc5f258e5ce6e2de44b95245bb67fec9f3715d6d886e804892daa6",
+      "v016-fig-blind-43": "bd08e224846fca3167f4335ac488e3c147707073b716009699d2b1b64dfad035",
+      "v016-fig-blind-44": "cee3dc69517cd0e03f0893a4ac0609cd9d22db5be05c1113fbc90ce662642f76",
+      "v016-fig-blind-45": "83537e7f839e0ac9c336e2a68dfe83b83aef764333815ec1ad3832642b50856f",
+      "v016-fig-blind-46": "55b6fe7e43e5c529f34db54ef2cb1b248d3ba1ac18477129b4c47c616bedafa4",
+      "v016-fig-blind-47": "530ad007a4222c93b3a20ab06ae31c73fcbdc55890ba274278b038fbecfcbee5",
+      "v016-fig-blind-48": "cb9a81d7de9a0c604d2eaa0cd11f094dc51379c0495d2a7f97bd4846be5f6211",
+      "v016-fig-blind-49": "ad2508a37bca38390ed02a661d56cb0bc8d5030eea10f874ced7f76f25db7fef",
+      "v016-fig-blind-50": "a2c139aab680b90d4ee8c1327d24e2ddec332166772c1b0000420001252d6a93",
+      "v016-fig-blind-51": "6a1a292d9bd06e22cc6d80568a5d062100211706e170884926968d77ea92d7b2",
+      "v016-fig-blind-52": "0a9875ec260b94db9e5fc3c86f05a568ab593ed304b7f783b1438194dace5b90",
+      "v016-fig-blind-53": "b34b533f147dc0221b461e88faaf31a677d11a62c1f3c8b2dfcc752d99e551bd",
+      "v016-fig-blind-54": "60a2e6a02eafda9e83404a66bea4284427c731363c3de4d24d997a8ff174e8eb",
+      "v016-fig-blind-55": "4313e5f41134c7ebbccbd2c66f9712b5bded288cc51fbc7cd1ae6c365c1d87e5",
+      "v016-fig-blind-56": "31a4da65878ebedbaaa09b82264a881482adc544a2a521ef36f1b9c7b15ff3c4",
+      "v016-fig-blind-57": "ef5413fd155aa99877411221a917c2377738f33ef0f3a5b6ed6ed43067f003b3",
+      "v016-fig-blind-58": "08b6ab4a65ce0d68318eaa0f9c69ac00bd7f4a2932cc042406c793c9ed538c53",
+      "v016-fig-blind-59": "b4f40649c3ed209ccc78601c98c6b33bbec1080455341afcd02bfe1a54b75792",
+      "v016-fig-blind-60": "346f083eed45835207bcc1b123a2bfe6a07d2ce74a155b137615a294c2b6a424"
+    },
+    "fig_dev": {
+      "v016-fig-dev-01": "c3ea29e2abb2a2503d6c3a025d428481beecafee88c2896501a46205f5e69e8a",
+      "v016-fig-dev-02": "1f318d8192f69e11f2036a4a612a6a04951b2d1c5cee172e05b6c25cbd4b7b9c",
+      "v016-fig-dev-03": "9091cdcf1e66a4f96dbddba28f9eff838953ed5bcb07b065f44acde294f38583",
+      "v016-fig-dev-04": "adcca42592085b25cd63bc887da5f7b780a123bfb58fc15114aa754680ebea64",
+      "v016-fig-dev-05": "3b6c774d092de8da3eb4b886982714c97d689e7b63c6bf9e31393a35fdeb1c0d",
+      "v016-fig-dev-06": "f6ba72df5dd60c4b6194d76d29c3c72e3cc36b096174ac33599775aaba779a72",
+      "v016-fig-dev-07": "3410307eae9c9be41ce9993453f34585abaf0a787c9593c609e0671513253856",
+      "v016-fig-dev-08": "0c487a97e745ab4f90a09bffbcb163a563d0173c8767789bc276c591d18dd2cf",
+      "v016-fig-dev-09": "72368293a9f80f529197346136fcf6624d899df4b516531ed66d256bf18ee82c",
+      "v016-fig-dev-10": "1a438d4a2a1e33131e1050081a584a499c77310bd3b4e5baacabaaad1ef5fa21",
+      "v016-fig-dev-11": "3c6f9e2cc05be66ad0da7d02d3c4b8ac1ce3d79c4d6fabd56c8b9bc2014f337b",
+      "v016-fig-dev-12": "01f9be7ebc5df45c6ac4e068a83210147c7de0cdc857c154c088fe311582cd9c",
+      "v016-fig-dev-13": "a234d1d86ec5fb6f833a5d4cf30429de8ce23c38aec7c950a0863c4470d3016c",
+      "v016-fig-dev-14": "3ab7754f15e0995009673971a39c9f36bd9abf92be439a24688c05cb605ece4a",
+      "v016-fig-dev-15": "fa7d65cfa5156a698dc9a17c92b104fb7a71d58250af8c4030d84d5e2e94a8e1",
+      "v016-fig-dev-16": "9392947f33398dfaea5d688fa2afb10d0c8121b9698a0f4ba9ee46ff892fb98d",
+      "v016-fig-dev-17": "ff7d7f1da56a5f24bf5d82de1d611e2571145dde1c48a613dd8a741e0ea97ebc",
+      "v016-fig-dev-18": "6fe4a8066c5c12080cd23767036c3a7e11bd3dd639d2ac1bf927cd412ccb178b",
+      "v016-fig-dev-19": "332135c205d1509fb74ce3d5bf325dca44aa719a226edcf489f6aa503196cb06",
+      "v016-fig-dev-20": "242e11278decb14cfbcf9d2f3da681515d13887e3aecbfe42cb5e6afad795246",
+      "v016-fig-dev-21": "0b20820e864640ce065048d047fe346489c35473708a439beccb47bbcc6ca71e",
+      "v016-fig-dev-22": "5d3f9b1b54d131af17b683ac4c0a321c89036363bd41585592a72dc9990992de",
+      "v016-fig-dev-23": "ff6b208b41745f76b22e4a68d2d1de9eee32b16ffb92be0307f55eacc17adb03",
+      "v016-fig-dev-24": "7272fd7d7e614c3d673cc597f4fa79ad9bffc1b1bddb31844250bbde8f06632c",
+      "v016-fig-dev-25": "e00c65807dec0b6c10fd38a5e4438f9163ba58094dd9105c2e857130f878c3d6",
+      "v016-fig-dev-26": "7b803a7dc73bb739437c4f39122e23743d52b1a1bdc76494573b4a8d252f307f",
+      "v016-fig-dev-27": "34da669c8f8611240b5d9357644941200935f00357f22e9bae05ac258a596b08",
+      "v016-fig-dev-28": "ac26636f84df6eb599383306a74e5390402e6aa04de7ee092ba24acec727c3b9",
+      "v016-fig-dev-29": "71c1a13554904958d63aeb7808d228afd62916abf6037a8f83304e8f981933ee",
+      "v016-fig-dev-30": "1d2c359b920b641e0fbb24ba7c10b091115e58895b0a21702b8cdf363aaf1e02"
+    },
+    "recon_blind": {
+      "v016-recon-blind-01": "d780483dc21cf3fac99621bd0844b8265f7e92841737bff4dd6bedc6cba76544",
+      "v016-recon-blind-02": "6cbd062e7f94a1b3f086f4a62061f997707c955aeaded78f85dbc594c5d038b7",
+      "v016-recon-blind-03": "5a0192fc815eeabea58ecb5874cc1f4ab0b4b5da4b4e0c784447897fb5108924",
+      "v016-recon-blind-04": "3e9961c56be3ff5f3c0d2568edb6a46a59f93dee2575f2dfc5881c63dbd9953c",
+      "v016-recon-blind-05": "485586cd21f135cd7e45c30a0e61cc93e9d4b88eda3fed73df0ad4e9e3c402a1",
+      "v016-recon-blind-06": "029806521b0a86d5a3c5078cf5dee178a66e8cfd3be956d8cd9796f48c7baa42",
+      "v016-recon-blind-07": "fd9cbb32c166fe33324f22314233002610d543553d757a22a5c6eb3e4e562c06",
+      "v016-recon-blind-08": "289ed26aee38344419a37d095ad9a01f21585ed8c1fc4423a548a6ac801406a4",
+      "v016-recon-blind-09": "2a59e878a73e2b3359ce22da15a1ece3c92d77d0e4b3b9ade6f73b98d6b0b953",
+      "v016-recon-blind-10": "f47f61cbd9d28322329de10ba180a6a0d0645f9296f9afc76e3a1e974b95d964",
+      "v016-recon-blind-11": "d71a46c28c025cce64a00b75923349ae2316f79121e3a7328ce994389281f044",
+      "v016-recon-blind-12": "92616270b8b36b4da7157a09a70d0cd10fceeaa9e1ac12a2254977a508b128db",
+      "v016-recon-blind-13": "569904838a6394dae83b6498c083e50ebef43e86e1b40d096c206aff2a0b900a",
+      "v016-recon-blind-14": "b385ee5c7dbf1bf80aa135f5fe836508c9b0da08638808ce2506598edcaf56d6",
+      "v016-recon-blind-15": "fc7d5362ffc96ea55cd3f4e05088265d1fef42de6de8059e9b7820597053f93d",
+      "v016-recon-blind-16": "5a52e6d6d7285f7c12cf63c47a3c34c2a7276494f60096d05ae3fe32a9ed10de",
+      "v016-recon-blind-17": "047247f197c2b7f2e9c5266871c3d4a7dd10ec992f76dfe98f06190459318a75",
+      "v016-recon-blind-18": "0510662e6124ccae26a253bdb5370f89ad0de238779a7c838ad3a1427fe430aa"
+    },
+    "recon_dev": {
+      "v016-recon-dev-01": "b181f3ead2dd2a35d3fd9328e3c102acb54ed743211ff10c84dea5f10b294e64",
+      "v016-recon-dev-02": "f65882c4018a206f192b0fc477f9e5999149ffb9b0fc68d4a4a6029dbe2075f4",
+      "v016-recon-dev-03": "e400d4db34528e218ff1c924c3d3d09dc20ab5633fdf1d4924b83c5fece267fd",
+      "v016-recon-dev-04": "d3499d56d0b3164467919a092ae29b0cb71a876d67a00f0c32898592b7e160dd",
+      "v016-recon-dev-05": "4874618d9a32fd889f389447df2f2c8e36b7237b3a18bdff32646f039582e86e",
+      "v016-recon-dev-06": "f2376f18952c7485118d276cbad42d5cf7ff3c574ac7fa9d7afe8880b1750c50",
+      "v016-recon-dev-07": "9ccf58220d8e0c6d999555356b697f5c8dd19e8c2e931f639f1e63e65e09e64a",
+      "v016-recon-dev-08": "95f1faff3f3d0db74b4f70deef5585a7958327c15514592f9da9a4461f4a0bcc",
+      "v016-recon-dev-09": "b8a60ee2d0616fb7103958ba8366ca9f05138c3cd62d23e5c374ea04afad5d0b",
+      "v016-recon-dev-10": "1dd511471d1705f7010387eae6986fdc4f8f49a597f24f95a4b3e0226c4bd08c",
+      "v016-recon-dev-11": "da01db627c2b1c60b8688a32211e461e55d06931829737ca2f08ac6e50acc34d",
+      "v016-recon-dev-12": "2dcfa11ab3d82c7b4e46d77d48b9de8edb01e34bf7b5a16e2095cf988dfee777",
+      "v016-recon-dev-13": "bf0619f668275984df389c6aac300d9f1db4b205626813ae7764544c3da969b6",
+      "v016-recon-dev-14": "2e3ae9052047e7e07df48d7d6a2a8a9b6a792c89549c519ffa9a34e0c4187e97",
+      "v016-recon-dev-15": "415b5a323a5e614f03c2dda6bbc110c7779144164dc1b8b853b485dd6c06bb24",
+      "v016-recon-dev-16": "3b55f66b77790b89d84fd4fb1638c3d455ea23f9cf7e4bb17c21165a947a1cd3",
+      "v016-recon-dev-17": "5f389e5f7dbc0350536e0de801051f535696ef513999f21f64221d0312a7c2fd",
+      "v016-recon-dev-18": "31e3a79da562b6a07bd6b53809aacfac5d091d27a66730d7fa865d0b03babd38",
+      "v016-recon-dev-19": "d51d43f4482b57473d93ced5c990e0233468ac7753c78132ef8eaf659d4da991",
+      "v016-recon-dev-20": "acb636c07307073b628983bde92630723b965629c143d5fa1d1bde3296d1de7a",
+      "v016-recon-dev-21": "51bc3533d367abad9457d2b06fd3e1821a5ade06e693592aba1381ee6bc7b01a",
+      "v016-recon-dev-22": "c38108cf2bbcf6a6297e9da61a1455448a1c61845f53d8900af19b82777d4235",
+      "v016-recon-dev-23": "f7a5931052762efbdff937aa2e5bbe145db6f7b8e9b676546ca085b0f5a5caa4",
+      "v016-recon-dev-24": "0cbc77250c3147dc2b2fd9ed9097ab2e23d72157377d5277c2f678efbc58d1ea",
+      "v016-recon-dev-25": "1421fd16f6cc6c843ad90d0fe811bb52b23cb741af735e3745a247fb44e4052d",
+      "v016-recon-dev-26": "1a68d2f79cde9a523d5f193512fa1691e18c913cfde322c935197fb45dd16b28",
+      "v016-recon-dev-27": "795f4ba8061e0afaa645f50c575cfff867d77279cc1219a6d01606cb6eb53702",
+      "v016-recon-dev-28": "df4bc41435904061b9cb5c015392fe7140da6bb0fa89cac652d8ec680c53e507",
+      "v016-recon-dev-29": "412f19769ea1b3c6ebad64daeaad7e0104f0474a508347e1259738dee5e5f992",
+      "v016-recon-dev-30": "b7030a1ad1f491ca75dd6e76541ebbc39d07c373a5724bf46ccf09ef200b3d7f",
+      "v016-recon-dev-31": "0c44b409b97f899511040d9f1f30ba898e54df7a4343f3e124a02d2c4e2c286a",
+      "v016-recon-dev-32": "bbcc1748d5a918f3a82349500a7c76314494ca694a0d26a611ce3dfae16f0ef1",
+      "v016-recon-dev-33": "db6137b21604f88c622f098200e54ac1fe39899afefae275baf248e2331dfe9f",
+      "v016-recon-dev-34": "15f27b5233190d4e1ad2089ee612a0ffd4e17112fcecb40548341e40651a085b",
+      "v016-recon-dev-35": "6940d7db8df480075052d25243cb546d3cfdad7972976bc5d1d8d85859e5020d",
+      "v016-recon-dev-36": "e458db1508075aaddc1ae01bd780c9a4de9f1c1e538676533aeeef4e4551ff78",
+      "v016-recon-dev-37": "9628a72eece784c1ea4ee65cbdc774fa84829b486f07f74083e2e197052dea5f",
+      "v016-recon-dev-38": "11d69de911d75f79166521c486a788087b6fea397ccdffec72c8b0f9586ee8dd",
+      "v016-recon-dev-39": "335cef9338f12ef5b849689426f60d471c26f906fa3a0fa234650c9869679b1f",
+      "v016-recon-dev-40": "650882f8472e86a335fd9e2f982a6cd2ec941266d4a42931dbc23a6977603b6e",
+      "v016-recon-dev-41": "2ef0f0e37258eaca2b875b025d33aff172e8f02a959a63fbf92c971b1fb08176",
+      "v016-recon-dev-42": "0c56213de6ae6e67755f851f56495f172930a800a64396d81c20c9341bd95553",
+      "v016-recon-dev-43": "39ec54272a4240b0e66454fc68a7b001c9a09f73686176cca79b00ae9c6f8b31",
+      "v016-recon-dev-44": "0cedd19379ac7bed1e103d49ce3ff34a2613a6d5e482a09757667409f1d56685",
+      "v016-recon-dev-45": "7710681f31e541d36491e794cface46a80da3adce0ed2778d739e3cd8c7094d1",
+      "v016-recon-dev-46": "4765477d837ef67c812f9e20ce9c6ca891ec83241896ed5ecdcbe6fbb1e93d19",
+      "v016-recon-dev-47": "89f4e6db893338fc1df14c4510b23bbd68ff230d99452c3cec2702f840858706",
+      "v016-recon-dev-48": "91bc12ea5a220a53b9a7063c3a2eb554587af03556694ea3753c7cf8af1734c3",
+      "v016-recon-dev-49": "d7e5bddefc049d46d529d733c57d14e35e32907e7d5d595bdb495223bc099325",
+      "v016-recon-dev-50": "d96f75230123692d6199d07c016f612ff161f579a56ec3abe6db648857bea4fa",
+      "v016-recon-dev-51": "e4b1ebf325484807d35b9c4fc531250f09d7141f7da1003bf971bef3898107f8",
+      "v016-recon-dev-52": "207574a9f960e506a5fe6cc765c8edec5a964937feaf5f69434a42860ed093df",
+      "v016-recon-dev-53": "348cb1db350d2b870a6d416fe34d20c59416689ecc64ee70854e7e3622570fa3",
+      "v016-recon-dev-54": "cfb05ad0d6b77e9fbf57dd89296266bbb4732a2e4e28116209e17f25e4f63d36",
+      "v016-recon-dev-55": "84dd525f1f3c8d829ad495096fa6c5a35b6842eb53d870b26e0653a091cc7e51",
+      "v016-recon-dev-56": "99489b27efcf7d72b17c7aa7316179004b8eb9b1827442fea182bb8bec22ce73",
+      "v016-recon-dev-57": "016e4f3a56c27197a0af063672ddd79a0de31ee97e9b96bc518fc7548be6d944",
+      "v016-recon-dev-58": "e87131c9499d6b30a2af9cfc14cac748f7d1bbdb6e75616a0e6191a8aac9424b",
+      "v016-recon-dev-59": "fea1f11045c71e2b20a7b385dba8b1bbf6529c48b96c7b7467c2fdbdcfea4132",
+      "v016-recon-dev-60": "db22423185d6364d2b5346d50ed1ad565e9d1bcf54ca8f55f058f358090113d8"
+    }
+  },
+  "v015Inputs": {
+    "doc_dev": {
+      "figureNames": [],
+      "inputPaths": [
+        "_data/v015/chemeagle/extracted/PDF_groundtruth/acs.joc.2c00176.pdf",
+        "_data/v015/chemeagle/extracted/PDF_groundtruth/acs.joc.3c01355.pdf"
+      ],
+      "papers": [
+        "acs.joc.2c00176.pdf",
+        "acs.joc.3c01355.pdf"
+      ],
+      "sha256": "09561bc2a091462b8b163bd5825cfded9f3fcf6e10bbb5b86736b4c19012d5af",
+      "taskFile": "benchmark/datasets/v015/tasks_doc_dev.json",
+      "taskIds": [
+        "v015-doc-dev-01",
+        "v015-doc-dev-02"
+      ]
+    },
+    "doc_test": {
+      "figureNames": [],
+      "inputPaths": [
+        "_data/v015/chemeagle/extracted/PDF_groundtruth/acs.orglett.2c03765.pdf",
+        "_data/v015/chemeagle/extracted/PDF_groundtruth/acs.joc.3c00999.pdf"
+      ],
+      "papers": [
+        "acs.orglett.2c03765.pdf",
+        "acs.joc.3c00999.pdf"
+      ],
+      "sha256": "2f172490068e63008997c0f2930b0d1414e9a0f3c889421c80e64de51d571b77",
+      "taskFile": "benchmark/datasets/v015/tasks_doc_test.json",
+      "taskIds": [
+        "v015-doc-test-01",
+        "v015-doc-test-02"
+      ]
+    },
+    "fig_dev": {
+      "figureNames": [
+        "125_image_3_1.png",
+        "152_image_3_1.png",
+        "CHEM02_01.png",
+        "SA01_02.png",
+        "147.jpg",
+        "206.jpg",
+        "289.png",
+        "299.jpg",
+        "acs.joc.2c00176 example 1.png",
+        "acs.joc.2c00176 example 2.png",
+        "acs.joc.2c02738 example 1.png",
+        "acs.joc.3c01355 example 1.png"
+      ],
+      "inputPaths": [
+        "_data/v015/chemeagle/extracted/images/125_image_3_1.png",
+        "_data/v015/chemeagle/extracted/images/152_image_3_1.png",
+        "_data/v015/chemeagle/extracted/images/CHEM02_01.png",
+        "_data/v015/chemeagle/extracted/images/SA01_02.png",
+        "_data/v015/chemeagle/extracted/images/147.jpg",
+        "_data/v015/chemeagle/extracted/images/206.jpg",
+        "_data/v015/chemeagle/extracted/images/289.png",
+        "_data/v015/chemeagle/extracted/images/299.jpg",
+        "_data/v015/chemeagle/extracted/images/acs.joc.2c00176 example 1.png",
+        "_data/v015/chemeagle/extracted/images/acs.joc.2c00176 example 2.png",
+        "_data/v015/chemeagle/extracted/images/acs.joc.2c02738 example 1.png",
+        "_data/v015/chemeagle/extracted/images/acs.joc.3c01355 example 1.png"
+      ],
+      "papers": [
+        "125_image_3_1.pdf",
+        "152_image_3_1.pdf",
+        "CHEM02_01.pdf",
+        "SA01_02.pdf",
+        "147.pdf",
+        "206.pdf",
+        "289.pdf",
+        "299.pdf",
+        "acs.joc.2c00176.pdf",
+        "acs.joc.2c00176.pdf",
+        "acs.joc.2c02738.pdf",
+        "acs.joc.3c01355.pdf"
+      ],
+      "sha256": "d8c0132747963abd1648066daafb8723afc8b6580573cf74da99eed60f186a34",
+      "taskFile": "benchmark/datasets/v015/tasks_fig_dev.json",
+      "taskIds": [
+        "v015-fig-dev-01",
+        "v015-fig-dev-02",
+        "v015-fig-dev-03",
+        "v015-fig-dev-04",
+        "v015-fig-dev-05",
+        "v015-fig-dev-06",
+        "v015-fig-dev-07",
+        "v015-fig-dev-08",
+        "v015-fig-dev-09",
+        "v015-fig-dev-10",
+        "v015-fig-dev-11",
+        "v015-fig-dev-12"
+      ]
+    },
+    "fig_test": {
+      "figureNames": [
+        "212_image_4_2.png",
+        "212_image_5_2.png",
+        "24201_image_2_1.png",
+        "GC_2015.pdf_page006_picture_01_s0.86.png",
+        "NC02_01.png",
+        "113.jpg",
+        "165.jpg",
+        "247.jpg",
+        "277.jpg",
+        "291.jpg"
+      ],
+      "inputPaths": [
+        "_data/v015/chemeagle/extracted/images/212_image_4_2.png",
+        "_data/v015/chemeagle/extracted/images/212_image_5_2.png",
+        "_data/v015/chemeagle/extracted/images/24201_image_2_1.png",
+        "_data/v015/chemeagle/extracted/images/GC_2015.pdf_page006_picture_01_s0.86.png",
+        "_data/v015/chemeagle/extracted/images/NC02_01.png",
+        "_data/v015/chemeagle/extracted/images/113.jpg",
+        "_data/v015/chemeagle/extracted/images/165.jpg",
+        "_data/v015/chemeagle/extracted/images/247.jpg",
+        "_data/v015/chemeagle/extracted/images/277.jpg",
+        "_data/v015/chemeagle/extracted/images/291.jpg"
+      ],
+      "papers": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "sha256": "80ddbb3d5f7313e0caa2635e2302b1556f332ec22b0d32f95e7ea7abb1b2d563",
+      "taskFile": "benchmark/datasets/v015/tasks_fig_test.json",
+      "taskIds": [
+        "v015-fig-test-01",
+        "v015-fig-test-02",
+        "v015-fig-test-03",
+        "v015-fig-test-04",
+        "v015-fig-test-05",
+        "v015-fig-test-06",
+        "v015-fig-test-07",
+        "v015-fig-test-08",
+        "v015-fig-test-09",
+        "v015-fig-test-10"
+      ]
+    },
+    "recon_dev": {
+      "figureNames": [
+        "acs.joc.2c00176 example 2.png",
+        "acs.joc.2c02738 example 1.png",
+        "acs.joc.2c02738 example 2.png",
+        "acs.joc.2c02738 example 3.png",
+        "acs.joc.3c00062 example 1.png",
+        "acs.joc.3c00062 example 2.png",
+        "acs.joc.3c00062 example 3.png"
+      ],
+      "inputPaths": [
+        "_data/v015/openchemie/diagrams/r_group_resolution_diagrams/acs.joc.2c00176 example 2.png",
+        "_data/v015/openchemie/diagrams/r_group_resolution_diagrams/acs.joc.2c02738 example 1.png",
+        "_data/v015/openchemie/diagrams/r_group_resolution_diagrams/acs.joc.2c02738 example 2.png",
+        "_data/v015/openchemie/diagrams/r_group_resolution_diagrams/acs.joc.2c02738 example 3.png",
+        "_data/v015/openchemie/diagrams/r_group_resolution_diagrams/acs.joc.3c00062 example 1.png",
+        "_data/v015/openchemie/diagrams/r_group_resolution_diagrams/acs.joc.3c00062 example 2.png",
+        "_data/v015/openchemie/diagrams/r_group_resolution_diagrams/acs.joc.3c00062 example 3.png"
+      ],
+      "papers": [
+        "acs.joc.2c00176.pdf",
+        "acs.joc.2c02738.pdf",
+        "acs.joc.2c02738.pdf",
+        "acs.joc.2c02738.pdf",
+        "acs.joc.3c00062.pdf",
+        "acs.joc.3c00062.pdf",
+        "acs.joc.3c00062.pdf"
+      ],
+      "sha256": "ff630a75f4741313eaf6a139dff23ba58ed8a9ae6bfe4afa2fa3730edd02d923",
+      "taskFile": "benchmark/datasets/v015/tasks_recon_dev.json",
+      "taskIds": [
+        "v015-recon-dev-01",
+        "v015-recon-dev-02",
+        "v015-recon-dev-03",
+        "v015-recon-dev-04",
+        "v015-recon-dev-05",
+        "v015-recon-dev-06",
+        "v015-recon-dev-07"
+      ]
+    },
+    "recon_test": {
+      "figureNames": [
+        "acs.joc.3c00976 example 1.png",
+        "acs.joc.3c00999 example 1.png",
+        "acs.joc.3c01427 example 1.png",
+        "acs.joc.3c01427 example 2.png",
+        "acs.orglett.2c03765 example 1.png",
+        "acs.orglett.3c01437 example 1.png",
+        "acs.orglett.3c01437 example 2.png"
+      ],
+      "inputPaths": [
+        "_data/v015/openchemie/diagrams/r_group_resolution_diagrams/acs.joc.3c00976 example 1.png",
+        "_data/v015/openchemie/diagrams/r_group_resolution_diagrams/acs.joc.3c00999 example 1.png",
+        "_data/v015/openchemie/diagrams/r_group_resolution_diagrams/acs.joc.3c01427 example 1.png",
+        "_data/v015/openchemie/diagrams/r_group_resolution_diagrams/acs.joc.3c01427 example 2.png",
+        "_data/v015/openchemie/diagrams/r_group_resolution_diagrams/acs.orglett.2c03765 example 1.png",
+        "_data/v015/openchemie/diagrams/r_group_resolution_diagrams/acs.orglett.3c01437 example 1.png",
+        "_data/v015/openchemie/diagrams/r_group_resolution_diagrams/acs.orglett.3c01437 example 2.png"
+      ],
+      "papers": [
+        "acs.joc.3c00976.pdf",
+        "acs.joc.3c00999.pdf",
+        "acs.joc.3c01427.pdf",
+        "acs.joc.3c01427.pdf",
+        "acs.orglett.2c03765.pdf",
+        "acs.orglett.3c01437.pdf",
+        "acs.orglett.3c01437.pdf"
+      ],
+      "sha256": "7b009a45887eda6003030a87459a3254fe54d606aa4a4962d00698e5ced8bdcb",
+      "taskFile": "benchmark/datasets/v015/tasks_recon_test.json",
+      "taskIds": [
+        "v015-recon-test-01",
+        "v015-recon-test-02",
+        "v015-recon-test-03",
+        "v015-recon-test-04",
+        "v015-recon-test-05",
+        "v015-recon-test-06",
+        "v015-recon-test-07"
+      ]
+    }
+  }
+}

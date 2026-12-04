@@ -13,6 +13,10 @@ CLI:
     python document.py pages --pdf paper.pdf --json
     python document.py search --pdf paper.pdf --query "nitrone" --json
     python document.py inspect --pdf paper.pdf --json
+    python document.py index-build --pdf paper.pdf --out index.json --json
+    python document.py index-lookup --index index.json --label 3a --json
+    python document.py index-section --index index.json --page 7 --json
+    python document.py index-coverage --index index.json --package package.json --json
 """
 
 from __future__ import annotations
@@ -34,7 +38,19 @@ from _common import (
 
 TOOL = "document"
 
-SUBCOMMANDS = ("pages", "text", "search", "render-page", "crop", "sha256", "inspect")
+SUBCOMMANDS = (
+    "pages",
+    "text",
+    "search",
+    "render-page",
+    "crop",
+    "sha256",
+    "inspect",
+    "index-build",
+    "index-lookup",
+    "index-section",
+    "index-coverage",
+)
 
 _PDF_HINT = "pass --pdf path/to/paper.pdf"
 
@@ -290,32 +306,47 @@ def render_page(
         )
     if not out_path:
         raise ChemDataError("missing_input", "missing output path", hint="pass -o page.png")
-    from _common import ensure_parent, write_bytes  # noqa: PLC0415
+    from _common import cache_get_or_compute, ensure_parent, write_bytes  # noqa: PLC0415
 
     ensure_parent(out_path)
-    if provider == "pymupdf":
-        import fitz  # noqa: PLC0415
 
-        document = fitz.open(path)
-        try:
-            pdf_page = document.load_page(page - 1)
-            pixmap = pdf_page.get_pixmap(dpi=dpi)
-            image_bytes = pixmap.tobytes("png")
-        finally:
-            document.close()
-    else:  # pdf2image
-        from pdf2image import convert_from_path  # noqa: PLC0415
+    def _rasterise() -> dict[str, Any]:
+        import base64 as _base64  # noqa: PLC0415
 
-        images = convert_from_path(path, dpi=dpi, first_page=page, last_page=page)
-        if not images:
-            raise ChemDataError(
-                "internal_error",
-                "pdf2image produced no image",
-                hint="report this as a bug",
-            )
-        buffer = io.BytesIO()
-        images[0].save(buffer, format="PNG")
-        image_bytes = buffer.getvalue()
+        if provider == "pymupdf":
+            import fitz  # noqa: PLC0415
+
+            document = fitz.open(path)
+            try:
+                pdf_page = document.load_page(page - 1)
+                pixmap = pdf_page.get_pixmap(dpi=dpi)
+                raw = pixmap.tobytes("png")
+            finally:
+                document.close()
+        else:  # pdf2image
+            from pdf2image import convert_from_path  # noqa: PLC0415
+
+            images = convert_from_path(path, dpi=dpi, first_page=page, last_page=page)
+            if not images:
+                raise ChemDataError(
+                    "internal_error",
+                    "pdf2image produced no image",
+                    hint="report this as a bug",
+                )
+            buffer = io.BytesIO()
+            images[0].save(buffer, format="PNG")
+            raw = buffer.getvalue()
+        return {"pngBase64": _base64.b64encode(raw).decode("ascii")}
+
+    import base64 as _base64  # noqa: PLC0415
+
+    cached, _cache_hit = cache_get_or_compute(
+        "document.render-page",
+        f"render-page-v1+{provider}",
+        {"pdfSha256": meta["sha256"], "page": page, "dpi": dpi},
+        _rasterise,
+    )
+    image_bytes = _base64.b64decode(cached["pngBase64"])
     info = write_bytes(out_path, image_bytes)
     return {
         "pdf": meta["pdf"],
@@ -403,6 +434,16 @@ _VALUE_FLAGS = (
     "--password",
     "--max-matches",
     "--dpi",
+    "--index",
+    "--label",
+    "--kind",
+    "--scheme",
+    "--text",
+    "--max-hits",
+    "--snippet-chars",
+    "--max-chars",
+    "--package",
+    "--cache-dir",
 )
 
 
@@ -411,6 +452,24 @@ def _require_pdf(options: dict[str, Any]) -> str:
     if not value:
         raise ChemDataError("missing_input", "missing --pdf", hint=_PDF_HINT)
     return str(value)
+
+
+def _require_index(options: dict[str, Any]) -> str:
+    value = options.get("--index")
+    if not value:
+        raise ChemDataError(
+            "missing_input",
+            "missing --index",
+            hint="build one first: index-build --pdf paper.pdf --out index.json",
+        )
+    return str(value)
+
+
+def _docindex():
+    """Import the deterministic document-index module lazily (no cost when unused)."""
+    import docindex  # noqa: PLC0415 - sibling module in this scripts directory
+
+    return docindex
 
 
 def _int_option(options: dict[str, Any], name: str, default: int) -> int:
@@ -487,6 +546,80 @@ def _handle_inspect(positionals: list[str], options: dict[str, Any]) -> dict[str
     return inspect(_require_pdf(options), password=options.get("--password"))
 
 
+# ---------------------------------------------------------------------------
+# Chemical Document Index subcommands (deterministic, zero model calls)
+# ---------------------------------------------------------------------------
+def _handle_index_build(positionals: list[str], options: dict[str, Any]) -> dict[str, Any]:
+    document_index = _docindex()
+    common_kwargs: dict[str, Any] = {"use_cache": not bool(options.get("--no-cache"))}
+    out = options.get("--out")
+    if out:
+        common_kwargs["out"] = str(out)
+    cache_dir = options.get("--cache-dir")
+    if cache_dir:
+        common_kwargs["cache_dir"] = str(cache_dir)
+    return document_index.build(_require_pdf(options), **common_kwargs)
+
+
+def _handle_index_lookup(positionals: list[str], options: dict[str, Any]) -> dict[str, Any]:
+    document_index = _docindex()
+    page = options.get("--page")
+    try:
+        page_number = int(str(page).strip()) if page not in (None, "") else None
+    except (TypeError, ValueError) as exc:
+        raise ChemDataError(
+            "missing_input", f"--page must be an integer, got {page!r}", hint="e.g. --page 7"
+        ) from exc
+    max_hits = options.get("--max-hits")
+    snippet_chars = options.get("--snippet-chars")
+    return document_index.lookup(
+        _require_index(options),
+        label=str(options["--label"]) if options.get("--label") else None,
+        kind=str(options["--kind"]) if options.get("--kind") else None,
+        scheme=str(options["--scheme"]) if options.get("--scheme") else None,
+        text=str(options["--text"]) if options.get("--text") else None,
+        page=page_number,
+        max_hits=int(str(max_hits).strip()) if max_hits not in (None, "") else 10,
+        snippet_chars=int(str(snippet_chars).strip()) if snippet_chars not in (None, "") else 240,
+    )
+
+
+def _handle_index_section(positionals: list[str], options: dict[str, Any]) -> dict[str, Any]:
+    document_index = _docindex()
+    page = options.get("--page")
+    if page in (None, ""):
+        raise ChemDataError(
+            "missing_input", "missing --page", hint="e.g. index-section --index idx.json --page 7"
+        )
+    try:
+        page_number = int(str(page).strip())
+    except (TypeError, ValueError) as exc:
+        raise ChemDataError(
+            "missing_input", f"--page must be an integer, got {page!r}", hint="e.g. --page 7"
+        ) from exc
+    max_chars = options.get("--max-chars")
+    return document_index.section_text(
+        _require_index(options),
+        page=page_number,
+        max_chars=int(str(max_chars).strip()) if max_chars not in (None, "") else 6000,
+    )
+
+
+def _handle_index_coverage(positionals: list[str], options: dict[str, Any]) -> dict[str, Any]:
+    document_index = _docindex()
+    package = options.get("--package")
+    if not package:
+        raise ChemDataError(
+            "missing_input", "missing --package", hint="pass --package package.json"
+        )
+    out = options.get("--out")
+    return document_index.coverage(
+        _require_index(options),
+        package_path=str(package),
+        out=str(out) if out else None,
+    )
+
+
 _HANDLERS = {
     "pages": _handle_pages,
     "text": _handle_text,
@@ -495,6 +628,10 @@ _HANDLERS = {
     "crop": _handle_crop,
     "sha256": _handle_sha256,
     "inspect": _handle_inspect,
+    "index-build": _handle_index_build,
+    "index-lookup": _handle_index_lookup,
+    "index-section": _handle_index_section,
+    "index-coverage": _handle_index_coverage,
 }
 
 _SHORT_FLAGS = {"-o": "--out"}
@@ -504,7 +641,7 @@ def dispatch(argv: list[str]) -> tuple[str, dict[str, Any]]:
     positionals, options = parse_argv(
         argv,
         value_flags=_VALUE_FLAGS,
-        bool_flags={"--json", "--case-sensitive", "--bbox-normalized"},
+        bool_flags={"--json", "--case-sensitive", "--bbox-normalized", "--no-cache"},
         short_flags=_SHORT_FLAGS,
     )
     if not positionals:

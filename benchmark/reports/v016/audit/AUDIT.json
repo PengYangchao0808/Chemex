@@ -1,0 +1,768 @@
+{
+  "blockers": [],
+  "checkCount": 40,
+  "checks": [
+    {
+      "detail": [],
+      "name": "A1 document dev/blind DOI-disjoint (re-derived)",
+      "ok": true
+    },
+    {
+      "detail": {
+        "archive": 19,
+        "blind": 8,
+        "dev": 5
+      },
+      "name": "A2 the 19-paper archive is exactly partitioned",
+      "ok": true
+    },
+    {
+      "detail": [],
+      "name": "A3 figure dev/blind figure-disjoint (re-derived)",
+      "ok": true
+    },
+    {
+      "detail": [],
+      "name": "A4 figure dev/blind paper-disjoint (re-derived)",
+      "ok": true
+    },
+    {
+      "detail": {
+        "dev": 30,
+        "inherited": 12
+      },
+      "name": "A5 figure dev contains the 12 V0.1.5 figure-dev figures",
+      "ok": true
+    },
+    {
+      "detail": 60,
+      "name": "A6 figure blind has 60 figure-dev-only new figures",
+      "ok": true
+    },
+    {
+      "detail": [],
+      "name": "A7 new blind inputs disjoint from every V0.1.5 task input",
+      "ok": true
+    },
+    {
+      "detail": [],
+      "name": "A8 new blind figures absent from V0.1.5 figure tasks",
+      "ok": true
+    },
+    {
+      "detail": {},
+      "name": "A9 every figure image and document PDF exists",
+      "ok": true
+    },
+    {
+      "detail": {},
+      "name": "A10 every reconstruction diagram exists",
+      "ok": true
+    },
+    {
+      "detail": {
+        "blind": 18,
+        "dev": 60
+      },
+      "name": "A11 reconstruction task files equal the frozen split and the split file hash is recorded",
+      "ok": true
+    },
+    {
+      "detail": [],
+      "name": "A12 no OpenChemIE held-out figure is used by a reconstruction dev task",
+      "ok": true
+    },
+    {
+      "detail": {
+        "disclosed": [
+          "acs.joc.3c01355 example 1.png"
+        ],
+        "overlap": [
+          "acs.joc.3c01355 example 1.png"
+        ]
+      },
+      "name": "A13 any held-out/figure-dev overlap is exactly the disclosed inherited figure",
+      "ok": true
+    },
+    {
+      "detail": {},
+      "name": "A14 recorded split checks are all true and match the re-derivation",
+      "ok": true
+    },
+    {
+      "detail": {},
+      "name": "A15 prompt bytes are the V0.1.5 prompts (not forked)",
+      "ok": true
+    },
+    {
+      "detail": [],
+      "name": "A16 blind task metadata carries no per-figure gold count",
+      "ok": true
+    },
+    {
+      "detail": [],
+      "name": "F1 OpenChemIE held-out figures never used as dev reconstruction tasks",
+      "ok": true
+    },
+    {
+      "detail": {
+        "disclosed": [
+          "acs.joc.3c01355 example 1.png"
+        ],
+        "used": [
+          "acs.joc.3c01355 example 1.png"
+        ]
+      },
+      "name": "F2 figure-dev/held-out overlap is exactly the disclosed inherited figure",
+      "ok": true
+    },
+    {
+      "detail": {
+        "blind": 18,
+        "heldOut": 18
+      },
+      "name": "F3 recon blind task figure set equals the frozen held-out set",
+      "ok": true
+    },
+    {
+      "detail": {
+        "v016-doc-blind-E00": {
+          "arm": "E00",
+          "envSanitized": [
+            "DSH_PERMISSION_MODE"
+          ],
+          "fingerprint": "358b5fc1f0c332d032c1c080a43d108e3f2e7ef6e0513d4e71935d995c29a1cb",
+          "fingerprintExpected": "358b5fc1f0c332d032c1c080a43d108e3f2e7ef6e0513d4e71935d995c29a1cb",
+          "fingerprintOk": true,
+          "isolationOk": true,
+          "permissionMode": "workspace-write",
+          "relaxedPermissionsUsed": false
+        },
+        "v016-doc-blind-E04": {
+          "arm": "E04",
+          "envSanitized": [
+            "DSH_PERMISSION_MODE"
+          ],
+          "fingerprint": "d21d72d977ab08e42c8dffe52a0abf584b8aa948745f2992e5f9223c8e3b1b56",
+          "fingerprintExpected": "d21d72d977ab08e42c8dffe52a0abf584b8aa948745f2992e5f9223c8e3b1b56",
+          "fingerprintOk": true,
+          "isolationOk": true,
+          "permissionMode": "workspace-write",
+          "relaxedPermissionsUsed": false
+        },
+        "v016-doc-dev-E04": {
+          "arm": "E04",
+          "envSanitized": [
+            "DSH_PERMISSION_MODE"
+          ],
+          "fingerprint": "d21d72d977ab08e42c8dffe52a0abf584b8aa948745f2992e5f9223c8e3b1b56",
+          "fingerprintExpected": "d21d72d977ab08e42c8dffe52a0abf584b8aa948745f2992e5f9223c8e3b1b56",
+          "fingerprintOk": true,
+          "isolationOk": true,
+          "permissionMode": "workspace-write",
+          "relaxedPermissionsUsed": false
+        },
+        "v016-fig-blind-E00": {
+          "arm": "E00",
+          "envSanitized": [
+            "DSH_PERMISSION_MODE"
+          ],
+          "fingerprint": "358b5fc1f0c332d032c1c080a43d108e3f2e7ef6e0513d4e71935d995c29a1cb",
+          "fingerprintExpected": "358b5fc1f0c332d032c1c080a43d108e3f2e7ef6e0513d4e71935d995c29a1cb",
+          "fingerprintOk": true,
+          "isolationOk": true,
+          "permissionMode": "workspace-write",
+          "relaxedPermissionsUsed": false
+        },
+        "v016-fig-blind-E04": {
+          "arm": "E04",
+          "envSanitized": [
+            "DSH_PERMISSION_MODE"
+          ],
+          "fingerprint": "d21d72d977ab08e42c8dffe52a0abf584b8aa948745f2992e5f9223c8e3b1b56",
+          "fingerprintExpected": "d21d72d977ab08e42c8dffe52a0abf584b8aa948745f2992e5f9223c8e3b1b56",
+          "fingerprintOk": true,
+          "isolationOk": true,
+          "permissionMode": "workspace-write",
+          "relaxedPermissionsUsed": false
+        },
+        "v016-fig-dev-E04": {
+          "arm": "E04",
+          "envSanitized": [
+            "DSH_PERMISSION_MODE"
+          ],
+          "fingerprint": "d21d72d977ab08e42c8dffe52a0abf584b8aa948745f2992e5f9223c8e3b1b56",
+          "fingerprintExpected": "d21d72d977ab08e42c8dffe52a0abf584b8aa948745f2992e5f9223c8e3b1b56",
+          "fingerprintOk": true,
+          "isolationOk": true,
+          "permissionMode": "workspace-write",
+          "relaxedPermissionsUsed": false
+        },
+        "v016-recon-dev-E04": {
+          "arm": "E04",
+          "envSanitized": [
+            "DSH_PERMISSION_MODE"
+          ],
+          "fingerprint": "d21d72d977ab08e42c8dffe52a0abf584b8aa948745f2992e5f9223c8e3b1b56",
+          "fingerprintExpected": "d21d72d977ab08e42c8dffe52a0abf584b8aa948745f2992e5f9223c8e3b1b56",
+          "fingerprintOk": true,
+          "isolationOk": true,
+          "permissionMode": "workspace-write",
+          "relaxedPermissionsUsed": false
+        }
+      },
+      "name": "D1 every V0.1.6 run used workspace-write and relaxedPermissionsUsed=false",
+      "ok": true
+    },
+    {
+      "detail": {},
+      "name": "D2 every V0.1.6 run recorded the expected arm toolset fingerprint",
+      "ok": true
+    },
+    {
+      "detail": {
+        "arms": [
+          "E00",
+          "E04"
+        ],
+        "unplanned": []
+      },
+      "name": "D3 every executed arm has a planned expected fingerprint (arm state verifiable)",
+      "ok": true
+    },
+    {
+      "detail": [],
+      "name": "E1 no tool-call trace mentions a gold/reference or _data path",
+      "ok": true
+    },
+    {
+      "detail": [],
+      "name": "E2 no tool-call argument escaped the task workspace",
+      "ok": true
+    },
+    {
+      "detail": {
+        "actual": "5922418b8b0b20ad726ad6c5ca3ec00958b3358124339a5b72ab184f89daa450",
+        "claim": "5922418b8b0b20ad726ad6c5ca3ec00958b3358124339a5b72ab184f89daa450"
+      },
+      "name": "C1 split-freeze report hash reproduces",
+      "ok": true
+    },
+    {
+      "detail": [],
+      "name": "C2 acceptance report source hashes reproduce",
+      "ok": true
+    },
+    {
+      "detail": {
+        "actual": "c868b3d89d11500f5c4ccfcb925a7ef9c26d6a50eb8c869722d3f50049ef97cf",
+        "claim": "c868b3d89d11500f5c4ccfcb925a7ef9c26d6a50eb8c869722d3f50049ef97cf"
+      },
+      "name": "B:STRICT_DOC_BLIND report task-file sha256 reproduces",
+      "ok": true
+    },
+    {
+      "detail": [],
+      "name": "B:STRICT_DOC_BLIND E00: strict F1 / recall / evidence reproduce independently",
+      "ok": true
+    },
+    {
+      "detail": [],
+      "name": "B:STRICT_DOC_BLIND E04: strict F1 / recall / evidence reproduce independently",
+      "ok": true
+    },
+    {
+      "detail": {
+        "actual": "97573ed6b0c4bcfa762212665896074153a0bd7dce5682230bbe8205ae129b13",
+        "claim": "97573ed6b0c4bcfa762212665896074153a0bd7dce5682230bbe8205ae129b13"
+      },
+      "name": "B:STRICT_DOC_DEV report task-file sha256 reproduces",
+      "ok": true
+    },
+    {
+      "detail": [],
+      "name": "B:STRICT_DOC_DEV E04: strict F1 / recall / evidence reproduce independently",
+      "ok": true
+    },
+    {
+      "detail": {
+        "actual": "a7c7e69e314680270af1fd771e177a3534853072fb44318c95eaa23de3573009",
+        "claim": "a7c7e69e314680270af1fd771e177a3534853072fb44318c95eaa23de3573009"
+      },
+      "name": "B:STRICT_FIG_BLIND report task-file sha256 reproduces",
+      "ok": true
+    },
+    {
+      "detail": [],
+      "name": "B:STRICT_FIG_BLIND E00: strict F1 / recall / evidence reproduce independently",
+      "ok": true
+    },
+    {
+      "detail": [],
+      "name": "B:STRICT_FIG_BLIND E04: strict F1 / recall / evidence reproduce independently",
+      "ok": true
+    },
+    {
+      "detail": {
+        "actual": "1ca3029c0470fa516b7d3a82fb5031591c719242438e604320f9bc2cfa9db7ad",
+        "claim": "1ca3029c0470fa516b7d3a82fb5031591c719242438e604320f9bc2cfa9db7ad"
+      },
+      "name": "B:STRICT_FIG_DEV report task-file sha256 reproduces",
+      "ok": true
+    },
+    {
+      "detail": [],
+      "name": "B:STRICT_FIG_DEV E04: strict F1 / recall / evidence reproduce independently",
+      "ok": true
+    },
+    {
+      "detail": {
+        "actual": "5848d9872a6ab777e21e7dde2a70ebdb09066c952e82810b066b5a92620ce2fe",
+        "claim": "5848d9872a6ab777e21e7dde2a70ebdb09066c952e82810b066b5a92620ce2fe"
+      },
+      "name": "B:STRICT_RECON_DEV report task-file sha256 reproduces",
+      "ok": true
+    },
+    {
+      "detail": [],
+      "name": "B:STRICT_RECON_DEV E04: strict F1 / recall / evidence reproduce independently",
+      "ok": true
+    },
+    {
+      "detail": {
+        "actual": "5922418b8b0b20ad726ad6c5ca3ec00958b3358124339a5b72ab184f89daa450",
+        "claim": "5922418b8b0b20ad726ad6c5ca3ec00958b3358124339a5b72ab184f89daa450"
+      },
+      "name": "C1 split-freeze report hash reproduces",
+      "ok": true
+    },
+    {
+      "detail": [],
+      "name": "C2 acceptance report source hashes reproduce",
+      "ok": true
+    }
+  ],
+  "disclosures": [
+    "The audit does not tune anything and does not read new blind gold content beyond what scoring requires.",
+    "Soft F1 is the existing ChemEAGLE-compatible rule; the second implementation covers the new strict metrics, reference recall and evidence support.",
+    "Bootstrap CIs are re-run from the recorded seed/rounds and per-task counts; they are therefore reproducible but depend on the recorded seed.",
+    "The OpenChemIE split is the lead's frozen file; the audit only reads it.",
+    "One inherited V0.1.5 figure-dev figure is also an OpenChemIE held-out figure; the audit reports this as disclosed, and separately enforces that no *reconstruction* dev task uses a held-out figure.",
+    "CORRECTION 1 (audit-integrity fix): the first version of the independent matching routine appended every explored edge to the augmenting path and over-counted (28 product matches where the maximum is 26). It was replaced with Kuhn's maximum-cardinality matching; the fix makes the audit reproduce the scorer rather than the reverse, and no scored report was changed.",
+    "CORRECTION 2 (check precision): the tool-trace gold scan treated the deterministic document-index cache path `_data/v016/cache/doc/...` as a gold reference because it shares the `_data/` prefix. That prefix is now excluded from the broad token scan; every gold path is still scanned individually. The two flagged calls in one blind task were the agent passing the index file path back to the index tools, which is the intended workflow.",
+    "CORRECTION 3 (expected fingerprint authority): D2 now judges E00 against the recorded V0.1.5 release fingerprint and E04 against `FREEZE_V016.json` (the bytes frozen immediately before the sweep), instead of the older planning dry-run file."
+  ],
+  "failedChecks": [],
+  "generatedAt": "2026-12-04T13:06:15.564975Z",
+  "independenceStatement": "Split invariants were re-derived from the frozen task files; strict F1, reference recall and evidence support were recomputed from the raw run records through a second implementation that does not import benchmark.v016.score_strict; report hashes were re-hashed from disk.",
+  "missing": [],
+  "openChemieHeldOut": {
+    "disclosedOverlap": [
+      "acs.joc.3c01355 example 1.png"
+    ],
+    "heldOutFigures": [
+      "acs.joc.3c01355 example 1.png",
+      "acs.orglett.2c03619 example 1.png",
+      "acs.orglett.2c03800 example 1.png",
+      "acs.orglett.2c03811 example 1.png",
+      "ajoc.202200488 example 1.png",
+      "ajoc.202200488 example 2.png",
+      "ajoc.202200603 example 1.png",
+      "ajoc.202300258 example 1.png",
+      "ajoc.202300258 example 2.png",
+      "ajoc.202300261 example 1.png",
+      "ajoc.202300333 example 1.png",
+      "ejoc.202300535 example 1.png",
+      "ejoc.202300707 example 1.png",
+      "ejoc.202300707 example 2.png",
+      "ejoc202300810 example 1.png",
+      "ejoc202300810 example 2.png",
+      "ejoc202300810 example 3.png",
+      "ejoc202300829 example 1.png"
+    ],
+    "undisclosed": [],
+    "usedInDev": [
+      "acs.joc.3c01355 example 1.png"
+    ]
+  },
+  "passedChecks": 40,
+  "recomputedMetrics": {
+    "STRICT_DOC_BLIND": {
+      "report": "benchmark/reports/v016/STRICT_DOC_BLIND.json",
+      "runs": {
+        "E00": {
+          "mismatches": [],
+          "reference": {
+            "reaxys": {
+              "gold": 99,
+              "pred": 59,
+              "recall": 0.0,
+              "tp": 0
+            },
+            "union": {
+              "gold": 113,
+              "pred": 59,
+              "recall": 0.0,
+              "tp": 0
+            }
+          },
+          "reproduced": true,
+          "runId": "v016-doc-blind-E00",
+          "totals": {
+            "connectivity": 0,
+            "evidence_cited": 59,
+            "evidence_missing": 0,
+            "evidence_pageValid": 59,
+            "evidence_partial": 0,
+            "evidence_predicted": 59,
+            "evidence_supported": 59,
+            "gold": 99,
+            "pred": 59,
+            "product": 26,
+            "reactant": 0,
+            "soft": 24,
+            "strict": 0
+          }
+        },
+        "E04": {
+          "mismatches": [],
+          "reference": {
+            "reaxys": {
+              "gold": 99,
+              "pred": 59,
+              "recall": 0.0,
+              "tp": 0
+            },
+            "union": {
+              "gold": 113,
+              "pred": 59,
+              "recall": 0.0,
+              "tp": 0
+            }
+          },
+          "reproduced": true,
+          "runId": "v016-doc-blind-E04",
+          "totals": {
+            "connectivity": 0,
+            "evidence_cited": 59,
+            "evidence_missing": 0,
+            "evidence_pageValid": 59,
+            "evidence_partial": 0,
+            "evidence_predicted": 59,
+            "evidence_supported": 59,
+            "gold": 99,
+            "pred": 59,
+            "product": 26,
+            "reactant": 0,
+            "soft": 24,
+            "strict": 0
+          }
+        }
+      },
+      "sha256": "2373486b88fd39c9e62a0f85ef2003c973b20599c0541cdf505b9e3cf606385d"
+    },
+    "STRICT_DOC_DEV": {
+      "report": "benchmark/reports/v016/STRICT_DOC_DEV.json",
+      "runs": {
+        "E04": {
+          "mismatches": [],
+          "reference": {
+            "reaxys": {
+              "gold": 155,
+              "pred": 37,
+              "recall": 0.16774193548387098,
+              "tp": 26
+            },
+            "union": {
+              "gold": 163,
+              "pred": 37,
+              "recall": 0.1656441717791411,
+              "tp": 27
+            }
+          },
+          "reproduced": true,
+          "runId": "v016-doc-dev-E04",
+          "totals": {
+            "connectivity": 26,
+            "evidence_cited": 37,
+            "evidence_missing": 0,
+            "evidence_pageValid": 37,
+            "evidence_partial": 0,
+            "evidence_predicted": 37,
+            "evidence_supported": 37,
+            "gold": 155,
+            "pred": 37,
+            "product": 28,
+            "reactant": 32,
+            "soft": 26,
+            "strict": 26
+          }
+        }
+      },
+      "sha256": "8eda1622eaeab63833b87f5447fd5b96dede14de5c67986e34377e9455fd541b"
+    },
+    "STRICT_FIG_BLIND": {
+      "report": "benchmark/reports/v016/STRICT_FIG_BLIND.json",
+      "runs": {
+        "E00": {
+          "mismatches": [],
+          "reference": {},
+          "reproduced": true,
+          "runId": "v016-fig-blind-E00",
+          "totals": {
+            "connectivity": 57,
+            "gold": 67,
+            "pred": 60,
+            "product": 35,
+            "reactant": 28,
+            "soft": 57,
+            "strict": 18
+          }
+        },
+        "E04": {
+          "mismatches": [],
+          "reference": {},
+          "reproduced": true,
+          "runId": "v016-fig-blind-E04",
+          "totals": {
+            "connectivity": 41,
+            "gold": 67,
+            "pred": 61,
+            "product": 42,
+            "reactant": 33,
+            "soft": 41,
+            "strict": 22
+          }
+        }
+      },
+      "sha256": "48c9f7d0a33363c73c8fa482c200dde2e79d2351050f3e143e61bdb47dedf62f"
+    },
+    "STRICT_FIG_DEV": {
+      "report": "benchmark/reports/v016/STRICT_FIG_DEV.json",
+      "runs": {
+        "E04": {
+          "mismatches": [],
+          "reference": {},
+          "reproduced": true,
+          "runId": "v016-fig-dev-E04",
+          "totals": {
+            "connectivity": 34,
+            "gold": 50,
+            "pred": 40,
+            "product": 3,
+            "reactant": 18,
+            "soft": 34,
+            "strict": 3
+          }
+        }
+      },
+      "sha256": "895de53eb90038308fc3ae436f686f3b40aa59360fdd3d9a850032fbe5d1ecfd"
+    },
+    "STRICT_RECON_DEV": {
+      "report": "benchmark/reports/v016/STRICT_RECON_DEV.json",
+      "runs": {
+        "E04": {
+          "mismatches": [],
+          "reference": {},
+          "reproduced": true,
+          "runId": "v016-recon-dev-E04",
+          "totals": {
+            "connectivity": 25,
+            "gold": 80,
+            "pred": 47,
+            "product": 18,
+            "reactant": 31,
+            "soft": 25,
+            "strict": 18
+          }
+        }
+      },
+      "sha256": "9d288a2c2860210813c9d6d47f728e764ee35804ef6a001dfa908e064321c1dc"
+    }
+  },
+  "release": "V0.1.6",
+  "reportHashes": {
+    "verified": [
+      {
+        "path": "benchmark/reports/v016/SPLITS_V016_REPORT.json",
+        "sha256": "764f80621aa34bf83d091b0e4f05cec876337bd7b04cf897a4239d89dbd7a402"
+      },
+      {
+        "path": "benchmark/reports/v016/V016_ACCEPTANCE_REPORT.json",
+        "sha256": "352b1697de4c2e07460d2396e167a5b8c6eb108b18067a706d37e567186440e5"
+      }
+    ]
+  },
+  "runs": {
+    "escapes": [],
+    "leaks": [],
+    "runs": {
+      "v016-doc-blind-E00": {
+        "arm": "E00",
+        "envSanitized": [
+          "DSH_PERMISSION_MODE"
+        ],
+        "fingerprint": "358b5fc1f0c332d032c1c080a43d108e3f2e7ef6e0513d4e71935d995c29a1cb",
+        "fingerprintExpected": "358b5fc1f0c332d032c1c080a43d108e3f2e7ef6e0513d4e71935d995c29a1cb",
+        "fingerprintOk": true,
+        "isolationOk": true,
+        "permissionMode": "workspace-write",
+        "relaxedPermissionsUsed": false
+      },
+      "v016-doc-blind-E04": {
+        "arm": "E04",
+        "envSanitized": [
+          "DSH_PERMISSION_MODE"
+        ],
+        "fingerprint": "d21d72d977ab08e42c8dffe52a0abf584b8aa948745f2992e5f9223c8e3b1b56",
+        "fingerprintExpected": "d21d72d977ab08e42c8dffe52a0abf584b8aa948745f2992e5f9223c8e3b1b56",
+        "fingerprintOk": true,
+        "isolationOk": true,
+        "permissionMode": "workspace-write",
+        "relaxedPermissionsUsed": false
+      },
+      "v016-doc-dev-E04": {
+        "arm": "E04",
+        "envSanitized": [
+          "DSH_PERMISSION_MODE"
+        ],
+        "fingerprint": "d21d72d977ab08e42c8dffe52a0abf584b8aa948745f2992e5f9223c8e3b1b56",
+        "fingerprintExpected": "d21d72d977ab08e42c8dffe52a0abf584b8aa948745f2992e5f9223c8e3b1b56",
+        "fingerprintOk": true,
+        "isolationOk": true,
+        "permissionMode": "workspace-write",
+        "relaxedPermissionsUsed": false
+      },
+      "v016-fig-blind-E00": {
+        "arm": "E00",
+        "envSanitized": [
+          "DSH_PERMISSION_MODE"
+        ],
+        "fingerprint": "358b5fc1f0c332d032c1c080a43d108e3f2e7ef6e0513d4e71935d995c29a1cb",
+        "fingerprintExpected": "358b5fc1f0c332d032c1c080a43d108e3f2e7ef6e0513d4e71935d995c29a1cb",
+        "fingerprintOk": true,
+        "isolationOk": true,
+        "permissionMode": "workspace-write",
+        "relaxedPermissionsUsed": false
+      },
+      "v016-fig-blind-E04": {
+        "arm": "E04",
+        "envSanitized": [
+          "DSH_PERMISSION_MODE"
+        ],
+        "fingerprint": "d21d72d977ab08e42c8dffe52a0abf584b8aa948745f2992e5f9223c8e3b1b56",
+        "fingerprintExpected": "d21d72d977ab08e42c8dffe52a0abf584b8aa948745f2992e5f9223c8e3b1b56",
+        "fingerprintOk": true,
+        "isolationOk": true,
+        "permissionMode": "workspace-write",
+        "relaxedPermissionsUsed": false
+      },
+      "v016-fig-dev-E04": {
+        "arm": "E04",
+        "envSanitized": [
+          "DSH_PERMISSION_MODE"
+        ],
+        "fingerprint": "d21d72d977ab08e42c8dffe52a0abf584b8aa948745f2992e5f9223c8e3b1b56",
+        "fingerprintExpected": "d21d72d977ab08e42c8dffe52a0abf584b8aa948745f2992e5f9223c8e3b1b56",
+        "fingerprintOk": true,
+        "isolationOk": true,
+        "permissionMode": "workspace-write",
+        "relaxedPermissionsUsed": false
+      },
+      "v016-recon-dev-E04": {
+        "arm": "E04",
+        "envSanitized": [
+          "DSH_PERMISSION_MODE"
+        ],
+        "fingerprint": "d21d72d977ab08e42c8dffe52a0abf584b8aa948745f2992e5f9223c8e3b1b56",
+        "fingerprintExpected": "d21d72d977ab08e42c8dffe52a0abf584b8aa948745f2992e5f9223c8e3b1b56",
+        "fingerprintOk": true,
+        "isolationOk": true,
+        "permissionMode": "workspace-write",
+        "relaxedPermissionsUsed": false
+      }
+    }
+  },
+  "schema": "chemex.v016.audit/1",
+  "splits": {
+    "allChecksPass": true,
+    "documentBlind": [
+      "acs.joc.3c00760.pdf",
+      "acs.joc.3c00766.pdf",
+      "acs.joc.3c00972.pdf",
+      "acs.joc.3c01171.pdf",
+      "acs.orglett.2c02717.pdf",
+      "acs.orglett.2c03800.pdf",
+      "acs.orglett.2c03811.pdf",
+      "acs.orglett.2c03900.pdf"
+    ],
+    "documentDev": [
+      "acs.joc.2c00176.pdf",
+      "acs.joc.3c00062.pdf",
+      "acs.joc.3c00067.pdf",
+      "acs.joc.3c00690.pdf",
+      "acs.joc.3c01355.pdf"
+    ],
+    "figureBlindCount": 60,
+    "figureBlindPaperCount": 60,
+    "figureDevCount": 30,
+    "figureDevPapers": [
+      "109.pdf",
+      "121.pdf",
+      "125_image_2_2.pdf",
+      "125_image_3_1.pdf",
+      "147.pdf",
+      "150_image_3_1.pdf",
+      "152_image_3_1.pdf",
+      "173_image_2_1.pdf",
+      "18704_image_3_1.pdf",
+      "206.pdf",
+      "226.pdf",
+      "250_image_3_2.pdf",
+      "289.pdf",
+      "299.pdf",
+      "305.pdf",
+      "312.pdf",
+      "320.pdf",
+      "82_image_2_1.pdf",
+      "CHEM02_01.pdf",
+      "SA01_02.pdf",
+      "SCI01_02.pdf",
+      "acs.joc.2c00176.pdf",
+      "acs.joc.2c02738.pdf",
+      "acs.joc.3c00062.pdf",
+      "acs.joc.3c00067.pdf",
+      "acs.joc.3c00690.pdf",
+      "acs.joc.3c01355.pdf"
+    ],
+    "heldOutOverlapWithFigureDev": [
+      "acs.joc.3c01355 example 1.png"
+    ],
+    "reconstruction": {
+      "blind": 18,
+      "dev": 60,
+      "heldOutFigures": [
+        "acs.joc.3c01355 example 1.png",
+        "acs.orglett.2c03619 example 1.png",
+        "acs.orglett.2c03800 example 1.png",
+        "acs.orglett.2c03811 example 1.png",
+        "ajoc.202200488 example 1.png",
+        "ajoc.202200488 example 2.png",
+        "ajoc.202200603 example 1.png",
+        "ajoc.202300258 example 1.png",
+        "ajoc.202300258 example 2.png",
+        "ajoc.202300261 example 1.png",
+        "ajoc.202300333 example 1.png",
+        "ejoc.202300535 example 1.png",
+        "ejoc.202300707 example 1.png",
+        "ejoc.202300707 example 2.png",
+        "ejoc202300810 example 1.png",
+        "ejoc202300810 example 2.png",
+        "ejoc202300810 example 3.png",
+        "ejoc202300829 example 1.png"
+      ]
+    }
+  },
+  "status": "ready",
+  "verdict": "pass"
+}

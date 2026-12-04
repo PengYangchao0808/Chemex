@@ -7,11 +7,19 @@ difflib ratio over candidate windows decides whether the quote is *partial*
 (>= 0.85) and returns the closest page fragment, so a near-verbatim quote is
 distinguishable from an invented one.
 
+V0.1.6 adds `semantic-audit`: the same mechanical verbatim check runs against a
+prebuilt Chemical Document Index (`docindex.py`) and adds only mechanically
+observable context -- the section, nearby compound labels, yield/condition/
+structure keywords on the page, and the indexed sources on that page.  It never
+claims semantic entailment: `entailsClaim` stays null by design.
+
 CLI:
     python evidence.py verify --pdf paper.pdf --page 1 \
         --quote "a broad substrate scope" --json
     python evidence.py record --path evidence.json --pdf paper.pdf --page 1 \
         --quote "..." --kind reaction --id R1 --json
+    python evidence.py semantic-audit --index index.json --page 5 \
+        --quote "..." --reaction-id R1 --json
 """
 
 from __future__ import annotations
@@ -43,8 +51,9 @@ except ImportError:  # pragma: no cover - reported as provider_not_configured
 
 TOOL = "evidence"
 SCHEMA = "chemdata.evidence/1"
-SUBCOMMANDS = ("verify", "record", "list", "audit")
+SUBCOMMANDS = ("verify", "record", "list", "audit", "semantic-audit")
 _KINDS = frozenset({"reaction", "condition", "structure", "yield"})
+_SEMANTIC_AUDIT_SCHEMA = "chemdata.semantic-audit/1"
 _PARTIAL_THRESHOLD = 0.85
 _SNIPPET_LIMIT = 300
 _WHITESPACE = re.compile(r"\s+")
@@ -258,6 +267,206 @@ def _totals(document: dict[str, Any]) -> dict[str, int]:
 
 
 # ---------------------------------------------------------------------------
+# V0.1.6: semantic audit against the deterministic document index
+# ---------------------------------------------------------------------------
+_SEMANTIC_YIELD_RE = re.compile(
+    r"\d{1,3}(?:\.\d+)?(?:\s*[-\u2013\u2014\u2212]\s*\d{1,3}(?:\.\d+)?)?\s*%"
+)
+_SEMANTIC_CONDITION_RE = re.compile(
+    r"(?:\d+(?:\.\d+)?\s*(?:equiv|mmol|mol\s*%|\u00b0C|h\b|min\b|mL\b|M\b))"
+    r"|room temperature|\breflux\b|\bovernight\b",
+    re.IGNORECASE,
+)
+_SEMANTIC_STRUCTURE_RE = re.compile(
+    r"\b(compound|product|structure|scheme|figure|table)\b", re.IGNORECASE
+)
+
+
+def _normalise_with_offsets(text: str) -> tuple[str, list[int]]:
+    """Whitespace-normalised text plus the raw offset of every normalised character."""
+    chars: list[str] = []
+    offsets: list[int] = []
+    index = 0
+    length = len(text or "")
+    while index < length:
+        char = text[index]
+        if char.isspace():
+            cursor = index
+            while cursor < length and text[cursor].isspace():
+                cursor += 1
+            if chars and chars[-1] != " ":
+                chars.append(" ")
+                offsets.append(index)
+            index = cursor
+            continue
+        chars.append(char)
+        offsets.append(index)
+        index += 1
+    normalised = "".join(chars)
+    leading = len(normalised) - len(normalised.lstrip())
+    trailing = len(normalised) - len(normalised.rstrip())
+    if leading:
+        normalised = normalised[leading:]
+        offsets = offsets[leading:]
+    if trailing:
+        normalised = normalised[:-trailing]
+        offsets = offsets[:-trailing]
+    return normalised, offsets
+
+
+def _semantic_audit(options: dict[str, Any]) -> dict[str, Any]:
+    index_path = str(
+        require_option(
+            options, "--index", what="document index path", example="--index document_index.json"
+        )
+    )
+    if not os.path.isfile(index_path):
+        raise ChemDataError(
+            "missing_input",
+            "document index not found: {}".format(index_path),
+            hint="build it first with: document.py index-build --pdf paper.pdf --out index.json",
+        )
+    try:
+        import docindex  # noqa: PLC0415 - sibling module, lazy so evidence.py stays standalone
+    except Exception as exc:  # noqa: BLE001
+        raise ChemDataError(
+            "provider_not_configured",
+            "the document-index module is unavailable: {}".format(exc),
+            hint="run from the skills/chemdata/scripts directory and retry",
+        ) from exc
+    index = docindex.load_index(index_path)
+    page = _int_option(options, "--page", "claim page")
+    quote = str(
+        require_option(
+            options,
+            "--quote",
+            what="quote text",
+            example='--quote "78% isolated yield"',
+        )
+    )
+    reaction_id = options.get("--reaction-id")
+    pages = {int(record["page"]): record["text"] for record in index.get("pages") or []}
+    if page not in pages:
+        raise ChemDataError(
+            "missing_input",
+            "page {} does not exist; the index has {} pages".format(page, len(pages)),
+            hint="pages are 1-based",
+        )
+    normalised_quote = _normalise_text(quote)
+    if not normalised_quote:
+        raise ChemDataError("missing_input", "empty quote", hint="pass the quoted text to audit")
+    raw_page = pages[page]
+    normalised_page, offsets = _normalise_with_offsets(raw_page)
+    verbatim = normalised_quote in normalised_page
+    position = normalised_page.find(normalised_quote) if verbatim else -1
+    ratio = 1.0
+    snippet = normalised_page[:300]
+    if not verbatim:
+        ratio, snippet = _best_window(normalised_quote, normalised_page)
+    else:
+        snippet = normalised_page[position:position + len(normalised_quote)][:300]
+    quote_pages = sorted(
+        number
+        for number, text in pages.items()
+        if normalised_quote in _normalise_text(text)
+    )[:20]
+
+    raw_position: int | None = None
+    if position >= 0 and position < len(offsets):
+        raw_position = offsets[position]
+    compound_occurrences: list[tuple[int, str]] = []
+    for compound in index.get("compounds") or []:
+        label = str(compound.get("label"))
+        for occurrence in compound.get("occurrences") or []:
+            if int(occurrence.get("page")) != page:
+                continue
+            compound_occurrences.append((int(occurrence.get("charStart")), label))
+    nearby: list[dict[str, Any]] = []
+    if raw_position is not None:
+        ranked = sorted(
+            (
+                (abs(start - raw_position), label)
+                for start, label in compound_occurrences
+                if abs(start - raw_position) <= 400
+            )
+        )
+        seen_labels: set[str] = set()
+        for distance, label in ranked:
+            if label in seen_labels:
+                continue
+            seen_labels.add(label)
+            nearby.append({"label": label, "charDistance": distance, "page": page})
+            if len(nearby) >= 8:
+                break
+    else:
+        seen_labels = set()
+        for start, label in sorted(compound_occurrences):
+            if label in seen_labels:
+                continue
+            seen_labels.add(label)
+            nearby.append({"label": label, "charDistance": None, "page": page})
+            if len(nearby) >= 8:
+                break
+
+    window_start = max(0, position - 400) if position >= 0 else 0
+    window_end = min(len(normalised_page), position + len(normalised_quote) + 400) \
+        if position >= 0 else len(normalised_page)
+    window = normalised_page[window_start:window_end]
+    section = None
+    for candidate in index.get("sections") or []:
+        if int(candidate.get("pageStart", 1)) <= page <= int(candidate.get("pageEnd", 1)):
+            section = candidate
+            break
+    yield_tokens = sorted(set(_SEMANTIC_YIELD_RE.findall(window)))[:8]
+    condition_tokens = sorted(
+        {match.group(0).strip().lower() for match in _SEMANTIC_CONDITION_RE.finditer(window)}
+    )[:10]
+    structure_tokens = sorted(
+        {match.group(1).lower() for match in _SEMANTIC_STRUCTURE_RE.finditer(window)}
+    )
+    sources_on_page = [
+        {"kind": entry.get("kind"), "id": entry.get("id"), "label": entry.get("label")}
+        for entry in list(index.get("figures") or []) + list(index.get("tables") or [])
+        if int(entry.get("page") or 0) == page
+    ]
+    response: dict[str, Any] = {
+        "schema": _SEMANTIC_AUDIT_SCHEMA,
+        "index": os.path.abspath(index_path),
+        "claim": {"page": page, "quote": quote, "reactionId": reaction_id},
+        "pageMatch": page in pages,
+        "verbatim": verbatim,
+        "partial": (not verbatim) and ratio >= _PARTIAL_THRESHOLD,
+        "ratio": round(float(ratio), 4),
+        "bestSnippet": snippet[:300],
+        "quoteFoundOnPages": quote_pages,
+        "nearbyCompoundLabels": nearby,
+        "semanticHints": {
+            "note": "mechanically observable hints only; no semantic entailment is claimed",
+            "section": (section or {}).get("heading"),
+            "sectionHint": (section or {}).get("normalized"),
+            "hasYieldPatternInWindow": bool(yield_tokens),
+            "hasYieldPatternOnPage": bool(_SEMANTIC_YIELD_RE.search(normalised_page)),
+            "yieldTokensInWindow": yield_tokens,
+            "conditionTokensInWindow": condition_tokens,
+            "structureWordsInWindow": structure_tokens,
+            "pageHasIndexedProcedure": any(
+                int(entry.get("page") or 0) == page for entry in index.get("procedures") or []
+            ),
+            "sourcesOnPage": sources_on_page,
+        },
+        "entailsClaim": None,
+        "notes": [
+            "verbatim/partial are whitespace-normalised substring checks against the index page text",
+            "nearbyCompoundLabels are label occurrences within 400 extracted characters of the quote",
+            "semanticHints are keyword observations, not evidence that the quote entails the claim",
+        ],
+    }
+    if reaction_id:
+        response["reactionId"] = str(reaction_id)
+    return response
+
+
+# ---------------------------------------------------------------------------
 # CLI helpers
 # ---------------------------------------------------------------------------
 def _int_option(options: dict[str, Any], flag: str, what: str) -> int:
@@ -380,13 +589,23 @@ def _handle_audit(options: dict[str, Any]) -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 # CLI
 # ---------------------------------------------------------------------------
-_VALUE_FLAGS = ("--pdf", "--page", "--quote", "--kind", "--id", "--path")
+_VALUE_FLAGS = (
+    "--pdf",
+    "--page",
+    "--quote",
+    "--kind",
+    "--id",
+    "--path",
+    "--index",
+    "--reaction-id",
+)
 
 _HANDLERS = {
     "verify": _handle_verify,
     "record": _handle_record,
     "list": _handle_list,
     "audit": _handle_audit,
+    "semantic-audit": _semantic_audit,
 }
 
 

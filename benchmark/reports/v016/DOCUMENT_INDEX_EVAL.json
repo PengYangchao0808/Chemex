@@ -1,0 +1,3420 @@
+{
+  "environment": {
+    "engines": {
+      "pymupdf": "2.2",
+      "pypdf": "7.1.1"
+    },
+    "indexParser": {
+      "name": "chemdata-docindex",
+      "schema": "chemdata.document-index/1",
+      "version": "0.1.6"
+    },
+    "opsinEnabled": true,
+    "python": "3.12.7",
+    "registrySchema": "chemdata.compound-registry/1"
+  },
+  "generatedAt": "2026-12-04T11:21:01.896564Z",
+  "limitations": [
+    "The Reaxys reference is incomplete and machine-derived; recall against it is a lower bound, not a quality judgement of any extraction.",
+    "The retrieval metric only sees tokens that structure data can generate mechanically. Product names in free text, Markush scope tables and scheme drawings whose labels are rasterized are not captured by the proxy.",
+    "Scheme/figure bounding boxes for vector graphics are an approximation: they are the union of vector shapes on the caption's preferred side and can cover adjacent graphics on a dense page. bboxSource records exactly which case applies; the caption block is always authoritative.",
+    "Sections, compounds, procedures and R-group-table flags are deterministic text heuristics. They are pointers to re-read, not extraction results; a procedure paragraph is not a verified reaction instance.",
+    "Compound numbers are not globally unique: one printed label can legitimately appear in several schemes or tables. registry conflict reports are candidates for re-reading.",
+    "The index stores the extracted page text (plain text layer). Scanned/image-only pages and labels drawn as raster images are not recoverable without OCR, which this component deliberately does not perform.",
+    "One requested paper (acs.orglett.3c01427) does not exist in the 19-PDF archive; acs.orglett.3c01437 is measured as the explicit substitute and the substitution is recorded per row."
+  ],
+  "method": {
+    "compoundLabelCoverage": "resolvableCompoundLabelRate = share of reference product structures whose printed compound label the index can resolve, either from a signature-matched figure annotation (then the label must occur in the index) or from text proximity: a formula/mass token found on a page with the nearest indexed compound label within 400 characters.",
+    "determinism": "Every paper is built three times inside a fresh per-run cache directory: a cold build, a cache-read build, and an independent --no-cache build into a temporary file. All three SHA-256 values must match; producedAt is a reproducible-build stamp, not wall-clock time, and the cache is keyed on the PDF sha256 plus the parser source digest.",
+    "reaxysReference": "The reaction reference is the V0.1.5 derived Reaxys-linked document reference (_data/v015/derived/GT_DOCUMENT.json, 2149 reactions over 19 papers). It is a third-party machine annotation, never called human gold.",
+    "registry": "registry.py build resolves candidate printed names with the existing local OPSIN helper and reports how many labels obtain a structure. It is zero model calls; OPSIN runs locally from _data/v015/opsin/opsin-cli.jar.",
+    "retrievalProxy": "findableSourceRate = share of reference reactions for which the index exposes at least one evidence source (scheme/figure/table/procedure) on a page whose text mechanically mentions a token derived from the reaction: a molecular formula, a 4-decimal exact-mass value with a common adduct, or a printed compound label carried over from the ChemEAGLE figure annotation via normalized reaction-signature matching. This is a locator proxy, not a correctness score: a missing token never proves the reaction is absent from the paper (main-text PDFs often print neither formula nor exact mass).",
+    "tokenCost": "medianResponseChars = median serialized `lookup` response length over deterministic queries (up to 40 compound labels, 20 scheme/figure labels, 20 table labels, 5 yield text queries). Compare with fullTextChars = characters an agent reads when it loads the whole paper text. The ratio is the token-cost proxy."
+  },
+  "papers": [
+    {
+      "build": {
+        "cacheHitOnSecondBuild": true,
+        "deterministic": true,
+        "engine": {
+          "engine": "pymupdf",
+          "engineVersion": "2.2",
+          "name": "chemdata-docindex",
+          "sourceSha256": "f6a3ef691dfc5efd0abdefc2b5cc758bbb3fef4239dbefd845013ced8609011e",
+          "version": "0.1.6"
+        },
+        "indexBytes": 128264,
+        "indexChars": 126326,
+        "indexSha256": "01ad18ba32e89f2ccf60cf0210fc3c7a7e27560c1bdaafa914fd69328957774f",
+        "secondsCachedBuild": 0.009,
+        "secondsFirstBuild": 0.306,
+        "secondsRebuild": 0.231,
+        "warnings": []
+      },
+      "compoundLabelCoverage": {
+        "reactions": 88,
+        "resolvableCompoundLabelRate": 0.4773,
+        "resolved": 42,
+        "resolvedViaFigureGtLabel": 13,
+        "resolvedViaTextProximity": 29,
+        "unresolved": 46
+      },
+      "notes": [],
+      "paper": "acs.joc.2c00176",
+      "pdf": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\dsh-plugin-chemdata\\_data\\v015\\chemeagle\\extracted\\PDF_groundtruth\\acs.joc.2c00176.pdf",
+      "pdfSha256": "8e53c6df0d329c098a87e43b2a09c6611862e055517bc7c542a3cd64b99b30ce",
+      "registry": {
+        "conflicts": 1,
+        "labels": 23,
+        "labelsWithNameCandidates": 22,
+        "labelsWithResolvedStructure": 22,
+        "opsinAvailable": true,
+        "opsinError": null,
+        "structureConflicts": 0,
+        "structureResolvedRate": 1.0
+      },
+      "requestedAs": null,
+      "required": true,
+      "retrieval": {
+        "byAnchorKind": {
+          "formula": {
+            "rate": 0.0,
+            "reactionsWithAnchor": 0
+          },
+          "label": {
+            "rate": 0.3068,
+            "reactionsWithAnchor": 27
+          },
+          "mass": {
+            "rate": 0.7273,
+            "reactionsWithAnchor": 64
+          }
+        },
+        "figureGtLabelRows": 27,
+        "figureGtSignatureMatches": 27,
+        "findable": 64,
+        "findableSourceRate": 0.7273,
+        "pageMentionsAnchor": 64,
+        "pageMentionsAnchorRate": 0.7273,
+        "pagesWithSources": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "reactions": 88
+      },
+      "stats": {
+        "bibliographyEntries": 13,
+        "charts": 0,
+        "compoundLabels": 23,
+        "droppedLowConfidenceLabels": 0,
+        "figures": 1,
+        "indexBytes": 128264,
+        "pages": 11,
+        "procedures": 26,
+        "referencesInText": 34,
+        "rgroupScopeTables": 2,
+        "schemes": 4,
+        "sections": 10,
+        "tables": 4,
+        "textChars": 53887
+      },
+      "tokenCost": {
+        "byKind": {
+          "label": [
+            [
+              240,
+              1
+            ],
+            [
+              480,
+              2
+            ],
+            [
+              686,
+              3
+            ],
+            [
+              720,
+              3
+            ],
+            [
+              960,
+              4
+            ],
+            [
+              1405,
+              6
+            ],
+            [
+              1680,
+              7
+            ],
+            [
+              2160,
+              9
+            ]
+          ],
+          "scheme": [
+            [
+              29,
+              1
+            ],
+            [
+              37,
+              1
+            ],
+            [
+              76,
+              1
+            ],
+            [
+              94,
+              1
+            ]
+          ],
+          "table": [
+            [
+              44,
+              1
+            ],
+            [
+              50,
+              1
+            ],
+            [
+              70,
+              1
+            ],
+            [
+              73,
+              1
+            ]
+          ],
+          "text": [
+            [
+              240,
+              1
+            ],
+            [
+              480,
+              2
+            ],
+            [
+              960,
+              4
+            ]
+          ]
+        },
+        "fullTextChars": 53887,
+        "indexBytes": 128264,
+        "indexToOneTextRatio": 2.3802,
+        "meanRatioToFullText": 0.02595,
+        "meanResponseChars": 1398.6,
+        "medianRatioToFullText": 0.01809,
+        "medianResponseChars": 975,
+        "medianSnippetChars": 240,
+        "queries": 37
+      }
+    },
+    {
+      "build": {
+        "cacheHitOnSecondBuild": true,
+        "deterministic": true,
+        "engine": {
+          "engine": "pymupdf",
+          "engineVersion": "2.2",
+          "name": "chemdata-docindex",
+          "sourceSha256": "f6a3ef691dfc5efd0abdefc2b5cc758bbb3fef4239dbefd845013ced8609011e",
+          "version": "0.1.6"
+        },
+        "indexBytes": 137971,
+        "indexChars": 136813,
+        "indexSha256": "a194275bb61a759b71899b4164dae37e4b5cd1badfddccd012019751c89da070",
+        "secondsCachedBuild": 0.01,
+        "secondsFirstBuild": 0.188,
+        "secondsRebuild": 0.173,
+        "warnings": []
+      },
+      "compoundLabelCoverage": {
+        "reactions": 196,
+        "resolvableCompoundLabelRate": 0.7704,
+        "resolved": 151,
+        "resolvedViaFigureGtLabel": 19,
+        "resolvedViaTextProximity": 132,
+        "unresolved": 45
+      },
+      "notes": [],
+      "paper": "acs.joc.2c02738",
+      "pdf": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\dsh-plugin-chemdata\\_data\\v015\\chemeagle\\extracted\\PDF_groundtruth\\acs.joc.2c02738.pdf",
+      "pdfSha256": "8d55886d0a2e7e37362835c1e3a2871df560a0616767be20f0794bb871dfcf97",
+      "registry": {
+        "conflicts": 9,
+        "labels": 25,
+        "labelsWithNameCandidates": 12,
+        "labelsWithResolvedStructure": 5,
+        "opsinAvailable": true,
+        "opsinError": null,
+        "structureConflicts": 0,
+        "structureResolvedRate": 0.4167
+      },
+      "requestedAs": null,
+      "required": false,
+      "retrieval": {
+        "byAnchorKind": {
+          "formula": {
+            "rate": 0.7704,
+            "reactionsWithAnchor": 151
+          },
+          "label": {
+            "rate": 0.1582,
+            "reactionsWithAnchor": 31
+          },
+          "mass": {
+            "rate": 0.25,
+            "reactionsWithAnchor": 49
+          }
+        },
+        "figureGtLabelRows": 31,
+        "figureGtSignatureMatches": 31,
+        "findable": 151,
+        "findableSourceRate": 0.7704,
+        "pageMentionsAnchor": 151,
+        "pageMentionsAnchorRate": 0.7704,
+        "pagesWithSources": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "reactions": 196
+      },
+      "stats": {
+        "bibliographyEntries": 10,
+        "charts": 0,
+        "compoundLabels": 25,
+        "droppedLowConfidenceLabels": 0,
+        "figures": 6,
+        "indexBytes": 137971,
+        "pages": 11,
+        "procedures": 19,
+        "referencesInText": 137,
+        "rgroupScopeTables": 1,
+        "schemes": 4,
+        "sections": 9,
+        "tables": 4,
+        "textChars": 50518
+      },
+      "tokenCost": {
+        "byKind": {
+          "label": [
+            [
+              240,
+              1
+            ],
+            [
+              480,
+              2
+            ],
+            [
+              720,
+              3
+            ],
+            [
+              1200,
+              5
+            ],
+            [
+              1440,
+              6
+            ],
+            [
+              1911,
+              8
+            ],
+            [
+              2160,
+              9
+            ],
+            [
+              2400,
+              10
+            ]
+          ],
+          "scheme": [
+            [
+              52,
+              1
+            ],
+            [
+              63,
+              1
+            ],
+            [
+              69,
+              1
+            ],
+            [
+              77,
+              1
+            ],
+            [
+              131,
+              1
+            ],
+            [
+              142,
+              1
+            ],
+            [
+              150,
+              1
+            ],
+            [
+              176,
+              1
+            ],
+            [
+              300,
+              1
+            ]
+          ],
+          "table": [
+            [
+              49,
+              1
+            ],
+            [
+              50,
+              1
+            ],
+            [
+              52,
+              1
+            ],
+            [
+              72,
+              1
+            ]
+          ],
+          "text": [
+            [
+              240,
+              1
+            ],
+            [
+              443,
+              2
+            ],
+            [
+              480,
+              2
+            ],
+            [
+              720,
+              3
+            ]
+          ]
+        },
+        "fullTextChars": 50518,
+        "indexBytes": 137971,
+        "indexToOneTextRatio": 2.7311,
+        "meanRatioToFullText": 0.03486,
+        "meanResponseChars": 1761.1,
+        "medianRatioToFullText": 0.02243,
+        "medianResponseChars": 1133.0,
+        "medianSnippetChars": 240.0,
+        "queries": 44
+      }
+    },
+    {
+      "build": {
+        "cacheHitOnSecondBuild": true,
+        "deterministic": true,
+        "engine": {
+          "engine": "pymupdf",
+          "engineVersion": "2.2",
+          "name": "chemdata-docindex",
+          "sourceSha256": "f6a3ef691dfc5efd0abdefc2b5cc758bbb3fef4239dbefd845013ced8609011e",
+          "version": "0.1.6"
+        },
+        "indexBytes": 136574,
+        "indexChars": 135174,
+        "indexSha256": "16e74c8fa73746d264147382b755deba3852b9c8f685c3ba03666cf34a71478c",
+        "secondsCachedBuild": 0.012,
+        "secondsFirstBuild": 0.455,
+        "secondsRebuild": 0.513,
+        "warnings": []
+      },
+      "compoundLabelCoverage": {
+        "reactions": 40,
+        "resolvableCompoundLabelRate": 0.7,
+        "resolved": 28,
+        "resolvedViaFigureGtLabel": 18,
+        "resolvedViaTextProximity": 10,
+        "unresolved": 12
+      },
+      "notes": [],
+      "paper": "acs.joc.3c00062",
+      "pdf": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\dsh-plugin-chemdata\\_data\\v015\\chemeagle\\extracted\\PDF_groundtruth\\acs.joc.3c00062.pdf",
+      "pdfSha256": "1ef1478ab3044fe190e84ad2e78855c121ee00c2f1b21bb4e0c03ddd8bf096a0",
+      "registry": {
+        "conflicts": 3,
+        "labels": 35,
+        "labelsWithNameCandidates": 2,
+        "labelsWithResolvedStructure": 2,
+        "opsinAvailable": true,
+        "opsinError": null,
+        "structureConflicts": 0,
+        "structureResolvedRate": 1.0
+      },
+      "requestedAs": null,
+      "required": true,
+      "retrieval": {
+        "byAnchorKind": {
+          "formula": {
+            "rate": 0.0,
+            "reactionsWithAnchor": 0
+          },
+          "label": {
+            "rate": 0.875,
+            "reactionsWithAnchor": 35
+          },
+          "mass": {
+            "rate": 0.95,
+            "reactionsWithAnchor": 38
+          }
+        },
+        "figureGtLabelRows": 35,
+        "figureGtSignatureMatches": 35,
+        "findable": 36,
+        "findableSourceRate": 0.9,
+        "pageMentionsAnchor": 40,
+        "pageMentionsAnchorRate": 1.0,
+        "pagesWithSources": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "reactions": 40
+      },
+      "stats": {
+        "bibliographyEntries": 2,
+        "charts": 0,
+        "compoundLabels": 35,
+        "droppedLowConfidenceLabels": 0,
+        "figures": 0,
+        "indexBytes": 136574,
+        "pages": 14,
+        "procedures": 5,
+        "referencesInText": 23,
+        "rgroupScopeTables": 1,
+        "schemes": 7,
+        "sections": 10,
+        "tables": 1,
+        "textChars": 77335
+      },
+      "tokenCost": {
+        "byKind": {
+          "label": [
+            [
+              240,
+              1
+            ],
+            [
+              480,
+              2
+            ],
+            [
+              720,
+              3
+            ],
+            [
+              960,
+              4
+            ],
+            [
+              1920,
+              8
+            ],
+            [
+              2400,
+              10
+            ]
+          ],
+          "scheme": [
+            [
+              30,
+              1
+            ],
+            [
+              36,
+              1
+            ],
+            [
+              37,
+              1
+            ],
+            [
+              42,
+              1
+            ],
+            [
+              46,
+              1
+            ],
+            [
+              53,
+              1
+            ],
+            [
+              56,
+              1
+            ]
+          ],
+          "table": [
+            [
+              45,
+              1
+            ]
+          ],
+          "text": [
+            [
+              240,
+              1
+            ],
+            [
+              480,
+              2
+            ],
+            [
+              960,
+              4
+            ]
+          ]
+        },
+        "fullTextChars": 77335,
+        "indexBytes": 136574,
+        "indexToOneTextRatio": 1.766,
+        "meanRatioToFullText": 0.02152,
+        "meanResponseChars": 1664.5,
+        "medianRatioToFullText": 0.01799,
+        "medianResponseChars": 1391.0,
+        "medianSnippetChars": 480.0,
+        "queries": 48
+      }
+    },
+    {
+      "build": {
+        "cacheHitOnSecondBuild": true,
+        "deterministic": true,
+        "engine": {
+          "engine": "pymupdf",
+          "engineVersion": "2.2",
+          "name": "chemdata-docindex",
+          "sourceSha256": "f6a3ef691dfc5efd0abdefc2b5cc758bbb3fef4239dbefd845013ced8609011e",
+          "version": "0.1.6"
+        },
+        "indexBytes": 163415,
+        "indexChars": 162471,
+        "indexSha256": "018bb5d529eeea261c3e3f5dc313886eff52c5fb8b23aca9f636901f8af79d46",
+        "secondsCachedBuild": 0.013,
+        "secondsFirstBuild": 0.593,
+        "secondsRebuild": 0.534,
+        "warnings": []
+      },
+      "compoundLabelCoverage": {
+        "reactions": 190,
+        "resolvableCompoundLabelRate": 0.1947,
+        "resolved": 37,
+        "resolvedViaFigureGtLabel": 7,
+        "resolvedViaTextProximity": 30,
+        "unresolved": 153
+      },
+      "notes": [],
+      "paper": "acs.joc.3c00067",
+      "pdf": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\dsh-plugin-chemdata\\_data\\v015\\chemeagle\\extracted\\PDF_groundtruth\\acs.joc.3c00067.pdf",
+      "pdfSha256": "8c1b52386ff3e774dc442f8978fd9897e1f581af1b873a8e214aadaab67f4beb",
+      "registry": {
+        "conflicts": 5,
+        "labels": 26,
+        "labelsWithNameCandidates": 13,
+        "labelsWithResolvedStructure": 13,
+        "opsinAvailable": true,
+        "opsinError": null,
+        "structureConflicts": 0,
+        "structureResolvedRate": 1.0
+      },
+      "requestedAs": null,
+      "required": false,
+      "retrieval": {
+        "byAnchorKind": {
+          "formula": {
+            "rate": 0.0,
+            "reactionsWithAnchor": 0
+          },
+          "label": {
+            "rate": 0.0737,
+            "reactionsWithAnchor": 14
+          },
+          "mass": {
+            "rate": 0.2474,
+            "reactionsWithAnchor": 47
+          }
+        },
+        "figureGtLabelRows": 14,
+        "figureGtSignatureMatches": 14,
+        "findable": 54,
+        "findableSourceRate": 0.2842,
+        "pageMentionsAnchor": 54,
+        "pageMentionsAnchorRate": 0.2842,
+        "pagesWithSources": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "reactions": 190
+      },
+      "stats": {
+        "bibliographyEntries": 10,
+        "charts": 0,
+        "compoundLabels": 26,
+        "droppedLowConfidenceLabels": 0,
+        "figures": 3,
+        "indexBytes": 163415,
+        "pages": 14,
+        "procedures": 26,
+        "referencesInText": 50,
+        "rgroupScopeTables": 2,
+        "schemes": 5,
+        "sections": 10,
+        "tables": 2,
+        "textChars": 82006
+      },
+      "tokenCost": {
+        "byKind": {
+          "label": [
+            [
+              240,
+              1
+            ],
+            [
+              480,
+              2
+            ],
+            [
+              720,
+              3
+            ],
+            [
+              2400,
+              10
+            ]
+          ],
+          "scheme": [
+            [
+              94,
+              1
+            ],
+            [
+              96,
+              1
+            ],
+            [
+              110,
+              1
+            ],
+            [
+              143,
+              1
+            ],
+            [
+              151,
+              1
+            ],
+            [
+              300,
+              1
+            ]
+          ],
+          "table": [
+            [
+              52,
+              1
+            ],
+            [
+              73,
+              1
+            ]
+          ],
+          "text": [
+            [
+              240,
+              1
+            ],
+            [
+              480,
+              2
+            ]
+          ]
+        },
+        "fullTextChars": 82006,
+        "indexBytes": 163415,
+        "indexToOneTextRatio": 1.9927,
+        "meanRatioToFullText": 0.01794,
+        "meanResponseChars": 1470.9,
+        "medianRatioToFullText": 0.01194,
+        "medianResponseChars": 979,
+        "medianSnippetChars": 240,
+        "queries": 41
+      }
+    },
+    {
+      "build": {
+        "cacheHitOnSecondBuild": true,
+        "deterministic": true,
+        "engine": {
+          "engine": "pymupdf",
+          "engineVersion": "2.2",
+          "name": "chemdata-docindex",
+          "sourceSha256": "f6a3ef691dfc5efd0abdefc2b5cc758bbb3fef4239dbefd845013ced8609011e",
+          "version": "0.1.6"
+        },
+        "indexBytes": 118555,
+        "indexChars": 117400,
+        "indexSha256": "7cbbfadc5bc3f318c35486561eebe4935510c0b71cc7465e6b904f91a7bb1442",
+        "secondsCachedBuild": 0.01,
+        "secondsFirstBuild": 0.278,
+        "secondsRebuild": 0.228,
+        "warnings": []
+      },
+      "compoundLabelCoverage": {
+        "reactions": 138,
+        "resolvableCompoundLabelRate": 0.4348,
+        "resolved": 60,
+        "resolvedViaFigureGtLabel": 6,
+        "resolvedViaTextProximity": 54,
+        "unresolved": 78
+      },
+      "notes": [],
+      "paper": "acs.joc.3c00690",
+      "pdf": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\dsh-plugin-chemdata\\_data\\v015\\chemeagle\\extracted\\PDF_groundtruth\\acs.joc.3c00690.pdf",
+      "pdfSha256": "f7b83749cdcff6a0041d0b57ace5a734c0550bead96d81c366c4f394f2743a4e",
+      "registry": {
+        "conflicts": 3,
+        "labels": 20,
+        "labelsWithNameCandidates": 14,
+        "labelsWithResolvedStructure": 14,
+        "opsinAvailable": true,
+        "opsinError": null,
+        "structureConflicts": 0,
+        "structureResolvedRate": 1.0
+      },
+      "requestedAs": null,
+      "required": false,
+      "retrieval": {
+        "byAnchorKind": {
+          "formula": {
+            "rate": 0.0,
+            "reactionsWithAnchor": 0
+          },
+          "label": {
+            "rate": 0.1377,
+            "reactionsWithAnchor": 19
+          },
+          "mass": {
+            "rate": 0.7681,
+            "reactionsWithAnchor": 106
+          }
+        },
+        "figureGtLabelRows": 19,
+        "figureGtSignatureMatches": 19,
+        "findable": 107,
+        "findableSourceRate": 0.7754,
+        "pageMentionsAnchor": 107,
+        "pageMentionsAnchorRate": 0.7754,
+        "pagesWithSources": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "reactions": 138
+      },
+      "stats": {
+        "bibliographyEntries": 2,
+        "charts": 0,
+        "compoundLabels": 20,
+        "droppedLowConfidenceLabels": 0,
+        "figures": 0,
+        "indexBytes": 118555,
+        "pages": 8,
+        "procedures": 37,
+        "referencesInText": 18,
+        "rgroupScopeTables": 1,
+        "schemes": 4,
+        "sections": 10,
+        "tables": 1,
+        "textChars": 49916
+      },
+      "tokenCost": {
+        "byKind": {
+          "label": [
+            [
+              240,
+              1
+            ],
+            [
+              480,
+              2
+            ],
+            [
+              2125,
+              9
+            ],
+            [
+              2400,
+              10
+            ]
+          ],
+          "scheme": [
+            [
+              36,
+              1
+            ],
+            [
+              38,
+              1
+            ],
+            [
+              40,
+              1
+            ],
+            [
+              53,
+              1
+            ]
+          ],
+          "table": [
+            [
+              51,
+              1
+            ]
+          ],
+          "text": [
+            [
+              240,
+              1
+            ],
+            [
+              480,
+              2
+            ],
+            [
+              720,
+              3
+            ],
+            [
+              2400,
+              10
+            ]
+          ]
+        },
+        "fullTextChars": 49916,
+        "indexBytes": 118555,
+        "indexToOneTextRatio": 2.3751,
+        "meanRatioToFullText": 0.03298,
+        "meanResponseChars": 1646.4,
+        "medianRatioToFullText": 0.02129,
+        "medianResponseChars": 1062.5,
+        "medianSnippetChars": 240.0,
+        "queries": 30
+      }
+    },
+    {
+      "build": {
+        "cacheHitOnSecondBuild": true,
+        "deterministic": true,
+        "engine": {
+          "engine": "pymupdf",
+          "engineVersion": "2.2",
+          "name": "chemdata-docindex",
+          "sourceSha256": "f6a3ef691dfc5efd0abdefc2b5cc758bbb3fef4239dbefd845013ced8609011e",
+          "version": "0.1.6"
+        },
+        "indexBytes": 157864,
+        "indexChars": 156890,
+        "indexSha256": "d4244e02a0049cf1656cd997e5b74db9eca86affe1f94a5b1c907f5ec2b01663",
+        "secondsCachedBuild": 0.01,
+        "secondsFirstBuild": 0.339,
+        "secondsRebuild": 0.321,
+        "warnings": []
+      },
+      "compoundLabelCoverage": {
+        "reactions": 131,
+        "resolvableCompoundLabelRate": 0.7252,
+        "resolved": 95,
+        "resolvedViaFigureGtLabel": 5,
+        "resolvedViaTextProximity": 90,
+        "unresolved": 36
+      },
+      "notes": [],
+      "paper": "acs.joc.3c00760",
+      "pdf": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\dsh-plugin-chemdata\\_data\\v015\\chemeagle\\extracted\\PDF_groundtruth\\acs.joc.3c00760.pdf",
+      "pdfSha256": "ba9dad8bca30004e8aaa8f84ddf35713536cfc09c5205e85785bfc15cb0c653b",
+      "registry": {
+        "conflicts": 6,
+        "labels": 39,
+        "labelsWithNameCandidates": 18,
+        "labelsWithResolvedStructure": 18,
+        "opsinAvailable": true,
+        "opsinError": null,
+        "structureConflicts": 0,
+        "structureResolvedRate": 1.0
+      },
+      "requestedAs": null,
+      "required": false,
+      "retrieval": {
+        "byAnchorKind": {
+          "formula": {
+            "rate": 0.9313,
+            "reactionsWithAnchor": 122
+          },
+          "label": {
+            "rate": 0.1069,
+            "reactionsWithAnchor": 14
+          },
+          "mass": {
+            "rate": 0.9313,
+            "reactionsWithAnchor": 122
+          }
+        },
+        "figureGtLabelRows": 14,
+        "figureGtSignatureMatches": 14,
+        "findable": 122,
+        "findableSourceRate": 0.9313,
+        "pageMentionsAnchor": 122,
+        "pageMentionsAnchorRate": 0.9313,
+        "pagesWithSources": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "reactions": 131
+      },
+      "stats": {
+        "bibliographyEntries": 7,
+        "charts": 0,
+        "compoundLabels": 39,
+        "droppedLowConfidenceLabels": 0,
+        "figures": 0,
+        "indexBytes": 157864,
+        "pages": 11,
+        "procedures": 42,
+        "referencesInText": 43,
+        "rgroupScopeTables": 4,
+        "schemes": 7,
+        "sections": 10,
+        "tables": 4,
+        "textChars": 55161
+      },
+      "tokenCost": {
+        "byKind": {
+          "label": [
+            [
+              240,
+              1
+            ],
+            [
+              480,
+              2
+            ],
+            [
+              693,
+              3
+            ],
+            [
+              720,
+              3
+            ],
+            [
+              960,
+              4
+            ],
+            [
+              1920,
+              8
+            ],
+            [
+              2400,
+              10
+            ]
+          ],
+          "scheme": [
+            [
+              28,
+              1
+            ],
+            [
+              29,
+              1
+            ],
+            [
+              36,
+              1
+            ],
+            [
+              54,
+              1
+            ],
+            [
+              69,
+              1
+            ],
+            [
+              79,
+              1
+            ]
+          ],
+          "table": [
+            [
+              45,
+              1
+            ],
+            [
+              50,
+              1
+            ],
+            [
+              56,
+              1
+            ],
+            [
+              60,
+              1
+            ]
+          ],
+          "text": [
+            [
+              240,
+              1
+            ],
+            [
+              480,
+              2
+            ],
+            [
+              960,
+              4
+            ],
+            [
+              1200,
+              5
+            ]
+          ]
+        },
+        "fullTextChars": 55161,
+        "indexBytes": 157864,
+        "indexToOneTextRatio": 2.8619,
+        "meanRatioToFullText": 0.02785,
+        "meanResponseChars": 1536.2,
+        "medianRatioToFullText": 0.02522,
+        "medianResponseChars": 1391,
+        "medianSnippetChars": 480,
+        "queries": 55
+      }
+    },
+    {
+      "build": {
+        "cacheHitOnSecondBuild": true,
+        "deterministic": true,
+        "engine": {
+          "engine": "pymupdf",
+          "engineVersion": "2.2",
+          "name": "chemdata-docindex",
+          "sourceSha256": "f6a3ef691dfc5efd0abdefc2b5cc758bbb3fef4239dbefd845013ced8609011e",
+          "version": "0.1.6"
+        },
+        "indexBytes": 126358,
+        "indexChars": 125140,
+        "indexSha256": "c2d48a1b43eb827a74c44dcfbf179d601003f35e6f4c8fe307e0c01e60dd2c5b",
+        "secondsCachedBuild": 0.01,
+        "secondsFirstBuild": 0.43,
+        "secondsRebuild": 0.459,
+        "warnings": []
+      },
+      "compoundLabelCoverage": {
+        "reactions": 78,
+        "resolvableCompoundLabelRate": 0.6026,
+        "resolved": 47,
+        "resolvedViaFigureGtLabel": 7,
+        "resolvedViaTextProximity": 40,
+        "unresolved": 31
+      },
+      "notes": [],
+      "paper": "acs.joc.3c00766",
+      "pdf": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\dsh-plugin-chemdata\\_data\\v015\\chemeagle\\extracted\\PDF_groundtruth\\acs.joc.3c00766.pdf",
+      "pdfSha256": "f0bb5273161bc9dd85a9ad7cbdb054c98324cfec07ac5d648eead30420bbfe38",
+      "registry": {
+        "conflicts": 2,
+        "labels": 18,
+        "labelsWithNameCandidates": 12,
+        "labelsWithResolvedStructure": 12,
+        "opsinAvailable": true,
+        "opsinError": null,
+        "structureConflicts": 0,
+        "structureResolvedRate": 1.0
+      },
+      "requestedAs": null,
+      "required": false,
+      "retrieval": {
+        "byAnchorKind": {
+          "formula": {
+            "rate": 0.0,
+            "reactionsWithAnchor": 0
+          },
+          "label": {
+            "rate": 0.2564,
+            "reactionsWithAnchor": 20
+          },
+          "mass": {
+            "rate": 0.9872,
+            "reactionsWithAnchor": 77
+          }
+        },
+        "figureGtLabelRows": 20,
+        "figureGtSignatureMatches": 20,
+        "findable": 77,
+        "findableSourceRate": 0.9872,
+        "pageMentionsAnchor": 77,
+        "pageMentionsAnchorRate": 0.9872,
+        "pagesWithSources": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "reactions": 78
+      },
+      "stats": {
+        "bibliographyEntries": 2,
+        "charts": 0,
+        "compoundLabels": 18,
+        "droppedLowConfidenceLabels": 0,
+        "figures": 2,
+        "indexBytes": 126358,
+        "pages": 10,
+        "procedures": 25,
+        "referencesInText": 41,
+        "rgroupScopeTables": 1,
+        "schemes": 6,
+        "sections": 10,
+        "tables": 2,
+        "textChars": 55634
+      },
+      "tokenCost": {
+        "byKind": {
+          "label": [
+            [
+              240,
+              1
+            ],
+            [
+              480,
+              2
+            ],
+            [
+              720,
+              3
+            ],
+            [
+              960,
+              4
+            ],
+            [
+              1440,
+              6
+            ],
+            [
+              2370,
+              10
+            ],
+            [
+              2400,
+              10
+            ]
+          ],
+          "scheme": [
+            [
+              28,
+              1
+            ],
+            [
+              29,
+              1
+            ],
+            [
+              30,
+              1
+            ],
+            [
+              41,
+              1
+            ],
+            [
+              50,
+              1
+            ],
+            [
+              55,
+              1
+            ],
+            [
+              61,
+              1
+            ],
+            [
+              70,
+              1
+            ]
+          ],
+          "table": [
+            [
+              49,
+              1
+            ]
+          ],
+          "text": [
+            [
+              240,
+              1
+            ],
+            [
+              480,
+              2
+            ],
+            [
+              2160,
+              9
+            ],
+            [
+              2400,
+              10
+            ]
+          ]
+        },
+        "fullTextChars": 55634,
+        "indexBytes": 126358,
+        "indexToOneTextRatio": 2.2712,
+        "meanRatioToFullText": 0.03222,
+        "meanResponseChars": 1792.5,
+        "medianRatioToFullText": 0.02543,
+        "medianResponseChars": 1415,
+        "medianSnippetChars": 480,
+        "queries": 33
+      }
+    },
+    {
+      "build": {
+        "cacheHitOnSecondBuild": true,
+        "deterministic": true,
+        "engine": {
+          "engine": "pymupdf",
+          "engineVersion": "2.2",
+          "name": "chemdata-docindex",
+          "sourceSha256": "f6a3ef691dfc5efd0abdefc2b5cc758bbb3fef4239dbefd845013ced8609011e",
+          "version": "0.1.6"
+        },
+        "indexBytes": 127912,
+        "indexChars": 127034,
+        "indexSha256": "c9a6cdbd88e8b55b6637924905938479703c7899ef10bef0b5d19b095fb62668",
+        "secondsCachedBuild": 0.012,
+        "secondsFirstBuild": 0.231,
+        "secondsRebuild": 0.209,
+        "warnings": []
+      },
+      "compoundLabelCoverage": {
+        "reactions": 21,
+        "resolvableCompoundLabelRate": 0.381,
+        "resolved": 8,
+        "resolvedViaFigureGtLabel": 0,
+        "resolvedViaTextProximity": 8,
+        "unresolved": 13
+      },
+      "notes": [
+        "no ChemEAGLE figure annotation for this paper signature-matches its Reaxys rows (the linked figures may be generic/Markush schemes), so only formula and exact-mass anchors could be used"
+      ],
+      "paper": "acs.joc.3c00972",
+      "pdf": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\dsh-plugin-chemdata\\_data\\v015\\chemeagle\\extracted\\PDF_groundtruth\\acs.joc.3c00972.pdf",
+      "pdfSha256": "a2a8f557396545cb96b633f5f4220c414d259afd0a3685637f94cbe0e6635c63",
+      "registry": {
+        "conflicts": 1,
+        "labels": 17,
+        "labelsWithNameCandidates": 14,
+        "labelsWithResolvedStructure": 13,
+        "opsinAvailable": true,
+        "opsinError": null,
+        "structureConflicts": 0,
+        "structureResolvedRate": 0.9286
+      },
+      "requestedAs": null,
+      "required": false,
+      "retrieval": {
+        "byAnchorKind": {
+          "formula": {
+            "rate": 0.0,
+            "reactionsWithAnchor": 0
+          },
+          "label": {
+            "rate": 0.0,
+            "reactionsWithAnchor": 0
+          },
+          "mass": {
+            "rate": 0.5238,
+            "reactionsWithAnchor": 11
+          }
+        },
+        "figureGtLabelRows": 0,
+        "figureGtSignatureMatches": 0,
+        "findable": 11,
+        "findableSourceRate": 0.5238,
+        "pageMentionsAnchor": 11,
+        "pageMentionsAnchorRate": 0.5238,
+        "pagesWithSources": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "reactions": 21
+      },
+      "stats": {
+        "bibliographyEntries": 26,
+        "charts": 0,
+        "compoundLabels": 17,
+        "droppedLowConfidenceLabels": 0,
+        "figures": 0,
+        "indexBytes": 127912,
+        "pages": 8,
+        "procedures": 30,
+        "referencesInText": 84,
+        "rgroupScopeTables": 1,
+        "schemes": 2,
+        "sections": 17,
+        "tables": 1,
+        "textChars": 48462
+      },
+      "tokenCost": {
+        "byKind": {
+          "label": [
+            [
+              240,
+              1
+            ],
+            [
+              480,
+              2
+            ],
+            [
+              720,
+              3
+            ],
+            [
+              946,
+              4
+            ],
+            [
+              960,
+              4
+            ],
+            [
+              1200,
+              5
+            ],
+            [
+              1440,
+              6
+            ],
+            [
+              2400,
+              10
+            ]
+          ],
+          "scheme": [
+            [
+              59,
+              1
+            ],
+            [
+              66,
+              1
+            ]
+          ],
+          "table": [
+            [
+              104,
+              1
+            ]
+          ],
+          "text": [
+            [
+              240,
+              1
+            ],
+            [
+              720,
+              3
+            ],
+            [
+              960,
+              4
+            ]
+          ]
+        },
+        "fullTextChars": 48462,
+        "indexBytes": 127912,
+        "indexToOneTextRatio": 2.6394,
+        "meanRatioToFullText": 0.04071,
+        "meanResponseChars": 1972.8,
+        "medianRatioToFullText": 0.03859,
+        "medianResponseChars": 1870,
+        "medianSnippetChars": 720,
+        "queries": 25
+      }
+    },
+    {
+      "build": {
+        "cacheHitOnSecondBuild": true,
+        "deterministic": true,
+        "engine": {
+          "engine": "pymupdf",
+          "engineVersion": "2.2",
+          "name": "chemdata-docindex",
+          "sourceSha256": "f6a3ef691dfc5efd0abdefc2b5cc758bbb3fef4239dbefd845013ced8609011e",
+          "version": "0.1.6"
+        },
+        "indexBytes": 44409,
+        "indexChars": 44264,
+        "indexSha256": "c230a4d8dde2a614dc38d6c0a3c42d2498221913712e3acf41300b228faf2baa",
+        "secondsCachedBuild": 0.009,
+        "secondsFirstBuild": 0.105,
+        "secondsRebuild": 0.069,
+        "warnings": []
+      },
+      "compoundLabelCoverage": {
+        "reactions": 23,
+        "resolvableCompoundLabelRate": 0.0435,
+        "resolved": 1,
+        "resolvedViaFigureGtLabel": 1,
+        "resolvedViaTextProximity": 0,
+        "unresolved": 22
+      },
+      "notes": [],
+      "paper": "acs.joc.3c00976",
+      "pdf": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\dsh-plugin-chemdata\\_data\\v015\\chemeagle\\extracted\\PDF_groundtruth\\acs.joc.3c00976.pdf",
+      "pdfSha256": "6146a247caab356cc2f33a86dcaea1762205a86e2f6b29a04b5e698caedb44e9",
+      "registry": {
+        "conflicts": 1,
+        "labels": 6,
+        "labelsWithNameCandidates": 0,
+        "labelsWithResolvedStructure": 0,
+        "opsinAvailable": true,
+        "opsinError": null,
+        "structureConflicts": 0,
+        "structureResolvedRate": 0.0
+      },
+      "requestedAs": null,
+      "required": false,
+      "retrieval": {
+        "byAnchorKind": {
+          "formula": {
+            "rate": 0.0,
+            "reactionsWithAnchor": 0
+          },
+          "label": {
+            "rate": 0.2609,
+            "reactionsWithAnchor": 6
+          },
+          "mass": {
+            "rate": 0.0,
+            "reactionsWithAnchor": 0
+          }
+        },
+        "figureGtLabelRows": 16,
+        "figureGtSignatureMatches": 16,
+        "findable": 6,
+        "findableSourceRate": 0.2609,
+        "pageMentionsAnchor": 6,
+        "pageMentionsAnchorRate": 0.2609,
+        "pagesWithSources": [
+          1,
+          2,
+          3
+        ],
+        "reactions": 23
+      },
+      "stats": {
+        "bibliographyEntries": 13,
+        "charts": 0,
+        "compoundLabels": 6,
+        "droppedLowConfidenceLabels": 0,
+        "figures": 1,
+        "indexBytes": 44409,
+        "pages": 5,
+        "procedures": 1,
+        "referencesInText": 20,
+        "rgroupScopeTables": 1,
+        "schemes": 3,
+        "sections": 6,
+        "tables": 2,
+        "textChars": 22727
+      },
+      "tokenCost": {
+        "byKind": {
+          "label": [
+            [
+              240,
+              1
+            ],
+            [
+              480,
+              2
+            ],
+            [
+              1200,
+              5
+            ]
+          ],
+          "scheme": [
+            [
+              29,
+              1
+            ],
+            [
+              82,
+              1
+            ],
+            [
+              97,
+              1
+            ],
+            [
+              142,
+              1
+            ]
+          ],
+          "table": [
+            [
+              49,
+              1
+            ],
+            [
+              134,
+              1
+            ]
+          ],
+          "text": [
+            [
+              240,
+              1
+            ],
+            [
+              480,
+              2
+            ]
+          ]
+        },
+        "fullTextChars": 22727,
+        "indexBytes": 44409,
+        "indexToOneTextRatio": 1.954,
+        "meanRatioToFullText": 0.05538,
+        "meanResponseChars": 1258.6,
+        "medianRatioToFullText": 0.04569,
+        "medianResponseChars": 1038.5,
+        "medianSnippetChars": 240.0,
+        "queries": 16
+      }
+    },
+    {
+      "build": {
+        "cacheHitOnSecondBuild": true,
+        "deterministic": true,
+        "engine": {
+          "engine": "pymupdf",
+          "engineVersion": "2.2",
+          "name": "chemdata-docindex",
+          "sourceSha256": "f6a3ef691dfc5efd0abdefc2b5cc758bbb3fef4239dbefd845013ced8609011e",
+          "version": "0.1.6"
+        },
+        "indexBytes": 74997,
+        "indexChars": 74530,
+        "indexSha256": "071406e8bf6695fe5e255cf43ead4b92742c6673cd7a253d4b0d29f525ad7e8c",
+        "secondsCachedBuild": 0.009,
+        "secondsFirstBuild": 0.15,
+        "secondsRebuild": 0.135,
+        "warnings": []
+      },
+      "compoundLabelCoverage": {
+        "reactions": 139,
+        "resolvableCompoundLabelRate": 0.1079,
+        "resolved": 15,
+        "resolvedViaFigureGtLabel": 6,
+        "resolvedViaTextProximity": 9,
+        "unresolved": 124
+      },
+      "notes": [],
+      "paper": "acs.joc.3c00999",
+      "pdf": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\dsh-plugin-chemdata\\_data\\v015\\chemeagle\\extracted\\PDF_groundtruth\\acs.joc.3c00999.pdf",
+      "pdfSha256": "66062e5c02576cddbcd9a330696a550f2a8eec837ceeb0a97339b7d90d7c1269",
+      "registry": {
+        "conflicts": 2,
+        "labels": 21,
+        "labelsWithNameCandidates": 7,
+        "labelsWithResolvedStructure": 5,
+        "opsinAvailable": true,
+        "opsinError": null,
+        "structureConflicts": 0,
+        "structureResolvedRate": 0.7143
+      },
+      "requestedAs": null,
+      "required": true,
+      "retrieval": {
+        "byAnchorKind": {
+          "formula": {
+            "rate": 0.0,
+            "reactionsWithAnchor": 0
+          },
+          "label": {
+            "rate": 0.0576,
+            "reactionsWithAnchor": 8
+          },
+          "mass": {
+            "rate": 0.1223,
+            "reactionsWithAnchor": 17
+          }
+        },
+        "figureGtLabelRows": 8,
+        "figureGtSignatureMatches": 8,
+        "findable": 17,
+        "findableSourceRate": 0.1223,
+        "pageMentionsAnchor": 17,
+        "pageMentionsAnchorRate": 0.1223,
+        "pagesWithSources": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "reactions": 139
+      },
+      "stats": {
+        "bibliographyEntries": 1,
+        "charts": 0,
+        "compoundLabels": 21,
+        "droppedLowConfidenceLabels": 1,
+        "figures": 0,
+        "indexBytes": 74997,
+        "pages": 7,
+        "procedures": 6,
+        "referencesInText": 25,
+        "rgroupScopeTables": 1,
+        "schemes": 6,
+        "sections": 9,
+        "tables": 1,
+        "textChars": 35898
+      },
+      "tokenCost": {
+        "byKind": {
+          "label": [
+            [
+              240,
+              1
+            ],
+            [
+              480,
+              2
+            ],
+            [
+              960,
+              4
+            ],
+            [
+              1440,
+              6
+            ],
+            [
+              2160,
+              9
+            ]
+          ],
+          "scheme": [
+            [
+              32,
+              1
+            ],
+            [
+              36,
+              1
+            ],
+            [
+              46,
+              1
+            ],
+            [
+              62,
+              1
+            ],
+            [
+              68,
+              1
+            ]
+          ],
+          "table": [
+            [
+              31,
+              1
+            ]
+          ],
+          "text": [
+            [
+              480,
+              2
+            ],
+            [
+              720,
+              3
+            ]
+          ]
+        },
+        "fullTextChars": 35898,
+        "indexBytes": 74997,
+        "indexToOneTextRatio": 2.0892,
+        "meanRatioToFullText": 0.03854,
+        "meanResponseChars": 1383.6,
+        "medianRatioToFullText": 0.03003,
+        "medianResponseChars": 1078,
+        "medianSnippetChars": 240,
+        "queries": 33
+      }
+    },
+    {
+      "build": {
+        "cacheHitOnSecondBuild": true,
+        "deterministic": true,
+        "engine": {
+          "engine": "pymupdf",
+          "engineVersion": "2.2",
+          "name": "chemdata-docindex",
+          "sourceSha256": "f6a3ef691dfc5efd0abdefc2b5cc758bbb3fef4239dbefd845013ced8609011e",
+          "version": "0.1.6"
+        },
+        "indexBytes": 123960,
+        "indexChars": 122744,
+        "indexSha256": "b9528c6da1f9a15756c0dc82e8e78be00e59eb2015367855f71e0416f64e49ba",
+        "secondsCachedBuild": 0.011,
+        "secondsFirstBuild": 0.4,
+        "secondsRebuild": 0.404,
+        "warnings": []
+      },
+      "compoundLabelCoverage": {
+        "reactions": 138,
+        "resolvableCompoundLabelRate": 0.5217,
+        "resolved": 72,
+        "resolvedViaFigureGtLabel": 7,
+        "resolvedViaTextProximity": 65,
+        "unresolved": 66
+      },
+      "notes": [],
+      "paper": "acs.joc.3c01171",
+      "pdf": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\dsh-plugin-chemdata\\_data\\v015\\chemeagle\\extracted\\PDF_groundtruth\\acs.joc.3c01171.pdf",
+      "pdfSha256": "980d989e6e2eac63d3b57dc45cc2f61af738a2773d7509e93deefbc0cbfbef01",
+      "registry": {
+        "conflicts": 4,
+        "labels": 15,
+        "labelsWithNameCandidates": 15,
+        "labelsWithResolvedStructure": 12,
+        "opsinAvailable": true,
+        "opsinError": null,
+        "structureConflicts": 0,
+        "structureResolvedRate": 0.8
+      },
+      "requestedAs": null,
+      "required": false,
+      "retrieval": {
+        "byAnchorKind": {
+          "formula": {
+            "rate": 0.0,
+            "reactionsWithAnchor": 0
+          },
+          "label": {
+            "rate": 0.1449,
+            "reactionsWithAnchor": 20
+          },
+          "mass": {
+            "rate": 0.6087,
+            "reactionsWithAnchor": 84
+          }
+        },
+        "figureGtLabelRows": 20,
+        "figureGtSignatureMatches": 20,
+        "findable": 85,
+        "findableSourceRate": 0.6159,
+        "pageMentionsAnchor": 85,
+        "pageMentionsAnchorRate": 0.6159,
+        "pagesWithSources": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "reactions": 138
+      },
+      "stats": {
+        "bibliographyEntries": 15,
+        "charts": 0,
+        "compoundLabels": 15,
+        "droppedLowConfidenceLabels": 0,
+        "figures": 3,
+        "indexBytes": 123960,
+        "pages": 9,
+        "procedures": 22,
+        "referencesInText": 34,
+        "rgroupScopeTables": 1,
+        "schemes": 2,
+        "sections": 8,
+        "tables": 2,
+        "textChars": 58452
+      },
+      "tokenCost": {
+        "byKind": {
+          "label": [
+            [
+              240,
+              1
+            ],
+            [
+              480,
+              2
+            ],
+            [
+              720,
+              3
+            ],
+            [
+              2160,
+              9
+            ],
+            [
+              2388,
+              10
+            ],
+            [
+              2400,
+              10
+            ]
+          ],
+          "scheme": [
+            [
+              32,
+              1
+            ],
+            [
+              62,
+              1
+            ],
+            [
+              68,
+              1
+            ],
+            [
+              115,
+              1
+            ]
+          ],
+          "table": [
+            [
+              32,
+              1
+            ],
+            [
+              65,
+              1
+            ]
+          ],
+          "text": [
+            [
+              240,
+              1
+            ],
+            [
+              720,
+              3
+            ]
+          ]
+        },
+        "fullTextChars": 58452,
+        "indexBytes": 123960,
+        "indexToOneTextRatio": 2.1207,
+        "meanRatioToFullText": 0.02627,
+        "meanResponseChars": 1535.8,
+        "medianRatioToFullText": 0.01767,
+        "medianResponseChars": 1033,
+        "medianSnippetChars": 240,
+        "queries": 27
+      }
+    },
+    {
+      "build": {
+        "cacheHitOnSecondBuild": true,
+        "deterministic": true,
+        "engine": {
+          "engine": "pymupdf",
+          "engineVersion": "2.2",
+          "name": "chemdata-docindex",
+          "sourceSha256": "f6a3ef691dfc5efd0abdefc2b5cc758bbb3fef4239dbefd845013ced8609011e",
+          "version": "0.1.6"
+        },
+        "indexBytes": 157402,
+        "indexChars": 156245,
+        "indexSha256": "bae93ab0a14f445e2c83bb3fe685342d253229014b52170877cecface653e46d",
+        "secondsCachedBuild": 0.012,
+        "secondsFirstBuild": 0.344,
+        "secondsRebuild": 0.337,
+        "warnings": []
+      },
+      "compoundLabelCoverage": {
+        "reactions": 67,
+        "resolvableCompoundLabelRate": 0.3134,
+        "resolved": 21,
+        "resolvedViaFigureGtLabel": 7,
+        "resolvedViaTextProximity": 14,
+        "unresolved": 46
+      },
+      "notes": [],
+      "paper": "acs.joc.3c01355",
+      "pdf": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\dsh-plugin-chemdata\\_data\\v015\\chemeagle\\extracted\\PDF_groundtruth\\acs.joc.3c01355.pdf",
+      "pdfSha256": "fd44adf5835421f6ef6a9d25880123e0f80a991dffb6240aa58df6af3503b7d6",
+      "registry": {
+        "conflicts": 4,
+        "labels": 33,
+        "labelsWithNameCandidates": 14,
+        "labelsWithResolvedStructure": 13,
+        "opsinAvailable": true,
+        "opsinError": null,
+        "structureConflicts": 0,
+        "structureResolvedRate": 0.9286
+      },
+      "requestedAs": null,
+      "required": true,
+      "retrieval": {
+        "byAnchorKind": {
+          "formula": {
+            "rate": 0.0,
+            "reactionsWithAnchor": 0
+          },
+          "label": {
+            "rate": 0.3582,
+            "reactionsWithAnchor": 24
+          },
+          "mass": {
+            "rate": 0.3284,
+            "reactionsWithAnchor": 22
+          }
+        },
+        "figureGtLabelRows": 24,
+        "figureGtSignatureMatches": 24,
+        "findable": 40,
+        "findableSourceRate": 0.597,
+        "pageMentionsAnchor": 40,
+        "pageMentionsAnchorRate": 0.597,
+        "pagesWithSources": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "reactions": 67
+      },
+      "stats": {
+        "bibliographyEntries": 0,
+        "charts": 0,
+        "compoundLabels": 33,
+        "droppedLowConfidenceLabels": 0,
+        "figures": 1,
+        "indexBytes": 157402,
+        "pages": 13,
+        "procedures": 39,
+        "referencesInText": 63,
+        "rgroupScopeTables": 3,
+        "schemes": 3,
+        "sections": 10,
+        "tables": 5,
+        "textChars": 63493
+      },
+      "tokenCost": {
+        "byKind": {
+          "label": [
+            [
+              240,
+              1
+            ],
+            [
+              480,
+              2
+            ],
+            [
+              960,
+              4
+            ],
+            [
+              1920,
+              8
+            ],
+            [
+              2160,
+              9
+            ],
+            [
+              2400,
+              10
+            ]
+          ],
+          "scheme": [
+            [
+              29,
+              1
+            ],
+            [
+              37,
+              1
+            ],
+            [
+              63,
+              1
+            ],
+            [
+              100,
+              1
+            ]
+          ],
+          "table": [
+            [
+              38,
+              1
+            ],
+            [
+              46,
+              1
+            ],
+            [
+              60,
+              1
+            ],
+            [
+              82,
+              1
+            ]
+          ],
+          "text": [
+            [
+              480,
+              2
+            ],
+            [
+              720,
+              3
+            ],
+            [
+              960,
+              4
+            ],
+            [
+              1200,
+              5
+            ]
+          ]
+        },
+        "fullTextChars": 63493,
+        "indexBytes": 157402,
+        "indexToOneTextRatio": 2.479,
+        "meanRatioToFullText": 0.02351,
+        "meanResponseChars": 1492.6,
+        "medianRatioToFullText": 0.01655,
+        "medianResponseChars": 1051,
+        "medianSnippetChars": 240,
+        "queries": 47
+      }
+    },
+    {
+      "build": {
+        "cacheHitOnSecondBuild": true,
+        "deterministic": true,
+        "engine": {
+          "engine": "pymupdf",
+          "engineVersion": "2.2",
+          "name": "chemdata-docindex",
+          "sourceSha256": "f6a3ef691dfc5efd0abdefc2b5cc758bbb3fef4239dbefd845013ced8609011e",
+          "version": "0.1.6"
+        },
+        "indexBytes": 54460,
+        "indexChars": 54330,
+        "indexSha256": "71a10fcacf31af6da15ad971bf8d24a24f2a0ed1ef2d7c8d7c2464dd33daeedc",
+        "secondsCachedBuild": 0.009,
+        "secondsFirstBuild": 0.13,
+        "secondsRebuild": 0.165,
+        "warnings": []
+      },
+      "compoundLabelCoverage": {
+        "reactions": 144,
+        "resolvableCompoundLabelRate": 0.0069,
+        "resolved": 1,
+        "resolvedViaFigureGtLabel": 1,
+        "resolvedViaTextProximity": 0,
+        "unresolved": 143
+      },
+      "notes": [],
+      "paper": "acs.joc.3c01427",
+      "pdf": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\dsh-plugin-chemdata\\_data\\v015\\chemeagle\\extracted\\PDF_groundtruth\\acs.joc.3c01427.pdf",
+      "pdfSha256": "7467570791f3595c85441d5344eb1b97b8fd39adba8a179fc7c05fdb8ab64af9",
+      "registry": {
+        "conflicts": 3,
+        "labels": 11,
+        "labelsWithNameCandidates": 0,
+        "labelsWithResolvedStructure": 0,
+        "opsinAvailable": true,
+        "opsinError": null,
+        "structureConflicts": 0,
+        "structureResolvedRate": 0.0
+      },
+      "requestedAs": null,
+      "required": false,
+      "retrieval": {
+        "byAnchorKind": {
+          "formula": {
+            "rate": 0.0,
+            "reactionsWithAnchor": 0
+          },
+          "label": {
+            "rate": 0.0764,
+            "reactionsWithAnchor": 11
+          },
+          "mass": {
+            "rate": 0.0,
+            "reactionsWithAnchor": 0
+          }
+        },
+        "figureGtLabelRows": 25,
+        "figureGtSignatureMatches": 25,
+        "findable": 11,
+        "findableSourceRate": 0.0764,
+        "pageMentionsAnchor": 11,
+        "pageMentionsAnchorRate": 0.0764,
+        "pagesWithSources": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "reactions": 144
+      },
+      "stats": {
+        "bibliographyEntries": 1,
+        "charts": 0,
+        "compoundLabels": 11,
+        "droppedLowConfidenceLabels": 0,
+        "figures": 1,
+        "indexBytes": 54460,
+        "pages": 5,
+        "procedures": 6,
+        "referencesInText": 23,
+        "rgroupScopeTables": 3,
+        "schemes": 3,
+        "sections": 6,
+        "tables": 3,
+        "textChars": 24991
+      },
+      "tokenCost": {
+        "byKind": {
+          "label": [
+            [
+              206,
+              1
+            ],
+            [
+              240,
+              1
+            ],
+            [
+              480,
+              2
+            ],
+            [
+              960,
+              4
+            ],
+            [
+              1440,
+              6
+            ],
+            [
+              1680,
+              7
+            ]
+          ],
+          "scheme": [
+            [
+              28,
+              1
+            ],
+            [
+              36,
+              1
+            ],
+            [
+              68,
+              1
+            ],
+            [
+              81,
+              1
+            ]
+          ],
+          "table": [
+            [
+              48,
+              1
+            ],
+            [
+              52,
+              1
+            ],
+            [
+              56,
+              1
+            ]
+          ],
+          "text": [
+            [
+              240,
+              1
+            ],
+            [
+              704,
+              3
+            ]
+          ]
+        },
+        "fullTextChars": 24991,
+        "indexBytes": 54460,
+        "indexToOneTextRatio": 2.1792,
+        "meanRatioToFullText": 0.05215,
+        "meanResponseChars": 1303.3,
+        "medianRatioToFullText": 0.03881,
+        "medianResponseChars": 970,
+        "medianSnippetChars": 240,
+        "queries": 23
+      }
+    },
+    {
+      "build": {
+        "cacheHitOnSecondBuild": true,
+        "deterministic": true,
+        "engine": {
+          "engine": "pymupdf",
+          "engineVersion": "2.2",
+          "name": "chemdata-docindex",
+          "sourceSha256": "f6a3ef691dfc5efd0abdefc2b5cc758bbb3fef4239dbefd845013ced8609011e",
+          "version": "0.1.6"
+        },
+        "indexBytes": 70808,
+        "indexChars": 70379,
+        "indexSha256": "702053fe4d7ea260626bd1227d7d148321e9afd738f8bcdaef7f823e6c44462c",
+        "secondsCachedBuild": 0.01,
+        "secondsFirstBuild": 0.384,
+        "secondsRebuild": 0.387,
+        "warnings": [
+          "no_table_captions_detected"
+        ]
+      },
+      "compoundLabelCoverage": {
+        "reactions": 168,
+        "resolvableCompoundLabelRate": 0.0298,
+        "resolved": 5,
+        "resolvedViaFigureGtLabel": 5,
+        "resolvedViaTextProximity": 0,
+        "unresolved": 163
+      },
+      "notes": [],
+      "paper": "acs.orglett.2c02717",
+      "pdf": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\dsh-plugin-chemdata\\_data\\v015\\chemeagle\\extracted\\PDF_groundtruth\\acs.orglett.2c02717.pdf",
+      "pdfSha256": "42cb156a55832c004635766a297e66a2d7d83dea7c55eca1f4b1651d994099f3",
+      "registry": {
+        "conflicts": 0,
+        "labels": 41,
+        "labelsWithNameCandidates": 1,
+        "labelsWithResolvedStructure": 0,
+        "opsinAvailable": true,
+        "opsinError": null,
+        "structureConflicts": 0,
+        "structureResolvedRate": 0.0
+      },
+      "requestedAs": null,
+      "required": false,
+      "retrieval": {
+        "byAnchorKind": {
+          "formula": {
+            "rate": 0.0,
+            "reactionsWithAnchor": 0
+          },
+          "label": {
+            "rate": 0.0476,
+            "reactionsWithAnchor": 8
+          },
+          "mass": {
+            "rate": 0.0,
+            "reactionsWithAnchor": 0
+          }
+        },
+        "figureGtLabelRows": 10,
+        "figureGtSignatureMatches": 10,
+        "findable": 7,
+        "findableSourceRate": 0.0417,
+        "pageMentionsAnchor": 8,
+        "pageMentionsAnchorRate": 0.0476,
+        "pagesWithSources": [
+          1,
+          2,
+          3
+        ],
+        "reactions": 168
+      },
+      "stats": {
+        "bibliographyEntries": 7,
+        "charts": 0,
+        "compoundLabels": 41,
+        "droppedLowConfidenceLabels": 0,
+        "figures": 0,
+        "indexBytes": 70808,
+        "pages": 5,
+        "procedures": 3,
+        "referencesInText": 26,
+        "rgroupScopeTables": 0,
+        "schemes": 5,
+        "sections": 6,
+        "tables": 0,
+        "textChars": 27246
+      },
+      "tokenCost": {
+        "byKind": {
+          "label": [
+            [
+              240,
+              1
+            ],
+            [
+              480,
+              2
+            ],
+            [
+              720,
+              3
+            ],
+            [
+              960,
+              4
+            ],
+            [
+              1200,
+              5
+            ]
+          ],
+          "scheme": [
+            [
+              40,
+              1
+            ],
+            [
+              62,
+              1
+            ],
+            [
+              63,
+              1
+            ],
+            [
+              80,
+              1
+            ],
+            [
+              115,
+              1
+            ]
+          ],
+          "table": [],
+          "text": [
+            [
+              240,
+              1
+            ]
+          ]
+        },
+        "fullTextChars": 27246,
+        "indexBytes": 70808,
+        "indexToOneTextRatio": 2.5988,
+        "meanRatioToFullText": 0.04384,
+        "meanResponseChars": 1194.4,
+        "medianRatioToFullText": 0.0356,
+        "medianResponseChars": 970.0,
+        "medianSnippetChars": 240.0,
+        "queries": 50
+      }
+    },
+    {
+      "build": {
+        "cacheHitOnSecondBuild": true,
+        "deterministic": true,
+        "engine": {
+          "engine": "pymupdf",
+          "engineVersion": "2.2",
+          "name": "chemdata-docindex",
+          "sourceSha256": "f6a3ef691dfc5efd0abdefc2b5cc758bbb3fef4239dbefd845013ced8609011e",
+          "version": "0.1.6"
+        },
+        "indexBytes": 56765,
+        "indexChars": 56484,
+        "indexSha256": "983079edf361d47f60cb7cae85af9fa14b7ba7267d6895a4ae5a559b22eee872",
+        "secondsCachedBuild": 0.011,
+        "secondsFirstBuild": 0.157,
+        "secondsRebuild": 0.155,
+        "warnings": [
+          "no_procedure_paragraphs_detected"
+        ]
+      },
+      "compoundLabelCoverage": {
+        "reactions": 92,
+        "resolvableCompoundLabelRate": 0.0761,
+        "resolved": 7,
+        "resolvedViaFigureGtLabel": 7,
+        "resolvedViaTextProximity": 0,
+        "unresolved": 85
+      },
+      "notes": [
+        "no experimental procedure paragraphs were detected in the main PDF; experimental characterisation (formulas and HRMS masses) is probably in Supporting Information, which is not part of the 19-PDF archive, so the mechanical anchors are scarce"
+      ],
+      "paper": "acs.orglett.2c03765",
+      "pdf": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\dsh-plugin-chemdata\\_data\\v015\\chemeagle\\extracted\\PDF_groundtruth\\acs.orglett.2c03765.pdf",
+      "pdfSha256": "01c2381ebbd7be7608d88e706ea7e6f72e15fbc59c665787390ce526494cdfab",
+      "registry": {
+        "conflicts": 3,
+        "labels": 19,
+        "labelsWithNameCandidates": 3,
+        "labelsWithResolvedStructure": 1,
+        "opsinAvailable": true,
+        "opsinError": null,
+        "structureConflicts": 0,
+        "structureResolvedRate": 0.3333
+      },
+      "requestedAs": null,
+      "required": true,
+      "retrieval": {
+        "byAnchorKind": {
+          "formula": {
+            "rate": 0.0,
+            "reactionsWithAnchor": 0
+          },
+          "label": {
+            "rate": 0.1522,
+            "reactionsWithAnchor": 14
+          },
+          "mass": {
+            "rate": 0.0,
+            "reactionsWithAnchor": 0
+          }
+        },
+        "figureGtLabelRows": 18,
+        "figureGtSignatureMatches": 18,
+        "findable": 14,
+        "findableSourceRate": 0.1522,
+        "pageMentionsAnchor": 14,
+        "pageMentionsAnchorRate": 0.1522,
+        "pagesWithSources": [
+          2,
+          3
+        ],
+        "reactions": 92
+      },
+      "stats": {
+        "bibliographyEntries": 15,
+        "charts": 0,
+        "compoundLabels": 19,
+        "droppedLowConfidenceLabels": 0,
+        "figures": 1,
+        "indexBytes": 56765,
+        "pages": 5,
+        "procedures": 0,
+        "referencesInText": 37,
+        "rgroupScopeTables": 1,
+        "schemes": 2,
+        "sections": 6,
+        "tables": 1,
+        "textChars": 25723
+      },
+      "tokenCost": {
+        "byKind": {
+          "label": [
+            [
+              240,
+              1
+            ],
+            [
+              480,
+              2
+            ],
+            [
+              720,
+              3
+            ],
+            [
+              1680,
+              7
+            ],
+            [
+              1920,
+              8
+            ],
+            [
+              2160,
+              9
+            ]
+          ],
+          "scheme": [
+            [
+              33,
+              1
+            ],
+            [
+              45,
+              1
+            ],
+            [
+              246,
+              1
+            ]
+          ],
+          "table": [
+            [
+              118,
+              1
+            ]
+          ],
+          "text": []
+        },
+        "fullTextChars": 25723,
+        "indexBytes": 56765,
+        "indexToOneTextRatio": 2.2068,
+        "meanRatioToFullText": 0.05609,
+        "meanResponseChars": 1442.8,
+        "medianRatioToFullText": 0.03771,
+        "medianResponseChars": 970,
+        "medianSnippetChars": 240,
+        "queries": 23
+      }
+    },
+    {
+      "build": {
+        "cacheHitOnSecondBuild": true,
+        "deterministic": true,
+        "engine": {
+          "engine": "pymupdf",
+          "engineVersion": "2.2",
+          "name": "chemdata-docindex",
+          "sourceSha256": "f6a3ef691dfc5efd0abdefc2b5cc758bbb3fef4239dbefd845013ced8609011e",
+          "version": "0.1.6"
+        },
+        "indexBytes": 49231,
+        "indexChars": 48858,
+        "indexSha256": "fb3d860136ffa5457a6226a910cb95aaa80bc4b9dc066cc30e043d9c05e41ae3",
+        "secondsCachedBuild": 0.009,
+        "secondsFirstBuild": 0.47,
+        "secondsRebuild": 0.43,
+        "warnings": [
+          "no_table_captions_detected"
+        ]
+      },
+      "compoundLabelCoverage": {
+        "reactions": 130,
+        "resolvableCompoundLabelRate": 0.0,
+        "resolved": 0,
+        "resolvedViaFigureGtLabel": 0,
+        "resolvedViaTextProximity": 0,
+        "unresolved": 130
+      },
+      "notes": [
+        "no ChemEAGLE figure annotation for this paper signature-matches its Reaxys rows (the linked figures may be generic/Markush schemes), so only formula and exact-mass anchors could be used",
+        "no product structure could be tied to a printed compound label by the mechanical routes; this is a locator limitation, not evidence that the paper has no labels"
+      ],
+      "paper": "acs.orglett.2c03800",
+      "pdf": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\dsh-plugin-chemdata\\_data\\v015\\chemeagle\\extracted\\PDF_groundtruth\\acs.orglett.2c03800.pdf",
+      "pdfSha256": "60c95bab12fe70d310c349c43d71311dbfc54d38d9fece5071a4edb540421f19",
+      "registry": {
+        "conflicts": 0,
+        "labels": 9,
+        "labelsWithNameCandidates": 0,
+        "labelsWithResolvedStructure": 0,
+        "opsinAvailable": true,
+        "opsinError": null,
+        "structureConflicts": 0,
+        "structureResolvedRate": 0.0
+      },
+      "requestedAs": null,
+      "required": false,
+      "retrieval": {
+        "byAnchorKind": {
+          "formula": {
+            "rate": 0.0,
+            "reactionsWithAnchor": 0
+          },
+          "label": {
+            "rate": 0.0,
+            "reactionsWithAnchor": 0
+          },
+          "mass": {
+            "rate": 0.0,
+            "reactionsWithAnchor": 0
+          }
+        },
+        "figureGtLabelRows": 0,
+        "figureGtSignatureMatches": 0,
+        "findable": 0,
+        "findableSourceRate": 0.0,
+        "pageMentionsAnchor": 0,
+        "pageMentionsAnchorRate": 0.0,
+        "pagesWithSources": [
+          2,
+          3,
+          4
+        ],
+        "reactions": 130
+      },
+      "stats": {
+        "bibliographyEntries": 25,
+        "charts": 0,
+        "compoundLabels": 9,
+        "droppedLowConfidenceLabels": 0,
+        "figures": 0,
+        "indexBytes": 49231,
+        "pages": 5,
+        "procedures": 3,
+        "referencesInText": 32,
+        "rgroupScopeTables": 0,
+        "schemes": 4,
+        "sections": 6,
+        "tables": 0,
+        "textChars": 24170
+      },
+      "tokenCost": {
+        "byKind": {
+          "label": [
+            [
+              240,
+              1
+            ],
+            [
+              720,
+              3
+            ],
+            [
+              960,
+              4
+            ]
+          ],
+          "scheme": [
+            [
+              87,
+              1
+            ],
+            [
+              102,
+              1
+            ],
+            [
+              190,
+              1
+            ],
+            [
+              201,
+              1
+            ]
+          ],
+          "table": [],
+          "text": [
+            [
+              240,
+              1
+            ],
+            [
+              480,
+              2
+            ]
+          ]
+        },
+        "fullTextChars": 24170,
+        "indexBytes": 49231,
+        "indexToOneTextRatio": 2.0369,
+        "meanRatioToFullText": 0.04963,
+        "meanResponseChars": 1199.5,
+        "medianRatioToFullText": 0.03997,
+        "medianResponseChars": 966.0,
+        "medianSnippetChars": 240.0,
+        "queries": 18
+      }
+    },
+    {
+      "build": {
+        "cacheHitOnSecondBuild": true,
+        "deterministic": true,
+        "engine": {
+          "engine": "pymupdf",
+          "engineVersion": "2.2",
+          "name": "chemdata-docindex",
+          "sourceSha256": "f6a3ef691dfc5efd0abdefc2b5cc758bbb3fef4239dbefd845013ced8609011e",
+          "version": "0.1.6"
+        },
+        "indexBytes": 60038,
+        "indexChars": 59716,
+        "indexSha256": "f72822a49675fa35794e79efaa02d8cf243c6a4a4a26704c9760b15d1c4f41b6",
+        "secondsCachedBuild": 0.01,
+        "secondsFirstBuild": 0.41,
+        "secondsRebuild": 0.452,
+        "warnings": []
+      },
+      "compoundLabelCoverage": {
+        "reactions": 67,
+        "resolvableCompoundLabelRate": 0.0,
+        "resolved": 0,
+        "resolvedViaFigureGtLabel": 0,
+        "resolvedViaTextProximity": 0,
+        "unresolved": 67
+      },
+      "notes": [
+        "no ChemEAGLE figure annotation for this paper signature-matches its Reaxys rows (the linked figures may be generic/Markush schemes), so only formula and exact-mass anchors could be used",
+        "no product structure could be tied to a printed compound label by the mechanical routes; this is a locator limitation, not evidence that the paper has no labels"
+      ],
+      "paper": "acs.orglett.2c03811",
+      "pdf": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\dsh-plugin-chemdata\\_data\\v015\\chemeagle\\extracted\\PDF_groundtruth\\acs.orglett.2c03811.pdf",
+      "pdfSha256": "57a0474a9c6d51d76977f9d8f6d0b815fe8cf17deec2e6c1f0f408069789aab3",
+      "registry": {
+        "conflicts": 3,
+        "labels": 22,
+        "labelsWithNameCandidates": 0,
+        "labelsWithResolvedStructure": 0,
+        "opsinAvailable": true,
+        "opsinError": null,
+        "structureConflicts": 0,
+        "structureResolvedRate": 0.0
+      },
+      "requestedAs": null,
+      "required": false,
+      "retrieval": {
+        "byAnchorKind": {
+          "formula": {
+            "rate": 0.0,
+            "reactionsWithAnchor": 0
+          },
+          "label": {
+            "rate": 0.0,
+            "reactionsWithAnchor": 0
+          },
+          "mass": {
+            "rate": 0.0,
+            "reactionsWithAnchor": 0
+          }
+        },
+        "figureGtLabelRows": 0,
+        "figureGtSignatureMatches": 0,
+        "findable": 0,
+        "findableSourceRate": 0.0,
+        "pageMentionsAnchor": 0,
+        "pageMentionsAnchorRate": 0.0,
+        "pagesWithSources": [
+          2,
+          3,
+          4
+        ],
+        "reactions": 67
+      },
+      "stats": {
+        "bibliographyEntries": 0,
+        "charts": 0,
+        "compoundLabels": 22,
+        "droppedLowConfidenceLabels": 2,
+        "figures": 0,
+        "indexBytes": 60038,
+        "pages": 6,
+        "procedures": 2,
+        "referencesInText": 21,
+        "rgroupScopeTables": 1,
+        "schemes": 5,
+        "sections": 6,
+        "tables": 1,
+        "textChars": 30810
+      },
+      "tokenCost": {
+        "byKind": {
+          "label": [
+            [
+              201,
+              1
+            ],
+            [
+              240,
+              1
+            ],
+            [
+              480,
+              2
+            ],
+            [
+              1435,
+              6
+            ],
+            [
+              2400,
+              10
+            ]
+          ],
+          "scheme": [
+            [
+              37,
+              1
+            ],
+            [
+              38,
+              1
+            ],
+            [
+              55,
+              1
+            ],
+            [
+              64,
+              1
+            ]
+          ],
+          "table": [
+            [
+              50,
+              1
+            ]
+          ],
+          "text": [
+            [
+              240,
+              1
+            ],
+            [
+              480,
+              2
+            ]
+          ]
+        },
+        "fullTextChars": 30810,
+        "indexBytes": 60038,
+        "indexToOneTextRatio": 1.9487,
+        "meanRatioToFullText": 0.03894,
+        "meanResponseChars": 1199.8,
+        "medianRatioToFullText": 0.03142,
+        "medianResponseChars": 968,
+        "medianSnippetChars": 240,
+        "queries": 33
+      }
+    },
+    {
+      "build": {
+        "cacheHitOnSecondBuild": true,
+        "deterministic": true,
+        "engine": {
+          "engine": "pymupdf",
+          "engineVersion": "2.2",
+          "name": "chemdata-docindex",
+          "sourceSha256": "f6a3ef691dfc5efd0abdefc2b5cc758bbb3fef4239dbefd845013ced8609011e",
+          "version": "0.1.6"
+        },
+        "indexBytes": 57406,
+        "indexChars": 57100,
+        "indexSha256": "32b81e633fa39c10cd6c60a862732a0b724e8d6b8e6dde330211f52db32c860c",
+        "secondsCachedBuild": 0.011,
+        "secondsFirstBuild": 0.347,
+        "secondsRebuild": 0.34,
+        "warnings": [
+          "no_table_captions_detected"
+        ]
+      },
+      "compoundLabelCoverage": {
+        "reactions": 57,
+        "resolvableCompoundLabelRate": 0.0702,
+        "resolved": 4,
+        "resolvedViaFigureGtLabel": 4,
+        "resolvedViaTextProximity": 0,
+        "unresolved": 53
+      },
+      "notes": [],
+      "paper": "acs.orglett.2c03900",
+      "pdf": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\dsh-plugin-chemdata\\_data\\v015\\chemeagle\\extracted\\PDF_groundtruth\\acs.orglett.2c03900.pdf",
+      "pdfSha256": "12cd684f65a249312ab75c32c240cb3e23c38a983b0aa178e332461817ceff0d",
+      "registry": {
+        "conflicts": 1,
+        "labels": 23,
+        "labelsWithNameCandidates": 2,
+        "labelsWithResolvedStructure": 0,
+        "opsinAvailable": true,
+        "opsinError": null,
+        "structureConflicts": 0,
+        "structureResolvedRate": 0.0
+      },
+      "requestedAs": null,
+      "required": false,
+      "retrieval": {
+        "byAnchorKind": {
+          "formula": {
+            "rate": 0.0,
+            "reactionsWithAnchor": 0
+          },
+          "label": {
+            "rate": 0.1754,
+            "reactionsWithAnchor": 10
+          },
+          "mass": {
+            "rate": 0.0,
+            "reactionsWithAnchor": 0
+          }
+        },
+        "figureGtLabelRows": 13,
+        "figureGtSignatureMatches": 13,
+        "findable": 10,
+        "findableSourceRate": 0.1754,
+        "pageMentionsAnchor": 10,
+        "pageMentionsAnchorRate": 0.1754,
+        "pagesWithSources": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "reactions": 57
+      },
+      "stats": {
+        "bibliographyEntries": 3,
+        "charts": 0,
+        "compoundLabels": 23,
+        "droppedLowConfidenceLabels": 0,
+        "figures": 0,
+        "indexBytes": 57406,
+        "pages": 5,
+        "procedures": 4,
+        "referencesInText": 17,
+        "rgroupScopeTables": 0,
+        "schemes": 6,
+        "sections": 5,
+        "tables": 0,
+        "textChars": 26443
+      },
+      "tokenCost": {
+        "byKind": {
+          "label": [
+            [
+              240,
+              1
+            ],
+            [
+              480,
+              2
+            ],
+            [
+              960,
+              4
+            ],
+            [
+              1920,
+              8
+            ]
+          ],
+          "scheme": [
+            [
+              73,
+              1
+            ],
+            [
+              77,
+              1
+            ],
+            [
+              80,
+              1
+            ],
+            [
+              85,
+              1
+            ],
+            [
+              104,
+              1
+            ]
+          ],
+          "table": [],
+          "text": [
+            [
+              240,
+              1
+            ],
+            [
+              480,
+              2
+            ]
+          ]
+        },
+        "fullTextChars": 26443,
+        "indexBytes": 57406,
+        "indexToOneTextRatio": 2.1709,
+        "meanRatioToFullText": 0.04414,
+        "meanResponseChars": 1167.3,
+        "medianRatioToFullText": 0.03653,
+        "medianResponseChars": 966.0,
+        "medianSnippetChars": 240.0,
+        "queries": 34
+      }
+    },
+    {
+      "build": {
+        "cacheHitOnSecondBuild": true,
+        "deterministic": true,
+        "engine": {
+          "engine": "pymupdf",
+          "engineVersion": "2.2",
+          "name": "chemdata-docindex",
+          "sourceSha256": "f6a3ef691dfc5efd0abdefc2b5cc758bbb3fef4239dbefd845013ced8609011e",
+          "version": "0.1.6"
+        },
+        "indexBytes": 62985,
+        "indexChars": 62833,
+        "indexSha256": "7ae0acf7f2d552f2c5d4b6dc7329724421db68dfa2d2ad7d12b334b085246c74",
+        "secondsCachedBuild": 0.012,
+        "secondsFirstBuild": 0.3,
+        "secondsRebuild": 0.319,
+        "warnings": []
+      },
+      "compoundLabelCoverage": {
+        "reactions": 242,
+        "resolvableCompoundLabelRate": 0.0,
+        "resolved": 0,
+        "resolvedViaFigureGtLabel": 0,
+        "resolvedViaTextProximity": 0,
+        "unresolved": 242
+      },
+      "notes": [
+        "measured as the documented substitute for acs.orglett.3c01427 (which is not in the archive)",
+        "no ChemEAGLE figure annotation for this paper signature-matches its Reaxys rows (the linked figures may be generic/Markush schemes), so only formula and exact-mass anchors could be used",
+        "no product structure could be tied to a printed compound label by the mechanical routes; this is a locator limitation, not evidence that the paper has no labels"
+      ],
+      "paper": "acs.orglett.3c01437",
+      "pdf": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\dsh-plugin-chemdata\\_data\\v015\\chemeagle\\extracted\\PDF_groundtruth\\acs.orglett.3c01437.pdf",
+      "pdfSha256": "87f443e08c15b150c81b167c715d7e91a455d4465ee9b4a2bac00deb14ac634c",
+      "registry": {
+        "conflicts": 1,
+        "labels": 9,
+        "labelsWithNameCandidates": 0,
+        "labelsWithResolvedStructure": 0,
+        "opsinAvailable": true,
+        "opsinError": null,
+        "structureConflicts": 0,
+        "structureResolvedRate": 0.0
+      },
+      "requestedAs": "acs.orglett.3c01427",
+      "required": true,
+      "retrieval": {
+        "byAnchorKind": {
+          "formula": {
+            "rate": 0.0,
+            "reactionsWithAnchor": 0
+          },
+          "label": {
+            "rate": 0.0,
+            "reactionsWithAnchor": 0
+          },
+          "mass": {
+            "rate": 0.0,
+            "reactionsWithAnchor": 0
+          }
+        },
+        "figureGtLabelRows": 0,
+        "figureGtSignatureMatches": 0,
+        "findable": 0,
+        "findableSourceRate": 0.0,
+        "pageMentionsAnchor": 0,
+        "pageMentionsAnchorRate": 0.0,
+        "pagesWithSources": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "reactions": 242
+      },
+      "stats": {
+        "bibliographyEntries": 1,
+        "charts": 0,
+        "compoundLabels": 9,
+        "droppedLowConfidenceLabels": 0,
+        "figures": 2,
+        "indexBytes": 62985,
+        "pages": 6,
+        "procedures": 4,
+        "referencesInText": 30,
+        "rgroupScopeTables": 1,
+        "schemes": 6,
+        "sections": 7,
+        "tables": 1,
+        "textChars": 30044
+      },
+      "substitute": true,
+      "tokenCost": {
+        "byKind": {
+          "label": [
+            [
+              240,
+              1
+            ],
+            [
+              480,
+              2
+            ],
+            [
+              1440,
+              6
+            ],
+            [
+              2160,
+              9
+            ],
+            [
+              2376,
+              10
+            ],
+            [
+              2400,
+              10
+            ]
+          ],
+          "scheme": [
+            [
+              28,
+              1
+            ],
+            [
+              60,
+              1
+            ],
+            [
+              61,
+              1
+            ],
+            [
+              96,
+              1
+            ],
+            [
+              100,
+              1
+            ],
+            [
+              115,
+              1
+            ],
+            [
+              132,
+              1
+            ],
+            [
+              200,
+              1
+            ]
+          ],
+          "table": [
+            [
+              53,
+              1
+            ]
+          ],
+          "text": [
+            [
+              240,
+              1
+            ]
+          ]
+        },
+        "fullTextChars": 30044,
+        "indexBytes": 62985,
+        "indexToOneTextRatio": 2.0964,
+        "meanRatioToFullText": 0.05747,
+        "meanResponseChars": 1726.6,
+        "medianRatioToFullText": 0.03515,
+        "medianResponseChars": 1056,
+        "medianSnippetChars": 240,
+        "queries": 23
+      }
+    }
+  ],
+  "reproduce": "python -X utf8 -m benchmark.v016.index_eval",
+  "requestedPapers": {
+    "existingInArchive": [
+      "acs.joc.2c00176",
+      "acs.joc.2c02738",
+      "acs.joc.3c00062",
+      "acs.joc.3c00067",
+      "acs.joc.3c00690",
+      "acs.joc.3c00760",
+      "acs.joc.3c00766",
+      "acs.joc.3c00972",
+      "acs.joc.3c00976",
+      "acs.joc.3c00999",
+      "acs.joc.3c01171",
+      "acs.joc.3c01355",
+      "acs.joc.3c01427",
+      "acs.orglett.2c02717",
+      "acs.orglett.2c03765",
+      "acs.orglett.2c03800",
+      "acs.orglett.2c03811",
+      "acs.orglett.2c03900",
+      "acs.orglett.3c01437"
+    ],
+    "missingFromArchive": [
+      "acs.orglett.3c01427"
+    ],
+    "namedInTask": [
+      "acs.joc.2c00176",
+      "acs.joc.3c01355",
+      "acs.orglett.2c03765",
+      "acs.joc.3c00999",
+      "acs.joc.3c00062",
+      "acs.orglett.3c01427"
+    ],
+    "substitute": {
+      "measuredInstead": "acs.orglett.3c01437",
+      "reason": "the requested PDF is not one of the 19 archived PDF_groundtruth files",
+      "requested": "acs.orglett.3c01427"
+    }
+  },
+  "runtimeSeconds": 29.19,
+  "schema": "chemex.v016.document-index-eval/1",
+  "totals": {
+    "allEvaluated": {
+      "allPapersCompoundLabelCoverageRate": 0.2764,
+      "allPapersFindableSourceRate": 0.3779,
+      "allPapersMedianLookupToFullTextRatio": 0.03,
+      "buildSecondsTotal": 6.02,
+      "cacheHitsOnSecondBuild": 19,
+      "compoundLabelCoverageRate": 0.2764,
+      "deterministicPapers": 19,
+      "findableSourceRate": 0.3779,
+      "indexBytesTotal": 1909374,
+      "medianBuildSeconds": 0.339,
+      "medianCachedBuildSeconds": 0.01,
+      "medianFullTextChars": 48462,
+      "medianIndexBytes": 118555,
+      "medianLookupResponseChars": 1038.5,
+      "medianLookupToFullTextRatio": 0.03,
+      "pageMentionsAnchorRate": 0.3802,
+      "papers": 19,
+      "reactions": 2149,
+      "structureResolvedRate": 0.5327
+    },
+    "requiredNamedSubset": {
+      "allPapersCompoundLabelCoverageRate": 0.2764,
+      "allPapersFindableSourceRate": 0.3779,
+      "allPapersMedianLookupToFullTextRatio": 0.03,
+      "buildSecondsTotal": 1.41,
+      "cacheHitsOnSecondBuild": 5,
+      "compoundLabelCoverageRate": 0.2653,
+      "deterministicPapers": 5,
+      "findableSourceRate": 0.4014,
+      "indexBytesTotal": 554002,
+      "medianBuildSeconds": 0.306,
+      "medianCachedBuildSeconds": 0.011,
+      "medianFullTextChars": 53887,
+      "medianIndexBytes": 128264,
+      "medianLookupResponseChars": 1051,
+      "medianLookupToFullTextRatio": 0.0181,
+      "pageMentionsAnchorRate": 0.4108,
+      "papers": 5,
+      "reactions": 426,
+      "structureResolvedRate": 0.7952
+    },
+    "requiredSubset": {
+      "allPapersCompoundLabelCoverageRate": 0.2764,
+      "allPapersFindableSourceRate": 0.3779,
+      "allPapersMedianLookupToFullTextRatio": 0.03,
+      "buildSecondsTotal": 1.71,
+      "cacheHitsOnSecondBuild": 6,
+      "compoundLabelCoverageRate": 0.1692,
+      "deterministicPapers": 6,
+      "findableSourceRate": 0.256,
+      "indexBytesTotal": 616987,
+      "medianBuildSeconds": 0.303,
+      "medianCachedBuildSeconds": 0.0115,
+      "medianFullTextChars": 44892.5,
+      "medianIndexBytes": 101630,
+      "medianLookupResponseChars": 1053.5,
+      "medianLookupToFullTextRatio": 0.0241,
+      "pageMentionsAnchorRate": 0.262,
+      "papers": 6,
+      "reactions": 668,
+      "structureResolvedRate": 0.6627
+    }
+  }
+}

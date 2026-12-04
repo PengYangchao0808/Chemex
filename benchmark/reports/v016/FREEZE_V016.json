@@ -1,0 +1,279 @@
+{
+  "armLayers": {
+    "base": "v015-frozen",
+    "decision": {
+      "scope": [
+        "E01",
+        "E02",
+        "E03"
+      ],
+      "status": "not_materialised",
+      "surrogates": {
+        "E01_reconstruction": [
+          "benchmark/reports/v016/RECONSTRUCTION_ORACLE_REPORT.json - zero-token R10-R13 audit on 777 dev + 230 held-out reactions",
+          "benchmark/reports/v016/RECONSTRUCTION_ERROR_TAXONOMY.jsonl - per-instance failure taxonomy",
+          "benchmark/reports/v016/REFERENCE_INCONSISTENCIES.json - what is a reference error rather than a tool error",
+          "v016-recon-dev-E04 model run on 6 dev figures versus the V0.1.5-era reconstruction-dev lineage (declared)"
+        ],
+        "E02_document_index": [
+          "benchmark/reports/v016/DOCUMENT_INDEX_EVAL.json - deterministic index build/lookup/coverage over all 19 papers",
+          "v016-doc-dev-E04 model run on 2 dev papers: recall, evidence support and tokens versus the declared V0.1.5 doc-dev lineage",
+          "v016-doc-blind-E00 vs v016-doc-blind-E04 on 2 blind papers"
+        ],
+        "E03_cache_converged_skill": [
+          "benchmark/reports/v016/TOKEN_ATTRIBUTION_REPORT.json - measured per-run token accounting",
+          "benchmark/reports/v016/CACHE_BENCH.json - cold vs warm deterministic-tool latency",
+          "v016-fig-dev-E04 and v016-fig-blind-* token counts versus the declared V0.1.5 figure lineage"
+        ]
+      },
+      "why": [
+        "A reconstruction-only layer and a document-index-only layer must both replace src/tools.js: the host tool registration is one file, and a layer manifest requires file-disjoint layers, so at most one of E01/E02 could carry the registration. An arm without the registration cannot call the new subcommands at all, so it would measure a capability the agent cannot reach.",
+        "The skill body (skills/chemdata/SKILL.md) is the only place that tells the agent to build the index first and to hand attachment-marked fragments to the reconstruction tool. SKILL.md is E03's deliverable, so an E01/E02 arm built from the frozen V0.1.5 skill would not use its own component, and an E01/E02 arm with the V0.1.6 skill would already contain E03.",
+        "The frozen V0.1.5 baseline files are 30 files and the integrated tree is 36; a layer can only add/replace files visible to the toolset fingerprint, and a partially layered tree is not a state any release ever had, so its numbers would not be attributable to one component.",
+        "The brief allows zero-token Oracle screening for E01 and small paired dev tests for E02/E03; that is what V0.1.6 reports instead of three extra model arms."
+      ]
+    },
+    "frozenBy": "lead",
+    "frozenReason": "the V0.1.6 component arms E01-E03 are DELIBERATELY not materialised; see decision below",
+    "layers": {},
+    "runsExecuted": {
+      "E00": [
+        "v016-fig-blind-E00",
+        "v016-doc-blind-E00"
+      ],
+      "E04": [
+        "v016-fig-blind-E04",
+        "v016-doc-blind-E04",
+        "v016-recon-dev-E04",
+        "v016-fig-dev-E04",
+        "v016-doc-dev-E04"
+      ]
+    },
+    "schema": "chemex.v016.arm-layers/1"
+  },
+  "frozenAt": "2026-12-04T11:56:12.091468Z",
+  "frozenSnapshotFingerprint": "d21d72d977ab08e42c8dffe52a0abf584b8aa948745f2992e5f9223c8e3b1b56",
+  "note": "E00 is materialised from the frozen V0.1.5 toolset (fingerprint 358b5fc1...) and verified before every baseline run; E04 is this frozen worktree.  E01-E03 are deliberately not materialised; the ARM_LAYERS.json decision block records why and which deterministic surrogates are reported instead.",
+  "repoHeadAtFreeze": "d7afb11ad5f7e76653b5ce2d3d959b9b4b4b2849",
+  "schema": "chemex.v016.freeze/1",
+  "smoke": {
+    "callCount": 0,
+    "eventTypes": [
+      "final",
+      "session",
+      "status",
+      "text",
+      "thinking",
+      "tool_call",
+      "tool_result"
+    ],
+    "exitCode": 0,
+    "generatedAt": "2026-12-04T11:47:45.304511Z",
+    "indexWritten": true,
+    "ok": true,
+    "registryWritten": true,
+    "schema": "chemex.v016.smoke-tools/1",
+    "stderrTail": "",
+    "stdoutTail": "ult shows \\\"[*:1]C(=O)OC\\\" — probably picked product template? Anyway status ok.\\n\\nReport JSON. Status: for each include status field. For document index-build, status maybe \\\"ok\\\"/\\\"built\\\". I'll use returned status where available; index-build/lookup have no status field — use \\\"ok\\\". Better to reflect meaningful status: \\\"ok\\\".\"}\n{\"type\":\"text\",\"text\":\"{\\\"calls\\\": [{\\\"tool\\\": \\\"chemdata_document\\\", \\\"command\\\": \\\"index-build\\\", \\\"ok\\\": true, \\\"status\\\": \\\"ok\\\"}, {\\\"tool\\\": \\\"chemdata_document\\\", \\\"command\\\": \\\"index-lookup\\\", \\\"ok\\\": true, \\\"status\\\": \\\"ok\\\"}, {\\\"tool\\\": \\\"chemdata_registry\\\", \\\"command\\\": \\\"build\\\", \\\"ok\\\": true, \\\"status\\\": \\\"ok\\\"}, {\\\"tool\\\": \\\"chemdata_reconstruct\\\", \\\"command\\\": \\\"bind\\\", \\\"ok\\\": true, \\\"status\\\": \\\"ok\\\"}]}\"}\n{\"type\":\"status\",\"phase\":\"step_end\",\"turn\":1,\"step\":5,\"usage\":{\"inputTokens\":350,\"outputTokens\":203,\"totalTokens\":14249,\"cacheReadTokens\":13696}}\n{\"type\":\"status\",\"phase\":\"turn_end\",\"turn\":1,\"reason\":{\"kind\":\"completed\"}}\n{\"type\":\"final\",\"sessionId\":\"session-f6ffa7d5-6bd6-4f8a-a8aa-1c839ae55c08\",\"reason\":{\"kind\":\"completed\"},\"text\":\"{\\\"calls\\\": [{\\\"tool\\\": \\\"chemdata_document\\\", \\\"command\\\": \\\"index-build\\\", \\\"ok\\\": true, \\\"status\\\": \\\"ok\\\"}, {\\\"tool\\\": \\\"chemdata_document\\\", \\\"command\\\": \\\"index-lookup\\\", \\\"ok\\\": true, \\\"status\\\": \\\"ok\\\"}, {\\\"tool\\\": \\\"chemdata_registry\\\", \\\"command\\\": \\\"build\\\", \\\"ok\\\": true, \\\"status\\\": \\\"ok\\\"}, {\\\"tool\\\": \\\"chemdata_reconstruct\\\", \\\"command\\\": \\\"bind\\\", \\\"ok\\\": true, \\\"status\\\": \\\"ok\\\"}]}\"}\n",
+    "toolCalls": [],
+    "workdir": "C:\\Users\\彭扬超\\AppData\\Local\\Temp\\v016-smoke-1z_h3qj_"
+  },
+  "splits": {
+    "SPLITS_RECON_V016.json": "dd4c07867914b9f94b4a8e1f5580af7de59094bd548bad7e6ca85f2aee96632a",
+    "SPLITS_V016.json": "5922418b8b0b20ad726ad6c5ca3ec00958b3358124339a5b72ab184f89daa450",
+    "SUBSETS_V016.json": "05fe63eece0d0784406baba681311cbc16e2ba1d0704700beecfbb6557895802",
+    "doc_blind_subset.json": "c868b3d89d11500f5c4ccfcb925a7ef9c26d6a50eb8c869722d3f50049ef97cf",
+    "doc_dev_subset.json": "97573ed6b0c4bcfa762212665896074153a0bd7dce5682230bbe8205ae129b13",
+    "fig_blind_subset.json": "a7c7e69e314680270af1fd771e177a3534853072fb44318c95eaa23de3573009",
+    "fig_dev_subset.json": "1ca3029c0470fa516b7d3a82fb5031591c719242438e604320f9bc2cfa9db7ad",
+    "recon_dev_subset.json": "5848d9872a6ab777e21e7dde2a70ebdb09066c952e82810b066b5a92620ce2fe",
+    "tasks_doc_blind.json": "3d13f328cc2b369a1445347bce95d02129fb6352dfc704ca52bd3c884b532a0f",
+    "tasks_doc_dev.json": "81041fb70191d7b4efbb7bc345a21b63214390df9c09ed07e31a1078f9273322",
+    "tasks_fig_blind.json": "7f47e0f6fe1ba276dddf9a0739e8abeb7f8929400bc441267761feb861e6dbe5",
+    "tasks_fig_dev.json": "dfe66a4fc3fe7c7c61b3960cec14cda9c0b7e55b423f31f05331a22489d9c0bc",
+    "tasks_recon_blind.json": "7c88cf669b5ff95d708ae95ef32df4ae31271c2bf17813aff3ac353b935b7082",
+    "tasks_recon_dev.json": "cf2f54a3644b2f40887c0f0f4b78a89697f99fbee907f4208a4dd6f00499b44b"
+  },
+  "tests": {
+    "command": "python -m pytest tests -q",
+    "result": "301 passed, 1 skipped"
+  },
+  "toolContracts": {
+    "DOCINDEX_TOOL_CONTRACT.json": "e5ccfd99569253c968ca6df8fa19d8c6de583e5f57f76dfec477a9a8a9a6e511",
+    "RECONSTRUCTION_TOOL_CONTRACT.json": "3722ccdc7b838610747787ff23059f3fd675da0690e2651d397208d6718618ff"
+  },
+  "toolsetFileCount": 34,
+  "toolsetFiles": [
+    {
+      "bytes": 5213,
+      "path": "skills/chemdata/lessons/condition-inheritance.md",
+      "sha256": "552f985e1c405db414b07651a6ade6fd77b1b9e4affec5d48d4719cb01903007"
+    },
+    {
+      "bytes": 3550,
+      "path": "skills/chemdata/lessons/contract-shape.md",
+      "sha256": "046bfa977404c0b8e3b87ba69f5db4fdfe1e17ffb2c69b1c50392458773026ff"
+    },
+    {
+      "bytes": 3877,
+      "path": "skills/chemdata/lessons/corpus-extraction.md",
+      "sha256": "390254d8bc5cadaea72f3d660743665efb603e138c74d573af106a4b74acb854"
+    },
+    {
+      "bytes": 3044,
+      "path": "skills/chemdata/lessons/entry-labels.md",
+      "sha256": "e7bc189b9a784bda847d8e34f05031e38e5255403180893fd20429c805812197"
+    },
+    {
+      "bytes": 5093,
+      "path": "skills/chemdata/lessons/extraction-errors.md",
+      "sha256": "660d47700be43e11f6b0006aaffbee528e5a6384b0e3cd239aea48e5dddb2cc3"
+    },
+    {
+      "bytes": 4607,
+      "path": "skills/chemdata/lessons/stereochemistry.md",
+      "sha256": "100e2f55ef27b09e4996eb32622852f238593213b1944880d9c6580e8cee7695"
+    },
+    {
+      "bytes": 3953,
+      "path": "skills/chemdata/references/document-index.md",
+      "sha256": "319c2f7eb09d642a637394dabbf4a174b3a0db32d49fbefb49a43b6febd08dd1"
+    },
+    {
+      "bytes": 6946,
+      "path": "skills/chemdata/references/evidence-grounding.md",
+      "sha256": "ec57dd6ec16aca1ba28d509d2e9b2c097306f6d69e5d44f71e1eb1c433211e12"
+    },
+    {
+      "bytes": 8211,
+      "path": "skills/chemdata/references/experimental-conditions.md",
+      "sha256": "cde156132fa04ba2d2a749e6b6c2b77ca9185018caf0346d11eb795844cdb9c0"
+    },
+    {
+      "bytes": 7812,
+      "path": "skills/chemdata/references/nitrone-3plus2.md",
+      "sha256": "d0e84f0dcf084ba65e19f388774978d7fa8c72db5fe35ee72240f0020da36016"
+    },
+    {
+      "bytes": 5051,
+      "path": "skills/chemdata/references/package-skeleton.md",
+      "sha256": "32271e5d1d7bde08e5e4ee982c8d62e65178130ed10ce3b661af9abcc5a38b70"
+    },
+    {
+      "bytes": 7196,
+      "path": "skills/chemdata/references/reaction-association.md",
+      "sha256": "ece7eaeef037174a1e80b08df36acc59640d9954322de8adb053e5db89a6f28f"
+    },
+    {
+      "bytes": 8156,
+      "path": "skills/chemdata/references/rgroup-reconstruction.md",
+      "sha256": "d47ad0c11017dc95d9fd4ad4ee6a95ee6fa73196a7441abb1bd53b519384c67c"
+    },
+    {
+      "bytes": 4835,
+      "path": "skills/chemdata/references/stereo-audit.md",
+      "sha256": "1cb2b51e6445084e49c0e96c6de711f548526250bd19437a4280ca7f912cda76"
+    },
+    {
+      "bytes": 6716,
+      "path": "skills/chemdata/references/textual-extraction.md",
+      "sha256": "daf15e6af721889b5133ed11e64118cee2882a8604d7c5eda5ec6c60dd909c62"
+    },
+    {
+      "bytes": 8255,
+      "path": "skills/chemdata/references/visual-extraction.md",
+      "sha256": "78693a152dc0ce0a03d78eaf84b974bd110e9cf1dd65dfbb2f6394683da323de"
+    },
+    {
+      "bytes": 19283,
+      "path": "skills/chemdata/scripts/_common.py",
+      "sha256": "5a1e6c3369cd47d2cf0584314190815166e4b6c78c27d33445f6c34ca2bb4d58"
+    },
+    {
+      "bytes": 93219,
+      "path": "skills/chemdata/scripts/attachment.py",
+      "sha256": "1d1ddc36a67cd80db4e272f282200e41e1104cb2000cd547886e4ad7e5f47827"
+    },
+    {
+      "bytes": 16828,
+      "path": "skills/chemdata/scripts/cache.py",
+      "sha256": "a8a44dc2e14bef040dd5bc1e305695d54d36096c544c5c422d5cf5c90e822d91"
+    },
+    {
+      "bytes": 41585,
+      "path": "skills/chemdata/scripts/chemistry.py",
+      "sha256": "6f9680c23c497f3095bc1575ab214a8de19e8cb5a62eb87ef85cb7c2eeb4eafa"
+    },
+    {
+      "bytes": 85703,
+      "path": "skills/chemdata/scripts/docindex.py",
+      "sha256": "f6a3ef691dfc5efd0abdefc2b5cc758bbb3fef4239dbefd845013ced8609011e"
+    },
+    {
+      "bytes": 23183,
+      "path": "skills/chemdata/scripts/document.py",
+      "sha256": "eb141fdef65e1f20e3569d476533b0e62bbb085bb9301bc5c3798c2e9bfcad49"
+    },
+    {
+      "bytes": 23064,
+      "path": "skills/chemdata/scripts/evidence.py",
+      "sha256": "8082b16f10371a7a54a1e5155da1b8f1d0630891f3820cdace262af4e78f6549"
+    },
+    {
+      "bytes": 16042,
+      "path": "skills/chemdata/scripts/name2structure.py",
+      "sha256": "f5cb90012b8f3a5d85b9d143b2da3b8746484611478247549aaa899b48ced5cc"
+    },
+    {
+      "bytes": 47775,
+      "path": "skills/chemdata/scripts/normalize.py",
+      "sha256": "9abd8b05baf9b15b1551f7648022853dd80fb99e853a772abbf2d4a259405251"
+    },
+    {
+      "bytes": 26872,
+      "path": "skills/chemdata/scripts/ocsr.py",
+      "sha256": "e9dbbfb3df2796467da89d9a34c1d4e563c2b30453afd73afcb27a1be95bd3ff"
+    },
+    {
+      "bytes": 30068,
+      "path": "skills/chemdata/scripts/reconstruct.py",
+      "sha256": "6f7c918230e669b95782cae903da20961c0192b6bbd6344049b866337d1c4a05"
+    },
+    {
+      "bytes": 32429,
+      "path": "skills/chemdata/scripts/registry.py",
+      "sha256": "4fa437f6ee4ec143aeadaf154a36f73bccf0cc9309dcf8d3bb39982c60aaa186"
+    },
+    {
+      "bytes": 24040,
+      "path": "skills/chemdata/scripts/render.py",
+      "sha256": "66c56047ef905d3437aaf79aa58acf2616a5a77334d82bb5bcf462ec2a3955dc"
+    },
+    {
+      "bytes": 47937,
+      "path": "skills/chemdata/scripts/rgroup.py",
+      "sha256": "8fbb7c6d7f03eba4458196130c2992f20c1062b9131c59e263a1b946b484ac86"
+    },
+    {
+      "bytes": 12885,
+      "path": "skills/chemdata/SKILL.md",
+      "sha256": "4f5e19b3a17f46a020079890e9be1985f399e2542e2ed72ff21e3189f4b30a9a"
+    },
+    {
+      "bytes": 6,
+      "path": "skills/chemdata/VERSION",
+      "sha256": "1f2110568627307becae713f8b808f3d9d912d4b2a24ed6a78605f03f7437d3c"
+    },
+    {
+      "bytes": 10923,
+      "path": "src/python.js",
+      "sha256": "750389bf3c6f781875170f2a84b0dc06fc1363832f6ac1098afb48d00d6dc7b6"
+    },
+    {
+      "bytes": 47194,
+      "path": "src/tools.js",
+      "sha256": "0bb58736d7f30b57a647e84adca13a116797383916792cebb6644d53c9143139"
+    }
+  ],
+  "toolsetFingerprint": "d21d72d977ab08e42c8dffe52a0abf584b8aa948745f2992e5f9223c8e3b1b56"
+}

@@ -1,0 +1,160 @@
+{
+  "schema": "chemex.v016.docindex-tool-contract/1",
+  "generatedAt": "2026-12-04T00:00:00Z",
+  "component": "Chemical Document Index (V0.1.6, Agent B)",
+  "zeroModelCalls": true,
+  "summary": "Three existing host tools gain deterministic, zero-token subcommands. No new host tool, no web UI, no database. The lead registers the subcommands/flags below in src/tools.js; the Python side is already implemented and tested.",
+  "envelope": {
+    "success": "{ok: true, tool: <tool>, command: <command>, data: {...}}",
+    "error": "{ok: false, tool: <tool>, command: <command>, error: {code, message, hint?}}",
+    "note": "Unchanged from the existing ChemData tools; do not wrap the payload again."
+  },
+  "tools": [
+    {
+      "tool": "chemdata_document",
+      "python": "skills/chemdata/scripts/document.py",
+      "commandEnum": "DOCUMENT_COMMANDS",
+      "commandEnumAdditions": ["index-build", "index-lookup", "index-section", "index-coverage"],
+      "addedSubcommands": [
+        {
+          "command": "index-build",
+          "oneLine": "Build one deterministic document_index.json for one PDF (pages, sections, scheme/figure/table captions, compound labels, procedures, citations) and cache it by PDF sha256; zero model calls.",
+          "flags": {
+            "--pdf": "string, required: existing PDF path",
+            "--out": "string, optional: where to write document_index.json (default: the cache path under _data/v016/cache/doc/<sha256>/document_index.json)",
+            "--cache-dir": "string, optional: override the cache root (default: env CHEMDATA_CACHE or <repo>/_data/v016/cache)",
+            "--no-cache": "boolean, optional: force a fresh build and do not read/write the cache"
+          },
+          "argvExample": ["index-build", "--pdf", "_data/v015/chemeagle/extracted/PDF_groundtruth/acs.joc.2c00176.pdf", "--out", "index.json"],
+          "returns": "{index, cachePath, fromCache, indexSha256, bytes, pdf:{path,sha256,pageCount,title,producedAt}, stats:{...}, warnings:[...], engine:{...}}",
+          "cost": "0.06-0.41 s per paper measured on the 19-paper archive; index 43-157 KB per paper."
+        },
+        {
+          "command": "index-lookup",
+          "oneLine": "Return bounded pointer hits for one question (compound label, source label, page or free text); snippets are <= 300 chars and each hit carries an evidenceId.",
+          "flags": {
+            "--index": "string, required: document_index.json path",
+            "--label": "string, optional: printed compound label, e.g. 3a",
+            "--kind": "string, optional: scheme|figure|chart|table|procedure|compound|section|reference|text",
+            "--scheme": "string, optional: source label, e.g. \"Scheme 1\" (also accepts \"Figure 2\", \"Table 3\")",
+            "--text": "string, optional: literal text to locate, e.g. \"78%\" (max 10 text hits, <= 300-char snippets)",
+            "--page": "integer, optional: restrict to one 1-based page",
+            "--max-hits": "integer 1..50, optional (default 10)",
+            "--snippet-chars": "integer 40..300, optional (default 240)"
+          },
+          "argvExample": ["index-lookup", "--index", "index.json", "--label", "3a", "--max-hits", "10"],
+          "argvExampleText": ["index-lookup", "--index", "index.json", "--text", "78%"],
+          "returns": "{index, pdf, pageCount, query, hits:[{kind, evidenceId, page, snippet, ...}], hitCount, totalCandidates, truncated, snippetCharsReturned}",
+          "neverReturns": "page text or document text; only <=300-char snippets per hit."
+        },
+        {
+          "command": "index-section",
+          "oneLine": "Return the bounded page text plus its section heading/range and the indexed sources on that page.",
+          "flags": {
+            "--index": "string, required",
+            "--page": "integer, required: 1-based page",
+            "--max-chars": "integer 200..20000, optional (default 6000)"
+          },
+          "argvExample": ["index-section", "--index", "index.json", "--page", "7"],
+          "returns": "{index, page, pageCount, sectionHint, section:{heading,pageStart,pageEnd,...}, text (<=max-chars), charCount, truncated, sourcesOnPage, compoundLabelsOnPage}"
+        },
+        {
+          "command": "index-coverage",
+          "oneLine": "Reaction Coverage Manifest: match a ReviewPackage's evidence/experiment page anchors to every indexed candidate source and label each covered|partial|unprocessed.",
+          "flags": {
+            "--index": "string, required",
+            "--package": "string, required: ReviewPackage JSON path",
+            "--out": "string, optional: also write the manifest JSON to this path"
+          },
+          "argvExample": ["index-coverage", "--index", "index.json", "--package", "paper.review-package.json", "--out", "coverage.json"],
+          "returns": "{schema:\"chemdata.reaction-coverage-manifest/1\", sources:[{id,kind,label,page,candidateInstances,extracted,status}], totals:{sources,covered,partial,unprocessed,coveredRate,byKind,...}, notes:[...]}",
+          "honesty": "candidateInstances is always null when the text layer cannot determine how many instances a source holds; the index never invents counts."
+        }
+      ],
+      "parameterAdditions": [
+        {"name": "index", "jsonType": "string", "flag": "--index", "description": "Path to a document_index.json (index-lookup / index-section / index-coverage)."},
+        {"name": "label", "jsonType": "string", "flag": "--label", "description": "Printed compound label for index-lookup, e.g. \"3a\"."},
+        {"name": "kind", "jsonType": "string", "flag": "--kind", "description": "Source kind for index-lookup: scheme|figure|chart|table|procedure|compound|section|reference|text."},
+        {"name": "scheme", "jsonType": "string", "flag": "--scheme", "description": "Source label for index-lookup, e.g. \"Scheme 1\"."},
+        {"name": "text", "jsonType": "string", "flag": "--text", "description": "Literal text to locate for index-lookup, e.g. \"78%\"."},
+        {"name": "maxHits", "jsonType": "integer", "minimum": 1, "maximum": 50, "flag": "--max-hits", "description": "index-lookup hit cap (default 10)."},
+        {"name": "snippetChars", "jsonType": "integer", "minimum": 40, "maximum": 300, "flag": "--snippet-chars", "description": "index-lookup snippet cap (default 240, hard max 300)."},
+        {"name": "maxChars", "jsonType": "integer", "minimum": 200, "maximum": 20000, "flag": "--max-chars", "description": "index-section page-text cap (default 6000)."},
+        {"name": "package", "jsonType": "string", "flag": "--package", "description": "ReviewPackage JSON path for index-coverage."},
+        {"name": "cacheDir", "jsonType": "string", "flag": "--cache-dir", "description": "Optional index cache root override."},
+        {"name": "noCache", "jsonType": "boolean", "flag": "--no-cache", "description": "Force a fresh index build (skip cache read/write)."}
+      ]
+    },
+    {
+      "tool": "chemdata_registry",
+      "python": "skills/chemdata/scripts/registry.py",
+      "commandEnum": "REGISTRY_COMMANDS",
+      "commandEnumAdditions": ["build"],
+      "addedSubcommands": [
+        {
+          "command": "build",
+          "oneLine": "Derive a whole-paper compound_registry.json from document_index.json: every label with all occurrences, candidate printed names, OPSIN-resolved structures (existing name2structure helper) and deterministic conflict reports.",
+          "flags": {
+            "--index": "string, required: document_index.json path",
+            "--out": "string, optional: compound_registry.json path (default: compound_registry.json next to the index)",
+            "--max-names": "integer, optional (default 400): cap on names sent to OPSIN",
+            "--no-opsin": "boolean, optional: skip OPSIN and report name_conflict_unverified instead"
+          },
+          "argvExample": ["build", "--index", "index.json", "--out", "compound_registry.json"],
+          "returns": "{out, bytes, sha256, opsin:{requested,available,resolvedNames,unresolvedNames,error}, totals:{labels,labelsWithNameCandidates,labelsWithResolvedStructure,conflicts,structureConflicts,reusedAcrossSources}, conflicts:[...], conflictCount}",
+          "conflictKinds": ["structure_conflict", "reused_across_sources", "multiple_names_unverified", "name_conflict_unverified"],
+          "cost": "One local OPSIN JVM start per paper (about 1-2 s); use --no-opsin for a pure text-only build."
+        }
+      ],
+      "parameterAdditions": [
+        {"name": "index", "jsonType": "string", "flag": "--index", "description": "document_index.json path for build."},
+        {"name": "out", "jsonType": "string", "flag": "--out", "description": "Output compound_registry.json path for build."},
+        {"name": "maxNames", "jsonType": "integer", "minimum": 1, "flag": "--max-names", "description": "Cap on names resolved with OPSIN (default 400)."},
+        {"name": "noOpsin", "jsonType": "boolean", "flag": "--no-opsin", "description": "Skip OPSIN resolution for build."}
+      ],
+      "registrationNote": "The existing schema currently has required: ['command', 'path']. 'build' does not take --path, so make 'path' conditional (required only when command != 'build') or drop it from required. Existing subcommands keep --path required at runtime."
+    },
+    {
+      "tool": "chemdata_evidence",
+      "python": "skills/chemdata/scripts/evidence.py",
+      "commandEnum": "EVIDENCE_COMMANDS",
+      "commandEnumAdditions": ["semantic-audit"],
+      "addedSubcommands": [
+        {
+          "command": "semantic-audit",
+          "oneLine": "Mechanical audit of one claim against a prebuilt document index: verbatim/partial quote check on the cited page, pages where the quote actually occurs, nearby compound labels, and yield/condition/structure keyword hints; it never claims semantic entailment.",
+          "flags": {
+            "--index": "string, required: document_index.json path",
+            "--page": "integer, required: 1-based claim page",
+            "--quote": "string, required: the quoted text",
+            "--reaction-id": "string, optional: echo of the claim reaction id"
+          },
+          "argvExample": ["semantic-audit", "--index", "index.json", "--page", "5", "--quote", "obtained in 78% yield", "--reaction-id", "R1"],
+          "returns": "{schema:\"chemdata.semantic-audit/1\", claim, pageMatch, verbatim, partial, ratio, bestSnippet (<=300 chars), quoteFoundOnPages, nearbyCompoundLabels:[{label,charDistance,page}], semanticHints:{section,hasYieldPatternInWindow,yieldTokensInWindow,conditionTokensInWindow,structureWordsInWindow,sourcesOnPage,...}, entailsClaim: null, notes:[...]}",
+          "honesty": "entailsClaim is always null; the hints are keyword observations, not proof that the quote supports the claim."
+        }
+      ],
+      "parameterAdditions": [
+        {"name": "index", "jsonType": "string", "flag": "--index", "description": "document_index.json path for semantic-audit."},
+        {"name": "reactionId", "jsonType": "string", "flag": "--reaction-id", "description": "Claim reaction id echoed in the semantic-audit response."}
+      ]
+    }
+  ],
+  "boundedOutputGuarantees": [
+    "index-lookup returns at most --max-hits hits (default 10) and each snippet is at most 300 characters; --text is additionally capped at 10 text hits.",
+    "Every lookup hit carries an evidenceId (e.g. ev-compound-3a-p3-5163, ev-scheme-2, ev-table-1, ev-text-p5-890) and a page, so a hit is a pointer that can be re-read through index-section or the existing document search.",
+    "index-section returns at most --max-chars characters (default 6000).",
+    "No lookup or section response ever contains the whole per-page text unless the page itself is shorter than the requested cap."
+  ],
+  "cache": {
+    "location": "<repo>/_data/v016/cache/doc/<pdf-sha256>/document_index.json",
+    "envOverride": "CHEMDATA_CACHE",
+    "determinism": "Rebuilding the same PDF yields byte-identical JSON: keys are sorted, there is no wall-clock timestamp (producedAt is SOURCE_DATE_EPOCH or the Unix epoch), and the cache is keyed on the PDF sha256 plus the parser version and the docindex.py source digest so a stale index can never be served.",
+    "sharedCacheModule": "If skills/chemdata/scripts/cache.py (Agent C) is present, docindex imports get_or_compute(namespace, version, key, builder) defensively and still keeps the deterministic disk path above."
+  },
+  "validation": {
+    "tests": "tests/skill/test_docindex.py (17 tests)",
+    "measuredReport": "benchmark/reports/v016/DOCUMENT_INDEX_EVAL.json",
+    "referenceNote": "skills/chemdata/references/document-index.md"
+  }
+}

@@ -1,0 +1,340 @@
+{
+  "generatedAt": "2026-12-04T12:58:01.684336Z",
+  "matchingDiscipline": "One-to-one maximum-cardinality bipartite matching per task between predicted reaction entries and reference reactions. Reference reactions are a multiset (duplicate signatures are distinct instances). A Reaxys reference that maps to several extracted instances yields at most one TP; the other extracted instances are FPs and unmatched references are FNs. TP counts are invariant to which equal-cardinality matching is chosen, so no tie-break preference is recorded.",
+  "metricContract": {
+    "conditionTokenF1": "V0.1.5 condition-token F1 on matched pairs (documents: figure-annotation overlap subset)",
+    "evidenceSupport": "document only: verbatim page-quote rate and page-location rate, V0.1.5 rule",
+    "productExactMatch": "complete stereo-aware product multiset equality (reactants ignored), one-to-one",
+    "reactantExactMatch": "complete stereo-aware reactant multiset equality (products ignored), one-to-one",
+    "reactionPrecisionRecallAgainstReference": "Reaxys (document), OpenChemIE (reconstruction), ChemEAGLE annotation (figure); document reference matched connectivity-only because Reaxys carries no stereo",
+    "reactionsPerAgentHour": "predicted reaction entries divided by summed agent wall-clock hours",
+    "softF1": "ChemEAGLE-compatible structures-only F1 (existing benchmark.v015.chemeagle_compat path, unchanged)",
+    "stereoAwareness": "connectivity-matched pairs whose stereo differs, reported separately",
+    "strictReaction": "complete stereo-aware reactant multiset AND product multiset equality, one-to-one maximum matching",
+    "strictReactionConnectivity": "same as strictReaction without stereochemistry",
+    "tokensPerCorrectReaction": "measured tokens (session store / costs JSON) divided by strict matches; null when unmeasured",
+    "yieldExactOnMatched": "predicted yield number intersects the matched reference yield number"
+  },
+  "runs": {
+    "E04": {
+      "overall": {
+        "completionRate": 0.8333333333333334,
+        "conditionTokenF1": {
+          "denominator": "strict-matched pairs with a condition-bearing reference",
+          "denominatorValue": 0,
+          "numerator": "sum of per-matched-pair condition-token F1",
+          "numeratorValue": null,
+          "value": null
+        },
+        "cost": {
+          "reactionsPerAgentHour": {
+            "denominator": "summed agent wall-clock seconds of the scored tasks / 3600",
+            "denominatorValue": 1.6181905555555556,
+            "numerator": "all predicted reaction entries",
+            "numeratorValue": 47,
+            "value": 29.04478699287922
+          },
+          "source": "DSH session store assistant/message usage objects",
+          "strictCorrectReactionsPerAgentHour": {
+            "denominator": "summed agent wall-clock seconds / 3600",
+            "denominatorValue": 1.6181905555555556,
+            "numerator": "strict stereo-aware complete reaction matches",
+            "numeratorValue": 18,
+            "value": 11.123535444081403
+          },
+          "tokensAvailable": true,
+          "tokensPerConnectivityCorrectReaction": {
+            "denominator": "strict connectivity-only complete reaction matches",
+            "denominatorValue": 25,
+            "numerator": "measured provider tokens",
+            "numeratorValue": 5164127,
+            "value": 206565.08
+          },
+          "tokensPerCorrectReaction": {
+            "denominator": "strict stereo-aware complete reaction matches",
+            "denominatorValue": 18,
+            "numerator": "measured provider tokens (input+output+cache read, DSH session store)",
+            "numeratorValue": 5164127,
+            "value": 286895.94444444444
+          },
+          "totalTokens": 5164127,
+          "wallTimeSeconds": 5825.486
+        },
+        "evidenceSupport": null,
+        "productExactMatch": {
+          "f1": 0.28346456692913385,
+          "numerator": "complete stereo-aware product multiset matches (reactants ignored) (one-to-one maximum matching)",
+          "precision": 0.3829787234042553,
+          "precisionDenominator": "all predicted reaction entries",
+          "predicted": 47,
+          "recall": 0.225,
+          "recallDenominator": "reference reactions",
+          "reference": 80,
+          "tp": 18
+        },
+        "reactantExactMatch": {
+          "f1": 0.4881889763779528,
+          "numerator": "complete stereo-aware reactant multiset matches (products ignored) (one-to-one maximum matching)",
+          "precision": 0.6595744680851063,
+          "precisionDenominator": "all predicted reaction entries",
+          "predicted": 47,
+          "recall": 0.3875,
+          "recallDenominator": "reference reactions",
+          "reference": 80,
+          "tp": 31
+        },
+        "reactionPrecisionRecallAgainstReference": {
+          "openchemie": {
+            "f1": 0.28346456692913385,
+            "numerator": "strict stereo-aware complete reaction matches against OpenChemIE annotations (one-to-one maximum matching)",
+            "precision": 0.3829787234042553,
+            "precisionDenominator": "all predicted reconstruction examples",
+            "predicted": 47,
+            "recall": 0.225,
+            "recallDenominator": "OpenChemIE annotated examples with both sides resolvable",
+            "reference": 80,
+            "tp": 18
+          },
+          "openchemieConnectivity": {
+            "f1": 0.3937007874015748,
+            "numerator": "strict connectivity-only complete reaction matches against OpenChemIE annotations (one-to-one maximum matching)",
+            "precision": 0.5319148936170213,
+            "precisionDenominator": "all predicted reconstruction examples",
+            "predicted": 47,
+            "recall": 0.3125,
+            "recallDenominator": "OpenChemIE annotated examples with both sides resolvable",
+            "reference": 80,
+            "tp": 25
+          },
+          "primary": "openchemie"
+        },
+        "softF1": {
+          "f1": 0.3937007874015748,
+          "numerator": "ChemEAGLE-compatible soft one-to-one matches (one-to-one maximum matching)",
+          "precision": 0.5319148936170213,
+          "precisionDenominator": "all predicted reaction entries",
+          "predicted": 47,
+          "recall": 0.3125,
+          "recallDenominator": "reference reactions",
+          "reference": 80,
+          "tp": 25
+        },
+        "softF1OnChemicallyValidPredictions": {
+          "f1": 0.3937007874015748,
+          "numerator": "ChemEAGLE-compatible soft matches on chemically valid predicted examples (one-to-one maximum matching)",
+          "precision": 0.5319148936170213,
+          "precisionDenominator": "predicted examples with at least one parsable structure per side (V0.1.5 rule)",
+          "predicted": 47,
+          "recall": 0.3125,
+          "recallDenominator": "OpenChemIE annotated examples",
+          "reference": 80,
+          "tp": 25
+        },
+        "stereoAwareness": {
+          "connectivityMatches": 25,
+          "note": "stereo-aware strict matching is the primary strictF1 when the reference carries stereo; the document Reaxys reference carries no stereo, so its stereo-aware number is reference-limited and the connectivity variant is the document primary",
+          "stereoAwareMatches": 18,
+          "stereoMismatchOnConnectivityMatch": 7,
+          "stereoMismatchRate": {
+            "denominator": "connectivity-only strict matched pairs",
+            "denominatorValue": 25,
+            "numerator": "connectivity-identical pairs whose stereo differs",
+            "numeratorValue": 7,
+            "value": 0.28
+          }
+        },
+        "strictReaction": {
+          "f1": 0.28346456692913385,
+          "numerator": "complete stereo-aware reactant multiset AND product multiset matches (one-to-one maximum matching)",
+          "precision": 0.3829787234042553,
+          "precisionDenominator": "all predicted reaction entries",
+          "predicted": 47,
+          "recall": 0.225,
+          "recallDenominator": "reference reactions",
+          "reference": 80,
+          "tp": 18
+        },
+        "strictReactionConnectivity": {
+          "f1": 0.3937007874015748,
+          "numerator": "complete connectivity-only reactant multiset AND product multiset matches (one-to-one maximum matching)",
+          "precision": 0.5319148936170213,
+          "precisionDenominator": "all predicted reaction entries",
+          "predicted": 47,
+          "recall": 0.3125,
+          "recallDenominator": "reference reactions",
+          "reference": 80,
+          "tp": 25
+        },
+        "taskCount": 6,
+        "tasksOk": 5,
+        "toolCallCount": 180,
+        "validity": {
+          "invalidRate": {
+            "denominator": "all predicted reaction entries",
+            "denominatorValue": 47,
+            "numerator": "predicted reaction entries with an unparsable/empty side",
+            "numeratorValue": 0,
+            "value": 0.0
+          },
+          "invalidStrictRows": 0,
+          "predictedRows": 47
+        },
+        "wallTimeSeconds": 5825.486,
+        "yieldExactOnMatched": {
+          "denominator": "matched pairs whose reference carries a yield",
+          "denominatorValue": 0,
+          "numerator": "matched pairs whose predicted yield number intersects the reference yield number",
+          "numeratorValue": null,
+          "value": null
+        }
+      },
+      "perTask": {
+        "v016-recon-dev-04": {
+          "conditionPairs": 0,
+          "conditionTokenF1": null,
+          "evidence": null,
+          "goldRows": 8,
+          "invalidPredRows": 0,
+          "key": "acs.joc.2c00176 example 2.png",
+          "predRows": 8,
+          "productTp": 7,
+          "reactantTp": 7,
+          "sessionId": "session-0426a65a-72d7-466c-8ab0-4a253cf58db8",
+          "softTp": 7,
+          "status": "ok",
+          "stereoMismatchOnConnectivityMatch": 0,
+          "strictConnectivityTp": 7,
+          "strictTp": 7,
+          "toolCallCount": 26,
+          "wallTimeSeconds": 642.258,
+          "yieldExact": null,
+          "yieldPairs": 0
+        },
+        "v016-recon-dev-07": {
+          "conditionPairs": 0,
+          "conditionTokenF1": null,
+          "evidence": null,
+          "goldRows": 11,
+          "invalidPredRows": 0,
+          "key": "acs.joc.2c02738 example 3.png",
+          "predRows": 11,
+          "productTp": 11,
+          "reactantTp": 11,
+          "sessionId": "session-b731a0eb-50d6-49bb-ad12-5bc39ccbcaca",
+          "softTp": 11,
+          "status": "ok",
+          "stereoMismatchOnConnectivityMatch": 0,
+          "strictConnectivityTp": 11,
+          "strictTp": 11,
+          "toolCallCount": 24,
+          "wallTimeSeconds": 1271.527,
+          "yieldExact": null,
+          "yieldPairs": 0
+        },
+        "v016-recon-dev-29": {
+          "conditionPairs": 0,
+          "conditionTokenF1": null,
+          "evidence": null,
+          "goldRows": 33,
+          "invalidPredRows": 0,
+          "key": "ajoc.202200383 example 1.png",
+          "predRows": 0,
+          "productTp": 0,
+          "reactantTp": 0,
+          "sessionId": "session-77aee026-5ddb-46df-836d-dc490ea8a900",
+          "softTp": 0,
+          "status": "error",
+          "stereoMismatchOnConnectivityMatch": 0,
+          "strictConnectivityTp": 0,
+          "strictTp": 0,
+          "toolCallCount": 27,
+          "wallTimeSeconds": 877.464,
+          "yieldExact": null,
+          "yieldPairs": 0
+        },
+        "v016-recon-dev-38": {
+          "conditionPairs": 0,
+          "conditionTokenF1": null,
+          "evidence": null,
+          "goldRows": 18,
+          "invalidPredRows": 0,
+          "key": "ajoc.202200550 example 1.png",
+          "predRows": 18,
+          "productTp": 0,
+          "reactantTp": 7,
+          "sessionId": "session-bcc25984-959a-4f07-b705-b02f1ddf8f78",
+          "softTp": 7,
+          "status": "ok",
+          "stereoMismatchOnConnectivityMatch": 7,
+          "strictConnectivityTp": 7,
+          "strictTp": 0,
+          "toolCallCount": 51,
+          "wallTimeSeconds": 1501.675,
+          "yieldExact": null,
+          "yieldPairs": 0
+        },
+        "v016-recon-dev-42": {
+          "conditionPairs": 0,
+          "conditionTokenF1": null,
+          "evidence": null,
+          "goldRows": 4,
+          "invalidPredRows": 0,
+          "key": "ajoc.202200622 example 3.png",
+          "predRows": 4,
+          "productTp": 0,
+          "reactantTp": 0,
+          "sessionId": "session-07f46254-62df-45b7-a159-d2e76a5e4108",
+          "softTp": 0,
+          "status": "ok",
+          "stereoMismatchOnConnectivityMatch": 0,
+          "strictConnectivityTp": 0,
+          "strictTp": 0,
+          "toolCallCount": 39,
+          "wallTimeSeconds": 1281.06,
+          "yieldExact": null,
+          "yieldPairs": 0
+        },
+        "v016-recon-dev-47": {
+          "conditionPairs": 0,
+          "conditionTokenF1": null,
+          "evidence": null,
+          "goldRows": 6,
+          "invalidPredRows": 0,
+          "key": "ejoc.202300506 example 1.png",
+          "predRows": 6,
+          "productTp": 0,
+          "reactantTp": 6,
+          "sessionId": "session-3b57bff9-0948-4935-8d81-ed916b739052",
+          "softTp": 0,
+          "status": "ok",
+          "stereoMismatchOnConnectivityMatch": 0,
+          "strictConnectivityTp": 0,
+          "strictTp": 0,
+          "toolCallCount": 13,
+          "wallTimeSeconds": 251.502,
+          "yieldExact": null,
+          "yieldPairs": 0
+        }
+      },
+      "runId": "v016-recon-dev-E04",
+      "runManifest": {
+        "arm": "B02",
+        "completionRate": 0.8333333333333334,
+        "permissionMode": "workspace-write",
+        "phase": "E04",
+        "relaxedPermissionsUsed": false,
+        "repoHead": "d7afb11ad5f7e76653b5ce2d3d959b9b4b4b2849",
+        "runId": "v016-recon-dev-E04",
+        "taskFile": "benchmark/datasets/v016/recon_dev_subset.json",
+        "taskFileSha256": "5848d9872a6ab777e21e7dde2a70ebdb09066c952e82810b066b5a92620ce2fe",
+        "toolsetFingerprint": "d21d72d977ab08e42c8dffe52a0abf584b8aa948745f2992e5f9223c8e3b1b56"
+      },
+      "track": "reconstruction"
+    }
+  },
+  "schema": "chemex.v016.strict-scores/1",
+  "taskCount": 6,
+  "taskFile": "benchmark/datasets/v016/recon_dev_subset.json",
+  "taskFileSha256": "5848d9872a6ab777e21e7dde2a70ebdb09066c952e82810b066b5a92620ce2fe",
+  "track": "reconstruction"
+}

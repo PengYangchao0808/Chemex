@@ -25,17 +25,21 @@ import re
 import xml.etree.ElementTree as ET
 from typing import Any
 
-from rdkit import Chem, RDLogger
+from rdkit import Chem, RDLogger, rdBase
 from rdkit.Chem import AllChem
 from rdkit.Chem.Draw import rdMolDraw2D
 
-from _common import ChemDataError, main, parse_argv, write_bytes
+from _common import ChemDataError, cache_get_or_compute, main, parse_argv, write_bytes
 
 RDLogger.DisableLog("rdApp.*")
 
 TOOL = "render"
 
 SUBCOMMANDS = ("molecule", "reaction")
+
+# The deterministic SVG cache is only valid for one renderer implementation.  A new
+# RDKit version, or a change to the drawing code below, must bump this string.
+RENDER_VERSION = f"render-v1+rdkit:{rdBase.rdkitVersion}"
 
 _MISSING_CRITICAL = re.compile(r"<\s*(script|foreignObject|iframe|object|embed)\b", re.IGNORECASE)
 _XML_DECL = re.compile(r"<\?xml[^>]*\?>\s*")
@@ -296,6 +300,27 @@ def _parse_highlight(text: str | None) -> list[int]:
     return sorted(set(indices))
 
 
+def _build_molecule_document(
+    mol: Chem.Mol,
+    smiles: str,
+    width: int,
+    height: int,
+    highlight_atoms: list[int],
+) -> str:
+    """Full sanitised SVG document for ``(smiles, width, height, highlight)``."""
+    inner = _themed(
+        _inner_svg(_draw_molecule_svg(mol, width, height, highlight_atoms=highlight_atoms or None))
+    )
+    attrs = {
+        "tool": "chemdata-render",
+        "kind": "molecule",
+        "smiles": smiles,
+        "highlight": ",".join(str(index) for index in highlight_atoms),
+        "atom-count": str(mol.GetNumAtoms()),
+    }
+    return sanitize_svg(_root_tag(width, height, attrs) + inner + "</svg>")
+
+
 def render_molecule(
     smiles: str,
     out_path: str,
@@ -314,18 +339,14 @@ def render_molecule(
                 f"highlight atom index {index} is out of range for a {mol.GetNumAtoms()}-atom molecule",
                 hint=f"valid indices are 0..{mol.GetNumAtoms() - 1}",
             )
-    inner = _themed(
-        _inner_svg(_draw_molecule_svg(mol, width, height, highlight_atoms=highlight_atoms or None))
+    # v0.1.6: RDKit 2D coordinate generation + SVG serialisation is the expensive part of
+    # this tool and is a pure function of the inputs below, so the document is cached.
+    svg, _cache_hit = cache_get_or_compute(
+        "render.molecule",
+        RENDER_VERSION,
+        {"smiles": smiles, "width": width, "height": height, "highlight": highlight_atoms},
+        lambda: _build_molecule_document(mol, smiles, width, height, highlight_atoms),
     )
-    attrs = {
-        "tool": "chemdata-render",
-        "kind": "molecule",
-        "smiles": smiles,
-        "highlight": ",".join(str(index) for index in highlight_atoms),
-        "atom-count": str(mol.GetNumAtoms()),
-    }
-    svg = _root_tag(width, height, attrs) + inner + "</svg>"
-    svg = sanitize_svg(svg)
     data = _write_svg(
         out_path,
         svg,
@@ -365,15 +386,13 @@ def _atom_notes_for_template(
     return notes, unmapped, colours, mapped_count, len(unmapped)
 
 
-def render_reaction(
+def _build_reaction_payload(
+    rxn: Any,
     reaction_smiles: str,
-    out_path: str,
-    *,
-    width: int = DEFAULT_REACTION_W,
-    height: int = DEFAULT_REACTION_H,
+    width: int,
+    height: int,
 ) -> dict[str, Any]:
-    width, height = _validate_dimensions(int(width), int(height))
-    rxn = _reaction(reaction_smiles)
+    """Build the reaction SVG document and its metadata (pure function of its inputs)."""
     reactants = [rxn.GetReactantTemplate(i) for i in range(rxn.GetNumReactantTemplates())]
     agents = [rxn.GetAgentTemplate(i) for i in range(rxn.GetNumAgentTemplates())]
     products = [rxn.GetProductTemplate(i) for i in range(rxn.GetNumProductTemplates())]
@@ -478,27 +497,59 @@ def render_reaction(
         warnings.append("reaction_has_no_atom_map_numbers")
     if total_unmapped:
         warnings.append("unmapped_atoms_flagged_with_question_mark")
-    data = _write_svg(
+    return {
+        "svg": svg,
+        "counts": {
+            "reactants": len(reactants),
+            "agents": len(agents),
+            "products": len(products),
+        },
+        "mappedAtoms": total_mapped,
+        "unmappedAtoms": total_unmapped,
+        "warnings": warnings,
+    }
+
+
+def render_reaction(
+    reaction_smiles: str,
+    out_path: str,
+    *,
+    width: int = DEFAULT_REACTION_W,
+    height: int = DEFAULT_REACTION_H,
+) -> dict[str, Any]:
+    width, height = _validate_dimensions(int(width), int(height))
+    rxn = _reaction(reaction_smiles)
+    reactants = [rxn.GetReactantTemplate(i) for i in range(rxn.GetNumReactantTemplates())]
+    products = [rxn.GetProductTemplate(i) for i in range(rxn.GetNumProductTemplates())]
+    if not reactants or not products:
+        raise ChemDataError(
+            "missing_input",
+            "a reaction drawing needs at least one reactant and one product",
+            hint="pass e.g. 'CC(=O)O.OCC>>CC(=O)OCC'",
+        )
+    # v0.1.6: deterministic SVG cache keyed on the reaction text and the canvas size.
+    payload, _cache_hit = cache_get_or_compute(
+        "render.reaction",
+        RENDER_VERSION,
+        {"reactionSmiles": reaction_smiles, "width": width, "height": height},
+        lambda: _build_reaction_payload(rxn, reaction_smiles, width, height),
+    )
+    return _write_svg(
         out_path,
-        svg,
+        payload["svg"],
         {
             "kind": "reaction",
             "reactionSmiles": reaction_smiles,
             "width": width,
             "height": height,
             "viewBox": f"0 0 {width} {height}",
-            "counts": {
-                "reactants": len(reactants),
-                "agents": len(agents),
-                "products": len(products),
-            },
-            "mappedAtoms": total_mapped,
-            "unmappedAtoms": total_unmapped,
+            "counts": payload["counts"],
+            "mappedAtoms": payload["mappedAtoms"],
+            "unmappedAtoms": payload["unmappedAtoms"],
             "sanitized": True,
-            "warnings": warnings,
+            "warnings": payload["warnings"],
         },
     )
-    return data
 
 
 def _plus_glyph(x: float, y: float, font_size: int) -> str:

@@ -1,0 +1,121 @@
+{
+  "blocks": {
+    "all": {
+      "a0ProductExact": 0.6946,
+      "a0ReactantExact": 0.7232,
+      "a1ProductExact": 0.5536,
+      "attempted": 979,
+      "examples": 1007,
+      "goldUnresolved": 28
+    },
+    "dev": {
+      "a0ProductExact": 0.7063,
+      "a0ReactantExact": 0.753,
+      "a1ProductExact": 0.5728,
+      "attempted": 749,
+      "examples": 777,
+      "goldUnresolved": 28
+    },
+    "test": {
+      "a0ProductExact": 0.6565,
+      "a0ReactantExact": 0.6261,
+      "a1ProductExact": 0.4913,
+      "attempted": 230,
+      "examples": 230,
+      "goldUnresolved": 0
+    }
+  },
+  "generatedAt": "2026-12-04T11:40:07.695738Z",
+  "method": "the shipped V0.1.5 path replayed on the frozen V0.1.6 split: derive substituents with rgroup.reverse_rgroup (greedy first match) and expand with rgroup.expand, exactly the code behind the V0.1.5 RECONSTRUCTION_ORACLE a0/a1 numbers",
+  "schema": "chemex.v016.v015-greedy-replay/1",
+  "strata": {
+    "all:ambiguous_multi": {
+      "a0ProductExact": 0.5312,
+      "a0ReactantExact": 0.6504,
+      "a1ProductExact": 0.3794,
+      "attempted": 369,
+      "examples": 391,
+      "goldUnresolved": 22
+    },
+    "all:fixed": {
+      "a0ProductExact": 0.0,
+      "a0ReactantExact": 0.0,
+      "a1ProductExact": 0.0,
+      "attempted": 40,
+      "examples": 40,
+      "goldUnresolved": 0
+    },
+    "all:labeled_multi": {
+      "a0ProductExact": 0.0,
+      "a0ReactantExact": 0.0,
+      "a1ProductExact": 0.0,
+      "attempted": 8,
+      "examples": 8,
+      "goldUnresolved": 0
+    },
+    "all:single": {
+      "a0ProductExact": 0.8612,
+      "a0ReactantExact": 0.8327,
+      "a1ProductExact": 0.7153,
+      "attempted": 562,
+      "examples": 568,
+      "goldUnresolved": 6
+    },
+    "dev:ambiguous_multi": {
+      "a0ProductExact": 0.564,
+      "a0ReactantExact": 0.7163,
+      "a1ProductExact": 0.3945,
+      "attempted": 289,
+      "examples": 311,
+      "goldUnresolved": 22
+    },
+    "dev:fixed": {
+      "a0ProductExact": 0.0,
+      "a0ReactantExact": 0.0,
+      "a1ProductExact": 0.0,
+      "attempted": 20,
+      "examples": 20,
+      "goldUnresolved": 0
+    },
+    "dev:labeled_multi": {
+      "a0ProductExact": 0.0,
+      "a0ReactantExact": 0.0,
+      "a1ProductExact": 0.0,
+      "attempted": 8,
+      "examples": 8,
+      "goldUnresolved": 0
+    },
+    "dev:single": {
+      "a0ProductExact": 0.8472,
+      "a0ReactantExact": 0.8264,
+      "a1ProductExact": 0.7292,
+      "attempted": 432,
+      "examples": 438,
+      "goldUnresolved": 6
+    },
+    "test:ambiguous_multi": {
+      "a0ProductExact": 0.4125,
+      "a0ReactantExact": 0.4125,
+      "a1ProductExact": 0.325,
+      "attempted": 80,
+      "examples": 80,
+      "goldUnresolved": 0
+    },
+    "test:fixed": {
+      "a0ProductExact": 0.0,
+      "a0ReactantExact": 0.0,
+      "a1ProductExact": 0.0,
+      "attempted": 20,
+      "examples": 20,
+      "goldUnresolved": 0
+    },
+    "test:single": {
+      "a0ProductExact": 0.9077,
+      "a0ReactantExact": 0.8538,
+      "a1ProductExact": 0.6692,
+      "attempted": 130,
+      "examples": 130,
+      "goldUnresolved": 0
+    }
+  }
+}
