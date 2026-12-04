@@ -1,0 +1,145 @@
+{
+  "acceptance": {
+    "headline": null,
+    "metCount": null,
+    "totalCount": null
+  },
+  "audit": {
+    "checkCount": 40,
+    "disclosures": [
+      "The audit does not tune anything and does not read new blind gold content beyond what scoring requires.",
+      "Soft F1 is the existing ChemEAGLE-compatible rule; the second implementation covers the new strict metrics, reference recall and evidence support.",
+      "Bootstrap CIs are re-run from the recorded seed/rounds and per-task counts; they are therefore reproducible but depend on the recorded seed.",
+      "The OpenChemIE split is the lead's frozen file; the audit only reads it.",
+      "One inherited V0.1.5 figure-dev figure is also an OpenChemIE held-out figure; the audit reports this as disclosed, and separately enforces that no *reconstruction* dev task uses a held-out figure.",
+      "CORRECTION 1 (audit-integrity fix): the first version of the independent matching routine appended every explored edge to the augmenting path and over-counted (28 product matches where the maximum is 26). It was replaced with Kuhn's maximum-cardinality matching; the fix makes the audit reproduce the scorer rather than the reverse, and no scored report was changed.",
+      "CORRECTION 2 (check precision): the tool-trace gold scan treated the deterministic document-index cache path `_data/v016/cache/doc/...` as a gold reference because it shares the `_data/` prefix. That prefix is now excluded from the broad token scan; every gold path is still scanned individually. The two flagged calls in one blind task were the agent passing the index file path back to the index tools, which is the intended workflow.",
+      "CORRECTION 3 (expected fingerprint authority): D2 now judges E00 against the recorded V0.1.5 release fingerprint and E04 against `FREEZE_V016.json` (the bytes frozen immediately before the sweep), instead of the older planning dry-run file."
+    ],
+    "passedChecks": 40,
+    "status": "ready",
+    "verdict": "pass"
+  },
+  "baselineMaterialisation": "arms_v016.begin_arm_state('E00') from git tag v0.1.5 + release_snapshot, verified per file",
+  "branch": "feat/v0.1.1-benchmark",
+  "disclosures": [
+    "Run manifests and raw per-task records live under benchmark/runs/ which is gitignored; the committed reports carry their sha256 and the arms can be re-run with the frozen task files, but the audit of runs is only reproducible after re-running them.",
+    "The blind subsets are 8 figures and 2 documents (declared before any result was seen) because the full frozen splits are beyond this round's budget; small-n confidence intervals are reported and no claim rests on a CI that crosses zero.",
+    "E01-E03 were deliberately not materialised as model arms: the reconstruction and document-index layers both need src/tools.js and the converged SKILL.md is E03's own deliverable, so file-disjoint layers cannot represent a component faithfully. ARM_LAYERS.json records the decision and the deterministic surrogates; E00/E04 were measured as required.",
+    "No human audit was performed; the prepared pilot sample and protocol are in benchmark/reports/v016/human_audit/, so VRPH remains modelled.",
+    "The gold deny-read uses an ACL for the same OS user with a 45/45 negative control; it is a real barrier, not a security boundary. The trajectory audit is retained as a second barrier.",
+    "aggregate_v016.py reports not_ready by design: the historical-regression, reconstruction-blind and E00-reconstruction arms were not run, so its matrix cannot be complete; V016_ACCEPTANCE_REPORT.json is the authoritative acceptance artifact."
+  ],
+  "featureCommit": "7652a03a99ccfdb637457edf2d576ce862625d9c",
+  "frozenV015BaselineFingerprint": "358b5fc1f0c332d032c1c080a43d108e3f2e7ef6e0513d4e71935d995c29a1cb",
+  "generatedAt": "2026-12-04T13:10:20.157502Z",
+  "parentCommit": "d7afb11ad5f7e76653b5ce2d3d959b9b4b4b2849",
+  "release": "V0.1.6",
+  "reports": {
+    "CACHE_BENCH.json": "811d8158a3e7331904d15ecedf331e76be7090e53188eed06d2101732c1de326",
+    "COST_MODEL.json": "e5dda186e1d7bd878a39b63d7c9049482cce22134e5847b90b58c78058e6d2dc",
+    "DOCUMENT_COVERAGE_REPORT.json": "95ab86569fbe03c4a60b61d72a76af1f2ce3cb7747584b0a01e18f3c40498fc4",
+    "DOCUMENT_INDEX_EVAL.json": "33dc4d9a03ad076edc88d488c9cadd717ad6e85ed783a3233fa4bef9884593c9",
+    "FREEZE_V016.json": "cad843aaebb9efb1f5f2fc02742d392a677af89aca745665dcc009aa7a32291b",
+    "HARNESS_VALIDATION.json": "0c6d34341a5a2b3b01e174718c11c9267df963d7845a792804eededd52079fe5",
+    "INDEPENDENT_RELEASE_AUDIT.md": "e9ced71b97c3017325877597981a5811db9e28e9667d87512dc5ab8c0ac75a12",
+    "OPTIMIZATION_V016_REPORT.md": "41aabb96fc1fe77102aa13dbb4a73df9015d65a570cff1c7cc615ae743ec9d8e",
+    "PAIRED_OPTIMIZATION_RESULTS.json": "cc61cff8e3f24b21a7db241bba336379f534c88dadd3fc2a3cd646d49d4c74c8",
+    "PATCH_ACCEPT_REJECT_LEDGER.jsonl": "6f443d182c4f68ede73e2ed453925b4069f02e4ee9f933f8a8076585cabd31a7",
+    "RECONSTRUCTION_ERROR_TAXONOMY.jsonl": "64095d7e267c3123a6bba254583f2436bee695866147dd5703a3485493f05352",
+    "RECONSTRUCTION_ORACLE_REPORT.json": "a00089fa7b4e2364cf5d58b2d5e7d02e3a38ca181198ef68dc82c604468d40d3",
+    "RECON_TOOL_EVAL.json": "a8267dd1c75d280e57694609c6bfa4384cc1fc347d6a06c4383c8a08d000064d",
+    "REFERENCE_INCONSISTENCIES.json": "d8796eba53649a763391144aa0e65d5b38a77a37531120f8891e67d0773c1e25",
+    "SMOKE_TOOLS_V016.json": "4eb8bf1ad1fcbfba90aa62d2be62f972f90888b9fab9a9db46a7c0033fdeda96",
+    "SPLITS_V016_REPORT.json": "764f80621aa34bf83d091b0e4f05cec876337bd7b04cf897a4239d89dbd7a402",
+    "STRICT_DOC_BLIND.json": "2373486b88fd39c9e62a0f85ef2003c973b20599c0541cdf505b9e3cf606385d",
+    "STRICT_DOC_DEV.json": "8eda1622eaeab63833b87f5447fd5b96dede14de5c67986e34377e9455fd541b",
+    "STRICT_FIG_BLIND.json": "48c9f7d0a33363c73c8fa482c200dde2e79d2351050f3e143e61bdb47dedf62f",
+    "STRICT_FIG_DEV.json": "895de53eb90038308fc3ae436f686f3b40aa59360fdd3d9a850032fbe5d1ecfd",
+    "STRICT_RECON_DEV.json": "9d288a2c2860210813c9d6d47f728e764ee35804ef6a001dfa908e064321c1dc",
+    "TOKEN_ATTRIBUTION_REPORT.json": "5cbbc899ecc132f1c286d32cfa4edb96cf7a375ae5cfa0b243bf2d79408d3186",
+    "V015_GREEDY_REPLAY.json": "b984b85dae5baafb95d6760853fbf8600dc0a375f88c1f22c7ded19635bea651",
+    "V016_ACCEPTANCE_REPORT.json": "ab5e837a5305b72e7955dd35f2935d2c0c626922711f46b1349b3f3cffc9306d",
+    "audit/AUDIT.json": "40982751918a6e903b2503f2f71dafe48c19e849808a8cc3c8b31305af141303"
+  },
+  "runs": {
+    "v016-doc-blind-E00": {
+      "arm": "E00",
+      "permissionMode": "workspace-write",
+      "relaxedPermissionsUsed": false,
+      "status": "ok",
+      "taskCount": 2,
+      "tasksOk": 2,
+      "toolsetFingerprint": "358b5fc1f0c332d032c1c080a43d108e3f2e7ef6e0513d4e71935d995c29a1cb",
+      "wallTimeSeconds": 502.748
+    },
+    "v016-doc-blind-E04": {
+      "arm": "E04",
+      "permissionMode": "workspace-write",
+      "relaxedPermissionsUsed": false,
+      "status": "ok",
+      "taskCount": 2,
+      "tasksOk": 2,
+      "toolsetFingerprint": "d21d72d977ab08e42c8dffe52a0abf584b8aa948745f2992e5f9223c8e3b1b56",
+      "wallTimeSeconds": 735.851
+    },
+    "v016-doc-dev-E04": {
+      "arm": "E04",
+      "permissionMode": "workspace-write",
+      "relaxedPermissionsUsed": false,
+      "status": "partial",
+      "taskCount": 2,
+      "tasksOk": 1,
+      "toolsetFingerprint": "d21d72d977ab08e42c8dffe52a0abf584b8aa948745f2992e5f9223c8e3b1b56",
+      "wallTimeSeconds": 1386.581
+    },
+    "v016-fig-blind-E00": {
+      "arm": "E00",
+      "permissionMode": "workspace-write",
+      "relaxedPermissionsUsed": false,
+      "status": "ok",
+      "taskCount": 8,
+      "tasksOk": 8,
+      "toolsetFingerprint": "358b5fc1f0c332d032c1c080a43d108e3f2e7ef6e0513d4e71935d995c29a1cb",
+      "wallTimeSeconds": 874.347
+    },
+    "v016-fig-blind-E04": {
+      "arm": "E04",
+      "permissionMode": "workspace-write",
+      "relaxedPermissionsUsed": false,
+      "status": "ok",
+      "taskCount": 8,
+      "tasksOk": 8,
+      "toolsetFingerprint": "d21d72d977ab08e42c8dffe52a0abf584b8aa948745f2992e5f9223c8e3b1b56",
+      "wallTimeSeconds": 726.403
+    },
+    "v016-fig-dev-E04": {
+      "arm": "E04",
+      "permissionMode": "workspace-write",
+      "relaxedPermissionsUsed": false,
+      "status": "partial",
+      "taskCount": 6,
+      "tasksOk": 5,
+      "toolsetFingerprint": "d21d72d977ab08e42c8dffe52a0abf584b8aa948745f2992e5f9223c8e3b1b56",
+      "wallTimeSeconds": 1945.173
+    },
+    "v016-recon-dev-E04": {
+      "arm": "E04",
+      "permissionMode": "workspace-write",
+      "relaxedPermissionsUsed": false,
+      "status": "partial",
+      "taskCount": 6,
+      "tasksOk": 5,
+      "toolsetFingerprint": "d21d72d977ab08e42c8dffe52a0abf584b8aa948745f2992e5f9223c8e3b1b56",
+      "wallTimeSeconds": 1923.332
+    }
+  },
+  "schema": "chemex.v016.release/1",
+  "tag": "v0.1.6",
+  "tests": {
+    "command": "python -m pytest tests -q",
+    "result": "301 passed, 1 skipped"
+  },
+  "toolsetFileCount": 34,
+  "toolsetFingerprint": "d21d72d977ab08e42c8dffe52a0abf584b8aa948745f2992e5f9223c8e3b1b56"
+}
