@@ -485,7 +485,7 @@
       "reconTest:v015-opt"
     ]
   },
-  "commit": null,
+  "commit": "67942e94efbd4bb76b14ec82b205a8ef9535e0d5",
   "data": {
     "downloadFiles": 5,
     "inventoryTotals": {
@@ -522,7 +522,7 @@
     "The per-lesson line budget in tests/skill/test_skill_bundle.py was raised from 90 to 120 lines to admit the new measured-error lesson; the guard remains and the change is recorded here."
   ],
   "failedChecks": [],
-  "generatedAt": "2026-12-04T06:44:40.626354Z",
+  "generatedAt": "2026-12-04T06:45:11.076704Z",
   "passedChecks": 42,
   "recomputed": {
     "document": {
@@ -654,9 +654,9 @@
         "sha256": "08f20e30216d35c10d72b0f1410382817d967e97f2a8d90232d732137df488c3"
       },
       {
-        "bytes": 6453,
+        "bytes": 6767,
         "path": "benchmark/reports/v015/deliverable-manifest.json",
-        "sha256": "bdc44f78e2ccede19acf1847032bbb844daced16f872385bee457419bac4455c"
+        "sha256": "4569db97e93863e848fec9b7c3c4c72acd16529a91832f360658536e8b41bc9a"
       },
       {
         "bytes": 2413,
@@ -789,9 +789,9 @@
         "sha256": "8c76f38d167bda1654cf1c65c8dfd1b4a60961f944a74ac9654ed1022d418c97"
       },
       {
-        "bytes": 9372,
+        "bytes": 10922,
         "path": "benchmark/reports/v015/RELEASE_RECORD.json",
-        "sha256": "c90bfcf750a01b1705e72798310470d4b93bab583f8a5c66bcdfedb88ffb451d"
+        "sha256": "e72afe0f2c65a1ec236ef19bf3eba5791350c085815de453a3ba9f40fb057e65"
       },
       {
         "bytes": 535,
@@ -809,7 +809,7 @@
         "sha256": "badbf55a2759cb0add6e00b075d06ca68af807aac7bd3e0a12df4155339e113b"
       }
     ],
-    "generatedAt": "2026-12-04T06:44:40.626354Z",
+    "generatedAt": "2026-12-04T06:45:11.076704Z",
     "schema": "chemex.v015.report-manifest/1"
   },
   "runs": {
@@ -839,7 +839,7 @@
     "skillLines": 200,
     "version": "0.1.3"
   },
-  "stage": "pre_commit",
+  "stage": "post_commit",
   "tests": {
     "returncode": 0,
     "summary": "22 passed in 0.25s"

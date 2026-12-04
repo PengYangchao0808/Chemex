@@ -81,24 +81,24 @@
       "sha256": "6471114ba5267b7b0fe768026f0fe3c93adda42f9b6b79967ea29d6dfd689562"
     },
     {
-      "bytes": 24172,
+      "bytes": 24212,
       "path": "deliverables/audit/AUDIT.json",
-      "sha256": "c4c8db4fe43b83f42018967788e5f02db03e644e5975915c2e089ffc34e753ba"
+      "sha256": "79213ecaa4ee857e57eb40e5599d002057a06ca1df7ba93fd10332d43b35020e"
     },
     {
-      "bytes": 8131,
+      "bytes": 8161,
       "path": "deliverables/audit/INDEPENDENT_RELEASE_AUDIT.md",
-      "sha256": "a4cf42e75480fd29b4f3664b7bc8e8f72030d1910daf612164190b942ab77248"
+      "sha256": "153db7c710e04f7914cf56571f2f2d10401bc9c907544431fdcf4ab8ebb128ad"
     },
     {
-      "bytes": 24172,
+      "bytes": 24212,
       "path": "audit/AUDIT.json",
-      "sha256": "c4c8db4fe43b83f42018967788e5f02db03e644e5975915c2e089ffc34e753ba"
+      "sha256": "79213ecaa4ee857e57eb40e5599d002057a06ca1df7ba93fd10332d43b35020e"
     },
     {
-      "bytes": 8131,
+      "bytes": 8161,
       "path": "audit/INDEPENDENT_RELEASE_AUDIT.md",
-      "sha256": "a4cf42e75480fd29b4f3664b7bc8e8f72030d1910daf612164190b942ab77248"
+      "sha256": "153db7c710e04f7914cf56571f2f2d10401bc9c907544431fdcf4ab8ebb128ad"
     },
     {
       "bytes": 2413,
@@ -131,9 +131,9 @@
       "sha256": "08f20e30216d35c10d72b0f1410382817d967e97f2a8d90232d732137df488c3"
     },
     {
-      "bytes": 6453,
+      "bytes": 6767,
       "path": "deliverable-manifest.json",
-      "sha256": "bdc44f78e2ccede19acf1847032bbb844daced16f872385bee457419bac4455c"
+      "sha256": "4569db97e93863e848fec9b7c3c4c72acd16529a91832f360658536e8b41bc9a"
     },
     {
       "bytes": 5796,
@@ -186,9 +186,9 @@
       "sha256": "8c76f38d167bda1654cf1c65c8dfd1b4a60961f944a74ac9654ed1022d418c97"
     },
     {
-      "bytes": 9372,
+      "bytes": 10922,
       "path": "RELEASE_RECORD.json",
-      "sha256": "c90bfcf750a01b1705e72798310470d4b93bab583f8a5c66bcdfedb88ffb451d"
+      "sha256": "e72afe0f2c65a1ec236ef19bf3eba5791350c085815de453a3ba9f40fb057e65"
     },
     {
       "bytes": 535,
@@ -206,6 +206,6 @@
       "sha256": "badbf55a2759cb0add6e00b075d06ca68af807aac7bd3e0a12df4155339e113b"
     }
   ],
-  "generatedAt": "2026-12-04T06:44:40.816761Z",
+  "generatedAt": "2026-12-04T06:45:11.274491Z",
   "schema": "chemex.v015.deliverable-manifest/1"
 }

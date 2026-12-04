@@ -95,14 +95,14 @@
       "sha256": "6471114ba5267b7b0fe768026f0fe3c93adda42f9b6b79967ea29d6dfd689562"
     },
     {
-      "bytes": 24172,
+      "bytes": 24212,
       "path": "deliverables/audit/AUDIT.json",
-      "sha256": "c4c8db4fe43b83f42018967788e5f02db03e644e5975915c2e089ffc34e753ba"
+      "sha256": "79213ecaa4ee857e57eb40e5599d002057a06ca1df7ba93fd10332d43b35020e"
     },
     {
-      "bytes": 8131,
+      "bytes": 8161,
       "path": "deliverables/audit/INDEPENDENT_RELEASE_AUDIT.md",
-      "sha256": "a4cf42e75480fd29b4f3664b7bc8e8f72030d1910daf612164190b942ab77248"
+      "sha256": "153db7c710e04f7914cf56571f2f2d10401bc9c907544431fdcf4ab8ebb128ad"
     }
   ],
   "environment": {
@@ -113,53 +113,17 @@
     "rdkit": "2026.03.3",
     "zstandard": "installed for reading the DSH session store in cost.py (external; not vendored)"
   },
-  "generatedAt": "2026-12-04T06:44:40.816761Z",
+  "generatedAt": "2026-12-04T06:45:11.274491Z",
   "git": {
     "branch": "feat/v0.1.1-benchmark",
-    "head": "33bf34eca3df2b47f10da46e412bef2058c80968",
+    "head": "67942e94efbd4bb76b14ec82b205a8ef9535e0d5",
     "statusShort": [
-      "M  .gitignore",
-      "A  benchmark/datasets/v015/INVENTORY.json",
-      "A  benchmark/datasets/v015/LINKED_FIGURES.json",
-      "A  benchmark/datasets/v015/SPLITS.json",
-      "A  benchmark/datasets/v015/tasks_doc_dev.json",
-      "A  benchmark/datasets/v015/tasks_doc_test.json",
-      "A  benchmark/datasets/v015/tasks_fig_dev.json",
-      "A  benchmark/datasets/v015/tasks_fig_test.json",
-      "A  benchmark/datasets/v015/tasks_recon_dev.json",
-      "A  benchmark/datasets/v015/tasks_recon_test.json",
-      "M  benchmark/fixtures/nitrone-3plus2/paper-p05.review-package.json",
-      "M  benchmark/reports/baseline-report.json",
-      "M  benchmark/reports/capability-report.json",
-      "M  benchmark/reports/pipeline-validation.json",
-      "A  benchmark/reports/v015/CONTEXT_BENEFIT_DEV.json",
-      "A  benchmark/reports/v015/CONTEXT_BENEFIT_DEV_OPT.json",
-      "A  benchmark/reports/v015/COST.json",
-      "A  benchmark/reports/v015/COST_AND_VRPH.json",
-      "A  benchmark/reports/v015/COST_baseline.json",
-      "A  benchmark/reports/v015/DATA_INVENTORY.json",
-      "A  benchmark/reports/v015/DOCUMENT_DEV.json",
-      "A  benchmark/reports/v015/DOCUMENT_TEST.json",
-      "A  benchmark/reports/v015/ERROR_ANALYSIS_DEV.json",
-      "A  benchmark/reports/v015/FIGURE_DEV.json",
-      "A  benchmark/reports/v015/FIGURE_TEST.json",
-      "A  benchmark/reports/v015/FIX_ROUND1.json",
-      "A  benchmark/reports/v015/OPTIMIZATION_LEDGER.jsonl",
-      "A  benchmark/reports/v015/RECONSTRUCTION_ORACLE.json",
-      "A  benchmark/reports/v015/RECON_DEV.json",
-      "A  benchmark/reports/v015/RECON_TEST.json",
-      "A  benchmark/reports/v015/RELEASE_RECORD.json",
-      "A  benchmark/reports/v015/TOOL_INSTALL.json",
-      "A  benchmark/reports/v015/TOOL_VS_MODEL_STRUCTURE_ACCURACY.json",
-      "A  benchmark/reports/v015/V015_ACCEPTANCE_REPORT.json",
-      "AM benchmark/reports/v015/audit/AUDIT.json",
-      "AM benchmark/reports/v015/audit/INDEPENDENT_RELEASE_AUDIT.md",
-      "A  benchmark/reports/v015/deliverable-manifest.json",
-      "A  benchmark/reports/v015/deliverables/CONTEXT_BENEFIT_DEV.json",
-      "A  benchmark/reports/v015/deliverables/CONTEXT_BENEFIT_DEV_OPT.json",
-      "A  benchmark/reports/v015/deliverables/COST_AND_VRPH.json"
+      "M benchmark/reports/v015/audit/AUDIT.json",
+      " M benchmark/reports/v015/audit/INDEPENDENT_RELEASE_AUDIT.md",
+      " M benchmark/reports/v015/deliverables/audit/AUDIT.json",
+      " M benchmark/reports/v015/deliverables/audit/INDEPENDENT_RELEASE_AUDIT.md"
     ],
-    "tag": null
+    "tag": "v0.1.5"
   },
   "limitations": [
     "D05 (PDF + Supporting Information) is not measurable: the public archive ships main-text PDFs only.",
@@ -173,14 +137,14 @@
   "release": "V0.1.5",
   "reportHashes": [
     {
-      "bytes": 24172,
+      "bytes": 24212,
       "path": "audit/AUDIT.json",
-      "sha256": "c4c8db4fe43b83f42018967788e5f02db03e644e5975915c2e089ffc34e753ba"
+      "sha256": "79213ecaa4ee857e57eb40e5599d002057a06ca1df7ba93fd10332d43b35020e"
     },
     {
-      "bytes": 8131,
+      "bytes": 8161,
       "path": "audit/INDEPENDENT_RELEASE_AUDIT.md",
-      "sha256": "a4cf42e75480fd29b4f3664b7bc8e8f72030d1910daf612164190b942ab77248"
+      "sha256": "153db7c710e04f7914cf56571f2f2d10401bc9c907544431fdcf4ab8ebb128ad"
     },
     {
       "bytes": 2413,
@@ -213,9 +177,9 @@
       "sha256": "08f20e30216d35c10d72b0f1410382817d967e97f2a8d90232d732137df488c3"
     },
     {
-      "bytes": 6453,
+      "bytes": 6767,
       "path": "deliverable-manifest.json",
-      "sha256": "bdc44f78e2ccede19acf1847032bbb844daced16f872385bee457419bac4455c"
+      "sha256": "4569db97e93863e848fec9b7c3c4c72acd16529a91832f360658536e8b41bc9a"
     },
     {
       "bytes": 5796,
@@ -268,9 +232,9 @@
       "sha256": "8c76f38d167bda1654cf1c65c8dfd1b4a60961f944a74ac9654ed1022d418c97"
     },
     {
-      "bytes": 9372,
+      "bytes": 10922,
       "path": "RELEASE_RECORD.json",
-      "sha256": "c90bfcf750a01b1705e72798310470d4b93bab583f8a5c66bcdfedb88ffb451d"
+      "sha256": "e72afe0f2c65a1ec236ef19bf3eba5791350c085815de453a3ba9f40fb057e65"
     },
     {
       "bytes": 535,
@@ -289,7 +253,7 @@
     }
   ],
   "schema": "chemex.v015.release-record/1",
-  "stage": "pre_commit",
+  "stage": "post_commit",
   "tests": {
     "python": "python -m pytest tests -q  (see audit checks)",
     "skillBundle": "python -m pytest tests/skill -q"
