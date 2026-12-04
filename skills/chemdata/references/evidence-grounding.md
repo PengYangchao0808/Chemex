@@ -106,3 +106,7 @@ Leave enough structure that a second agent can re-check without the PDFs:
 If a key field has no source at all, if a quote cannot be located again on the cited page, or if a
 conflict changes the interpretation of the entry: raise the flag, set `needs_review`, and leave the
 value absent. An honest gap is reviewable; a confident invention is not.
+
+## Mechanical quote verification (V0.1.5)
+
+For a document/corpus task, verify each page+quote pair with `evidence.py verify --pdf <paper.pdf> --page N --quote "..."` before emitting. `supported: false` means the quote is not on that page: replace it with the real sentence, or drop the reaction. A `partial` match (ratio >= 0.85) still needs a human-visible flag; never store a paraphrased quote as verbatim evidence.

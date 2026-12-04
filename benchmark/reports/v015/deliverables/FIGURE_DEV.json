@@ -1,0 +1,509 @@
+{
+  "figures": [
+    "125_image_3_1.png",
+    "152_image_3_1.png",
+    "CHEM02_01.png",
+    "SA01_02.png",
+    "147.jpg",
+    "206.jpg",
+    "289.png",
+    "299.jpg",
+    "acs.joc.2c00176 example 1.png",
+    "acs.joc.2c00176 example 2.png",
+    "acs.joc.2c02738 example 1.png",
+    "acs.joc.3c01355 example 1.png"
+  ],
+  "generatedAt": "2026-12-04T06:39:50.576829Z",
+  "pairedComparisons": {
+    "v015-opt-minus-v014-baseline": {
+      "hardF1": {
+        "ci95": [
+          -0.18177622807917115,
+          0.18228767698732373
+        ],
+        "contrast": "B-A",
+        "metric": "hardF1",
+        "n": 12,
+        "pDeltaGt0": 0.6295,
+        "pointDelta": 0.02808123249299732
+      },
+      "softF1": {
+        "bootstrapMean": 0.023888880194459693,
+        "ci95": [
+          -0.181930058455543,
+          0.18221354617114327
+        ],
+        "contrast": "B-A",
+        "metric": "softF1",
+        "n": 12,
+        "pDeltaGt0": 0.6295,
+        "pointDelta": 0.028011204481792618
+      }
+    },
+    "v015-opt-minus-v015-opt-pre-fix": {
+      "hardF1": {
+        "ci95": [
+          -0.1298822899946494,
+          0.453416149068323
+        ],
+        "contrast": "B-A",
+        "metric": "hardF1",
+        "n": 12,
+        "pDeltaGt0": 0.8695,
+        "pointDelta": 0.1722775564409031
+      },
+      "softF1": {
+        "bootstrapMean": 0.1304190512238639,
+        "ci95": [
+          -0.16321666593105888,
+          0.42728838582677164
+        ],
+        "contrast": "B-A",
+        "metric": "softF1",
+        "n": 12,
+        "pDeltaGt0": 0.802,
+        "pointDelta": 0.14077025232403717
+      }
+    },
+    "v015-opt-pre-fix-minus-v014-baseline": {
+      "hardF1": {
+        "ci95": [
+          -0.329344997108155,
+          0.020186335403726607
+        ],
+        "contrast": "B-A",
+        "metric": "hardF1",
+        "n": 12,
+        "pDeltaGt0": 0.057,
+        "pointDelta": -0.14419632394790577
+      },
+      "softF1": {
+        "bootstrapMean": -0.1065301710294042,
+        "ci95": [
+          -0.31219512195121957,
+          0.07527818093855837
+        ],
+        "contrast": "B-A",
+        "metric": "softF1",
+        "n": 12,
+        "pDeltaGt0": 0.135,
+        "pointDelta": -0.11275904784224455
+      }
+    }
+  },
+  "runs": {
+    "v014-baseline": {
+      "chemEagleCompatible": {
+        "completionRate": 1.0,
+        "conditionTokenF1OnMatched": 0.6103831408152672,
+        "hard": {
+          "f1": 0.630252100840336,
+          "n_gt": 127,
+          "n_pred": 111,
+          "precision": 0.6756756756756757,
+          "recall": 0.5905511811023622,
+          "tp": 75
+        },
+        "invalidStructureCount": 0,
+        "perSample": {
+          "125_image_3_1.png": {
+            "gtReactions": 10,
+            "hardTp": 9,
+            "invalidStructures": 0,
+            "predReactions": 9,
+            "softTp": 9,
+            "subset": "research"
+          },
+          "147.jpg": {
+            "gtReactions": 4,
+            "hardTp": 3,
+            "invalidStructures": 0,
+            "predReactions": 3,
+            "softTp": 3,
+            "subset": "review"
+          },
+          "152_image_3_1.png": {
+            "gtReactions": 13,
+            "hardTp": 10,
+            "invalidStructures": 0,
+            "predReactions": 12,
+            "softTp": 10,
+            "subset": "research"
+          },
+          "206.jpg": {
+            "gtReactions": 7,
+            "hardTp": 0,
+            "invalidStructures": 0,
+            "predReactions": 6,
+            "softTp": 0,
+            "subset": "review"
+          },
+          "289.png": {
+            "gtReactions": 4,
+            "hardTp": 0,
+            "invalidStructures": 0,
+            "predReactions": 3,
+            "softTp": 0,
+            "subset": "review"
+          },
+          "299.jpg": {
+            "gtReactions": 4,
+            "hardTp": 0,
+            "invalidStructures": 0,
+            "predReactions": 4,
+            "softTp": 1,
+            "subset": "review"
+          },
+          "CHEM02_01.png": {
+            "gtReactions": 7,
+            "hardTp": 0,
+            "invalidStructures": 0,
+            "predReactions": 1,
+            "softTp": 0,
+            "subset": "research"
+          },
+          "SA01_02.png": {
+            "gtReactions": 7,
+            "hardTp": 0,
+            "invalidStructures": 0,
+            "predReactions": 6,
+            "softTp": 0,
+            "subset": "research"
+          },
+          "acs.joc.2c00176 example 1.png": {
+            "gtReactions": 25,
+            "hardTp": 19,
+            "invalidStructures": 0,
+            "predReactions": 24,
+            "softTp": 19,
+            "subset": "openchemie"
+          },
+          "acs.joc.2c00176 example 2.png": {
+            "gtReactions": 9,
+            "hardTp": 8,
+            "invalidStructures": 0,
+            "predReactions": 8,
+            "softTp": 8,
+            "subset": "openchemie"
+          },
+          "acs.joc.2c02738 example 1.png": {
+            "gtReactions": 12,
+            "hardTp": 11,
+            "invalidStructures": 0,
+            "predReactions": 11,
+            "softTp": 11,
+            "subset": "openchemie"
+          },
+          "acs.joc.3c01355 example 1.png": {
+            "gtReactions": 25,
+            "hardTp": 15,
+            "invalidStructures": 0,
+            "predReactions": 24,
+            "softTp": 15,
+            "subset": "openchemie"
+          }
+        },
+        "runId": "v015-fig-dev-B02-baseline",
+        "sampleCount": 12,
+        "soft": {
+          "f1": 0.638655462184874,
+          "n_gt": 127,
+          "n_pred": 111,
+          "precision": 0.6846846846846847,
+          "recall": 0.5984251968503937,
+          "tp": 76
+        },
+        "stereoAware": false,
+        "taskCount": 12,
+        "tasksOk": 12,
+        "tokens": {},
+        "toolCallCount": 373,
+        "wallTimeSeconds": 6111.022,
+        "yieldExactOnMatched": 0.05714285714285714
+      },
+      "runManifest": {
+        "arm": "B02",
+        "completionRate": 1.0,
+        "phase": "baseline",
+        "repoHead": "33bf34eca3df2b47f10da46e412bef2058c80968",
+        "toolsetFingerprint": "6af15bd8812ed0978267630a66ff2afb045a792e654b63bcc633ada928bbcd3c"
+      }
+    },
+    "v015-opt": {
+      "chemEagleCompatible": {
+        "completionRate": 1.0,
+        "conditionTokenF1OnMatched": 0.5651166363224138,
+        "hard": {
+          "f1": 0.6583333333333333,
+          "n_gt": 127,
+          "n_pred": 113,
+          "precision": 0.6991150442477876,
+          "recall": 0.6220472440944882,
+          "tp": 79
+        },
+        "invalidStructureCount": 0,
+        "perSample": {
+          "125_image_3_1.png": {
+            "gtReactions": 10,
+            "hardTp": 8,
+            "invalidStructures": 0,
+            "predReactions": 9,
+            "softTp": 8,
+            "subset": "research"
+          },
+          "147.jpg": {
+            "gtReactions": 4,
+            "hardTp": 4,
+            "invalidStructures": 0,
+            "predReactions": 4,
+            "softTp": 4,
+            "subset": "review"
+          },
+          "152_image_3_1.png": {
+            "gtReactions": 13,
+            "hardTp": 12,
+            "invalidStructures": 0,
+            "predReactions": 12,
+            "softTp": 12,
+            "subset": "research"
+          },
+          "206.jpg": {
+            "gtReactions": 7,
+            "hardTp": 0,
+            "invalidStructures": 0,
+            "predReactions": 6,
+            "softTp": 0,
+            "subset": "review"
+          },
+          "289.png": {
+            "gtReactions": 4,
+            "hardTp": 4,
+            "invalidStructures": 0,
+            "predReactions": 4,
+            "softTp": 4,
+            "subset": "review"
+          },
+          "299.jpg": {
+            "gtReactions": 4,
+            "hardTp": 0,
+            "invalidStructures": 0,
+            "predReactions": 4,
+            "softTp": 1,
+            "subset": "review"
+          },
+          "CHEM02_01.png": {
+            "gtReactions": 7,
+            "hardTp": 1,
+            "invalidStructures": 0,
+            "predReactions": 1,
+            "softTp": 1,
+            "subset": "research"
+          },
+          "SA01_02.png": {
+            "gtReactions": 7,
+            "hardTp": 0,
+            "invalidStructures": 0,
+            "predReactions": 6,
+            "softTp": 0,
+            "subset": "research"
+          },
+          "acs.joc.2c00176 example 1.png": {
+            "gtReactions": 25,
+            "hardTp": 19,
+            "invalidStructures": 0,
+            "predReactions": 24,
+            "softTp": 19,
+            "subset": "openchemie"
+          },
+          "acs.joc.2c00176 example 2.png": {
+            "gtReactions": 9,
+            "hardTp": 0,
+            "invalidStructures": 0,
+            "predReactions": 8,
+            "softTp": 0,
+            "subset": "openchemie"
+          },
+          "acs.joc.2c02738 example 1.png": {
+            "gtReactions": 12,
+            "hardTp": 11,
+            "invalidStructures": 0,
+            "predReactions": 11,
+            "softTp": 11,
+            "subset": "openchemie"
+          },
+          "acs.joc.3c01355 example 1.png": {
+            "gtReactions": 25,
+            "hardTp": 20,
+            "invalidStructures": 0,
+            "predReactions": 24,
+            "softTp": 20,
+            "subset": "openchemie"
+          }
+        },
+        "runId": "v015-fig-dev-B02-opt2",
+        "sampleCount": 12,
+        "soft": {
+          "f1": 0.6666666666666666,
+          "n_gt": 127,
+          "n_pred": 113,
+          "precision": 0.7079646017699115,
+          "recall": 0.6299212598425197,
+          "tp": 80
+        },
+        "stereoAware": false,
+        "taskCount": 12,
+        "tasksOk": 12,
+        "tokens": {},
+        "toolCallCount": 338,
+        "wallTimeSeconds": 4170.881,
+        "yieldExactOnMatched": 0.11267605633802817
+      },
+      "runManifest": {
+        "arm": "B02",
+        "completionRate": 1.0,
+        "phase": "optimized-v2",
+        "repoHead": "33bf34eca3df2b47f10da46e412bef2058c80968",
+        "toolsetFingerprint": "358b5fc1f0c332d032c1c080a43d108e3f2e7ef6e0513d4e71935d995c29a1cb"
+      }
+    },
+    "v015-opt-pre-fix": {
+      "chemEagleCompatible": {
+        "completionRate": 1.0,
+        "conditionTokenF1OnMatched": 0.5691369687010674,
+        "hard": {
+          "f1": 0.48605577689243024,
+          "n_gt": 127,
+          "n_pred": 124,
+          "precision": 0.49193548387096775,
+          "recall": 0.48031496062992124,
+          "tp": 61
+        },
+        "invalidStructureCount": 0,
+        "perSample": {
+          "125_image_3_1.png": {
+            "gtReactions": 10,
+            "hardTp": 8,
+            "invalidStructures": 0,
+            "predReactions": 9,
+            "softTp": 8,
+            "subset": "research"
+          },
+          "147.jpg": {
+            "gtReactions": 4,
+            "hardTp": 4,
+            "invalidStructures": 0,
+            "predReactions": 4,
+            "softTp": 4,
+            "subset": "review"
+          },
+          "152_image_3_1.png": {
+            "gtReactions": 13,
+            "hardTp": 0,
+            "invalidStructures": 0,
+            "predReactions": 12,
+            "softTp": 0,
+            "subset": "research"
+          },
+          "206.jpg": {
+            "gtReactions": 7,
+            "hardTp": 0,
+            "invalidStructures": 0,
+            "predReactions": 7,
+            "softTp": 0,
+            "subset": "review"
+          },
+          "289.png": {
+            "gtReactions": 4,
+            "hardTp": 0,
+            "invalidStructures": 0,
+            "predReactions": 3,
+            "softTp": 0,
+            "subset": "review"
+          },
+          "299.jpg": {
+            "gtReactions": 4,
+            "hardTp": 0,
+            "invalidStructures": 0,
+            "predReactions": 3,
+            "softTp": 1,
+            "subset": "review"
+          },
+          "CHEM02_01.png": {
+            "gtReactions": 7,
+            "hardTp": 3,
+            "invalidStructures": 0,
+            "predReactions": 13,
+            "softTp": 7,
+            "subset": "research"
+          },
+          "SA01_02.png": {
+            "gtReactions": 7,
+            "hardTp": 0,
+            "invalidStructures": 0,
+            "predReactions": 6,
+            "softTp": 0,
+            "subset": "research"
+          },
+          "acs.joc.2c00176 example 1.png": {
+            "gtReactions": 25,
+            "hardTp": 21,
+            "invalidStructures": 0,
+            "predReactions": 24,
+            "softTp": 21,
+            "subset": "openchemie"
+          },
+          "acs.joc.2c00176 example 2.png": {
+            "gtReactions": 9,
+            "hardTp": 8,
+            "invalidStructures": 0,
+            "predReactions": 8,
+            "softTp": 8,
+            "subset": "openchemie"
+          },
+          "acs.joc.2c02738 example 1.png": {
+            "gtReactions": 12,
+            "hardTp": 10,
+            "invalidStructures": 0,
+            "predReactions": 11,
+            "softTp": 10,
+            "subset": "openchemie"
+          },
+          "acs.joc.3c01355 example 1.png": {
+            "gtReactions": 25,
+            "hardTp": 7,
+            "invalidStructures": 0,
+            "predReactions": 24,
+            "softTp": 7,
+            "subset": "openchemie"
+          }
+        },
+        "runId": "v015-fig-dev-B02-opt",
+        "sampleCount": 12,
+        "soft": {
+          "f1": 0.5258964143426295,
+          "n_gt": 127,
+          "n_pred": 124,
+          "precision": 0.532258064516129,
+          "recall": 0.5196850393700787,
+          "tp": 66
+        },
+        "stereoAware": false,
+        "taskCount": 12,
+        "tasksOk": 12,
+        "tokens": {},
+        "toolCallCount": 367,
+        "wallTimeSeconds": 5014.263,
+        "yieldExactOnMatched": 0.1935483870967742
+      },
+      "runManifest": {
+        "arm": "B02",
+        "completionRate": 1.0,
+        "phase": "optimized",
+        "repoHead": "33bf34eca3df2b47f10da46e412bef2058c80968",
+        "toolsetFingerprint": "0d210ddd83a69e58161bdafb90b48fa0432a602b723247fd4b4852b7e2c4fea9"
+      }
+    }
+  },
+  "schema": "chemex.v015.figure-scores/1",
+  "taskFile": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\dsh-plugin-chemdata\\benchmark\\datasets\\v015\\tasks_fig_dev.json"
+}

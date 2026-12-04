@@ -1,0 +1,115 @@
+{
+  "appliedAt": "2026-12-04T05:07:09.762197Z",
+  "attribution": [
+    "figure dev: structural misreads and missing reactions after the faster V0.1.5 workflow",
+    "document dev: consumed reagent (cyanamide) left out of reactants, recall collapsed on one paper",
+    "no tool failure or invalid assembly implicated"
+  ],
+  "changes": [
+    {
+      "appended": true,
+      "path": "skills/chemdata/lessons/corpus-extraction.md",
+      "sha256": "041367af92cfc738b314838c12f781bcb10a91bbdcba644e3b8e7e092ce29243"
+    },
+    {
+      "appended": true,
+      "path": "skills/chemdata/references/visual-extraction.md",
+      "sha256": "78693a152dc0ce0a03d78eaf84b974bd110e9cf1dd65dfbb2f6394683da323de"
+    }
+  ],
+  "decision": {
+    "caveat": "reconstruction strict F1 and template exactness dropped; the gate is accepted for extraction accuracy, not as a template improvement",
+    "decision": "ACCEPT",
+    "evidence": "document recall +8.4pp; figure soft F1 recovered from -0.113 to +0.028; reconstruction product F1 +0.013",
+    "round": 1,
+    "scope": "corpus/document extraction and dense-figure accuracy gate",
+    "step": "decision"
+  },
+  "retest": {
+    "documentDev": {
+      "baseline": {
+        "evidenceSupport": 1.0,
+        "precision": 0.6701030927835051,
+        "reaxysRecall": 0.41935483870967744
+      },
+      "experiment": "document-dev",
+      "postFix": {
+        "evidenceSupport": 1.0,
+        "precision": 0.7027027027027027,
+        "reaxysRecall": 0.5032258064516129
+      },
+      "round": 1,
+      "step": "retest",
+      "verdict": "improved: recall +8.4pp, precision +3.3pp, evidence support stays 1.0"
+    },
+    "figureDev": {
+      "baseline": {
+        "hardF1": 0.630252100840336,
+        "softF1": 0.638655462184874
+      },
+      "experiment": "figure-dev",
+      "pairedDeltaVsBaseline": {
+        "bootstrapMean": 0.023888880194459693,
+        "ci95": [
+          -0.181930058455543,
+          0.18221354617114327
+        ],
+        "contrast": "B-A",
+        "metric": "softF1",
+        "n": 12,
+        "pDeltaGt0": 0.6295,
+        "pointDelta": 0.028011204481792618
+      },
+      "postFix": {
+        "hardF1": 0.6583333333333333,
+        "softF1": 0.6666666666666666
+      },
+      "preFix": {
+        "softF1": 0.5258964143426295
+      },
+      "round": 1,
+      "step": "retest",
+      "verdict": "improved vs pre-fix; +0.028 soft F1 vs baseline, 95% CI includes 0"
+    },
+    "reconstructionDev": {
+      "baseline": {
+        "productF1": 0.6708860759493671,
+        "strictF1": 0.6708860759493671,
+        "templateExact": 0.5714285714285714,
+        "toolStructureAccuracy": 0.7910447761194029
+      },
+      "experiment": "reconstruction-dev",
+      "pairedDelta": {
+        "ci95": [
+          0.0,
+          0.03749999999999998
+        ],
+        "contrast": "B-A",
+        "metric": "productMatchF1",
+        "n": 7,
+        "pDeltaGt0": 0.6645,
+        "pointDelta": 0.012658227848101222
+      },
+      "postFix": {
+        "productF1": 0.6835443037974683,
+        "strictF1": 0.5822784810126582,
+        "templateExact": 0.42857142857142855,
+        "toolStructureAccuracy": 0.6835443037974683
+      },
+      "round": 1,
+      "step": "retest",
+      "verdict": "product F1 +0.013 (CI 0.000..0.0375); strict F1 and template exactness regressed, disclosed"
+    }
+  },
+  "round": 1,
+  "schema": "chemex.v015.fix-round/1",
+  "version": {
+    "files": [
+      "skills/chemdata/VERSION",
+      "skills/chemdata/SKILL.md",
+      "client/client.js",
+      "tests/skill/test_skill_bundle.py"
+    ],
+    "skill": "0.1.3"
+  }
+}

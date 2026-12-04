@@ -1,0 +1,211 @@
+{
+  "files": [
+    {
+      "bytes": 16755,
+      "path": "deliverables/DATA_INVENTORY.json",
+      "sha256": "08f20e30216d35c10d72b0f1410382817d967e97f2a8d90232d732137df488c3"
+    },
+    {
+      "bytes": 14295,
+      "path": "deliverables/FIGURE_DEV.json",
+      "sha256": "941e7ed6859b6d478ab57066031120d3210c7517378b2422b54c93f41c31d3f9"
+    },
+    {
+      "bytes": 7939,
+      "path": "deliverables/FIGURE_TEST.json",
+      "sha256": "cd50502b720835e9805073bd850dca61924be7165eb0987853041fc4f8a682c9"
+    },
+    {
+      "bytes": 11724,
+      "path": "deliverables/RECON_DEV.json",
+      "sha256": "2d2832f7f33db426a389986474a49c920859b0fbc98ecdd1a79622ee04e10b18"
+    },
+    {
+      "bytes": 11778,
+      "path": "deliverables/RECON_TEST.json",
+      "sha256": "13ef0da975dc11bd4018abde866079154aa9e87496b74641c7e7d356b74e626a"
+    },
+    {
+      "bytes": 77617,
+      "path": "deliverables/RECONSTRUCTION_ORACLE.json",
+      "sha256": "8c76f38d167bda1654cf1c65c8dfd1b4a60961f944a74ac9654ed1022d418c97"
+    },
+    {
+      "bytes": 5796,
+      "path": "deliverables/DOCUMENT_DEV.json",
+      "sha256": "2e29e450756b8f9b215a2cda1e04e41882adaa74bf9434084c63b9dcf52d72c0"
+    },
+    {
+      "bytes": 5800,
+      "path": "deliverables/DOCUMENT_TEST.json",
+      "sha256": "f39a7bd9852f9577649d9c5bb40467a172ea6ddaa5de2b7f6c513f6a69abb8f5"
+    },
+    {
+      "bytes": 2406,
+      "path": "deliverables/CONTEXT_BENEFIT_DEV_OPT.json",
+      "sha256": "37f52c8f7e3ab054a7a378e26042f2c6acaafea49e41af6383877320e5e06414"
+    },
+    {
+      "bytes": 2413,
+      "path": "deliverables/CONTEXT_BENEFIT_DEV.json",
+      "sha256": "16cf55f3596e17b8a7db514cd6ecd5458be1f8a0179cfc7e928cd7c6cc6cf45f"
+    },
+    {
+      "bytes": 9704,
+      "path": "deliverables/COST_AND_VRPH.json",
+      "sha256": "9745239fffb33c6126a0318794d8bd31db7a1a934343264bbc1c29228bfdd4a3"
+    },
+    {
+      "bytes": 1582,
+      "path": "deliverables/TOOL_VS_MODEL_STRUCTURE_ACCURACY.json",
+      "sha256": "9b9aa89c99c50c82db0a9d933a1c535bcd11f5a8559d8628709a83065c74bfe6"
+    },
+    {
+      "bytes": 237026,
+      "path": "deliverables/V015_ACCEPTANCE_REPORT.json",
+      "sha256": "badbf55a2759cb0add6e00b075d06ca68af807aac7bd3e0a12df4155339e113b"
+    },
+    {
+      "bytes": 13125,
+      "path": "deliverables/ERROR_ANALYSIS_DEV.json",
+      "sha256": "b1fd73a537ccf81811d053ab467447a7d695626dd7eef2f7fcb00bf75df23394"
+    },
+    {
+      "bytes": 3575,
+      "path": "deliverables/FIX_ROUND1.json",
+      "sha256": "b3887cbe2c260520c7c52cda1136895a00ca8b167bf09be8b5e81c1eb0cf6075"
+    },
+    {
+      "bytes": 3091,
+      "path": "deliverables/OPTIMIZATION_LEDGER.jsonl",
+      "sha256": "6471114ba5267b7b0fe768026f0fe3c93adda42f9b6b79967ea29d6dfd689562"
+    },
+    {
+      "bytes": 24172,
+      "path": "deliverables/audit/AUDIT.json",
+      "sha256": "c4c8db4fe43b83f42018967788e5f02db03e644e5975915c2e089ffc34e753ba"
+    },
+    {
+      "bytes": 8131,
+      "path": "deliverables/audit/INDEPENDENT_RELEASE_AUDIT.md",
+      "sha256": "a4cf42e75480fd29b4f3664b7bc8e8f72030d1910daf612164190b942ab77248"
+    },
+    {
+      "bytes": 24172,
+      "path": "audit/AUDIT.json",
+      "sha256": "c4c8db4fe43b83f42018967788e5f02db03e644e5975915c2e089ffc34e753ba"
+    },
+    {
+      "bytes": 8131,
+      "path": "audit/INDEPENDENT_RELEASE_AUDIT.md",
+      "sha256": "a4cf42e75480fd29b4f3664b7bc8e8f72030d1910daf612164190b942ab77248"
+    },
+    {
+      "bytes": 2413,
+      "path": "CONTEXT_BENEFIT_DEV.json",
+      "sha256": "16cf55f3596e17b8a7db514cd6ecd5458be1f8a0179cfc7e928cd7c6cc6cf45f"
+    },
+    {
+      "bytes": 2406,
+      "path": "CONTEXT_BENEFIT_DEV_OPT.json",
+      "sha256": "37f52c8f7e3ab054a7a378e26042f2c6acaafea49e41af6383877320e5e06414"
+    },
+    {
+      "bytes": 50667,
+      "path": "COST.json",
+      "sha256": "3c08b0dc24ad0a4c3192f1901d05dc0cb618e8cebc678b9eb1584476be21e213"
+    },
+    {
+      "bytes": 9704,
+      "path": "COST_AND_VRPH.json",
+      "sha256": "9745239fffb33c6126a0318794d8bd31db7a1a934343264bbc1c29228bfdd4a3"
+    },
+    {
+      "bytes": 7248,
+      "path": "COST_baseline.json",
+      "sha256": "7026cf28e160812c7dcc4213f548c5ec1bfbcb6e511f61c064092b329dd09e18"
+    },
+    {
+      "bytes": 16755,
+      "path": "DATA_INVENTORY.json",
+      "sha256": "08f20e30216d35c10d72b0f1410382817d967e97f2a8d90232d732137df488c3"
+    },
+    {
+      "bytes": 6453,
+      "path": "deliverable-manifest.json",
+      "sha256": "bdc44f78e2ccede19acf1847032bbb844daced16f872385bee457419bac4455c"
+    },
+    {
+      "bytes": 5796,
+      "path": "DOCUMENT_DEV.json",
+      "sha256": "2e29e450756b8f9b215a2cda1e04e41882adaa74bf9434084c63b9dcf52d72c0"
+    },
+    {
+      "bytes": 5800,
+      "path": "DOCUMENT_TEST.json",
+      "sha256": "f39a7bd9852f9577649d9c5bb40467a172ea6ddaa5de2b7f6c513f6a69abb8f5"
+    },
+    {
+      "bytes": 13125,
+      "path": "ERROR_ANALYSIS_DEV.json",
+      "sha256": "b1fd73a537ccf81811d053ab467447a7d695626dd7eef2f7fcb00bf75df23394"
+    },
+    {
+      "bytes": 14295,
+      "path": "FIGURE_DEV.json",
+      "sha256": "941e7ed6859b6d478ab57066031120d3210c7517378b2422b54c93f41c31d3f9"
+    },
+    {
+      "bytes": 7939,
+      "path": "FIGURE_TEST.json",
+      "sha256": "cd50502b720835e9805073bd850dca61924be7165eb0987853041fc4f8a682c9"
+    },
+    {
+      "bytes": 3575,
+      "path": "FIX_ROUND1.json",
+      "sha256": "b3887cbe2c260520c7c52cda1136895a00ca8b167bf09be8b5e81c1eb0cf6075"
+    },
+    {
+      "bytes": 3091,
+      "path": "OPTIMIZATION_LEDGER.jsonl",
+      "sha256": "6471114ba5267b7b0fe768026f0fe3c93adda42f9b6b79967ea29d6dfd689562"
+    },
+    {
+      "bytes": 11724,
+      "path": "RECON_DEV.json",
+      "sha256": "2d2832f7f33db426a389986474a49c920859b0fbc98ecdd1a79622ee04e10b18"
+    },
+    {
+      "bytes": 11778,
+      "path": "RECON_TEST.json",
+      "sha256": "13ef0da975dc11bd4018abde866079154aa9e87496b74641c7e7d356b74e626a"
+    },
+    {
+      "bytes": 77617,
+      "path": "RECONSTRUCTION_ORACLE.json",
+      "sha256": "8c76f38d167bda1654cf1c65c8dfd1b4a60961f944a74ac9654ed1022d418c97"
+    },
+    {
+      "bytes": 9372,
+      "path": "RELEASE_RECORD.json",
+      "sha256": "c90bfcf750a01b1705e72798310470d4b93bab583f8a5c66bcdfedb88ffb451d"
+    },
+    {
+      "bytes": 535,
+      "path": "TOOL_INSTALL.json",
+      "sha256": "afee939d482a8b683108f49cba771e806af6d2940f6e72c32f1eed00f99c1688"
+    },
+    {
+      "bytes": 1582,
+      "path": "TOOL_VS_MODEL_STRUCTURE_ACCURACY.json",
+      "sha256": "9b9aa89c99c50c82db0a9d933a1c535bcd11f5a8559d8628709a83065c74bfe6"
+    },
+    {
+      "bytes": 237026,
+      "path": "V015_ACCEPTANCE_REPORT.json",
+      "sha256": "badbf55a2759cb0add6e00b075d06ca68af807aac7bd3e0a12df4155339e113b"
+    }
+  ],
+  "generatedAt": "2026-12-04T06:44:40.816761Z",
+  "schema": "chemex.v015.deliverable-manifest/1"
+}

@@ -1,0 +1,340 @@
+{
+  "checks": {
+    "allFigureImagesExist": true,
+    "allPaperPdfsExist": true,
+    "allReconImagesExist": true,
+    "docDevSubsetOfDevPapers": true,
+    "docTestSubsetOfTestPapers": true,
+    "figureSplitDisjoint": true,
+    "paperSplitDisjoint": true,
+    "reconDevFiguresOnlyFromDevPapers": true,
+    "reconTestFiguresOnlyFromTestPapers": true,
+    "reconstructionSplitDisjoint": true
+  },
+  "devPapers": [
+    "acs.joc.2c00176.pdf",
+    "acs.joc.3c01355.pdf",
+    "acs.joc.3c00690.pdf",
+    "acs.joc.3c00062.pdf",
+    "acs.joc.2c02738.pdf"
+  ],
+  "docDevPapers": [
+    "acs.joc.2c00176.pdf",
+    "acs.joc.3c01355.pdf"
+  ],
+  "docTestPapers": [
+    "acs.orglett.2c03765.pdf",
+    "acs.joc.3c00999.pdf"
+  ],
+  "figureDev": [
+    {
+      "figureName": "125_image_3_1.png",
+      "gtReactions": 10,
+      "paper": "125_image_3_1.pdf",
+      "split": "dev",
+      "subset": "research"
+    },
+    {
+      "figureName": "152_image_3_1.png",
+      "gtReactions": 13,
+      "paper": "152_image_3_1.pdf",
+      "split": "dev",
+      "subset": "research"
+    },
+    {
+      "figureName": "CHEM02_01.png",
+      "gtReactions": 7,
+      "paper": "CHEM02_01.pdf",
+      "split": "dev",
+      "subset": "research"
+    },
+    {
+      "figureName": "SA01_02.png",
+      "gtReactions": 7,
+      "paper": "SA01_02.pdf",
+      "split": "dev",
+      "subset": "research"
+    },
+    {
+      "figureName": "147.jpg",
+      "gtReactions": 4,
+      "paper": "147.pdf",
+      "split": "dev",
+      "subset": "review"
+    },
+    {
+      "figureName": "206.jpg",
+      "gtReactions": 7,
+      "paper": "206.pdf",
+      "split": "dev",
+      "subset": "review"
+    },
+    {
+      "figureName": "289.png",
+      "gtReactions": 4,
+      "paper": "289.pdf",
+      "split": "dev",
+      "subset": "review"
+    },
+    {
+      "figureName": "299.jpg",
+      "gtReactions": 4,
+      "paper": "299.pdf",
+      "split": "dev",
+      "subset": "review"
+    },
+    {
+      "figureName": "acs.joc.2c00176 example 1.png",
+      "gtReactions": 25,
+      "paper": "acs.joc.2c00176.pdf",
+      "split": "dev",
+      "subset": "openchemie"
+    },
+    {
+      "figureName": "acs.joc.2c00176 example 2.png",
+      "gtReactions": 9,
+      "paper": "acs.joc.2c00176.pdf",
+      "split": "dev",
+      "subset": "openchemie"
+    },
+    {
+      "figureName": "acs.joc.2c02738 example 1.png",
+      "gtReactions": 12,
+      "paper": "acs.joc.2c02738.pdf",
+      "split": "dev",
+      "subset": "openchemie"
+    },
+    {
+      "figureName": "acs.joc.3c01355 example 1.png",
+      "gtReactions": 25,
+      "paper": "acs.joc.3c01355.pdf",
+      "split": "dev",
+      "subset": "openchemie"
+    }
+  ],
+  "figureTest": [
+    {
+      "figureName": "212_image_4_2.png",
+      "gtReactions": 5,
+      "split": "test",
+      "subset": "research"
+    },
+    {
+      "figureName": "212_image_5_2.png",
+      "gtReactions": 6,
+      "split": "test",
+      "subset": "research"
+    },
+    {
+      "figureName": "24201_image_2_1.png",
+      "gtReactions": 7,
+      "split": "test",
+      "subset": "research"
+    },
+    {
+      "figureName": "GC_2015.pdf_page006_picture_01_s0.86.png",
+      "gtReactions": 9,
+      "split": "test",
+      "subset": "research"
+    },
+    {
+      "figureName": "NC02_01.png",
+      "gtReactions": 3,
+      "split": "test",
+      "subset": "research"
+    },
+    {
+      "figureName": "113.jpg",
+      "gtReactions": 4,
+      "split": "test",
+      "subset": "review"
+    },
+    {
+      "figureName": "165.jpg",
+      "gtReactions": 4,
+      "split": "test",
+      "subset": "review"
+    },
+    {
+      "figureName": "247.jpg",
+      "gtReactions": 7,
+      "split": "test",
+      "subset": "review"
+    },
+    {
+      "figureName": "277.jpg",
+      "gtReactions": 7,
+      "split": "test",
+      "subset": "review"
+    },
+    {
+      "figureName": "291.jpg",
+      "gtReactions": 7,
+      "split": "test",
+      "subset": "review"
+    }
+  ],
+  "generatedAt": "2026-12-04T04:05:50.738033Z",
+  "reconstructionDev": [
+    {
+      "figureName": "acs.joc.2c00176 example 2.png",
+      "goldExamples": 8,
+      "paper": "acs.joc.2c00176.pdf",
+      "split": "dev"
+    },
+    {
+      "figureName": "acs.joc.2c02738 example 1.png",
+      "goldExamples": 11,
+      "paper": "acs.joc.2c02738.pdf",
+      "split": "dev"
+    },
+    {
+      "figureName": "acs.joc.2c02738 example 2.png",
+      "goldExamples": 11,
+      "paper": "acs.joc.2c02738.pdf",
+      "split": "dev"
+    },
+    {
+      "figureName": "acs.joc.2c02738 example 3.png",
+      "goldExamples": 11,
+      "paper": "acs.joc.2c02738.pdf",
+      "split": "dev"
+    },
+    {
+      "figureName": "acs.joc.3c00062 example 1.png",
+      "goldExamples": 13,
+      "paper": "acs.joc.3c00062.pdf",
+      "split": "dev"
+    },
+    {
+      "figureName": "acs.joc.3c00062 example 2.png",
+      "goldExamples": 13,
+      "paper": "acs.joc.3c00062.pdf",
+      "split": "dev"
+    },
+    {
+      "figureName": "acs.joc.3c00062 example 3.png",
+      "goldExamples": 12,
+      "paper": "acs.joc.3c00062.pdf",
+      "split": "dev"
+    }
+  ],
+  "reconstructionTest": [
+    {
+      "figureName": "acs.joc.3c00976 example 1.png",
+      "goldExamples": 16,
+      "paper": "acs.joc.3c00976.pdf",
+      "split": "test"
+    },
+    {
+      "figureName": "acs.joc.3c00999 example 1.png",
+      "goldExamples": 8,
+      "paper": "acs.joc.3c00999.pdf",
+      "split": "test"
+    },
+    {
+      "figureName": "acs.joc.3c01427 example 1.png",
+      "goldExamples": 17,
+      "paper": "acs.joc.3c01427.pdf",
+      "split": "test"
+    },
+    {
+      "figureName": "acs.joc.3c01427 example 2.png",
+      "goldExamples": 8,
+      "paper": "acs.joc.3c01427.pdf",
+      "split": "test"
+    },
+    {
+      "figureName": "acs.orglett.2c03765 example 1.png",
+      "goldExamples": 18,
+      "paper": "acs.orglett.2c03765.pdf",
+      "split": "test"
+    },
+    {
+      "figureName": "acs.orglett.3c01437 example 1.png",
+      "goldExamples": 16,
+      "paper": "acs.orglett.3c01437.pdf",
+      "split": "test"
+    },
+    {
+      "figureName": "acs.orglett.3c01437 example 2.png",
+      "goldExamples": 9,
+      "paper": "acs.orglett.3c01437.pdf",
+      "split": "test"
+    }
+  ],
+  "schema": "chemex.v015.splits/1",
+  "seed": 20261204,
+  "taskHashes": {
+    "doc_dev": {
+      "v015-doc-dev-01": "459c04c5ccba3625c1535fe238d90d8fa68bff2f3685f0ee9f8293eb580e8d58",
+      "v015-doc-dev-02": "de8376e3637d1e505d4fcbf897333e067e267dcfdf742561e19e922153849621"
+    },
+    "doc_test": {
+      "v015-doc-test-01": "2ad03b18b56272b724cdbd3eecb89174310f3ecedd39fc8790da464450c0d041",
+      "v015-doc-test-02": "80c03e2b93c61058a1c08a90c11f8e630846edc704ec5f2f4fec47be3836b51b"
+    },
+    "fig_dev": {
+      "v015-fig-dev-01": "97a560bd8717f1f041ab80cb5a38017000e807ea7e9e40c0a4276b5bf4bb1312",
+      "v015-fig-dev-02": "5bd43f5ea5db836e48be2cb0f9cc4efd80d32707ba9e51ca742f4135ed6f6822",
+      "v015-fig-dev-03": "f1b81bf1aaf164f0209b0952e87d99f2ac17b0ef00752d2966658e4aad20c9f6",
+      "v015-fig-dev-04": "6e1dc8badc9a49bfc37a21c7a2180239e91b2cef4fc8e978176937970e3d99df",
+      "v015-fig-dev-05": "5a7255fa94c05071c3b244034491e6e4c599122630d09a62d6c4f55623d3463a",
+      "v015-fig-dev-06": "693ebb6ede82b002f8d0107e523193f90fbce3810e45a4bba0d0c10930994a63",
+      "v015-fig-dev-07": "1fccf9f6db2324f12e93e205591d837e72cde31c845162fa013a15e27b35c55e",
+      "v015-fig-dev-08": "16ff8435935fa9c4163a9d76c38f120db97690595309e00a55286c26aba8a4b9",
+      "v015-fig-dev-09": "b80b4ea4c666c17cc65e7aedfa1e6f4f83452c6769ca8ff94a6b3a3aebb13e42",
+      "v015-fig-dev-10": "7cd3bb9a51d1e779f1ccf860495e069d7b93e25f83b039f121994dbb44dbd2ba",
+      "v015-fig-dev-11": "581c3f2dbcfdd885353b4f1311d20be99878e5b375dd0f922e9d4bf7b021fd87",
+      "v015-fig-dev-12": "9c0322a271d7d7328bbee6b36bd55eba62d9471e37762336e4c0666b5074b070"
+    },
+    "fig_test": {
+      "v015-fig-test-01": "7178b1133fb9fce9f740eb136a35a50369ef394470dca004153623474b9bf402",
+      "v015-fig-test-02": "4e2c5c32be20ac2a2a7c2b6f6806c6eb08bad10fe25b485c29a314e6446c5fae",
+      "v015-fig-test-03": "b9b68d8219d546c63b0b81de7845079efa83f62f6b9f59841ee7a653363ee5e4",
+      "v015-fig-test-04": "d7e7823d72a182084605fbf422892e5067e5707130b7e04d9eb27c48bc48d9a7",
+      "v015-fig-test-05": "17c2897e26277afeaa26d28bf6e15f81d4562bb51d972ab57dd29cf8501bde4d",
+      "v015-fig-test-06": "f6b1212ae40d4da02187f6edafbfa33c415745ffe723adfa006db97cd2f12bab",
+      "v015-fig-test-07": "495324bbd55cafa579bb4e0d6c1f0f28a631c8aa9bf49b8a09cd2727d3166d00",
+      "v015-fig-test-08": "79e1aad47b904258e984da9cc3fad495a8ea5a9337ce4df1cd6c81d61764d9a8",
+      "v015-fig-test-09": "0118115482bf4ed759747869ff532904d942d8ea85eb1e26c8bcfb5c4d099f90",
+      "v015-fig-test-10": "4d9396f4e74b562354671e56997569de1d4fc4fe2a97b1d027230ba1429b2999"
+    },
+    "recon_dev": {
+      "v015-recon-dev-01": "254b1cc1c9caa3d8d0fd0c31a966004fe56a35dbcf99892fc9c56dd8bdb635a0",
+      "v015-recon-dev-02": "6e9cc109232ceb873014f582fb263c6fb282a888e6bcbc249e3945e803ff7fc6",
+      "v015-recon-dev-03": "5d543979763ba5060d1932191d6c5fb84cf0fb4926b6ebde592b9f6c56915acf",
+      "v015-recon-dev-04": "96205fb284d42ea16405f1ebacfd593a35e6b560563df35561caaf9b699e7446",
+      "v015-recon-dev-05": "9b79067bd0a64473df47926a1d4894ff77495f55b07a8421165835580f01b974",
+      "v015-recon-dev-06": "d8a4303e90ada7dca4662dc54b54955391fb13b5690d8b98fb3bb995cd34ecc3",
+      "v015-recon-dev-07": "3c227e823404941a602efe7da9a34b95162ba12dd0c8ba814c37b7af87e5340a"
+    },
+    "recon_test": {
+      "v015-recon-test-01": "d107f238f3ae910b62cc680f8d7c99afda09dfe4f3ae19fe21a95ac2d35e088a",
+      "v015-recon-test-02": "9858e61b25a6ddd3563caf21a8f07233170cbeb8fdca57554059edb3e4588dc8",
+      "v015-recon-test-03": "482409af91819ffac396e87ef35a1ca28e6c8fa9f284b5f0b95655c733639319",
+      "v015-recon-test-04": "60b5b94825bb310a71095b1326547f8385e299efc0388ce85cff104f3edd4b7d",
+      "v015-recon-test-05": "090e886127b4f2d3be5e4859fc9b5b137cf0735365105778054444a64a795917",
+      "v015-recon-test-06": "9f3f536805b643c14c03f5c33f8185e7e9b92221a3f9537bfca6bcadecfdd38d",
+      "v015-recon-test-07": "145c5bc06c2f424fa88572930d92dc6c2bbcef8005441d0cc7e8865d42260c28"
+    }
+  },
+  "testPapers": [
+    "acs.orglett.2c03765.pdf",
+    "acs.joc.3c00999.pdf",
+    "acs.joc.3c00976.pdf",
+    "acs.orglett.3c01437.pdf",
+    "acs.joc.3c01427.pdf"
+  ],
+  "unusedPapers": [
+    "acs.joc.3c00067.pdf",
+    "acs.joc.3c00760.pdf",
+    "acs.joc.3c00766.pdf",
+    "acs.joc.3c00972.pdf",
+    "acs.joc.3c01171.pdf",
+    "acs.orglett.2c02717.pdf",
+    "acs.orglett.2c03800.pdf",
+    "acs.orglett.2c03811.pdf",
+    "acs.orglett.2c03900.pdf"
+  ]
+}

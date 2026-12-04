@@ -1,7 +1,7 @@
 ---
 name: chemdata
 description: Use when the job is to turn a chemistry paper, supporting information, scheme, figure, table, or an imported spreadsheet into one schema-valid ChemData ReviewPackage, or to audit, repair, or review such a package. That means locating the reported reaction conditions and yields, associating entries across schemes/tables/SI, validating and canonicalising structures and units with the local RDKit-backed tools, and grounding every key field in an evidence anchor. Also use for substrate/R-group template reconstruction, yield-qualifier and step-scope disambiguation, and evidence-gap triage. Do NOT use for mechanism, activated-species, transition-state, kinetic, or reaction-pathway inference (that belongs to the RPH layer); do NOT use for retrosynthesis planning, catalyst design, or predicting unreported results; do NOT use for writing or styling the paper itself; and do NOT use when the task is only to read a DOI, a title, or a bibliography entry.
-version: 0.1.1
+version: 0.1.3
 whenToUse: A paper, SI, figure set, table, or spreadsheet must become a ReviewPackage (or an existing package must be reviewed or repaired) under the frozen v0.1.0 contract.
 allowed-tools: read, grep, glob, write, edit, pwsh
 ---
@@ -38,7 +38,8 @@ Do not skip step 10. If step 9 finds a hard stop, stop extracting and emit the f
 4. **Extract structures.** From schemes and figures per `references/visual-extraction.md`, or from
    compound names/prose per `references/textual-extraction.md`. Every structure must pass
    `chemistry.py validate`, then `chemistry.py canonicalize`, before it is accepted. If the structure
-   cannot be read without inventing atoms, stop and flag it.
+   cannot be read without inventing atoms, stop and flag it. When a compound is named but not
+   drawn, resolve the name with `name2structure.py` and keep the drawing when the two disagree.
 5. **Extract conditions and yields.** Normalise with `normalize.py`
    (`temperature`, `time`, `yield`, `pressure`, `concentration`, `equivalents`, `amount`). Pass the
    whole cell first: if it parses, its `scopeHint` and `basisHint` are reported facts to use. Keep the
@@ -50,7 +51,9 @@ Do not skip step 10. If step 9 finds a hard stop, stop extracting and emit the f
 7. **Reconstruct or expand templates.** If the paper draws a Markush or R-group scheme, peel the
    scaffold with `rgroup.py reverse-rgroup` and build concrete structures with `rgroup.py expand`.
    Never use `rgroup.py reverse-assemble` to recover a ring-forming cycloaddition: it only cuts
-   acyclic single bonds and will return nothing for the [3+2] case. See `references/rgroup-reconstruction.md`.
+   acyclic single bonds and will return nothing for the [3+2] case. For a scope figure with many
+   enumerated examples, assemble every concrete structure in one `reconstruct.py assemble-batch`
+   call and use the tool output verbatim. See `references/rgroup-reconstruction.md`.
 8. **Normalise deterministically.** Populate `measure` objects solely from tool output. Keep
    `operator` and `range`; `<10%` is value 10 with operator `<`, never 10. `n.r.` is `not_reported`,
    `n.d.` is an unparsed token: neither is 0 and neither is the other. If the tool rejects a cell
@@ -59,7 +62,8 @@ Do not skip step 10. If step 9 finds a hard stop, stop extracting and emit the f
    the peel. Set `yield.basis` and `yield.scope` only from the reported text; see
    `references/experimental-conditions.md`.
 9. **Ground every key field.** Give each experiment and outcome an `evidenceRefs` list of anchors
-   built per `references/evidence-grounding.md`. Apply the hard stops below.
+   built per `references/evidence-grounding.md`. For a corpus task, run `evidence.py verify` on each
+   cited page/quote before emitting; an unverifiable quote must be fixed or the reaction dropped.
 10. **Self-check.** Run the checklist in this file. Render each reaction with `render.py reaction`
     and read the SVG: a rendered structure is the only accepted visual self-check.
 11. **Emit one JSON object.** No prose around it when the contract is requested. Fill `provenance`.
@@ -74,6 +78,7 @@ Do not skip step 10. If step 9 finds a hard stop, stop extracting and emit the f
 | Reading SI prose, names, equivalents, "general procedure" | `references/textual-extraction.md` |
 | Linking entry ↔ scheme ↔ table ↔ SI, condition inheritance | `references/reaction-association.md` |
 | Shared scaffold, R-group peel/fill, template assembly | `references/rgroup-reconstruction.md` |
+| Whole-paper corpus, dense scope figure, cross-page compound identity | `lessons/corpus-extraction.md` |
 | Wedges, dashes, E/Z, molblock conversion, R-group expansion stereo | `references/stereo-audit.md` |
 | Units, qualifiers, ranges, yield basis, step scope, `n.r.`/`n.d.` | `references/experimental-conditions.md` |
 | Building anchors, quote minimality, bbox, conflicts | `references/evidence-grounding.md` |
@@ -85,7 +90,7 @@ Do not skip step 10. If step 9 finds a hard stop, stop extracting and emit the f
 
 ## Tool policy
 
-The six deterministic tools live in `scripts/` under this skill's base directory, and
+The ten deterministic tools live in `scripts/` under this skill's base directory, and
 `scripts/README.md` is their CLI contract. Run them from `scripts/` with the environment's Python; each
 prints one JSON object (`{"ok":true,"tool","command","data"}`) on stdout and one JSON error object on
 stderr, with exit 1 for a typed failure and 2 for a bug.
@@ -105,6 +110,10 @@ The closed error-code set is `invalid_smiles`, `cannot_map`, `provider_not_confi
   configured; `--dry-run` shows the request it would send. Without a provider it fails, and that
   failure must become a flag, never a guessed structure.
 - `rgroup.py` — `expand`, `reverse-rgroup`, `detect-dummies`, `reverse-assemble` (acyclic bonds only).
+- `reconstruct.py` / `registry.py` / `name2structure.py` / `evidence.py` — the corpus tools:
+  `assemble(-batch)`/`check`/`derive` template→concrete assembly with explicit `"H"` positions;
+  per-paper `add-compound`/`lookup`/`conflicts` registry; OPSIN `resolve`/`compare` (no Java →
+  `provider_not_configured`); and `verify`/`record`/`audit` page-text quote verification.
 
 Policy: use a tool whenever a deterministic answer exists. Write a throwaway script only for
 mechanical work the tools do not cover, such as paginating a table, joining cells to rows, or
@@ -165,6 +174,8 @@ for `normalize.py`, `chemistry.py validate`, or `rgroup.py`.
 | Conditions bleed between rows | identical solvent/time in adjacent entries | re-read each row; inheritance needs a stated `general procedure` | `lessons/condition-inheritance.md` |
 | Stereo lost on dr-only entries | flat product SMILES but a dr value | keep dr, leave stereo unspecified, flag | `lessons/stereochemistry.md` |
 | Shared scaffold mis-assigned | one template with wrong substituent positions | peel with `reverse-rgroup`, check the substituted atom index | `lessons/stereochemistry.md` |
+| Hand-written assembled structures drift | final SMILES differs from `reconstruct.py check` output | re-run `assemble-batch`, use the tool output | `lessons/corpus-extraction.md` |
+| Paraphrased/fabricated evidence quote | `evidence.py verify` returns `supported:false` | replace with the real sentence or drop the reaction | `lessons/corpus-extraction.md` |
 
 ## Output discipline
 

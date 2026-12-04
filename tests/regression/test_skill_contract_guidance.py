@@ -52,8 +52,9 @@ def test_label_lesson_states_the_bare_label_rule():
 
 
 def test_skill_version_advanced_with_the_revision():
-    """The version means 'instructions changed'; V0.1.1 added three documents, so it must be 0.1.1."""
-    assert _read(VERSION).strip() == "0.1.1"
+    """The version means 'instructions changed'; V0.1.1 added three documents, V0.1.5 added the
+    corpus/reconstruction toolset and two measured-error gates, so it must be 0.1.3."""
+    assert _read(VERSION).strip() == "0.1.3"
 
 
 def test_harness_contract_skeleton_matches_the_skill_skeleton():

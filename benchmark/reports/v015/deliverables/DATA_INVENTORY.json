@@ -1,0 +1,493 @@
+{
+ "schema": "chemex.v015.data-inventory/1",
+ "generatedAt": "2026-12-04T03:42:07.318529Z",
+ "inventory": {
+  "crossMapping": {
+   "chemeagleGTFiguresNotInOpenChemIE": 2,
+   "figureToPdf": {
+    "acs.joc.2c00176 example 1.png": "acs.joc.2c00176.pdf",
+    "acs.joc.2c00176 example 2.png": "acs.joc.2c00176.pdf",
+    "acs.joc.2c02738 example 1.png": "acs.joc.2c02738.pdf",
+    "acs.joc.2c02738 example 2.png": "acs.joc.2c02738.pdf",
+    "acs.joc.2c02738 example 3.png": "acs.joc.2c02738.pdf",
+    "acs.joc.3c00062 example 1.png": "acs.joc.3c00062.pdf",
+    "acs.joc.3c00062 example 2.png": "acs.joc.3c00062.pdf",
+    "acs.joc.3c00062 example 3.png": "acs.joc.3c00062.pdf",
+    "acs.joc.3c00067 example 1.png": "acs.joc.3c00067.pdf",
+    "acs.joc.3c00690 example 1.png": "acs.joc.3c00690.pdf",
+    "acs.joc.3c00760 example 1.png": "acs.joc.3c00760.pdf",
+    "acs.joc.3c00760 example 2.png": "acs.joc.3c00760.pdf",
+    "acs.joc.3c00766 example 1.png": "acs.joc.3c00766.pdf",
+    "acs.joc.3c00972 example 1.png": "acs.joc.3c00972.pdf",
+    "acs.joc.3c00976 example 1.png": "acs.joc.3c00976.pdf",
+    "acs.joc.3c00999 example 1.png": "acs.joc.3c00999.pdf",
+    "acs.joc.3c01171 example 1.png": "acs.joc.3c01171.pdf",
+    "acs.joc.3c01171 example 2.png": "acs.joc.3c01171.pdf",
+    "acs.joc.3c01355 example 1.png": "acs.joc.3c01355.pdf",
+    "acs.joc.3c01427 example 1.png": "acs.joc.3c01427.pdf",
+    "acs.joc.3c01427 example 2.png": "acs.joc.3c01427.pdf",
+    "acs.orglett.2c02717 example 1.png": "acs.orglett.2c02717.pdf",
+    "acs.orglett.2c03765 example 1.png": "acs.orglett.2c03765.pdf",
+    "acs.orglett.2c03800 example 1.png": "acs.orglett.2c03800.pdf",
+    "acs.orglett.2c03811 example 1.png": "acs.orglett.2c03811.pdf",
+    "acs.orglett.2c03900 example 1.png": "acs.orglett.2c03900.pdf",
+    "acs.orglett.3c01437 example 1.png": "acs.orglett.3c01437.pdf",
+    "acs.orglett.3c01437 example 2.png": "acs.orglett.3c01437.pdf"
+   },
+   "figuresWithPaperPdf": 28,
+   "openchemieFiguresInChemEagleGT": 76,
+   "openchemieFiguresNotInChemEagleGT": 2,
+   "pdfs": 19,
+   "pdfsWithoutReaxys": [],
+   "reaxysPapers": 19,
+   "reaxysWithoutPdf": []
+  },
+  "generatedAt": "2026-12-04T03:42:07.318529Z",
+  "schema": "chemex.v015.data-inventory/1",
+  "sources": {
+   "chemeagle": {
+    "archives": [
+     {
+      "bytes": 84390627,
+      "name": "Benchmark.zip",
+      "sha256": "4cace1649f1c04d4c204971b312d46b9fc8fa8298284453da11bfd0da92f1e12"
+     },
+     {
+      "bytes": 29422394,
+      "name": "PDF_groundtruth.zip",
+      "sha256": "6e86f78bb995f19164711ddf2d5a4db7dd3952fc0daff717415d9fc2b7486fc1"
+     }
+    ],
+    "benchmarkImages": 324,
+    "gt": {
+     "GT_openchemie": {
+      "conditionRoles": {
+       "reagent": 2009,
+       "solvent": 1095,
+       "temperature": 1000,
+       "time": 720,
+       "yield": 999
+      },
+      "figures": 78,
+      "file": "GT/GT_openchemie.json",
+      "reactions": 1085,
+      "reactionsWithLabels": 999,
+      "reactionsWithMarkush": 85,
+      "reactionsWithYield": 999,
+      "sha256": "9b4e1d43bcefa206c6faf80ee2e165bab5d656d0a3393aed2e9b4ea9cce6358c",
+      "structureSides": {
+       "products": 1085,
+       "reactants": 1985
+      }
+     },
+     "GT_research": {
+      "conditionRoles": {
+       "catalyst": 519,
+       "dr": 211,
+       "ee": 554,
+       "reagent": 1711,
+       "solvent": 603,
+       "temperature": 668,
+       "time": 520,
+       "yield": 1149
+      },
+      "figures": 139,
+      "file": "GT/GT_research.json",
+      "reactions": 1403,
+      "reactionsWithLabels": 645,
+      "reactionsWithMarkush": 108,
+      "reactionsWithYield": 1149,
+      "sha256": "8760267625dc330bc48bf27c0e18cc4d7beab58253d47986af86a86f8f1489a3",
+      "structureSides": {
+       "products": 1508,
+       "reactants": 2778
+      }
+     },
+     "GT_review": {
+      "conditionRoles": {
+       "catalyst": 209,
+       "dr": 1,
+       "reagent": 639,
+       "solvent": 288,
+       "temperature": 254,
+       "time": 82,
+       "yield": 278
+      },
+      "figures": 107,
+      "file": "GT/GT_review.json",
+      "reactions": 495,
+      "reactionsWithLabels": 274,
+      "reactionsWithMarkush": 117,
+      "reactionsWithYield": 278,
+      "sha256": "3ff7786ca7e99d393e1b06563f3931a97c09dc8a498c939d773b8405dd8cb4b6",
+      "structureSides": {
+       "products": 511,
+       "reactants": 955
+      }
+     }
+    },
+    "imageExtensions": {
+     ".jpg": 104,
+     ".png": 220
+    },
+    "origin": "https://huggingface.co/datasets/CYF200127/ChemEagle",
+    "pdfs": {
+     "count": 19,
+     "papers": [
+      {
+       "bytes": 1314880,
+       "doiCandidates": [
+        "10.1021/acs.joc.2c00176"
+       ],
+       "file": "acs.joc.2c00176.pdf",
+       "hasSupportingInfoHeading": true,
+       "pages": 11,
+       "sha256": "8e53c6df0d329c098a87e43b2a09c6611862e055517bc7c542a3cd64b99b30ce"
+      },
+      {
+       "bytes": 3245073,
+       "doiCandidates": [
+        "10.1021/acs.joc.2c02738"
+       ],
+       "file": "acs.joc.2c02738.pdf",
+       "hasSupportingInfoHeading": true,
+       "pages": 11,
+       "sha256": "8d55886d0a2e7e37362835c1e3a2871df560a0616767be20f0794bb871dfcf97"
+      },
+      {
+       "bytes": 2441064,
+       "doiCandidates": [
+        "10.1021/acs.joc.3c00062"
+       ],
+       "file": "acs.joc.3c00062.pdf",
+       "hasSupportingInfoHeading": true,
+       "pages": 14,
+       "sha256": "1ef1478ab3044fe190e84ad2e78855c121ee00c2f1b21bb4e0c03ddd8bf096a0"
+      },
+      {
+       "bytes": 2401502,
+       "doiCandidates": [
+        "10.1021/acs.joc.3c00067"
+       ],
+       "file": "acs.joc.3c00067.pdf",
+       "hasSupportingInfoHeading": true,
+       "pages": 14,
+       "sha256": "8c1b52386ff3e774dc442f8978fd9897e1f581af1b873a8e214aadaab67f4beb"
+      },
+      {
+       "bytes": 1655337,
+       "doiCandidates": [
+        "10.1021/acs.joc.3c00690"
+       ],
+       "file": "acs.joc.3c00690.pdf",
+       "hasSupportingInfoHeading": true,
+       "pages": 8,
+       "sha256": "f7b83749cdcff6a0041d0b57ace5a734c0550bead96d81c366c4f394f2743a4e"
+      },
+      {
+       "bytes": 1888627,
+       "doiCandidates": [
+        "10.1021/acs.joc.3c00760"
+       ],
+       "file": "acs.joc.3c00760.pdf",
+       "hasSupportingInfoHeading": true,
+       "pages": 11,
+       "sha256": "ba9dad8bca30004e8aaa8f84ddf35713536cfc09c5205e85785bfc15cb0c653b"
+      },
+      {
+       "bytes": 2225347,
+       "doiCandidates": [
+        "10.1021/acs.joc.3c00766"
+       ],
+       "file": "acs.joc.3c00766.pdf",
+       "hasSupportingInfoHeading": true,
+       "pages": 10,
+       "sha256": "f0bb5273161bc9dd85a9ad7cbdb054c98324cfec07ac5d648eead30420bbfe38"
+      },
+      {
+       "bytes": 1729375,
+       "doiCandidates": [
+        "10.1021/acs.joc.3c00972"
+       ],
+       "file": "acs.joc.3c00972.pdf",
+       "hasSupportingInfoHeading": true,
+       "pages": 8,
+       "sha256": "a2a8f557396545cb96b633f5f4220c414d259afd0a3685637f94cbe0e6635c63"
+      },
+      {
+       "bytes": 1695017,
+       "doiCandidates": [
+        "10.1021/acs.joc.3c00976",
+        "10.1021/acs.joc.3c00976."
+       ],
+       "file": "acs.joc.3c00976.pdf",
+       "hasSupportingInfoHeading": true,
+       "pages": 5,
+       "sha256": "6146a247caab356cc2f33a86dcaea1762205a86e2f6b29a04b5e698caedb44e9"
+      },
+      {
+       "bytes": 1865542,
+       "doiCandidates": [
+        "10.1021/acs.joc.3c00999"
+       ],
+       "file": "acs.joc.3c00999.pdf",
+       "hasSupportingInfoHeading": true,
+       "pages": 7,
+       "sha256": "66062e5c02576cddbcd9a330696a550f2a8eec837ceeb0a97339b7d90d7c1269"
+      },
+      {
+       "bytes": 1953883,
+       "doiCandidates": [
+        "10.1021/acs.joc.3c01171"
+       ],
+       "file": "acs.joc.3c01171.pdf",
+       "hasSupportingInfoHeading": true,
+       "pages": 9,
+       "sha256": "980d989e6e2eac63d3b57dc45cc2f61af738a2773d7509e93deefbc0cbfbef01"
+      },
+      {
+       "bytes": 2393492,
+       "doiCandidates": [
+        "10.1021/acs.joc.3c01355"
+       ],
+       "file": "acs.joc.3c01355.pdf",
+       "hasSupportingInfoHeading": true,
+       "pages": 13,
+       "sha256": "fd44adf5835421f6ef6a9d25880123e0f80a991dffb6240aa58df6af3503b7d6"
+      },
+      {
+       "bytes": 1682746,
+       "doiCandidates": [
+        "10.1021/acs.joc.3c01427"
+       ],
+       "file": "acs.joc.3c01427.pdf",
+       "hasSupportingInfoHeading": true,
+       "pages": 5,
+       "sha256": "7467570791f3595c85441d5344eb1b97b8fd39adba8a179fc7c05fdb8ab64af9"
+      },
+      {
+       "bytes": 1800998,
+       "doiCandidates": [
+        "10.1021/acs.orglett.2c02717",
+        "10.1021/acs.orglett.2c02717."
+       ],
+       "file": "acs.orglett.2c02717.pdf",
+       "hasSupportingInfoHeading": true,
+       "pages": 5,
+       "sha256": "42cb156a55832c004635766a297e66a2d7d83dea7c55eca1f4b1651d994099f3"
+      },
+      {
+       "bytes": 1438189,
+       "doiCandidates": [
+        "10.1021/acs.orglett.2c03765"
+       ],
+       "file": "acs.orglett.2c03765.pdf",
+       "hasSupportingInfoHeading": true,
+       "pages": 5,
+       "sha256": "01c2381ebbd7be7608d88e706ea7e6f72e15fbc59c665787390ce526494cdfab"
+      },
+      {
+       "bytes": 1920565,
+       "doiCandidates": [
+        "10.1021/acs.orglett.2c03800"
+       ],
+       "file": "acs.orglett.2c03800.pdf",
+       "hasSupportingInfoHeading": true,
+       "pages": 5,
+       "sha256": "60c95bab12fe70d310c349c43d71311dbfc54d38d9fece5071a4edb540421f19"
+      },
+      {
+       "bytes": 1986186,
+       "doiCandidates": [
+        "10.1021/acs.orglett.2c03811"
+       ],
+       "file": "acs.orglett.2c03811.pdf",
+       "hasSupportingInfoHeading": true,
+       "pages": 6,
+       "sha256": "57a0474a9c6d51d76977f9d8f6d0b815fe8cf17deec2e6c1f0f408069789aab3"
+      },
+      {
+       "bytes": 1761669,
+       "doiCandidates": [
+        "10.1021/acs.orglett.2c03900"
+       ],
+       "file": "acs.orglett.2c03900.pdf",
+       "hasSupportingInfoHeading": true,
+       "pages": 5,
+       "sha256": "12cd684f65a249312ab75c32c240cb3e23c38a983b0aa178e332461817ceff0d"
+      },
+      {
+       "bytes": 1916604,
+       "doiCandidates": [
+        "10.1021/acs.orglett.3c01437"
+       ],
+       "file": "acs.orglett.3c01437.pdf",
+       "hasSupportingInfoHeading": true,
+       "pages": 6,
+       "sha256": "87f443e08c15b150c81b167c715d7e91a455d4465ee9b4a2bac00deb14ac634c"
+      }
+     ]
+    },
+    "reaxys": {
+     "file": "PDF_groundtruth/reaxys_data.json",
+     "papers": 19,
+     "perPaper": {
+      "acs.joc.2c00176.pdf": 88,
+      "acs.joc.2c02738.pdf": 196,
+      "acs.joc.3c00062.pdf": 40,
+      "acs.joc.3c00067.pdf": 190,
+      "acs.joc.3c00690.pdf": 138,
+      "acs.joc.3c00760.pdf": 131,
+      "acs.joc.3c00766.pdf": 78,
+      "acs.joc.3c00972.pdf": 21,
+      "acs.joc.3c00976.pdf": 23,
+      "acs.joc.3c00999.pdf": 139,
+      "acs.joc.3c01171.pdf": 138,
+      "acs.joc.3c01355.pdf": 67,
+      "acs.joc.3c01427.pdf": 144,
+      "acs.orglett.2c02717.pdf": 168,
+      "acs.orglett.2c03765.pdf": 92,
+      "acs.orglett.2c03800.pdf": 130,
+      "acs.orglett.2c03811.pdf": 67,
+      "acs.orglett.2c03900.pdf": 57,
+      "acs.orglett.3c01437.pdf": 242
+     },
+     "reactions": 2149,
+     "reactionsWithDummy": 0,
+     "sha256": "0a44943321c633679033ac4a1fbbd57e7ca5a50ce611699093bc0e0dfa0674a7",
+     "uniqueReactions": 2149
+    }
+   },
+   "openchemie": {
+    "annotations": {
+     "detailedReactions": 1007,
+     "detailedWithDummy": 28,
+     "figures": 78,
+     "file": "openchemie/r_group_resolution_data.json",
+     "sha256": "7bdcf6cf0084b7d48ad4c407b47f7d7f0d1fdd6b1a57d75a65dadebe36f7f6a1",
+     "templateMoleculeDummyHistogram": {
+      "0": 64,
+      "1": 112,
+      "2": 38,
+      "3": 8
+     }
+    },
+    "diagramsZipSha256": "7a9263332c3ef55380719c83f147a69d5c73e5494de4b78f11cb255646917cc6",
+    "origin": "https://huggingface.co/datasets/Ozymandias314/OpenChemIEData"
+   },
+   "reactionseek": {
+    "OrgSCiteSha256": "12a7b448469a9a5f16c79ea692b7eb55d44a27c69114f259cc9ce61fe8be3dac",
+    "articles": 50,
+    "evaluateRaw": "reactionseek/evaluate_raw.json",
+    "evaluateRawSha256": "ea195acf19f8230f5dc4dff072a8e7a98f1d254c574c9c80693d75d83e643504",
+    "goldNote": "evaluate_raw.json ships the 50-article extraction input (procedures, compound names, reaction-image references) but no per-reaction answer key; the repo's derived CSVs are the authors' pipeline outputs, not an independent human gold.",
+    "goldStatus": "reference_missing",
+    "reactionImageRefs": {
+     ".gif": 77
+    },
+    "reactionImagesMissingFromRepo": 77,
+    "reactionImagesShippedInRepo": 0
+   }
+  },
+  "totals": {
+   "documentLevelPapers": 19,
+   "documentLevelReaxysReactions": 2149,
+   "figureLevelFigures": 324,
+   "figureLevelReactions": 2983,
+   "rgroupFigures": 78,
+   "rgroupReactions": 1007
+  }
+ },
+ "downloads": {
+  "schema": "chemex.v015.download-manifest/1",
+  "generatedAt": "2026-12-03T21:43:23-0600",
+  "files": [
+   {
+    "source": "openchemie",
+    "name": "r_group_annotation_notebooks.zip",
+    "url": "https://huggingface.co/datasets/Ozymandias314/OpenChemIEData/resolve/main/r_group_annotation_notebooks.zip",
+    "note": "annotation notebooks / auxiliary material",
+    "expectedBytes": 88748203,
+    "path": "_data/v015/openchemie/r_group_annotation_notebooks.zip",
+    "status": "downloaded",
+    "bytes": 88748203,
+    "sha256": "a37643897ec91119d1811df85a893ca48dc74a55a85fefcb85f706cb3cdf8d4a",
+    "seconds": 267.5
+   },
+   {
+    "source": "openchemie",
+    "name": "r_group_resolution_data.json",
+    "url": "https://huggingface.co/datasets/Ozymandias314/OpenChemIEData/resolve/main/r_group_resolution_data.json",
+    "note": "human-annotated templates + detailed reactions",
+    "expectedBytes": 313433,
+    "path": "_data/v015/openchemie/r_group_resolution_data.json",
+    "status": "cached",
+    "bytes": 313433,
+    "sha256": "7bdcf6cf0084b7d48ad4c407b47f7d7f0d1fdd6b1a57d75a65dadebe36f7f6a1"
+   },
+   {
+    "source": "openchemie",
+    "name": "r_group_resolution_diagrams.zip",
+    "url": "https://huggingface.co/datasets/Ozymandias314/OpenChemIEData/resolve/main/r_group_resolution_diagrams.zip",
+    "note": "source reaction diagrams for the annotations",
+    "expectedBytes": 28072150,
+    "path": "_data/v015/openchemie/r_group_resolution_diagrams.zip",
+    "status": "downloaded",
+    "bytes": 28072150,
+    "sha256": "7a9263332c3ef55380719c83f147a69d5c73e5494de4b78f11cb255646917cc6",
+    "seconds": 60.0
+   },
+   {
+    "source": "openchemie",
+    "name": "reaxys_data.json",
+    "url": "https://huggingface.co/datasets/Ozymandias314/OpenChemIEData/resolve/main/reaxys_data.json",
+    "note": "Reaxys comparison data",
+    "expectedBytes": 211925,
+    "path": "_data/v015/openchemie/reaxys_data.json",
+    "status": "cached",
+    "bytes": 211925,
+    "sha256": "984a058aa058cddb41cff0a78a7248ddd1e7a5fe2a604c07093ed1d01f5cf117"
+   },
+   {
+    "source": "openchemie",
+    "name": "reaxys_diagrams.zip",
+    "url": "https://huggingface.co/datasets/Ozymandias314/OpenChemIEData/resolve/main/reaxys_diagrams.zip",
+    "note": "Reaxys comparison diagrams",
+    "expectedBytes": 62052083,
+    "path": "_data/v015/openchemie/reaxys_diagrams.zip",
+    "status": "downloaded",
+    "bytes": 62052083,
+    "sha256": "f50683735018c43db9416f0d5192b184d5e13204055354e8523a2cd54138e335",
+    "seconds": 267.6
+   }
+  ],
+  "failures": 0
+ },
+ "licenseNotes": [
+  {
+   "source": "ChemEAGLE",
+   "license": "MIT (github.com/CYF2000127/ChemEagle LICENSE.txt)",
+   "usage": "figure/pipeline annotations and scoring rules were reused with attribution; PDFs are local-only and not redistributed"
+  },
+  {
+   "source": "OpenChemIE",
+   "license": "public research dataset (HuggingFace Ozymandias314/OpenChemIEData)",
+   "usage": "human annotations used as evaluation reference; annotations are local-only and not redistributed"
+  },
+  {
+   "source": "ReactionSeek v1.0.1-nc",
+   "license": "MIT (github.com/DeepSynthesis/ReactionSeek)",
+   "usage": "input records inspected; reference_missing, not scored"
+  },
+  {
+   "source": "OPSIN 2.10.0",
+   "license": "Apache-2.0",
+   "usage": "external optional dependency for name-to-structure; jar not bundled in git"
+  },
+  {
+   "source": "PyMuPDF",
+   "license": "AGPL-3.0 (external optional dependency)",
+   "usage": "installed in the environment to rasterise PDF pages for the document tool; not vendored in the repository"
+  }
+ ]
+}

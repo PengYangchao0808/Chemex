@@ -1,0 +1,3182 @@
+{
+  "failureCount": 200,
+  "failures": [
+    {
+      "assembled": [
+        "c1ccc(CCc2ccccc2N=Nc2ccccc2CCc2ccccc2)cc1"
+      ],
+      "example": "h",
+      "figure": "10.1002:anie.202313578 example 1.png",
+      "gold": [
+        "c1ccc2c(c1)CCc1ccccc1N=N2"
+      ],
+      "groups": {
+        "R": "*c1ccccc1CCc1ccccc1"
+      },
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "c1ccc(CCc2ccccc2NNc2ccccc2CCc2ccccc2)cc1"
+      ],
+      "example": "h",
+      "figure": "10.1002:anie.202313578 example 1.png",
+      "gold": [
+        "c1ccc2c(c1)CCc1ccccc1NN2"
+      ],
+      "groups": {
+        "R": "*c1ccccc1CCc1ccccc1"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "CC(C)(C)[Si](C)(C)OCCCC1=C(CCCO[Si](C)(C)C(C)(C)C)P(=O)(c2ccccc2)c2ccccc2-c2ccccc21"
+      ],
+      "example": "f",
+      "figure": "10.1002:anie.202314701 example 1.png",
+      "gold": [
+        "CC(C)(C)[Si](C)(C)CCCC1=C(CCCO[Si](C)(C)C(C)(C)C)P(=O)(c2ccccc2)c2ccccc2-c2ccccc21"
+      ],
+      "groups": {
+        "R": "*CCCO[Si](C)(C)C(C)(C)C"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "O=P1(c2ccccc2)C(c2cccc(OC(F)(F)F)c2)=C(c2cccc(OC(F)(F)F)c2)c2ccccc2-c2ccccc21"
+      ],
+      "example": "q",
+      "figure": "10.1002:anie.202314701 example 1.png",
+      "gold": [
+        "FC(F)(F)c1cccc(C2=C(c3cccc(OC(F)(F)F)c3)P(=O)(c3ccccc3)c3ccccc3-c3ccccc32)c1"
+      ],
+      "groups": {
+        "R": "*c1cccc(OC(F)(F)F)c1"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "O=P1(c2ccccc2)c2ccccc2-c2ccccc21",
+        "C[Si](C)CC#CC[Si](C)C"
+      ],
+      "example": "v",
+      "figure": "10.1002:anie.202314701 example 1.png",
+      "gold": [
+        "O=P1(c2ccccc2)c2ccccc2-c2ccccc21",
+        "C(#CC[Si](C)(C))c1ccccc1"
+      ],
+      "groups": {
+        "R": "*C[Si](C)C"
+      },
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "C[Si](C)(C)C1=C([Si](C)(C)C)P(=O)(c2ccccc2)c2ccccc2-c2ccccc21"
+      ],
+      "example": "v",
+      "figure": "10.1002:anie.202314701 example 1.png",
+      "gold": [
+        "C[Si](C)(C)C1=C(c2ccccc2)c2ccccc2-c2ccccc2P1(=O)c1ccccc1"
+      ],
+      "groups": {
+        "R": "*[Si](C)(C)C"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "O=P1(c2ccccc2)c2ccccc2-c2ccccc21",
+        "CC(C)(C)C#CC(C)(C)C"
+      ],
+      "example": "w",
+      "figure": "10.1002:anie.202314701 example 1.png",
+      "gold": [
+        "O=P1(c2ccccc2)c2ccccc2-c2ccccc21",
+        "C(#CC(C)(C)C)c1ccccc1"
+      ],
+      "groups": {
+        "R": "*C(C)(C)C"
+      },
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "CC(C)(C)C1=C(C(C)(C)C)P(=O)(c2ccccc2)c2ccccc2-c2ccccc21"
+      ],
+      "example": "w",
+      "figure": "10.1002:anie.202314701 example 1.png",
+      "gold": [
+        "CC(C)(C)C1=C(c2ccccc2)c2ccccc2-c2ccccc2P1(=O)c1ccccc1"
+      ],
+      "groups": {
+        "R": "*C(C)(C)C"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "O=P1(c2ccccc2)c2ccccc2-c2ccccc21",
+        "CC#CC"
+      ],
+      "example": "x",
+      "figure": "10.1002:anie.202314701 example 1.png",
+      "gold": [
+        "O=P1(c2ccccc2)c2ccccc2-c2ccccc21",
+        "C[Si](C)(C)C#CC"
+      ],
+      "groups": {
+        "R": "*C"
+      },
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "CC1=C(C)P(=O)(c2ccccc2)c2ccccc2-c2ccccc21"
+      ],
+      "example": "x",
+      "figure": "10.1002:anie.202314701 example 1.png",
+      "gold": [
+        "CC1=C([Si](C)(C)C)c2ccccc2-c2ccccc2P1(=O)c1ccccc1"
+      ],
+      "groups": {
+        "R": "*C"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "O=C(c1ccccc1)[C@@H]1[C@@H](C(=O)c2ccccc2)N1c1ccccc1"
+      ],
+      "example": "faa",
+      "figure": "acs.joc.3c00062 example 1.png",
+      "gold": [
+        "O=C(c1ccccc1)[C@@H]1[C@@H](C(=O)c2ccccc2F)N1c1ccccc1"
+      ],
+      "groups": {
+        "R3": "*c1ccccc1"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "O=C(c1ccccc1)[C@@H]1[C@@H](C(=O)c2ccccc2)N1c1ccccc1"
+      ],
+      "example": "gaa",
+      "figure": "acs.joc.3c00062 example 1.png",
+      "gold": [
+        "O=C(c1ccccc1)[C@@H]1[C@@H](C(=O)c2cccc(F)c2)N1c1ccccc1"
+      ],
+      "groups": {
+        "R3": "*c1ccccc1"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "O=C(c1ccccc1)[C@@H]1[C@@H](C(=O)c2ccccc2)N1c1ccccc1"
+      ],
+      "example": "haa",
+      "figure": "acs.joc.3c00062 example 1.png",
+      "gold": [
+        "O=C(c1ccccc1)[C@@H]1[C@@H](C(=O)c2ccc(F)cc2)N1c1ccccc1"
+      ],
+      "groups": {
+        "R3": "*c1ccccc1"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "O=C(c1ccccc1)[C@@H]1[C@@H](C(=O)c2ccccc2)N1c1ccccc1"
+      ],
+      "example": "iaa",
+      "figure": "acs.joc.3c00062 example 1.png",
+      "gold": [
+        "O=C(c1ccccc1)[C@@H]1[C@@H](C(=O)c2cccc3ccccc23)N1c1ccccc1"
+      ],
+      "groups": {
+        "R3": "*c1ccccc1"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "O=C(c1ccccc1)[C@@H]1[C@@H](C(=O)c2ccccc2)N1c1ccccc1"
+      ],
+      "example": "jaa",
+      "figure": "acs.joc.3c00062 example 1.png",
+      "gold": [
+        "O=C(c1ccccc1)[C@@H]1[C@@H](C(=O)c2ccc3ccccc3c2)N1c1ccccc1"
+      ],
+      "groups": {
+        "R3": "*c1ccccc1"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "Cc1ccccc1N1[C@H](C(=O)c2ccccc2)[C@H]1C(=O)c1ccccc1"
+      ],
+      "example": "aba",
+      "figure": "acs.joc.3c00062 example 2.png",
+      "gold": [
+        "Cc1ccc(C(=O)[C@@H]2[C@@H](C(=O)c3ccccc3)N2c2ccccc2C)cc1"
+      ],
+      "groups": {
+        "R4": "*c1ccccc1C"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "CS(C)(=O)=CC(=O)c1ccccc1",
+        "O=Nc1ccccc1",
+        "C#[C][Rf]"
+      ],
+      "example": "aab",
+      "figure": "acs.joc.3c00062 example 3.png",
+      "gold": [
+        "CS(C)(=O)=CC(=O)c1ccccc1",
+        "O=Nc1ccccc1",
+        "C#Cc1ccccc1C"
+      ],
+      "groups": {},
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "O=[C]([Rf])[C@@H]1[C@@H](C(=O)c2ccccc2)N1c1ccccc1"
+      ],
+      "example": "aab",
+      "figure": "acs.joc.3c00062 example 3.png",
+      "gold": [
+        "Cc1ccccc1C(=O)[C@@H]1[C@@H](C(=O)c2ccccc2)N1c1ccccc1"
+      ],
+      "groups": {},
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "CS(C)(=O)=CC(=O)c1ccccc1",
+        "O=Nc1ccccc1",
+        "C#[C][Rf]"
+      ],
+      "example": "aac",
+      "figure": "acs.joc.3c00062 example 3.png",
+      "gold": [
+        "CS(C)(=O)=CC(=O)c1ccccc1",
+        "O=Nc1ccccc1",
+        "C#Cc1cccc(C)c1"
+      ],
+      "groups": {},
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "O=[C]([Rf])[C@@H]1[C@@H](C(=O)c2ccccc2)N1c1ccccc1"
+      ],
+      "example": "aac",
+      "figure": "acs.joc.3c00062 example 3.png",
+      "gold": [
+        "Cc1cccc(C(=O)[C@@H]2[C@@H](C(=O)c3ccccc3)N2c2ccccc2)c1"
+      ],
+      "groups": {},
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "CS(C)(=O)=CC(=O)c1ccccc1",
+        "O=Nc1ccccc1",
+        "C#[C][Rf]"
+      ],
+      "example": "aad",
+      "figure": "acs.joc.3c00062 example 3.png",
+      "gold": [
+        "CS(C)(=O)=CC(=O)c1ccccc1",
+        "O=Nc1ccccc1",
+        "C#Cc1ccc(C)cc1"
+      ],
+      "groups": {},
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "O=[C]([Rf])[C@@H]1[C@@H](C(=O)c2ccccc2)N1c1ccccc1"
+      ],
+      "example": "aad",
+      "figure": "acs.joc.3c00062 example 3.png",
+      "gold": [
+        "Cc1ccc(C(=O)[C@@H]2[C@@H](C(=O)c3ccccc3)N2c2ccccc2)cc1"
+      ],
+      "groups": {},
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "CS(C)(=O)=CC(=O)c1ccccc1",
+        "O=Nc1ccccc1",
+        "C#[C][Rf]"
+      ],
+      "example": "aae",
+      "figure": "acs.joc.3c00062 example 3.png",
+      "gold": [
+        "CS(C)(=O)=CC(=O)c1ccccc1",
+        "O=Nc1ccccc1",
+        "C#Cc1ccc(OC)cc1"
+      ],
+      "groups": {},
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "O=[C]([Rf])[C@@H]1[C@@H](C(=O)c2ccccc2)N1c1ccccc1"
+      ],
+      "example": "aae",
+      "figure": "acs.joc.3c00062 example 3.png",
+      "gold": [
+        "COc1ccc(C(=O)[C@@H]2[C@@H](C(=O)c3ccccc3)N2c2ccccc2)cc1"
+      ],
+      "groups": {},
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "CS(C)(=O)=CC(=O)c1ccccc1",
+        "O=Nc1ccccc1",
+        "C#[C][Rf]"
+      ],
+      "example": "aaf",
+      "figure": "acs.joc.3c00062 example 3.png",
+      "gold": [
+        "CS(C)(=O)=CC(=O)c1ccccc1",
+        "O=Nc1ccccc1",
+        "C#Cc1ccccc1F"
+      ],
+      "groups": {},
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "O=[C]([Rf])[C@@H]1[C@@H](C(=O)c2ccccc2)N1c1ccccc1"
+      ],
+      "example": "aaf",
+      "figure": "acs.joc.3c00062 example 3.png",
+      "gold": [
+        "O=C(c1ccccc1)[C@@H]1[C@@H](C(=O)c2ccccc2F)N1c1ccccc1"
+      ],
+      "groups": {},
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "CS(C)(=O)=CC(=O)c1ccccc1",
+        "O=Nc1ccccc1",
+        "C#[C][Rf]"
+      ],
+      "example": "aag",
+      "figure": "acs.joc.3c00062 example 3.png",
+      "gold": [
+        "CS(C)(=O)=CC(=O)c1ccccc1",
+        "O=Nc1ccccc1",
+        "C#Cc1cccc(F)c1"
+      ],
+      "groups": {},
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "O=[C]([Rf])[C@@H]1[C@@H](C(=O)c2ccccc2)N1c1ccccc1"
+      ],
+      "example": "aag",
+      "figure": "acs.joc.3c00062 example 3.png",
+      "gold": [
+        "O=C(c1ccccc1)[C@@H]1[C@@H](C(=O)c2cccc(F)c2)N1c1ccccc1"
+      ],
+      "groups": {},
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "CS(C)(=O)=CC(=O)c1ccccc1",
+        "O=Nc1ccccc1",
+        "C#[C][Rf]"
+      ],
+      "example": "aah",
+      "figure": "acs.joc.3c00062 example 3.png",
+      "gold": [
+        "CS(C)(=O)=CC(=O)c1ccccc1",
+        "O=Nc1ccccc1",
+        "C#Cc1ccc(F)cc1"
+      ],
+      "groups": {},
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "O=[C]([Rf])[C@@H]1[C@@H](C(=O)c2ccccc2)N1c1ccccc1"
+      ],
+      "example": "aah",
+      "figure": "acs.joc.3c00062 example 3.png",
+      "gold": [
+        "O=C(c1ccccc1)[C@@H]1[C@@H](C(=O)c2ccc(F)cc2)N1c1ccccc1"
+      ],
+      "groups": {},
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "CS(C)(=O)=CC(=O)c1ccccc1",
+        "O=Nc1ccccc1",
+        "C#[C][Rf]"
+      ],
+      "example": "aai",
+      "figure": "acs.joc.3c00062 example 3.png",
+      "gold": [
+        "CS(C)(=O)=CC(=O)c1ccccc1",
+        "O=Nc1ccccc1",
+        "C#Cc1ccc(Cl)cc1"
+      ],
+      "groups": {},
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "O=[C]([Rf])[C@@H]1[C@@H](C(=O)c2ccccc2)N1c1ccccc1"
+      ],
+      "example": "aai",
+      "figure": "acs.joc.3c00062 example 3.png",
+      "gold": [
+        "O=C(c1ccccc1)[C@@H]1[C@@H](C(=O)c2ccc(Cl)cc2)N1c1ccccc1"
+      ],
+      "groups": {},
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "CS(C)(=O)=CC(=O)c1ccccc1",
+        "O=Nc1ccccc1",
+        "C#[C][Rf]"
+      ],
+      "example": "aaj",
+      "figure": "acs.joc.3c00062 example 3.png",
+      "gold": [
+        "CS(C)(=O)=CC(=O)c1ccccc1",
+        "O=Nc1ccccc1",
+        "C#Cc1ccc([N+](=O)[O-])cc1"
+      ],
+      "groups": {},
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "O=[C]([Rf])[C@@H]1[C@@H](C(=O)c2ccccc2)N1c1ccccc1"
+      ],
+      "example": "aaj",
+      "figure": "acs.joc.3c00062 example 3.png",
+      "gold": [
+        "O=C(c1ccccc1)[C@@H]1[C@@H](C(=O)c2ccc([N+](=O)[O-])cc2)N1c1ccccc1"
+      ],
+      "groups": {},
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "CS(C)(=O)=CC(=O)c1ccccc1",
+        "O=Nc1ccccc1",
+        "C#[C][Rf]"
+      ],
+      "example": "aak",
+      "figure": "acs.joc.3c00062 example 3.png",
+      "gold": [
+        "CS(C)(=O)=CC(=O)c1ccccc1",
+        "O=Nc1ccccc1",
+        "C#Cc1ccsc1"
+      ],
+      "groups": {},
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "O=[C]([Rf])[C@@H]1[C@@H](C(=O)c2ccccc2)N1c1ccccc1"
+      ],
+      "example": "aak",
+      "figure": "acs.joc.3c00062 example 3.png",
+      "gold": [
+        "O=C(c1ccccc1)[C@@H]1[C@@H](C(=O)c2ccsc2)N1c1ccccc1"
+      ],
+      "groups": {},
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "CS(C)(=O)=CC(=O)c1ccccc1",
+        "O=Nc1ccccc1",
+        "C#[C][Rf]"
+      ],
+      "example": "aal",
+      "figure": "acs.joc.3c00062 example 3.png",
+      "gold": [
+        "CS(C)(=O)=CC(=O)c1ccccc1",
+        "O=Nc1ccccc1",
+        "C#CCCCC"
+      ],
+      "groups": {},
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "O=[C]([Rf])[C@@H]1[C@@H](C(=O)c2ccccc2)N1c1ccccc1"
+      ],
+      "example": "aal",
+      "figure": "acs.joc.3c00062 example 3.png",
+      "gold": [
+        "CCCCC(=O)[C@@H]1[C@@H](C(=O)c2ccccc2)N1c1ccccc1"
+      ],
+      "groups": {},
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "CS(C)(=O)=CC(=O)c1ccccc1",
+        "O=Nc1ccccc1",
+        "C#[C][Rf]"
+      ],
+      "example": "aam",
+      "figure": "acs.joc.3c00062 example 3.png",
+      "gold": [
+        "CS(C)(=O)=CC(=O)c1ccccc1",
+        "O=Nc1ccccc1",
+        "C#CCCl"
+      ],
+      "groups": {},
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "O=[C]([Rf])[C@@H]1[C@@H](C(=O)c2ccccc2)N1c1ccccc1"
+      ],
+      "example": "aam",
+      "figure": "acs.joc.3c00062 example 3.png",
+      "gold": [
+        "O=C(CCl)[C@@H]1[C@@H](C(=O)c2ccccc2)N1c1ccccc1"
+      ],
+      "groups": {},
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [],
+      "example": "n",
+      "figure": "acs.joc.3c00067 example 1.png",
+      "gold": [
+        "COC(OC)c1cccnc1-c1ccc(-c2ncccc2C(OC)OC)cc1"
+      ],
+      "groups": {},
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [],
+      "example": "u",
+      "figure": "acs.joc.3c00690 example 1.png",
+      "gold": [
+        "Cc1ccc(S(=O)(=O)N(CCCO[Si](C)(C)C(C)(C)C)CC(=O)c2ccccc2)cc1"
+      ],
+      "groups": {},
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [],
+      "example": "u",
+      "figure": "acs.joc.3c00690 example 1.png",
+      "gold": [
+        "Cc1ccc(S(=O)(=O)N2CCCOC2C(=O)c2ccccc2)cc1"
+      ],
+      "groups": {},
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [],
+      "example": "a",
+      "figure": "acs.joc.3c00760 example 1.png",
+      "gold": [
+        "C#Cc1ccccc1C(=O)O",
+        "Cc1cccc(C)c1O"
+      ],
+      "groups": {},
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "CC1(C)OC(=O)c2ccccc21"
+      ],
+      "example": "a",
+      "figure": "acs.joc.3c00760 example 1.png",
+      "gold": [
+        "Cc1cc(C2(C)OC(=O)c3ccccc32)cc(C)c1O"
+      ],
+      "groups": {
+        "R": "*C"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [],
+      "example": "b",
+      "figure": "acs.joc.3c00760 example 1.png",
+      "gold": [
+        "C#Cc1ccccc1C(=O)O",
+        "COc1cc(O)cc(OC)c1"
+      ],
+      "groups": {},
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "CC1(C)OC(=O)c2ccccc21"
+      ],
+      "example": "b",
+      "figure": "acs.joc.3c00760 example 1.png",
+      "gold": [
+        "COc1cc(O)c(C2(C)OC(=O)c3ccccc32)c(OC)c1"
+      ],
+      "groups": {
+        "R": "*C"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [],
+      "example": "c",
+      "figure": "acs.joc.3c00760 example 1.png",
+      "gold": [
+        "C#Cc1ccccc1C(=O)O",
+        "Oc1c(Br)cccc1Br"
+      ],
+      "groups": {},
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [],
+      "example": "d",
+      "figure": "acs.joc.3c00760 example 1.png",
+      "gold": [
+        "C#Cc1ccccc1C(=O)O",
+        "Oc1cc(Br)cc(Br)c1"
+      ],
+      "groups": {},
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [],
+      "example": "e",
+      "figure": "acs.joc.3c00760 example 1.png",
+      "gold": [
+        "C#Cc1ccccc1C(=O)O",
+        "Oc1cccc2ccccc12"
+      ],
+      "groups": {},
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [],
+      "example": "f",
+      "figure": "acs.joc.3c00760 example 1.png",
+      "gold": [
+        "C#Cc1ccccc1C(=O)O",
+        "Oc1ccc2ccccc2c1"
+      ],
+      "groups": {},
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [],
+      "example": "g",
+      "figure": "acs.joc.3c00760 example 1.png",
+      "gold": [
+        "C#Cc1ccccc1C(=O)O",
+        "c1ccccc1"
+      ],
+      "groups": {},
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [],
+      "example": "h",
+      "figure": "acs.joc.3c00760 example 1.png",
+      "gold": [
+        "C#Cc1ccccc1C(=O)O",
+        "Cc1ccccc1"
+      ],
+      "groups": {},
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "CC1(C)OC(=O)c2ccccc21"
+      ],
+      "example": "h",
+      "figure": "acs.joc.3c00760 example 1.png",
+      "gold": [
+        "Cc1ccc(C2(C)OC(=O)c3ccccc32)cc1"
+      ],
+      "groups": {
+        "R": "*C"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [],
+      "example": "ia",
+      "figure": "acs.joc.3c00760 example 1.png",
+      "gold": [
+        "C#Cc1ccccc1C(=O)O",
+        "COc1ccccc1"
+      ],
+      "groups": {},
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "CC1(C)OC(=O)c2ccccc21"
+      ],
+      "example": "ia",
+      "figure": "acs.joc.3c00760 example 1.png",
+      "gold": [
+        "COc1ccccc1C1(C)OC(=O)c2ccccc21"
+      ],
+      "groups": {
+        "R": "*C"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [],
+      "example": "ib",
+      "figure": "acs.joc.3c00760 example 1.png",
+      "gold": [
+        "C#Cc1ccccc1C(=O)O",
+        "COc1ccccc1"
+      ],
+      "groups": {},
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "CC1(C)OC(=O)c2ccccc21"
+      ],
+      "example": "ib",
+      "figure": "acs.joc.3c00760 example 1.png",
+      "gold": [
+        "COc1ccc(C2(C)OC(=O)c3ccccc32)cc1"
+      ],
+      "groups": {
+        "R": "*C"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [],
+      "example": "j",
+      "figure": "acs.joc.3c00760 example 1.png",
+      "gold": [
+        "C#Cc1ccccc1C(=O)O",
+        "Cc1ccc(OC)cc1"
+      ],
+      "groups": {},
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "CC1(C)OC(=O)c2ccccc21"
+      ],
+      "example": "j",
+      "figure": "acs.joc.3c00760 example 1.png",
+      "gold": [
+        "COc1ccc(C)cc1C1(C)OC(=O)c2ccccc21"
+      ],
+      "groups": {
+        "R": "*C"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [],
+      "example": "k",
+      "figure": "acs.joc.3c00760 example 1.png",
+      "gold": [
+        "C#Cc1ccccc1C(=O)O",
+        "CC(C)(C)Oc1ccccc1"
+      ],
+      "groups": {},
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "CC1(C)OC(=O)c2ccccc21"
+      ],
+      "example": "k",
+      "figure": "acs.joc.3c00760 example 1.png",
+      "gold": [
+        "CC(C)(C)Oc1ccc(C2(C)OC(=O)c3ccccc32)cc1"
+      ],
+      "groups": {
+        "R": "*C"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [],
+      "example": "l",
+      "figure": "acs.joc.3c00760 example 1.png",
+      "gold": [
+        "C#Cc1ccccc1C(=O)O",
+        "c1cccs1"
+      ],
+      "groups": {},
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [],
+      "example": "m",
+      "figure": "acs.joc.3c00760 example 1.png",
+      "gold": [
+        "C#Cc1ccccc1C(=O)O",
+        "Cc1cccs1"
+      ],
+      "groups": {},
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "CC1(C)OC(=O)c2ccccc21"
+      ],
+      "example": "m",
+      "figure": "acs.joc.3c00760 example 1.png",
+      "gold": [
+        "Cc1ccc(C2(C)OC(=O)c3ccccc32)s1"
+      ],
+      "groups": {
+        "R": "*C"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [],
+      "example": "n",
+      "figure": "acs.joc.3c00760 example 1.png",
+      "gold": [
+        "C#Cc1ccccc1C(=O)O",
+        "Cc1ccsc1"
+      ],
+      "groups": {},
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "CC1(C)OC(=O)c2ccccc21"
+      ],
+      "example": "n",
+      "figure": "acs.joc.3c00760 example 1.png",
+      "gold": [
+        "Cc1ccsc1C1(C)OC(=O)c2ccccc21"
+      ],
+      "groups": {
+        "R": "*C"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [],
+      "example": "o",
+      "figure": "acs.joc.3c00760 example 1.png",
+      "gold": [
+        "C#Cc1ccccc1C(=O)O",
+        "Cn1cccc1"
+      ],
+      "groups": {},
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "CC1(C)OC(=O)c2ccccc21"
+      ],
+      "example": "o",
+      "figure": "acs.joc.3c00760 example 1.png",
+      "gold": [
+        "Cn1cccc1C1(C)OC(=O)c2ccccc21"
+      ],
+      "groups": {
+        "R": "*C"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [],
+      "example": "p",
+      "figure": "acs.joc.3c00760 example 1.png",
+      "gold": [
+        "C#Cc1ccccc1C(=O)O",
+        "Cc1ccc[nH]1"
+      ],
+      "groups": {},
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "CC1(C)OC(=O)c2ccccc21"
+      ],
+      "example": "p",
+      "figure": "acs.joc.3c00760 example 1.png",
+      "gold": [
+        "Cc1ccc(C2(C)OC(=O)c3ccccc32)[nH]1"
+      ],
+      "groups": {
+        "R": "*C"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [],
+      "example": "q",
+      "figure": "acs.joc.3c00760 example 1.png",
+      "gold": [
+        "C#Cc1ccccc1C(=O)O",
+        "Cc1ccco1"
+      ],
+      "groups": {},
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "CC1(C)OC(=O)c2ccccc21"
+      ],
+      "example": "q",
+      "figure": "acs.joc.3c00760 example 1.png",
+      "gold": [
+        "Cc1ccc(C2(C)OC(=O)c3ccccc32)o1"
+      ],
+      "groups": {
+        "R": "*C"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [],
+      "example": "r",
+      "figure": "acs.joc.3c00760 example 1.png",
+      "gold": [
+        "C#Cc1ccccc1C(=O)O",
+        "Clc1ccccc1"
+      ],
+      "groups": {},
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [],
+      "example": "s",
+      "figure": "acs.joc.3c00760 example 1.png",
+      "gold": [
+        "C#Cc1ccccc1C(=O)O",
+        "O=[N+]([O-])c1ccccc1"
+      ],
+      "groups": {},
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "O=c1c2ccccc2nc2n1C(c1ccccc1C#Cc1ccccc1)Nc1ccccc1-2"
+      ],
+      "example": "n",
+      "figure": "acs.joc.3c00766 example 1.png",
+      "gold": [
+        "C.O=c1c2ccccc2nc2n1C(c1ccccc1C#Cc1ccccc1)Nc1ccccc1-2"
+      ],
+      "groups": {
+        "R": "*c1ccccc1C#Cc1ccccc1"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "Brc1ccccc1",
+        "CC(C)(C)OC(=O)[C@H]([NH3+])Cc1ccccc1.[Cl-]"
+      ],
+      "example": "a",
+      "figure": "acs.joc.3c00972 example 1.png",
+      "gold": [
+        "Brc1ccccc1",
+        "CC(C)(C)OC(=O)[C@@H]([NH3+])Cc1ccccc1.[Cl-]"
+      ],
+      "groups": {
+        "R2": "*C(C)(C)C",
+        "R7": "*Cc1ccccc1"
+      },
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "CC(C)(C)OC(=O)[C@@H](Cc1ccccc1)NC(=O)c1ccccc1"
+      ],
+      "example": "a",
+      "figure": "acs.joc.3c00972 example 1.png",
+      "gold": [
+        "CC(C)(C)OC(=O)[C@H](Cc1ccccc1)NC(=O)c1ccccc1"
+      ],
+      "groups": {
+        "R2": "*C(C)(C)C",
+        "R7": "*Cc1ccccc1"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "Brc1ccccc1",
+        "COC(=O)[C@@H](C)[NH3+].[Cl-]"
+      ],
+      "example": "b",
+      "figure": "acs.joc.3c00972 example 1.png",
+      "gold": [
+        "Brc1ccccc1",
+        "COC(=O)[C@H](C)[NH3+].[Cl-]"
+      ],
+      "groups": {
+        "R2": "*C",
+        "R7": "*C"
+      },
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "COC(=O)[C@@H](C)NC(=O)c1ccccc1"
+      ],
+      "example": "b",
+      "figure": "acs.joc.3c00972 example 1.png",
+      "gold": [
+        "COC(=O)[C@H](C)NC(=O)c1ccccc1"
+      ],
+      "groups": {
+        "R2": "*C",
+        "R7": "*C"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "Brc1ccccc1",
+        "COC(=O)[C@H]([NH3+])C(C)C.[Cl-]"
+      ],
+      "example": "c",
+      "figure": "acs.joc.3c00972 example 1.png",
+      "gold": [
+        "Brc1ccccc1",
+        "COC(=O)[C@@H]([NH3+])C(C)C.[Cl-]"
+      ],
+      "groups": {
+        "R2": "*C",
+        "R7": "*C(C)C"
+      },
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "COC(=O)[C@H](NC(=O)c1ccccc1)C(C)C"
+      ],
+      "example": "c",
+      "figure": "acs.joc.3c00972 example 1.png",
+      "gold": [
+        "COC(=O)[C@@H](NC(=O)c1ccccc1)C(C)C"
+      ],
+      "groups": {
+        "R2": "*C",
+        "R7": "*C(C)C"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "Brc1ccccc1",
+        "CC[C@H](C)[C@@H]([NH3+])C(=O)OC.[Cl-]"
+      ],
+      "example": "d",
+      "figure": "acs.joc.3c00972 example 1.png",
+      "gold": [
+        "Brc1ccccc1",
+        "CC[C@H](C)[C@H]([NH3+])C(=O)OC.[Cl-]"
+      ],
+      "groups": {
+        "R2": "*C",
+        "R7": "*[C@@H](C)CC"
+      },
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "CC[C@H](C)[C@@H](NC(=O)c1ccccc1)C(=O)OC"
+      ],
+      "example": "d",
+      "figure": "acs.joc.3c00972 example 1.png",
+      "gold": [
+        "CC[C@H](C)[C@H](NC(=O)c1ccccc1)C(=O)OC"
+      ],
+      "groups": {
+        "R2": "*C",
+        "R7": "*[C@@H](C)CC"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "Brc1ccccc1",
+        "COC(=O)[C@H]([NH3+])CC(C)C.[Cl-]"
+      ],
+      "example": "e",
+      "figure": "acs.joc.3c00972 example 1.png",
+      "gold": [
+        "Brc1ccccc1",
+        "COC(=O)[C@@H]([NH3+])CC(C)C.[Cl-]"
+      ],
+      "groups": {
+        "R2": "*C",
+        "R7": "*CC(C)C"
+      },
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "COC(=O)[C@@H](CC(C)C)NC(=O)c1ccccc1"
+      ],
+      "example": "e",
+      "figure": "acs.joc.3c00972 example 1.png",
+      "gold": [
+        "COC(=O)[C@H](CC(C)C)NC(=O)c1ccccc1"
+      ],
+      "groups": {
+        "R2": "*C",
+        "R7": "*CC(C)C"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "Brc1ccccc1",
+        "COC(=O)[C@H]([NH3+])Cc1ccc(OC(C)(C)C)cc1.[Cl-]"
+      ],
+      "example": "g",
+      "figure": "acs.joc.3c00972 example 1.png",
+      "gold": [
+        "Brc1ccccc1",
+        "COC(=O)[C@@H]([NH3+])Cc1ccc(OC(C)(C)C)cc1.[Cl-]"
+      ],
+      "groups": {
+        "R2": "*C",
+        "R7": "*Cc1ccc(OC(C)(C)C)cc1"
+      },
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "COC(=O)[C@@H](Cc1ccc(OC(C)(C)C)cc1)NC(=O)c1ccccc1"
+      ],
+      "example": "g",
+      "figure": "acs.joc.3c00972 example 1.png",
+      "gold": [
+        "COC(=O)[C@H](Cc1ccc(OC(C)(C)C)cc1)NC(=O)c1ccccc1"
+      ],
+      "groups": {
+        "R2": "*C",
+        "R7": "*Cc1ccc(OC(C)(C)C)cc1"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "Brc1ccccc1",
+        "COC(=O)[C@H]([NH3+])COC(C)(C)C.[Cl-]"
+      ],
+      "example": "h",
+      "figure": "acs.joc.3c00972 example 1.png",
+      "gold": [
+        "Brc1ccccc1",
+        "COC(=O)[C@@H]([NH3+])COC(C)(C)C.[Cl-]"
+      ],
+      "groups": {
+        "R2": "*C",
+        "R7": "*COC(C)(C)C"
+      },
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "COC(=O)[C@@H](COC(C)(C)C)NC(=O)c1ccccc1"
+      ],
+      "example": "h",
+      "figure": "acs.joc.3c00972 example 1.png",
+      "gold": [
+        "COC(=O)[C@H](COC(C)(C)C)NC(=O)c1ccccc1"
+      ],
+      "groups": {
+        "R2": "*C",
+        "R7": "*COC(C)(C)C"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "Brc1ccccc1",
+        "COC(=O)[C@H]([NH3+])[C@@H](C)OC(C)(C)C.[Cl-]"
+      ],
+      "example": "i",
+      "figure": "acs.joc.3c00972 example 1.png",
+      "gold": [
+        "Brc1ccccc1",
+        "COC(=O)[C@@H]([NH3+])[C@@H](C)OC(C)(C)C.[Cl-]"
+      ],
+      "groups": {
+        "R2": "*C",
+        "R7": "*[C@@H](C)OC(C)(C)C"
+      },
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "COC(=O)[C@H](NC(=O)c1ccccc1)[C@@H](C)OC(C)(C)C"
+      ],
+      "example": "i",
+      "figure": "acs.joc.3c00972 example 1.png",
+      "gold": [
+        "COC(=O)[C@@H](NC(=O)c1ccccc1)[C@@H](C)OC(C)(C)C"
+      ],
+      "groups": {
+        "R2": "*C",
+        "R7": "*[C@@H](C)OC(C)(C)C"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "Brc1ccccc1",
+        "COC(=O)[C@H]([NH3+])CCC(=O)OC(C)(C)C.[Cl-]"
+      ],
+      "example": "j",
+      "figure": "acs.joc.3c00972 example 1.png",
+      "gold": [
+        "Brc1ccccc1",
+        "COC(=O)[C@@H]([NH3+])CCC(=O)OC(C)(C)C.[Cl-]"
+      ],
+      "groups": {
+        "R2": "*C",
+        "R7": "*CCC(=O)OC(C)(C)C"
+      },
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "COC(=O)[C@@H](CCC(=O)OC(C)(C)C)NC(=O)c1ccccc1"
+      ],
+      "example": "j",
+      "figure": "acs.joc.3c00972 example 1.png",
+      "gold": [
+        "COC(=O)[C@H](CCC(=O)OC(C)(C)C)NC(=O)c1ccccc1"
+      ],
+      "groups": {
+        "R2": "*C",
+        "R7": "*CCC(=O)OC(C)(C)C"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "Brc1ccccc1",
+        "CCC[C@@H]([NH3+])C(=O)OC(C)(C)C.[Cl-]"
+      ],
+      "example": "k",
+      "figure": "acs.joc.3c00972 example 1.png",
+      "gold": [
+        "Brc1ccccc1",
+        "CC(C)(C)OC(=O)[C@@H]1CCC[NH2+]1.[Cl-]"
+      ],
+      "groups": {
+        "R2": "*C(C)(C)C",
+        "R7": "*CCC"
+      },
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "CCC[C@@H](NC(=O)c1ccccc1)C(=O)OC(C)(C)C"
+      ],
+      "example": "k",
+      "figure": "acs.joc.3c00972 example 1.png",
+      "gold": [
+        "CC(C)(C)OC(=O)[C@@H]1CCCN1C(=O)c1ccccc1"
+      ],
+      "groups": {
+        "R2": "*C(C)(C)C",
+        "R7": "*CCC"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "Brc1ccccc1",
+        "COC(=O)[C@H]([NH3+])CCCCNC(=O)OC(C)(C)C.[Cl-]"
+      ],
+      "example": "l",
+      "figure": "acs.joc.3c00972 example 1.png",
+      "gold": [
+        "Brc1ccccc1",
+        "COC(=O)[C@@H]([NH3+])CCCCNC(=O)OC(C)(C)C.[Cl-]"
+      ],
+      "groups": {
+        "R2": "*C",
+        "R7": "*CCCCNC(=O)OC(C)(C)C"
+      },
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "COC(=O)[C@@H](CCCCNC(=O)OC(C)(C)C)NC(=O)c1ccccc1"
+      ],
+      "example": "l",
+      "figure": "acs.joc.3c00972 example 1.png",
+      "gold": [
+        "COC(=O)[C@H](CCCCNC(=O)OC(C)(C)C)NC(=O)c1ccccc1"
+      ],
+      "groups": {
+        "R2": "*C",
+        "R7": "*CCCCNC(=O)OC(C)(C)C"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "C=C[C@@]1(c2ccccc2)COC=C1C#N"
+      ],
+      "example": "a",
+      "figure": "acs.joc.3c00976 example 1.png",
+      "gold": [
+        "C=C[C@]1(c2ccccc2)COC=C1C#N"
+      ],
+      "groups": {
+        "R": "*c1ccccc1"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "C=C[C@@]1(c2ccccc2OC)COC=C1C#N"
+      ],
+      "example": "b",
+      "figure": "acs.joc.3c00976 example 1.png",
+      "gold": [
+        "C=C[C@]1(c2ccccc2OC)COC=C1C#N"
+      ],
+      "groups": {
+        "R": "*c1ccccc1OC"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "C=C[C@@]1(c2cccc(OC)c2)COC=C1C#N"
+      ],
+      "example": "c",
+      "figure": "acs.joc.3c00976 example 1.png",
+      "gold": [
+        "C=C[C@]1(c2cccc(OC)c2)COC=C1C#N"
+      ],
+      "groups": {
+        "R": "*c1cccc(OC)c1"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "C=C[C@@]1(c2ccc(OC)cc2)COC=C1C#N"
+      ],
+      "example": "d",
+      "figure": "acs.joc.3c00976 example 1.png",
+      "gold": [
+        "C=C[C@]1(c2ccc(OC)cc2)COC=C1C#N"
+      ],
+      "groups": {
+        "R": "*c1ccc(OC)cc1"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "C=C[C@@]1(c2ccc(C)cc2)COC=C1C#N"
+      ],
+      "example": "e",
+      "figure": "acs.joc.3c00976 example 1.png",
+      "gold": [
+        "C=C[C@]1(c2ccc(C)cc2)COC=C1C#N"
+      ],
+      "groups": {
+        "R": "*c1ccc(C)cc1"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "C=C[C@@]1(c2ccc(F)cc2)COC=C1C#N"
+      ],
+      "example": "f",
+      "figure": "acs.joc.3c00976 example 1.png",
+      "gold": [
+        "C=C[C@]1(c2ccc(F)cc2)COC=C1C#N"
+      ],
+      "groups": {
+        "R": "*c1ccc(F)cc1"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "C=C[C@@]1(c2ccc(Cl)cc2)COC=C1C#N"
+      ],
+      "example": "g",
+      "figure": "acs.joc.3c00976 example 1.png",
+      "gold": [
+        "C=C[C@]1(c2ccc(Cl)cc2)COC=C1C#N"
+      ],
+      "groups": {
+        "R": "*c1ccc(Cl)cc1"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "C=C[C@@]1(c2ccc(Br)cc2)COC=C1C#N"
+      ],
+      "example": "h",
+      "figure": "acs.joc.3c00976 example 1.png",
+      "gold": [
+        "C=C[C@]1(c2ccc(Br)cc2)COC=C1C#N"
+      ],
+      "groups": {
+        "R": "*c1ccc(Br)cc1"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "C=C[C@@]1(c2ccc(F)cc2F)COC=C1C#N"
+      ],
+      "example": "i",
+      "figure": "acs.joc.3c00976 example 1.png",
+      "gold": [
+        "C=C[C@]1(c2ccc(F)cc2F)COC=C1C#N"
+      ],
+      "groups": {
+        "R": "*c1ccc(F)cc1F"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "C=C[C@@]1(c2ccc(Cl)c(Cl)c2)COC=C1C#N"
+      ],
+      "example": "j",
+      "figure": "acs.joc.3c00976 example 1.png",
+      "gold": [
+        "C=C[C@]1(c2ccc(Cl)c(Cl)c2)COC=C1C#N"
+      ],
+      "groups": {
+        "R": "*c1ccc(Cl)c(Cl)c1"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "C=C[C@@]1(c2cccc3ccccc23)COC=C1C#N"
+      ],
+      "example": "k",
+      "figure": "acs.joc.3c00976 example 1.png",
+      "gold": [
+        "C=C[C@]1(c2cccc3ccccc23)COC=C1C#N"
+      ],
+      "groups": {
+        "R": "*c1cccc2ccccc12"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "C=C[C@@]1(c2ccc3ccccc3c2)COC=C1C#N"
+      ],
+      "example": "l",
+      "figure": "acs.joc.3c00976 example 1.png",
+      "gold": [
+        "C=C[C@]1(c2ccc3ccccc3c2)COC=C1C#N"
+      ],
+      "groups": {
+        "R": "*c1ccc2ccccc2c1"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "C=C[C@@]1(c2ccco2)COC=C1C#N"
+      ],
+      "example": "m",
+      "figure": "acs.joc.3c00976 example 1.png",
+      "gold": [
+        "C=C[C@]1(c2ccco2)COC=C1C#N"
+      ],
+      "groups": {
+        "R": "*c1ccco1"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "C=C[C@@]1(c2cccs2)COC=C1C#N"
+      ],
+      "example": "n",
+      "figure": "acs.joc.3c00976 example 1.png",
+      "gold": [
+        "C=C[C@]1(c2cccs2)COC=C1C#N"
+      ],
+      "groups": {
+        "R": "*c1cccs1"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "C=C[C@@]1(CCc2ccccc2)COC=C1C#N"
+      ],
+      "example": "o",
+      "figure": "acs.joc.3c00976 example 1.png",
+      "gold": [
+        "C=C[C@]1(CCc2ccccc2)COC=C1C#N"
+      ],
+      "groups": {
+        "R": "*CCc1ccccc1"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "C=C[C@@]1(CCCCCCCCCCC)COC=C1C#N"
+      ],
+      "example": "p",
+      "figure": "acs.joc.3c00976 example 1.png",
+      "gold": [
+        "C=CC1(CCCCCCCCCCC)COC=C1C#N"
+      ],
+      "groups": {
+        "R": "*CCCCCCCCCCC"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "O=CC1CC1C=O",
+        "O=CC(C#Cc1ccccc1)=Cc1ccccc1"
+      ],
+      "example": "a",
+      "figure": "acs.joc.3c01171 example 1.png",
+      "gold": [
+        "O=CC1CC1C(=O)c1ccccc1",
+        "O=CC(C#Cc1ccccc1)=Cc1ccccc1"
+      ],
+      "groups": {
+        "R1": "[H]"
+      },
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "O=CC1CC1C=O",
+        "O=CC(C#Cc1ccccc1)=Cc1ccccc1"
+      ],
+      "example": "d",
+      "figure": "acs.joc.3c01171 example 1.png",
+      "gold": [
+        "O=CC1CC1C(=O)c1ccc(Br)cc1",
+        "O=CC(C#Cc1ccccc1)=Cc1ccccc1"
+      ],
+      "groups": {
+        "R1": "[H]"
+      },
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "O=CC1CC1C=O",
+        "O=CC(C#Cc1ccccc1)=Cc1ccccc1"
+      ],
+      "example": "e",
+      "figure": "acs.joc.3c01171 example 1.png",
+      "gold": [
+        "O=CC1CC1C(=O)c1ccc(Cl)cc1",
+        "O=CC(C#Cc1ccccc1)=Cc1ccccc1"
+      ],
+      "groups": {
+        "R1": "[H]"
+      },
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "O=CC1CC1C=O",
+        "O=CC(C#Cc1ccccc1)=Cc1ccccc1"
+      ],
+      "example": "f",
+      "figure": "acs.joc.3c01171 example 1.png",
+      "gold": [
+        "O=CC1CC1C(=O)c1ccc(F)cc1",
+        "O=CC(C#Cc1ccccc1)=Cc1ccccc1"
+      ],
+      "groups": {
+        "R1": "[H]"
+      },
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "O=CC1CC1C=O",
+        "O=CC(C#Cc1ccccc1)=Cc1ccccc1"
+      ],
+      "example": "g",
+      "figure": "acs.joc.3c01171 example 1.png",
+      "gold": [
+        "O=CC1CC1C(=O)c1cccc(OC)c1",
+        "O=CC(C#Cc1ccccc1)=Cc1ccccc1"
+      ],
+      "groups": {
+        "R1": "[H]"
+      },
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "O=CC1CC1C=O",
+        "O=CC(C#Cc1ccccc1)=Cc1ccccc1"
+      ],
+      "example": "h",
+      "figure": "acs.joc.3c01171 example 1.png",
+      "gold": [
+        "O=CC1CC1C(=O)c1cccc(Br)c1",
+        "O=CC(C#Cc1ccccc1)=Cc1ccccc1"
+      ],
+      "groups": {
+        "R1": "[H]"
+      },
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "O=C(CC[C@H]1C(=O)OC=C(C#Cc2ccccc2)[C@H]1c1ccccc1)c1cccc(Br)c1"
+      ],
+      "example": "h",
+      "figure": "acs.joc.3c01171 example 1.png",
+      "gold": [
+        "Cl.O=C(CC[C@H]1C(=O)OC=C(C#Cc2ccccc2)[C@H]1c1ccccc1)c1cccc(Br)c1"
+      ],
+      "groups": {
+        "R1": "*c1cccc(Br)c1"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "O=CC1CC1C=O",
+        "O=CC(C#Cc1ccccc1)=Cc1ccccc1"
+      ],
+      "example": "i",
+      "figure": "acs.joc.3c01171 example 1.png",
+      "gold": [
+        "O=CC1CC1C(=O)c1cccc(Cl)c1",
+        "O=CC(C#Cc1ccccc1)=Cc1ccccc1"
+      ],
+      "groups": {
+        "R1": "[H]"
+      },
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "O=CC1CC1C=O",
+        "O=CC(C#Cc1ccccc1)=Cc1ccccc1"
+      ],
+      "example": "j",
+      "figure": "acs.joc.3c01171 example 1.png",
+      "gold": [
+        "O=CC1CC1C(=O)c1ccccc1OC",
+        "O=CC(C#Cc1ccccc1)=Cc1ccccc1"
+      ],
+      "groups": {
+        "R1": "[H]"
+      },
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "O=CC1CC1C=O",
+        "O=CC(C#Cc1ccccc1)=Cc1ccccc1"
+      ],
+      "example": "k",
+      "figure": "acs.joc.3c01171 example 1.png",
+      "gold": [
+        "O=CC1CC1C(=O)c1ccccc1Cl",
+        "O=CC(C#Cc1ccccc1)=Cc1ccccc1"
+      ],
+      "groups": {
+        "R1": "[H]"
+      },
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "O=CC1CC1C=O",
+        "O=CC(C#Cc1ccccc1)=Cc1ccccc1"
+      ],
+      "example": "l",
+      "figure": "acs.joc.3c01171 example 1.png",
+      "gold": [
+        "O=CC1CC1C(=O)c1cccs1",
+        "O=CC(C#Cc1ccccc1)=Cc1ccccc1"
+      ],
+      "groups": {
+        "R1": "[H]"
+      },
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "[O-][N+](=NC(=Nc1ccccc1)c1ccccc1)c1ccccc1"
+      ],
+      "example": "a",
+      "figure": "acs.joc.3c01427 example 1.png",
+      "gold": [
+        "[O-]/[N+](=N\\C(=Nc1ccccc1)c1ccccc1)c1ccccc1"
+      ],
+      "groups": {
+        "R": "*c1ccccc1"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "N#Cc1ccc(NN=C(Cl)c2ccc(C#N)cc2)cc1",
+        "O=Nc1ccccc1"
+      ],
+      "example": "e",
+      "figure": "acs.joc.3c01427 example 1.png",
+      "gold": [
+        "N#Cc1ccc(C(Cl)=NNc2ccccc2)cc1",
+        "O=Nc1ccccc1"
+      ],
+      "groups": {
+        "R": "*c1ccc(C#N)cc1"
+      },
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "[O-][N+](=NC(=Nc1ccccc1)c1ccccc1)c1ccccc1"
+      ],
+      "example": "e",
+      "figure": "acs.joc.3c01427 example 1.png",
+      "gold": [
+        "N#Cc1ccc(C(=Nc2ccccc2)/N=[N+](\\[O-])c2ccccc2)cc1"
+      ],
+      "groups": {
+        "R": "*c1ccccc1"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "O=[N+]([O-])c1ccc(NN=C(Cl)c2ccc([N+](=O)[O-])cc2)cc1",
+        "O=Nc1ccccc1"
+      ],
+      "example": "f",
+      "figure": "acs.joc.3c01427 example 1.png",
+      "gold": [
+        "O=[N+]([O-])c1ccc(C(Cl)=NNc2ccccc2)cc1",
+        "O=Nc1ccccc1"
+      ],
+      "groups": {
+        "R": "*c1ccc([N+](=O)[O-])cc1"
+      },
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "[O-][N+](=NC(=Nc1ccccc1)c1ccccc1)c1ccccc1"
+      ],
+      "example": "f",
+      "figure": "acs.joc.3c01427 example 1.png",
+      "gold": [
+        "O=[N+]([O-])c1ccc(C(=Nc2ccccc2)/N=[N+](\\[O-])c2ccccc2)cc1"
+      ],
+      "groups": {
+        "R": "*c1ccccc1"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "Cc1ccc(NN=C(Cl)c2ccc(C)cc2)cc1",
+        "O=Nc1ccccc1"
+      ],
+      "example": "g",
+      "figure": "acs.joc.3c01427 example 1.png",
+      "gold": [
+        "Cc1ccc(C(Cl)=NNc2ccccc2)cc1",
+        "O=Nc1ccccc1"
+      ],
+      "groups": {
+        "R": "*c1ccc(C)cc1"
+      },
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "[O-][N+](=NC(=Nc1ccccc1)c1ccccc1)c1ccccc1"
+      ],
+      "example": "g",
+      "figure": "acs.joc.3c01427 example 1.png",
+      "gold": [
+        "Cc1ccc(C(=Nc2ccccc2)/N=[N+](\\[O-])c2ccccc2)cc1"
+      ],
+      "groups": {
+        "R": "*c1ccccc1"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "COc1ccc(NN=C(Cl)c2ccc(OC)cc2)cc1",
+        "O=Nc1ccccc1"
+      ],
+      "example": "h",
+      "figure": "acs.joc.3c01427 example 1.png",
+      "gold": [
+        "COc1ccc(C(Cl)=NNc2ccccc2)cc1",
+        "O=Nc1ccccc1"
+      ],
+      "groups": {
+        "R": "*c1ccc(OC)cc1"
+      },
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "[O-][N+](=NC(=Nc1ccccc1)c1ccccc1)c1ccccc1"
+      ],
+      "example": "h",
+      "figure": "acs.joc.3c01427 example 1.png",
+      "gold": [
+        "COc1ccc(C(=Nc2ccccc2)/N=[N+](\\[O-])c2ccccc2)cc1"
+      ],
+      "groups": {
+        "R": "*c1ccccc1"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "COc1ccccc1NN=C(Cl)c1ccccc1OC",
+        "O=Nc1ccccc1"
+      ],
+      "example": "i",
+      "figure": "acs.joc.3c01427 example 1.png",
+      "gold": [
+        "COc1ccccc1C(Cl)=NNc1ccccc1",
+        "O=Nc1ccccc1"
+      ],
+      "groups": {
+        "R": "*c1ccccc1OC"
+      },
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "[O-][N+](=NC(=Nc1ccccc1)c1ccccc1)c1ccccc1"
+      ],
+      "example": "i",
+      "figure": "acs.joc.3c01427 example 1.png",
+      "gold": [
+        "COc1ccccc1C(=Nc1ccccc1)/N=[N+](\\[O-])c1ccccc1"
+      ],
+      "groups": {
+        "R": "*c1ccccc1"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "ClC(=NNc1cccc(Cl)c1)c1cccc(Cl)c1",
+        "O=Nc1ccccc1"
+      ],
+      "example": "j",
+      "figure": "acs.joc.3c01427 example 1.png",
+      "gold": [
+        "ClC(=NNc1ccccc1)c1cccc(Cl)c1",
+        "O=Nc1ccccc1"
+      ],
+      "groups": {
+        "R": "*c1cccc(Cl)c1"
+      },
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "[O-][N+](=NC(=Nc1ccccc1)c1ccccc1)c1ccccc1"
+      ],
+      "example": "j",
+      "figure": "acs.joc.3c01427 example 1.png",
+      "gold": [
+        "[O-]/[N+](=N\\C(=Nc1ccccc1)c1cccc(Cl)c1)c1ccccc1"
+      ],
+      "groups": {
+        "R": "*c1ccccc1"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "ClC(=NNc1ccc2ccccc2c1)c1ccc2ccccc2c1",
+        "O=Nc1ccccc1"
+      ],
+      "example": "m",
+      "figure": "acs.joc.3c01427 example 1.png",
+      "gold": [
+        "ClC(=NNc1ccccc1)c1ccc2ccccc2c1",
+        "O=Nc1ccccc1"
+      ],
+      "groups": {
+        "R": "*c1ccc2ccccc2c1"
+      },
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "[O-][N+](=NC(=Nc1ccccc1)c1ccccc1)c1ccccc1"
+      ],
+      "example": "m",
+      "figure": "acs.joc.3c01427 example 1.png",
+      "gold": [
+        "[O-]/[N+](=N\\C(=Nc1ccccc1)c1ccc2ccccc2c1)c1ccccc1"
+      ],
+      "groups": {
+        "R": "*c1ccccc1"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "ClC(=NNc1ccccc1)c1ccccc1",
+        "O=Nc1ccccc1"
+      ],
+      "example": "n",
+      "figure": "acs.joc.3c01427 example 1.png",
+      "gold": [
+        "Cc1ccc(NN=C(Cl)c2ccccc2)cc1",
+        "O=Nc1ccccc1"
+      ],
+      "groups": {
+        "R": "*c1ccccc1"
+      },
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "Cc1ccc(C(=Nc2ccccc2)N=[N+]([O-])c2ccc(C)cc2)cc1"
+      ],
+      "example": "n",
+      "figure": "acs.joc.3c01427 example 1.png",
+      "gold": [
+        "Cc1ccc(/[N+]([O-])=N/C(=Nc2ccccc2)c2ccccc2)cc1"
+      ],
+      "groups": {
+        "R": "*c1ccc(C)cc1"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "CNN=C(C)Cl",
+        "O=Nc1ccccc1"
+      ],
+      "example": "o",
+      "figure": "acs.joc.3c01427 example 1.png",
+      "gold": [
+        "ClC(C)=NNc1ccccc1",
+        "O=Nc1ccccc1"
+      ],
+      "groups": {
+        "R": "*C"
+      },
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "[O-][N+](=NC(=Nc1ccccc1)c1ccccc1)c1ccccc1"
+      ],
+      "example": "o",
+      "figure": "acs.joc.3c01427 example 1.png",
+      "gold": [
+        "CC(=Nc1ccccc1)/N=[N+](\\[O-])c1ccccc1"
+      ],
+      "groups": {
+        "R": "*c1ccccc1"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "ClC(Cc1ccccc1)=NNCc1ccccc1",
+        "O=Nc1ccccc1"
+      ],
+      "example": "p",
+      "figure": "acs.joc.3c01427 example 1.png",
+      "gold": [
+        "ClC(Cc1ccccc1)=NNc1ccccc1",
+        "O=Nc1ccccc1"
+      ],
+      "groups": {
+        "R": "*Cc1ccccc1"
+      },
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "[O-][N+](=NC(=Nc1ccccc1)c1ccccc1)c1ccccc1"
+      ],
+      "example": "p",
+      "figure": "acs.joc.3c01427 example 1.png",
+      "gold": [
+        "[O-]/[N+](=N\\C(Cc1ccccc1)=Nc1ccccc1)c1ccccc1"
+      ],
+      "groups": {
+        "R": "*c1ccccc1"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "CC(=O)NN=C(Cl)C(C)=O",
+        "O=Nc1ccccc1"
+      ],
+      "example": "q",
+      "figure": "acs.joc.3c01427 example 1.png",
+      "gold": [
+        "ClC(C(=O)C)=NNc1ccccc1",
+        "O=Nc1ccccc1"
+      ],
+      "groups": {
+        "R": "*C(C)=O"
+      },
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "[O-][N+](=NC(=Nc1ccccc1)c1ccccc1)c1ccccc1"
+      ],
+      "example": "q",
+      "figure": "acs.joc.3c01427 example 1.png",
+      "gold": [
+        "CC(=O)C(=Nc1ccccc1)/N=[N+](\\[O-])c1ccccc1"
+      ],
+      "groups": {
+        "R": "*c1ccccc1"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "[O-]/[N+](=N\\C(=Nc1cccc(Br)c1)c1ccccc1)c1ccccc1"
+      ],
+      "example": "u",
+      "figure": "acs.joc.3c01427 example 2.png",
+      "gold": [
+        "[O-]/[N+](=N\\C(=N/c1cccc(Br)c1)c1ccccc1)c1ccccc1"
+      ],
+      "groups": {
+        "R": "*c1cccc(Br)c1"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "Cc1ccc(N=C(/N=[N+](\\[O-])c2ccccc2)c2ccccc2)cc1"
+      ],
+      "example": "v",
+      "figure": "acs.joc.3c01427 example 2.png",
+      "gold": [
+        "Cc1ccc(/N=C(\\N=[N+](/[O-])c2ccccc2)c2ccccc2)cc1"
+      ],
+      "groups": {
+        "R": "*c1ccc(C)cc1"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "COc1ccc(N=C(/N=[N+](\\[O-])c2ccccc2)c2ccccc2)cc1"
+      ],
+      "example": "w",
+      "figure": "acs.joc.3c01427 example 2.png",
+      "gold": [
+        "COc1ccc(/N=C(\\N=[N+](/[O-])c2ccccc2)c2ccccc2)cc1"
+      ],
+      "groups": {
+        "R": "*c1ccc(OC)cc1"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "COC(=O)c1ccc(N=C(/N=[N+](\\[O-])c2ccccc2)c2ccccc2)cc1"
+      ],
+      "example": "x",
+      "figure": "acs.joc.3c01427 example 2.png",
+      "gold": [
+        "COC(=O)c1ccc(/N=C(\\N=[N+](/[O-])c2ccccc2)c2ccccc2)cc1"
+      ],
+      "groups": {
+        "R": "*c1ccc(C(=O)OC)cc1"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "CCOC(=O)c1ccc(N=C(/N=[N+](\\[O-])c2ccccc2)c2ccccc2)cc1"
+      ],
+      "example": "y",
+      "figure": "acs.joc.3c01427 example 2.png",
+      "gold": [
+        "CCOC(=O)c1ccc(/N=C(\\N=[N+](/[O-])c2ccccc2)c2ccccc2)cc1"
+      ],
+      "groups": {
+        "R": "*c1ccc(C(=O)OCC)cc1"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "C[C@H](C(=O)N1C(=S)SC[C@@H]1Cc1ccccc1)[C@H](O)[Rf]"
+      ],
+      "example": "a",
+      "figure": "acs.orglett.2c03800 example 1.png",
+      "gold": [
+        "Cc1ccc([C@@H](O)[C@H](C)C(=O)N2C(=S)SC[C@@H]2Cc2ccccc2)cc1"
+      ],
+      "groups": {},
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "C[C@@H]1CC(=O)O[C@@H]1[Rf]"
+      ],
+      "example": "a",
+      "figure": "acs.orglett.2c03800 example 1.png",
+      "gold": [
+        "Cc1ccc([C@H]2OC(=O)C[C@H]2C)cc1"
+      ],
+      "groups": {},
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "C[C@H](C(=O)N1C(=S)SC[C@@H]1Cc1ccccc1)[C@H](O)[Rf]"
+      ],
+      "example": "b",
+      "figure": "acs.orglett.2c03800 example 1.png",
+      "gold": [
+        "COc1ccc([C@@H](O)[C@H](C)C(=O)N2C(=S)SC[C@@H]2Cc2ccccc2)cc1"
+      ],
+      "groups": {},
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "C[C@@H]1CC(=O)O[C@@H]1[Rf]"
+      ],
+      "example": "b",
+      "figure": "acs.orglett.2c03800 example 1.png",
+      "gold": [
+        "COc1ccc([C@H]2OC(=O)C[C@H]2C)cc1"
+      ],
+      "groups": {},
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "C[C@H](C(=O)N1C(=S)SC[C@@H]1Cc1ccccc1)[C@H](O)[Rf]"
+      ],
+      "example": "c",
+      "figure": "acs.orglett.2c03800 example 1.png",
+      "gold": [
+        "COc1cc([C@@H](O)[C@H](C)C(=O)N2C(=S)SC[C@@H]2Cc2ccccc2)cc(OC)c1OC"
+      ],
+      "groups": {},
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "C[C@@H]1CC(=O)O[C@@H]1[Rf]"
+      ],
+      "example": "c",
+      "figure": "acs.orglett.2c03800 example 1.png",
+      "gold": [
+        "COc1cc([C@H]2OC(=O)C[C@H]2C)cc(OC)c1OC"
+      ],
+      "groups": {},
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "C[C@H](C(=O)N1C(=S)SC[C@@H]1Cc1ccccc1)[C@H](O)[Rf]"
+      ],
+      "example": "d",
+      "figure": "acs.orglett.2c03800 example 1.png",
+      "gold": [
+        "C[C@H](C(=O)N1C(=S)SC[C@@H]1Cc1ccccc1)[C@H](O)c1ccc(F)cc1"
+      ],
+      "groups": {},
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "C[C@@H]1CC(=O)O[C@@H]1[Rf]"
+      ],
+      "example": "d",
+      "figure": "acs.orglett.2c03800 example 1.png",
+      "gold": [
+        "C[C@@H]1CC(=O)O[C@@H]1c1ccc(F)cc1"
+      ],
+      "groups": {},
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "C[C@H](C(=O)N1C(=S)SC[C@@H]1Cc1ccccc1)[C@H](O)[Rf]"
+      ],
+      "example": "e",
+      "figure": "acs.orglett.2c03800 example 1.png",
+      "gold": [
+        "COc1cc([C@@H](O)[C@H](C)C(=O)N2C(=S)SC[C@@H]2Cc2ccccc2)ccc1F"
+      ],
+      "groups": {},
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "C[C@@H]1CC(=O)O[C@@H]1[Rf]"
+      ],
+      "example": "e",
+      "figure": "acs.orglett.2c03800 example 1.png",
+      "gold": [
+        "COc1cc([C@H]2OC(=O)C[C@H]2C)ccc1F"
+      ],
+      "groups": {},
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "C[C@H](C(=O)N1C(=S)SC[C@@H]1Cc1ccccc1)[C@H](O)[Rf]"
+      ],
+      "example": "f",
+      "figure": "acs.orglett.2c03800 example 1.png",
+      "gold": [
+        "C[C@H](C(=O)N1C(=S)SC[C@@H]1Cc1ccccc1)[C@H](O)c1ccc(Cl)cc1"
+      ],
+      "groups": {},
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "C[C@@H]1CC(=O)O[C@@H]1[Rf]"
+      ],
+      "example": "f",
+      "figure": "acs.orglett.2c03800 example 1.png",
+      "gold": [
+        "C[C@@H]1CC(=O)O[C@@H]1c1ccc(Cl)cc1"
+      ],
+      "groups": {},
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "C[C@H](C(=O)N1C(=S)SC[C@@H]1Cc1ccccc1)[C@H](O)[Rf]"
+      ],
+      "example": "g",
+      "figure": "acs.orglett.2c03800 example 1.png",
+      "gold": [
+        "C[C@H](C(=O)N1C(=S)SC[C@@H]1Cc1ccccc1)[C@H](O)c1ccc2ccccc2c1"
+      ],
+      "groups": {},
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "C[C@@H]1CC(=O)O[C@@H]1[Rf]"
+      ],
+      "example": "g",
+      "figure": "acs.orglett.2c03800 example 1.png",
+      "gold": [
+        "C[C@H]1CC(=O)O[C@@H]1c1ccc2ccccc2c1"
+      ],
+      "groups": {},
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "C[C@H](C(=O)N1C(=S)SC[C@@H]1Cc1ccccc1)[C@H](O)[Rf]"
+      ],
+      "example": "h",
+      "figure": "acs.orglett.2c03800 example 1.png",
+      "gold": [
+        "COc1ccc2cc([C@@H](O)[C@H](C)C(=O)N3C(=S)SC[C@@H]3Cc3ccccc3)ccc2c1"
+      ],
+      "groups": {},
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "C[C@@H]1CC(=O)O[C@@H]1[Rf]"
+      ],
+      "example": "h",
+      "figure": "acs.orglett.2c03800 example 1.png",
+      "gold": [
+        "COc1ccc2cc([C@H]3OC(=O)C[C@@H]3C)ccc2c1"
+      ],
+      "groups": {},
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "C[C@H](C(=O)N1C(=S)SC[C@@H]1Cc1ccccc1)[C@H](O)[Rf]"
+      ],
+      "example": "i",
+      "figure": "acs.orglett.2c03800 example 1.png",
+      "gold": [
+        "C[C@H](C(=O)N1C(=S)SC[C@@H]1Cc1ccccc1)[C@H](O)c1cccs1"
+      ],
+      "groups": {},
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "C[C@@H]1CC(=O)O[C@@H]1[Rf]"
+      ],
+      "example": "i",
+      "figure": "acs.orglett.2c03800 example 1.png",
+      "gold": [
+        "C[C@@H]1CC(=O)O[C@@H]1c1cccs1"
+      ],
+      "groups": {},
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "C[C@H](C(=O)N1C(=S)SC[C@@H]1Cc1ccccc1)[C@H](O)[Rf]"
+      ],
+      "example": "j",
+      "figure": "acs.orglett.2c03800 example 1.png",
+      "gold": [
+        "C[C@H](C(=O)N1C(=S)SC[C@@H]1Cc1ccccc1)[C@H](O)c1ccco1"
+      ],
+      "groups": {},
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "C[C@@H]1CC(=O)O[C@@H]1[Rf]"
+      ],
+      "example": "j",
+      "figure": "acs.orglett.2c03800 example 1.png",
+      "gold": [
+        "C[C@@H]1CC(=O)O[C@@H]1c1ccco1"
+      ],
+      "groups": {},
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "C[C@H](C(=O)N1C(=S)SC[C@@H]1Cc1ccccc1)[C@H](O)[Rf]"
+      ],
+      "example": "k",
+      "figure": "acs.orglett.2c03800 example 1.png",
+      "gold": [
+        "CCCC[C@@H](O)[C@H](C)C(=O)N2C(=S)SC[C@@H]2Cc2ccccc2"
+      ],
+      "groups": {},
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "C[C@@H]1CC(=O)O[C@@H]1[Rf]"
+      ],
+      "example": "k",
+      "figure": "acs.orglett.2c03800 example 1.png",
+      "gold": [
+        "CCCC[C@H]2OC(=O)C[C@H]2C"
+      ],
+      "groups": {},
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "C[C@H](C(=O)N1C(=S)SC[C@@H]1Cc1ccccc1)[C@H](O)[Rf]"
+      ],
+      "example": "l",
+      "figure": "acs.orglett.2c03800 example 1.png",
+      "gold": [
+        "CCCCC[C@@H](O)[C@H](C)C(=O)N2C(=S)SC[C@@H]2Cc2ccccc2"
+      ],
+      "groups": {},
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "C[C@@H]1CC(=O)O[C@@H]1[Rf]"
+      ],
+      "example": "l",
+      "figure": "acs.orglett.2c03800 example 1.png",
+      "gold": [
+        "CCCCC[C@H]2OC(=O)C[C@H]2C"
+      ],
+      "groups": {},
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "C[C@H](C(=O)N1C(=S)SC[C@@H]1Cc1ccccc1)[C@H](O)[Rf]"
+      ],
+      "example": "m",
+      "figure": "acs.orglett.2c03800 example 1.png",
+      "gold": [
+        "CCCCCCC[C@@H](O)[C@H](C)C(=O)N2C(=S)SC[C@@H]2Cc2ccccc2"
+      ],
+      "groups": {},
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "C[C@@H]1CC(=O)O[C@@H]1[Rf]"
+      ],
+      "example": "m",
+      "figure": "acs.orglett.2c03800 example 1.png",
+      "gold": [
+        "CCCCCCC[C@H]2OC(=O)C[C@H]2C"
+      ],
+      "groups": {},
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "C[C@H](C(=O)N1C(=S)SC[C@@H]1Cc1ccccc1)[C@H](O)[Rf]"
+      ],
+      "example": "n",
+      "figure": "acs.orglett.2c03800 example 1.png",
+      "gold": [
+        "CC(C)c1ccc([C@@H](O)[C@H](C)C(=O)N2C(=S)SC[C@@H]2Cc2ccccc2)cc1"
+      ],
+      "groups": {},
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "C[C@@H]1CC(=O)O[C@@H]1[Rf]"
+      ],
+      "example": "n",
+      "figure": "acs.orglett.2c03800 example 1.png",
+      "gold": [
+        "CC(C)c1ccc([C@H]2OC(=O)C[C@H]2C)cc1"
+      ],
+      "groups": {},
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "C[C@H](C(=O)N1C(=S)SC[C@@H]1Cc1ccccc1)[C@H](O)[Rf]"
+      ],
+      "example": "o",
+      "figure": "acs.orglett.2c03800 example 1.png",
+      "gold": [
+        "CC(C)Cc1ccc([C@@H](O)[C@H](C)C(=O)N2C(=S)SC[C@@H]2Cc2ccccc2)cc1"
+      ],
+      "groups": {},
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "C[C@@H]1CC(=O)O[C@@H]1[Rf]"
+      ],
+      "example": "o",
+      "figure": "acs.orglett.2c03800 example 1.png",
+      "gold": [
+        "CC(C)Cc1ccc([C@H]2OC(=O)C[C@H]2C)cc1"
+      ],
+      "groups": {},
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "C[C@H](C(=O)N1C(=S)SC[C@@H]1Cc1ccccc1)[C@H](O)[Rf]"
+      ],
+      "example": "p",
+      "figure": "acs.orglett.2c03800 example 1.png",
+      "gold": [
+        "C[C@H](C(=O)N1C(=S)SC[C@@H]1Cc1ccccc1)[C@H](O)c1ccc(F)c(F)c1"
+      ],
+      "groups": {},
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "C[C@@H]1CC(=O)O[C@@H]1[Rf]"
+      ],
+      "example": "p",
+      "figure": "acs.orglett.2c03800 example 1.png",
+      "gold": [
+        "C[C@@H]1CC(=O)O[C@@H]1c1ccc(F)c(F)c1"
+      ],
+      "groups": {},
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "C[C@H](C(=O)N1C(=S)SC[C@@H]1Cc1ccccc1)[C@H](O)[Rf]"
+      ],
+      "example": "q",
+      "figure": "acs.orglett.2c03800 example 1.png",
+      "gold": [
+        "C[C@H](C(=O)N1C(=S)SC[C@@H]1Cc1ccccc1)[C@H](O)c1cc(F)cc(F)c1"
+      ],
+      "groups": {},
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "C[C@@H]1CC(=O)O[C@@H]1[Rf]"
+      ],
+      "example": "q",
+      "figure": "acs.orglett.2c03800 example 1.png",
+      "gold": [
+        "C[C@@H]1CC(=O)O[C@@H]1c1cc(F)cc(F)c1"
+      ],
+      "groups": {},
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "C[C@H](C(=O)N1C(=S)SC[C@@H]1Cc1ccccc1)[C@H](O)[Rf]"
+      ],
+      "example": "r",
+      "figure": "acs.orglett.2c03800 example 1.png",
+      "gold": [
+        "C[C@H](C(=O)N1C(=S)SC[C@@H]1Cc1ccccc1)[C@H](O)c1ccc([N+](=O)[O-])cc1"
+      ],
+      "groups": {},
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "C[C@@H]1CC(=O)O[C@@H]1[Rf]"
+      ],
+      "example": "r",
+      "figure": "acs.orglett.2c03800 example 1.png",
+      "gold": [
+        "C[C@@H]1CC(=O)O[C@@H]1c1ccc([N+](=O)[O-])cc1"
+      ],
+      "groups": {},
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "C[C@H](C(=O)N1C(=S)SC[C@@H]1Cc1ccccc1)[C@H](O)[Rf]"
+      ],
+      "example": "s",
+      "figure": "acs.orglett.2c03800 example 1.png",
+      "gold": [
+        "C[C@H](C(=O)N1C(=S)SC[C@@H]1Cc1ccccc1)[C@H](O)c1ccc(C#N)cc1"
+      ],
+      "groups": {},
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "C[C@@H]1CC(=O)O[C@@H]1[Rf]"
+      ],
+      "example": "s",
+      "figure": "acs.orglett.2c03800 example 1.png",
+      "gold": [
+        "C[C@@H]1CC(=O)O[C@@H]1c1ccc(C#N)cc1"
+      ],
+      "groups": {},
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "C[C@H](C(=O)N1C(=S)SC[C@@H]1Cc1ccccc1)[C@H](O)[Rf]"
+      ],
+      "example": "t",
+      "figure": "acs.orglett.2c03800 example 1.png",
+      "gold": [
+        "COc1ccc([C@@H](O)[C@H](C)C(=O)N2C(=S)SC[C@@H]2Cc2ccccc2)cc1[N+](=O)[O-]"
+      ],
+      "groups": {},
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "C[C@@H]1CC(=O)O[C@@H]1[Rf]"
+      ],
+      "example": "t",
+      "figure": "acs.orglett.2c03800 example 1.png",
+      "gold": [
+        "COc1ccc([C@H]2OC(=O)C[C@H]2C)cc1[N+](=O)[O-]"
+      ],
+      "groups": {},
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "C.C.Cc1ccc(S(=O)(=O)N(C#Cc2ccccc2)S(=O)(=O)c2ccc(C)cc2)cc1"
+      ],
+      "example": "a",
+      "figure": "acs.orglett.2c03811 example 1.png",
+      "gold": [
+        "Cc1ccc(S(=O)(=O)N(C)C#Cc2ccccc2)cc1"
+      ],
+      "groups": {
+        "R1": "*c1ccccc1",
+        "R2": "*S(=O)(=O)c1ccc(C)cc1.C",
+        "R3": "*S(=O)(=O)c1ccc(C)cc1.C"
+      },
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "C.C.Cc1ccc(S(=O)(=O)N(c2nc(C)oc2-c2ccccc2)S(=O)(=O)c2ccc(C)cc2)cc1"
+      ],
+      "example": "a",
+      "figure": "acs.orglett.2c03811 example 1.png",
+      "gold": [
+        "Cc1ccc(S(=O)(=O)N(C)c2nc(C)oc2-c2ccccc2)cc1"
+      ],
+      "groups": {
+        "R2": "*S(=O)(=O)c1ccc(C)cc1.C",
+        "R3": "*S(=O)(=O)c1ccc(C)cc1.C",
+        "R7": "*c1ccccc1"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "C.C.Cc1ccc(S(=O)(=O)N(C#Cc2ccc3sccc3c2)S(=O)(=O)c2ccc(C)cc2)cc1"
+      ],
+      "example": "aa",
+      "figure": "acs.orglett.2c03811 example 1.png",
+      "gold": [
+        "Cc1ccc(S(=O)(=O)N(C)C#Cc2ccc3sccc3c2)cc1"
+      ],
+      "groups": {
+        "R1": "*c1ccc2sccc2c1",
+        "R2": "*S(=O)(=O)c1ccc(C)cc1.C",
+        "R3": "*S(=O)(=O)c1ccc(C)cc1.C"
+      },
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "C.C.Cc1ccc(S(=O)(=O)N(c2nc(C)oc2-c2ccc3sccc3c2)S(=O)(=O)c2ccc(C)cc2)cc1"
+      ],
+      "example": "aa",
+      "figure": "acs.orglett.2c03811 example 1.png",
+      "gold": [
+        "Cc1ccc(S(=O)(=O)N(C)c2nc(C)oc2-c2ccc3sccc3c2)cc1"
+      ],
+      "groups": {
+        "R2": "*S(=O)(=O)c1ccc(C)cc1.C",
+        "R3": "*S(=O)(=O)c1ccc(C)cc1.C",
+        "R7": "*c1ccc2sccc2c1"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "C.C.Cc1ccc(S(=O)(=O)N(C#Cc2ccc3occc3c2)S(=O)(=O)c2ccc(C)cc2)cc1"
+      ],
+      "example": "ab",
+      "figure": "acs.orglett.2c03811 example 1.png",
+      "gold": [
+        "Cc1ccc(S(=O)(=O)N(C)C#Cc2ccc3occc3c2)cc1"
+      ],
+      "groups": {
+        "R1": "*c1ccc2occc2c1",
+        "R2": "*S(=O)(=O)c1ccc(C)cc1.C",
+        "R3": "*S(=O)(=O)c1ccc(C)cc1.C"
+      },
+      "reason": "a0 reactants mismatch"
+    },
+    {
+      "assembled": [
+        "C.C.Cc1ccc(S(=O)(=O)N(c2nc(C)oc2-c2ccc3occc3c2)S(=O)(=O)c2ccc(C)cc2)cc1"
+      ],
+      "example": "ab",
+      "figure": "acs.orglett.2c03811 example 1.png",
+      "gold": [
+        "Cc1ccc(S(=O)(=O)N(C)c2nc(C)oc2-c2ccc3occc3c2)cc1"
+      ],
+      "groups": {
+        "R2": "*S(=O)(=O)c1ccc(C)cc1.C",
+        "R3": "*S(=O)(=O)c1ccc(C)cc1.C",
+        "R7": "*c1ccc2occc2c1"
+      },
+      "reason": "a0 products mismatch"
+    },
+    {
+      "assembled": [
+        "C.C.Cc1ccc(S(=O)(=O)N(C#Cc2ccc(C=O)cc2)S(=O)(=O)c2ccc(C)cc2)cc1"
+      ],
+      "example": "ac",
+      "figure": "acs.orglett.2c03811 example 1.png",
+      "gold": [
+        "Cc1ccc(S(=O)(=O)N(C)C#Cc2ccc(C=O)cc2)cc1"
+      ],
+      "groups": {
+        "R1": "*c1ccc(C=O)cc1",
+        "R2": "*S(=O)(=O)c1ccc(C)cc1.C",
+        "R3": "*S(=O)(=O)c1ccc(C)cc1.C"
+      },
+      "reason": "a0 reactants mismatch"
+    }
+  ],
+  "generatedAt": "2026-12-04T06:40:15.364337Z",
+  "method": "gold template + substituents reverse-assigned from the annotated structures, expanded by skills/chemdata/scripts/rgroup.py; no model involved",
+  "metricDefinitions": {
+    "A0": "per-side tool mechanics: derive substituents from the same side, expand, compare; the pure tool ceiling",
+    "A1": "label transfer: reactant-derived substituents assembled onto the product template",
+    "A2": "end-to-end reference: both sides derived (reactant preferred), whole reaction compared"
+  },
+  "perFigure": {
+    "10.1002:anie.202313578 example 1.png": {
+      "examples": 6,
+      "stratum": "ambiguous_multi"
+    },
+    "10.1002:anie.202314701 example 1.png": {
+      "examples": 24,
+      "stratum": "ambiguous_multi"
+    },
+    "acs.joc.2c00176 example 1.png": {
+      "examples": 24,
+      "stratum": "single"
+    },
+    "acs.joc.2c00176 example 2.png": {
+      "examples": 8,
+      "stratum": "single"
+    },
+    "acs.joc.2c02738 example 1.png": {
+      "examples": 11,
+      "stratum": "single"
+    },
+    "acs.joc.2c02738 example 2.png": {
+      "examples": 11,
+      "stratum": "single"
+    },
+    "acs.joc.2c02738 example 3.png": {
+      "examples": 11,
+      "stratum": "single"
+    },
+    "acs.joc.3c00062 example 1.png": {
+      "examples": 13,
+      "stratum": "single"
+    },
+    "acs.joc.3c00062 example 2.png": {
+      "examples": 13,
+      "stratum": "single"
+    },
+    "acs.joc.3c00062 example 3.png": {
+      "examples": 12,
+      "stratum": "fixed"
+    },
+    "acs.joc.3c00067 example 1.png": {
+      "examples": 15,
+      "stratum": "single"
+    },
+    "acs.joc.3c00534 example 1.png": {
+      "examples": 9,
+      "stratum": "single"
+    },
+    "acs.joc.3c00690 example 1.png": {
+      "examples": 20,
+      "stratum": "ambiguous_multi"
+    },
+    "acs.joc.3c00760 example 1.png": {
+      "examples": 20,
+      "stratum": "single"
+    },
+    "acs.joc.3c00760 example 2.png": {
+      "examples": 3,
+      "stratum": "ambiguous_multi"
+    },
+    "acs.joc.3c00766 example 1.png": {
+      "examples": 20,
+      "stratum": "single"
+    },
+    "acs.joc.3c00972 example 1.png": {
+      "examples": 12,
+      "stratum": "ambiguous_multi"
+    },
+    "acs.joc.3c00976 example 1.png": {
+      "examples": 16,
+      "stratum": "single"
+    },
+    "acs.joc.3c00999 example 1.png": {
+      "examples": 8,
+      "stratum": "single"
+    },
+    "acs.joc.3c01171 example 1.png": {
+      "examples": 12,
+      "stratum": "single"
+    },
+    "acs.joc.3c01171 example 2.png": {
+      "examples": 8,
+      "stratum": "ambiguous_multi"
+    },
+    "acs.joc.3c01355 example 1.png": {
+      "examples": 24,
+      "stratum": "ambiguous_multi"
+    },
+    "acs.joc.3c01427 example 1.png": {
+      "examples": 17,
+      "stratum": "ambiguous_multi"
+    },
+    "acs.joc.3c01427 example 2.png": {
+      "examples": 8,
+      "stratum": "single"
+    },
+    "acs.orglett.2c02717 example 1.png": {
+      "examples": 12,
+      "stratum": "single"
+    },
+    "acs.orglett.2c03619 example 1.png": {
+      "examples": 16,
+      "stratum": "single"
+    },
+    "acs.orglett.2c03765 example 1.png": {
+      "examples": 18,
+      "stratum": "single"
+    },
+    "acs.orglett.2c03800 example 1.png": {
+      "examples": 20,
+      "stratum": "fixed"
+    },
+    "acs.orglett.2c03811 example 1.png": {
+      "examples": 33,
+      "stratum": "ambiguous_multi"
+    },
+    "acs.orglett.2c03900 example 1.png": {
+      "examples": 13,
+      "stratum": "single"
+    },
+    "acs.orglett.3c01437 example 1.png": {
+      "examples": 16,
+      "stratum": "single"
+    },
+    "acs.orglett.3c01437 example 2.png": {
+      "examples": 9,
+      "stratum": "ambiguous_multi"
+    },
+    "ajoc.202200383 example 1.png": {
+      "examples": 33,
+      "stratum": "ambiguous_multi"
+    },
+    "ajoc.202200438 example 1.png": {
+      "examples": 12,
+      "stratum": "single"
+    },
+    "ajoc.202200438 example 2.png": {
+      "examples": 23,
+      "stratum": "ambiguous_multi"
+    },
+    "ajoc.202200438 example 3.png": {
+      "examples": 14,
+      "stratum": "ambiguous_multi"
+    },
+    "ajoc.202200438 example 4.png": {
+      "examples": 12,
+      "stratum": "ambiguous_multi"
+    },
+    "ajoc.202200486 example 1.png": {
+      "examples": 9,
+      "stratum": "single"
+    },
+    "ajoc.202200486 example 2.png": {
+      "examples": 6,
+      "stratum": "single"
+    },
+    "ajoc.202200488 example 1.png": {
+      "examples": 16,
+      "stratum": "single"
+    },
+    "ajoc.202200488 example 2.png": {
+      "examples": 8,
+      "stratum": "single"
+    },
+    "ajoc.202200524 example 1.png": {
+      "examples": 26,
+      "stratum": "ambiguous_multi"
+    },
+    "ajoc.202200531 example 1.png": {
+      "examples": 15,
+      "stratum": "ambiguous_multi"
+    },
+    "ajoc.202200550 example 1.png": {
+      "examples": 18,
+      "stratum": "ambiguous_multi"
+    },
+    "ajoc.202200550 example 2.png": {
+      "examples": 8,
+      "stratum": "fixed"
+    },
+    "ajoc.202200603 example 1.png": {
+      "examples": 6,
+      "stratum": "single"
+    },
+    "ajoc.202200622 example 1.png": {
+      "examples": 4,
+      "stratum": "single"
+    },
+    "ajoc.202200622 example 2.png": {
+      "examples": 4,
+      "stratum": "single"
+    },
+    "ajoc.202200622 example 3.png": {
+      "examples": 4,
+      "stratum": "single"
+    },
+    "ajoc.202300258 example 1.png": {
+      "examples": 4,
+      "stratum": "single"
+    },
+    "ajoc.202300258 example 2.png": {
+      "examples": 6,
+      "stratum": "single"
+    },
+    "ajoc.202300261 example 1.png": {
+      "examples": 8,
+      "stratum": "single"
+    },
+    "ajoc.202300333 example 1.png": {
+      "examples": 15,
+      "stratum": "single"
+    },
+    "ajoc.202300436 example 1.png": {
+      "examples": 14,
+      "stratum": "single"
+    },
+    "ajoc.202300436 example 2.png": {
+      "examples": 14,
+      "stratum": "ambiguous_multi"
+    },
+    "ajoc.202300468 example 1.png": {
+      "examples": 15,
+      "stratum": "ambiguous_multi"
+    },
+    "anie.202313838 example 1.png": {
+      "examples": 12,
+      "stratum": "single"
+    },
+    "ejoc.202300506 example 1.png": {
+      "examples": 6,
+      "stratum": "single"
+    },
+    "ejoc.202300531 example 1.png": {
+      "examples": 7,
+      "stratum": "single"
+    },
+    "ejoc.202300531 example 2.png": {
+      "examples": 15,
+      "stratum": "ambiguous_multi"
+    },
+    "ejoc.202300535 example 1.png": {
+      "examples": 14,
+      "stratum": "ambiguous_multi"
+    },
+    "ejoc.202300573 example 1.png": {
+      "examples": 14,
+      "stratum": "single"
+    },
+    "ejoc.202300707 example 1.png": {
+      "examples": 9,
+      "stratum": "single"
+    },
+    "ejoc.202300707 example 2.png": {
+      "examples": 14,
+      "stratum": "single"
+    },
+    "ejoc.202300733 example 1.png": {
+      "examples": 12,
+      "stratum": "single"
+    },
+    "ejoc.202300733 example 2.png": {
+      "examples": 20,
+      "stratum": "single"
+    },
+    "ejoc.202300733 example 3.png": {
+      "examples": 18,
+      "stratum": "ambiguous_multi"
+    },
+    "ejoc.202300733 example 4.png": {
+      "examples": 16,
+      "stratum": "single"
+    },
+    "ejoc.202300733 example 5.png": {
+      "examples": 8,
+      "stratum": "single"
+    },
+    "ejoc.202300733 example 6.png": {
+      "examples": 8,
+      "stratum": "single"
+    },
+    "ejoc202300802 example 1.png": {
+      "examples": 15,
+      "stratum": "single"
+    },
+    "ejoc202300810 example 1.png": {
+      "examples": 13,
+      "stratum": "single"
+    },
+    "ejoc202300810 example 2.png": {
+      "examples": 7,
+      "stratum": "single"
+    },
+    "ejoc202300810 example 3.png": {
+      "examples": 9,
+      "stratum": "ambiguous_multi"
+    },
+    "ejoc202300829 example 1.png": {
+      "examples": 8,
+      "stratum": "single"
+    },
+    "ejoc202301095 example 1.png": {
+      "examples": 8,
+      "stratum": "labeled_multi"
+    },
+    "ejoc202301095 example 2.png": {
+      "examples": 9,
+      "stratum": "single"
+    },
+    "ejoc202301095 example 3.png": {
+      "examples": 9,
+      "stratum": "ambiguous_multi"
+    }
+  },
+  "rates": {
+    "a0FullExact": 0.6016343207354443,
+    "a0ProductExact": 0.6945863125638406,
+    "a0ReactantExact": 0.7231869254341164,
+    "a1ProductExact": 0.5536261491317671,
+    "a2AssemblyInvalidRate": 0.010214504596527068,
+    "a2FullReactionExact": 0.5965270684371808,
+    "a2ProductExact": 0.6057201225740552
+  },
+  "schema": "chemex.v015.reconstruction-oracle/1",
+  "strata": {
+    "ambiguous_multi": {
+      "a0FullExact": 0.4796747967479675,
+      "a0ProductExact": 0.5311653116531165,
+      "a0ReactantExact": 0.6504065040650406,
+      "a0_attempted": 369,
+      "a0_full_ok": 177,
+      "a0_products_ok": 196,
+      "a0_reactants_ok": 240,
+      "a1ProductExact": 0.3794037940379404,
+      "a1_attempted": 369,
+      "a1_product_ok": 140,
+      "a2ProductExact": 0.45799457994579945,
+      "a2_assembly_invalid": 6,
+      "a2_attempted": 369,
+      "a2_full_ok": 168,
+      "a2_product_ok": 169,
+      "examples": 391,
+      "goldUnresolved": 22
+    },
+    "fixed": {
+      "a0FullExact": 0.0,
+      "a0ProductExact": 0.0,
+      "a0ReactantExact": 0.0,
+      "a0_attempted": 40,
+      "a0_products_ok": 0,
+      "a0_reactants_ok": 0,
+      "a1ProductExact": 0.0,
+      "a1_attempted": 40,
+      "a1_product_ok": 0,
+      "a2ProductExact": 0.0,
+      "a2_attempted": 40,
+      "a2_full_ok": 0,
+      "a2_product_ok": 0,
+      "examples": 40
+    },
+    "labeled_multi": {
+      "a0FullExact": 0.0,
+      "a0ProductExact": 0.0,
+      "a0ReactantExact": 0.0,
+      "a0_attempted": 8,
+      "a0_products_ok": 0,
+      "a0_reactants_ok": 0,
+      "a1ProductExact": 0.0,
+      "a1_attempted": 8,
+      "a1_product_ok": 0,
+      "a2ProductExact": 0.0,
+      "a2_attempted": 8,
+      "a2_full_ok": 0,
+      "a2_product_ok": 0,
+      "examples": 8
+    },
+    "single": {
+      "a0FullExact": 0.7330960854092526,
+      "a0ProductExact": 0.8612099644128114,
+      "a0ReactantExact": 0.8327402135231317,
+      "a0_attempted": 562,
+      "a0_full_ok": 412,
+      "a0_products_ok": 484,
+      "a0_reactants_ok": 468,
+      "a1ProductExact": 0.7153024911032029,
+      "a1_attempted": 562,
+      "a1_product_ok": 402,
+      "a2ProductExact": 0.7544483985765125,
+      "a2_assembly_invalid": 4,
+      "a2_attempted": 562,
+      "a2_full_ok": 416,
+      "a2_product_ok": 424,
+      "examples": 568,
+      "goldUnresolved": 6
+    }
+  },
+  "stratumNotes": {
+    "ambiguous_multi": "two or more dummies share a label; the deterministic tool cannot disambiguate them and the gold annotation is itself partly unresolved",
+    "fixed": "no dummy; only a structure copy is required",
+    "labeled_multi": "several dummies with distinct labels",
+    "single": "every template molecule has at most one dummy"
+  },
+  "totals": {
+    "a0_attempted": 979,
+    "a0_full_ok": 589,
+    "a0_products_ok": 680,
+    "a0_reactants_ok": 708,
+    "a1_attempted": 979,
+    "a1_product_ok": 542,
+    "a2_assembly_invalid": 10,
+    "a2_attempted": 979,
+    "a2_full_ok": 584,
+    "a2_product_ok": 593,
+    "examples": 1007,
+    "goldUnresolved": 28
+  }
+}

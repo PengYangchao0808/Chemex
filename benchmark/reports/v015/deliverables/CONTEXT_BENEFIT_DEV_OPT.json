@@ -1,0 +1,85 @@
+{
+  "design": "Paired D01 (figure image only) vs D04 (full paper PDF) recall on the reactions that are annotated in BOTH the figure gold and the paper's Reaxys reference.",
+  "documentRun": "v015-doc-dev-B02-opt2",
+  "figureRun": "v015-fig-dev-B02-opt2",
+  "generatedAt": "2026-12-04T06:40:02.538854Z",
+  "interpretation": "A positive deltaRecall means the full paper let the agent recover reactions that the figure alone did not; onlyDocumentHits vs onlyFigureHits shows whether the extra context added information or just added noise. Requires identical model/budget/prompt family and the frozen toolset fingerprint of the compared runs.",
+  "papers": {
+    "acs.joc.2c00176.pdf": {
+      "both": 18,
+      "docHits": 27,
+      "figureHits": 18,
+      "figures": [
+        {
+          "docHits": 20,
+          "figure": "acs.joc.2c00176 example 1.png",
+          "figureHits": 18,
+          "linkable": 20
+        },
+        {
+          "docHits": 7,
+          "figure": "acs.joc.2c00176 example 2.png",
+          "figureHits": 0,
+          "linkable": 7
+        }
+      ],
+      "linkable": 27,
+      "onlyDoc": 9,
+      "onlyFigure": 0
+    },
+    "acs.joc.3c01355.pdf": {
+      "both": 17,
+      "docHits": 20,
+      "figureHits": 20,
+      "figures": [
+        {
+          "docHits": 20,
+          "figure": "acs.joc.3c01355 example 1.png",
+          "figureHits": 20,
+          "linkable": 24
+        }
+      ],
+      "linkable": 24,
+      "onlyDoc": 3,
+      "onlyFigure": 3
+    }
+  },
+  "rows": [
+    {
+      "docHits": 20,
+      "figure": "acs.joc.2c00176 example 1.png",
+      "figureHits": 18,
+      "linkable": 20,
+      "paper": "acs.joc.2c00176.pdf"
+    },
+    {
+      "docHits": 7,
+      "figure": "acs.joc.2c00176 example 2.png",
+      "figureHits": 0,
+      "linkable": 7,
+      "paper": "acs.joc.2c00176.pdf"
+    },
+    {
+      "docHits": 20,
+      "figure": "acs.joc.3c01355 example 1.png",
+      "figureHits": 20,
+      "linkable": 24,
+      "paper": "acs.joc.3c01355.pdf"
+    }
+  ],
+  "schema": "chemex.v015.context-benefit/1",
+  "totals": {
+    "bothHits": 35,
+    "bothMissed": 1,
+    "deltaRecall": 0.17647058823529413,
+    "documentArmHits": 47,
+    "documentArmRecall": 0.9215686274509803,
+    "figureArmHits": 38,
+    "figureArmRecall": 0.7450980392156863,
+    "figures": 3,
+    "linkableReactions": 51,
+    "onlyDocumentHits": 12,
+    "onlyFigureHits": 3,
+    "papers": 2
+  }
+}

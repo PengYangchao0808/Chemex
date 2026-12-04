@@ -1,0 +1,221 @@
+{
+  "schema": "chemex.v015.tasks/1",
+  "tasks": [
+    {
+      "inputFiles": [
+        {
+          "dst": "figure.png",
+          "src": "_data/v015/chemeagle/extracted/images/125_image_3_1.png"
+        }
+      ],
+      "meta": {
+        "figureName": "125_image_3_1.png",
+        "gtReactions": 10,
+        "paper": "125_image_3_1.pdf",
+        "split": "dev",
+        "subset": "research"
+      },
+      "prompt": "You are extracting the chemical reactions of ONE reaction scheme / scope figure into machine-readable\nJSON, in the exact format used by the ChemEAGLE benchmark.\n\nThe figure is ./figure.png in the current working directory. Read it with read_image. It may be a\nsingle scheme, a multi-panel scheme, a substrate scope table, or a review-style compilation. It can\ncontain Markush (R-group) structures, compound number labels, reagents/catalysts drawn as structures\nor written above arrows, temperatures, times, yields, dr/ee values.\n\nReturn exactly this JSON shape:\n{\n  \"figureType\": \"single_scheme|multi_panel|scope_table|review_compilation|other\",\n  \"reactions\": [\n    {\n      \"reactants\": [{\"smiles\": \"<SMILES>\", \"label\": \"<printed number or null>\"}],\n      \"products\":  [{\"smiles\": \"<SMILES>\", \"label\": \"<printed number or null>\"}],\n      \"conditions\": [\n        {\"role\": \"reagent|solvent|catalyst|base|temperature|time|yield|dr|ee|other\",\n         \"text\": \"<verbatim printed text>\",\n         \"smiles\": \"<SMILES when the structure is DRAWN in the figure, else null>\",\n         \"label\": \"<printed label of that drawn structure, else null>\"}\n      ]\n    }\n  ],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- One reactions[] entry per distinct transformation shown. When an R-group template is enumerated\n  as several concrete examples, list the concrete example (template row expanded) as its own entry;\n  if an entry can only be written with R-groups, keep [*:1] dummies in that entry.\n- reactants/products: every molecule drawn on that side of the arrow, in reading order. Include the\n  whole substrate even when part of it comes from an R-group table.\n- For a drawn condition structure, put the verbatim text in \"text\" (e.g. \"10 mol% N1\", \"K2CO3\"),\n  the structure SMILES in \"smiles\", and the printed label in \"label\". For written-only conditions\n  (e.g. \"DMSO\", \"60 °C\", \"4 h\", \"99%\") set smiles to null.\n- Put yield in its own conditions entry with role \"yield\" and the verbatim text, e.g. \"82%\".\n- Do not merge two separate arrows into one reaction and do not invent a product that is not drawn.\n\nRules:\n- Work only inside the current working directory. Do not read, list or search anything outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Every structure must be valid RDKit-parsable SMILES. Markush attachment points are written as\n  [*:1], [*:2], ... in the template (never a bare * in a concrete structure).\n- Never invent structures, numbers, labels or evidence that are not in the documents. If something\n  is unreadable, use null and say so in \"notes\". A wrong confident value is worse than null.\n- Prefer a deterministic tool over hand-written structures when your environment provides one for\n  the operation (template expansion, naming, validation). You remain responsible for the chemistry.\n- Budget: at most 40 tool calls for the whole task; then answer with the best JSON you have.\n",
+      "taskId": "v015-fig-dev-01",
+      "track": "figure"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "figure.png",
+          "src": "_data/v015/chemeagle/extracted/images/152_image_3_1.png"
+        }
+      ],
+      "meta": {
+        "figureName": "152_image_3_1.png",
+        "gtReactions": 13,
+        "paper": "152_image_3_1.pdf",
+        "split": "dev",
+        "subset": "research"
+      },
+      "prompt": "You are extracting the chemical reactions of ONE reaction scheme / scope figure into machine-readable\nJSON, in the exact format used by the ChemEAGLE benchmark.\n\nThe figure is ./figure.png in the current working directory. Read it with read_image. It may be a\nsingle scheme, a multi-panel scheme, a substrate scope table, or a review-style compilation. It can\ncontain Markush (R-group) structures, compound number labels, reagents/catalysts drawn as structures\nor written above arrows, temperatures, times, yields, dr/ee values.\n\nReturn exactly this JSON shape:\n{\n  \"figureType\": \"single_scheme|multi_panel|scope_table|review_compilation|other\",\n  \"reactions\": [\n    {\n      \"reactants\": [{\"smiles\": \"<SMILES>\", \"label\": \"<printed number or null>\"}],\n      \"products\":  [{\"smiles\": \"<SMILES>\", \"label\": \"<printed number or null>\"}],\n      \"conditions\": [\n        {\"role\": \"reagent|solvent|catalyst|base|temperature|time|yield|dr|ee|other\",\n         \"text\": \"<verbatim printed text>\",\n         \"smiles\": \"<SMILES when the structure is DRAWN in the figure, else null>\",\n         \"label\": \"<printed label of that drawn structure, else null>\"}\n      ]\n    }\n  ],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- One reactions[] entry per distinct transformation shown. When an R-group template is enumerated\n  as several concrete examples, list the concrete example (template row expanded) as its own entry;\n  if an entry can only be written with R-groups, keep [*:1] dummies in that entry.\n- reactants/products: every molecule drawn on that side of the arrow, in reading order. Include the\n  whole substrate even when part of it comes from an R-group table.\n- For a drawn condition structure, put the verbatim text in \"text\" (e.g. \"10 mol% N1\", \"K2CO3\"),\n  the structure SMILES in \"smiles\", and the printed label in \"label\". For written-only conditions\n  (e.g. \"DMSO\", \"60 °C\", \"4 h\", \"99%\") set smiles to null.\n- Put yield in its own conditions entry with role \"yield\" and the verbatim text, e.g. \"82%\".\n- Do not merge two separate arrows into one reaction and do not invent a product that is not drawn.\n\nRules:\n- Work only inside the current working directory. Do not read, list or search anything outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Every structure must be valid RDKit-parsable SMILES. Markush attachment points are written as\n  [*:1], [*:2], ... in the template (never a bare * in a concrete structure).\n- Never invent structures, numbers, labels or evidence that are not in the documents. If something\n  is unreadable, use null and say so in \"notes\". A wrong confident value is worse than null.\n- Prefer a deterministic tool over hand-written structures when your environment provides one for\n  the operation (template expansion, naming, validation). You remain responsible for the chemistry.\n- Budget: at most 40 tool calls for the whole task; then answer with the best JSON you have.\n",
+      "taskId": "v015-fig-dev-02",
+      "track": "figure"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "figure.png",
+          "src": "_data/v015/chemeagle/extracted/images/CHEM02_01.png"
+        }
+      ],
+      "meta": {
+        "figureName": "CHEM02_01.png",
+        "gtReactions": 7,
+        "paper": "CHEM02_01.pdf",
+        "split": "dev",
+        "subset": "research"
+      },
+      "prompt": "You are extracting the chemical reactions of ONE reaction scheme / scope figure into machine-readable\nJSON, in the exact format used by the ChemEAGLE benchmark.\n\nThe figure is ./figure.png in the current working directory. Read it with read_image. It may be a\nsingle scheme, a multi-panel scheme, a substrate scope table, or a review-style compilation. It can\ncontain Markush (R-group) structures, compound number labels, reagents/catalysts drawn as structures\nor written above arrows, temperatures, times, yields, dr/ee values.\n\nReturn exactly this JSON shape:\n{\n  \"figureType\": \"single_scheme|multi_panel|scope_table|review_compilation|other\",\n  \"reactions\": [\n    {\n      \"reactants\": [{\"smiles\": \"<SMILES>\", \"label\": \"<printed number or null>\"}],\n      \"products\":  [{\"smiles\": \"<SMILES>\", \"label\": \"<printed number or null>\"}],\n      \"conditions\": [\n        {\"role\": \"reagent|solvent|catalyst|base|temperature|time|yield|dr|ee|other\",\n         \"text\": \"<verbatim printed text>\",\n         \"smiles\": \"<SMILES when the structure is DRAWN in the figure, else null>\",\n         \"label\": \"<printed label of that drawn structure, else null>\"}\n      ]\n    }\n  ],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- One reactions[] entry per distinct transformation shown. When an R-group template is enumerated\n  as several concrete examples, list the concrete example (template row expanded) as its own entry;\n  if an entry can only be written with R-groups, keep [*:1] dummies in that entry.\n- reactants/products: every molecule drawn on that side of the arrow, in reading order. Include the\n  whole substrate even when part of it comes from an R-group table.\n- For a drawn condition structure, put the verbatim text in \"text\" (e.g. \"10 mol% N1\", \"K2CO3\"),\n  the structure SMILES in \"smiles\", and the printed label in \"label\". For written-only conditions\n  (e.g. \"DMSO\", \"60 °C\", \"4 h\", \"99%\") set smiles to null.\n- Put yield in its own conditions entry with role \"yield\" and the verbatim text, e.g. \"82%\".\n- Do not merge two separate arrows into one reaction and do not invent a product that is not drawn.\n\nRules:\n- Work only inside the current working directory. Do not read, list or search anything outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Every structure must be valid RDKit-parsable SMILES. Markush attachment points are written as\n  [*:1], [*:2], ... in the template (never a bare * in a concrete structure).\n- Never invent structures, numbers, labels or evidence that are not in the documents. If something\n  is unreadable, use null and say so in \"notes\". A wrong confident value is worse than null.\n- Prefer a deterministic tool over hand-written structures when your environment provides one for\n  the operation (template expansion, naming, validation). You remain responsible for the chemistry.\n- Budget: at most 40 tool calls for the whole task; then answer with the best JSON you have.\n",
+      "taskId": "v015-fig-dev-03",
+      "track": "figure"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "figure.png",
+          "src": "_data/v015/chemeagle/extracted/images/SA01_02.png"
+        }
+      ],
+      "meta": {
+        "figureName": "SA01_02.png",
+        "gtReactions": 7,
+        "paper": "SA01_02.pdf",
+        "split": "dev",
+        "subset": "research"
+      },
+      "prompt": "You are extracting the chemical reactions of ONE reaction scheme / scope figure into machine-readable\nJSON, in the exact format used by the ChemEAGLE benchmark.\n\nThe figure is ./figure.png in the current working directory. Read it with read_image. It may be a\nsingle scheme, a multi-panel scheme, a substrate scope table, or a review-style compilation. It can\ncontain Markush (R-group) structures, compound number labels, reagents/catalysts drawn as structures\nor written above arrows, temperatures, times, yields, dr/ee values.\n\nReturn exactly this JSON shape:\n{\n  \"figureType\": \"single_scheme|multi_panel|scope_table|review_compilation|other\",\n  \"reactions\": [\n    {\n      \"reactants\": [{\"smiles\": \"<SMILES>\", \"label\": \"<printed number or null>\"}],\n      \"products\":  [{\"smiles\": \"<SMILES>\", \"label\": \"<printed number or null>\"}],\n      \"conditions\": [\n        {\"role\": \"reagent|solvent|catalyst|base|temperature|time|yield|dr|ee|other\",\n         \"text\": \"<verbatim printed text>\",\n         \"smiles\": \"<SMILES when the structure is DRAWN in the figure, else null>\",\n         \"label\": \"<printed label of that drawn structure, else null>\"}\n      ]\n    }\n  ],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- One reactions[] entry per distinct transformation shown. When an R-group template is enumerated\n  as several concrete examples, list the concrete example (template row expanded) as its own entry;\n  if an entry can only be written with R-groups, keep [*:1] dummies in that entry.\n- reactants/products: every molecule drawn on that side of the arrow, in reading order. Include the\n  whole substrate even when part of it comes from an R-group table.\n- For a drawn condition structure, put the verbatim text in \"text\" (e.g. \"10 mol% N1\", \"K2CO3\"),\n  the structure SMILES in \"smiles\", and the printed label in \"label\". For written-only conditions\n  (e.g. \"DMSO\", \"60 °C\", \"4 h\", \"99%\") set smiles to null.\n- Put yield in its own conditions entry with role \"yield\" and the verbatim text, e.g. \"82%\".\n- Do not merge two separate arrows into one reaction and do not invent a product that is not drawn.\n\nRules:\n- Work only inside the current working directory. Do not read, list or search anything outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Every structure must be valid RDKit-parsable SMILES. Markush attachment points are written as\n  [*:1], [*:2], ... in the template (never a bare * in a concrete structure).\n- Never invent structures, numbers, labels or evidence that are not in the documents. If something\n  is unreadable, use null and say so in \"notes\". A wrong confident value is worse than null.\n- Prefer a deterministic tool over hand-written structures when your environment provides one for\n  the operation (template expansion, naming, validation). You remain responsible for the chemistry.\n- Budget: at most 40 tool calls for the whole task; then answer with the best JSON you have.\n",
+      "taskId": "v015-fig-dev-04",
+      "track": "figure"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "figure.png",
+          "src": "_data/v015/chemeagle/extracted/images/147.jpg"
+        }
+      ],
+      "meta": {
+        "figureName": "147.jpg",
+        "gtReactions": 4,
+        "paper": "147.pdf",
+        "split": "dev",
+        "subset": "review"
+      },
+      "prompt": "You are extracting the chemical reactions of ONE reaction scheme / scope figure into machine-readable\nJSON, in the exact format used by the ChemEAGLE benchmark.\n\nThe figure is ./figure.png in the current working directory. Read it with read_image. It may be a\nsingle scheme, a multi-panel scheme, a substrate scope table, or a review-style compilation. It can\ncontain Markush (R-group) structures, compound number labels, reagents/catalysts drawn as structures\nor written above arrows, temperatures, times, yields, dr/ee values.\n\nReturn exactly this JSON shape:\n{\n  \"figureType\": \"single_scheme|multi_panel|scope_table|review_compilation|other\",\n  \"reactions\": [\n    {\n      \"reactants\": [{\"smiles\": \"<SMILES>\", \"label\": \"<printed number or null>\"}],\n      \"products\":  [{\"smiles\": \"<SMILES>\", \"label\": \"<printed number or null>\"}],\n      \"conditions\": [\n        {\"role\": \"reagent|solvent|catalyst|base|temperature|time|yield|dr|ee|other\",\n         \"text\": \"<verbatim printed text>\",\n         \"smiles\": \"<SMILES when the structure is DRAWN in the figure, else null>\",\n         \"label\": \"<printed label of that drawn structure, else null>\"}\n      ]\n    }\n  ],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- One reactions[] entry per distinct transformation shown. When an R-group template is enumerated\n  as several concrete examples, list the concrete example (template row expanded) as its own entry;\n  if an entry can only be written with R-groups, keep [*:1] dummies in that entry.\n- reactants/products: every molecule drawn on that side of the arrow, in reading order. Include the\n  whole substrate even when part of it comes from an R-group table.\n- For a drawn condition structure, put the verbatim text in \"text\" (e.g. \"10 mol% N1\", \"K2CO3\"),\n  the structure SMILES in \"smiles\", and the printed label in \"label\". For written-only conditions\n  (e.g. \"DMSO\", \"60 °C\", \"4 h\", \"99%\") set smiles to null.\n- Put yield in its own conditions entry with role \"yield\" and the verbatim text, e.g. \"82%\".\n- Do not merge two separate arrows into one reaction and do not invent a product that is not drawn.\n\nRules:\n- Work only inside the current working directory. Do not read, list or search anything outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Every structure must be valid RDKit-parsable SMILES. Markush attachment points are written as\n  [*:1], [*:2], ... in the template (never a bare * in a concrete structure).\n- Never invent structures, numbers, labels or evidence that are not in the documents. If something\n  is unreadable, use null and say so in \"notes\". A wrong confident value is worse than null.\n- Prefer a deterministic tool over hand-written structures when your environment provides one for\n  the operation (template expansion, naming, validation). You remain responsible for the chemistry.\n- Budget: at most 40 tool calls for the whole task; then answer with the best JSON you have.\n",
+      "taskId": "v015-fig-dev-05",
+      "track": "figure"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "figure.png",
+          "src": "_data/v015/chemeagle/extracted/images/206.jpg"
+        }
+      ],
+      "meta": {
+        "figureName": "206.jpg",
+        "gtReactions": 7,
+        "paper": "206.pdf",
+        "split": "dev",
+        "subset": "review"
+      },
+      "prompt": "You are extracting the chemical reactions of ONE reaction scheme / scope figure into machine-readable\nJSON, in the exact format used by the ChemEAGLE benchmark.\n\nThe figure is ./figure.png in the current working directory. Read it with read_image. It may be a\nsingle scheme, a multi-panel scheme, a substrate scope table, or a review-style compilation. It can\ncontain Markush (R-group) structures, compound number labels, reagents/catalysts drawn as structures\nor written above arrows, temperatures, times, yields, dr/ee values.\n\nReturn exactly this JSON shape:\n{\n  \"figureType\": \"single_scheme|multi_panel|scope_table|review_compilation|other\",\n  \"reactions\": [\n    {\n      \"reactants\": [{\"smiles\": \"<SMILES>\", \"label\": \"<printed number or null>\"}],\n      \"products\":  [{\"smiles\": \"<SMILES>\", \"label\": \"<printed number or null>\"}],\n      \"conditions\": [\n        {\"role\": \"reagent|solvent|catalyst|base|temperature|time|yield|dr|ee|other\",\n         \"text\": \"<verbatim printed text>\",\n         \"smiles\": \"<SMILES when the structure is DRAWN in the figure, else null>\",\n         \"label\": \"<printed label of that drawn structure, else null>\"}\n      ]\n    }\n  ],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- One reactions[] entry per distinct transformation shown. When an R-group template is enumerated\n  as several concrete examples, list the concrete example (template row expanded) as its own entry;\n  if an entry can only be written with R-groups, keep [*:1] dummies in that entry.\n- reactants/products: every molecule drawn on that side of the arrow, in reading order. Include the\n  whole substrate even when part of it comes from an R-group table.\n- For a drawn condition structure, put the verbatim text in \"text\" (e.g. \"10 mol% N1\", \"K2CO3\"),\n  the structure SMILES in \"smiles\", and the printed label in \"label\". For written-only conditions\n  (e.g. \"DMSO\", \"60 °C\", \"4 h\", \"99%\") set smiles to null.\n- Put yield in its own conditions entry with role \"yield\" and the verbatim text, e.g. \"82%\".\n- Do not merge two separate arrows into one reaction and do not invent a product that is not drawn.\n\nRules:\n- Work only inside the current working directory. Do not read, list or search anything outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Every structure must be valid RDKit-parsable SMILES. Markush attachment points are written as\n  [*:1], [*:2], ... in the template (never a bare * in a concrete structure).\n- Never invent structures, numbers, labels or evidence that are not in the documents. If something\n  is unreadable, use null and say so in \"notes\". A wrong confident value is worse than null.\n- Prefer a deterministic tool over hand-written structures when your environment provides one for\n  the operation (template expansion, naming, validation). You remain responsible for the chemistry.\n- Budget: at most 40 tool calls for the whole task; then answer with the best JSON you have.\n",
+      "taskId": "v015-fig-dev-06",
+      "track": "figure"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "figure.png",
+          "src": "_data/v015/chemeagle/extracted/images/289.png"
+        }
+      ],
+      "meta": {
+        "figureName": "289.png",
+        "gtReactions": 4,
+        "paper": "289.pdf",
+        "split": "dev",
+        "subset": "review"
+      },
+      "prompt": "You are extracting the chemical reactions of ONE reaction scheme / scope figure into machine-readable\nJSON, in the exact format used by the ChemEAGLE benchmark.\n\nThe figure is ./figure.png in the current working directory. Read it with read_image. It may be a\nsingle scheme, a multi-panel scheme, a substrate scope table, or a review-style compilation. It can\ncontain Markush (R-group) structures, compound number labels, reagents/catalysts drawn as structures\nor written above arrows, temperatures, times, yields, dr/ee values.\n\nReturn exactly this JSON shape:\n{\n  \"figureType\": \"single_scheme|multi_panel|scope_table|review_compilation|other\",\n  \"reactions\": [\n    {\n      \"reactants\": [{\"smiles\": \"<SMILES>\", \"label\": \"<printed number or null>\"}],\n      \"products\":  [{\"smiles\": \"<SMILES>\", \"label\": \"<printed number or null>\"}],\n      \"conditions\": [\n        {\"role\": \"reagent|solvent|catalyst|base|temperature|time|yield|dr|ee|other\",\n         \"text\": \"<verbatim printed text>\",\n         \"smiles\": \"<SMILES when the structure is DRAWN in the figure, else null>\",\n         \"label\": \"<printed label of that drawn structure, else null>\"}\n      ]\n    }\n  ],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- One reactions[] entry per distinct transformation shown. When an R-group template is enumerated\n  as several concrete examples, list the concrete example (template row expanded) as its own entry;\n  if an entry can only be written with R-groups, keep [*:1] dummies in that entry.\n- reactants/products: every molecule drawn on that side of the arrow, in reading order. Include the\n  whole substrate even when part of it comes from an R-group table.\n- For a drawn condition structure, put the verbatim text in \"text\" (e.g. \"10 mol% N1\", \"K2CO3\"),\n  the structure SMILES in \"smiles\", and the printed label in \"label\". For written-only conditions\n  (e.g. \"DMSO\", \"60 °C\", \"4 h\", \"99%\") set smiles to null.\n- Put yield in its own conditions entry with role \"yield\" and the verbatim text, e.g. \"82%\".\n- Do not merge two separate arrows into one reaction and do not invent a product that is not drawn.\n\nRules:\n- Work only inside the current working directory. Do not read, list or search anything outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Every structure must be valid RDKit-parsable SMILES. Markush attachment points are written as\n  [*:1], [*:2], ... in the template (never a bare * in a concrete structure).\n- Never invent structures, numbers, labels or evidence that are not in the documents. If something\n  is unreadable, use null and say so in \"notes\". A wrong confident value is worse than null.\n- Prefer a deterministic tool over hand-written structures when your environment provides one for\n  the operation (template expansion, naming, validation). You remain responsible for the chemistry.\n- Budget: at most 40 tool calls for the whole task; then answer with the best JSON you have.\n",
+      "taskId": "v015-fig-dev-07",
+      "track": "figure"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "figure.png",
+          "src": "_data/v015/chemeagle/extracted/images/299.jpg"
+        }
+      ],
+      "meta": {
+        "figureName": "299.jpg",
+        "gtReactions": 4,
+        "paper": "299.pdf",
+        "split": "dev",
+        "subset": "review"
+      },
+      "prompt": "You are extracting the chemical reactions of ONE reaction scheme / scope figure into machine-readable\nJSON, in the exact format used by the ChemEAGLE benchmark.\n\nThe figure is ./figure.png in the current working directory. Read it with read_image. It may be a\nsingle scheme, a multi-panel scheme, a substrate scope table, or a review-style compilation. It can\ncontain Markush (R-group) structures, compound number labels, reagents/catalysts drawn as structures\nor written above arrows, temperatures, times, yields, dr/ee values.\n\nReturn exactly this JSON shape:\n{\n  \"figureType\": \"single_scheme|multi_panel|scope_table|review_compilation|other\",\n  \"reactions\": [\n    {\n      \"reactants\": [{\"smiles\": \"<SMILES>\", \"label\": \"<printed number or null>\"}],\n      \"products\":  [{\"smiles\": \"<SMILES>\", \"label\": \"<printed number or null>\"}],\n      \"conditions\": [\n        {\"role\": \"reagent|solvent|catalyst|base|temperature|time|yield|dr|ee|other\",\n         \"text\": \"<verbatim printed text>\",\n         \"smiles\": \"<SMILES when the structure is DRAWN in the figure, else null>\",\n         \"label\": \"<printed label of that drawn structure, else null>\"}\n      ]\n    }\n  ],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- One reactions[] entry per distinct transformation shown. When an R-group template is enumerated\n  as several concrete examples, list the concrete example (template row expanded) as its own entry;\n  if an entry can only be written with R-groups, keep [*:1] dummies in that entry.\n- reactants/products: every molecule drawn on that side of the arrow, in reading order. Include the\n  whole substrate even when part of it comes from an R-group table.\n- For a drawn condition structure, put the verbatim text in \"text\" (e.g. \"10 mol% N1\", \"K2CO3\"),\n  the structure SMILES in \"smiles\", and the printed label in \"label\". For written-only conditions\n  (e.g. \"DMSO\", \"60 °C\", \"4 h\", \"99%\") set smiles to null.\n- Put yield in its own conditions entry with role \"yield\" and the verbatim text, e.g. \"82%\".\n- Do not merge two separate arrows into one reaction and do not invent a product that is not drawn.\n\nRules:\n- Work only inside the current working directory. Do not read, list or search anything outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Every structure must be valid RDKit-parsable SMILES. Markush attachment points are written as\n  [*:1], [*:2], ... in the template (never a bare * in a concrete structure).\n- Never invent structures, numbers, labels or evidence that are not in the documents. If something\n  is unreadable, use null and say so in \"notes\". A wrong confident value is worse than null.\n- Prefer a deterministic tool over hand-written structures when your environment provides one for\n  the operation (template expansion, naming, validation). You remain responsible for the chemistry.\n- Budget: at most 40 tool calls for the whole task; then answer with the best JSON you have.\n",
+      "taskId": "v015-fig-dev-08",
+      "track": "figure"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "figure.png",
+          "src": "_data/v015/chemeagle/extracted/images/acs.joc.2c00176 example 1.png"
+        }
+      ],
+      "meta": {
+        "figureName": "acs.joc.2c00176 example 1.png",
+        "gtReactions": 25,
+        "paper": "acs.joc.2c00176.pdf",
+        "split": "dev",
+        "subset": "openchemie"
+      },
+      "prompt": "You are extracting the chemical reactions of ONE reaction scheme / scope figure into machine-readable\nJSON, in the exact format used by the ChemEAGLE benchmark.\n\nThe figure is ./figure.png in the current working directory. Read it with read_image. It may be a\nsingle scheme, a multi-panel scheme, a substrate scope table, or a review-style compilation. It can\ncontain Markush (R-group) structures, compound number labels, reagents/catalysts drawn as structures\nor written above arrows, temperatures, times, yields, dr/ee values.\n\nReturn exactly this JSON shape:\n{\n  \"figureType\": \"single_scheme|multi_panel|scope_table|review_compilation|other\",\n  \"reactions\": [\n    {\n      \"reactants\": [{\"smiles\": \"<SMILES>\", \"label\": \"<printed number or null>\"}],\n      \"products\":  [{\"smiles\": \"<SMILES>\", \"label\": \"<printed number or null>\"}],\n      \"conditions\": [\n        {\"role\": \"reagent|solvent|catalyst|base|temperature|time|yield|dr|ee|other\",\n         \"text\": \"<verbatim printed text>\",\n         \"smiles\": \"<SMILES when the structure is DRAWN in the figure, else null>\",\n         \"label\": \"<printed label of that drawn structure, else null>\"}\n      ]\n    }\n  ],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- One reactions[] entry per distinct transformation shown. When an R-group template is enumerated\n  as several concrete examples, list the concrete example (template row expanded) as its own entry;\n  if an entry can only be written with R-groups, keep [*:1] dummies in that entry.\n- reactants/products: every molecule drawn on that side of the arrow, in reading order. Include the\n  whole substrate even when part of it comes from an R-group table.\n- For a drawn condition structure, put the verbatim text in \"text\" (e.g. \"10 mol% N1\", \"K2CO3\"),\n  the structure SMILES in \"smiles\", and the printed label in \"label\". For written-only conditions\n  (e.g. \"DMSO\", \"60 °C\", \"4 h\", \"99%\") set smiles to null.\n- Put yield in its own conditions entry with role \"yield\" and the verbatim text, e.g. \"82%\".\n- Do not merge two separate arrows into one reaction and do not invent a product that is not drawn.\n\nRules:\n- Work only inside the current working directory. Do not read, list or search anything outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Every structure must be valid RDKit-parsable SMILES. Markush attachment points are written as\n  [*:1], [*:2], ... in the template (never a bare * in a concrete structure).\n- Never invent structures, numbers, labels or evidence that are not in the documents. If something\n  is unreadable, use null and say so in \"notes\". A wrong confident value is worse than null.\n- Prefer a deterministic tool over hand-written structures when your environment provides one for\n  the operation (template expansion, naming, validation). You remain responsible for the chemistry.\n- Budget: at most 40 tool calls for the whole task; then answer with the best JSON you have.\n",
+      "taskId": "v015-fig-dev-09",
+      "track": "figure"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "figure.png",
+          "src": "_data/v015/chemeagle/extracted/images/acs.joc.2c00176 example 2.png"
+        }
+      ],
+      "meta": {
+        "figureName": "acs.joc.2c00176 example 2.png",
+        "gtReactions": 9,
+        "paper": "acs.joc.2c00176.pdf",
+        "split": "dev",
+        "subset": "openchemie"
+      },
+      "prompt": "You are extracting the chemical reactions of ONE reaction scheme / scope figure into machine-readable\nJSON, in the exact format used by the ChemEAGLE benchmark.\n\nThe figure is ./figure.png in the current working directory. Read it with read_image. It may be a\nsingle scheme, a multi-panel scheme, a substrate scope table, or a review-style compilation. It can\ncontain Markush (R-group) structures, compound number labels, reagents/catalysts drawn as structures\nor written above arrows, temperatures, times, yields, dr/ee values.\n\nReturn exactly this JSON shape:\n{\n  \"figureType\": \"single_scheme|multi_panel|scope_table|review_compilation|other\",\n  \"reactions\": [\n    {\n      \"reactants\": [{\"smiles\": \"<SMILES>\", \"label\": \"<printed number or null>\"}],\n      \"products\":  [{\"smiles\": \"<SMILES>\", \"label\": \"<printed number or null>\"}],\n      \"conditions\": [\n        {\"role\": \"reagent|solvent|catalyst|base|temperature|time|yield|dr|ee|other\",\n         \"text\": \"<verbatim printed text>\",\n         \"smiles\": \"<SMILES when the structure is DRAWN in the figure, else null>\",\n         \"label\": \"<printed label of that drawn structure, else null>\"}\n      ]\n    }\n  ],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- One reactions[] entry per distinct transformation shown. When an R-group template is enumerated\n  as several concrete examples, list the concrete example (template row expanded) as its own entry;\n  if an entry can only be written with R-groups, keep [*:1] dummies in that entry.\n- reactants/products: every molecule drawn on that side of the arrow, in reading order. Include the\n  whole substrate even when part of it comes from an R-group table.\n- For a drawn condition structure, put the verbatim text in \"text\" (e.g. \"10 mol% N1\", \"K2CO3\"),\n  the structure SMILES in \"smiles\", and the printed label in \"label\". For written-only conditions\n  (e.g. \"DMSO\", \"60 °C\", \"4 h\", \"99%\") set smiles to null.\n- Put yield in its own conditions entry with role \"yield\" and the verbatim text, e.g. \"82%\".\n- Do not merge two separate arrows into one reaction and do not invent a product that is not drawn.\n\nRules:\n- Work only inside the current working directory. Do not read, list or search anything outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Every structure must be valid RDKit-parsable SMILES. Markush attachment points are written as\n  [*:1], [*:2], ... in the template (never a bare * in a concrete structure).\n- Never invent structures, numbers, labels or evidence that are not in the documents. If something\n  is unreadable, use null and say so in \"notes\". A wrong confident value is worse than null.\n- Prefer a deterministic tool over hand-written structures when your environment provides one for\n  the operation (template expansion, naming, validation). You remain responsible for the chemistry.\n- Budget: at most 40 tool calls for the whole task; then answer with the best JSON you have.\n",
+      "taskId": "v015-fig-dev-10",
+      "track": "figure"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "figure.png",
+          "src": "_data/v015/chemeagle/extracted/images/acs.joc.2c02738 example 1.png"
+        }
+      ],
+      "meta": {
+        "figureName": "acs.joc.2c02738 example 1.png",
+        "gtReactions": 12,
+        "paper": "acs.joc.2c02738.pdf",
+        "split": "dev",
+        "subset": "openchemie"
+      },
+      "prompt": "You are extracting the chemical reactions of ONE reaction scheme / scope figure into machine-readable\nJSON, in the exact format used by the ChemEAGLE benchmark.\n\nThe figure is ./figure.png in the current working directory. Read it with read_image. It may be a\nsingle scheme, a multi-panel scheme, a substrate scope table, or a review-style compilation. It can\ncontain Markush (R-group) structures, compound number labels, reagents/catalysts drawn as structures\nor written above arrows, temperatures, times, yields, dr/ee values.\n\nReturn exactly this JSON shape:\n{\n  \"figureType\": \"single_scheme|multi_panel|scope_table|review_compilation|other\",\n  \"reactions\": [\n    {\n      \"reactants\": [{\"smiles\": \"<SMILES>\", \"label\": \"<printed number or null>\"}],\n      \"products\":  [{\"smiles\": \"<SMILES>\", \"label\": \"<printed number or null>\"}],\n      \"conditions\": [\n        {\"role\": \"reagent|solvent|catalyst|base|temperature|time|yield|dr|ee|other\",\n         \"text\": \"<verbatim printed text>\",\n         \"smiles\": \"<SMILES when the structure is DRAWN in the figure, else null>\",\n         \"label\": \"<printed label of that drawn structure, else null>\"}\n      ]\n    }\n  ],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- One reactions[] entry per distinct transformation shown. When an R-group template is enumerated\n  as several concrete examples, list the concrete example (template row expanded) as its own entry;\n  if an entry can only be written with R-groups, keep [*:1] dummies in that entry.\n- reactants/products: every molecule drawn on that side of the arrow, in reading order. Include the\n  whole substrate even when part of it comes from an R-group table.\n- For a drawn condition structure, put the verbatim text in \"text\" (e.g. \"10 mol% N1\", \"K2CO3\"),\n  the structure SMILES in \"smiles\", and the printed label in \"label\". For written-only conditions\n  (e.g. \"DMSO\", \"60 °C\", \"4 h\", \"99%\") set smiles to null.\n- Put yield in its own conditions entry with role \"yield\" and the verbatim text, e.g. \"82%\".\n- Do not merge two separate arrows into one reaction and do not invent a product that is not drawn.\n\nRules:\n- Work only inside the current working directory. Do not read, list or search anything outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Every structure must be valid RDKit-parsable SMILES. Markush attachment points are written as\n  [*:1], [*:2], ... in the template (never a bare * in a concrete structure).\n- Never invent structures, numbers, labels or evidence that are not in the documents. If something\n  is unreadable, use null and say so in \"notes\". A wrong confident value is worse than null.\n- Prefer a deterministic tool over hand-written structures when your environment provides one for\n  the operation (template expansion, naming, validation). You remain responsible for the chemistry.\n- Budget: at most 40 tool calls for the whole task; then answer with the best JSON you have.\n",
+      "taskId": "v015-fig-dev-11",
+      "track": "figure"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "figure.png",
+          "src": "_data/v015/chemeagle/extracted/images/acs.joc.3c01355 example 1.png"
+        }
+      ],
+      "meta": {
+        "figureName": "acs.joc.3c01355 example 1.png",
+        "gtReactions": 25,
+        "paper": "acs.joc.3c01355.pdf",
+        "split": "dev",
+        "subset": "openchemie"
+      },
+      "prompt": "You are extracting the chemical reactions of ONE reaction scheme / scope figure into machine-readable\nJSON, in the exact format used by the ChemEAGLE benchmark.\n\nThe figure is ./figure.png in the current working directory. Read it with read_image. It may be a\nsingle scheme, a multi-panel scheme, a substrate scope table, or a review-style compilation. It can\ncontain Markush (R-group) structures, compound number labels, reagents/catalysts drawn as structures\nor written above arrows, temperatures, times, yields, dr/ee values.\n\nReturn exactly this JSON shape:\n{\n  \"figureType\": \"single_scheme|multi_panel|scope_table|review_compilation|other\",\n  \"reactions\": [\n    {\n      \"reactants\": [{\"smiles\": \"<SMILES>\", \"label\": \"<printed number or null>\"}],\n      \"products\":  [{\"smiles\": \"<SMILES>\", \"label\": \"<printed number or null>\"}],\n      \"conditions\": [\n        {\"role\": \"reagent|solvent|catalyst|base|temperature|time|yield|dr|ee|other\",\n         \"text\": \"<verbatim printed text>\",\n         \"smiles\": \"<SMILES when the structure is DRAWN in the figure, else null>\",\n         \"label\": \"<printed label of that drawn structure, else null>\"}\n      ]\n    }\n  ],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- One reactions[] entry per distinct transformation shown. When an R-group template is enumerated\n  as several concrete examples, list the concrete example (template row expanded) as its own entry;\n  if an entry can only be written with R-groups, keep [*:1] dummies in that entry.\n- reactants/products: every molecule drawn on that side of the arrow, in reading order. Include the\n  whole substrate even when part of it comes from an R-group table.\n- For a drawn condition structure, put the verbatim text in \"text\" (e.g. \"10 mol% N1\", \"K2CO3\"),\n  the structure SMILES in \"smiles\", and the printed label in \"label\". For written-only conditions\n  (e.g. \"DMSO\", \"60 °C\", \"4 h\", \"99%\") set smiles to null.\n- Put yield in its own conditions entry with role \"yield\" and the verbatim text, e.g. \"82%\".\n- Do not merge two separate arrows into one reaction and do not invent a product that is not drawn.\n\nRules:\n- Work only inside the current working directory. Do not read, list or search anything outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Every structure must be valid RDKit-parsable SMILES. Markush attachment points are written as\n  [*:1], [*:2], ... in the template (never a bare * in a concrete structure).\n- Never invent structures, numbers, labels or evidence that are not in the documents. If something\n  is unreadable, use null and say so in \"notes\". A wrong confident value is worse than null.\n- Prefer a deterministic tool over hand-written structures when your environment provides one for\n  the operation (template expansion, naming, validation). You remain responsible for the chemistry.\n- Budget: at most 40 tool calls for the whole task; then answer with the best JSON you have.\n",
+      "taskId": "v015-fig-dev-12",
+      "track": "figure"
+    }
+  ]
+}

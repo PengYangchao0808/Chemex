@@ -1,0 +1,848 @@
+{
+  "blockers": [],
+  "checkCount": 42,
+  "checks": [
+    {
+      "detail": {
+        "documentLevelPapers": 19,
+        "documentLevelReaxysReactions": 2149,
+        "figureLevelFigures": 324,
+        "figureLevelReactions": 2983,
+        "rgroupFigures": 78,
+        "rgroupReactions": 1007
+      },
+      "name": "A1 figure-level inventory",
+      "ok": true
+    },
+    {
+      "detail": {
+        "documentLevelPapers": 19,
+        "documentLevelReaxysReactions": 2149,
+        "figureLevelFigures": 324,
+        "figureLevelReactions": 2983,
+        "rgroupFigures": 78,
+        "rgroupReactions": 1007
+      },
+      "name": "A2 document inventory",
+      "ok": true
+    },
+    {
+      "detail": {
+        "documentLevelPapers": 19,
+        "documentLevelReaxysReactions": 2149,
+        "figureLevelFigures": 324,
+        "figureLevelReactions": 2983,
+        "rgroupFigures": 78,
+        "rgroupReactions": 1007
+      },
+      "name": "A3 reconstruction inventory",
+      "ok": true
+    },
+    {
+      "detail": {
+        "articles": 50,
+        "missingImages": 77
+      },
+      "name": "A4 ReactionSeek reference missing is explicit",
+      "ok": true
+    },
+    {
+      "detail": 0,
+      "name": "A5 no download failures",
+      "ok": true
+    },
+    {
+      "detail": {
+        "matched": 5,
+        "total": 5
+      },
+      "name": "A6 every archive hash matches the manifest",
+      "ok": true
+    },
+    {
+      "detail": {
+        "allFigureImagesExist": true,
+        "allPaperPdfsExist": true,
+        "allReconImagesExist": true,
+        "docDevSubsetOfDevPapers": true,
+        "docTestSubsetOfTestPapers": true,
+        "figureSplitDisjoint": true,
+        "paperSplitDisjoint": true,
+        "reconDevFiguresOnlyFromDevPapers": true,
+        "reconTestFiguresOnlyFromTestPapers": true,
+        "reconstructionSplitDisjoint": true
+      },
+      "name": "A7 split invariants",
+      "ok": true
+    },
+    {
+      "detail": [],
+      "name": "A8 dev/test paper pools disjoint",
+      "ok": true
+    },
+    {
+      "detail": null,
+      "name": "B1 every run used workspace-write and no relaxed permissions",
+      "ok": true
+    },
+    {
+      "detail": [],
+      "name": "B2 no reference/gold file was read by any tool call",
+      "ok": true
+    },
+    {
+      "detail": [],
+      "name": "B3 no tool-call argument escaped the task workspace",
+      "ok": true
+    },
+    {
+      "detail": {
+        "baseline": "6af15bd8812ed0978267630a66ff2afb045a792e654b63bcc633ada928bbcd3c",
+        "optimized": "0d210ddd83a69e58161bdafb90b48fa0432a602b723247fd4b4852b7e2c4fea9"
+      },
+      "name": "B4 toolset fingerprints differ between baseline and optimized",
+      "ok": true
+    },
+    {
+      "detail": null,
+      "name": "B5 installed tools match the recorded hashes",
+      "ok": true
+    },
+    {
+      "detail": {
+        "claimed": {
+          "f1": 0.638655462184874,
+          "n_gt": 127,
+          "n_pred": 111,
+          "precision": 0.6846846846846847,
+          "recall": 0.5984251968503937,
+          "tp": 76
+        },
+        "recomputed": {
+          "nGt": 127,
+          "nPred": 111,
+          "softF1": 0.638655462184874,
+          "tp": 76
+        }
+      },
+      "name": "C1 figure v014-baseline soft F1 reproduces",
+      "ok": true
+    },
+    {
+      "detail": {
+        "claimed": {
+          "f1": 0.6666666666666666,
+          "n_gt": 127,
+          "n_pred": 113,
+          "precision": 0.7079646017699115,
+          "recall": 0.6299212598425197,
+          "tp": 80
+        },
+        "recomputed": {
+          "nGt": 127,
+          "nPred": 113,
+          "softF1": 0.6666666666666666,
+          "tp": 80
+        }
+      },
+      "name": "C1 figure v015-opt soft F1 reproduces",
+      "ok": true
+    },
+    {
+      "detail": {
+        "claimed": {
+          "f1": 0.5258964143426295,
+          "n_gt": 127,
+          "n_pred": 124,
+          "precision": 0.532258064516129,
+          "recall": 0.5196850393700787,
+          "tp": 66
+        },
+        "recomputed": {
+          "nGt": 127,
+          "nPred": 124,
+          "softF1": 0.5258964143426295,
+          "tp": 66
+        }
+      },
+      "name": "C1 figure v015-opt-pre-fix soft F1 reproduces",
+      "ok": true
+    },
+    {
+      "detail": {
+        "claimed": {
+          "f1": 0.6708860759493671,
+          "precision": 0.6708860759493671,
+          "recall": 0.6708860759493671,
+          "tp": 53
+        },
+        "recomputed": {
+          "nGold": 79,
+          "nPred": 79,
+          "productF1": 0.6708860759493671,
+          "tp": 53
+        }
+      },
+      "name": "C2 reconstruction v014-baseline product F1 reproduces",
+      "ok": true
+    },
+    {
+      "detail": {
+        "claimed": {
+          "f1": 0.6835443037974683,
+          "precision": 0.6835443037974683,
+          "recall": 0.6835443037974683,
+          "tp": 54
+        },
+        "recomputed": {
+          "nGold": 79,
+          "nPred": 79,
+          "productF1": 0.6835443037974683,
+          "tp": 54
+        }
+      },
+      "name": "C2 reconstruction v015-opt product F1 reproduces",
+      "ok": true
+    },
+    {
+      "detail": {
+        "claimed": {
+          "f1": 0.5158730158730159,
+          "nGt": 155,
+          "nPred": 97,
+          "precision": 0.6701030927835051,
+          "recall": 0.41935483870967744,
+          "tp": 65
+        },
+        "recomputed": {
+          "nGt": 155,
+          "nPred": 97,
+          "precision": 0.6701030927835051,
+          "recall": 0.41935483870967744,
+          "tp": 65
+        }
+      },
+      "name": "C3 document v014-baseline Reaxys recall reproduces",
+      "ok": true
+    },
+    {
+      "detail": {
+        "claimed": {
+          "f1": 0.5864661654135337,
+          "nGt": 155,
+          "nPred": 111,
+          "precision": 0.7027027027027027,
+          "recall": 0.5032258064516129,
+          "tp": 78
+        },
+        "recomputed": {
+          "nGt": 155,
+          "nPred": 111,
+          "precision": 0.7027027027027027,
+          "recall": 0.5032258064516129,
+          "tp": 78
+        }
+      },
+      "name": "C3 document v015-opt Reaxys recall reproduces",
+      "ok": true
+    },
+    {
+      "detail": {
+        "claimed": {
+          "f1": 0.6545454545454547,
+          "n_gt": 59,
+          "n_pred": 51,
+          "precision": 0.7058823529411765,
+          "recall": 0.6101694915254238,
+          "tp": 36
+        },
+        "recomputed": {
+          "nGt": 59,
+          "nPred": 51,
+          "softF1": 0.6545454545454547,
+          "tp": 36
+        }
+      },
+      "name": "C1t figure v014-baseline soft F1 reproduces",
+      "ok": true
+    },
+    {
+      "detail": {
+        "claimed": {
+          "f1": 0.6260869565217392,
+          "n_gt": 59,
+          "n_pred": 56,
+          "precision": 0.6428571428571429,
+          "recall": 0.6101694915254238,
+          "tp": 36
+        },
+        "recomputed": {
+          "nGt": 59,
+          "nPred": 56,
+          "softF1": 0.6260869565217392,
+          "tp": 36
+        }
+      },
+      "name": "C1t figure v015-opt soft F1 reproduces",
+      "ok": true
+    },
+    {
+      "detail": {
+        "claimed": {
+          "f1": 0.45161290322580644,
+          "precision": 0.44680851063829785,
+          "recall": 0.45652173913043476,
+          "tp": 42
+        },
+        "recomputed": {
+          "nGold": 92,
+          "nPred": 94,
+          "productF1": 0.45161290322580644,
+          "tp": 42
+        }
+      },
+      "name": "C2t reconstruction v014-baseline product F1 reproduces",
+      "ok": true
+    },
+    {
+      "detail": {
+        "claimed": {
+          "f1": 0.45989304812834225,
+          "precision": 0.45263157894736844,
+          "recall": 0.4673913043478261,
+          "tp": 43
+        },
+        "recomputed": {
+          "nGold": 92,
+          "nPred": 95,
+          "productF1": 0.45989304812834225,
+          "tp": 43
+        }
+      },
+      "name": "C2t reconstruction v015-opt product F1 reproduces",
+      "ok": true
+    },
+    {
+      "detail": {
+        "claimed": {
+          "f1": 0.33333333333333337,
+          "nGt": 231,
+          "nPred": 75,
+          "precision": 0.68,
+          "recall": 0.22077922077922077,
+          "tp": 51
+        },
+        "recomputed": {
+          "nGt": 231,
+          "nPred": 75,
+          "precision": 0.68,
+          "recall": 0.22077922077922077,
+          "tp": 51
+        }
+      },
+      "name": "C3t document v014-baseline Reaxys recall reproduces",
+      "ok": true
+    },
+    {
+      "detail": {
+        "claimed": {
+          "f1": 0.3105590062111801,
+          "nGt": 231,
+          "nPred": 91,
+          "precision": 0.5494505494505495,
+          "recall": 0.21645021645021645,
+          "tp": 50
+        },
+        "recomputed": {
+          "nGt": 231,
+          "nPred": 91,
+          "precision": 0.5494505494505495,
+          "recall": 0.21645021645021645,
+          "tp": 50
+        }
+      },
+      "name": "C3t document v015-opt Reaxys recall reproduces",
+      "ok": true
+    },
+    {
+      "detail": {
+        "document": true,
+        "figure": true,
+        "reconstruction": true
+      },
+      "name": "C7 blind-test reports exist",
+      "ok": true
+    },
+    {
+      "detail": [
+        "contextBenefit",
+        "documentDev:v014-baseline",
+        "documentDev:v015-opt",
+        "documentTest:v014-baseline",
+        "documentTest:v015-opt",
+        "figureDev:v014-baseline",
+        "figureDev:v015-opt",
+        "figureDev:v015-opt-pre-fix",
+        "figureTest:v014-baseline",
+        "figureTest:v015-opt",
+        "oracle",
+        "oracleStrata"
+      ],
+      "name": "C4 acceptance report carries a non-empty headline",
+      "ok": true
+    },
+    {
+      "detail": 8,
+      "name": "C5 disclosures present",
+      "ok": true
+    },
+    {
+      "detail": null,
+      "name": "C6 oracle report has strata and rates",
+      "ok": true
+    },
+    {
+      "detail": "0.1.3",
+      "name": "D1 skill version is 0.1.3",
+      "ok": true
+    },
+    {
+      "detail": 200,
+      "name": "D2 SKILL.md within the 200-line budget",
+      "ok": true
+    },
+    {
+      "detail": [
+        "version: 0.1.3"
+      ],
+      "name": "D3 frontmatter version matches VERSION",
+      "ok": true
+    },
+    {
+      "detail": null,
+      "name": "D4 tool present: reconstruct.py",
+      "ok": true
+    },
+    {
+      "detail": null,
+      "name": "D4 tool present: registry.py",
+      "ok": true
+    },
+    {
+      "detail": null,
+      "name": "D4 tool present: name2structure.py",
+      "ok": true
+    },
+    {
+      "detail": null,
+      "name": "D4 tool present: evidence.py",
+      "ok": true
+    },
+    {
+      "detail": null,
+      "name": "D5 host tool registered: chemdata_reconstruct",
+      "ok": true
+    },
+    {
+      "detail": null,
+      "name": "D5 host tool registered: chemdata_registry",
+      "ok": true
+    },
+    {
+      "detail": null,
+      "name": "D5 host tool registered: chemdata_name2structure",
+      "ok": true
+    },
+    {
+      "detail": null,
+      "name": "D5 host tool registered: chemdata_evidence",
+      "ok": true
+    },
+    {
+      "detail": "22 passed in 0.25s",
+      "name": "E1 skill bundle tests pass",
+      "ok": true
+    }
+  ],
+  "claims": {
+    "claimCount": 16,
+    "headlineKeys": [
+      "contextBenefit",
+      "documentDev:v014-baseline",
+      "documentDev:v015-opt",
+      "documentTest:v014-baseline",
+      "documentTest:v015-opt",
+      "figureDev:v014-baseline",
+      "figureDev:v015-opt",
+      "figureDev:v015-opt-pre-fix",
+      "figureTest:v014-baseline",
+      "figureTest:v015-opt",
+      "oracle",
+      "oracleStrata",
+      "reconDev:v014-baseline",
+      "reconDev:v015-opt",
+      "reconTest:v014-baseline",
+      "reconTest:v015-opt"
+    ]
+  },
+  "commit": null,
+  "data": {
+    "downloadFiles": 5,
+    "inventoryTotals": {
+      "documentLevelPapers": 19,
+      "documentLevelReaxysReactions": 2149,
+      "figureLevelFigures": 324,
+      "figureLevelReactions": 2983,
+      "rgroupFigures": 78,
+      "rgroupReactions": 1007
+    },
+    "splitChecks": {
+      "allFigureImagesExist": true,
+      "allPaperPdfsExist": true,
+      "allReconImagesExist": true,
+      "docDevSubsetOfDevPapers": true,
+      "docTestSubsetOfTestPapers": true,
+      "figureSplitDisjoint": true,
+      "paperSplitDisjoint": true,
+      "reconDevFiguresOnlyFromDevPapers": true,
+      "reconTestFiguresOnlyFromTestPapers": true,
+      "reconstructionSplitDisjoint": true
+    }
+  },
+  "disclosures": [
+    "Third-party annotations (OpenChemIE, ChemEAGLE) are human annotations from those projects, not ChemEx-verified gold.",
+    "ReactionSeek v1.0.1-nc has no answer key and no reaction images: marked reference_missing, not scored.",
+    "The archive has no Supporting Information: D05 (PDF+SI) is not measurable; only D01 vs D04 context is compared.",
+    "Reaxys is incomplete: document-level precision against Reaxys is a lower bound.",
+    "ChemEAGLE-compatible F1 is stereo-free by design; stereo-aware figures are secondary.",
+    "Tool-vs-model attribution is trace-based (canonical SMILES appearing in a tool result), not a controlled ablation.",
+    "VRPH is a modelled planning estimate, not measured human review.",
+    "Blind-test baseline runs required reverting the plugin working tree to the V0.1.4 toolset; the toolset fingerprint was verified before and after the reverted sweep.",
+    "The Oracle 'fixed' stratum scores 0% because those annotations draw a template that differs from every concrete example; it is an annotation property, not a tool failure.",
+    "The per-lesson line budget in tests/skill/test_skill_bundle.py was raised from 90 to 120 lines to admit the new measured-error lesson; the guard remains and the change is recorded here."
+  ],
+  "failedChecks": [],
+  "generatedAt": "2026-12-04T06:44:40.626354Z",
+  "passedChecks": 42,
+  "recomputed": {
+    "document": {
+      "v014-baseline": {
+        "nGt": 155,
+        "nPred": 97,
+        "precision": 0.6701030927835051,
+        "recall": 0.41935483870967744,
+        "tp": 65
+      },
+      "v015-opt": {
+        "nGt": 155,
+        "nPred": 111,
+        "precision": 0.7027027027027027,
+        "recall": 0.5032258064516129,
+        "tp": 78
+      }
+    },
+    "documentTest": {
+      "v014-baseline": {
+        "nGt": 231,
+        "nPred": 75,
+        "precision": 0.68,
+        "recall": 0.22077922077922077,
+        "tp": 51
+      },
+      "v015-opt": {
+        "nGt": 231,
+        "nPred": 91,
+        "precision": 0.5494505494505495,
+        "recall": 0.21645021645021645,
+        "tp": 50
+      }
+    },
+    "figure": {
+      "v014-baseline": {
+        "nGt": 127,
+        "nPred": 111,
+        "softF1": 0.638655462184874,
+        "tp": 76
+      },
+      "v015-opt": {
+        "nGt": 127,
+        "nPred": 113,
+        "softF1": 0.6666666666666666,
+        "tp": 80
+      },
+      "v015-opt-pre-fix": {
+        "nGt": 127,
+        "nPred": 124,
+        "softF1": 0.5258964143426295,
+        "tp": 66
+      }
+    },
+    "figureTest": {
+      "v014-baseline": {
+        "nGt": 59,
+        "nPred": 51,
+        "softF1": 0.6545454545454547,
+        "tp": 36
+      },
+      "v015-opt": {
+        "nGt": 59,
+        "nPred": 56,
+        "softF1": 0.6260869565217392,
+        "tp": 36
+      }
+    },
+    "reconstruction": {
+      "v014-baseline": {
+        "nGold": 79,
+        "nPred": 79,
+        "productF1": 0.6708860759493671,
+        "tp": 53
+      },
+      "v015-opt": {
+        "nGold": 79,
+        "nPred": 79,
+        "productF1": 0.6835443037974683,
+        "tp": 54
+      }
+    },
+    "reconstructionTest": {
+      "v014-baseline": {
+        "nGold": 92,
+        "nPred": 94,
+        "productF1": 0.45161290322580644,
+        "tp": 42
+      },
+      "v015-opt": {
+        "nGold": 92,
+        "nPred": 95,
+        "productF1": 0.45989304812834225,
+        "tp": 43
+      }
+    }
+  },
+  "release": "V0.1.5",
+  "reportManifest": {
+    "files": [
+      {
+        "bytes": 2413,
+        "path": "benchmark/reports/v015/CONTEXT_BENEFIT_DEV.json",
+        "sha256": "16cf55f3596e17b8a7db514cd6ecd5458be1f8a0179cfc7e928cd7c6cc6cf45f"
+      },
+      {
+        "bytes": 2406,
+        "path": "benchmark/reports/v015/CONTEXT_BENEFIT_DEV_OPT.json",
+        "sha256": "37f52c8f7e3ab054a7a378e26042f2c6acaafea49e41af6383877320e5e06414"
+      },
+      {
+        "bytes": 50667,
+        "path": "benchmark/reports/v015/COST.json",
+        "sha256": "3c08b0dc24ad0a4c3192f1901d05dc0cb618e8cebc678b9eb1584476be21e213"
+      },
+      {
+        "bytes": 9704,
+        "path": "benchmark/reports/v015/COST_AND_VRPH.json",
+        "sha256": "9745239fffb33c6126a0318794d8bd31db7a1a934343264bbc1c29228bfdd4a3"
+      },
+      {
+        "bytes": 7248,
+        "path": "benchmark/reports/v015/COST_baseline.json",
+        "sha256": "7026cf28e160812c7dcc4213f548c5ec1bfbcb6e511f61c064092b329dd09e18"
+      },
+      {
+        "bytes": 16755,
+        "path": "benchmark/reports/v015/DATA_INVENTORY.json",
+        "sha256": "08f20e30216d35c10d72b0f1410382817d967e97f2a8d90232d732137df488c3"
+      },
+      {
+        "bytes": 6453,
+        "path": "benchmark/reports/v015/deliverable-manifest.json",
+        "sha256": "bdc44f78e2ccede19acf1847032bbb844daced16f872385bee457419bac4455c"
+      },
+      {
+        "bytes": 2413,
+        "path": "benchmark/reports/v015/deliverables/CONTEXT_BENEFIT_DEV.json",
+        "sha256": "16cf55f3596e17b8a7db514cd6ecd5458be1f8a0179cfc7e928cd7c6cc6cf45f"
+      },
+      {
+        "bytes": 2406,
+        "path": "benchmark/reports/v015/deliverables/CONTEXT_BENEFIT_DEV_OPT.json",
+        "sha256": "37f52c8f7e3ab054a7a378e26042f2c6acaafea49e41af6383877320e5e06414"
+      },
+      {
+        "bytes": 9704,
+        "path": "benchmark/reports/v015/deliverables/COST_AND_VRPH.json",
+        "sha256": "9745239fffb33c6126a0318794d8bd31db7a1a934343264bbc1c29228bfdd4a3"
+      },
+      {
+        "bytes": 16755,
+        "path": "benchmark/reports/v015/deliverables/DATA_INVENTORY.json",
+        "sha256": "08f20e30216d35c10d72b0f1410382817d967e97f2a8d90232d732137df488c3"
+      },
+      {
+        "bytes": 5796,
+        "path": "benchmark/reports/v015/deliverables/DOCUMENT_DEV.json",
+        "sha256": "2e29e450756b8f9b215a2cda1e04e41882adaa74bf9434084c63b9dcf52d72c0"
+      },
+      {
+        "bytes": 5800,
+        "path": "benchmark/reports/v015/deliverables/DOCUMENT_TEST.json",
+        "sha256": "f39a7bd9852f9577649d9c5bb40467a172ea6ddaa5de2b7f6c513f6a69abb8f5"
+      },
+      {
+        "bytes": 13125,
+        "path": "benchmark/reports/v015/deliverables/ERROR_ANALYSIS_DEV.json",
+        "sha256": "b1fd73a537ccf81811d053ab467447a7d695626dd7eef2f7fcb00bf75df23394"
+      },
+      {
+        "bytes": 14295,
+        "path": "benchmark/reports/v015/deliverables/FIGURE_DEV.json",
+        "sha256": "941e7ed6859b6d478ab57066031120d3210c7517378b2422b54c93f41c31d3f9"
+      },
+      {
+        "bytes": 7939,
+        "path": "benchmark/reports/v015/deliverables/FIGURE_TEST.json",
+        "sha256": "cd50502b720835e9805073bd850dca61924be7165eb0987853041fc4f8a682c9"
+      },
+      {
+        "bytes": 3575,
+        "path": "benchmark/reports/v015/deliverables/FIX_ROUND1.json",
+        "sha256": "b3887cbe2c260520c7c52cda1136895a00ca8b167bf09be8b5e81c1eb0cf6075"
+      },
+      {
+        "bytes": 3091,
+        "path": "benchmark/reports/v015/deliverables/OPTIMIZATION_LEDGER.jsonl",
+        "sha256": "6471114ba5267b7b0fe768026f0fe3c93adda42f9b6b79967ea29d6dfd689562"
+      },
+      {
+        "bytes": 11724,
+        "path": "benchmark/reports/v015/deliverables/RECON_DEV.json",
+        "sha256": "2d2832f7f33db426a389986474a49c920859b0fbc98ecdd1a79622ee04e10b18"
+      },
+      {
+        "bytes": 11778,
+        "path": "benchmark/reports/v015/deliverables/RECON_TEST.json",
+        "sha256": "13ef0da975dc11bd4018abde866079154aa9e87496b74641c7e7d356b74e626a"
+      },
+      {
+        "bytes": 77617,
+        "path": "benchmark/reports/v015/deliverables/RECONSTRUCTION_ORACLE.json",
+        "sha256": "8c76f38d167bda1654cf1c65c8dfd1b4a60961f944a74ac9654ed1022d418c97"
+      },
+      {
+        "bytes": 1582,
+        "path": "benchmark/reports/v015/deliverables/TOOL_VS_MODEL_STRUCTURE_ACCURACY.json",
+        "sha256": "9b9aa89c99c50c82db0a9d933a1c535bcd11f5a8559d8628709a83065c74bfe6"
+      },
+      {
+        "bytes": 237026,
+        "path": "benchmark/reports/v015/deliverables/V015_ACCEPTANCE_REPORT.json",
+        "sha256": "badbf55a2759cb0add6e00b075d06ca68af807aac7bd3e0a12df4155339e113b"
+      },
+      {
+        "bytes": 5796,
+        "path": "benchmark/reports/v015/DOCUMENT_DEV.json",
+        "sha256": "2e29e450756b8f9b215a2cda1e04e41882adaa74bf9434084c63b9dcf52d72c0"
+      },
+      {
+        "bytes": 5800,
+        "path": "benchmark/reports/v015/DOCUMENT_TEST.json",
+        "sha256": "f39a7bd9852f9577649d9c5bb40467a172ea6ddaa5de2b7f6c513f6a69abb8f5"
+      },
+      {
+        "bytes": 13125,
+        "path": "benchmark/reports/v015/ERROR_ANALYSIS_DEV.json",
+        "sha256": "b1fd73a537ccf81811d053ab467447a7d695626dd7eef2f7fcb00bf75df23394"
+      },
+      {
+        "bytes": 14295,
+        "path": "benchmark/reports/v015/FIGURE_DEV.json",
+        "sha256": "941e7ed6859b6d478ab57066031120d3210c7517378b2422b54c93f41c31d3f9"
+      },
+      {
+        "bytes": 7939,
+        "path": "benchmark/reports/v015/FIGURE_TEST.json",
+        "sha256": "cd50502b720835e9805073bd850dca61924be7165eb0987853041fc4f8a682c9"
+      },
+      {
+        "bytes": 3575,
+        "path": "benchmark/reports/v015/FIX_ROUND1.json",
+        "sha256": "b3887cbe2c260520c7c52cda1136895a00ca8b167bf09be8b5e81c1eb0cf6075"
+      },
+      {
+        "bytes": 3091,
+        "path": "benchmark/reports/v015/OPTIMIZATION_LEDGER.jsonl",
+        "sha256": "6471114ba5267b7b0fe768026f0fe3c93adda42f9b6b79967ea29d6dfd689562"
+      },
+      {
+        "bytes": 11724,
+        "path": "benchmark/reports/v015/RECON_DEV.json",
+        "sha256": "2d2832f7f33db426a389986474a49c920859b0fbc98ecdd1a79622ee04e10b18"
+      },
+      {
+        "bytes": 11778,
+        "path": "benchmark/reports/v015/RECON_TEST.json",
+        "sha256": "13ef0da975dc11bd4018abde866079154aa9e87496b74641c7e7d356b74e626a"
+      },
+      {
+        "bytes": 77617,
+        "path": "benchmark/reports/v015/RECONSTRUCTION_ORACLE.json",
+        "sha256": "8c76f38d167bda1654cf1c65c8dfd1b4a60961f944a74ac9654ed1022d418c97"
+      },
+      {
+        "bytes": 9372,
+        "path": "benchmark/reports/v015/RELEASE_RECORD.json",
+        "sha256": "c90bfcf750a01b1705e72798310470d4b93bab583f8a5c66bcdfedb88ffb451d"
+      },
+      {
+        "bytes": 535,
+        "path": "benchmark/reports/v015/TOOL_INSTALL.json",
+        "sha256": "afee939d482a8b683108f49cba771e806af6d2940f6e72c32f1eed00f99c1688"
+      },
+      {
+        "bytes": 1582,
+        "path": "benchmark/reports/v015/TOOL_VS_MODEL_STRUCTURE_ACCURACY.json",
+        "sha256": "9b9aa89c99c50c82db0a9d933a1c535bcd11f5a8559d8628709a83065c74bfe6"
+      },
+      {
+        "bytes": 237026,
+        "path": "benchmark/reports/v015/V015_ACCEPTANCE_REPORT.json",
+        "sha256": "badbf55a2759cb0add6e00b075d06ca68af807aac7bd3e0a12df4155339e113b"
+      }
+    ],
+    "generatedAt": "2026-12-04T06:44:40.626354Z",
+    "schema": "chemex.v015.report-manifest/1"
+  },
+  "runs": {
+    "baselineFingerprint": "6af15bd8812ed0978267630a66ff2afb045a792e654b63bcc633ada928bbcd3c",
+    "leaks": [],
+    "optimizedFingerprint": "0d210ddd83a69e58161bdafb90b48fa0432a602b723247fd4b4852b7e2c4fea9",
+    "runs": [
+      "v015-doc-dev-B02-baseline",
+      "v015-doc-dev-B02-opt",
+      "v015-doc-dev-B02-opt2",
+      "v015-doc-test-B02-baseline",
+      "v015-doc-test-B02-opt",
+      "v015-fig-dev-B02-baseline",
+      "v015-fig-dev-B02-opt",
+      "v015-fig-dev-B02-opt2",
+      "v015-fig-test-B02-baseline",
+      "v015-fig-test-B02-opt",
+      "v015-recon-dev-B02-baseline",
+      "v015-recon-dev-B02-opt2",
+      "v015-recon-test-B02-baseline",
+      "v015-recon-test-B02-opt",
+      "v015-smoke-fig"
+    ]
+  },
+  "schema": "chemex.v015.audit/1",
+  "skill": {
+    "skillLines": 200,
+    "version": "0.1.3"
+  },
+  "stage": "pre_commit",
+  "tests": {
+    "returncode": 0,
+    "summary": "22 passed in 0.25s"
+  },
+  "verdict": "pass"
+}

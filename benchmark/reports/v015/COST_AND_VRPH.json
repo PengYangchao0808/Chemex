@@ -1,0 +1,299 @@
+{
+  "documentReview": {
+    "dev:v014-baseline": {
+      "agentReactionsPerHour": 151.05465738883078,
+      "agentWallHours": 0.6421516666666667,
+      "evidenceMissing": 0,
+      "evidencePartial": 0,
+      "evidenceSupported": 39,
+      "modelledReviewHours": 0.2708333333333333,
+      "modelledReviewSeconds": 975,
+      "predictedReactions": 97,
+      "source": "DOCUMENT_DEV.json",
+      "vrph": 144.0,
+      "vrphAllRecords": 144.0
+    },
+    "dev:v015-opt": {
+      "agentReactionsPerHour": 305.01884231762415,
+      "agentWallHours": 0.36391194444444447,
+      "evidenceMissing": 0,
+      "evidencePartial": 0,
+      "evidenceSupported": 111,
+      "modelledReviewHours": 0.7708333333333334,
+      "modelledReviewSeconds": 2775,
+      "predictedReactions": 111,
+      "source": "DOCUMENT_DEV.json",
+      "vrph": 144.0,
+      "vrphAllRecords": 144.0
+    },
+    "test:v014-baseline": {
+      "agentReactionsPerHour": 167.71259279320353,
+      "agentWallHours": 0.4471936111111111,
+      "evidenceMissing": 0,
+      "evidencePartial": 25,
+      "evidenceSupported": 32,
+      "modelledReviewHours": 1.2638888888888888,
+      "modelledReviewSeconds": 4550,
+      "predictedReactions": 75,
+      "source": "DOCUMENT_TEST.json",
+      "vrph": 25.31868131868132,
+      "vrphAllRecords": 45.0989010989011
+    },
+    "test:v015-opt": {
+      "agentReactionsPerHour": 231.7572519645601,
+      "agentWallHours": 0.3926522222222222,
+      "evidenceMissing": 0,
+      "evidencePartial": 0,
+      "evidenceSupported": 91,
+      "modelledReviewHours": 0.6319444444444444,
+      "modelledReviewSeconds": 2275,
+      "predictedReactions": 91,
+      "source": "DOCUMENT_TEST.json",
+      "vrph": 144.0,
+      "vrphAllRecords": 144.0
+    }
+  },
+  "generatedAt": "2026-12-04T06:40:03.846395Z",
+  "measured": {
+    "runs": {
+      "v015-doc-dev-B02-baseline": {
+        "arm": "B02",
+        "meanTokensPerTask": 5172811.0,
+        "phase": "baseline",
+        "tasks": 2,
+        "toolsetFingerprint": "6af15bd8812ed0978267630a66ff2afb045a792e654b63bcc633ada928bbcd3c",
+        "totalTokens": 10345622,
+        "totalToolCalls": 172,
+        "totalWallTimeSeconds": 2311.746
+      },
+      "v015-doc-dev-B02-opt": {
+        "arm": "B02",
+        "meanTokensPerTask": 1025455.0,
+        "phase": "optimized",
+        "tasks": 2,
+        "toolsetFingerprint": "0d210ddd83a69e58161bdafb90b48fa0432a602b723247fd4b4852b7e2c4fea9",
+        "totalTokens": 2050910,
+        "totalToolCalls": 75,
+        "totalWallTimeSeconds": 999.9159999999999
+      },
+      "v015-doc-dev-B02-opt2": {
+        "arm": "B02",
+        "meanTokensPerTask": 1410989.0,
+        "phase": "optimized-v2",
+        "tasks": 2,
+        "toolsetFingerprint": "358b5fc1f0c332d032c1c080a43d108e3f2e7ef6e0513d4e71935d995c29a1cb",
+        "totalTokens": 2821978,
+        "totalToolCalls": 96,
+        "totalWallTimeSeconds": 1310.083
+      },
+      "v015-doc-test-B02-baseline": {
+        "arm": "B02",
+        "meanTokensPerTask": 942276.5,
+        "phase": "blind-test-baseline",
+        "tasks": 2,
+        "toolsetFingerprint": "6af15bd8812ed0978267630a66ff2afb045a792e654b63bcc633ada928bbcd3c",
+        "totalTokens": 1884553,
+        "totalToolCalls": 96,
+        "totalWallTimeSeconds": 1609.897
+      },
+      "v015-doc-test-B02-opt": {
+        "arm": "B02",
+        "meanTokensPerTask": 1444596.5,
+        "phase": "blind-test",
+        "tasks": 2,
+        "toolsetFingerprint": "358b5fc1f0c332d032c1c080a43d108e3f2e7ef6e0513d4e71935d995c29a1cb",
+        "totalTokens": 2889193,
+        "totalToolCalls": 95,
+        "totalWallTimeSeconds": 1413.5479999999998
+      },
+      "v015-fig-dev-B02-baseline": {
+        "arm": "B02",
+        "meanTokensPerTask": 736514.9,
+        "phase": "baseline",
+        "tasks": 12,
+        "toolsetFingerprint": "6af15bd8812ed0978267630a66ff2afb045a792e654b63bcc633ada928bbcd3c",
+        "totalTokens": 8838179,
+        "totalToolCalls": 373,
+        "totalWallTimeSeconds": 6111.022
+      },
+      "v015-fig-dev-B02-opt": {
+        "arm": "B02",
+        "meanTokensPerTask": 744503.7,
+        "phase": "optimized",
+        "tasks": 12,
+        "toolsetFingerprint": "0d210ddd83a69e58161bdafb90b48fa0432a602b723247fd4b4852b7e2c4fea9",
+        "totalTokens": 8934044,
+        "totalToolCalls": 367,
+        "totalWallTimeSeconds": 5014.263
+      },
+      "v015-fig-dev-B02-opt2": {
+        "arm": "B02",
+        "meanTokensPerTask": 514201.1,
+        "phase": "optimized-v2",
+        "tasks": 12,
+        "toolsetFingerprint": "358b5fc1f0c332d032c1c080a43d108e3f2e7ef6e0513d4e71935d995c29a1cb",
+        "totalTokens": 6170413,
+        "totalToolCalls": 338,
+        "totalWallTimeSeconds": 4170.881
+      },
+      "v015-fig-test-B02-baseline": {
+        "arm": "B02",
+        "meanTokensPerTask": 749857.4,
+        "phase": "blind-test-baseline",
+        "tasks": 10,
+        "toolsetFingerprint": "6af15bd8812ed0978267630a66ff2afb045a792e654b63bcc633ada928bbcd3c",
+        "totalTokens": 7498574,
+        "totalToolCalls": 344,
+        "totalWallTimeSeconds": 6187.251
+      },
+      "v015-fig-test-B02-opt": {
+        "arm": "B02",
+        "meanTokensPerTask": 539669.9,
+        "phase": "blind-test",
+        "tasks": 10,
+        "toolsetFingerprint": "358b5fc1f0c332d032c1c080a43d108e3f2e7ef6e0513d4e71935d995c29a1cb",
+        "totalTokens": 5396699,
+        "totalToolCalls": 246,
+        "totalWallTimeSeconds": 4507.149
+      },
+      "v015-recon-dev-B02-baseline": {
+        "arm": "B02",
+        "meanTokensPerTask": 1648441.0,
+        "phase": "baseline",
+        "tasks": 7,
+        "toolsetFingerprint": "6af15bd8812ed0978267630a66ff2afb045a792e654b63bcc633ada928bbcd3c",
+        "totalTokens": 11539087,
+        "totalToolCalls": 374,
+        "totalWallTimeSeconds": 4706.257
+      },
+      "v015-recon-dev-B02-opt": {
+        "arm": null,
+        "meanTokensPerTask": 588852.0,
+        "phase": null,
+        "tasks": 3,
+        "toolsetFingerprint": null,
+        "totalTokens": 1766556,
+        "totalToolCalls": 89,
+        "totalWallTimeSeconds": 935.3810000000001
+      },
+      "v015-recon-dev-B02-opt2": {
+        "arm": "B02",
+        "meanTokensPerTask": 1034554.6,
+        "phase": "optimized-v2",
+        "tasks": 7,
+        "toolsetFingerprint": "358b5fc1f0c332d032c1c080a43d108e3f2e7ef6e0513d4e71935d995c29a1cb",
+        "totalTokens": 7241882,
+        "totalToolCalls": 259,
+        "totalWallTimeSeconds": 3275.2709999999997
+      },
+      "v015-recon-test-B02-baseline": {
+        "arm": "B02",
+        "meanTokensPerTask": 609187.1,
+        "phase": "blind-test-baseline",
+        "tasks": 7,
+        "toolsetFingerprint": "6af15bd8812ed0978267630a66ff2afb045a792e654b63bcc633ada928bbcd3c",
+        "totalTokens": 4264310,
+        "totalToolCalls": 305,
+        "totalWallTimeSeconds": 3901.745
+      },
+      "v015-recon-test-B02-opt": {
+        "arm": "B02",
+        "meanTokensPerTask": 515765.4,
+        "phase": "blind-test",
+        "tasks": 7,
+        "toolsetFingerprint": "358b5fc1f0c332d032c1c080a43d108e3f2e7ef6e0513d4e71935d995c29a1cb",
+        "totalTokens": 3610358,
+        "totalToolCalls": 154,
+        "totalWallTimeSeconds": 2861.223
+      },
+      "v015-smoke-fig": {
+        "arm": "B02",
+        "meanTokensPerTask": 605998.0,
+        "phase": "",
+        "tasks": 1,
+        "toolsetFingerprint": "6af15bd8812ed0978267630a66ff2afb045a792e654b63bcc633ada928bbcd3c",
+        "totalTokens": 605998,
+        "totalToolCalls": 21,
+        "totalWallTimeSeconds": 333.559
+      }
+    },
+    "source": "COST.json (DSH session-store usage objects)"
+  },
+  "schema": "chemex.v015.cost-vrph/1",
+  "throughput": {
+    "document-dev:v014-baseline": {
+      "records": 97,
+      "recordsPerHour": 151.05465738883078,
+      "wallHours": 0.6421516666666667
+    },
+    "document-dev:v015-opt": {
+      "records": 111,
+      "recordsPerHour": 305.01884231762415,
+      "wallHours": 0.36391194444444447
+    },
+    "document-test:v014-baseline": {
+      "records": 75,
+      "recordsPerHour": 167.71259279320353,
+      "wallHours": 0.4471936111111111
+    },
+    "document-test:v015-opt": {
+      "records": 91,
+      "recordsPerHour": 231.7572519645601,
+      "wallHours": 0.3926522222222222
+    },
+    "figure-dev:v014-baseline": {
+      "records": null,
+      "recordsPerHour": null,
+      "wallHours": 0.0
+    },
+    "figure-dev:v015-opt": {
+      "records": null,
+      "recordsPerHour": null,
+      "wallHours": 0.0
+    },
+    "figure-dev:v015-opt-pre-fix": {
+      "records": null,
+      "recordsPerHour": null,
+      "wallHours": 0.0
+    },
+    "figure-test:v014-baseline": {
+      "records": null,
+      "recordsPerHour": null,
+      "wallHours": 0.0
+    },
+    "figure-test:v015-opt": {
+      "records": null,
+      "recordsPerHour": null,
+      "wallHours": 0.0
+    },
+    "recon-dev:v014-baseline": {
+      "records": 79,
+      "recordsPerHour": 60.430189001578114,
+      "wallHours": 1.307293611111111
+    },
+    "recon-dev:v015-opt": {
+      "records": 79,
+      "recordsPerHour": 86.83250943204395,
+      "wallHours": 0.9097974999999999
+    },
+    "recon-test:v014-baseline": {
+      "records": 94,
+      "recordsPerHour": 86.73042446392577,
+      "wallHours": 1.0838180555555554
+    },
+    "recon-test:v015-opt": {
+      "records": 95,
+      "recordsPerHour": 119.52930617431777,
+      "wallHours": 0.7947841666666666
+    }
+  },
+  "vrphModel": {
+    "assumptionsSeconds": {
+      "evidenceMissing": 180,
+      "evidencePartial": 150,
+      "evidenceSupported": 25
+    },
+    "definition": "verified reactions per human-review hour, modelled from per-record review times",
+    "disclaimer": "modelled planning estimate, not a measured human review study"
+  }
+}

@@ -1,0 +1,179 @@
+{
+  "generatedAt": "2026-12-04T06:40:00.323370Z",
+  "referenceNotes": {
+    "evidence": "sourcePage + evidenceQuote are checked as a verbatim whitespace-normalised substring of that page's text layer.",
+    "reaxys": "Reaxys reference is incomplete: precision against it is a lower bound, recall is the primary metric.",
+    "union": "Reaxys union figure-level ChemEAGLE annotations for papers that have linked figures."
+  },
+  "runs": {
+    "v014-baseline": {
+      "conditionPairs": 41,
+      "conditionTokenF1OnFigureOverlap": 0.5214631669747047,
+      "evidence": {
+        "cited": 57,
+        "missing": 0,
+        "outOfRangePage": 0,
+        "partial": 25,
+        "supportOrPartialRate": 1.0,
+        "supportRate": 0.5614035087719298,
+        "supported": 32
+      },
+      "invalidReactions": 0,
+      "papers": 2,
+      "perPaper": {
+        "acs.joc.3c00999.pdf": {
+          "conditionPairsWithFigureGt": 6,
+          "conditionTokenF1": 0.5238095238095238,
+          "evidenceMissing": 0,
+          "evidenceOutOfRange": 0,
+          "evidencePartial": 8,
+          "evidenceSupported": 27,
+          "invalidReactions": 0,
+          "precisionReaxys": 0.8571428571428571,
+          "precisionUnion": 0.8571428571428571,
+          "predReactions": 35,
+          "reaxysReactions": 139,
+          "recallReaxys": 0.2158273381294964,
+          "recallUnion": 0.21428571428571427,
+          "sessionId": "session-2e8b3d88-cf43-4aa7-8fa2-01a3a14adf26",
+          "status": "ok",
+          "taskId": "v015-doc-test-02",
+          "toolCallCount": 60,
+          "tpReaxys": 30,
+          "tpUnion": 30,
+          "unionReactions": 140,
+          "wallTimeSeconds": 601.096
+        },
+        "acs.orglett.2c03765.pdf": {
+          "conditionPairsWithFigureGt": 35,
+          "conditionTokenF1": 0.5210609343744501,
+          "evidenceMissing": 0,
+          "evidenceOutOfRange": 0,
+          "evidencePartial": 17,
+          "evidenceSupported": 5,
+          "invalidReactions": 0,
+          "precisionReaxys": 0.525,
+          "precisionUnion": 0.525,
+          "predReactions": 40,
+          "reaxysReactions": 92,
+          "recallReaxys": 0.22826086956521738,
+          "recallUnion": 0.22580645161290322,
+          "sessionId": "session-549fa7d2-d2e7-4086-9e90-7efbfc4b0ebf",
+          "status": "ok",
+          "taskId": "v015-doc-test-01",
+          "toolCallCount": 36,
+          "tpReaxys": 21,
+          "tpUnion": 21,
+          "unionReactions": 93,
+          "wallTimeSeconds": 1008.801
+        }
+      },
+      "predReactions": 75,
+      "reaxysReference": {
+        "f1": 0.33333333333333337,
+        "nGt": 231,
+        "nPred": 75,
+        "precision": 0.68,
+        "recall": 0.22077922077922077,
+        "tp": 51
+      },
+      "runId": "v015-doc-test-B02-baseline",
+      "tasksOk": 2,
+      "toolCallCount": 96,
+      "unionReference": {
+        "f1": 0.33116883116883117,
+        "nGt": 233,
+        "nPred": 75,
+        "precision": 0.68,
+        "recall": 0.21888412017167383,
+        "tp": 51
+      },
+      "wallTimeSeconds": 1609.897
+    },
+    "v015-opt": {
+      "conditionPairs": 43,
+      "conditionTokenF1OnFigureOverlap": 0.5271981808076498,
+      "evidence": {
+        "cited": 91,
+        "missing": 0,
+        "outOfRangePage": 0,
+        "partial": 0,
+        "supportOrPartialRate": 1.0,
+        "supportRate": 1.0,
+        "supported": 91
+      },
+      "invalidReactions": 0,
+      "papers": 2,
+      "perPaper": {
+        "acs.joc.3c00999.pdf": {
+          "conditionPairsWithFigureGt": 8,
+          "conditionTokenF1": 0.5882352941176471,
+          "evidenceMissing": 0,
+          "evidenceOutOfRange": 0,
+          "evidencePartial": 0,
+          "evidenceSupported": 47,
+          "invalidReactions": 0,
+          "precisionReaxys": 0.6595744680851063,
+          "precisionUnion": 0.6595744680851063,
+          "predReactions": 47,
+          "reaxysReactions": 139,
+          "recallReaxys": 0.22302158273381295,
+          "recallUnion": 0.22142857142857142,
+          "sessionId": "session-48a76849-0d34-4d1e-bf59-5876ebc33193",
+          "status": "ok",
+          "taskId": "v015-doc-test-02",
+          "toolCallCount": 53,
+          "tpReaxys": 31,
+          "tpUnion": 31,
+          "unionReactions": 140,
+          "wallTimeSeconds": 616.262
+        },
+        "acs.orglett.2c03765.pdf": {
+          "conditionPairsWithFigureGt": 35,
+          "conditionTokenF1": 0.5132468406225076,
+          "evidenceMissing": 0,
+          "evidenceOutOfRange": 0,
+          "evidencePartial": 0,
+          "evidenceSupported": 44,
+          "invalidReactions": 0,
+          "precisionReaxys": 0.4318181818181818,
+          "precisionUnion": 0.4318181818181818,
+          "predReactions": 44,
+          "reaxysReactions": 92,
+          "recallReaxys": 0.20652173913043478,
+          "recallUnion": 0.20430107526881722,
+          "sessionId": "session-dfd3d944-1420-4bfe-848a-34fdf2cd75b1",
+          "status": "ok",
+          "taskId": "v015-doc-test-01",
+          "toolCallCount": 42,
+          "tpReaxys": 19,
+          "tpUnion": 19,
+          "unionReactions": 93,
+          "wallTimeSeconds": 797.286
+        }
+      },
+      "predReactions": 91,
+      "reaxysReference": {
+        "f1": 0.3105590062111801,
+        "nGt": 231,
+        "nPred": 91,
+        "precision": 0.5494505494505495,
+        "recall": 0.21645021645021645,
+        "tp": 50
+      },
+      "runId": "v015-doc-test-B02-opt",
+      "tasksOk": 2,
+      "toolCallCount": 95,
+      "unionReference": {
+        "f1": 0.30864197530864196,
+        "nGt": 233,
+        "nPred": 91,
+        "precision": 0.5494505494505495,
+        "recall": 0.2145922746781116,
+        "tp": 50
+      },
+      "wallTimeSeconds": 1413.5479999999998
+    }
+  },
+  "schema": "chemex.v015.document-scores/1"
+}

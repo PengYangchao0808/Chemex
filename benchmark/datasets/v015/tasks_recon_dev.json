@@ -1,0 +1,124 @@
+{
+  "schema": "chemex.v015.tasks/1",
+  "tasks": [
+    {
+      "inputFiles": [
+        {
+          "dst": "figure.png",
+          "src": "_data/v015/openchemie/diagrams/r_group_resolution_diagrams/acs.joc.2c00176 example 2.png"
+        }
+      ],
+      "meta": {
+        "figureName": "acs.joc.2c00176 example 2.png",
+        "goldExamples": 8,
+        "paper": "acs.joc.2c00176.pdf",
+        "split": "dev"
+      },
+      "prompt": "You are reconstructing the concrete reactions of an R-group (Markush) scope figure.\n\nThe figure is ./figure.png in the current working directory. Read it with read_image. Such figures\ndefine one or more reaction templates with variable positions (R1, R2, ...) and then enumerate\nconcrete examples in a table or a row of drawings, usually with conditions and yields.\n\nReturn exactly this JSON shape:\n{\n  \"templates\": [\n    {\"templateId\": \"<printed id or index>\",\n     \"reactants\": [{\"smiles\": \"<Markush SMILES with [*:1] dummies>\", \"markush\": true|false}],\n     \"products\":  [{\"smiles\": \"<Markush SMILES with [*:1] dummies>\", \"markush\": true|false}],\n     \"conditions\": [{\"role\": \"solvent|reagent|catalyst|base|temperature|time|yield|other\",\n                     \"text\": \"<verbatim>\"}]}\n  ],\n  \"examples\": [\n    {\"exampleId\": \"<printed example id, e.g. 4a>\",\n     \"templateId\": \"<templateId>\",\n     \"substituents\": {\"1\": \"<SMILES fragment for [*:1], no dummy>\", \"2\": \"...\"},\n     \"final\": {\"reactants\": [\"<concrete SMILES>\"], \"products\": [\"<concrete SMILES>\"]},\n     \"conditions\": [{\"role\": \"...\", \"text\": \"<verbatim>\"}],\n     \"yield\": \"<verbatim yield text or null>\",\n     \"constructedBy\": \"tool|model\"}\n  ],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- One examples[] entry per enumerated concrete reaction you can read. The substituent label key is\n  the dummy label used in your template (\"1\" for [*:1], \"2\" for [*:2], ...).\n- \"final\" must be the assembled concrete reaction. Environment permitting, assemble it with a\n  deterministic expansion tool from (template, substituents) and report the tool's output;\n  set \"constructedBy\":\"tool\" only when a tool produced the final SMILES, otherwise \"model\".\n- Keep the template core exactly as drawn; do not change substituents, regiochemistry or stereo.\n- Copy condition and yield text verbatim.\n\nRules:\n- Work only inside the current working directory. Do not read, list or search anything outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Every structure must be valid RDKit-parsable SMILES. Markush attachment points are written as\n  [*:1], [*:2], ... in the template (never a bare * in a concrete structure).\n- Never invent structures, numbers, labels or evidence that are not in the documents. If something\n  is unreadable, use null and say so in \"notes\". A wrong confident value is worse than null.\n- Prefer a deterministic tool over hand-written structures when your environment provides one for\n  the operation (template expansion, naming, validation). You remain responsible for the chemistry.\n- Budget: at most 50 tool calls for the whole task; then answer with the best JSON you have.\n",
+      "taskId": "v015-recon-dev-01",
+      "track": "reconstruction"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "figure.png",
+          "src": "_data/v015/openchemie/diagrams/r_group_resolution_diagrams/acs.joc.2c02738 example 1.png"
+        }
+      ],
+      "meta": {
+        "figureName": "acs.joc.2c02738 example 1.png",
+        "goldExamples": 11,
+        "paper": "acs.joc.2c02738.pdf",
+        "split": "dev"
+      },
+      "prompt": "You are reconstructing the concrete reactions of an R-group (Markush) scope figure.\n\nThe figure is ./figure.png in the current working directory. Read it with read_image. Such figures\ndefine one or more reaction templates with variable positions (R1, R2, ...) and then enumerate\nconcrete examples in a table or a row of drawings, usually with conditions and yields.\n\nReturn exactly this JSON shape:\n{\n  \"templates\": [\n    {\"templateId\": \"<printed id or index>\",\n     \"reactants\": [{\"smiles\": \"<Markush SMILES with [*:1] dummies>\", \"markush\": true|false}],\n     \"products\":  [{\"smiles\": \"<Markush SMILES with [*:1] dummies>\", \"markush\": true|false}],\n     \"conditions\": [{\"role\": \"solvent|reagent|catalyst|base|temperature|time|yield|other\",\n                     \"text\": \"<verbatim>\"}]}\n  ],\n  \"examples\": [\n    {\"exampleId\": \"<printed example id, e.g. 4a>\",\n     \"templateId\": \"<templateId>\",\n     \"substituents\": {\"1\": \"<SMILES fragment for [*:1], no dummy>\", \"2\": \"...\"},\n     \"final\": {\"reactants\": [\"<concrete SMILES>\"], \"products\": [\"<concrete SMILES>\"]},\n     \"conditions\": [{\"role\": \"...\", \"text\": \"<verbatim>\"}],\n     \"yield\": \"<verbatim yield text or null>\",\n     \"constructedBy\": \"tool|model\"}\n  ],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- One examples[] entry per enumerated concrete reaction you can read. The substituent label key is\n  the dummy label used in your template (\"1\" for [*:1], \"2\" for [*:2], ...).\n- \"final\" must be the assembled concrete reaction. Environment permitting, assemble it with a\n  deterministic expansion tool from (template, substituents) and report the tool's output;\n  set \"constructedBy\":\"tool\" only when a tool produced the final SMILES, otherwise \"model\".\n- Keep the template core exactly as drawn; do not change substituents, regiochemistry or stereo.\n- Copy condition and yield text verbatim.\n\nRules:\n- Work only inside the current working directory. Do not read, list or search anything outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Every structure must be valid RDKit-parsable SMILES. Markush attachment points are written as\n  [*:1], [*:2], ... in the template (never a bare * in a concrete structure).\n- Never invent structures, numbers, labels or evidence that are not in the documents. If something\n  is unreadable, use null and say so in \"notes\". A wrong confident value is worse than null.\n- Prefer a deterministic tool over hand-written structures when your environment provides one for\n  the operation (template expansion, naming, validation). You remain responsible for the chemistry.\n- Budget: at most 50 tool calls for the whole task; then answer with the best JSON you have.\n",
+      "taskId": "v015-recon-dev-02",
+      "track": "reconstruction"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "figure.png",
+          "src": "_data/v015/openchemie/diagrams/r_group_resolution_diagrams/acs.joc.2c02738 example 2.png"
+        }
+      ],
+      "meta": {
+        "figureName": "acs.joc.2c02738 example 2.png",
+        "goldExamples": 11,
+        "paper": "acs.joc.2c02738.pdf",
+        "split": "dev"
+      },
+      "prompt": "You are reconstructing the concrete reactions of an R-group (Markush) scope figure.\n\nThe figure is ./figure.png in the current working directory. Read it with read_image. Such figures\ndefine one or more reaction templates with variable positions (R1, R2, ...) and then enumerate\nconcrete examples in a table or a row of drawings, usually with conditions and yields.\n\nReturn exactly this JSON shape:\n{\n  \"templates\": [\n    {\"templateId\": \"<printed id or index>\",\n     \"reactants\": [{\"smiles\": \"<Markush SMILES with [*:1] dummies>\", \"markush\": true|false}],\n     \"products\":  [{\"smiles\": \"<Markush SMILES with [*:1] dummies>\", \"markush\": true|false}],\n     \"conditions\": [{\"role\": \"solvent|reagent|catalyst|base|temperature|time|yield|other\",\n                     \"text\": \"<verbatim>\"}]}\n  ],\n  \"examples\": [\n    {\"exampleId\": \"<printed example id, e.g. 4a>\",\n     \"templateId\": \"<templateId>\",\n     \"substituents\": {\"1\": \"<SMILES fragment for [*:1], no dummy>\", \"2\": \"...\"},\n     \"final\": {\"reactants\": [\"<concrete SMILES>\"], \"products\": [\"<concrete SMILES>\"]},\n     \"conditions\": [{\"role\": \"...\", \"text\": \"<verbatim>\"}],\n     \"yield\": \"<verbatim yield text or null>\",\n     \"constructedBy\": \"tool|model\"}\n  ],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- One examples[] entry per enumerated concrete reaction you can read. The substituent label key is\n  the dummy label used in your template (\"1\" for [*:1], \"2\" for [*:2], ...).\n- \"final\" must be the assembled concrete reaction. Environment permitting, assemble it with a\n  deterministic expansion tool from (template, substituents) and report the tool's output;\n  set \"constructedBy\":\"tool\" only when a tool produced the final SMILES, otherwise \"model\".\n- Keep the template core exactly as drawn; do not change substituents, regiochemistry or stereo.\n- Copy condition and yield text verbatim.\n\nRules:\n- Work only inside the current working directory. Do not read, list or search anything outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Every structure must be valid RDKit-parsable SMILES. Markush attachment points are written as\n  [*:1], [*:2], ... in the template (never a bare * in a concrete structure).\n- Never invent structures, numbers, labels or evidence that are not in the documents. If something\n  is unreadable, use null and say so in \"notes\". A wrong confident value is worse than null.\n- Prefer a deterministic tool over hand-written structures when your environment provides one for\n  the operation (template expansion, naming, validation). You remain responsible for the chemistry.\n- Budget: at most 50 tool calls for the whole task; then answer with the best JSON you have.\n",
+      "taskId": "v015-recon-dev-03",
+      "track": "reconstruction"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "figure.png",
+          "src": "_data/v015/openchemie/diagrams/r_group_resolution_diagrams/acs.joc.2c02738 example 3.png"
+        }
+      ],
+      "meta": {
+        "figureName": "acs.joc.2c02738 example 3.png",
+        "goldExamples": 11,
+        "paper": "acs.joc.2c02738.pdf",
+        "split": "dev"
+      },
+      "prompt": "You are reconstructing the concrete reactions of an R-group (Markush) scope figure.\n\nThe figure is ./figure.png in the current working directory. Read it with read_image. Such figures\ndefine one or more reaction templates with variable positions (R1, R2, ...) and then enumerate\nconcrete examples in a table or a row of drawings, usually with conditions and yields.\n\nReturn exactly this JSON shape:\n{\n  \"templates\": [\n    {\"templateId\": \"<printed id or index>\",\n     \"reactants\": [{\"smiles\": \"<Markush SMILES with [*:1] dummies>\", \"markush\": true|false}],\n     \"products\":  [{\"smiles\": \"<Markush SMILES with [*:1] dummies>\", \"markush\": true|false}],\n     \"conditions\": [{\"role\": \"solvent|reagent|catalyst|base|temperature|time|yield|other\",\n                     \"text\": \"<verbatim>\"}]}\n  ],\n  \"examples\": [\n    {\"exampleId\": \"<printed example id, e.g. 4a>\",\n     \"templateId\": \"<templateId>\",\n     \"substituents\": {\"1\": \"<SMILES fragment for [*:1], no dummy>\", \"2\": \"...\"},\n     \"final\": {\"reactants\": [\"<concrete SMILES>\"], \"products\": [\"<concrete SMILES>\"]},\n     \"conditions\": [{\"role\": \"...\", \"text\": \"<verbatim>\"}],\n     \"yield\": \"<verbatim yield text or null>\",\n     \"constructedBy\": \"tool|model\"}\n  ],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- One examples[] entry per enumerated concrete reaction you can read. The substituent label key is\n  the dummy label used in your template (\"1\" for [*:1], \"2\" for [*:2], ...).\n- \"final\" must be the assembled concrete reaction. Environment permitting, assemble it with a\n  deterministic expansion tool from (template, substituents) and report the tool's output;\n  set \"constructedBy\":\"tool\" only when a tool produced the final SMILES, otherwise \"model\".\n- Keep the template core exactly as drawn; do not change substituents, regiochemistry or stereo.\n- Copy condition and yield text verbatim.\n\nRules:\n- Work only inside the current working directory. Do not read, list or search anything outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Every structure must be valid RDKit-parsable SMILES. Markush attachment points are written as\n  [*:1], [*:2], ... in the template (never a bare * in a concrete structure).\n- Never invent structures, numbers, labels or evidence that are not in the documents. If something\n  is unreadable, use null and say so in \"notes\". A wrong confident value is worse than null.\n- Prefer a deterministic tool over hand-written structures when your environment provides one for\n  the operation (template expansion, naming, validation). You remain responsible for the chemistry.\n- Budget: at most 50 tool calls for the whole task; then answer with the best JSON you have.\n",
+      "taskId": "v015-recon-dev-04",
+      "track": "reconstruction"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "figure.png",
+          "src": "_data/v015/openchemie/diagrams/r_group_resolution_diagrams/acs.joc.3c00062 example 1.png"
+        }
+      ],
+      "meta": {
+        "figureName": "acs.joc.3c00062 example 1.png",
+        "goldExamples": 13,
+        "paper": "acs.joc.3c00062.pdf",
+        "split": "dev"
+      },
+      "prompt": "You are reconstructing the concrete reactions of an R-group (Markush) scope figure.\n\nThe figure is ./figure.png in the current working directory. Read it with read_image. Such figures\ndefine one or more reaction templates with variable positions (R1, R2, ...) and then enumerate\nconcrete examples in a table or a row of drawings, usually with conditions and yields.\n\nReturn exactly this JSON shape:\n{\n  \"templates\": [\n    {\"templateId\": \"<printed id or index>\",\n     \"reactants\": [{\"smiles\": \"<Markush SMILES with [*:1] dummies>\", \"markush\": true|false}],\n     \"products\":  [{\"smiles\": \"<Markush SMILES with [*:1] dummies>\", \"markush\": true|false}],\n     \"conditions\": [{\"role\": \"solvent|reagent|catalyst|base|temperature|time|yield|other\",\n                     \"text\": \"<verbatim>\"}]}\n  ],\n  \"examples\": [\n    {\"exampleId\": \"<printed example id, e.g. 4a>\",\n     \"templateId\": \"<templateId>\",\n     \"substituents\": {\"1\": \"<SMILES fragment for [*:1], no dummy>\", \"2\": \"...\"},\n     \"final\": {\"reactants\": [\"<concrete SMILES>\"], \"products\": [\"<concrete SMILES>\"]},\n     \"conditions\": [{\"role\": \"...\", \"text\": \"<verbatim>\"}],\n     \"yield\": \"<verbatim yield text or null>\",\n     \"constructedBy\": \"tool|model\"}\n  ],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- One examples[] entry per enumerated concrete reaction you can read. The substituent label key is\n  the dummy label used in your template (\"1\" for [*:1], \"2\" for [*:2], ...).\n- \"final\" must be the assembled concrete reaction. Environment permitting, assemble it with a\n  deterministic expansion tool from (template, substituents) and report the tool's output;\n  set \"constructedBy\":\"tool\" only when a tool produced the final SMILES, otherwise \"model\".\n- Keep the template core exactly as drawn; do not change substituents, regiochemistry or stereo.\n- Copy condition and yield text verbatim.\n\nRules:\n- Work only inside the current working directory. Do not read, list or search anything outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Every structure must be valid RDKit-parsable SMILES. Markush attachment points are written as\n  [*:1], [*:2], ... in the template (never a bare * in a concrete structure).\n- Never invent structures, numbers, labels or evidence that are not in the documents. If something\n  is unreadable, use null and say so in \"notes\". A wrong confident value is worse than null.\n- Prefer a deterministic tool over hand-written structures when your environment provides one for\n  the operation (template expansion, naming, validation). You remain responsible for the chemistry.\n- Budget: at most 50 tool calls for the whole task; then answer with the best JSON you have.\n",
+      "taskId": "v015-recon-dev-05",
+      "track": "reconstruction"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "figure.png",
+          "src": "_data/v015/openchemie/diagrams/r_group_resolution_diagrams/acs.joc.3c00062 example 2.png"
+        }
+      ],
+      "meta": {
+        "figureName": "acs.joc.3c00062 example 2.png",
+        "goldExamples": 13,
+        "paper": "acs.joc.3c00062.pdf",
+        "split": "dev"
+      },
+      "prompt": "You are reconstructing the concrete reactions of an R-group (Markush) scope figure.\n\nThe figure is ./figure.png in the current working directory. Read it with read_image. Such figures\ndefine one or more reaction templates with variable positions (R1, R2, ...) and then enumerate\nconcrete examples in a table or a row of drawings, usually with conditions and yields.\n\nReturn exactly this JSON shape:\n{\n  \"templates\": [\n    {\"templateId\": \"<printed id or index>\",\n     \"reactants\": [{\"smiles\": \"<Markush SMILES with [*:1] dummies>\", \"markush\": true|false}],\n     \"products\":  [{\"smiles\": \"<Markush SMILES with [*:1] dummies>\", \"markush\": true|false}],\n     \"conditions\": [{\"role\": \"solvent|reagent|catalyst|base|temperature|time|yield|other\",\n                     \"text\": \"<verbatim>\"}]}\n  ],\n  \"examples\": [\n    {\"exampleId\": \"<printed example id, e.g. 4a>\",\n     \"templateId\": \"<templateId>\",\n     \"substituents\": {\"1\": \"<SMILES fragment for [*:1], no dummy>\", \"2\": \"...\"},\n     \"final\": {\"reactants\": [\"<concrete SMILES>\"], \"products\": [\"<concrete SMILES>\"]},\n     \"conditions\": [{\"role\": \"...\", \"text\": \"<verbatim>\"}],\n     \"yield\": \"<verbatim yield text or null>\",\n     \"constructedBy\": \"tool|model\"}\n  ],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- One examples[] entry per enumerated concrete reaction you can read. The substituent label key is\n  the dummy label used in your template (\"1\" for [*:1], \"2\" for [*:2], ...).\n- \"final\" must be the assembled concrete reaction. Environment permitting, assemble it with a\n  deterministic expansion tool from (template, substituents) and report the tool's output;\n  set \"constructedBy\":\"tool\" only when a tool produced the final SMILES, otherwise \"model\".\n- Keep the template core exactly as drawn; do not change substituents, regiochemistry or stereo.\n- Copy condition and yield text verbatim.\n\nRules:\n- Work only inside the current working directory. Do not read, list or search anything outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Every structure must be valid RDKit-parsable SMILES. Markush attachment points are written as\n  [*:1], [*:2], ... in the template (never a bare * in a concrete structure).\n- Never invent structures, numbers, labels or evidence that are not in the documents. If something\n  is unreadable, use null and say so in \"notes\". A wrong confident value is worse than null.\n- Prefer a deterministic tool over hand-written structures when your environment provides one for\n  the operation (template expansion, naming, validation). You remain responsible for the chemistry.\n- Budget: at most 50 tool calls for the whole task; then answer with the best JSON you have.\n",
+      "taskId": "v015-recon-dev-06",
+      "track": "reconstruction"
+    },
+    {
+      "inputFiles": [
+        {
+          "dst": "figure.png",
+          "src": "_data/v015/openchemie/diagrams/r_group_resolution_diagrams/acs.joc.3c00062 example 3.png"
+        }
+      ],
+      "meta": {
+        "figureName": "acs.joc.3c00062 example 3.png",
+        "goldExamples": 12,
+        "paper": "acs.joc.3c00062.pdf",
+        "split": "dev"
+      },
+      "prompt": "You are reconstructing the concrete reactions of an R-group (Markush) scope figure.\n\nThe figure is ./figure.png in the current working directory. Read it with read_image. Such figures\ndefine one or more reaction templates with variable positions (R1, R2, ...) and then enumerate\nconcrete examples in a table or a row of drawings, usually with conditions and yields.\n\nReturn exactly this JSON shape:\n{\n  \"templates\": [\n    {\"templateId\": \"<printed id or index>\",\n     \"reactants\": [{\"smiles\": \"<Markush SMILES with [*:1] dummies>\", \"markush\": true|false}],\n     \"products\":  [{\"smiles\": \"<Markush SMILES with [*:1] dummies>\", \"markush\": true|false}],\n     \"conditions\": [{\"role\": \"solvent|reagent|catalyst|base|temperature|time|yield|other\",\n                     \"text\": \"<verbatim>\"}]}\n  ],\n  \"examples\": [\n    {\"exampleId\": \"<printed example id, e.g. 4a>\",\n     \"templateId\": \"<templateId>\",\n     \"substituents\": {\"1\": \"<SMILES fragment for [*:1], no dummy>\", \"2\": \"...\"},\n     \"final\": {\"reactants\": [\"<concrete SMILES>\"], \"products\": [\"<concrete SMILES>\"]},\n     \"conditions\": [{\"role\": \"...\", \"text\": \"<verbatim>\"}],\n     \"yield\": \"<verbatim yield text or null>\",\n     \"constructedBy\": \"tool|model\"}\n  ],\n  \"notes\": \"<max 2 sentences>\"\n}\n\nField rules:\n- One examples[] entry per enumerated concrete reaction you can read. The substituent label key is\n  the dummy label used in your template (\"1\" for [*:1], \"2\" for [*:2], ...).\n- \"final\" must be the assembled concrete reaction. Environment permitting, assemble it with a\n  deterministic expansion tool from (template, substituents) and report the tool's output;\n  set \"constructedBy\":\"tool\" only when a tool produced the final SMILES, otherwise \"model\".\n- Keep the template core exactly as drawn; do not change substituents, regiochemistry or stereo.\n- Copy condition and yield text verbatim.\n\nRules:\n- Work only inside the current working directory. Do not read, list or search anything outside it.\n- Do not use the network or web search. Everything you need is in this directory.\n- The final answer must be exactly ONE JSON object inside a ```json fenced block and nothing else.\n- Every structure must be valid RDKit-parsable SMILES. Markush attachment points are written as\n  [*:1], [*:2], ... in the template (never a bare * in a concrete structure).\n- Never invent structures, numbers, labels or evidence that are not in the documents. If something\n  is unreadable, use null and say so in \"notes\". A wrong confident value is worse than null.\n- Prefer a deterministic tool over hand-written structures when your environment provides one for\n  the operation (template expansion, naming, validation). You remain responsible for the chemistry.\n- Budget: at most 50 tool calls for the whole task; then answer with the best JSON you have.\n",
+      "taskId": "v015-recon-dev-07",
+      "track": "reconstruction"
+    }
+  ]
+}

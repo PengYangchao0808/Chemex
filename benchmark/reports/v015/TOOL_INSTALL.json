@@ -1,0 +1,21 @@
+{
+  "installedAt": "2026-12-04T04:29:09.377863Z",
+  "installedScripts": [],
+  "schema": "chemex.v015.tool-install/1",
+  "skillFiles": [],
+  "toolFiles": [],
+  "versionFiles": [
+    {
+      "path": "skills/chemdata/VERSION",
+      "value": "0.1.2"
+    },
+    {
+      "path": "client/client.js",
+      "sha256": "126b330aade6beb98f9ccd55ad4e99f5462b1e832867f3a5fb2f149ca1841bf1"
+    },
+    {
+      "path": "tests/skill/test_skill_bundle.py",
+      "sha256": "943d4dadd970ac1387d9b91291e059e193b200b90d12fe2fa255b502463af8ce"
+    }
+  ]
+}

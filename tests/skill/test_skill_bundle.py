@@ -42,7 +42,10 @@ TOOL_MODULES = ("chemistry", "document", "normalize", "ocsr", "render", "rgroup"
 # character budget (20000) is the hard cap that matters, this line count is a soft guard.
 SKILL_MAX_LINES = 200
 REFERENCE_LINES = (60, 140)
-LESSON_LINES = (40, 90)
+# V0.1.5 adds a measured-error lesson (corpus-extraction.md, ~110 lines) and appends an answer gate
+# to visual-extraction.md; the per-file budget keeps guarding against unbounded growth while
+# allowing the documented V0.1.5 additions (deviation recorded in the V0.1.5 audit).
+LESSON_LINES = (40, 120)
 
 # Identifiers that belong to the unlicensed upstream's private tooling. They must not appear as if
 # they were this project's interface; ChemData's own CLIs use hyphenated subcommands of the six
@@ -119,8 +122,9 @@ def test_frontmatter_version_matches_version_file() -> None:
     data, _ = _frontmatter_and_body()
     version = _read(VERSION_FILE).strip()
     # The skill bundle version is independent of the frozen ReviewPackage contract version (0.1.0):
-    # V0.1.3 shipped skill 0.1.1 (new references + tool subcommands) while the contract stayed 0.1.0.
-    assert version == "0.1.1"
+    # V0.1.3 shipped skill 0.1.1; V0.1.5 ships 0.1.2 (corpus tools + lessons) while the
+    # frozen ReviewPackage contract stays 0.1.0.
+    assert version == "0.1.3"
     assert data["version"] == version, "frontmatter version and VERSION must agree"
 
 

@@ -1,0 +1,202 @@
+{
+  "figures": {
+    "acs.joc.2c00176 example 1.png": {
+      "figureReactions": 25,
+      "figureReactionsInReaxys": 20,
+      "paper": "acs.joc.2c00176.pdf",
+      "reaxysReactionsInPaper": 88,
+      "split": "dev"
+    },
+    "acs.joc.2c00176 example 2.png": {
+      "figureReactions": 9,
+      "figureReactionsInReaxys": 7,
+      "paper": "acs.joc.2c00176.pdf",
+      "reaxysReactionsInPaper": 88,
+      "split": "dev"
+    },
+    "acs.joc.2c02738 example 1.png": {
+      "figureReactions": 12,
+      "figureReactionsInReaxys": 11,
+      "paper": "acs.joc.2c02738.pdf",
+      "reaxysReactionsInPaper": 196,
+      "split": "dev"
+    },
+    "acs.joc.2c02738 example 2.png": {
+      "figureReactions": 12,
+      "figureReactionsInReaxys": 9,
+      "paper": "acs.joc.2c02738.pdf",
+      "reaxysReactionsInPaper": 196,
+      "split": "dev"
+    },
+    "acs.joc.2c02738 example 3.png": {
+      "figureReactions": 12,
+      "figureReactionsInReaxys": 11,
+      "paper": "acs.joc.2c02738.pdf",
+      "reaxysReactionsInPaper": 196,
+      "split": "dev"
+    },
+    "acs.joc.3c00062 example 1.png": {
+      "figureReactions": 14,
+      "figureReactionsInReaxys": 13,
+      "paper": "acs.joc.3c00062.pdf",
+      "reaxysReactionsInPaper": 40,
+      "split": "dev"
+    },
+    "acs.joc.3c00062 example 2.png": {
+      "figureReactions": 14,
+      "figureReactionsInReaxys": 10,
+      "paper": "acs.joc.3c00062.pdf",
+      "reaxysReactionsInPaper": 40,
+      "split": "dev"
+    },
+    "acs.joc.3c00062 example 3.png": {
+      "figureReactions": 13,
+      "figureReactionsInReaxys": 12,
+      "paper": "acs.joc.3c00062.pdf",
+      "reaxysReactionsInPaper": 40,
+      "split": "dev"
+    },
+    "acs.joc.3c00067 example 1.png": {
+      "figureReactions": 16,
+      "figureReactionsInReaxys": 14,
+      "paper": "acs.joc.3c00067.pdf",
+      "reaxysReactionsInPaper": 190,
+      "split": "unused"
+    },
+    "acs.joc.3c00690 example 1.png": {
+      "figureReactions": 21,
+      "figureReactionsInReaxys": 19,
+      "paper": "acs.joc.3c00690.pdf",
+      "reaxysReactionsInPaper": 138,
+      "split": "dev"
+    },
+    "acs.joc.3c00760 example 1.png": {
+      "figureReactions": 21,
+      "figureReactionsInReaxys": 14,
+      "paper": "acs.joc.3c00760.pdf",
+      "reaxysReactionsInPaper": 131,
+      "split": "unused"
+    },
+    "acs.joc.3c00760 example 2.png": {
+      "figureReactions": 4,
+      "figureReactionsInReaxys": 0,
+      "paper": "acs.joc.3c00760.pdf",
+      "reaxysReactionsInPaper": 131,
+      "split": "unused"
+    },
+    "acs.joc.3c00766 example 1.png": {
+      "figureReactions": 21,
+      "figureReactionsInReaxys": 20,
+      "paper": "acs.joc.3c00766.pdf",
+      "reaxysReactionsInPaper": 78,
+      "split": "unused"
+    },
+    "acs.joc.3c00972 example 1.png": {
+      "figureReactions": 13,
+      "figureReactionsInReaxys": 0,
+      "paper": "acs.joc.3c00972.pdf",
+      "reaxysReactionsInPaper": 21,
+      "split": "unused"
+    },
+    "acs.joc.3c00976 example 1.png": {
+      "figureReactions": 17,
+      "figureReactionsInReaxys": 16,
+      "paper": "acs.joc.3c00976.pdf",
+      "reaxysReactionsInPaper": 23,
+      "split": "test"
+    },
+    "acs.joc.3c00999 example 1.png": {
+      "figureReactions": 9,
+      "figureReactionsInReaxys": 8,
+      "paper": "acs.joc.3c00999.pdf",
+      "reaxysReactionsInPaper": 139,
+      "split": "test"
+    },
+    "acs.joc.3c01171 example 1.png": {
+      "figureReactions": 13,
+      "figureReactionsInReaxys": 12,
+      "paper": "acs.joc.3c01171.pdf",
+      "reaxysReactionsInPaper": 138,
+      "split": "unused"
+    },
+    "acs.joc.3c01171 example 2.png": {
+      "figureReactions": 9,
+      "figureReactionsInReaxys": 8,
+      "paper": "acs.joc.3c01171.pdf",
+      "reaxysReactionsInPaper": 138,
+      "split": "unused"
+    },
+    "acs.joc.3c01355 example 1.png": {
+      "figureReactions": 25,
+      "figureReactionsInReaxys": 24,
+      "paper": "acs.joc.3c01355.pdf",
+      "reaxysReactionsInPaper": 67,
+      "split": "dev"
+    },
+    "acs.joc.3c01427 example 1.png": {
+      "figureReactions": 18,
+      "figureReactionsInReaxys": 17,
+      "paper": "acs.joc.3c01427.pdf",
+      "reaxysReactionsInPaper": 144,
+      "split": "test"
+    },
+    "acs.joc.3c01427 example 2.png": {
+      "figureReactions": 9,
+      "figureReactionsInReaxys": 8,
+      "paper": "acs.joc.3c01427.pdf",
+      "reaxysReactionsInPaper": 144,
+      "split": "test"
+    },
+    "acs.orglett.2c02717 example 1.png": {
+      "figureReactions": 13,
+      "figureReactionsInReaxys": 10,
+      "paper": "acs.orglett.2c02717.pdf",
+      "reaxysReactionsInPaper": 168,
+      "split": "unused"
+    },
+    "acs.orglett.2c03765 example 1.png": {
+      "figureReactions": 19,
+      "figureReactionsInReaxys": 18,
+      "paper": "acs.orglett.2c03765.pdf",
+      "reaxysReactionsInPaper": 92,
+      "split": "test"
+    },
+    "acs.orglett.2c03800 example 1.png": {
+      "figureReactions": 21,
+      "figureReactionsInReaxys": 0,
+      "paper": "acs.orglett.2c03800.pdf",
+      "reaxysReactionsInPaper": 130,
+      "split": "unused"
+    },
+    "acs.orglett.2c03811 example 1.png": {
+      "figureReactions": 34,
+      "figureReactionsInReaxys": 0,
+      "paper": "acs.orglett.2c03811.pdf",
+      "reaxysReactionsInPaper": 67,
+      "split": "unused"
+    },
+    "acs.orglett.2c03900 example 1.png": {
+      "figureReactions": 14,
+      "figureReactionsInReaxys": 13,
+      "paper": "acs.orglett.2c03900.pdf",
+      "reaxysReactionsInPaper": 57,
+      "split": "unused"
+    },
+    "acs.orglett.3c01437 example 1.png": {
+      "figureReactions": 17,
+      "figureReactionsInReaxys": 0,
+      "paper": "acs.orglett.3c01437.pdf",
+      "reaxysReactionsInPaper": 242,
+      "split": "test"
+    },
+    "acs.orglett.3c01437 example 2.png": {
+      "figureReactions": 10,
+      "figureReactionsInReaxys": 0,
+      "paper": "acs.orglett.3c01437.pdf",
+      "reaxysReactionsInPaper": 242,
+      "split": "test"
+    }
+  },
+  "generatedAt": "2026-12-04T04:05:50.741033Z",
+  "schema": "chemex.v015.linked-figures/1"
+}

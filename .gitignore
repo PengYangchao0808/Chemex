@@ -119,3 +119,6 @@ tmp_chemu*.json
 tmp_out.json
 .tmp_chemu*
 work/
+
+# V0.1.5 local plugin-state snapshot (derived from the tracked plugin files; never committed)
+benchmark/v015/release_snapshot/

@@ -1,0 +1,63 @@
+{
+  "arms": {
+    "dev:v014-baseline": {
+      "assemblyConsistencyRate": 1.0,
+      "modelStructures": {
+        "accuracy": 0.0,
+        "correct": 0,
+        "count": 12
+      },
+      "source": "RECON_DEV.json",
+      "toolStructures": {
+        "accuracy": 0.7910447761194029,
+        "correct": 53,
+        "count": 67
+      }
+    },
+    "dev:v015-opt": {
+      "assemblyConsistencyRate": 1.0,
+      "modelStructures": {
+        "accuracy": null,
+        "correct": 0,
+        "count": 0
+      },
+      "source": "RECON_DEV.json",
+      "toolStructures": {
+        "accuracy": 0.6835443037974683,
+        "correct": 54,
+        "count": 79
+      }
+    },
+    "test:v014-baseline": {
+      "assemblyConsistencyRate": 0.9787234042553191,
+      "modelStructures": {
+        "accuracy": 0.0,
+        "correct": 0,
+        "count": 17
+      },
+      "source": "RECON_TEST.json",
+      "toolStructures": {
+        "accuracy": 0.5454545454545454,
+        "correct": 42,
+        "count": 77
+      }
+    },
+    "test:v015-opt": {
+      "assemblyConsistencyRate": 0.9894736842105263,
+      "modelStructures": {
+        "accuracy": 0.0,
+        "correct": 0,
+        "count": 1
+      },
+      "source": "RECON_TEST.json",
+      "toolStructures": {
+        "accuracy": 0.4574468085106383,
+        "correct": 43,
+        "count": 94
+      }
+    }
+  },
+  "generatedAt": "2026-12-04T06:40:16.061982Z",
+  "method": "final structures whose canonical SMILES appeared in a tool result during the run are 'tool-derived'; the rest are 'model-written'",
+  "schema": "chemex.v015.tool-vs-model/1"
+}
