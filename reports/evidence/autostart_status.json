@@ -1,0 +1,6 @@
+{
+  "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run",
+  "name": "ChemExReviewWorkbench",
+  "registered": true,
+  "value": "\"E:\\Anaconda\\pythonw.exe\" -m chemex editor --port 8765 --data-dir \"E:\\Calculations\\AI4S_ML_Studys\\Phobol\\02_reactions\" --vault-dir \"E:\\Calculations\\AI4S_ML_Studys\\Phobol\\03_obsidian_vault\" --no-browser"
+}

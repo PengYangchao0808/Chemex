@@ -1,0 +1,206 @@
+/*
+ * ChemEx workbench host - opt-in Obsidian reading-mode layout for 审核工作台.md
+ *
+ * Scope: ONLY a note whose YAML frontmatter contains
+ *   cssclasses:
+ *     - chemex-workbench-host
+ * and only the iframe carrying class="chemex-workbench-embed".
+ * Nothing here is global: readable line width, other notes, and other iframes
+ * keep Obsidian's normal styling.
+ *
+ * Height chain (no viewport units are used anywhere):
+ *   .markdown-preview-view.chemex-workbench-host   height:100%, flex column, 16px side padding
+ *     .markdown-preview-sizer                     flex:1 1 0, min-height:0!important (inline
+ *                                                 min-height/padding-bottom from the renderer
+ *                                                 are defeated), flex column
+ *       > .mod-header                             hidden: title/properties would steal height
+ *       > div:has(> .chemex-workbench-help)       compact auto-height toolbar
+ *       > .el-iframe:has(> iframe.chemex-...)     flex:1 1 0, display:flex, min-height:0
+ *         > iframe.chemex-workbench-embed         flex:1 1 0, width:100%, height:100%, min-height:0
+ *
+ * Obsidian 1.15 (Electron 43) supports :has(). The reading-view wrapper already
+ * has an inline height:100% from Obsidian, so the preview can simply fill it.
+ */
+
+.markdown-preview-view.chemex-workbench-host {
+  --file-line-width: 100% !important;
+  --file-margins: 0 16px !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  flex: 1 1 0 !important;
+  flex-direction: column !important;
+  align-self: stretch !important;
+  width: 100% !important;
+  max-width: none !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 16px !important;
+  overflow: hidden !important;
+  overflow-x: hidden !important;
+  overflow-y: hidden !important;
+  scrollbar-gutter: auto !important;
+  overscroll-behavior: contain !important;
+}
+
+/* Defeat the readable-line-width 700px cap and the renderer's inline
+   min-height (e.g. 1578px) / padding-bottom (half viewport) on the sizer. */
+.markdown-preview-view.chemex-workbench-host .markdown-preview-sizer {
+  box-sizing: border-box !important;
+  display: flex !important;
+  flex: 1 1 0 !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  align-self: stretch !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+
+/* The dedicated host note owns the whole pane below the leaf toolbar. The
+   inline title and the cssclasses/properties block are hidden here only; the
+   frontmatter itself stays in the note (and remains editable in source mode). */
+.markdown-preview-view.chemex-workbench-host .markdown-preview-sizer > .mod-header,
+.markdown-preview-view.chemex-workbench-host .markdown-preview-sizer > .markdown-preview-pusher {
+  display: none !important;
+}
+
+/* Compact, centered toolbar: one independent-open link plus a collapsed
+   connection-help <details>. It is the only non-iframe content that takes height. */
+.markdown-preview-view.chemex-workbench-host .markdown-preview-sizer > div:has(> .chemex-workbench-help) {
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.markdown-preview-view.chemex-workbench-host .chemex-workbench-help {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 6px 0 5px !important;
+  text-align: center !important;
+  text-indent: 0 !important;
+  font-family: var(--font-interface, var(--font-text)) !important;
+  font-size: 12px !important;
+  line-height: 1.45 !important;
+  color: var(--text-muted) !important;
+}
+
+.markdown-preview-view.chemex-workbench-host .chemex-workbench-help a.chemex-workbench-open {
+  color: var(--link-color, #0f4c81) !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+  background-image: none !important;
+  padding-right: 0 !important;
+}
+
+.markdown-preview-view.chemex-workbench-host .chemex-workbench-help a.chemex-workbench-open:hover {
+  text-decoration: underline !important;
+}
+
+.markdown-preview-view.chemex-workbench-host .chemex-workbench-help .chemex-workbench-sep {
+  margin: 0 4px !important;
+  color: var(--text-faint) !important;
+}
+
+.markdown-preview-view.chemex-workbench-host .chemex-workbench-details {
+  display: inline-block !important;
+  vertical-align: baseline !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  text-align: center !important;
+}
+
+.markdown-preview-view.chemex-workbench-host .chemex-workbench-details > summary {
+  display: inline !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  cursor: pointer !important;
+  list-style: none !important;
+  color: var(--link-color, #0f4c81) !important;
+  background: none !important;
+}
+
+.markdown-preview-view.chemex-workbench-host .chemex-workbench-details > summary::-webkit-details-marker {
+  display: none !important;
+}
+
+.markdown-preview-view.chemex-workbench-host .chemex-workbench-details > summary::before {
+  content: "▸ " !important;
+  font-size: 10px !important;
+}
+
+.markdown-preview-view.chemex-workbench-host .chemex-workbench-details[open] > summary::before {
+  content: "▾ " !important;
+}
+
+.markdown-preview-view.chemex-workbench-host .chemex-workbench-help-body {
+  box-sizing: border-box !important;
+  width: 620px !important;
+  max-width: 100% !important;
+  margin: 6px auto 0 !important;
+  padding: 7px 10px !important;
+  border: 1px solid var(--background-modifier-border, #d1d5db) !important;
+  border-radius: 8px !important;
+  background: var(--background-secondary, #f9fafb) !important;
+  color: var(--text-muted) !important;
+  font-size: 12px !important;
+  line-height: 1.55 !important;
+  text-align: left !important;
+}
+
+.markdown-preview-view.chemex-workbench-host .chemex-workbench-help-body code {
+  padding: 0 3px !important;
+  border-radius: 4px !important;
+  background: var(--background-modifier-hover, #eef2f7) !important;
+  color: var(--text-normal) !important;
+  font-family: var(--font-monospace) !important;
+  font-size: 0.95em !important;
+}
+
+/* Only the wrapper that actually holds the workbench iframe becomes the
+   flex-filling stage. Any other iframe in this note keeps its own layout. */
+.markdown-preview-view.chemex-workbench-host .markdown-preview-sizer > .el-iframe:has(> iframe.chemex-workbench-embed) {
+  box-sizing: border-box !important;
+  display: flex !important;
+  flex: 1 1 0 !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  align-self: stretch !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+
+.markdown-preview-view.chemex-workbench-host iframe.chemex-workbench-embed {
+  box-sizing: border-box !important;
+  display: block !important;
+  flex: 1 1 0 !important;
+  align-self: stretch !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 1px solid var(--background-modifier-border, #cbd5e1) !important;
+  border-radius: 8px !important;
+  background: var(--background-primary, #ffffff) !important;
+}

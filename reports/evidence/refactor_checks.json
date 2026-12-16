@@ -1,0 +1,197 @@
+{
+  "before_production": {
+    "cache.py": 292,
+    "cli.py": 108,
+    "editor.py": 240,
+    "extract.py": 483,
+    "review.py": 514,
+    "store.py": 228,
+    "util.py": 82,
+    "validate.py": 208,
+    "__init__.py": 4,
+    "__main__.py": 3
+  },
+  "before_total": 2162,
+  "after_production": {
+    "__init__.py": 4,
+    "__main__.py": 3,
+    "cache.py": 166,
+    "cli.py": 51,
+    "editor.py": 200,
+    "extract.py": 259,
+    "review.py": 227,
+    "store.py": 114,
+    "util.py": 30,
+    "validate.py": 130
+  },
+  "after_total": 1184,
+  "comparison": [
+    {
+      "file": "cache.py",
+      "before": 292,
+      "after": 166,
+      "delta": -126
+    },
+    {
+      "file": "cli.py",
+      "before": 108,
+      "after": 51,
+      "delta": -57
+    },
+    {
+      "file": "editor.py",
+      "before": 240,
+      "after": 200,
+      "delta": -40
+    },
+    {
+      "file": "extract.py",
+      "before": 483,
+      "after": 259,
+      "delta": -224
+    },
+    {
+      "file": "review.py",
+      "before": 514,
+      "after": 227,
+      "delta": -287
+    },
+    {
+      "file": "store.py",
+      "before": 228,
+      "after": 114,
+      "delta": -114
+    },
+    {
+      "file": "util.py",
+      "before": 82,
+      "after": 30,
+      "delta": -52
+    },
+    {
+      "file": "validate.py",
+      "before": 208,
+      "after": 130,
+      "delta": -78
+    },
+    {
+      "file": "__init__.py",
+      "before": 4,
+      "after": 4,
+      "delta": 0
+    },
+    {
+      "file": "__main__.py",
+      "before": 3,
+      "after": 3,
+      "delta": 0
+    }
+  ],
+  "sets": {
+    "production_py": {
+      "chemex/__init__.py": 4,
+      "chemex/__main__.py": 3,
+      "chemex/cache.py": 166,
+      "chemex/cli.py": 51,
+      "chemex/editor.py": 200,
+      "chemex/extract.py": 259,
+      "chemex/review.py": 227,
+      "chemex/store.py": 114,
+      "chemex/util.py": 30,
+      "chemex/validate.py": 130
+    },
+    "tests_py": {
+      "chemex/tests/conftest.py": 8,
+      "chemex/tests/test_core.py": 244,
+      "chemex/tests/test_review_editor.py": 445
+    },
+    "scripts_py": {
+      "chemex/scripts/run_pilots.py": 221,
+      "chemex/scripts/verify_editor_browser.py": 149
+    },
+    "static_files": {
+      "chemex/static/ketcher_frame.html": 56,
+      "chemex/static/workbench.html": 486
+    },
+    "docs_md": {
+      "chemex/README.md": 152
+    }
+  },
+  "production_data": {
+    "counts": {
+      "documents": 10,
+      "series": 6,
+      "reactions": 54,
+      "evidence": 116,
+      "reviews": 0
+    },
+    "review_status": {
+      "draft": 54
+    },
+    "human_confirmed": 0,
+    "reviewed_payload_nonnull": 0,
+    "structure_status": {
+      "partial": 49,
+      "unresolved": 5
+    },
+    "journal_mode": "wal",
+    "busy_timeout": 30000,
+    "data_structure_png_legacy": 49,
+    "data_structure_svg": 49,
+    "vault_structure_svg": 49
+  },
+  "production_cards": {
+    "count": 54,
+    "readonly_marked": 54,
+    "svg_cards": 49,
+    "forbidden_hits": {}
+  },
+  "pilots_after_move": {
+    "W2942533607.jsonl": {
+      "documents": [
+        "W2942533607-main",
+        "W2942533607-si"
+      ],
+      "all_pdfs_exist": true
+    },
+    "W2951154017.jsonl": {
+      "documents": [
+        "W2951154017-main"
+      ],
+      "all_pdfs_exist": true
+    },
+    "W3014483157.jsonl": {
+      "documents": [
+        "W3014483157-main"
+      ],
+      "all_pdfs_exist": true
+    },
+    "W3091539140.jsonl": {
+      "documents": [
+        "W3091539140-main",
+        "W3091539140-si"
+      ],
+      "all_pdfs_exist": true
+    },
+    "W4362736944.jsonl": {
+      "documents": [
+        "W4362736944-main",
+        "W4362736944-si"
+      ],
+      "all_pdfs_exist": true
+    },
+    "W4401793206.jsonl": {
+      "documents": [
+        "W4401793206-main",
+        "W4401793206-si"
+      ],
+      "all_pdfs_exist": true
+    }
+  },
+  "default_ketcher_dir": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\90_Assets\\chemex\\legacy_ketcher",
+  "default_ketcher_manifest_exists": true,
+  "package_has_vendor": false,
+  "package_has_pilots": false,
+  "start_review_bat_exists": true,
+  "vault_workbench_note_exists": true
+}

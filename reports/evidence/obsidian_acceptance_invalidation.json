@@ -1,0 +1,8 @@
+{
+  "action": "invalidate_downstream_calculation_inputs",
+  "at": "2026-12-16T10:32:26Z",
+  "new_structure_hash": "89acfa9fb87c58c1c8ee29131c9371437b951d3a3a3d5ef7ab4ba035db8dc44a",
+  "previous_structure_hash": "097b0a5e1a84bc5d52c8b90fb4fcc2a413d488359c794794a026af2021ad4922",
+  "reaction_id": "RXN-644037",
+  "revision": 1
+}

@@ -1,0 +1,14 @@
+{
+  "batch": "B002",
+  "counts": {
+    "computation_ready": 2,
+    "excluded": 82,
+    "input": 84,
+    "verified": 2
+  },
+  "dry_run": true,
+  "project": "phorbol",
+  "target": "04_exports/verified_only/Phorbol_B002_v002",
+  "target_exists": false,
+  "version": "002"
+}

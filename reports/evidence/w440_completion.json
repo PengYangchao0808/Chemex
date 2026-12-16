@@ -1,0 +1,3627 @@
+{
+  "paper_id": "W4401793206",
+  "completed": 49,
+  "failed": [],
+  "total_attempted": 49,
+  "backup": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\02_reactions\\backups\\chemex-20261216T133355Z.sqlite3",
+  "db_statuses": {
+    "draft": 54
+  },
+  "reviews_total": 49,
+  "view_count": 54,
+  "structure_status_counts": {
+    "valid": 49
+  },
+  "ring_sizes_counts": {
+    "[5]": 49
+  },
+  "target_carbocycle_counts": {
+    "[]": 49
+  },
+  "ambiguous": 0,
+  "rows": [
+    {
+      "reaction_id": "RXN-006458",
+      "revision": 1,
+      "review_status": "draft",
+      "structure_status": "valid",
+      "reaction_smiles": "[O-][N+](=CC1CCCC1)Cc1ccccc1.O=C(C#Cc1ccccc1)N1CCOC1=O>>O=C1OCCN1C(=O)C1=C(c2ccccc2)ON(Cc2ccccc2)[C@H]1C1CCCC1",
+      "reactants": [
+        "[O-][N+](=CC1CCCC1)Cc1ccccc1",
+        "O=C(C#Cc1ccccc1)N1CCOC1=O"
+      ],
+      "product": "O=C1OCCN1C(=O)C1=C(c2ccccc2)ON(Cc2ccccc2)[C@H]1C1CCCC1",
+      "formed_bonds": [
+        {
+          "atoms": [
+            9,
+            26
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "order": 1
+        },
+        {
+          "atoms": [
+            10,
+            17
+          ],
+          "symbols": [
+            "C",
+            "O"
+          ],
+          "order": 1
+        }
+      ],
+      "broken_bonds": [
+        {
+          "atoms": [
+            9,
+            10
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "from_order": 3,
+          "to_order": 2
+        },
+        {
+          "atoms": [
+            18,
+            26
+          ],
+          "symbols": [
+            "N",
+            "C"
+          ],
+          "from_order": 2,
+          "to_order": 1
+        }
+      ],
+      "formed_ring_sizes": [
+        5
+      ],
+      "target_carbocycle_sizes": [],
+      "ambiguous": false,
+      "flags": [
+        "ENTRY_TEMP_TIME_NOT_RESOLVED",
+        "PRODUCT_NAME_TO_SMILES_OPSIN",
+        "RING_ASSIGNMENT_AUTO_DERIVED",
+        "open_lower_bound"
+      ],
+      "cards_refreshed": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\03_obsidian_vault\\30_Reactions\\RXN-006458.md"
+    },
+    {
+      "reaction_id": "RXN-067995",
+      "revision": 1,
+      "review_status": "draft",
+      "structure_status": "valid",
+      "reaction_smiles": "CC(C)(C)CC=[N+]([O-])Cc1ccccc1.O=C(C#Cc1cccs1)N1CCOC1=O>>CC(C)(C)C[C@H]1C(C(=O)N2CCOC2=O)=C(c2cccs2)ON1Cc1ccccc1",
+      "reactants": [
+        "CC(C)(C)CC=[N+]([O-])Cc1ccccc1",
+        "O=C(C#Cc1cccs1)N1CCOC1=O"
+      ],
+      "product": "CC(C)(C)C[C@H]1C(C(=O)N2CCOC2=O)=C(c2cccs2)ON1Cc1ccccc1",
+      "formed_bonds": [
+        {
+          "atoms": [
+            6,
+            7
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "order": 1
+        },
+        {
+          "atoms": [
+            16,
+            22
+          ],
+          "symbols": [
+            "C",
+            "O"
+          ],
+          "order": 1
+        }
+      ],
+      "broken_bonds": [
+        {
+          "atoms": [
+            6,
+            23
+          ],
+          "symbols": [
+            "C",
+            "N"
+          ],
+          "from_order": 2,
+          "to_order": 1
+        },
+        {
+          "atoms": [
+            7,
+            16
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "from_order": 3,
+          "to_order": 2
+        }
+      ],
+      "formed_ring_sizes": [
+        5
+      ],
+      "target_carbocycle_sizes": [],
+      "ambiguous": false,
+      "flags": [
+        "ENTRY_TEMP_TIME_NOT_RESOLVED",
+        "PRODUCT_NAME_TO_SMILES_OPSIN",
+        "RING_ASSIGNMENT_AUTO_DERIVED",
+        "open_lower_bound"
+      ],
+      "cards_refreshed": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\03_obsidian_vault\\30_Reactions\\RXN-067995.md"
+    },
+    {
+      "reaction_id": "RXN-119191",
+      "revision": 1,
+      "review_status": "draft",
+      "structure_status": "valid",
+      "reaction_smiles": "CCC=[N+]([O-])Cc1ccccc1.O=C(C#Cc1ccccc1)N1CCOC1=O>>CC[C@H]1C(C(=O)N2CCOC2=O)=C(c2ccccc2)ON1Cc1ccccc1",
+      "reactants": [
+        "CCC=[N+]([O-])Cc1ccccc1",
+        "O=C(C#Cc1ccccc1)N1CCOC1=O"
+      ],
+      "product": "CC[C@H]1C(C(=O)N2CCOC2=O)=C(c2ccccc2)ON1Cc1ccccc1",
+      "formed_bonds": [
+        {
+          "atoms": [
+            3,
+            4
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "order": 1
+        },
+        {
+          "atoms": [
+            13,
+            20
+          ],
+          "symbols": [
+            "C",
+            "O"
+          ],
+          "order": 1
+        }
+      ],
+      "broken_bonds": [
+        {
+          "atoms": [
+            3,
+            21
+          ],
+          "symbols": [
+            "C",
+            "N"
+          ],
+          "from_order": 2,
+          "to_order": 1
+        },
+        {
+          "atoms": [
+            4,
+            13
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "from_order": 3,
+          "to_order": 2
+        }
+      ],
+      "formed_ring_sizes": [
+        5
+      ],
+      "target_carbocycle_sizes": [],
+      "ambiguous": false,
+      "flags": [
+        "OPTIMISATION_CONTROL",
+        "PRODUCT_ONLY_STRUCTURE",
+        "RING_ASSIGNMENT_AUTO_DERIVED"
+      ],
+      "cards_refreshed": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\03_obsidian_vault\\30_Reactions\\RXN-119191.md"
+    },
+    {
+      "reaction_id": "RXN-159076",
+      "revision": 1,
+      "review_status": "draft",
+      "structure_status": "valid",
+      "reaction_smiles": "CC(C)(C)CC=[N+]([O-])Cc1ccccc1.O=C(C#Cc1ccccc1)N1CCOC1=O>>CC(C)(C)C[C@H]1C(C(=O)N2CCOC2=O)=C(c2ccccc2)ON1Cc1ccccc1",
+      "reactants": [
+        "CC(C)(C)CC=[N+]([O-])Cc1ccccc1",
+        "O=C(C#Cc1ccccc1)N1CCOC1=O"
+      ],
+      "product": "CC(C)(C)C[C@H]1C(C(=O)N2CCOC2=O)=C(c2ccccc2)ON1Cc1ccccc1",
+      "formed_bonds": [
+        {
+          "atoms": [
+            6,
+            7
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "order": 1
+        },
+        {
+          "atoms": [
+            16,
+            23
+          ],
+          "symbols": [
+            "C",
+            "O"
+          ],
+          "order": 1
+        }
+      ],
+      "broken_bonds": [
+        {
+          "atoms": [
+            6,
+            24
+          ],
+          "symbols": [
+            "C",
+            "N"
+          ],
+          "from_order": 2,
+          "to_order": 1
+        },
+        {
+          "atoms": [
+            7,
+            16
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "from_order": 3,
+          "to_order": 2
+        }
+      ],
+      "formed_ring_sizes": [
+        5
+      ],
+      "target_carbocycle_sizes": [],
+      "ambiguous": false,
+      "flags": [
+        "ENTRY_TEMP_TIME_NOT_RESOLVED",
+        "PRODUCT_NAME_TO_SMILES_OPSIN",
+        "RING_ASSIGNMENT_AUTO_DERIVED",
+        "open_lower_bound"
+      ],
+      "cards_refreshed": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\03_obsidian_vault\\30_Reactions\\RXN-159076.md"
+    },
+    {
+      "reaction_id": "RXN-164986",
+      "revision": 1,
+      "review_status": "draft",
+      "structure_status": "valid",
+      "reaction_smiles": "CC(C)(C)CC=[N+]([O-])Cc1ccccc1.CCCC#CC(=O)N1CCOC1=O>>CCCC1=C(C(=O)N2CCOC2=O)[C@H](CC(C)(C)C)N(Cc2ccccc2)O1",
+      "reactants": [
+        "CC(C)(C)CC=[N+]([O-])Cc1ccccc1",
+        "CCCC#CC(=O)N1CCOC1=O"
+      ],
+      "product": "CCCC1=C(C(=O)N2CCOC2=O)[C@H](CC(C)(C)C)N(Cc2ccccc2)O1",
+      "formed_bonds": [
+        {
+          "atoms": [
+            4,
+            28
+          ],
+          "symbols": [
+            "C",
+            "O"
+          ],
+          "order": 1
+        },
+        {
+          "atoms": [
+            5,
+            14
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "order": 1
+        }
+      ],
+      "broken_bonds": [
+        {
+          "atoms": [
+            4,
+            5
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "from_order": 3,
+          "to_order": 2
+        },
+        {
+          "atoms": [
+            14,
+            20
+          ],
+          "symbols": [
+            "C",
+            "N"
+          ],
+          "from_order": 2,
+          "to_order": 1
+        }
+      ],
+      "formed_ring_sizes": [
+        5
+      ],
+      "target_carbocycle_sizes": [],
+      "ambiguous": false,
+      "flags": [
+        "ENTRY_TEMP_TIME_NOT_RESOLVED",
+        "PRODUCT_NAME_TO_SMILES_OPSIN",
+        "RING_ASSIGNMENT_AUTO_DERIVED"
+      ],
+      "cards_refreshed": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\03_obsidian_vault\\30_Reactions\\RXN-164986.md"
+    },
+    {
+      "reaction_id": "RXN-176529",
+      "revision": 1,
+      "review_status": "draft",
+      "structure_status": "valid",
+      "reaction_smiles": "CCC=[N+]([O-])Cc1ccccc1.O=C(C#Cc1ccccc1)N1CCOC1=O>>CC[C@H]1C(C(=O)N2CCOC2=O)=C(c2ccccc2)ON1Cc1ccccc1",
+      "reactants": [
+        "CCC=[N+]([O-])Cc1ccccc1",
+        "O=C(C#Cc1ccccc1)N1CCOC1=O"
+      ],
+      "product": "CC[C@H]1C(C(=O)N2CCOC2=O)=C(c2ccccc2)ON1Cc1ccccc1",
+      "formed_bonds": [
+        {
+          "atoms": [
+            3,
+            4
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "order": 1
+        },
+        {
+          "atoms": [
+            13,
+            20
+          ],
+          "symbols": [
+            "C",
+            "O"
+          ],
+          "order": 1
+        }
+      ],
+      "broken_bonds": [
+        {
+          "atoms": [
+            3,
+            21
+          ],
+          "symbols": [
+            "C",
+            "N"
+          ],
+          "from_order": 2,
+          "to_order": 1
+        },
+        {
+          "atoms": [
+            4,
+            13
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "from_order": 3,
+          "to_order": 2
+        }
+      ],
+      "formed_ring_sizes": [
+        5
+      ],
+      "target_carbocycle_sizes": [],
+      "ambiguous": false,
+      "flags": [
+        "MAIN_SI_VALUE_DIFFERS_REVIEW_REQUIRED",
+        "PRODUCT_ONLY_STRUCTURE",
+        "RING_ASSIGNMENT_AUTO_DERIVED"
+      ],
+      "cards_refreshed": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\03_obsidian_vault\\30_Reactions\\RXN-176529.md"
+    },
+    {
+      "reaction_id": "RXN-189090",
+      "revision": 1,
+      "review_status": "draft",
+      "structure_status": "valid",
+      "reaction_smiles": "CCCCCC=[N+]([O-])Cc1ccccc1.O=C(C#Cc1ccccc1)N1CCOC1=O>>CCCCC[C@H]1C(C(=O)N2CCOC2=O)=C(c2ccccc2)ON1Cc1ccccc1",
+      "reactants": [
+        "CCCCCC=[N+]([O-])Cc1ccccc1",
+        "O=C(C#Cc1ccccc1)N1CCOC1=O"
+      ],
+      "product": "CCCCC[C@H]1C(C(=O)N2CCOC2=O)=C(c2ccccc2)ON1Cc1ccccc1",
+      "formed_bonds": [
+        {
+          "atoms": [
+            6,
+            7
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "order": 1
+        },
+        {
+          "atoms": [
+            16,
+            23
+          ],
+          "symbols": [
+            "C",
+            "O"
+          ],
+          "order": 1
+        }
+      ],
+      "broken_bonds": [
+        {
+          "atoms": [
+            6,
+            24
+          ],
+          "symbols": [
+            "C",
+            "N"
+          ],
+          "from_order": 2,
+          "to_order": 1
+        },
+        {
+          "atoms": [
+            7,
+            16
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "from_order": 3,
+          "to_order": 2
+        }
+      ],
+      "formed_ring_sizes": [
+        5
+      ],
+      "target_carbocycle_sizes": [],
+      "ambiguous": false,
+      "flags": [
+        "ENTRY_TEMP_TIME_NOT_RESOLVED",
+        "PRODUCT_NAME_TO_SMILES_OPSIN",
+        "RING_ASSIGNMENT_AUTO_DERIVED"
+      ],
+      "cards_refreshed": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\03_obsidian_vault\\30_Reactions\\RXN-189090.md"
+    },
+    {
+      "reaction_id": "RXN-200150",
+      "revision": 1,
+      "review_status": "draft",
+      "structure_status": "valid",
+      "reaction_smiles": "CC(C)(C)CC=[N+]([O-])Cc1ccccc1.O=C(C#Cc1ccccc1Cl)N1CCOC1=O>>CC(C)(C)C[C@H]1C(C(=O)N2CCOC2=O)=C(c2ccccc2Cl)ON1Cc1ccccc1",
+      "reactants": [
+        "CC(C)(C)CC=[N+]([O-])Cc1ccccc1",
+        "O=C(C#Cc1ccccc1Cl)N1CCOC1=O"
+      ],
+      "product": "CC(C)(C)C[C@H]1C(C(=O)N2CCOC2=O)=C(c2ccccc2Cl)ON1Cc1ccccc1",
+      "formed_bonds": [
+        {
+          "atoms": [
+            6,
+            7
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "order": 1
+        },
+        {
+          "atoms": [
+            16,
+            24
+          ],
+          "symbols": [
+            "C",
+            "O"
+          ],
+          "order": 1
+        }
+      ],
+      "broken_bonds": [
+        {
+          "atoms": [
+            6,
+            25
+          ],
+          "symbols": [
+            "C",
+            "N"
+          ],
+          "from_order": 2,
+          "to_order": 1
+        },
+        {
+          "atoms": [
+            7,
+            16
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "from_order": 3,
+          "to_order": 2
+        }
+      ],
+      "formed_ring_sizes": [
+        5
+      ],
+      "target_carbocycle_sizes": [],
+      "ambiguous": false,
+      "flags": [
+        "ENTRY_TEMP_TIME_NOT_RESOLVED",
+        "PRODUCT_NAME_TO_SMILES_OPSIN",
+        "RING_ASSIGNMENT_AUTO_DERIVED"
+      ],
+      "cards_refreshed": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\03_obsidian_vault\\30_Reactions\\RXN-200150.md"
+    },
+    {
+      "reaction_id": "RXN-214495",
+      "revision": 1,
+      "review_status": "draft",
+      "structure_status": "valid",
+      "reaction_smiles": "CC(C)(C)CC=[N+]([O-])Cc1ccccc1.O=C(C#Cc1ccc(C(F)(F)F)cc1)N1CCOC1=O>>CC(C)(C)C[C@H]1C(C(=O)N2CCOC2=O)=C(c2ccc(C(F)(F)F)cc2)ON1Cc1ccccc1",
+      "reactants": [
+        "CC(C)(C)CC=[N+]([O-])Cc1ccccc1",
+        "O=C(C#Cc1ccc(C(F)(F)F)cc1)N1CCOC1=O"
+      ],
+      "product": "CC(C)(C)C[C@H]1C(C(=O)N2CCOC2=O)=C(c2ccc(C(F)(F)F)cc2)ON1Cc1ccccc1",
+      "formed_bonds": [
+        {
+          "atoms": [
+            6,
+            7
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "order": 1
+        },
+        {
+          "atoms": [
+            16,
+            27
+          ],
+          "symbols": [
+            "C",
+            "O"
+          ],
+          "order": 1
+        }
+      ],
+      "broken_bonds": [
+        {
+          "atoms": [
+            6,
+            28
+          ],
+          "symbols": [
+            "C",
+            "N"
+          ],
+          "from_order": 2,
+          "to_order": 1
+        },
+        {
+          "atoms": [
+            7,
+            16
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "from_order": 3,
+          "to_order": 2
+        }
+      ],
+      "formed_ring_sizes": [
+        5
+      ],
+      "target_carbocycle_sizes": [],
+      "ambiguous": false,
+      "flags": [
+        "ENTRY_TEMP_TIME_NOT_RESOLVED",
+        "PRODUCT_NAME_TO_SMILES_OPSIN",
+        "RING_ASSIGNMENT_AUTO_DERIVED",
+        "open_lower_bound"
+      ],
+      "cards_refreshed": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\03_obsidian_vault\\30_Reactions\\RXN-214495.md"
+    },
+    {
+      "reaction_id": "RXN-248698",
+      "revision": 1,
+      "review_status": "draft",
+      "structure_status": "valid",
+      "reaction_smiles": "CC(C)(C)CC=[N+]([O-])Cc1ccccc1.O=C(C#Cc1cccc2ccccc12)N1CCOC1=O>>CC(C)(C)C[C@H]1C(C(=O)N2CCOC2=O)=C(c2cccc3ccccc23)ON1Cc1ccccc1",
+      "reactants": [
+        "CC(C)(C)CC=[N+]([O-])Cc1ccccc1",
+        "O=C(C#Cc1cccc2ccccc12)N1CCOC1=O"
+      ],
+      "product": "CC(C)(C)C[C@H]1C(C(=O)N2CCOC2=O)=C(c2cccc3ccccc23)ON1Cc1ccccc1",
+      "formed_bonds": [
+        {
+          "atoms": [
+            6,
+            7
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "order": 1
+        },
+        {
+          "atoms": [
+            16,
+            27
+          ],
+          "symbols": [
+            "C",
+            "O"
+          ],
+          "order": 1
+        }
+      ],
+      "broken_bonds": [
+        {
+          "atoms": [
+            6,
+            28
+          ],
+          "symbols": [
+            "C",
+            "N"
+          ],
+          "from_order": 2,
+          "to_order": 1
+        },
+        {
+          "atoms": [
+            7,
+            16
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "from_order": 3,
+          "to_order": 2
+        }
+      ],
+      "formed_ring_sizes": [
+        5
+      ],
+      "target_carbocycle_sizes": [],
+      "ambiguous": false,
+      "flags": [
+        "ENTRY_TEMP_TIME_NOT_RESOLVED",
+        "PRODUCT_NAME_TO_SMILES_OPSIN",
+        "RING_ASSIGNMENT_AUTO_DERIVED",
+        "open_lower_bound"
+      ],
+      "cards_refreshed": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\03_obsidian_vault\\30_Reactions\\RXN-248698.md"
+    },
+    {
+      "reaction_id": "RXN-261451",
+      "revision": 1,
+      "review_status": "draft",
+      "structure_status": "valid",
+      "reaction_smiles": "[O-][N+](=CC1CCCCC1)Cc1ccccc1.O=C(C#Cc1ccccc1)N1CCOC1=O>>O=C1OCCN1C(=O)C1=C(c2ccccc2)ON(Cc2ccccc2)[C@@H]1C1CCCCC1",
+      "reactants": [
+        "[O-][N+](=CC1CCCCC1)Cc1ccccc1",
+        "O=C(C#Cc1ccccc1)N1CCOC1=O"
+      ],
+      "product": "O=C1OCCN1C(=O)C1=C(c2ccccc2)ON(Cc2ccccc2)[C@@H]1C1CCCCC1",
+      "formed_bonds": [
+        {
+          "atoms": [
+            9,
+            26
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "order": 1
+        },
+        {
+          "atoms": [
+            10,
+            17
+          ],
+          "symbols": [
+            "C",
+            "O"
+          ],
+          "order": 1
+        }
+      ],
+      "broken_bonds": [
+        {
+          "atoms": [
+            9,
+            10
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "from_order": 3,
+          "to_order": 2
+        },
+        {
+          "atoms": [
+            18,
+            26
+          ],
+          "symbols": [
+            "N",
+            "C"
+          ],
+          "from_order": 2,
+          "to_order": 1
+        }
+      ],
+      "formed_ring_sizes": [
+        5
+      ],
+      "target_carbocycle_sizes": [],
+      "ambiguous": false,
+      "flags": [
+        "ENTRY_TEMP_TIME_NOT_RESOLVED",
+        "PRODUCT_NAME_TO_SMILES_OPSIN",
+        "RING_ASSIGNMENT_AUTO_DERIVED",
+        "open_lower_bound"
+      ],
+      "cards_refreshed": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\03_obsidian_vault\\30_Reactions\\RXN-261451.md"
+    },
+    {
+      "reaction_id": "RXN-262640",
+      "revision": 1,
+      "review_status": "draft",
+      "structure_status": "valid",
+      "reaction_smiles": "CC(C)(C)CC=[N+]([O-])Cc1ccccc1.O=C(C#Cc1cccc(Br)c1)N1CCOC1=O>>CC(C)(C)C[C@H]1C(C(=O)N2CCOC2=O)=C(c2cccc(Br)c2)ON1Cc1ccccc1",
+      "reactants": [
+        "CC(C)(C)CC=[N+]([O-])Cc1ccccc1",
+        "O=C(C#Cc1cccc(Br)c1)N1CCOC1=O"
+      ],
+      "product": "CC(C)(C)C[C@H]1C(C(=O)N2CCOC2=O)=C(c2cccc(Br)c2)ON1Cc1ccccc1",
+      "formed_bonds": [
+        {
+          "atoms": [
+            6,
+            7
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "order": 1
+        },
+        {
+          "atoms": [
+            16,
+            24
+          ],
+          "symbols": [
+            "C",
+            "O"
+          ],
+          "order": 1
+        }
+      ],
+      "broken_bonds": [
+        {
+          "atoms": [
+            6,
+            25
+          ],
+          "symbols": [
+            "C",
+            "N"
+          ],
+          "from_order": 2,
+          "to_order": 1
+        },
+        {
+          "atoms": [
+            7,
+            16
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "from_order": 3,
+          "to_order": 2
+        }
+      ],
+      "formed_ring_sizes": [
+        5
+      ],
+      "target_carbocycle_sizes": [],
+      "ambiguous": false,
+      "flags": [
+        "ENTRY_TEMP_TIME_NOT_RESOLVED",
+        "PRODUCT_NAME_TO_SMILES_OPSIN",
+        "RING_ASSIGNMENT_AUTO_DERIVED",
+        "open_lower_bound"
+      ],
+      "cards_refreshed": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\03_obsidian_vault\\30_Reactions\\RXN-262640.md"
+    },
+    {
+      "reaction_id": "RXN-319208",
+      "revision": 1,
+      "review_status": "draft",
+      "structure_status": "valid",
+      "reaction_smiles": "CC(C)(C)CC=[N+]([O-])Cc1ccccc1.O=C(C#CC1CC1)N1CCOC1=O>>CC(C)(C)C[C@H]1C(C(=O)N2CCOC2=O)=C(C2CC2)ON1Cc1ccccc1",
+      "reactants": [
+        "CC(C)(C)CC=[N+]([O-])Cc1ccccc1",
+        "O=C(C#CC1CC1)N1CCOC1=O"
+      ],
+      "product": "CC(C)(C)C[C@H]1C(C(=O)N2CCOC2=O)=C(C2CC2)ON1Cc1ccccc1",
+      "formed_bonds": [
+        {
+          "atoms": [
+            6,
+            7
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "order": 1
+        },
+        {
+          "atoms": [
+            16,
+            20
+          ],
+          "symbols": [
+            "C",
+            "O"
+          ],
+          "order": 1
+        }
+      ],
+      "broken_bonds": [
+        {
+          "atoms": [
+            6,
+            21
+          ],
+          "symbols": [
+            "C",
+            "N"
+          ],
+          "from_order": 2,
+          "to_order": 1
+        },
+        {
+          "atoms": [
+            7,
+            16
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "from_order": 3,
+          "to_order": 2
+        }
+      ],
+      "formed_ring_sizes": [
+        5
+      ],
+      "target_carbocycle_sizes": [],
+      "ambiguous": false,
+      "flags": [
+        "ENTRY_TEMP_TIME_NOT_RESOLVED",
+        "PRODUCT_NAME_TO_SMILES_OPSIN",
+        "RING_ASSIGNMENT_AUTO_DERIVED"
+      ],
+      "cards_refreshed": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\03_obsidian_vault\\30_Reactions\\RXN-319208.md"
+    },
+    {
+      "reaction_id": "RXN-353566",
+      "revision": 1,
+      "review_status": "draft",
+      "structure_status": "valid",
+      "reaction_smiles": "CC(C)(C)CC=[N+]([O-])Cc1ccccc1.Cc1ccccc1C#CC(=O)N1CCOC1=O>>Cc1ccccc1C1=C(C(=O)N2CCOC2=O)[C@H](CC(C)(C)C)N(Cc2ccccc2)O1",
+      "reactants": [
+        "CC(C)(C)CC=[N+]([O-])Cc1ccccc1",
+        "Cc1ccccc1C#CC(=O)N1CCOC1=O"
+      ],
+      "product": "Cc1ccccc1C1=C(C(=O)N2CCOC2=O)[C@H](CC(C)(C)C)N(Cc2ccccc2)O1",
+      "formed_bonds": [
+        {
+          "atoms": [
+            8,
+            32
+          ],
+          "symbols": [
+            "C",
+            "O"
+          ],
+          "order": 1
+        },
+        {
+          "atoms": [
+            9,
+            18
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "order": 1
+        }
+      ],
+      "broken_bonds": [
+        {
+          "atoms": [
+            8,
+            9
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "from_order": 3,
+          "to_order": 2
+        },
+        {
+          "atoms": [
+            18,
+            24
+          ],
+          "symbols": [
+            "C",
+            "N"
+          ],
+          "from_order": 2,
+          "to_order": 1
+        }
+      ],
+      "formed_ring_sizes": [
+        5
+      ],
+      "target_carbocycle_sizes": [],
+      "ambiguous": false,
+      "flags": [
+        "ENTRY_TEMP_TIME_NOT_RESOLVED",
+        "PRODUCT_NAME_TO_SMILES_OPSIN",
+        "RING_ASSIGNMENT_AUTO_DERIVED"
+      ],
+      "cards_refreshed": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\03_obsidian_vault\\30_Reactions\\RXN-353566.md"
+    },
+    {
+      "reaction_id": "RXN-361440",
+      "revision": 1,
+      "review_status": "draft",
+      "structure_status": "valid",
+      "reaction_smiles": "CCC(C=[N+]([O-])Cc1ccccc1)CC.O=C(C#Cc1ccccc1)N1CCOC1=O>>CCC(CC)[C@H]1C(C(=O)N2CCOC2=O)=C(c2ccccc2)ON1Cc1ccccc1",
+      "reactants": [
+        "CCC(C=[N+]([O-])Cc1ccccc1)CC",
+        "O=C(C#Cc1ccccc1)N1CCOC1=O"
+      ],
+      "product": "CCC(CC)[C@H]1C(C(=O)N2CCOC2=O)=C(c2ccccc2)ON1Cc1ccccc1",
+      "formed_bonds": [
+        {
+          "atoms": [
+            6,
+            7
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "order": 1
+        },
+        {
+          "atoms": [
+            16,
+            23
+          ],
+          "symbols": [
+            "C",
+            "O"
+          ],
+          "order": 1
+        }
+      ],
+      "broken_bonds": [
+        {
+          "atoms": [
+            6,
+            24
+          ],
+          "symbols": [
+            "C",
+            "N"
+          ],
+          "from_order": 2,
+          "to_order": 1
+        },
+        {
+          "atoms": [
+            7,
+            16
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "from_order": 3,
+          "to_order": 2
+        }
+      ],
+      "formed_ring_sizes": [
+        5
+      ],
+      "target_carbocycle_sizes": [],
+      "ambiguous": false,
+      "flags": [
+        "ENTRY_TEMP_TIME_NOT_RESOLVED",
+        "PRODUCT_NAME_TO_SMILES_OPSIN",
+        "RING_ASSIGNMENT_AUTO_DERIVED"
+      ],
+      "cards_refreshed": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\03_obsidian_vault\\30_Reactions\\RXN-361440.md"
+    },
+    {
+      "reaction_id": "RXN-394165",
+      "revision": 1,
+      "review_status": "draft",
+      "structure_status": "valid",
+      "reaction_smiles": "CC(C)(C=[N+]([O-])Cc1ccccc1)c1cccc(C(F)(F)F)c1.O=C(C#Cc1ccccc1)N1CCOC1=O>>CC(C)(c1cccc(C(F)(F)F)c1)[C@H]1C(C(=O)N2CCOC2=O)=C(c2ccccc2)ON1Cc1ccccc1",
+      "reactants": [
+        "CC(C)(C=[N+]([O-])Cc1ccccc1)c1cccc(C(F)(F)F)c1",
+        "O=C(C#Cc1ccccc1)N1CCOC1=O"
+      ],
+      "product": "CC(C)(c1cccc(C(F)(F)F)c1)[C@H]1C(C(=O)N2CCOC2=O)=C(c2ccccc2)ON1Cc1ccccc1",
+      "formed_bonds": [
+        {
+          "atoms": [
+            14,
+            15
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "order": 1
+        },
+        {
+          "atoms": [
+            24,
+            31
+          ],
+          "symbols": [
+            "C",
+            "O"
+          ],
+          "order": 1
+        }
+      ],
+      "broken_bonds": [
+        {
+          "atoms": [
+            14,
+            32
+          ],
+          "symbols": [
+            "C",
+            "N"
+          ],
+          "from_order": 2,
+          "to_order": 1
+        },
+        {
+          "atoms": [
+            15,
+            24
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "from_order": 3,
+          "to_order": 2
+        }
+      ],
+      "formed_ring_sizes": [
+        5
+      ],
+      "target_carbocycle_sizes": [],
+      "ambiguous": false,
+      "flags": [
+        "ENTRY_TEMP_TIME_NOT_RESOLVED",
+        "PRODUCT_NAME_TO_SMILES_OPSIN",
+        "RING_ASSIGNMENT_AUTO_DERIVED"
+      ],
+      "cards_refreshed": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\03_obsidian_vault\\30_Reactions\\RXN-394165.md"
+    },
+    {
+      "reaction_id": "RXN-404291",
+      "revision": 1,
+      "review_status": "draft",
+      "structure_status": "valid",
+      "reaction_smiles": "[O-][N+](=CC1CC1)Cc1ccccc1.O=C(C#Cc1ccccc1)N1CCOC1=O>>O=C1OCCN1C(=O)C1=C(c2ccccc2)ON(Cc2ccccc2)[C@@H]1C1CC1",
+      "reactants": [
+        "[O-][N+](=CC1CC1)Cc1ccccc1",
+        "O=C(C#Cc1ccccc1)N1CCOC1=O"
+      ],
+      "product": "O=C1OCCN1C(=O)C1=C(c2ccccc2)ON(Cc2ccccc2)[C@@H]1C1CC1",
+      "formed_bonds": [
+        {
+          "atoms": [
+            9,
+            26
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "order": 1
+        },
+        {
+          "atoms": [
+            10,
+            17
+          ],
+          "symbols": [
+            "C",
+            "O"
+          ],
+          "order": 1
+        }
+      ],
+      "broken_bonds": [
+        {
+          "atoms": [
+            9,
+            10
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "from_order": 3,
+          "to_order": 2
+        },
+        {
+          "atoms": [
+            18,
+            26
+          ],
+          "symbols": [
+            "N",
+            "C"
+          ],
+          "from_order": 2,
+          "to_order": 1
+        }
+      ],
+      "formed_ring_sizes": [
+        5
+      ],
+      "target_carbocycle_sizes": [],
+      "ambiguous": false,
+      "flags": [
+        "ENTRY_TEMP_TIME_NOT_RESOLVED",
+        "PRODUCT_NAME_TO_SMILES_OPSIN",
+        "RING_ASSIGNMENT_AUTO_DERIVED",
+        "open_lower_bound"
+      ],
+      "cards_refreshed": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\03_obsidian_vault\\30_Reactions\\RXN-404291.md"
+    },
+    {
+      "reaction_id": "RXN-417354",
+      "revision": 1,
+      "review_status": "draft",
+      "structure_status": "valid",
+      "reaction_smiles": "CC(C)C(C)(C)C=[N+]([O-])Cc1ccccc1.O=C(C#Cc1ccccc1)N1CCOC1=O>>CC(C)C(C)(C)[C@H]1C(C(=O)N2CCOC2=O)=C(c2ccccc2)ON1Cc1ccccc1",
+      "reactants": [
+        "CC(C)C(C)(C)C=[N+]([O-])Cc1ccccc1",
+        "O=C(C#Cc1ccccc1)N1CCOC1=O"
+      ],
+      "product": "CC(C)C(C)(C)[C@H]1C(C(=O)N2CCOC2=O)=C(c2ccccc2)ON1Cc1ccccc1",
+      "formed_bonds": [
+        {
+          "atoms": [
+            7,
+            8
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "order": 1
+        },
+        {
+          "atoms": [
+            17,
+            24
+          ],
+          "symbols": [
+            "C",
+            "O"
+          ],
+          "order": 1
+        }
+      ],
+      "broken_bonds": [
+        {
+          "atoms": [
+            7,
+            25
+          ],
+          "symbols": [
+            "C",
+            "N"
+          ],
+          "from_order": 2,
+          "to_order": 1
+        },
+        {
+          "atoms": [
+            8,
+            17
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "from_order": 3,
+          "to_order": 2
+        }
+      ],
+      "formed_ring_sizes": [
+        5
+      ],
+      "target_carbocycle_sizes": [],
+      "ambiguous": false,
+      "flags": [
+        "ENTRY_TEMP_TIME_NOT_RESOLVED",
+        "PRODUCT_NAME_TO_SMILES_OPSIN",
+        "RING_ASSIGNMENT_AUTO_DERIVED"
+      ],
+      "cards_refreshed": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\03_obsidian_vault\\30_Reactions\\RXN-417354.md"
+    },
+    {
+      "reaction_id": "RXN-444247",
+      "revision": 1,
+      "review_status": "draft",
+      "structure_status": "valid",
+      "reaction_smiles": "CC(C)(C=[N+]([O-])Cc1ccccc1)Cc1ccccc1.O=C(C#Cc1ccccc1)N1CCOC1=O>>CC(C)(Cc1ccccc1)[C@H]1C(C(=O)N2CCOC2=O)=C(c2ccccc2)ON1Cc1ccccc1",
+      "reactants": [
+        "CC(C)(C=[N+]([O-])Cc1ccccc1)Cc1ccccc1",
+        "O=C(C#Cc1ccccc1)N1CCOC1=O"
+      ],
+      "product": "CC(C)(Cc1ccccc1)[C@H]1C(C(=O)N2CCOC2=O)=C(c2ccccc2)ON1Cc1ccccc1",
+      "formed_bonds": [
+        {
+          "atoms": [
+            11,
+            12
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "order": 1
+        },
+        {
+          "atoms": [
+            21,
+            28
+          ],
+          "symbols": [
+            "C",
+            "O"
+          ],
+          "order": 1
+        }
+      ],
+      "broken_bonds": [
+        {
+          "atoms": [
+            11,
+            29
+          ],
+          "symbols": [
+            "C",
+            "N"
+          ],
+          "from_order": 2,
+          "to_order": 1
+        },
+        {
+          "atoms": [
+            12,
+            21
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "from_order": 3,
+          "to_order": 2
+        }
+      ],
+      "formed_ring_sizes": [
+        5
+      ],
+      "target_carbocycle_sizes": [],
+      "ambiguous": false,
+      "flags": [
+        "ENTRY_TEMP_TIME_NOT_RESOLVED",
+        "PRODUCT_NAME_TO_SMILES_OPSIN",
+        "RING_ASSIGNMENT_AUTO_DERIVED"
+      ],
+      "cards_refreshed": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\03_obsidian_vault\\30_Reactions\\RXN-444247.md"
+    },
+    {
+      "reaction_id": "RXN-458459",
+      "revision": 1,
+      "review_status": "draft",
+      "structure_status": "valid",
+      "reaction_smiles": "[O-][N+](=CC1CCC1)Cc1ccccc1.O=C(C#Cc1ccccc1)N1CCOC1=O>>O=C1OCCN1C(=O)C1=C(c2ccccc2)ON(Cc2ccccc2)[C@H]1C1CCC1",
+      "reactants": [
+        "[O-][N+](=CC1CCC1)Cc1ccccc1",
+        "O=C(C#Cc1ccccc1)N1CCOC1=O"
+      ],
+      "product": "O=C1OCCN1C(=O)C1=C(c2ccccc2)ON(Cc2ccccc2)[C@H]1C1CCC1",
+      "formed_bonds": [
+        {
+          "atoms": [
+            9,
+            26
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "order": 1
+        },
+        {
+          "atoms": [
+            10,
+            17
+          ],
+          "symbols": [
+            "C",
+            "O"
+          ],
+          "order": 1
+        }
+      ],
+      "broken_bonds": [
+        {
+          "atoms": [
+            9,
+            10
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "from_order": 3,
+          "to_order": 2
+        },
+        {
+          "atoms": [
+            18,
+            26
+          ],
+          "symbols": [
+            "N",
+            "C"
+          ],
+          "from_order": 2,
+          "to_order": 1
+        }
+      ],
+      "formed_ring_sizes": [
+        5
+      ],
+      "target_carbocycle_sizes": [],
+      "ambiguous": false,
+      "flags": [
+        "ENTRY_TEMP_TIME_NOT_RESOLVED",
+        "PRODUCT_NAME_TO_SMILES_OPSIN",
+        "RING_ASSIGNMENT_AUTO_DERIVED",
+        "open_lower_bound"
+      ],
+      "cards_refreshed": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\03_obsidian_vault\\30_Reactions\\RXN-458459.md"
+    },
+    {
+      "reaction_id": "RXN-463338",
+      "revision": 1,
+      "review_status": "draft",
+      "structure_status": "valid",
+      "reaction_smiles": "COc1ccc(C(C)(C)C=[N+]([O-])Cc2ccccc2)cc1.O=C(C#Cc1ccccc1)N1CCOC1=O>>COc1ccc(C(C)(C)[C@H]2C(C(=O)N3CCOC3=O)=C(c3ccccc3)ON2Cc2ccccc2)cc1",
+      "reactants": [
+        "COc1ccc(C(C)(C)C=[N+]([O-])Cc2ccccc2)cc1",
+        "O=C(C#Cc1ccccc1)N1CCOC1=O"
+      ],
+      "product": "COc1ccc(C(C)(C)[C@H]2C(C(=O)N3CCOC3=O)=C(c3ccccc3)ON2Cc2ccccc2)cc1",
+      "formed_bonds": [
+        {
+          "atoms": [
+            10,
+            11
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "order": 1
+        },
+        {
+          "atoms": [
+            20,
+            27
+          ],
+          "symbols": [
+            "C",
+            "O"
+          ],
+          "order": 1
+        }
+      ],
+      "broken_bonds": [
+        {
+          "atoms": [
+            10,
+            28
+          ],
+          "symbols": [
+            "C",
+            "N"
+          ],
+          "from_order": 2,
+          "to_order": 1
+        },
+        {
+          "atoms": [
+            11,
+            20
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "from_order": 3,
+          "to_order": 2
+        }
+      ],
+      "formed_ring_sizes": [
+        5
+      ],
+      "target_carbocycle_sizes": [],
+      "ambiguous": false,
+      "flags": [
+        "ENTRY_TEMP_TIME_NOT_RESOLVED",
+        "PRODUCT_NAME_TO_SMILES_OPSIN",
+        "RING_ASSIGNMENT_AUTO_DERIVED"
+      ],
+      "cards_refreshed": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\03_obsidian_vault\\30_Reactions\\RXN-463338.md"
+    },
+    {
+      "reaction_id": "RXN-466067",
+      "revision": 1,
+      "review_status": "draft",
+      "structure_status": "valid",
+      "reaction_smiles": "CC(C)(C=[N+]([O-])Cc1ccccc1)c1ccccc1.O=C(C#Cc1ccccc1)N1CCOC1=O>>CC(C)(c1ccccc1)[C@H]1C(C(=O)N2CCOC2=O)=C(c2ccccc2)ON1Cc1ccccc1",
+      "reactants": [
+        "CC(C)(C=[N+]([O-])Cc1ccccc1)c1ccccc1",
+        "O=C(C#Cc1ccccc1)N1CCOC1=O"
+      ],
+      "product": "CC(C)(c1ccccc1)[C@H]1C(C(=O)N2CCOC2=O)=C(c2ccccc2)ON1Cc1ccccc1",
+      "formed_bonds": [
+        {
+          "atoms": [
+            10,
+            11
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "order": 1
+        },
+        {
+          "atoms": [
+            20,
+            27
+          ],
+          "symbols": [
+            "C",
+            "O"
+          ],
+          "order": 1
+        }
+      ],
+      "broken_bonds": [
+        {
+          "atoms": [
+            10,
+            28
+          ],
+          "symbols": [
+            "C",
+            "N"
+          ],
+          "from_order": 2,
+          "to_order": 1
+        },
+        {
+          "atoms": [
+            11,
+            20
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "from_order": 3,
+          "to_order": 2
+        }
+      ],
+      "formed_ring_sizes": [
+        5
+      ],
+      "target_carbocycle_sizes": [],
+      "ambiguous": false,
+      "flags": [
+        "ENTRY_TEMP_TIME_NOT_RESOLVED",
+        "PRODUCT_NAME_TO_SMILES_OPSIN",
+        "RING_ASSIGNMENT_AUTO_DERIVED"
+      ],
+      "cards_refreshed": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\03_obsidian_vault\\30_Reactions\\RXN-466067.md"
+    },
+    {
+      "reaction_id": "RXN-481013",
+      "revision": 1,
+      "review_status": "draft",
+      "structure_status": "valid",
+      "reaction_smiles": "CC(C)(C)CC=[N+]([O-])Cc1ccccc1.CC#CC(=O)N1CCOC1=O>>CC1=C(C(=O)N2CCOC2=O)[C@@H](CC(C)(C)C)N(Cc2ccccc2)O1",
+      "reactants": [
+        "CC(C)(C)CC=[N+]([O-])Cc1ccccc1",
+        "CC#CC(=O)N1CCOC1=O"
+      ],
+      "product": "CC1=C(C(=O)N2CCOC2=O)[C@@H](CC(C)(C)C)N(Cc2ccccc2)O1",
+      "formed_bonds": [
+        {
+          "atoms": [
+            2,
+            26
+          ],
+          "symbols": [
+            "C",
+            "O"
+          ],
+          "order": 1
+        },
+        {
+          "atoms": [
+            3,
+            12
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "order": 1
+        }
+      ],
+      "broken_bonds": [
+        {
+          "atoms": [
+            2,
+            3
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "from_order": 3,
+          "to_order": 2
+        },
+        {
+          "atoms": [
+            12,
+            18
+          ],
+          "symbols": [
+            "C",
+            "N"
+          ],
+          "from_order": 2,
+          "to_order": 1
+        }
+      ],
+      "formed_ring_sizes": [
+        5
+      ],
+      "target_carbocycle_sizes": [],
+      "ambiguous": false,
+      "flags": [
+        "ENTRY_TEMP_TIME_NOT_RESOLVED",
+        "PRODUCT_NAME_TO_SMILES_OPSIN",
+        "RING_ASSIGNMENT_AUTO_DERIVED"
+      ],
+      "cards_refreshed": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\03_obsidian_vault\\30_Reactions\\RXN-481013.md"
+    },
+    {
+      "reaction_id": "RXN-503827",
+      "revision": 1,
+      "review_status": "draft",
+      "structure_status": "valid",
+      "reaction_smiles": "CC(C)(C)CC=[N+]([O-])Cc1ccccc1.O=C(C#CC1=CCCCC1)N1CCOC1=O>>CC(C)(C)C[C@H]1C(C(=O)N2CCOC2=O)=C(C2=CCCCC2)ON1Cc1ccccc1",
+      "reactants": [
+        "CC(C)(C)CC=[N+]([O-])Cc1ccccc1",
+        "O=C(C#CC1=CCCCC1)N1CCOC1=O"
+      ],
+      "product": "CC(C)(C)C[C@H]1C(C(=O)N2CCOC2=O)=C(C2=CCCCC2)ON1Cc1ccccc1",
+      "formed_bonds": [
+        {
+          "atoms": [
+            6,
+            7
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "order": 1
+        },
+        {
+          "atoms": [
+            16,
+            23
+          ],
+          "symbols": [
+            "C",
+            "O"
+          ],
+          "order": 1
+        }
+      ],
+      "broken_bonds": [
+        {
+          "atoms": [
+            6,
+            24
+          ],
+          "symbols": [
+            "C",
+            "N"
+          ],
+          "from_order": 2,
+          "to_order": 1
+        },
+        {
+          "atoms": [
+            7,
+            16
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "from_order": 3,
+          "to_order": 2
+        }
+      ],
+      "formed_ring_sizes": [
+        5
+      ],
+      "target_carbocycle_sizes": [],
+      "ambiguous": false,
+      "flags": [
+        "ENTRY_TEMP_TIME_NOT_RESOLVED",
+        "PRODUCT_NAME_TO_SMILES_OPSIN",
+        "RING_ASSIGNMENT_AUTO_DERIVED"
+      ],
+      "cards_refreshed": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\03_obsidian_vault\\30_Reactions\\RXN-503827.md"
+    },
+    {
+      "reaction_id": "RXN-508995",
+      "revision": 1,
+      "review_status": "draft",
+      "structure_status": "valid",
+      "reaction_smiles": "CCCCC=[N+]([O-])Cc1ccccc1.O=C(C#Cc1ccccc1)N1CCOC1=O>>CCCC[C@H]1C(C(=O)N2CCOC2=O)=C(c2ccccc2)ON1Cc1ccccc1",
+      "reactants": [
+        "CCCCC=[N+]([O-])Cc1ccccc1",
+        "O=C(C#Cc1ccccc1)N1CCOC1=O"
+      ],
+      "product": "CCCC[C@H]1C(C(=O)N2CCOC2=O)=C(c2ccccc2)ON1Cc1ccccc1",
+      "formed_bonds": [
+        {
+          "atoms": [
+            5,
+            6
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "order": 1
+        },
+        {
+          "atoms": [
+            15,
+            22
+          ],
+          "symbols": [
+            "C",
+            "O"
+          ],
+          "order": 1
+        }
+      ],
+      "broken_bonds": [
+        {
+          "atoms": [
+            5,
+            23
+          ],
+          "symbols": [
+            "C",
+            "N"
+          ],
+          "from_order": 2,
+          "to_order": 1
+        },
+        {
+          "atoms": [
+            6,
+            15
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "from_order": 3,
+          "to_order": 2
+        }
+      ],
+      "formed_ring_sizes": [
+        5
+      ],
+      "target_carbocycle_sizes": [],
+      "ambiguous": false,
+      "flags": [
+        "ENTRY_TEMP_TIME_NOT_RESOLVED",
+        "PRODUCT_NAME_TO_SMILES_OPSIN",
+        "RING_ASSIGNMENT_AUTO_DERIVED"
+      ],
+      "cards_refreshed": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\03_obsidian_vault\\30_Reactions\\RXN-508995.md"
+    },
+    {
+      "reaction_id": "RXN-515162",
+      "revision": 1,
+      "review_status": "draft",
+      "structure_status": "valid",
+      "reaction_smiles": "CCC(C=[N+]([O-])Cc1ccccc1)(CC)CC.O=C(C#Cc1ccccc1)N1CCOC1=O>>CCC(CC)(CC)[C@H]1C(C(=O)N2CCOC2=O)=C(c2ccccc2)ON1Cc1ccccc1",
+      "reactants": [
+        "CCC(C=[N+]([O-])Cc1ccccc1)(CC)CC",
+        "O=C(C#Cc1ccccc1)N1CCOC1=O"
+      ],
+      "product": "CCC(CC)(CC)[C@H]1C(C(=O)N2CCOC2=O)=C(c2ccccc2)ON1Cc1ccccc1",
+      "formed_bonds": [
+        {
+          "atoms": [
+            8,
+            9
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "order": 1
+        },
+        {
+          "atoms": [
+            18,
+            25
+          ],
+          "symbols": [
+            "C",
+            "O"
+          ],
+          "order": 1
+        }
+      ],
+      "broken_bonds": [
+        {
+          "atoms": [
+            8,
+            26
+          ],
+          "symbols": [
+            "C",
+            "N"
+          ],
+          "from_order": 2,
+          "to_order": 1
+        },
+        {
+          "atoms": [
+            9,
+            18
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "from_order": 3,
+          "to_order": 2
+        }
+      ],
+      "formed_ring_sizes": [
+        5
+      ],
+      "target_carbocycle_sizes": [],
+      "ambiguous": false,
+      "flags": [
+        "ENTRY_TEMP_TIME_NOT_RESOLVED",
+        "PRODUCT_NAME_TO_SMILES_OPSIN",
+        "RING_ASSIGNMENT_AUTO_DERIVED"
+      ],
+      "cards_refreshed": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\03_obsidian_vault\\30_Reactions\\RXN-515162.md"
+    },
+    {
+      "reaction_id": "RXN-561086",
+      "revision": 1,
+      "review_status": "draft",
+      "structure_status": "valid",
+      "reaction_smiles": "CC(C)(C)CC=[N+]([O-])Cc1ccccc1.Cc1ccc(C#CC(=O)N2CCOC2=O)cc1>>Cc1ccc(C2=C(C(=O)N3CCOC3=O)[C@H](CC(C)(C)C)N(Cc3ccccc3)O2)cc1",
+      "reactants": [
+        "CC(C)(C)CC=[N+]([O-])Cc1ccccc1",
+        "Cc1ccc(C#CC(=O)N2CCOC2=O)cc1"
+      ],
+      "product": "Cc1ccc(C2=C(C(=O)N3CCOC3=O)[C@H](CC(C)(C)C)N(Cc3ccccc3)O2)cc1",
+      "formed_bonds": [
+        {
+          "atoms": [
+            6,
+            30
+          ],
+          "symbols": [
+            "C",
+            "O"
+          ],
+          "order": 1
+        },
+        {
+          "atoms": [
+            7,
+            16
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "order": 1
+        }
+      ],
+      "broken_bonds": [
+        {
+          "atoms": [
+            6,
+            7
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "from_order": 3,
+          "to_order": 2
+        },
+        {
+          "atoms": [
+            16,
+            22
+          ],
+          "symbols": [
+            "C",
+            "N"
+          ],
+          "from_order": 2,
+          "to_order": 1
+        }
+      ],
+      "formed_ring_sizes": [
+        5
+      ],
+      "target_carbocycle_sizes": [],
+      "ambiguous": false,
+      "flags": [
+        "ENTRY_TEMP_TIME_NOT_RESOLVED",
+        "PRODUCT_NAME_TO_SMILES_OPSIN",
+        "RING_ASSIGNMENT_AUTO_DERIVED"
+      ],
+      "cards_refreshed": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\03_obsidian_vault\\30_Reactions\\RXN-561086.md"
+    },
+    {
+      "reaction_id": "RXN-600224",
+      "revision": 1,
+      "review_status": "draft",
+      "structure_status": "valid",
+      "reaction_smiles": "CC(C)(C)CC=[N+]([O-])Cc1ccccc1.O=C(C#CC1CCCCC1)N1CCOC1=O>>CC(C)(C)C[C@H]1C(C(=O)N2CCOC2=O)=C(C2CCCCC2)ON1Cc1ccccc1",
+      "reactants": [
+        "CC(C)(C)CC=[N+]([O-])Cc1ccccc1",
+        "O=C(C#CC1CCCCC1)N1CCOC1=O"
+      ],
+      "product": "CC(C)(C)C[C@H]1C(C(=O)N2CCOC2=O)=C(C2CCCCC2)ON1Cc1ccccc1",
+      "formed_bonds": [
+        {
+          "atoms": [
+            6,
+            7
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "order": 1
+        },
+        {
+          "atoms": [
+            16,
+            23
+          ],
+          "symbols": [
+            "C",
+            "O"
+          ],
+          "order": 1
+        }
+      ],
+      "broken_bonds": [
+        {
+          "atoms": [
+            6,
+            24
+          ],
+          "symbols": [
+            "C",
+            "N"
+          ],
+          "from_order": 2,
+          "to_order": 1
+        },
+        {
+          "atoms": [
+            7,
+            16
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "from_order": 3,
+          "to_order": 2
+        }
+      ],
+      "formed_ring_sizes": [
+        5
+      ],
+      "target_carbocycle_sizes": [],
+      "ambiguous": false,
+      "flags": [
+        "ENTRY_TEMP_TIME_NOT_RESOLVED",
+        "PRODUCT_NAME_TO_SMILES_OPSIN",
+        "RING_ASSIGNMENT_AUTO_DERIVED"
+      ],
+      "cards_refreshed": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\03_obsidian_vault\\30_Reactions\\RXN-600224.md"
+    },
+    {
+      "reaction_id": "RXN-604390",
+      "revision": 1,
+      "review_status": "draft",
+      "structure_status": "valid",
+      "reaction_smiles": "[O-][N+](=CC1CCCC1)Cc1ccccc1.CC#CC(=O)N1CCOC1=O>>CC1=C(C(=O)N2CCOC2=O)[C@@H](C2CCCC2)N(Cc2ccccc2)O1",
+      "reactants": [
+        "[O-][N+](=CC1CCCC1)Cc1ccccc1",
+        "CC#CC(=O)N1CCOC1=O"
+      ],
+      "product": "CC1=C(C(=O)N2CCOC2=O)[C@@H](C2CCCC2)N(Cc2ccccc2)O1",
+      "formed_bonds": [
+        {
+          "atoms": [
+            2,
+            26
+          ],
+          "symbols": [
+            "C",
+            "O"
+          ],
+          "order": 1
+        },
+        {
+          "atoms": [
+            3,
+            12
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "order": 1
+        }
+      ],
+      "broken_bonds": [
+        {
+          "atoms": [
+            2,
+            3
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "from_order": 3,
+          "to_order": 2
+        },
+        {
+          "atoms": [
+            12,
+            18
+          ],
+          "symbols": [
+            "C",
+            "N"
+          ],
+          "from_order": 2,
+          "to_order": 1
+        }
+      ],
+      "formed_ring_sizes": [
+        5
+      ],
+      "target_carbocycle_sizes": [],
+      "ambiguous": false,
+      "flags": [
+        "ENTRY_TEMP_TIME_NOT_RESOLVED",
+        "PRODUCT_NAME_TO_SMILES_OPSIN",
+        "RING_ASSIGNMENT_AUTO_DERIVED"
+      ],
+      "cards_refreshed": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\03_obsidian_vault\\30_Reactions\\RXN-604390.md"
+    },
+    {
+      "reaction_id": "RXN-635585",
+      "revision": 1,
+      "review_status": "draft",
+      "structure_status": "valid",
+      "reaction_smiles": "CC(C)(C)OC(=O)N1CCC(C=[N+]([O-])Cc2ccccc2)CC1.O=C(C#Cc1ccccc1)N1CCOC1=O>>CC(C)(C)OC(=O)N1CCC([C@H]2C(C(=O)N3CCOC3=O)=C(c3ccccc3)ON2Cc2ccccc2)CC1",
+      "reactants": [
+        "CC(C)(C)OC(=O)N1CCC(C=[N+]([O-])Cc2ccccc2)CC1",
+        "O=C(C#Cc1ccccc1)N1CCOC1=O"
+      ],
+      "product": "CC(C)(C)OC(=O)N1CCC([C@H]2C(C(=O)N3CCOC3=O)=C(c3ccccc3)ON2Cc2ccccc2)CC1",
+      "formed_bonds": [
+        {
+          "atoms": [
+            12,
+            13
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "order": 1
+        },
+        {
+          "atoms": [
+            22,
+            29
+          ],
+          "symbols": [
+            "C",
+            "O"
+          ],
+          "order": 1
+        }
+      ],
+      "broken_bonds": [
+        {
+          "atoms": [
+            12,
+            30
+          ],
+          "symbols": [
+            "C",
+            "N"
+          ],
+          "from_order": 2,
+          "to_order": 1
+        },
+        {
+          "atoms": [
+            13,
+            22
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "from_order": 3,
+          "to_order": 2
+        }
+      ],
+      "formed_ring_sizes": [
+        5
+      ],
+      "target_carbocycle_sizes": [],
+      "ambiguous": false,
+      "flags": [
+        "ENTRY_TEMP_TIME_NOT_RESOLVED",
+        "PRODUCT_NAME_TO_SMILES_OPSIN",
+        "RING_ASSIGNMENT_AUTO_DERIVED",
+        "open_lower_bound"
+      ],
+      "cards_refreshed": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\03_obsidian_vault\\30_Reactions\\RXN-635585.md"
+    },
+    {
+      "reaction_id": "RXN-649607",
+      "revision": 1,
+      "review_status": "draft",
+      "structure_status": "valid",
+      "reaction_smiles": "CCC(C)(C=[N+]([O-])Cc1ccccc1)CC.O=C(C#Cc1ccccc1)N1CCOC1=O>>CCC(C)(CC)[C@H]1C(C(=O)N2CCOC2=O)=C(c2ccccc2)ON1Cc1ccccc1",
+      "reactants": [
+        "CCC(C)(C=[N+]([O-])Cc1ccccc1)CC",
+        "O=C(C#Cc1ccccc1)N1CCOC1=O"
+      ],
+      "product": "CCC(C)(CC)[C@H]1C(C(=O)N2CCOC2=O)=C(c2ccccc2)ON1Cc1ccccc1",
+      "formed_bonds": [
+        {
+          "atoms": [
+            7,
+            8
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "order": 1
+        },
+        {
+          "atoms": [
+            17,
+            24
+          ],
+          "symbols": [
+            "C",
+            "O"
+          ],
+          "order": 1
+        }
+      ],
+      "broken_bonds": [
+        {
+          "atoms": [
+            7,
+            25
+          ],
+          "symbols": [
+            "C",
+            "N"
+          ],
+          "from_order": 2,
+          "to_order": 1
+        },
+        {
+          "atoms": [
+            8,
+            17
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "from_order": 3,
+          "to_order": 2
+        }
+      ],
+      "formed_ring_sizes": [
+        5
+      ],
+      "target_carbocycle_sizes": [],
+      "ambiguous": false,
+      "flags": [
+        "ENTRY_TEMP_TIME_NOT_RESOLVED",
+        "PRODUCT_NAME_TO_SMILES_OPSIN",
+        "RING_ASSIGNMENT_AUTO_DERIVED"
+      ],
+      "cards_refreshed": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\03_obsidian_vault\\30_Reactions\\RXN-649607.md"
+    },
+    {
+      "reaction_id": "RXN-649996",
+      "revision": 1,
+      "review_status": "draft",
+      "structure_status": "valid",
+      "reaction_smiles": "CC(C)(C)CC=[N+]([O-])Cc1ccccc1.COc1ccc(C#CC(=O)N2CCOC2=O)cc1>>COc1ccc(C2=C(C(=O)N3CCOC3=O)[C@H](CC(C)(C)C)N(Cc3ccccc3)O2)cc1",
+      "reactants": [
+        "CC(C)(C)CC=[N+]([O-])Cc1ccccc1",
+        "COc1ccc(C#CC(=O)N2CCOC2=O)cc1"
+      ],
+      "product": "COc1ccc(C2=C(C(=O)N3CCOC3=O)[C@H](CC(C)(C)C)N(Cc3ccccc3)O2)cc1",
+      "formed_bonds": [
+        {
+          "atoms": [
+            7,
+            31
+          ],
+          "symbols": [
+            "C",
+            "O"
+          ],
+          "order": 1
+        },
+        {
+          "atoms": [
+            8,
+            17
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "order": 1
+        }
+      ],
+      "broken_bonds": [
+        {
+          "atoms": [
+            7,
+            8
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "from_order": 3,
+          "to_order": 2
+        },
+        {
+          "atoms": [
+            17,
+            23
+          ],
+          "symbols": [
+            "C",
+            "N"
+          ],
+          "from_order": 2,
+          "to_order": 1
+        }
+      ],
+      "formed_ring_sizes": [
+        5
+      ],
+      "target_carbocycle_sizes": [],
+      "ambiguous": false,
+      "flags": [
+        "ENTRY_TEMP_TIME_NOT_RESOLVED",
+        "PRODUCT_NAME_TO_SMILES_OPSIN",
+        "RING_ASSIGNMENT_AUTO_DERIVED"
+      ],
+      "cards_refreshed": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\03_obsidian_vault\\30_Reactions\\RXN-649996.md"
+    },
+    {
+      "reaction_id": "RXN-676686",
+      "revision": 1,
+      "review_status": "draft",
+      "structure_status": "valid",
+      "reaction_smiles": "CC(C)(C)CC=[N+]([O-])Cc1ccccc1.O=C(C#Cc1cccc(C(F)(F)F)c1)N1CCOC1=O>>CC(C)(C)C[C@H]1C(C(=O)N2CCOC2=O)=C(c2cccc(C(F)(F)F)c2)ON1Cc1ccccc1",
+      "reactants": [
+        "CC(C)(C)CC=[N+]([O-])Cc1ccccc1",
+        "O=C(C#Cc1cccc(C(F)(F)F)c1)N1CCOC1=O"
+      ],
+      "product": "CC(C)(C)C[C@H]1C(C(=O)N2CCOC2=O)=C(c2cccc(C(F)(F)F)c2)ON1Cc1ccccc1",
+      "formed_bonds": [
+        {
+          "atoms": [
+            6,
+            7
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "order": 1
+        },
+        {
+          "atoms": [
+            16,
+            27
+          ],
+          "symbols": [
+            "C",
+            "O"
+          ],
+          "order": 1
+        }
+      ],
+      "broken_bonds": [
+        {
+          "atoms": [
+            6,
+            28
+          ],
+          "symbols": [
+            "C",
+            "N"
+          ],
+          "from_order": 2,
+          "to_order": 1
+        },
+        {
+          "atoms": [
+            7,
+            16
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "from_order": 3,
+          "to_order": 2
+        }
+      ],
+      "formed_ring_sizes": [
+        5
+      ],
+      "target_carbocycle_sizes": [],
+      "ambiguous": false,
+      "flags": [
+        "ENTRY_TEMP_TIME_NOT_RESOLVED",
+        "PRODUCT_NAME_TO_SMILES_OPSIN",
+        "RING_ASSIGNMENT_AUTO_DERIVED"
+      ],
+      "cards_refreshed": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\03_obsidian_vault\\30_Reactions\\RXN-676686.md"
+    },
+    {
+      "reaction_id": "RXN-704487",
+      "revision": 1,
+      "review_status": "draft",
+      "structure_status": "valid",
+      "reaction_smiles": "[O-][N+](=CCCc1ccccc1)Cc1ccccc1.O=C(C#Cc1ccccc1)N1CCOC1=O>>O=C1OCCN1C(=O)C1=C(c2ccccc2)ON(Cc2ccccc2)[C@H]1CCc1ccccc1",
+      "reactants": [
+        "[O-][N+](=CCCc1ccccc1)Cc1ccccc1",
+        "O=C(C#Cc1ccccc1)N1CCOC1=O"
+      ],
+      "product": "O=C1OCCN1C(=O)C1=C(c2ccccc2)ON(Cc2ccccc2)[C@H]1CCc1ccccc1",
+      "formed_bonds": [
+        {
+          "atoms": [
+            9,
+            26
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "order": 1
+        },
+        {
+          "atoms": [
+            10,
+            17
+          ],
+          "symbols": [
+            "C",
+            "O"
+          ],
+          "order": 1
+        }
+      ],
+      "broken_bonds": [
+        {
+          "atoms": [
+            9,
+            10
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "from_order": 3,
+          "to_order": 2
+        },
+        {
+          "atoms": [
+            18,
+            26
+          ],
+          "symbols": [
+            "N",
+            "C"
+          ],
+          "from_order": 2,
+          "to_order": 1
+        }
+      ],
+      "formed_ring_sizes": [
+        5
+      ],
+      "target_carbocycle_sizes": [],
+      "ambiguous": false,
+      "flags": [
+        "ENTRY_TEMP_TIME_NOT_RESOLVED",
+        "PRODUCT_NAME_TO_SMILES_OPSIN",
+        "RING_ASSIGNMENT_AUTO_DERIVED"
+      ],
+      "cards_refreshed": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\03_obsidian_vault\\30_Reactions\\RXN-704487.md"
+    },
+    {
+      "reaction_id": "RXN-709605",
+      "revision": 1,
+      "review_status": "draft",
+      "structure_status": "valid",
+      "reaction_smiles": "CC(C)(C)CC=[N+]([O-])Cc1ccccc1.CCC#CC(=O)N1CCOC1=O>>CCC1=C(C(=O)N2CCOC2=O)[C@H](CC(C)(C)C)N(Cc2ccccc2)O1",
+      "reactants": [
+        "CC(C)(C)CC=[N+]([O-])Cc1ccccc1",
+        "CCC#CC(=O)N1CCOC1=O"
+      ],
+      "product": "CCC1=C(C(=O)N2CCOC2=O)[C@H](CC(C)(C)C)N(Cc2ccccc2)O1",
+      "formed_bonds": [
+        {
+          "atoms": [
+            3,
+            27
+          ],
+          "symbols": [
+            "C",
+            "O"
+          ],
+          "order": 1
+        },
+        {
+          "atoms": [
+            4,
+            13
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "order": 1
+        }
+      ],
+      "broken_bonds": [
+        {
+          "atoms": [
+            3,
+            4
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "from_order": 3,
+          "to_order": 2
+        },
+        {
+          "atoms": [
+            13,
+            19
+          ],
+          "symbols": [
+            "C",
+            "N"
+          ],
+          "from_order": 2,
+          "to_order": 1
+        }
+      ],
+      "formed_ring_sizes": [
+        5
+      ],
+      "target_carbocycle_sizes": [],
+      "ambiguous": false,
+      "flags": [
+        "ENTRY_TEMP_TIME_NOT_RESOLVED",
+        "PRODUCT_NAME_TO_SMILES_OPSIN",
+        "RING_ASSIGNMENT_AUTO_DERIVED",
+        "open_lower_bound"
+      ],
+      "cards_refreshed": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\03_obsidian_vault\\30_Reactions\\RXN-709605.md"
+    },
+    {
+      "reaction_id": "RXN-728272",
+      "revision": 1,
+      "review_status": "draft",
+      "structure_status": "valid",
+      "reaction_smiles": "CC(C)(C)CC=[N+]([O-])Cc1ccccc1.CCCCC#CC(=O)N1CCOC1=O>>CCCCC1=C(C(=O)N2CCOC2=O)[C@@H](CC(C)(C)C)N(Cc2ccccc2)O1",
+      "reactants": [
+        "CC(C)(C)CC=[N+]([O-])Cc1ccccc1",
+        "CCCCC#CC(=O)N1CCOC1=O"
+      ],
+      "product": "CCCCC1=C(C(=O)N2CCOC2=O)[C@@H](CC(C)(C)C)N(Cc2ccccc2)O1",
+      "formed_bonds": [
+        {
+          "atoms": [
+            5,
+            29
+          ],
+          "symbols": [
+            "C",
+            "O"
+          ],
+          "order": 1
+        },
+        {
+          "atoms": [
+            6,
+            15
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "order": 1
+        }
+      ],
+      "broken_bonds": [
+        {
+          "atoms": [
+            5,
+            6
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "from_order": 3,
+          "to_order": 2
+        },
+        {
+          "atoms": [
+            15,
+            21
+          ],
+          "symbols": [
+            "C",
+            "N"
+          ],
+          "from_order": 2,
+          "to_order": 1
+        }
+      ],
+      "formed_ring_sizes": [
+        5
+      ],
+      "target_carbocycle_sizes": [],
+      "ambiguous": false,
+      "flags": [
+        "ENTRY_TEMP_TIME_NOT_RESOLVED",
+        "PRODUCT_NAME_TO_SMILES_OPSIN",
+        "RING_ASSIGNMENT_AUTO_DERIVED"
+      ],
+      "cards_refreshed": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\03_obsidian_vault\\30_Reactions\\RXN-728272.md"
+    },
+    {
+      "reaction_id": "RXN-731476",
+      "revision": 1,
+      "review_status": "draft",
+      "structure_status": "valid",
+      "reaction_smiles": "CCC(C)(C)C=[N+]([O-])Cc1ccccc1.O=C(C#Cc1ccccc1)N1CCOC1=O>>CCC(C)(C)[C@H]1C(C(=O)N2CCOC2=O)=C(c2ccccc2)ON1Cc1ccccc1",
+      "reactants": [
+        "CCC(C)(C)C=[N+]([O-])Cc1ccccc1",
+        "O=C(C#Cc1ccccc1)N1CCOC1=O"
+      ],
+      "product": "CCC(C)(C)[C@H]1C(C(=O)N2CCOC2=O)=C(c2ccccc2)ON1Cc1ccccc1",
+      "formed_bonds": [
+        {
+          "atoms": [
+            6,
+            7
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "order": 1
+        },
+        {
+          "atoms": [
+            16,
+            23
+          ],
+          "symbols": [
+            "C",
+            "O"
+          ],
+          "order": 1
+        }
+      ],
+      "broken_bonds": [
+        {
+          "atoms": [
+            6,
+            24
+          ],
+          "symbols": [
+            "C",
+            "N"
+          ],
+          "from_order": 2,
+          "to_order": 1
+        },
+        {
+          "atoms": [
+            7,
+            16
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "from_order": 3,
+          "to_order": 2
+        }
+      ],
+      "formed_ring_sizes": [
+        5
+      ],
+      "target_carbocycle_sizes": [],
+      "ambiguous": false,
+      "flags": [
+        "ENTRY_TEMP_TIME_NOT_RESOLVED",
+        "PRODUCT_NAME_TO_SMILES_OPSIN",
+        "RING_ASSIGNMENT_AUTO_DERIVED",
+        "open_lower_bound"
+      ],
+      "cards_refreshed": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\03_obsidian_vault\\30_Reactions\\RXN-731476.md"
+    },
+    {
+      "reaction_id": "RXN-733834",
+      "revision": 1,
+      "review_status": "draft",
+      "structure_status": "valid",
+      "reaction_smiles": "CC=[N+]([O-])Cc1ccccc1.O=C(C#Cc1ccccc1)N1CCOC1=O>>C[C@H]1C(C(=O)N2CCOC2=O)=C(c2ccccc2)ON1Cc1ccccc1",
+      "reactants": [
+        "CC=[N+]([O-])Cc1ccccc1",
+        "O=C(C#Cc1ccccc1)N1CCOC1=O"
+      ],
+      "product": "C[C@H]1C(C(=O)N2CCOC2=O)=C(c2ccccc2)ON1Cc1ccccc1",
+      "formed_bonds": [
+        {
+          "atoms": [
+            2,
+            3
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "order": 1
+        },
+        {
+          "atoms": [
+            12,
+            19
+          ],
+          "symbols": [
+            "C",
+            "O"
+          ],
+          "order": 1
+        }
+      ],
+      "broken_bonds": [
+        {
+          "atoms": [
+            2,
+            20
+          ],
+          "symbols": [
+            "C",
+            "N"
+          ],
+          "from_order": 2,
+          "to_order": 1
+        },
+        {
+          "atoms": [
+            3,
+            12
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "from_order": 3,
+          "to_order": 2
+        }
+      ],
+      "formed_ring_sizes": [
+        5
+      ],
+      "target_carbocycle_sizes": [],
+      "ambiguous": false,
+      "flags": [
+        "ENTRY_TEMP_TIME_NOT_RESOLVED",
+        "PRODUCT_NAME_TO_SMILES_OPSIN",
+        "RING_ASSIGNMENT_AUTO_DERIVED",
+        "open_lower_bound"
+      ],
+      "cards_refreshed": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\03_obsidian_vault\\30_Reactions\\RXN-733834.md"
+    },
+    {
+      "reaction_id": "RXN-775839",
+      "revision": 1,
+      "review_status": "draft",
+      "structure_status": "valid",
+      "reaction_smiles": "CC(C)CC=[N+]([O-])Cc1ccccc1.O=C(C#Cc1ccccc1)N1CCOC1=O>>CC(C)C[C@H]1C(C(=O)N2CCOC2=O)=C(c2ccccc2)ON1Cc1ccccc1",
+      "reactants": [
+        "CC(C)CC=[N+]([O-])Cc1ccccc1",
+        "O=C(C#Cc1ccccc1)N1CCOC1=O"
+      ],
+      "product": "CC(C)C[C@H]1C(C(=O)N2CCOC2=O)=C(c2ccccc2)ON1Cc1ccccc1",
+      "formed_bonds": [
+        {
+          "atoms": [
+            5,
+            6
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "order": 1
+        },
+        {
+          "atoms": [
+            15,
+            22
+          ],
+          "symbols": [
+            "C",
+            "O"
+          ],
+          "order": 1
+        }
+      ],
+      "broken_bonds": [
+        {
+          "atoms": [
+            5,
+            23
+          ],
+          "symbols": [
+            "C",
+            "N"
+          ],
+          "from_order": 2,
+          "to_order": 1
+        },
+        {
+          "atoms": [
+            6,
+            15
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "from_order": 3,
+          "to_order": 2
+        }
+      ],
+      "formed_ring_sizes": [
+        5
+      ],
+      "target_carbocycle_sizes": [],
+      "ambiguous": false,
+      "flags": [
+        "ENTRY_TEMP_TIME_NOT_RESOLVED",
+        "PRODUCT_NAME_TO_SMILES_OPSIN",
+        "RING_ASSIGNMENT_AUTO_DERIVED"
+      ],
+      "cards_refreshed": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\03_obsidian_vault\\30_Reactions\\RXN-775839.md"
+    },
+    {
+      "reaction_id": "RXN-783247",
+      "revision": 1,
+      "review_status": "draft",
+      "structure_status": "valid",
+      "reaction_smiles": "CC(C)C=[N+]([O-])Cc1ccccc1.O=C(C#Cc1ccccc1)N1CCOC1=O>>CC(C)[C@@H]1C(C(=O)N2CCOC2=O)=C(c2ccccc2)ON1Cc1ccccc1",
+      "reactants": [
+        "CC(C)C=[N+]([O-])Cc1ccccc1",
+        "O=C(C#Cc1ccccc1)N1CCOC1=O"
+      ],
+      "product": "CC(C)[C@@H]1C(C(=O)N2CCOC2=O)=C(c2ccccc2)ON1Cc1ccccc1",
+      "formed_bonds": [
+        {
+          "atoms": [
+            4,
+            5
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "order": 1
+        },
+        {
+          "atoms": [
+            14,
+            21
+          ],
+          "symbols": [
+            "C",
+            "O"
+          ],
+          "order": 1
+        }
+      ],
+      "broken_bonds": [
+        {
+          "atoms": [
+            4,
+            22
+          ],
+          "symbols": [
+            "C",
+            "N"
+          ],
+          "from_order": 2,
+          "to_order": 1
+        },
+        {
+          "atoms": [
+            5,
+            14
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "from_order": 3,
+          "to_order": 2
+        }
+      ],
+      "formed_ring_sizes": [
+        5
+      ],
+      "target_carbocycle_sizes": [],
+      "ambiguous": false,
+      "flags": [
+        "ENTRY_TEMP_TIME_NOT_RESOLVED",
+        "PRODUCT_NAME_TO_SMILES_OPSIN",
+        "RING_ASSIGNMENT_AUTO_DERIVED"
+      ],
+      "cards_refreshed": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\03_obsidian_vault\\30_Reactions\\RXN-783247.md"
+    },
+    {
+      "reaction_id": "RXN-815893",
+      "revision": 1,
+      "review_status": "draft",
+      "structure_status": "valid",
+      "reaction_smiles": "CCCCCCCCCCCCC=[N+]([O-])Cc1ccccc1.O=C(C#Cc1ccccc1)N1CCOC1=O>>CCCCCCCCCCCC[C@H]1C(C(=O)N2CCOC2=O)=C(c2ccccc2)ON1Cc1ccccc1",
+      "reactants": [
+        "CCCCCCCCCCCCC=[N+]([O-])Cc1ccccc1",
+        "O=C(C#Cc1ccccc1)N1CCOC1=O"
+      ],
+      "product": "CCCCCCCCCCCC[C@H]1C(C(=O)N2CCOC2=O)=C(c2ccccc2)ON1Cc1ccccc1",
+      "formed_bonds": [
+        {
+          "atoms": [
+            13,
+            14
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "order": 1
+        },
+        {
+          "atoms": [
+            23,
+            30
+          ],
+          "symbols": [
+            "C",
+            "O"
+          ],
+          "order": 1
+        }
+      ],
+      "broken_bonds": [
+        {
+          "atoms": [
+            13,
+            31
+          ],
+          "symbols": [
+            "C",
+            "N"
+          ],
+          "from_order": 2,
+          "to_order": 1
+        },
+        {
+          "atoms": [
+            14,
+            23
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "from_order": 3,
+          "to_order": 2
+        }
+      ],
+      "formed_ring_sizes": [
+        5
+      ],
+      "target_carbocycle_sizes": [],
+      "ambiguous": false,
+      "flags": [
+        "ENTRY_TEMP_TIME_NOT_RESOLVED",
+        "PRODUCT_NAME_TO_SMILES_OPSIN",
+        "RING_ASSIGNMENT_AUTO_DERIVED"
+      ],
+      "cards_refreshed": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\03_obsidian_vault\\30_Reactions\\RXN-815893.md"
+    },
+    {
+      "reaction_id": "RXN-831932",
+      "revision": 1,
+      "review_status": "draft",
+      "structure_status": "valid",
+      "reaction_smiles": "CCCC=[N+]([O-])Cc1ccccc1.O=C(C#Cc1ccccc1)N1CCOC1=O>>CCC[C@H]1C(C(=O)N2CCOC2=O)=C(c2ccccc2)ON1Cc1ccccc1",
+      "reactants": [
+        "CCCC=[N+]([O-])Cc1ccccc1",
+        "O=C(C#Cc1ccccc1)N1CCOC1=O"
+      ],
+      "product": "CCC[C@H]1C(C(=O)N2CCOC2=O)=C(c2ccccc2)ON1Cc1ccccc1",
+      "formed_bonds": [
+        {
+          "atoms": [
+            4,
+            5
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "order": 1
+        },
+        {
+          "atoms": [
+            14,
+            21
+          ],
+          "symbols": [
+            "C",
+            "O"
+          ],
+          "order": 1
+        }
+      ],
+      "broken_bonds": [
+        {
+          "atoms": [
+            4,
+            22
+          ],
+          "symbols": [
+            "C",
+            "N"
+          ],
+          "from_order": 2,
+          "to_order": 1
+        },
+        {
+          "atoms": [
+            5,
+            14
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "from_order": 3,
+          "to_order": 2
+        }
+      ],
+      "formed_ring_sizes": [
+        5
+      ],
+      "target_carbocycle_sizes": [],
+      "ambiguous": false,
+      "flags": [
+        "ENTRY_TEMP_TIME_NOT_RESOLVED",
+        "PRODUCT_NAME_TO_SMILES_OPSIN",
+        "RING_ASSIGNMENT_AUTO_DERIVED"
+      ],
+      "cards_refreshed": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\03_obsidian_vault\\30_Reactions\\RXN-831932.md"
+    },
+    {
+      "reaction_id": "RXN-887995",
+      "revision": 1,
+      "review_status": "draft",
+      "structure_status": "valid",
+      "reaction_smiles": "CC(C)(C)CC=[N+]([O-])Cc1ccccc1.O=C(C#Cc1ccccc1C(F)(F)F)N1CCOC1=O>>CC(C)(C)C[C@H]1C(C(=O)N2CCOC2=O)=C(c2ccccc2C(F)(F)F)ON1Cc1ccccc1",
+      "reactants": [
+        "CC(C)(C)CC=[N+]([O-])Cc1ccccc1",
+        "O=C(C#Cc1ccccc1C(F)(F)F)N1CCOC1=O"
+      ],
+      "product": "CC(C)(C)C[C@H]1C(C(=O)N2CCOC2=O)=C(c2ccccc2C(F)(F)F)ON1Cc1ccccc1",
+      "formed_bonds": [
+        {
+          "atoms": [
+            6,
+            7
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "order": 1
+        },
+        {
+          "atoms": [
+            16,
+            27
+          ],
+          "symbols": [
+            "C",
+            "O"
+          ],
+          "order": 1
+        }
+      ],
+      "broken_bonds": [
+        {
+          "atoms": [
+            6,
+            28
+          ],
+          "symbols": [
+            "C",
+            "N"
+          ],
+          "from_order": 2,
+          "to_order": 1
+        },
+        {
+          "atoms": [
+            7,
+            16
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "from_order": 3,
+          "to_order": 2
+        }
+      ],
+      "formed_ring_sizes": [
+        5
+      ],
+      "target_carbocycle_sizes": [],
+      "ambiguous": false,
+      "flags": [
+        "ENTRY_TEMP_TIME_NOT_RESOLVED",
+        "PRODUCT_NAME_TO_SMILES_OPSIN",
+        "RING_ASSIGNMENT_AUTO_DERIVED"
+      ],
+      "cards_refreshed": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\03_obsidian_vault\\30_Reactions\\RXN-887995.md"
+    },
+    {
+      "reaction_id": "RXN-895994",
+      "revision": 1,
+      "review_status": "draft",
+      "structure_status": "valid",
+      "reaction_smiles": "CC(C)(C)CC=[N+]([O-])Cc1ccccc1.Cc1cccc(C#CC(=O)N2CCOC2=O)c1>>Cc1cccc(C2=C(C(=O)N3CCOC3=O)[C@H](CC(C)(C)C)N(Cc3ccccc3)O2)c1",
+      "reactants": [
+        "CC(C)(C)CC=[N+]([O-])Cc1ccccc1",
+        "Cc1cccc(C#CC(=O)N2CCOC2=O)c1"
+      ],
+      "product": "Cc1cccc(C2=C(C(=O)N3CCOC3=O)[C@H](CC(C)(C)C)N(Cc3ccccc3)O2)c1",
+      "formed_bonds": [
+        {
+          "atoms": [
+            7,
+            31
+          ],
+          "symbols": [
+            "C",
+            "O"
+          ],
+          "order": 1
+        },
+        {
+          "atoms": [
+            8,
+            17
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "order": 1
+        }
+      ],
+      "broken_bonds": [
+        {
+          "atoms": [
+            7,
+            8
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "from_order": 3,
+          "to_order": 2
+        },
+        {
+          "atoms": [
+            17,
+            23
+          ],
+          "symbols": [
+            "C",
+            "N"
+          ],
+          "from_order": 2,
+          "to_order": 1
+        }
+      ],
+      "formed_ring_sizes": [
+        5
+      ],
+      "target_carbocycle_sizes": [],
+      "ambiguous": false,
+      "flags": [
+        "ENTRY_TEMP_TIME_NOT_RESOLVED",
+        "PRODUCT_NAME_TO_SMILES_OPSIN",
+        "RING_ASSIGNMENT_AUTO_DERIVED"
+      ],
+      "cards_refreshed": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\03_obsidian_vault\\30_Reactions\\RXN-895994.md"
+    },
+    {
+      "reaction_id": "RXN-933201",
+      "revision": 1,
+      "review_status": "draft",
+      "structure_status": "valid",
+      "reaction_smiles": "CCC=[N+]([O-])Cc1ccccc1.O=C(C#Cc1ccccc1)N1CCOC1=O>>CC[C@H]1C(C(=O)N2CCOC2=O)=C(c2ccccc2)ON1Cc1ccccc1",
+      "reactants": [
+        "CCC=[N+]([O-])Cc1ccccc1",
+        "O=C(C#Cc1ccccc1)N1CCOC1=O"
+      ],
+      "product": "CC[C@H]1C(C(=O)N2CCOC2=O)=C(c2ccccc2)ON1Cc1ccccc1",
+      "formed_bonds": [
+        {
+          "atoms": [
+            3,
+            4
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "order": 1
+        },
+        {
+          "atoms": [
+            13,
+            20
+          ],
+          "symbols": [
+            "C",
+            "O"
+          ],
+          "order": 1
+        }
+      ],
+      "broken_bonds": [
+        {
+          "atoms": [
+            3,
+            21
+          ],
+          "symbols": [
+            "C",
+            "N"
+          ],
+          "from_order": 2,
+          "to_order": 1
+        },
+        {
+          "atoms": [
+            4,
+            13
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "from_order": 3,
+          "to_order": 2
+        }
+      ],
+      "formed_ring_sizes": [
+        5
+      ],
+      "target_carbocycle_sizes": [],
+      "ambiguous": false,
+      "flags": [
+        "ENTRY_TEMP_TIME_NOT_RESOLVED",
+        "PRODUCT_NAME_TO_SMILES_OPSIN",
+        "RING_ASSIGNMENT_AUTO_DERIVED"
+      ],
+      "cards_refreshed": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\03_obsidian_vault\\30_Reactions\\RXN-933201.md"
+    },
+    {
+      "reaction_id": "RXN-946211",
+      "revision": 1,
+      "review_status": "draft",
+      "structure_status": "valid",
+      "reaction_smiles": "[O-][N+](=CC1CCOCC1)Cc1ccccc1.O=C(C#Cc1ccccc1)N1CCOC1=O>>O=C1OCCN1C(=O)C1=C(c2ccccc2)ON(Cc2ccccc2)[C@H]1C1CCOCC1",
+      "reactants": [
+        "[O-][N+](=CC1CCOCC1)Cc1ccccc1",
+        "O=C(C#Cc1ccccc1)N1CCOC1=O"
+      ],
+      "product": "O=C1OCCN1C(=O)C1=C(c2ccccc2)ON(Cc2ccccc2)[C@H]1C1CCOCC1",
+      "formed_bonds": [
+        {
+          "atoms": [
+            9,
+            26
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "order": 1
+        },
+        {
+          "atoms": [
+            10,
+            17
+          ],
+          "symbols": [
+            "C",
+            "O"
+          ],
+          "order": 1
+        }
+      ],
+      "broken_bonds": [
+        {
+          "atoms": [
+            9,
+            10
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "from_order": 3,
+          "to_order": 2
+        },
+        {
+          "atoms": [
+            18,
+            26
+          ],
+          "symbols": [
+            "N",
+            "C"
+          ],
+          "from_order": 2,
+          "to_order": 1
+        }
+      ],
+      "formed_ring_sizes": [
+        5
+      ],
+      "target_carbocycle_sizes": [],
+      "ambiguous": false,
+      "flags": [
+        "ENTRY_TEMP_TIME_NOT_RESOLVED",
+        "PRODUCT_NAME_TO_SMILES_OPSIN",
+        "RING_ASSIGNMENT_AUTO_DERIVED",
+        "open_lower_bound"
+      ],
+      "cards_refreshed": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\03_obsidian_vault\\30_Reactions\\RXN-946211.md"
+    },
+    {
+      "reaction_id": "RXN-988540",
+      "revision": 1,
+      "review_status": "draft",
+      "structure_status": "valid",
+      "reaction_smiles": "CC(C)(C)CC=[N+]([O-])Cc1ccccc1.O=C(C#Cc1ccc(Cl)cc1)N1CCOC1=O>>CC(C)(C)C[C@H]1C(C(=O)N2CCOC2=O)=C(c2ccc(Cl)cc2)ON1Cc1ccccc1",
+      "reactants": [
+        "CC(C)(C)CC=[N+]([O-])Cc1ccccc1",
+        "O=C(C#Cc1ccc(Cl)cc1)N1CCOC1=O"
+      ],
+      "product": "CC(C)(C)C[C@H]1C(C(=O)N2CCOC2=O)=C(c2ccc(Cl)cc2)ON1Cc1ccccc1",
+      "formed_bonds": [
+        {
+          "atoms": [
+            6,
+            7
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "order": 1
+        },
+        {
+          "atoms": [
+            16,
+            24
+          ],
+          "symbols": [
+            "C",
+            "O"
+          ],
+          "order": 1
+        }
+      ],
+      "broken_bonds": [
+        {
+          "atoms": [
+            6,
+            25
+          ],
+          "symbols": [
+            "C",
+            "N"
+          ],
+          "from_order": 2,
+          "to_order": 1
+        },
+        {
+          "atoms": [
+            7,
+            16
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "from_order": 3,
+          "to_order": 2
+        }
+      ],
+      "formed_ring_sizes": [
+        5
+      ],
+      "target_carbocycle_sizes": [],
+      "ambiguous": false,
+      "flags": [
+        "ENTRY_TEMP_TIME_NOT_RESOLVED",
+        "PRODUCT_NAME_TO_SMILES_OPSIN",
+        "RING_ASSIGNMENT_AUTO_DERIVED"
+      ],
+      "cards_refreshed": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\03_obsidian_vault\\30_Reactions\\RXN-988540.md"
+    },
+    {
+      "reaction_id": "RXN-995515",
+      "revision": 1,
+      "review_status": "draft",
+      "structure_status": "valid",
+      "reaction_smiles": "CC(C)(C)C=[N+]([O-])Cc1ccccc1.O=C(C#Cc1ccccc1)N1CCOC1=O>>CC(C)(C)[C@H]1C(C(=O)N2CCOC2=O)=C(c2ccccc2)ON1Cc1ccccc1",
+      "reactants": [
+        "CC(C)(C)C=[N+]([O-])Cc1ccccc1",
+        "O=C(C#Cc1ccccc1)N1CCOC1=O"
+      ],
+      "product": "CC(C)(C)[C@H]1C(C(=O)N2CCOC2=O)=C(c2ccccc2)ON1Cc1ccccc1",
+      "formed_bonds": [
+        {
+          "atoms": [
+            5,
+            6
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "order": 1
+        },
+        {
+          "atoms": [
+            15,
+            22
+          ],
+          "symbols": [
+            "C",
+            "O"
+          ],
+          "order": 1
+        }
+      ],
+      "broken_bonds": [
+        {
+          "atoms": [
+            5,
+            23
+          ],
+          "symbols": [
+            "C",
+            "N"
+          ],
+          "from_order": 2,
+          "to_order": 1
+        },
+        {
+          "atoms": [
+            6,
+            15
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "from_order": 3,
+          "to_order": 2
+        }
+      ],
+      "formed_ring_sizes": [
+        5
+      ],
+      "target_carbocycle_sizes": [],
+      "ambiguous": false,
+      "flags": [
+        "ENTRY_TEMP_TIME_NOT_RESOLVED",
+        "PRODUCT_NAME_TO_SMILES_OPSIN",
+        "RING_ASSIGNMENT_AUTO_DERIVED"
+      ],
+      "cards_refreshed": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\03_obsidian_vault\\30_Reactions\\RXN-995515.md"
+    },
+    {
+      "reaction_id": "RXN-997155",
+      "revision": 1,
+      "review_status": "draft",
+      "structure_status": "valid",
+      "reaction_smiles": "CC(C)(C)CC=[N+]([O-])Cc1ccccc1.O=C(C#Cc1cccc(F)c1)N1CCOC1=O>>CC(C)(C)C[C@H]1C(C(=O)N2CCOC2=O)=C(c2cccc(F)c2)ON1Cc1ccccc1",
+      "reactants": [
+        "CC(C)(C)CC=[N+]([O-])Cc1ccccc1",
+        "O=C(C#Cc1cccc(F)c1)N1CCOC1=O"
+      ],
+      "product": "CC(C)(C)C[C@H]1C(C(=O)N2CCOC2=O)=C(c2cccc(F)c2)ON1Cc1ccccc1",
+      "formed_bonds": [
+        {
+          "atoms": [
+            6,
+            7
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "order": 1
+        },
+        {
+          "atoms": [
+            16,
+            24
+          ],
+          "symbols": [
+            "C",
+            "O"
+          ],
+          "order": 1
+        }
+      ],
+      "broken_bonds": [
+        {
+          "atoms": [
+            6,
+            25
+          ],
+          "symbols": [
+            "C",
+            "N"
+          ],
+          "from_order": 2,
+          "to_order": 1
+        },
+        {
+          "atoms": [
+            7,
+            16
+          ],
+          "symbols": [
+            "C",
+            "C"
+          ],
+          "from_order": 3,
+          "to_order": 2
+        }
+      ],
+      "formed_ring_sizes": [
+        5
+      ],
+      "target_carbocycle_sizes": [],
+      "ambiguous": false,
+      "flags": [
+        "ENTRY_TEMP_TIME_NOT_RESOLVED",
+        "PRODUCT_NAME_TO_SMILES_OPSIN",
+        "RING_ASSIGNMENT_AUTO_DERIVED"
+      ],
+      "cards_refreshed": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\03_obsidian_vault\\30_Reactions\\RXN-997155.md"
+    }
+  ],
+  "reactant_count_counts": {
+    "2": 49
+  },
+  "formed_bonds_counts": {
+    "2": 49
+  },
+  "broken_bonds_counts": {
+    "2": 49
+  },
+  "auto_derived_flag_rows": 49,
+  "stale_product_only_flag_rows": 0,
+  "stale_bond_mapping_flag_rows": 0
+}

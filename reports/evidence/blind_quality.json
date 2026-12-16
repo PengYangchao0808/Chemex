@@ -1,0 +1,504 @@
+{
+  "W2809666754": {
+    "candidate_rows": [
+      {
+        "reaction_id": "RXN-424893",
+        "entry_label": "auto W2809666754-main-1 p2 b4",
+        "yield_raw": "77%",
+        "reaction_title": "our substrate is favorably aligned to undergo this type of reaction.13 We surmised that adding an al",
+        "structure_status": "unresolved",
+        "flags": [
+          "LEGACY_AUTO_MAIN_TEXT_BLOCK"
+        ]
+      },
+      {
+        "reaction_id": "RXN-586658",
+        "entry_label": "auto W2809666754-main-1 p3 b0",
+        "yield_raw": "57%",
+        "reaction_title": "systems gave us hope that an all-cis isomer would be the major product.14 We found that nitrone 31 u",
+        "structure_status": "unresolved",
+        "flags": [
+          "LEGACY_AUTO_MAIN_TEXT_BLOCK"
+        ]
+      }
+    ],
+    "total": 2,
+    "valid_structures": 0,
+    "unresolved": 2,
+    "evidence_crops_ok": 2
+  },
+  "W2176528826": {
+    "table2_entries": 26,
+    "extracted_named_rows": 25,
+    "candidate_recall": 0.9615,
+    "valid_complete_reactions": 22,
+    "valid_recall": 0.8462,
+    "yield_values_match_table2": true,
+    "missing_labels": [
+      "4y"
+    ],
+    "extra_labels": [],
+    "unresolved": [
+      {
+        "label": "4x",
+        "title": "3,3a,4,9b-Tetrahydro-1-phenyl-1H-benzo[f]chromeno[4,3-c]isoxazole",
+        "flags": [
+          "PRODUCT_NAME_OPSIN_UNPARSED"
+        ]
+      },
+      {
+        "label": "4z",
+        "title": "3,3a,4,9b-Tetrahydro-1-methyl-1H-benzo[f]-chromeno[4,3-c]isoxazole",
+        "flags": [
+          "PRODUCT_NAME_OPSIN_UNPARSED"
+        ]
+      },
+      {
+        "label": "4o",
+        "title": "(minor peak, for 37Cl); Anal. Calcd for C16H14ClNO2: C, 66.79; H, 4.90; Cl, 12.32; N, 4.87. Found: C, 66.89; H, 4.97; N, 4.81. 3,3a,4,9b-Tetrahydro-8-methyl-1-phenyl-1H-chromeno[4,3-c] isoxazole",
+        "flags": [
+          "PRODUCT_NAME_OPSIN_UNPARSED"
+        ]
+      }
+    ],
+    "crop_check": {
+      "ok": 50,
+      "bad": 0
+    },
+    "rows": {
+      "4a": {
+        "reaction_id": "RXN-507810",
+        "entry_label": "SI p.2 · named-4a · 4a · 86%",
+        "yield_raw": "86%",
+        "yield_expected": "86%",
+        "structure_status": "valid",
+        "flags": [
+          "PRODUCT_NAME_TO_SMILES_OPSIN",
+          "RING_ASSIGNMENT_AUTO_DERIVED"
+        ],
+        "ring_sizes": [
+          5,
+          6
+        ],
+        "target_carbocycle_sizes": [],
+        "reaction_smiles": "C=CCOc1ccccc1C=[N+]([O-])c1ccccc1>>c1ccc(N2OCC3COc4ccccc4C32)cc1"
+      },
+      "4b": {
+        "reaction_id": "RXN-907678",
+        "entry_label": "SI p.2 · named-4b · 4b · 79%",
+        "yield_raw": "79%",
+        "yield_expected": "79%",
+        "structure_status": "valid",
+        "flags": [
+          "PRODUCT_NAME_TO_SMILES_OPSIN",
+          "RING_ASSIGNMENT_AUTO_DERIVED"
+        ],
+        "ring_sizes": [
+          5,
+          6
+        ],
+        "target_carbocycle_sizes": [],
+        "reaction_smiles": "CC(C)=CCOc1ccccc1C=[N+]([O-])c1ccccc1>>CC1(C)ON(c2ccccc2)C2c3ccccc3OCC21"
+      },
+      "4c": {
+        "reaction_id": "RXN-663201",
+        "entry_label": "SI p.2 · named-4c · 4c · 71%",
+        "yield_raw": "71%",
+        "yield_expected": "71%",
+        "structure_status": "valid",
+        "flags": [
+          "PRODUCT_NAME_TO_SMILES_OPSIN",
+          "RING_ASSIGNMENT_AUTO_DERIVED"
+        ],
+        "ring_sizes": [
+          5,
+          6
+        ],
+        "target_carbocycle_sizes": [],
+        "reaction_smiles": "C=CCOc1ccccc1C=[N+](C)[O-]>>CN1OCC2COc3ccccc3C21"
+      },
+      "4d": {
+        "reaction_id": "RXN-603352",
+        "entry_label": "SI p.3 · named-4d · 4d · 70%",
+        "yield_raw": "70%",
+        "yield_expected": "70%",
+        "structure_status": "valid",
+        "flags": [
+          "PRODUCT_NAME_TO_SMILES_OPSIN",
+          "RING_ASSIGNMENT_AUTO_DERIVED"
+        ],
+        "ring_sizes": [
+          5,
+          6
+        ],
+        "target_carbocycle_sizes": [],
+        "reaction_smiles": "CC(C)=CCOc1ccccc1C=[N+](C)[O-]>>CN1OC(C)(C)C2COc3ccccc3C21"
+      },
+      "4e": {
+        "reaction_id": "RXN-993558",
+        "entry_label": "SI p.3 · named-4e · 4e · 80%",
+        "yield_raw": "80%",
+        "yield_expected": "80%",
+        "structure_status": "valid",
+        "flags": [
+          "PRODUCT_NAME_TO_SMILES_OPSIN",
+          "RING_ASSIGNMENT_AUTO_DERIVED"
+        ],
+        "ring_sizes": [
+          5,
+          6
+        ],
+        "target_carbocycle_sizes": [],
+        "reaction_smiles": "C=CCOc1ccc(Br)cc1C=[N+]([O-])c1ccccc1>>Brc1ccc2c(c1)C1C(CO2)CON1c1ccccc1"
+      },
+      "4f": {
+        "reaction_id": "RXN-738253",
+        "entry_label": "SI p.3 · named-4f · 4f · 87%",
+        "yield_raw": "87%",
+        "yield_expected": "87%",
+        "structure_status": "valid",
+        "flags": [
+          "PRODUCT_NAME_TO_SMILES_OPSIN",
+          "RING_ASSIGNMENT_AUTO_DERIVED"
+        ],
+        "ring_sizes": [
+          5,
+          6
+        ],
+        "target_carbocycle_sizes": [],
+        "reaction_smiles": "CC(C)=CCOc1ccc(Br)cc1C=[N+]([O-])c1ccccc1>>CC1(C)ON(c2ccccc2)C2c3cc(Br)ccc3OCC21"
+      },
+      "4g": {
+        "reaction_id": "RXN-791023",
+        "entry_label": "SI p.3 · named-4g · 4g · 68%",
+        "yield_raw": "68%",
+        "yield_expected": "68%",
+        "structure_status": "valid",
+        "flags": [
+          "PRODUCT_NAME_TO_SMILES_OPSIN",
+          "RING_ASSIGNMENT_AUTO_DERIVED"
+        ],
+        "ring_sizes": [
+          5,
+          6
+        ],
+        "target_carbocycle_sizes": [],
+        "reaction_smiles": "C=CCOc1ccc(Br)cc1C=[N+](C)[O-]>>CN1OCC2COc3ccc(Br)cc3C21"
+      },
+      "4j": {
+        "reaction_id": "RXN-080308",
+        "entry_label": "SI p.4 · named-4j · 4j · 89%",
+        "yield_raw": "89%",
+        "yield_expected": "89%",
+        "structure_status": "valid",
+        "flags": [
+          "PRODUCT_NAME_TO_SMILES_OPSIN",
+          "RING_ASSIGNMENT_AUTO_DERIVED"
+        ],
+        "ring_sizes": [
+          5,
+          6
+        ],
+        "target_carbocycle_sizes": [],
+        "reaction_smiles": "C=CCOc1c(C=[N+]([O-])c2ccccc2)cccc1OC>>COc1cccc2c1OCC1CON(c3ccccc3)C21"
+      },
+      "4k": {
+        "reaction_id": "RXN-888646",
+        "entry_label": "SI p.4 · named-4k · 4k · 91%",
+        "yield_raw": "91%",
+        "yield_expected": "91%",
+        "structure_status": "valid",
+        "flags": [
+          "PRODUCT_NAME_TO_SMILES_OPSIN",
+          "RING_ASSIGNMENT_AUTO_DERIVED"
+        ],
+        "ring_sizes": [
+          5,
+          6
+        ],
+        "target_carbocycle_sizes": [],
+        "reaction_smiles": "COc1cccc(C=[N+]([O-])c2ccccc2)c1OCC=C(C)C>>COc1cccc2c1OCC1C2N(c2ccccc2)OC1(C)C"
+      },
+      "4l": {
+        "reaction_id": "RXN-976108",
+        "entry_label": "SI p.4 · named-4l · 4l · 70%",
+        "yield_raw": "70%",
+        "yield_expected": "70%",
+        "structure_status": "valid",
+        "flags": [
+          "PRODUCT_NAME_TO_SMILES_OPSIN",
+          "RING_ASSIGNMENT_AUTO_DERIVED"
+        ],
+        "ring_sizes": [
+          5,
+          6
+        ],
+        "target_carbocycle_sizes": [],
+        "reaction_smiles": "C=CCOc1c(C=[N+](C)[O-])cccc1OC>>COc1cccc2c1OCC1CON(C)C21"
+      },
+      "4n": {
+        "reaction_id": "RXN-912043",
+        "entry_label": "SI p.5 · named-4n · 4n · 88%",
+        "yield_raw": "88%",
+        "yield_expected": "88%",
+        "structure_status": "valid",
+        "flags": [
+          "PRODUCT_NAME_TO_SMILES_OPSIN",
+          "RING_ASSIGNMENT_AUTO_DERIVED"
+        ],
+        "ring_sizes": [
+          5,
+          6
+        ],
+        "target_carbocycle_sizes": [],
+        "reaction_smiles": "CC(C)=CCOc1ccc(Cl)cc1C=[N+]([O-])c1ccccc1>>CC1(C)ON(c2ccccc2)C2c3cc(Cl)ccc3OCC21"
+      },
+      "4p": {
+        "reaction_id": "RXN-303968",
+        "entry_label": "SI p.5 · named-4p · 4p · 87%",
+        "yield_raw": "87%",
+        "yield_expected": "87%",
+        "structure_status": "valid",
+        "flags": [
+          "PRODUCT_NAME_TO_SMILES_OPSIN",
+          "RING_ASSIGNMENT_AUTO_DERIVED"
+        ],
+        "ring_sizes": [
+          5,
+          6
+        ],
+        "target_carbocycle_sizes": [],
+        "reaction_smiles": "CC(C)=CCOc1ccc(C)cc1C=[N+]([O-])c1ccccc1>>Cc1ccc2c(c1)C1C(CO2)C(C)(C)ON1c1ccccc1"
+      },
+      "4q": {
+        "reaction_id": "RXN-985208",
+        "entry_label": "SI p.5 · named-4q · 4q · 84%",
+        "yield_raw": "84%",
+        "yield_expected": "84%",
+        "structure_status": "valid",
+        "flags": [
+          "PRODUCT_NAME_TO_SMILES_OPSIN",
+          "RING_ASSIGNMENT_AUTO_DERIVED"
+        ],
+        "ring_sizes": [
+          5,
+          6
+        ],
+        "target_carbocycle_sizes": [],
+        "reaction_smiles": "C=CCOc1ccc(F)cc1C=[N+]([O-])c1ccccc1>>Fc1ccc2c(c1)C1C(CO2)CON1c1ccccc1"
+      },
+      "4r": {
+        "reaction_id": "RXN-594692",
+        "entry_label": "SI p.6 · named-4r · 4r · 87%",
+        "yield_raw": "87%",
+        "yield_expected": "87%",
+        "structure_status": "valid",
+        "flags": [
+          "PRODUCT_NAME_TO_SMILES_OPSIN",
+          "RING_ASSIGNMENT_AUTO_DERIVED"
+        ],
+        "ring_sizes": [
+          5,
+          6
+        ],
+        "target_carbocycle_sizes": [],
+        "reaction_smiles": "CC(C)=CCOc1ccc(F)cc1C=[N+]([O-])c1ccccc1>>CC1(C)ON(c2ccccc2)C2c3cc(F)ccc3OCC21"
+      },
+      "4s": {
+        "reaction_id": "RXN-914993",
+        "entry_label": "SI p.6 · named-4s · 4s · 69%",
+        "yield_raw": "69%",
+        "yield_expected": "69%",
+        "structure_status": "valid",
+        "flags": [
+          "PRODUCT_NAME_TO_SMILES_OPSIN",
+          "RING_ASSIGNMENT_AUTO_DERIVED"
+        ],
+        "ring_sizes": [
+          5,
+          6
+        ],
+        "target_carbocycle_sizes": [],
+        "reaction_smiles": "C=CCOc1ccc(F)cc1C=[N+](C)[O-]>>CN1OCC2COc3ccc(F)cc3C21"
+      },
+      "4t": {
+        "reaction_id": "RXN-356415",
+        "entry_label": "SI p.6 · named-4t · 4t · 84%",
+        "yield_raw": "84%",
+        "yield_expected": "84%",
+        "structure_status": "valid",
+        "flags": [
+          "PRODUCT_NAME_TO_SMILES_OPSIN",
+          "RING_ASSIGNMENT_AUTO_DERIVED"
+        ],
+        "ring_sizes": [
+          5,
+          6
+        ],
+        "target_carbocycle_sizes": [],
+        "reaction_smiles": "C=CCOc1ccc([N+](=O)[O-])cc1C=[N+]([O-])c1ccccc1>>O=[N+]([O-])c1ccc2c(c1)C1C(CO2)CON1c1ccccc1"
+      },
+      "4u": {
+        "reaction_id": "RXN-234821",
+        "entry_label": "SI p.6 · named-4u · 4u · 83%",
+        "yield_raw": "83%",
+        "yield_expected": "83%",
+        "structure_status": "valid",
+        "flags": [
+          "PRODUCT_NAME_TO_SMILES_OPSIN",
+          "RING_ASSIGNMENT_AUTO_DERIVED"
+        ],
+        "ring_sizes": [
+          5,
+          6
+        ],
+        "target_carbocycle_sizes": [],
+        "reaction_smiles": "C=CCOc1ccc(C#N)cc1C=[N+]([O-])c1ccccc1>>N#Cc1ccc2c(c1)C1C(CO2)CON1c1ccccc1"
+      },
+      "4w": {
+        "reaction_id": "RXN-822695",
+        "entry_label": "SI p.7 · named-4w · 4w · 63%",
+        "yield_raw": "63%",
+        "yield_expected": "63%",
+        "structure_status": "valid",
+        "flags": [
+          "PRODUCT_NAME_TO_SMILES_OPSIN",
+          "RING_ASSIGNMENT_AUTO_DERIVED"
+        ],
+        "ring_sizes": [
+          5,
+          6
+        ],
+        "target_carbocycle_sizes": [],
+        "reaction_smiles": "C=CCOc1ccc(C#N)cc1C=[N+](C)[O-]>>CN1OCC2COc3ccc(C#N)cc3C21"
+      },
+      "4x": {
+        "reaction_id": "RXN-259762",
+        "entry_label": "SI p.7 · named-4x · 4x · 91%",
+        "yield_raw": "91%",
+        "yield_expected": "91%",
+        "structure_status": "unresolved",
+        "flags": [
+          "PRODUCT_NAME_OPSIN_UNPARSED"
+        ],
+        "ring_sizes": null,
+        "target_carbocycle_sizes": null,
+        "reaction_smiles": null
+      },
+      "4z": {
+        "reaction_id": "RXN-945483",
+        "entry_label": "SI p.7 · named-4z · 4z · 79%",
+        "yield_raw": "79%",
+        "yield_expected": "79%",
+        "structure_status": "unresolved",
+        "flags": [
+          "PRODUCT_NAME_OPSIN_UNPARSED"
+        ],
+        "ring_sizes": null,
+        "target_carbocycle_sizes": null,
+        "reaction_smiles": null
+      },
+      "4m": {
+        "reaction_id": "RXN-902616",
+        "entry_label": "SI p.6 · named-4m · 4m · 83%",
+        "yield_raw": "83%",
+        "yield_expected": "83%",
+        "structure_status": "valid",
+        "flags": [
+          "PRODUCT_NAME_TO_SMILES_OPSIN",
+          "RING_ASSIGNMENT_AUTO_DERIVED"
+        ],
+        "ring_sizes": [
+          5,
+          6
+        ],
+        "target_carbocycle_sizes": [],
+        "reaction_smiles": "C=CCOc1ccc(Cl)cc1C=[N+]([O-])c1ccccc1>>Clc1ccc2c(c1)C1C(CO2)CON1c1ccccc1"
+      },
+      "4h": {
+        "reaction_id": "RXN-266420",
+        "entry_label": "MAIN p.4 · named-4h · 4h · 88%",
+        "yield_raw": "88%",
+        "yield_expected": "88%",
+        "structure_status": "valid",
+        "flags": [
+          "PRODUCT_NAME_TO_SMILES_OPSIN",
+          "RING_ASSIGNMENT_AUTO_DERIVED"
+        ],
+        "ring_sizes": [
+          5,
+          6
+        ],
+        "target_carbocycle_sizes": [],
+        "reaction_smiles": "C=CCOc1ccc(OC)cc1C=[N+]([O-])c1ccccc1>>COc1ccc2c(c1)C1C(CO2)CON1c1ccccc1"
+      },
+      "4i": {
+        "reaction_id": "RXN-398371",
+        "entry_label": "MAIN p.5 · named-4i · 4i · 90%",
+        "yield_raw": "90%",
+        "yield_expected": "90%",
+        "structure_status": "valid",
+        "flags": [
+          "PRODUCT_NAME_TO_SMILES_OPSIN",
+          "RING_ASSIGNMENT_AUTO_DERIVED"
+        ],
+        "ring_sizes": [
+          5,
+          6
+        ],
+        "target_carbocycle_sizes": [],
+        "reaction_smiles": "COc1ccc(OCC=C(C)C)c(C=[N+]([O-])c2ccccc2)c1>>COc1ccc2c(c1)C1C(CO2)C(C)(C)ON1c1ccccc1"
+      },
+      "4o": {
+        "reaction_id": "RXN-825321",
+        "entry_label": "MAIN p.5 · named-4o · 4o · 82%",
+        "yield_raw": "82%",
+        "yield_expected": "82%",
+        "structure_status": "unresolved",
+        "flags": [
+          "PRODUCT_NAME_OPSIN_UNPARSED"
+        ],
+        "ring_sizes": null,
+        "target_carbocycle_sizes": null,
+        "reaction_smiles": null
+      },
+      "4v": {
+        "reaction_id": "RXN-657470",
+        "entry_label": "MAIN p.5 · named-4v · 4v · 85%",
+        "yield_raw": "85%",
+        "yield_expected": "85%",
+        "structure_status": "valid",
+        "flags": [
+          "PRODUCT_NAME_TO_SMILES_OPSIN",
+          "RING_ASSIGNMENT_AUTO_DERIVED"
+        ],
+        "ring_sizes": [
+          5,
+          6
+        ],
+        "target_carbocycle_sizes": [],
+        "reaction_smiles": "CC(C)=CCOc1ccc(C#N)cc1C=[N+]([O-])c1ccccc1>>CC1(C)ON(c2ccccc2)C2c3cc(C#N)ccc3OCC21"
+      }
+    }
+  },
+  "cold_timings": {
+    "W2809666754": {
+      "ingested": 2,
+      "evidence_rows": 2,
+      "parser_invocations": 2,
+      "parser_cache_hits": 0,
+      "extraction_invocations": 1,
+      "extraction_cache_hits": 0,
+      "elapsed_seconds": 2.1588
+    },
+    "W2176528826": {
+      "ingested": 25,
+      "evidence_rows": 50,
+      "parser_invocations": 3,
+      "parser_cache_hits": 0,
+      "extraction_invocations": 1,
+      "extraction_cache_hits": 0,
+      "elapsed_seconds": 2.6711
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "workspace": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\_scratch\\obsidian_acceptance_workspace",
+  "data_dir": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\_scratch\\obsidian_acceptance_workspace\\02_reactions",
+  "vault_dir": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\_scratch\\obsidian_acceptance_workspace\\03_obsidian_vault",
+  "fixture_reaction_id": "RXN-644037",
+  "fixture_card": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\_scratch\\obsidian_acceptance_workspace\\03_obsidian_vault\\30_Reactions\\RXN-644037.md",
+  "fixture_quote": "Intramolecular nitrone cycloaddition gave product in 78% yield.",
+  "fixture_pdf": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\_scratch\\obsidian_acceptance_workspace\\acceptance_papers\\p1\\paper.pdf",
+  "extract_report": {
+    "ingested": 1,
+    "evidence_rows": 1,
+    "parser_invocations": 1,
+    "extraction_invocations": 1
+  },
+  "copy_before_counts": {
+    "documents": 11,
+    "series": 7,
+    "reactions": 55,
+    "evidence": 117,
+    "reviews": 0
+  },
+  "copy_cards": 55,
+  "fixture_before": {
+    "revision": 0,
+    "review_status": "draft",
+    "yield_raw": "78%",
+    "structure_status": "valid"
+  },
+  "original_obsidian_present_in_copy": false,
+  "workbench_note_in_copy": true
+}

@@ -1,0 +1,77 @@
+{
+  "cache_recovered": 0,
+  "data_dir": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\02_reactions",
+  "documents": [
+    {
+      "cache_recovered": false,
+      "cache_source": "filesystem",
+      "corrupt_reason": null,
+      "doc_id": "W2176528826-main-1",
+      "doc_type": "main",
+      "document_sha256": "0e72011dc2e83dc6094bfd757abad44d518195969b4f90ad70a5f79daf167555",
+      "from_cache": true,
+      "page_count": 7,
+      "paper_id": "W2176528826",
+      "parse_key": "5ce80131c93b011abf4018e16b22c6ac1be70e857cc0e9d5171db4cb4e15c91e",
+      "seconds": 0.0017
+    },
+    {
+      "cache_recovered": false,
+      "cache_source": "filesystem",
+      "corrupt_reason": null,
+      "doc_id": "W2176528826-si-2",
+      "doc_type": "si",
+      "document_sha256": "ce2b56398bf95d10842d7a44b927ad1a1c5510fc07d043b673cb91064891d423",
+      "from_cache": true,
+      "page_count": 28,
+      "paper_id": "W2176528826",
+      "parse_key": "706e3b289dd5bca08b107511de8930a88108e9b040710ba1ea03ffca3dea485c",
+      "seconds": 0.0025
+    },
+    {
+      "cache_recovered": false,
+      "cache_source": "filesystem",
+      "corrupt_reason": null,
+      "doc_id": "W2176528826-si-3",
+      "doc_type": "si",
+      "document_sha256": "db59b32806f617d8b5c799ab2939707d9f83e9e1765f837bbe2e5967f756273e",
+      "from_cache": true,
+      "page_count": 9,
+      "paper_id": "W2176528826",
+      "parse_key": "d861efbbaee28e5caf2e3c1d5ccb538a4bc10213be08a9030f907e034dbd8413",
+      "seconds": 0.0015
+    }
+  ],
+  "elapsed_seconds": 0.1126,
+  "evidence_rows": 50,
+  "extraction_cache_corrupt": 0,
+  "extraction_cache_hits": 1,
+  "extraction_invocations": 0,
+  "ingested": 25,
+  "papers": [
+    {
+      "document_ids": [
+        "W2176528826-main-1",
+        "W2176528826-si-2",
+        "W2176528826-si-3"
+      ],
+      "drafts": 25,
+      "extract_seconds": 0.0057,
+      "extraction_cache_hit": true,
+      "extraction_key": "d62dffe6a0981e27b13ebeb7bcefd581e4a4c42e9a2f72915d49dbd578804cf5",
+      "ingest_seconds": 0.0905,
+      "paper_id": "W2176528826",
+      "seconds": 0.0962
+    }
+  ],
+  "parser_cache_hits": 3,
+  "parser_invocations": 0,
+  "skipped_human": 0,
+  "timings": {
+    "extract_seconds": 0.0057,
+    "ingest_seconds": 0.0905,
+    "parse_seconds": 0.0057,
+    "total_seconds": 0.1126
+  },
+  "warnings": []
+}

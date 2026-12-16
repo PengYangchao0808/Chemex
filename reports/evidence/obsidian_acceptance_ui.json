@@ -1,0 +1,47 @@
+{
+  "captured_at": "2026-12-16T10:35:50Z",
+  "workbench_iframe": {
+    "title": "Test nitrone cycloaddition · RXN-644037",
+    "meta": "文献 p1 · Tier-1 · key_step · revision 1 · 结构 valid · human_confirmed",
+    "msg": "已写入：revision 1 · human_confirmed · decision confirm · 结构已重绘为 SVG · 旧计算输入已失效（invalidations/RXN-644037-89acfa9fb87c.json） · 对应只读卡已自动刷新",
+    "yieldRaw": "82%",
+    "yieldValue": "82",
+    "outcome": "product",
+    "solvent": "THF",
+    "temperatureC": "25",
+    "timeH": "2",
+    "ee": "91",
+    "reactionSmiles": "C=C>>CC",
+    "reactants": "C=C",
+    "products": "CC",
+    "ketcherStatus": "已从 Ketcher 取回 SMILES；保存时仍由服务端 RDKit 校验并规范化。",
+    "ketcherSrc": "/ketcher_frame?block=",
+    "ketcherReuseMarker": "kept-1797417069564",
+    "listCount": "显示 54 / 全部 55 条 · 待审",
+    "iframeSize": [
+      698,
+      1240
+    ],
+    "workbenchCookieVisibleToJs": "",
+    "hasUnlockVisible": false
+  },
+  "obsidian_page": {
+    "obsidianTitle": "审核工作台 - 03_obsidian_vault - Obsidian 1.15.1",
+    "vault": "03_obsidian_vault",
+    "viewport": [
+      2560,
+      1392
+    ],
+    "leftFile": "30_Reactions/RXN-644037.md",
+    "rightFile": "审核工作台.md",
+    "leftMode": "preview",
+    "rightMode": "preview",
+    "leftDomText": "RXN-644037\n笔记属性\nreaction\nRXN-644037\np1\nhuman_confirmed\nvalid\nC=C>>CC\nproduct\n82%\nisolated\nsingle_step\nTHF\nObsidian 分屏验收：字段+SMILES 人工复核（可丢弃副本）\n添加笔记属性\nRXN-644037 · Test nitrone cycloaddition\n\n只读展示卡：本页不接受编辑。人工修改一律在右侧「审核工作台」提交，保存成功后本卡与结构图自动重绘。\n\n文献：p1 · 层级：Tier-1 · 角色：key_step\n定位：test key step · 结构状态：valid\n审核状态：human_confirmed · revision：1\n打开审核工作台：http://127.0.0.1:8765/?rxn=RXN-644037（先在本机运行 start_review.bat 或 python -m chemex editor）\n原文证据\nMAIN p.1 · text · yield_raw · 原文跳转\n\nIntramolecular nitrone cycloaddition gave product in 78% yield.\n\nRDKit 反应结构图（矢量 SVG）\n\n当前字段（只读）\n字段\t当前值\n产率原文\t82%\noutcome\tproduct\n产率数值\t82\nyield_type\tisolated\nyield_scope\tsingle_step\n产率下限\t82\n产率上限\t82\n溶剂\tTHF\n温度 °C\t25\n时间 h\t2\ndr\t—\nee\t91\nnotes\tObsidian 分屏验收：字段+SMILES 人工复核（可丢弃副本）\nreaction SMILES\tC=C>>CC\n化学校验与边界\nflags: [\"CALCULATION_INPUT_INVALIDATED\"]\n作者环描述：test only\nring_assignment：test only\nformed_ring_sizes / target_carbocycle_sizes：[] / []\n版本与哈希\nstructure_hash: 89acfa9fb87c58c1c8ee29131c9371437b951d3a3a3d5ef7ab4ba035db8dc44a\nmachine / reviewed payload SHA-256: 0784e49dc3aa1212… / 804be29d91f7d7b3…",
+    "cardReviewStatusLine": "review_status: \"human_confirmed\"",
+    "cardRevisionLine": "base_revision: 1",
+    "cardYieldLine": "yield_raw: \"82%\"",
+    "cardSmilesLine": "reaction_smiles: \"C=C>>CC\"",
+    "cardHasNewSvg": true,
+    "rightHasIframe": true
+  }
+}

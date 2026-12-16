@@ -1,0 +1,351 @@
+......................sFFFFF.........FF....F.F.......................... [ 30%]
+....................................s................................... [ 61%]
+........................................................................ [ 91%]
+...........F.......                                                      [100%]
+================================== FAILURES ===================================
+___________________ test_page_renders_at_the_requested_size ___________________
+
+pdf_path = WindowsPath('C:/Users/彭扬超/AppData/Local/Temp/cxw1-pdf-kophm02k/quadrants.pdf')
+
+    def test_page_renders_at_the_requested_size(pdf_path):
+>       png, width, height = page_png(pdf_path, 1, dpi=72)
+
+apps\local\tests\w1_core\test_document.py:86: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+apps\local\chemex_local\document\pdf.py:92: in page_png
+    image = render_page_image(pdf_path, page, dpi=dpi)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+pdf_path = WindowsPath('C:/Users/彭扬超/AppData/Local/Temp/cxw1-pdf-kophm02k/quadrants.pdf')
+page = 1
+
+    def render_page_image(pdf_path: str | Path, page: int, *, dpi: int | None = None) -> Any:
+        """Render one 1-based page to a PIL image (rotation applied)."""
+>       import pypdfium2 as pdfium
+E       ModuleNotFoundError: No module named 'pypdfium2'
+
+apps\local\chemex_local\document\pdf.py:64: ModuleNotFoundError
+_______________________ test_crop_uses_top_left_origin ________________________
+
+pdf_path = WindowsPath('C:/Users/彭扬超/AppData/Local/Temp/cxw1-pdf-xmv794_k/quadrants.pdf')
+
+    def test_crop_uses_top_left_origin(pdf_path):
+        # Top-left quadrant must be red, not blue: that is what proves the origin.
+>       top_left = crop_png(pdf_path, 1, [0.0, 0.0, 0.5, 0.5], dpi=72)
+
+apps\local\tests\w1_core\test_document.py:94: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+apps\local\chemex_local\document\pdf.py:112: in crop_png
+    image = render_page_image(pdf_path, page, dpi=dpi)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+pdf_path = WindowsPath('C:/Users/彭扬超/AppData/Local/Temp/cxw1-pdf-xmv794_k/quadrants.pdf')
+page = 1
+
+    def render_page_image(pdf_path: str | Path, page: int, *, dpi: int | None = None) -> Any:
+        """Render one 1-based page to a PIL image (rotation applied)."""
+>       import pypdfium2 as pdfium
+E       ModuleNotFoundError: No module named 'pypdfium2'
+
+apps\local\chemex_local\document\pdf.py:64: ModuleNotFoundError
+_______________________ test_crop_size_is_proportional ________________________
+
+pdf_path = WindowsPath('C:/Users/彭扬超/AppData/Local/Temp/cxw1-pdf-xmgwrl9q/quadrants.pdf')
+
+    def test_crop_size_is_proportional(pdf_path):
+>       crop = crop_png(pdf_path, 1, [0.25, 0.25, 0.75, 0.75], dpi=72)
+
+apps\local\tests\w1_core\test_document.py:110: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+apps\local\chemex_local\document\pdf.py:112: in crop_png
+    image = render_page_image(pdf_path, page, dpi=dpi)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+pdf_path = WindowsPath('C:/Users/彭扬超/AppData/Local/Temp/cxw1-pdf-xmgwrl9q/quadrants.pdf')
+page = 1
+
+    def render_page_image(pdf_path: str | Path, page: int, *, dpi: int | None = None) -> Any:
+        """Render one 1-based page to a PIL image (rotation applied)."""
+>       import pypdfium2 as pdfium
+E       ModuleNotFoundError: No module named 'pypdfium2'
+
+apps\local\chemex_local\document\pdf.py:64: ModuleNotFoundError
+___________ test_crop_clamps_a_rounding_edge_to_at_least_one_pixel ____________
+
+pdf_path = WindowsPath('C:/Users/彭扬超/AppData/Local/Temp/cxw1-pdf-09fs6wf6/quadrants.pdf')
+
+    def test_crop_clamps_a_rounding_edge_to_at_least_one_pixel(pdf_path):
+>       crop = crop_png(pdf_path, 1, [0.0, 0.0, 0.0005, 0.0005], dpi=72)
+
+apps\local\tests\w1_core\test_document.py:117: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+apps\local\chemex_local\document\pdf.py:112: in crop_png
+    image = render_page_image(pdf_path, page, dpi=dpi)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+pdf_path = WindowsPath('C:/Users/彭扬超/AppData/Local/Temp/cxw1-pdf-09fs6wf6/quadrants.pdf')
+page = 1
+
+    def render_page_image(pdf_path: str | Path, page: int, *, dpi: int | None = None) -> Any:
+        """Render one 1-based page to a PIL image (rotation applied)."""
+>       import pypdfium2 as pdfium
+E       ModuleNotFoundError: No module named 'pypdfium2'
+
+apps\local\chemex_local\document\pdf.py:64: ModuleNotFoundError
+__________________ test_rotation_is_applied_before_the_bbox ___________________
+
+    def test_rotation_is_applied_before_the_bbox():
+        root = Path(tempfile.mkdtemp(prefix="cxw1-rot-"))
+        try:
+            rotated = _quadrant_pdf(root / "rotated.pdf", width=600, height=300, rotate=90)
+>           assert page_size_px(rotated, 1, dpi=72) == (300, 600)
+
+apps\local\tests\w1_core\test_document.py:126: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+apps\local\chemex_local\document\pdf.py:86: in page_size_px
+    image = render_page_image(pdf_path, page, dpi=dpi)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+pdf_path = WindowsPath('C:/Users/彭扬超/AppData/Local/Temp/cxw1-rot-8dsmjqmq/rotated.pdf')
+page = 1
+
+    def render_page_image(pdf_path: str | Path, page: int, *, dpi: int | None = None) -> Any:
+        """Render one 1-based page to a PIL image (rotation applied)."""
+>       import pypdfium2 as pdfium
+E       ModuleNotFoundError: No module named 'pypdfium2'
+
+apps\local\chemex_local\document\pdf.py:64: ModuleNotFoundError
+_____________________ test_page_out_of_range_is_not_found _____________________
+
+pdf_path = WindowsPath('C:/Users/彭扬超/AppData/Local/Temp/cxw1-pdf-u25p4_uj/quadrants.pdf')
+
+    def test_page_out_of_range_is_not_found(pdf_path):
+        with pytest.raises(ReviewError) as error:
+>           render_page_image(pdf_path, 2)
+
+apps\local\tests\w1_core\test_document.py:156: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+pdf_path = WindowsPath('C:/Users/彭扬超/AppData/Local/Temp/cxw1-pdf-u25p4_uj/quadrants.pdf')
+page = 2
+
+    def render_page_image(pdf_path: str | Path, page: int, *, dpi: int | None = None) -> Any:
+        """Render one 1-based page to a PIL image (rotation applied)."""
+>       import pypdfium2 as pdfium
+E       ModuleNotFoundError: No module named 'pypdfium2'
+
+apps\local\chemex_local\document\pdf.py:64: ModuleNotFoundError
+________________________ test_missing_pdf_is_not_found ________________________
+
+tmp_path = WindowsPath('C:/Users/彭扬超/AppData/Local/Temp/pytest-of-彭扬超/pytest-2475/test_missing_pdf_is_not_found0')
+
+    def test_missing_pdf_is_not_found(tmp_path):
+        with pytest.raises(ReviewError) as error:
+>           render_page_image(tmp_path / "missing.pdf", 1)
+
+apps\local\tests\w1_core\test_document.py:162: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+pdf_path = WindowsPath('C:/Users/彭扬超/AppData/Local/Temp/pytest-of-彭扬超/pytest-2475/test_missing_pdf_is_not_found0/missing.pdf')
+page = 1
+
+    def render_page_image(pdf_path: str | Path, page: int, *, dpi: int | None = None) -> Any:
+        """Render one 1-based page to a PIL image (rotation applied)."""
+>       import pypdfium2 as pdfium
+E       ModuleNotFoundError: No module named 'pypdfium2'
+
+apps\local\chemex_local\document\pdf.py:64: ModuleNotFoundError
+__________ test_source_page_and_media_routes_serve_the_attached_pdf ___________
+
+pdf_path = WindowsPath('C:/Users/彭扬超/AppData/Local/Temp/cxw1-pdf-d54fh82j/quadrants.pdf')
+
+    def test_source_page_and_media_routes_serve_the_attached_pdf(pdf_path):
+        import hashlib
+    
+        root = Path(tempfile.mkdtemp(prefix="cxw1-source-"))
+        try:
+            app = create_app(root / "ws")
+            client = TestClient(app)
+            workspace = app.state.chemex_workspace
+            client.post("/api/v2/projects", json={"project_id": "p", "title": "t", "description": ""})
+            package = Path("benchmark/fixtures/nitrone-3plus2/paper-p05.review-package.json").read_bytes()
+            client.post(
+                "/api/v2/projects/p/imports",
+                files={"package": ("p05.json", package, "application/json")},
+            )
+            digest = hashlib.sha256(pdf_path.read_bytes()).hexdigest()
+            target = workspace.content_path("p", "p05", "source", digest)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(pdf_path, target)
+            # Register the genuinely attached PDF on the live projection.
+            state = workspace.paper_state({"project_id": "p", "paper_id": "p05"})
+            state.paper["sources"].append(
+                {
+                    "source_id": "src_test_pdf",
+                    "kind": "main",
+                    "label": "test.pdf",
+                    "sha256": digest,
+                    "media_id": "med_test_pdf",
+                    "page_count": 1,
+                }
+            )
+    
+>           page = client.get("/api/v2/projects/p/papers/p05/sources/src_test_pdf/pages/1")
+
+apps\local\tests\w1_core\test_document.py:311: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Users\彭扬超\AppData\Roaming\Python\Python312\site-packages\starlette\testclient.py:483: in get
+    return super().get(
+E:\Anaconda\Lib\site-packages\httpx\_client.py:1054: in get
+    return self.request(
+C:\Users\彭扬超\AppData\Roaming\Python\Python312\site-packages\starlette\testclient.py:455: in request
+    return super().request(
+E:\Anaconda\Lib\site-packages\httpx\_client.py:827: in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+E:\Anaconda\Lib\site-packages\httpx\_client.py:914: in send
+    response = self._send_handling_auth(
+E:\Anaconda\Lib\site-packages\httpx\_client.py:942: in _send_handling_auth
+    response = self._send_handling_redirects(
+E:\Anaconda\Lib\site-packages\httpx\_client.py:979: in _send_handling_redirects
+    response = self._send_single_request(request)
+E:\Anaconda\Lib\site-packages\httpx\_client.py:1015: in _send_single_request
+    response = transport.handle_request(request)
+C:\Users\彭扬超\AppData\Roaming\Python\Python312\site-packages\starlette\testclient.py:354: in handle_request
+    raise exc
+C:\Users\彭扬超\AppData\Roaming\Python\Python312\site-packages\starlette\testclient.py:351: in handle_request
+    portal.call(self.app, scope, receive, send)
+E:\Anaconda\Lib\site-packages\anyio\from_thread.py:288: in call
+    return cast(T_Retval, self.start_task_soon(func, *args).result())
+E:\Anaconda\Lib\concurrent\futures\_base.py:456: in result
+    return self.__get_result()
+E:\Anaconda\Lib\concurrent\futures\_base.py:401: in __get_result
+    raise self._exception
+E:\Anaconda\Lib\site-packages\anyio\from_thread.py:217: in _call_func
+    retval = await retval_or_awaitable
+C:\Users\彭扬超\AppData\Roaming\Python\Python312\site-packages\fastapi\applications.py:1163: in __call__
+    await super().__call__(scope, receive, send)
+C:\Users\彭扬超\AppData\Roaming\Python\Python312\site-packages\starlette\applications.py:96: in __call__
+    await self.middleware_stack(scope, receive, send)
+C:\Users\彭扬超\AppData\Roaming\Python\Python312\site-packages\starlette\middleware\errors.py:186: in __call__
+    raise exc
+C:\Users\彭扬超\AppData\Roaming\Python\Python312\site-packages\starlette\middleware\errors.py:164: in __call__
+    await self.app(scope, receive, _send)
+C:\Users\彭扬超\AppData\Roaming\Python\Python312\site-packages\starlette\middleware\exceptions.py:63: in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+C:\Users\彭扬超\AppData\Roaming\Python\Python312\site-packages\starlette\_exception_handler.py:53: in wrapped_app
+    raise exc
+C:\Users\彭扬超\AppData\Roaming\Python\Python312\site-packages\starlette\_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+C:\Users\彭扬超\AppData\Roaming\Python\Python312\site-packages\fastapi\middleware\asyncexitstack.py:18: in __call__
+    await self.app(scope, receive, send)
+C:\Users\彭扬超\AppData\Roaming\Python\Python312\site-packages\starlette\routing.py:670: in __call__
+    await self.middleware_stack(scope, receive, send)
+C:\Users\彭扬超\AppData\Roaming\Python\Python312\site-packages\fastapi\routing.py:2734: in app
+    await route.handle(scope, receive, send)
+C:\Users\彭扬超\AppData\Roaming\Python\Python312\site-packages\fastapi\routing.py:1281: in handle
+    await super().handle(scope, receive, send)
+C:\Users\彭扬超\AppData\Roaming\Python\Python312\site-packages\starlette\routing.py:280: in handle
+    await self.app(scope, receive, send)
+C:\Users\彭扬超\AppData\Roaming\Python\Python312\site-packages\fastapi\routing.py:158: in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+C:\Users\彭扬超\AppData\Roaming\Python\Python312\site-packages\starlette\_exception_handler.py:53: in wrapped_app
+    raise exc
+C:\Users\彭扬超\AppData\Roaming\Python\Python312\site-packages\starlette\_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+C:\Users\彭扬超\AppData\Roaming\Python\Python312\site-packages\fastapi\routing.py:144: in app
+    response = await f(request)
+C:\Users\彭扬超\AppData\Roaming\Python\Python312\site-packages\fastapi\routing.py:706: in app
+    raw_response = await run_endpoint_function(
+C:\Users\彭扬超\AppData\Roaming\Python\Python312\site-packages\fastapi\routing.py:352: in run_endpoint_function
+    return await dependant.call(**values)
+apps\local\chemex_local\api\content_routes.py:98: in read_source_page
+    png, _width, _height = page_png(pdf, page)
+apps\local\chemex_local\document\pdf.py:92: in page_png
+    image = render_page_image(pdf_path, page, dpi=dpi)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+pdf_path = WindowsPath('C:/Users/彭扬超/AppData/Local/Temp/cxw1-source-cebmiwgu/ws/projects/p/papers/p05/source/538881d586d31bca5f080ba86f97a89fbc5d62d58268e77505f1c0218dd14124.pdf')
+page = 1
+
+    def render_page_image(pdf_path: str | Path, page: int, *, dpi: int | None = None) -> Any:
+        """Render one 1-based page to a PIL image (rotation applied)."""
+>       import pypdfium2 as pdfium
+E       ModuleNotFoundError: No module named 'pypdfium2'
+
+apps\local\chemex_local\document\pdf.py:64: ModuleNotFoundError
+____________ test_p05_reaction_ids_and_legacy_match_golden_fixture ____________
+
+p05_imported = (Workspace(root=WindowsPath('C:/Users/彭扬超/AppData/Local/Temp/cxw1-bh9xuuy0/ws'), lock=<unlocked _thread.lock object at...', 'new_reaction_count': 6, 'package_sha256': 'a2da0791b03aab1cda305b29205e4957396263e7f43b4298e6f43406e14e18d2', ...})
+p05_reactions_fixture = {'paper_id': 'p05', 'project_id': 'proj_public_demo', 'proposals': [], 'reactions': [{'auto_flags': [{'code': 'SEED_RO...eported', 'value': 'Source Sheet1 row 18 verbatim in gold-seed.json; evidence ev_row18 anchors that row.'}, ...}], ...}
+
+    def test_p05_reaction_ids_and_legacy_match_golden_fixture(p05_imported, p05_reactions_fixture):
+        workspace, result = p05_imported
+        ref = {"project_id": result["project_id"], "paper_id": result["paper_id"]}
+        imported = workspace.paper_state(ref).reactions
+        golden = {reaction["reaction_id"]: reaction for reaction in p05_reactions_fixture["reactions"]}
+    
+        assert set(imported) == set(golden), "reaction ids must be byte-identical to the golden fixture"
+        for reaction_id, reaction in imported.items():
+>           assert reaction["legacy"] == golden[reaction_id]["legacy"]
+E           AssertionError: assert {'baseline_sh...': 'p05', ...} == {'baseline_sh...': 'p05', ...}
+E             Omitting 4 identical items, use -vv to show
+E             Differing items:
+E             {'baseline_sha256': 'a2da0791b03aab1cda305b29205e4957396263e7f43b4298e6f43406e14e18d2'} != {'baseline_sha256': '310f4436fffa82326b603a479dfbb4306d65657fe3ebfbd95ade6f4fbbe8d3e2'}
+E             Use -v to get more diff
+
+apps\local\tests\w1_core\test_import.py:57: AssertionError
+_________ test_publish_uploads_content_addressed_assets_then_commits __________
+
+media_workspace = Workspace(root=WindowsPath('C:/Users/彭扬超/AppData/Local/Temp/cxw3-08z37pr4/ws'), lock=<unlocked _thread.lock object at ...67dfd5960486da14fe6'}}, client_ops={}, warnings=[], projection_dirty=False, replayed=True)}, listeners={}, warnings=[])
+cloud = <chemex_local.publication.cloud_stub.StubCloud object at 0x000001B8D304B3E0>
+
+    def test_publish_uploads_content_addressed_assets_then_commits(media_workspace, cloud):
+        result = publish(media_workspace, PROJECT_ID, client=cloud)
+    
+        assert result["committed"] is True
+        assert result["already_published"] is False
+        assets = result["assets"]
+        assert result["asset_count"] == len(assets)
+>       assert {asset["kind"] for asset in assets} >= {"crop", "context_page", "source:main"}
+E       AssertionError: assert {'crop', 'source:main', 'source:si'} >= {'context_page', 'crop', 'source:main'}
+
+apps\local\tests\w3_roundtrip\test_publish.py:43: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\Anaconda\Lib\site-packages\_pytest\config\__init__.py:1373
+  E:\Anaconda\Lib\site-packages\_pytest\config\__init__.py:1373: PytestConfigWarning: Unknown config option: asyncio_mode
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+apps\local\tests\w2_depiction\conftest.py:17
+  E:\Calculations\AI4S_ML_Studys\Phobol\dsh-plugin-chemdata\apps\local\tests\w2_depiction\conftest.py:17: DeprecationWarning: chemex_local is a frozen compatibility shell (RPH+ACP plan, R3-1b/D-052): the ChemEx Python core now lives in RPH-E (`rph_e`). New code must import `rph_e` directly; `chemex_local.rph_e_bridge` only forwards to it. The standalone local HTTP service is retired in favour of the ACP/RPH service.
+    from chemex_local.depiction.molblocks import DEFAULT_DEPICTION, mol_to_v3k
+
+C:\Users\彭扬超\AppData\Roaming\Python\Python312\site-packages\fastapi\testclient.py:1
+  C:\Users\彭扬超\AppData\Roaming\Python\Python312\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+tests/w1_core/test_api.py::test_hub_pushes_only_committed_changes
+tests/w1_core/test_watch.py::test_awatch_yields_the_imported_package
+  E:\Anaconda\Lib\site-packages\_pytest\python.py:183: PytestUnhandledCoroutineWarning: async def functions are not natively supported and have been skipped.
+  You need to install a suitable plugin for your async framework, for example:
+    - anyio
+    - pytest-asyncio
+    - pytest-tornasync
+    - pytest-trio
+    - pytest-twisted
+    warnings.warn(PytestUnhandledCoroutineWarning(msg.format(nodeid)))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED apps\local\tests\w1_core\test_document.py::test_page_renders_at_the_requested_size
+FAILED apps\local\tests\w1_core\test_document.py::test_crop_uses_top_left_origin
+FAILED apps\local\tests\w1_core\test_document.py::test_crop_size_is_proportional
+FAILED apps\local\tests\w1_core\test_document.py::test_crop_clamps_a_rounding_edge_to_at_least_one_pixel
+FAILED apps\local\tests\w1_core\test_document.py::test_rotation_is_applied_before_the_bbox
+FAILED apps\local\tests\w1_core\test_document.py::test_page_out_of_range_is_not_found
+FAILED apps\local\tests\w1_core\test_document.py::test_missing_pdf_is_not_found
+FAILED apps\local\tests\w1_core\test_document.py::test_source_page_and_media_routes_serve_the_attached_pdf
+FAILED apps\local\tests\w1_core\test_import.py::test_p05_reaction_ids_and_legacy_match_golden_fixture
+FAILED apps\local\tests\w3_roundtrip\test_publish.py::test_publish_uploads_content_addressed_assets_then_commits
+10 failed, 223 passed, 2 skipped, 5 warnings in 27.43s
+

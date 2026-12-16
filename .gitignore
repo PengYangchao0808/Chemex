@@ -1,0 +1,32 @@
+# Python caches / packaging
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+.venv/
+
+# test / tool temp artefacts
+*.tmp
+.tmp/
+.tmp-*/
+_wb_e2e_*/
+_isolated_*/
+_playwright_*/
+
+# databases and SQLite side-copies never belong in git (production lives in 02_reactions/)
+*.sqlite
+*.sqlite3
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
+*.db
+# parsed_raw/ drafts/ blind_tests/ invalidations/ backups/ are data dirs outside this repo
+
+# large static assets / external packages (shared, not vendored)
+90_Assets/
+node_modules/

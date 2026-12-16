@@ -1,0 +1,61 @@
+{
+  "batch": "B002",
+  "contract": "litrxn-view-freeze-v1",
+  "counts": {
+    "computation_ready": 2,
+    "excluded": 82,
+    "input": 84,
+    "verified": 2
+  },
+  "criteria": {
+    "computation_ready": "human_confirmed AND computable (eligibility is independent of review)",
+    "verified": "review_status=human_confirmed AND review.reviewer_kind=human AND review.decision=confirm AND review.revision=revision AND review.source=loopback-editor AND review_event_id AND reviewer_id AND reviewed_at AND evidence"
+  },
+  "files": [
+    {
+      "bytes": 8314,
+      "path": "verified_reactions.jsonl",
+      "sha256": "93a7b0b807628e29e376d14dadfb0ffdaf22506ccac9a3a135bfc1d5d8cc737f"
+    },
+    {
+      "bytes": 665,
+      "path": "verified_reactions.csv",
+      "sha256": "cdaf5a6e48f3a20ce59bf81df7991993ee02f1a59096103033857b3914cb8210"
+    },
+    {
+      "bytes": 8314,
+      "path": "computation_ready.jsonl",
+      "sha256": "93a7b0b807628e29e376d14dadfb0ffdaf22506ccac9a3a135bfc1d5d8cc737f"
+    },
+    {
+      "bytes": 12628,
+      "path": "excluded.jsonl",
+      "sha256": "a80a331bcc057a95dbbd78801d51164e55cafde0823550eea044854fb27ecac2"
+    }
+  ],
+  "generated_at": "2026-12-16T13:59:27Z",
+  "generator": "litrxn 1.1.0",
+  "input_source": "view:v_reactions_v1",
+  "project": "phorbol",
+  "records": [
+    {
+      "computable": true,
+      "paper_id": "W2012220063",
+      "reaction_id": "RXN-068133",
+      "record_sha256": "b040c3e7a0f36824931de525727704c94f3656429dceb60948a4541ea4be772d",
+      "review_event_id": "77b4bb89-9f09-40fa-b889-034a9fd10a7c",
+      "review_revision": 1,
+      "revision": 1
+    },
+    {
+      "computable": true,
+      "paper_id": "W4401793206",
+      "reaction_id": "RXN-933201",
+      "record_sha256": "066dbed0d7c936183925b1cbf98edf96e6d16e684a5fbaace9193768cd710644",
+      "review_event_id": "78fdeebb-eb50-468e-8a0b-71ecbdaf5906",
+      "review_revision": 2,
+      "revision": 2
+    }
+  ],
+  "version": "002"
+}

@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>ChemEx 人工审核工作台</title>
+<link rel="stylesheet" href="/static/workbench.css">
+</head>
+<body>
+<a class="cx-skip-link" href="#panelData">跳到主要内容</a>
+<div id="cxApp" class="cx-workbench" data-theme="light">
+  <header class="cx-topbar" aria-label="审核工作台顶栏">
+    <div class="cx-top-left">
+      <button id="prevBtn" class="cx-icon-btn cx-nav-arrow" type="button" aria-label="上一条" title="上一条">‹</button>
+      <button id="queueTrigger" class="cx-queue-trigger" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="queuePopover">
+        <span id="queueStatusDot" class="cx-status-dot" aria-hidden="true"></span>
+        <span id="currentId" class="cx-rid">正在载入…</span>
+        <span id="queuePos" class="cx-pos">…</span>
+        <span class="cx-caret" aria-hidden="true">▾</span>
+      </button>
+      <button id="nextBtn" class="cx-icon-btn cx-nav-arrow" type="button" aria-label="下一条" title="下一条">›</button>
+    </div>
+    <div class="cx-tabs" role="tablist" aria-label="工作台视图">
+      <button id="tabData" class="cx-tab" type="button" role="tab" aria-selected="true" aria-controls="panelData" tabindex="0">反应数据</button>
+      <button id="tabDraw" class="cx-tab" type="button" role="tab" aria-selected="false" aria-controls="panelDraw" tabindex="-1">结构重绘</button>
+    </div>
+    <div class="cx-top-actions">
+      <span id="dirtyIndicator" class="cx-dirty-indicator" hidden>未保存</span>
+      <button id="btnConfirm" class="cx-btn cx-primary cx-primary-action" type="button">确认通过</button>
+      <button id="moreBtn" class="cx-btn cx-more-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="moreMenu">更多 <span aria-hidden="true">▾</span></button>
+    </div>
+  </header>
+
+  <main class="cx-main">
+    <div id="offlineBanner" class="cx-offline-banner" role="status" hidden>
+      <span id="offlineText">连接已断开 · 草稿已保留，写入已禁用</span>
+      <button id="reconnectBtn" class="cx-btn cx-btn-small" type="button">重新连接</button>
+      <button id="offlineDiagBtn" class="cx-btn cx-btn-small cx-btn-quiet" type="button">诊断</button>
+    </div>
+
+    <section id="panelData" class="cx-review" role="tabpanel" aria-labelledby="tabData" tabindex="0">
+      <div id="dataInner" class="cx-data-inner">
+        <div id="dirtyStructureBanner" class="cx-inline-banner cx-inline-warn" hidden>
+          <span>结构有修改，返回重绘</span>
+          <button id="returnRedrawBtn" class="cx-btn cx-btn-small" type="button">返回重绘</button>
+        </div>
+        <div id="globalErrorBanner" class="cx-inline-banner cx-inline-danger" role="alert" hidden>
+          <span id="globalErrorText"></span>
+          <span class="cx-banner-actions">
+            <button id="globalErrorAction" class="cx-btn cx-btn-small" type="button" hidden></button>
+            <button id="globalErrorDismiss" class="cx-icon-btn cx-btn-small" type="button" aria-label="关闭错误提示">×</button>
+          </span>
+        </div>
+
+        <section class="cx-card cx-scheme-card" aria-label="反应式">
+          <div id="schemeViewport" class="cx-scheme-viewport">
+            <img id="schemeImage" alt="RDKit 反应结构图" hidden>
+            <div id="schemePlaceholder" class="cx-scheme-placeholder">正在载入结构图…</div>
+            <span id="schemeBadge" class="cx-scheme-badge" hidden></span>
+          </div>
+          <div class="cx-scheme-actions">
+            <button id="redrawBtn" class="cx-btn cx-btn-quiet" type="button">重绘结构 ↗</button>
+            <button id="zoomBtn" class="cx-btn cx-btn-quiet" type="button">放大查看</button>
+          </div>
+        </section>
+
+        <div class="cx-evidence-row">
+          <div id="missingHints" class="cx-hints" aria-label="可操作缺项"></div>
+          <div id="sourceSummary" class="cx-sources" aria-label="来源摘要"></div>
+        </div>
+
+        <section class="cx-card cx-metrics" aria-label="关键指标">
+          <div class="cx-metric cx-metric-yield">
+            <div class="cx-metric-label">产率</div>
+            <div class="cx-metric-value-row">
+              <button id="yieldTrigger" class="cx-value-trigger cx-value" type="button" data-edit="yield" aria-label="编辑产率">—</button>
+            </div>
+            <div id="yieldEditArea" class="cx-yield-edit-area"></div>
+            <div class="cx-yield-meta">
+              <label class="cx-enum-select"><span class="cx-sr-only">产率类型</span>
+                <select id="yieldTypeSelect" aria-label="产率类型"></select>
+              </label>
+              <span class="cx-dot-sep" aria-hidden="true">·</span>
+              <label class="cx-enum-select"><span class="cx-sr-only">产率范围</span>
+                <select id="yieldScopeSelect" aria-label="产率范围"></select>
+              </label>
+            </div>
+            <div id="yieldError" class="cx-inline-error" role="alert"></div>
+          </div>
+          <div class="cx-metric cx-metric-ee">
+            <div class="cx-metric-label">ee</div>
+            <div class="cx-metric-value-row">
+              <button id="eeTrigger" class="cx-value-trigger cx-value" type="button" data-edit="ee" aria-label="编辑 ee">—</button>
+            </div>
+            <div id="metricEdit_ee" class="cx-edit-slot"></div>
+            <div id="eeMethodLabel" class="cx-metric-sub"></div>
+            <div id="eeError" class="cx-inline-error" role="alert"></div>
+          </div>
+          <div class="cx-metric cx-metric-dr">
+            <div class="cx-metric-label">dr</div>
+            <div class="cx-metric-value-row">
+              <button id="drTrigger" class="cx-value-trigger cx-value" type="button" data-edit="dr" aria-label="编辑 dr">—</button>
+            </div>
+            <div id="metricEdit_dr" class="cx-edit-slot"></div>
+            <div id="drError" class="cx-inline-error" role="alert"></div>
+          </div>
+          <div class="cx-metric cx-metric-outcome">
+            <div class="cx-metric-label">结果类型</div>
+            <div class="cx-metric-value-row">
+              <button id="outcomeTrigger" class="cx-value-trigger cx-value cx-value-text" type="button" data-edit="outcome" aria-label="编辑结果类型">—</button>
+            </div>
+            <div id="metricEdit_outcome" class="cx-edit-slot"></div>
+            <div id="outcomeError" class="cx-inline-error" role="alert"></div>
+          </div>
+        </section>
+
+        <section class="cx-card cx-conditions" aria-label="反应条件">
+          <div class="cx-condition">
+            <div class="cx-condition-label">溶剂</div>
+            <div class="cx-condition-value"><button id="solventTrigger" class="cx-value-trigger cx-condition-trigger" type="button" data-edit="solvent" aria-label="编辑溶剂">—</button></div>
+            <div id="metricEdit_solvent" class="cx-edit-slot"></div>
+            <div id="solventError" class="cx-inline-error" role="alert"></div>
+          </div>
+          <div class="cx-condition">
+            <div class="cx-condition-label">温度</div>
+            <div class="cx-condition-value"><button id="temperatureTrigger" class="cx-value-trigger cx-condition-trigger" type="button" data-edit="temperature_c" aria-label="编辑温度">—</button></div>
+            <div id="metricEdit_temperature_c" class="cx-edit-slot"></div>
+            <div id="temperatureError" class="cx-inline-error" role="alert"></div>
+          </div>
+          <div class="cx-condition">
+            <div class="cx-condition-label">时间</div>
+            <div class="cx-condition-value"><button id="timeTrigger" class="cx-value-trigger cx-condition-trigger" type="button" data-edit="time_h" aria-label="编辑时间">—</button></div>
+            <div id="metricEdit_time_h" class="cx-edit-slot"></div>
+            <div id="timeError" class="cx-inline-error" role="alert"></div>
+          </div>
+        </section>
+
+        <section class="cx-card cx-notes-card" aria-label="审核备注">
+          <div class="cx-section-head">
+            <h2 class="cx-section-title">审核备注</h2>
+            <button id="notesToggle" class="cx-btn cx-btn-quiet cx-btn-small" type="button" aria-expanded="false">展开查看</button>
+          </div>
+          <div id="notesSummary" class="cx-notes-summary"></div>
+          <div id="notesEditWrap" hidden>
+            <textarea id="notesEditor" class="cx-notes-editor" rows="5" aria-label="审核备注全文"></textarea>
+            <div class="cx-notes-foot"><span class="cx-subtle">Enter 换行 · Esc 恢复本次编辑前值</span><span id="notesCount" class="cx-subtle"></span></div>
+          </div>
+          <div class="cx-subtle cx-notes-hint">原有机器备注、人工意见与排除原因沿用同一字段，不自动拆分或覆写。</div>
+        </section>
+
+        <details id="advancedFields" class="cx-card cx-advanced">
+          <summary class="cx-advanced-summary">高级字段 <span class="cx-subtle">原文、上下限、flags、结构与标识</span></summary>
+          <div id="advancedBody" class="cx-advanced-body"></div>
+        </details>
+      </div>
+    </section>
+
+    <section id="panelDraw" class="cx-draw" role="tabpanel" aria-labelledby="tabDraw" tabindex="0" hidden>
+      <div class="cx-importbar" aria-label="结构导入工具栏">
+        <div class="cx-splitbtn">
+          <button id="btnChemDrawNative" class="cx-btn cx-split-main" type="button">ChemDraw 剪贴板</button>
+          <button id="targetMenuBtn" class="cx-btn cx-split-toggle" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="targetMenu" aria-label="选择导入目标">▾</button>
+        </div>
+        <span id="chemdrawTargetLabel" class="cx-target-label">目标：产物</span>
+        <span class="cx-import-spacer"></span>
+        <button id="applyDraftBtn" class="cx-btn cx-btn-quiet" type="button">应用到草稿</button>
+        <button id="ocsrBtn" class="cx-btn cx-btn-quiet" type="button">截图识别</button>
+        <button id="smilesDrawerBtn" class="cx-btn cx-btn-quiet" type="button">SMILES / CDXML</button>
+        <button id="importMoreBtn" class="cx-btn cx-btn-quiet cx-import-more" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="importMoreMenu">导入更多 ▾</button>
+      </div>
+      <div id="editorHost" class="cx-editor-host">
+        <div id="editorPlaceholder" class="cx-editor-placeholder">
+          <div class="cx-editor-placeholder-title">结构编辑器</div>
+          <div class="cx-subtle">首次进入结构重绘时加载本地 Ketcher；切换记录复用同一实例。</div>
+        </div>
+        <iframe id="ketcherFrame" class="cx-ketcher" title="Ketcher 结构编辑器" hidden></iframe>
+      </div>
+      <div class="cx-statusbar">
+        <div class="cx-canvas-status" aria-live="polite">
+          <span id="canvasStatusIcon" class="cx-canvas-status-icon" aria-hidden="true"></span>
+          <span id="canvasStatusText">未修改</span>
+          <span id="canvasCount" class="cx-canvas-count"></span>
+        </div>
+        <div class="cx-status-actions">
+          <button id="resetCanvasBtn" class="cx-btn cx-btn-quiet cx-btn-small" type="button">还原画布</button>
+          <button id="diagBtnDraw" class="cx-btn cx-btn-quiet cx-btn-small" type="button">诊断</button>
+        </div>
+      </div>
+    </section>
+
+    <div id="emptyState" class="cx-state-overlay" hidden>
+      <div class="cx-state-card">
+        <div id="stateSpinner" class="cx-state-spinner" hidden aria-hidden="true"></div>
+        <h2 id="emptyTitle">正在连接工作台…</h2>
+        <p id="emptyDetail">正在确认本机 ChemEx 审核服务。</p>
+        <div id="emptyActions" class="cx-state-actions"></div>
+      </div>
+    </div>
+  </main>
+
+<div id="queuePopover" class="cx-popover cx-queue-popover" role="dialog" aria-label="审核队列" hidden>
+  <div class="cx-queue-head">
+    <input id="queueSearch" type="search" class="cx-input" autocomplete="off" placeholder="筛选编号、文献、标题、产率…" aria-label="搜索审核队列">
+    <select id="queueStatus" class="cx-select" aria-label="按状态筛选">
+      <option value="pending">待审（未确认）</option>
+      <option value="all">全部状态</option>
+      <option value="draft">草稿</option>
+      <option value="needs_review">待复核</option>
+      <option value="needs_fix">需修正</option>
+      <option value="rejected">已排除</option>
+      <option value="human_confirmed">已通过</option>
+    </select>
+  </div>
+  <div class="cx-queue-count-row">
+    <span id="queueCount" class="cx-queue-count">正在读取队列…</span>
+    <button id="queueClear" class="cx-link-btn" type="button" hidden>清除筛选</button>
+  </div>
+  <div id="queueList" class="cx-queue-list" role="listbox" aria-label="筛选后的审核队列"></div>
+  <div id="queueEmpty" class="cx-queue-empty" hidden>
+    <span>没有匹配的反应</span>
+    <button id="queueEmptyClear" class="cx-btn cx-btn-small" type="button">清除筛选</button>
+  </div>
+  <div class="cx-queue-foot">
+    <span>↑ ↓ 选择 · Enter 打开 · Esc 关闭</span>
+  </div>
+</div>
+
+<div id="moreMenu" class="cx-popover cx-more-menu" role="menu" aria-label="更多操作" hidden></div>
+<div id="targetMenu" class="cx-popover cx-context-menu" role="menu" aria-label="导入目标" hidden></div>
+<div id="importMoreMenu" class="cx-popover cx-context-menu" role="menu" aria-label="更多导入方式" hidden></div>
+<div id="cxDialogRoot"></div>
+<div id="cxToastRegion" class="cx-toast-region" aria-live="polite" aria-atomic="false"></div>
+</div>
+<script type="module" src="/static/js/app.js"></script>
+</body>
+</html>

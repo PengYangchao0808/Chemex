@@ -1,0 +1,87 @@
+{
+  "export_line_count": 1,
+  "sha256": "7e04ee93b5947f608dc88fa3ff1375c199b5ae64df6f7629e19675fe5623a089",
+  "reaction_id": "RXN-644037",
+  "revision": 1,
+  "review_status": "human_confirmed",
+  "reviewer": "obsidian-human",
+  "reviewed_at": "2026-12-16T10:32:26Z",
+  "payload": {
+    "yield_raw": "82%",
+    "yield_value": 82,
+    "outcome": "product",
+    "solvent": "THF",
+    "temperature_c": 25,
+    "time_h": 2,
+    "dr": null,
+    "ee": 91,
+    "notes": "Obsidian 分屏验收：字段+SMILES 人工复核（可丢弃副本）"
+  },
+  "structure": {
+    "reaction_smiles": "C=C>>CC",
+    "structure_status": "valid",
+    "structure_hash": "89acfa9fb87c58c1c8ee29131c9371437b951d3a3a3d5ef7ab4ba035db8dc44a",
+    "reactants": [
+      "C=C"
+    ],
+    "products": [
+      "CC"
+    ]
+  },
+  "evidence_count": 1,
+  "evidence_pages": [
+    1
+  ],
+  "db": {
+    "revision": 1,
+    "review_status": "human_confirmed",
+    "outcome": "product",
+    "yield_value": 82.0,
+    "machine_yield_raw": "78%",
+    "reviewed_yield_raw": "82%",
+    "reviewed_solvent": "THF",
+    "reviewed_ee": 91,
+    "reviewed_reaction_smiles": "C=C>>CC",
+    "flags": [
+      "CALCULATION_INPUT_INVALIDATED"
+    ],
+    "reviews": [
+      {
+        "reaction_id": "RXN-644037",
+        "base_revision": 0,
+        "revision": 1,
+        "decision": "confirm",
+        "reviewer": "obsidian-human",
+        "source": "loopback-editor",
+        "request_id": "d08d69eb-180b-43e9-ba2f-f7e8d10a6211",
+        "reviewed_at": "2026-12-16T10:32:26Z"
+      }
+    ],
+    "status_counts": {
+      "draft": 54,
+      "human_confirmed": 1
+    },
+    "view_count": 55
+  },
+  "card": {
+    "path": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\_scratch\\obsidian_acceptance_workspace\\03_obsidian_vault\\30_Reactions\\RXN-644037.md",
+    "review_status_line": "review_status: \"human_confirmed\"",
+    "base_revision_line": "base_revision: 1",
+    "yield_raw_line": "yield_raw: \"82%\"",
+    "has_new_svg": true,
+    "forbidden_hits": []
+  },
+  "assets": {
+    "data_svg": [
+      "RXN-644037-097b0a5e1a84.svg",
+      "RXN-644037-89acfa9fb87c.svg"
+    ],
+    "vault_svgs": [
+      "structure-097b0a5e1a84.svg",
+      "structure-89acfa9fb87c.svg"
+    ],
+    "invalidation": [
+      "RXN-644037-89acfa9fb87c.json"
+    ]
+  }
+}

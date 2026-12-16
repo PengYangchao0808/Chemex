@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "chemex"
+version = "1.1.0"
+description = "Independent reaction extraction, evidence, review and freezing tools"
+requires-python = ">=3.11"
+dependencies = ["pymupdf>=1.24", "rdkit>=2023.9", "pillow>=10"]
+
+[project.scripts]
+chemex = "chemex.cli:main"
+
+[tool.setuptools]
+packages = ["chemex"]
+package-dir = {"chemex" = "."}
+
+[tool.setuptools.package-data]
+chemex = ["static/*.html", "static/*.css", "static/js/*.js"]

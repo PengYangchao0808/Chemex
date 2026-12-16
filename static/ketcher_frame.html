@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>Ketcher</title>
+<link rel="stylesheet" href="/legacy/assets/__BASE_CSS__">
+<link rel="stylesheet" href="/legacy/assets/__MAIN_CSS__">
+<link rel="stylesheet" href="/legacy/assets/__KETCHER_CSS__">
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#fff}#editor-host{width:100%;height:100%;}#status{position:absolute;left:8px;bottom:6px;font:12px sans-serif;color:#555;background:#fffc;padding:2px 5px;z-index:99}</style>
+</head>
+<body>
+<div id="editor-host"></div>
+<div id="status">正在加载 Ketcher（本地共享资产）…</div>
+<script type="module">
+/*
+ * ChemEx Ketcher iframe bridge: one reusable editor instance, never reloaded.
+ *
+ * Parent -> frame postMessage (accepted only from location.origin + window.parent,
+ * with a plain-object payload). All replies use targetOrigin=location.origin.
+ *   ping {id}                     -> pong {id, ready, state}
+ *   resize {id}                   -> resize-done {id, width, height, zoom}
+ *   get-smiles {id}               -> smiles {id, smiles}
+ *   set-smiles {id, smiles}       -> set-done {id}  (empty smiles means clear)
+ *   clear {id}                    -> set-done {id, cleared: true}
+ *   get-molfile {id, version?}    -> molfile {id, molfile, version}  (optional version:'v3000')
+ *   set-molfile {id, molfile}     -> set-done {id}
+ *   get-content {id}              -> content {id, smiles, isReaction, empty, molfile, rxn, ket, history}
+ *   failure                       -> error {id, message}
+ * Unsolicited frame -> parent messages:
+ *   ketcher-ready / ketcher-error (load lifecycle, unchanged)
+ *   content-change {source:'ketcher'} only for user-layer edits (draw / erase / undo /
+ *       redo), never for set-smiles / set-molfile / clear driven by the parent.
+ *
+ * The audited Ketcher 3.21 mountKetcher facade exposes only setMolecule/getSmiles/
+ * getMolfile: it has no editor, resize or history API. The Vite chunk also exports
+ * the Ketcher instance registry (currently minified as `I`; found here by shape,
+ * not by name) whose getKetcher() returns the real Ketcher instance. That instance
+ * provides the installed version's real APIs used below:
+ *   editor.render.resizeViewBox()  - exactly what Ketcher's own ResizeObserver calls;
+ *                                    re-measures clientArea and updates sz/viewBox
+ *                                    while keeping zoom and origin (no fit, no reload)
+ *   editor.clearHistory()          - reset undo/redo after a programmatic replacement
+ *   changeEvent.add(cb)            - fires on addHistoryAction/undo/redo
+ * Every extra capability is feature-detected; without the registry the original
+ * protocol still works through the facade. Lazy initialisation stays with the
+ * parent: creating the iframe loads this document and the bundle once. The bridge
+ * never reloads the editor and never calls zoom/fit on its own.
+ *
+ * ketcher-ready is deferred until the mount wrapper's trailing initial setMolecule
+ * has settled (onReady fires before that in the audited build; an immediate
+ * parent set-smiles would otherwise be overwritten by the trailing empty set).
+ * The #status loading hint is hidden once ready so it never covers Ketcher's
+ * bottom toolbar; a load error stays visible.
+ */
+const status = document.getElementById('status');
+// Empty canvas by default: an unresolved reaction must not show a fake molecule.
+const initial = new URLSearchParams(location.search).get('block') || '';
+
+let api = null;               // legacy mountKetcher facade, kept as window.__chemexKetcher
+let state = 'loading';        // loading | ready | error
+let loadError = '';
+let instanceRegistry = null;  // chunk-exported {getKetcher()} registry -> real instance
+let changeBound = false;
+let suppressDepth = 0;        // > 0 while the bridge itself drives a set/clear
+let suppressedChanges = 0;    // changeEvent count observed inside that window
+let mutationQueue = Promise.resolve();
+let baselineSmiles = null;    // last content snapshot the bridge/parent agree on
+let baselineKet = null;
+let baselineReady = false;
+let baselineTicket = 0;
+let checkSeq = 0;
+let readyAnnounced = false;   // ketcher-ready is sent only after the mount has settled
+let readyStartUndo = null;
+let settleArmed = false;
+let settlePollTimer = 0;
+let settleQuietTimer = 0;
+let settleFallbackTimer = 0;
+let settleResolve = null;
+const settled = new Promise(function (resolve) { settleResolve = resolve; });
+
+function reply(data) { parent.postMessage(data, location.origin); }
+function errorText(err) {
+  if (err && typeof err === 'object' && err.message) return String(err.message);
+  return String(err === undefined || err === null ? '未知错误' : err);
+}
+function replyError(d, err) { reply({type: 'error', id: d && d.id, message: errorText(err)}); }
+
+function findInstanceRegistry(mod) {
+  // Shape lookup instead of the minified export name: the audited chunk exports
+  // exactly one object with getKetcher(). Rebuilt bundles with a full onReady
+  // instance still work through the facade fallback in coreKetcher().
+  try {
+    for (const key of Object.keys(mod || {})) {
+      let candidate;
+      try { candidate = mod[key]; } catch (err) { continue; }
+      if (candidate && typeof candidate === 'object' && typeof candidate.getKetcher === 'function') return candidate;
+    }
+  } catch (err) {}
+  return null;
+}
+function coreKetcher() {
+  try {
+    if (instanceRegistry && typeof instanceRegistry.getKetcher === 'function') {
+      const instance = instanceRegistry.getKetcher();
+      if (instance) return instance;
+    }
+  } catch (err) {}
+  return api;
+}
+function editorInstance() {
+  try { const core = coreKetcher(); return core && core.editor ? core.editor : null; } catch (err) { return null; }
+}
+function requireReady() {
+  if (state === 'ready') return;
+  if (state === 'error') throw new Error('Ketcher 加载失败：' + (loadError || '未知错误'));
+  throw new Error('Ketcher 尚未就绪');
+}
+
+function onContentChanged() {
+  if (suppressDepth > 0) { suppressedChanges += 1; return; }
+  if (state !== 'ready') return;
+  if (!readyAnnounced) {
+    // Trailing initial change from the mount wrapper (see beginReadySettlement):
+    // keep waiting for quiet instead of announcing / reporting a user edit.
+    settleArmed = true;
+    scheduleReadyAfterQuiet(150);
+  }
+  // Change notifications are only sent when the structure actually differs from
+  // the last known baseline. The mount wrapper's initial setMolecule has been
+  // observed (Ketcher 3.21) to add a second identical history action right after
+  // onReady; compare content instead of trusting raw changeEvent timing so that
+  // startup echo is never mistaken for a user edit. A programmatic set/clear is
+  // suppressed above and refreshes the baseline before set-done.
+  const seq = ++checkSeq;
+  Promise.resolve().then(async function () {
+    let smiles = null, ket = null;
+    try { smiles = await readSmiles(); } catch (err) {}
+    try { ket = await readKet(); } catch (err) {}
+    if (seq !== checkSeq) return;                 // a newer change supersedes this check
+    if (state !== 'ready' || suppressDepth > 0) return;
+    if (!baselineReady || (smiles === null && ket === null)) return;
+    const same = ket !== null && baselineKet !== null
+      ? ket === baselineKet
+      : (smiles !== null && baselineSmiles !== null && smiles === baselineSmiles);
+    if (same) return;                             // startup echo / non-structural event
+    baselineSmiles = smiles; baselineKet = ket;
+    if (readyAnnounced) reply({type: 'content-change', source: 'ketcher'});
+  });
+}
+function bindChangeListener() {
+  if (changeBound) return true;
+  const core = coreKetcher();
+  if (!core) return false;
+  try {
+    if (core.changeEvent && typeof core.changeEvent.add === 'function') {
+      core.changeEvent.add(onContentChanged); changeBound = true; return true;
+    }
+  } catch (err) {}
+  try {
+    if (core.editor && typeof core.editor.subscribe === 'function') {
+      core.editor.subscribe('change', onContentChanged); changeBound = true; return true;
+    }
+  } catch (err) {}
+  return false;
+}
+
+function historyUndoCount() {
+  try {
+    const ed = editorInstance();
+    if (ed && typeof ed.historySize === 'function') {
+      const size = ed.historySize();
+      if (size && typeof size.undo === 'number') return size.undo;
+    }
+  } catch (err) {}
+  return -1;
+}
+function announceReady() {
+  if (readyAnnounced) return;
+  readyAnnounced = true;
+  clearInterval(settlePollTimer); clearTimeout(settleQuietTimer); clearTimeout(settleFallbackTimer);
+  if (settleResolve) { try { settleResolve(); } catch (err) {} settleResolve = null; }
+  status.textContent = 'Ketcher 就绪';
+  // The loading hint must get out of the way once Ketcher is usable: it would
+  // otherwise sit on top of Ketcher's own bottom toolbar. Errors stay visible.
+  status.hidden = true;
+  status.style.display = 'none';
+  reply({type: 'ketcher-ready'});
+}
+function scheduleReadyAfterQuiet(delay) {
+  if (readyAnnounced) return;
+  clearTimeout(settleQuietTimer);
+  settleQuietTimer = setTimeout(announceReady, delay);
+}
+function beginReadySettlement() {
+  // onReady can fire after the mount wrapper's first initial setMolecule while
+  // a trailing duplicate empty/block setMolecule is still in flight (observed on
+  // installed Ketcher 3.21: history.undo is 1 at onReady and later becomes 2).
+  // Announcing ketcher-ready immediately lets an early parent set-smiles race
+  // that trailing set, which can then overwrite it with an empty canvas. Hold
+  // ketcher-ready until the initial history has grown and the editor is quiet.
+  readyStartUndo = historyUndoCount();
+  settleArmed = false;
+  clearInterval(settlePollTimer); clearTimeout(settleFallbackTimer);
+  settlePollTimer = setInterval(function () {
+    if (readyAnnounced) { clearInterval(settlePollTimer); return; }
+    if (!settleArmed && historyUndoCount() > readyStartUndo) {
+      settleArmed = true;
+      scheduleReadyAfterQuiet(150);
+    }
+  }, 25);
+  // Never wait forever on a bundle whose mount performs only one initial action.
+  settleFallbackTimer = setTimeout(function () {
+    if (readyAnnounced || settleArmed) return;
+    settleArmed = true;
+    scheduleReadyAfterQuiet(0);
+  }, 2000);
+}
+
+async function readSmiles() {
+  requireReady();
+  const core = coreKetcher();
+  if (!core || typeof core.getSmiles !== 'function') throw new Error('Ketcher 未提供 getSmiles 接口');
+  const value = await core.getSmiles();
+  return value === undefined || value === null ? '' : String(value);
+}
+async function readMolfile(version) {
+  requireReady();
+  const core = coreKetcher();
+  if (!core || typeof core.getMolfile !== 'function') throw new Error('Ketcher 未提供 getMolfile 接口');
+  let isReaction = false;
+  try { if (typeof core.containsReaction === 'function') isReaction = !!core.containsReaction(); } catch (err) {}
+  if (isReaction) throw new Error('当前结构包含反应箭头，MOL 格式不支持；请使用 get-content（RXN/KET）或 get-smiles');
+  const value = version === 'v3000' ? await core.getMolfile('v3000') : await core.getMolfile();
+  return value === undefined || value === null ? '' : String(value);
+}
+async function readKet() {
+  const core = coreKetcher();
+  if (!core || typeof core.getKet !== 'function') return null;
+  const value = await core.getKet();
+  return value === undefined || value === null ? null : String(value);
+}
+async function captureBaseline() {
+  // Snapshot the full content (KET keeps atom coordinates, unlike SMILES) so a
+  // real user edit is reported while duplicate/echo events with identical
+  // content are ignored. A later capture invalidates an older in-flight one.
+  const ticket = ++baselineTicket;
+  let smiles = null, ket = null;
+  try { smiles = await readSmiles(); } catch (err) {}
+  try { ket = await readKet(); } catch (err) {}
+  if (ticket !== baselineTicket) return false;
+  baselineSmiles = smiles; baselineKet = ket; baselineReady = true;
+  return true;
+}
+
+function resetHistory() {
+  // Installed Ketcher's real history-reset API. Best effort: older/rebuilt builds
+  // may not expose it; never assume another method exists.
+  const ed = editorInstance();
+  if (ed && typeof ed.clearHistory === 'function') {
+    try { ed.clearHistory(); return true; } catch (err) {}
+  }
+  try {
+    const core = coreKetcher();
+    if (core && typeof core.clearHistory === 'function') { core.clearHistory(); return true; }
+  } catch (err) {}
+  return false;
+}
+
+async function runProgrammatic(mutate) {
+  // changeEvent fires synchronously from editor.addHistoryAction()/undo/redo.
+  // Keep the bridge's own mutations from being reported as user modifications.
+  suppressDepth += 1;
+  suppressedChanges = 0;
+  try { return await mutate(); }
+  finally { suppressDepth -= 1; }
+}
+function looksLikeMolfile(text) {
+  // Tolerant fallback for a silent set-molfile no-op: accepts only CTAB/RXN-shaped
+  // input so obvious garbage still reports an error.
+  return /(?:^|\n)\s*M\s+END\s*(?:\n|$)/.test(text) && (/\bV(?:2000|3000)\b/.test(text) || /\$RXN\b/.test(text));
+}
+async function setStructure(text, kind) {
+  requireReady();
+  const core = coreKetcher();
+  if (!core || typeof core.setMolecule !== 'function') throw new Error('Ketcher 未提供 setMolecule 接口');
+  await runProgrammatic(async function () {
+    await core.setMolecule(text);
+    // Real-Chrome check on installed Ketcher 3.21: valid setMolecule calls (even
+    // for identical content, empty SMILES on an empty canvas, or the same
+    // molfile twice) always dispatch changeEvent; unparsable input silently
+    // leaves the canvas untouched and dispatches nothing. Still tolerate builds
+    // that treat re-applying identical content as a silent no-op: if no event was
+    // seen, accept it when the canvas already holds the requested content.
+    if (suppressedChanges === 0) {
+      let current = null;
+      try { current = await readSmiles(); } catch (err) {}
+      const wanted = String(text).trim();
+      const alreadyThere = kind === 'SMILES'
+        ? (current !== null && current.trim() === wanted)
+        : looksLikeMolfile(wanted);
+      if (!alreadyThere) throw new Error('Ketcher 未能解析该 ' + kind + '（画布内容未改变）');
+    }
+    // Replace + drop the old undo history, matching the old per-item reload.
+    resetHistory();
+    await captureBaseline();
+  });
+}
+async function clearEditorNow() {
+  requireReady();
+  await runProgrammatic(async function () {
+    const ed = editorInstance();
+    const core = coreKetcher();
+    let cleared = false;
+    if (ed && typeof ed.clear === 'function') {
+      try { await ed.clear(); cleared = true; } catch (err) {}
+    }
+    if (!cleared && core && typeof core.setMolecule === 'function') {
+      // clear() was unavailable or threw; setting an empty molecule is the
+      // legacy fallback and works on an already-empty canvas as well.
+      await core.setMolecule(''); cleared = true;
+    }
+    if (!cleared && api && typeof api.clear === 'function') { await api.clear(); cleared = true; }
+    if (!cleared && api && typeof api.setMolecule === 'function') { await api.setMolecule(''); cleared = true; }
+    if (!cleared) throw new Error('Ketcher 未提供 clear/setMolecule 接口');
+    resetHistory();
+    await captureBaseline();
+  });
+}
+
+async function handleGetSmiles(d) {
+  reply({type: 'smiles', id: d.id, smiles: await readSmiles()});
+}
+async function handleSetSmiles(d) {
+  requireReady();
+  await settled;  // never race the mount wrapper's trailing initial setMolecule
+  const smiles = typeof d.smiles === 'string' ? d.smiles.trim() : '';
+  if (smiles) await setStructure(smiles, 'SMILES');
+  else await clearEditorNow();
+  reply({type: 'set-done', id: d.id});
+}
+async function handleClear(d) {
+  requireReady();
+  await settled;
+  await clearEditorNow();
+  reply({type: 'set-done', id: d.id, cleared: true});
+}
+async function handleGetMolfile(d) {
+  requireReady();
+  const version = (d.version === 'v3000' || d.v3000 === true) ? 'v3000' : undefined;
+  reply({type: 'molfile', id: d.id, molfile: await readMolfile(version), version: version || 'auto'});
+}
+async function handleSetMolfile(d) {
+  requireReady();
+  await settled;
+  const molfile = typeof d.molfile === 'string' ? d.molfile : '';
+  if (!molfile.trim()) throw new Error('set-molfile 需要非空 molfile 字符串');
+  await setStructure(molfile, 'molfile');
+  reply({type: 'set-done', id: d.id});
+}
+async function handleResize(d) {
+  requireReady();
+  const ed = editorInstance();
+  const render = ed && ed.render;
+  if (render && typeof render.resizeViewBox === 'function') {
+    const area = render.clientArea || document.getElementById('editor-host');
+    const width = area ? area.clientWidth : 0;
+    const height = area ? area.clientHeight : 0;
+    if (!(width > 0 && height > 0)) throw new Error('Ketcher 画布当前没有有效尺寸（' + width + '×' + height + '），无法 resize');
+    // Exactly what Ketcher's own ResizeObserver calls: re-measure clientArea and
+    // update sz/viewBox, keeping zoom and minX/minY. No fit, no reload, no overwrite.
+    render.resizeViewBox();
+    const sz = render.sz || {};
+    reply({type: 'resize-done', id: d.id, width: sz.x, height: sz.y, zoom: render.options ? render.options.zoom : null});
+    return;
+  }
+  if (ed && typeof ed.resize === 'function') {  // future-bundle compatibility only
+    ed.resize();
+    const sz = (render && render.sz) || {};
+    reply({type: 'resize-done', id: d.id, width: sz.x === undefined ? null : sz.x, height: sz.y === undefined ? null : sz.y, zoom: render && render.options ? render.options.zoom : null});
+    return;
+  }
+  throw new Error('当前 Ketcher 版本未提供可用的 resize 接口');
+}
+async function handleGetContent(d) {
+  requireReady();
+  const core = coreKetcher();
+  if (!core) throw new Error('Ketcher 实例不可用');
+  const smiles = await readSmiles();
+  const ed = editorInstance();
+  let isReaction = false;
+  try { if (typeof core.containsReaction === 'function') isReaction = !!core.containsReaction(); } catch (err) {}
+  if (!isReaction) isReaction = smiles.indexOf('>>') >= 0;
+  const content = {type: 'content', id: d.id, smiles: smiles, isReaction: isReaction, empty: !smiles.trim(), molfile: null, rxn: null, ket: null, history: null};
+  if (isReaction) {
+    try { if (typeof core.getRxn === 'function') content.rxn = String(await core.getRxn()); } catch (err) {}
+  } else {
+    try { content.molfile = await readMolfile(undefined); } catch (err) {}
+  }
+  try { if (typeof core.getKet === 'function') content.ket = String(await core.getKet()); } catch (err) {}
+  try { if (ed && typeof ed.historySize === 'function') content.history = ed.historySize(); } catch (err) {}
+  reply(content);
+}
+function handlePing(d) {
+  // ping is answered in every state, so the parent can tell "loading" from "dead".
+  reply({type: 'pong', id: d.id, ready: state === 'ready', state: state});
+}
+
+const MUTATIONS = Object.freeze({'set-smiles': handleSetSmiles, 'set-molfile': handleSetMolfile, 'clear': handleClear});
+const READS = Object.freeze({'get-smiles': handleGetSmiles, 'get-molfile': handleGetMolfile, 'get-content': handleGetContent});
+function tableGet(table, key) {
+  return Object.prototype.hasOwnProperty.call(table, key) ? table[key] : null;
+}
+function enqueueMutation(task) {
+  const run = mutationQueue.then(task, task);
+  mutationQueue = run.then(function () {}, function () {});
+  return run;
+}
+function afterMutations(task) { return mutationQueue.then(task, task); }
+
+window.addEventListener('message', function (event) {
+  // Only the same-origin parent may drive this bridge; ignore anything else.
+  if (event.origin !== location.origin || event.source !== window.parent) return;
+  const d = event.data;
+  if (!d || typeof d !== 'object' || Array.isArray(d)) return;
+  if (typeof d.type !== 'string') return;
+  const type = d.type;
+  try {
+    if (type === 'ping') { handlePing(d); return; }
+    if (type === 'resize') {
+      Promise.resolve().then(function () { return handleResize(d); }).catch(function (err) { replyError(d, err); });
+      return;
+    }
+    const mutation = tableGet(MUTATIONS, type);
+    if (mutation) {
+      enqueueMutation(function () { return mutation(d); }).catch(function (err) { replyError(d, err); });
+      return;
+    }
+    const read = tableGet(READS, type);
+    if (read) {
+      afterMutations(function () { return read(d); }).catch(function (err) { replyError(d, err); });
+      return;
+    }
+    // Unknown message types are ignored for forward compatibility.
+  } catch (err) {
+    replyError(d, err);
+  }
+});
+
+function handleReady(instance) {
+  if (state === 'ready') return;
+  api = instance;
+  window.__chemexKetcher = instance;
+  state = 'ready';
+  baselineReady = false;
+  try { window.__chemexKetcherCore = coreKetcher(); } catch (err) {}
+  try { bindChangeListener(); } catch (err) {}
+  // Capture the initial content as a baseline before treating any changeEvent as
+  // a user edit (the mount wrapper may emit a duplicate initial changeEvent).
+  Promise.resolve().then(captureBaseline).catch(function () { baselineReady = true; });
+  // announceReady() (which sends ketcher-ready and hides the loading hint) runs
+  // only after that trailing mount work has settled; see beginReadySettlement().
+  beginReadySettlement();
+}
+function reportLoadError(err) {
+  if (state === 'error') return;
+  const message = errorText(err);
+  loadError = message; state = 'error';
+  status.textContent = 'Ketcher 加载失败：' + message + '；仍可在主页面用 SMILES 快捷粘贴框。';
+  reply({type: 'ketcher-error', message: message});
+}
+
+try {
+  const mod = await import('/legacy/assets/__KETCHER_CHUNK__');
+  instanceRegistry = findInstanceRegistry(mod);
+  // The audited Vite chunk exposes the loader through its internal module symbol (cP);
+  // also accept plain/default shapes for a rebuilt bundle.
+  const ketcherLoader = mod.cP || mod;
+  const mountKetcher = ketcherLoader.mountKetcher || ketcherLoader.default;
+  if (typeof mountKetcher !== 'function') throw new Error('legacy Ketcher loader export not found');
+  await mountKetcher(document.getElementById('editor-host'), {
+    block: initial, staticResourcesUrl: '/legacy/ketcher/',
+    onReady: function (instance) { handleReady(instance); },
+    onError: function (err) { reportLoadError(err); }
+  });
+} catch (err) {
+  reportLoadError(err);
+}
+</script>
+</body></html>
