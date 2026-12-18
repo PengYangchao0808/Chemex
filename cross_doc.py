@@ -8,7 +8,7 @@ only; no database writes happen here.
 from __future__ import annotations
 import re
 from collections import Counter, defaultdict
-from typing import Any
+from typing import Any, Mapping
 
 from . import hrms as hrms_mod
 from . import table_conditions as tc
@@ -240,6 +240,228 @@ def build_cross_doc_map(assets_list: list[dict[str, Any]], *, paper_id: str | No
                        "labels_with_table_rows": sum(bool(e["main_table_rows"]) for e in labels.values()),
                        "hrms_records": sum(len(e["hrms_records"]) for e in labels.values()),
                        "low_res_records": sum(len(e["low_res_records"]) for e in labels.values())}}
+
+
+# ---------------------------------------------------------------------------
+# P0/P1 read-only helpers: label-scoped HRMS and GP index
+# ---------------------------------------------------------------------------
+_GENERAL_PROCEDURE_RE = re.compile(r"^\s*general\s+procedure\b", re.I)
+_GP_SPECIFIC_LABEL_RE = re.compile(
+    r"\bsynthesis\s+of\s+(?:[^\n]{0,100}?)\(([0-9]{1,2}[a-z]{1,3}(?:'|′|’){0,2})\)", re.I)
+
+
+def _as_asset_list(assets: Any) -> list[dict[str, Any]]:
+    if isinstance(assets, Mapping):
+        return [dict(assets)]
+    if assets is None:
+        return []
+    return [a for a in assets if isinstance(a, Mapping)]
+
+
+def _asset_map_signature(assets: list[dict[str, Any]]) -> tuple[Any, ...]:
+    return tuple((a.get("doc_id"), a.get("doc_type"), a.get("pdf_sha256"), len(a.get("blocks") or []),
+                  len(a.get("tables") or []), len(a.get("schemes") or [])) for a in assets)
+
+
+_CROSS_DOC_CACHE: dict[tuple[Any, ...], dict[str, Any]] = {}
+
+
+def _cached_cross_doc_map(assets: list[dict[str, Any]]) -> dict[str, Any]:
+    sig = _asset_map_signature(assets)
+    hit = _CROSS_DOC_CACHE.get(sig)
+    if hit is None:
+        if len(_CROSS_DOC_CACHE) >= 8:
+            _CROSS_DOC_CACHE.clear()
+        hit = build_cross_doc_map(assets, paper_id=assets[0].get("paper_id") if assets else None)
+        _CROSS_DOC_CACHE[sig] = hit
+    return hit
+
+
+def _evidence_from_hrms_record(rec: Mapping[str, Any]) -> dict[str, Any]:
+    return {"doc_id": rec.get("doc_id") or rec.get("evidence", {}).get("doc_id") if isinstance(rec.get("evidence"), Mapping) else rec.get("doc_id"),
+            "page": rec.get("page") or (rec.get("evidence") or {}).get("page") if isinstance(rec.get("evidence"), Mapping) else rec.get("page"),
+            "bbox": rec.get("bbox_pdf_points") or rec.get("bbox"),
+            "quote": rec.get("source_text") or rec.get("raw_text"),
+            "record_id": rec.get("record_id")}
+
+
+def _mol_from_formula(formula: str) -> dict[str, Any] | None:
+    counts = hrms_mod.parse_formula(str(formula or ""))
+    if not counts:
+        return None
+    try:
+        mass = hrms_mod._formula_mass(counts)
+    except ValueError:
+        return None
+    return {"neutral_formula": str(formula).strip(), "neutral_exact_mass": round(float(mass), 10),
+            "atom_counts": dict(counts), "formal_charge": 0}
+
+
+def _subtract_adduct(counts: Mapping[str, int], rec: Mapping[str, Any]) -> dict[str, int] | None:
+    adduct = hrms_mod._adduct_for_record(rec)
+    shift = adduct.get("adduct_formula_shift")
+    if not shift:
+        return None
+    out = dict(counts)
+    for el, n in shift.items():
+        out[el] = out.get(el, 0) - int(n)
+        if out[el] < 0:
+            return None
+    return {k: v for k, v in out.items() if v > 0}
+
+
+def align_label_hrms(si_assets: Any, canonical_label: str, formula: str | None = None, *,
+                     smiles: str | None = None, tolerance_da: float = hrms_mod.DEFAULT_TOLERANCE_DA,
+                     tolerance_ppm: float = hrms_mod.DEFAULT_TOLERANCE_PPM,
+                     tolerance_mode: str = hrms_mod.DEFAULT_TOLERANCE_MODE,
+                     electron_corrected: bool = False,
+                     cross_doc_map: Mapping[str, Any] | None = None) -> dict[str, Any]:
+    """Verify a **label-specific** HRMS record; never compare the whole paper.
+
+    ``formula`` is normally the candidate neutral formula; an ion formula (e.g.
+    ``C20H27N2O4`` for [M+H]+) is also accepted and resolved using the record's
+    adduct.  When ``smiles`` is supplied, the existing deterministic
+    :func:`chemex.hrms.verify_hrms` is used.  The five top-level statuses are
+    ``MATCH / MISMATCH / LABEL_AMBIGUOUS / NO_LABEL_RECORD / NO_SI``.
+    """
+    assets = _as_asset_list(si_assets)
+    label = _norm_label(str(canonical_label or ""))
+    base: dict[str, Any] = {"canonical_label": label, "status": "NO_SI", "delta_da": None,
+                            "delta_ppm": None, "evidence_ref": None, "records": [],
+                            "label_assignment": {"label": label, "method": "characterization_run",
+                                                  "confidence": 0.0}, "label": label}
+    si_only = [a for a in assets if str(a.get("doc_type") or "").casefold() == "si"]
+    if not si_only:
+        base["reason"] = "no_si_asset"
+        return base
+    cmap = cross_doc_map if cross_doc_map is not None else _cached_cross_doc_map(assets)
+    entry = (cmap.get("labels") or {}).get(label)
+    high = list((entry or {}).get("hrms_records") or [])
+    low = list((entry or {}).get("low_res_records") or [])
+    base["records"] = [{"record_id": r.get("record_id"), "formula": r.get("formula"), "ion_type": r.get("ion_type"),
+                         "raw_text": r.get("raw_text") or r.get("source_text")} for r in high]
+    if not high:
+        base["status"] = "NO_LABEL_RECORD"
+        base["reason"] = "low_res_only" if low else "no_label_specific_hrms_record"
+        if low:
+            base["evidence_ref"] = _evidence_from_hrms_record(low[0])
+        return base
+    if len(high) > 1:
+        base.update({"status": "LABEL_AMBIGUOUS", "reason": "multiple_hrms_records_for_label",
+                     "records": [{"record_id": r.get("record_id"), "formula": r.get("formula"),
+                                  "ion_type": r.get("ion_type"), "raw_text": r.get("raw_text") or r.get("source_text")}
+                                 for r in high],
+                     "label_assignment": {"label": label, "method": "characterization_run",
+                                           "confidence": 0.0, "reason": "multiple_hrms_records"}})
+        return base
+
+    rec = high[0]
+    base["label_assignment"] = {
+        "label": label, "method": "characterization_run", "confidence": 1.0,
+        "doc_id": rec.get("doc_id"), "page": rec.get("page"), "record_id": rec.get("record_id"),
+        "basis": "exact parenthesised label in the same characterization run",
+    }
+    base["evidence_ref"] = _evidence_from_hrms_record(rec)
+
+    if smiles:
+        result = hrms_mod.verify_hrms(smiles, high, tolerance_da=tolerance_da,
+                                      tolerance_ppm=tolerance_ppm, tolerance_mode=tolerance_mode,
+                                      electron_corrected=electron_corrected)
+        status = "MATCH" if result.get("status") == hrms_mod.STATUS_HRMS_MATCH else (
+            "MISMATCH" if result.get("status") == hrms_mod.STATUS_HRMS_MISMATCH else "NO_LABEL_RECORD")
+        base.update({"status": status, "reason": result.get("status_reason"), "verification": result,
+                     "candidate_smiles": smiles, "candidate_formula": result.get("expected_formula"),
+                     "candidate_neutral_formula": result.get("neutral_formula"),
+                     "candidate_ion_formula": result.get("expected_formula"),
+                     "observed_formula": result.get("formula"), "expected_formula": result.get("expected_formula"),
+                     "calcd": result.get("calcd"), "found": result.get("found"),
+                     "expected_mz": result.get("expected_mz"), "delta_da": result.get("delta_da"),
+                     "delta_ppm": result.get("delta_ppm"), "ion_type": result.get("ion_type"),
+                     "formal_charge": result.get("formal_charge")})
+        return base
+
+    if not formula:
+        raise ValueError("align_label_hrms requires formula=... or smiles=...")
+    mol = _mol_from_formula(formula)
+    if mol is None:
+        # Be forgiving if a caller passes an ion formula as the core formula;
+        # candidates are normally neutral but an ion form is unambiguous here.
+        raise ValueError(f"unparseable molecular formula: {formula!r}")
+
+    def evaluate(mol_obj: Mapping[str, Any], rec_obj: Mapping[str, Any]) -> dict[str, Any]:
+        return hrms_mod._evaluate_hrms_record(rec_obj, mol_obj, tolerance_da=tolerance_da,
+                                             tolerance_ppm=tolerance_ppm, tolerance_mode=tolerance_mode,
+                                             electron_corrected=electron_corrected)
+
+    evals: list[tuple[dict[str, Any], str]] = [(evaluate(mol, rec), "neutral")]
+    alt_counts = _subtract_adduct(mol["atom_counts"], rec)
+    if alt_counts:
+        alt_mol = {"neutral_formula": hrms_mod._hill_formula(alt_counts), "neutral_exact_mass": round(float(hrms_mod._formula_mass(alt_counts)), 10),
+                   "atom_counts": dict(alt_counts), "formal_charge": 0}
+        alt = evaluate(alt_mol, rec)
+        alt["candidate_neutral_formula"] = alt_mol["neutral_formula"]
+        evals.append((alt, "ion_minus_adduct"))
+    matches = [(e, kind) for e, kind in evals if e.get("status") == hrms_mod.STATUS_HRMS_MATCH]
+    chosen, kind = (matches[0] if matches else min(evals, key=lambda pair: abs(float(pair[0].get("delta_da") or 0))))
+    status = "MATCH" if matches else "MISMATCH"
+    neutral_formula = chosen.get("candidate_neutral_formula") or chosen.get("neutral_formula") or mol["neutral_formula"]
+    base.update({"status": status, "reason": chosen.get("status_reason"), "interpretation": kind,
+                 "candidate_formula_input": formula, "candidate_formula": chosen.get("expected_formula"),
+                 "candidate_neutral_formula": neutral_formula,
+                 "candidate_ion_formula": chosen.get("expected_formula"),
+                 "observed_formula": chosen.get("formula"), "expected_formula": chosen.get("expected_formula"),
+                 "calcd": chosen.get("calcd"), "found": chosen.get("found"),
+                 "expected_mz": chosen.get("expected_mz"), "delta_da": chosen.get("delta_da"),
+                 "delta_ppm": chosen.get("delta_ppm"), "ion_type": chosen.get("ion_type"),
+                 "formal_charge": chosen.get("formal_charge"), "flags": chosen.get("flags") or [],
+                 "verification": chosen})
+    return base
+
+
+def extract_general_procedures(si_assets: Any) -> dict[str, Any]:
+    """Return a read-only index of SI ``General procedure ...`` sections.
+
+    Each entry spans the heading block and following text until the next
+    section header.  Page headers/footers are ignored and the text is joined in
+    document order so it can be merged with a label-specific SI slice later.
+    """
+    assets = _as_asset_list(si_assets)
+    procedures: list[dict[str, Any]] = []
+    for a in assets:
+        if str(a.get("doc_type") or "").casefold() != "si":
+            continue
+        blocks = a.get("blocks") or []
+        for i, block in enumerate(blocks):
+            if block.get("label") != "section_header":
+                continue
+            title = str(block.get("text") or "").strip()
+            if not _GENERAL_PROCEDURE_RE.search(title):
+                continue
+            members = [block]
+            for nxt in blocks[i + 1:]:
+                if nxt.get("label") == "section_header":
+                    break
+                if nxt.get("label") in {"page_header", "page_footer", "page_number"}:
+                    continue
+                if nxt.get("label") in {"text", "list_item", "paragraph"} and str(nxt.get("text") or "").strip():
+                    members.append(nxt)
+            text = "\n".join(str(b.get("text") or "").strip() for b in members if str(b.get("text") or "").strip())
+            boxes = [b.get("bbox_pdf_points") for b in members if b.get("bbox_pdf_points")]
+            labels = []
+            for m in _GP_SPECIFIC_LABEL_RE.finditer(title):
+                labels.append(m.group(1).casefold())
+            kind = "compound_specific" if labels else ("catalyst_complex" if re.search(r"\bcomplex\b", title, re.I) else "reaction_general")
+            raw_sig = (a.get("doc_id"), block.get("block_id"), title)
+            gp_id = "gp-" + __import__("hashlib").sha256("|".join(str(x) for x in raw_sig).encode("utf-8")).hexdigest()[:12]
+            procedures.append({
+                "gp_id": gp_id, "doc_id": a.get("doc_id"), "paper_id": a.get("paper_id"),
+                "page": block.get("page"), "title": title, "kind": kind, "labels": labels,
+                "block_ids": [m.get("block_id") for m in members],
+                "text": text,
+                "bbox_pdf_points": [min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes)] if boxes else None,
+                "heading_block_id": block.get("block_id"),
+            })
+    return {"schema": "chemex.cross-doc-gp.v1", "procedures": procedures, "count": len(procedures)}
 
 
 def cleaned_name_candidates(label_entry: dict[str, Any]) -> list[str]:
