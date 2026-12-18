@@ -92,3 +92,11 @@ test('missing condition hints follow actual draft values while raw flags stay un
   assert.deepEqual(F.computeMissingHints({ temperature_c: -10, time_h: 2 }, flags).map((h) => h.label), ['条件待核验']);
   assert.ok(flags.includes('ENTRY_TEMP_TIME_NOT_RESOLVED'));
 });
+
+test('v4 draft surfaces scale_mmol and trimmed reagent strings with fallbacks', () => {
+  const d = F.draftFromPayload({ conditions: { scale_mmol: 0.1, reagents: ['Fe(OTf)2 (10 mol%)', '  ', 'nitrone 2 (1.2 equiv)'] } });
+  assert.equal(d.scale_mmol, 0.1);
+  assert.deepEqual(d.reagents, ['Fe(OTf)2 (10 mol%)', 'nitrone 2 (1.2 equiv)']);
+  assert.equal(F.draftFromPayload({ conditions: { scale_mmol: 0.1 }, scale_mmol: null }).scale_mmol, 0.1);
+  assert.equal(F.draftFromPayload({ conditions: { scale_mmol: 0.1 }, scale_mmol: 0.25 }).scale_mmol, 0.25);
+});

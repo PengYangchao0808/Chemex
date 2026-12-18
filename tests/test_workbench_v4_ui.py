@@ -1,0 +1,90 @@
+"""Workbench v4 regression guards: editable scalars, role-grouped conditions, provenance."""
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+
+from chemex import review
+
+ROOT = Path(__file__).resolve().parents[2]
+STATIC = ROOT / "chemex" / "static"
+
+
+def _read(name: str) -> str:
+    return (STATIC / name).read_text(encoding="utf-8")
+
+
+def test_review_changes_persist_scale_reagents_and_qualitative_scalars():
+    base = {
+        "conditions": {"solvent": "CH2Cl2", "temperature_c": None, "time_h": None, "scale_mmol": 0.1,
+                       "reagents": ["Fe(OTf)2 (10 mol%)"], "atmosphere": "N2"},
+        "solvent": "CH2Cl2", "temperature_c": None, "time_h": None,
+        "selectivity": {"ee": 90, "dr": None}, "ee": 90, "dr": None,
+        "structure": {}, "flags": [],
+    }
+    merged, _structure, _changed = review._apply_changes(base, {
+        "scale_mmol": 0.25,
+        "reagents": ["Fe(OTf)2 (12 mol%)", "Na2SO4 (50 mg)"],
+        "temperature_c": "r.t.",
+        "time_h": "overnight",
+    })
+    assert merged["scale_mmol"] == 0.25 and merged["conditions"]["scale_mmol"] == 0.25
+    assert merged["conditions"]["reagents"] == ["Fe(OTf)2 (12 mol%)", "Na2SO4 (50 mg)"]
+    assert merged["conditions"]["atmosphere"] == "N2" and merged["conditions"]["solvent"] == "CH2Cl2"
+    # Qualitative preset values are stored literally, never converted to guessed numbers.
+    assert merged["temperature_c"] == "r.t." and merged["conditions"]["temperature_c"] == "r.t."
+    assert merged["time_h"] == "overnight" and merged["conditions"]["time_h"] == "overnight"
+    # The caller payload stays untouched.
+    assert base["conditions"]["scale_mmol"] == 0.1 and base["conditions"]["temperature_c"] is None
+
+
+@pytest.mark.parametrize("changes", [
+    {"scale_mmol": -1}, {"scale_mmol": True}, {"scale_mmol": "0.1"}, {"scale_mmol": 1_000_001},
+    {"reagents": "Fe(OTf)2"}, {"reagents": ["ok", ""]}, {"reagents": ["x" * 301]}, {"reagents": [123]},
+])
+def test_review_changes_reject_invalid_scale_or_reagents(changes):
+    base = {"conditions": {"reagents": []}, "structure": {}, "flags": []}
+    with pytest.raises(ValueError):
+        review._apply_changes(base, changes)
+
+
+def test_v4_bento_has_three_always_present_scalar_cards_and_inline_condition_editor():
+    html = _read("workbench.html")
+    css = _read("workbench-v4.css")
+    js = _read("js/app.js")
+    assert "workbench-v4.css" in html
+    for token in ("temperatureInput", "timeInput", "scaleInput", "tempPresets", "timePresets"):
+        assert f'id="{token}"' in html, token
+    assert 'data-field="temperature_c"' in html and 'data-field="time_h"' in html and 'data-field="scale_mmol"' in html
+    assert "cx-metric-scalar" in html and "cx-metric-cond" not in html
+    assert "grid-template-columns: repeat(6, minmax(0, 1fr))" in css
+    assert "#fieldsForm .cx-metric-yield, #fieldsForm .cx-metric-selectivity { grid-column: span 3;" in css
+    assert "#fieldsForm .cx-metric-scalar { grid-column: span 2;" in css
+    assert "#conditionPills .cx-pill" in css and "font-size: 14px" in css and "padding: 6px 12px" in css
+    assert "cx-cond-row" in js and "beginReagentEdit" in js and "condInlineInput" in js
+    assert "function commitConditionInline" in js and "function deleteConditionInline" in js
+    assert "function applyScalarPreset" in js and "function revertFieldEdit" in js
+    assert "data-preset-value=\"reflux\"" in html and "data-preset-value=\"overnight\"" in html
+
+
+def test_v4_removes_notes_card_exposes_trace_popover_and_notes_dialog():
+    html = _read("workbench.html")
+    js = _read("js/app.js")
+    assert "cx-notes-card" not in html and "notesToggle" not in html and "flagsDialog" not in html
+    assert 'id="traceBtn"' in html and 'id="tracePopover"' in html and 'id="roleTag"' in html
+    assert 'id="notesDialog"' in html and 'id="notesMenuBtn"' in html and 'id="notesInput"' in html
+    notes_at = html.index('id="notesDialog"')
+    assert notes_at < html.index('id="notesInput"')
+    assert "function openTracePopover" in js and "function renderTracePopover" in js
+    assert "pointerenter" in js and "traceMachineNotes" in js and "traceConditionNotes" in js
+    for stale in ("openFlagsDialog", "renderConditionPillsOld", "updateNotesOverflowUI", "openConditionEditor"):
+        assert stale not in js, stale
+    assert "closeTracePopover" in js and "closeRolePopover" in js
+
+
+def test_v4_layout_contract_keeps_dock_gap_and_elastic_canvas():
+    css = _read("workbench-v4.css")
+    assert "#reviewBody.cx-review-body { justify-content: space-between; gap: 12px; padding-bottom: 12px; }" in css
+    assert "flex: 1 1 auto; height: auto; min-height: 220px; max-height: 44vh" in css
+    assert "#schemeArea.cx-scheme-area.is-unresolved { flex: 0 0 64px; height: 64px; min-height: 64px; max-height: 64px; }" in css

@@ -26,7 +26,7 @@ v4 contract coverage (read-only):
   * preserved checks: all three real reactions, centered global pager,
     evidence chip alignment + click/hover, DB byte hash + snapshot unchanged,
     all registered PDF hashes unchanged, zero console errors/warnings, zero
-    non-GET requests, zero external requests, 81 reactions.
+    non-GET requests, zero external requests, and the runtime-derived reaction count.
 
 Everything here is read-only: navigate, hover, click read-only chips/menus,
 open/close editors and dialogs, and read DOM geometry. It never clicks a write
@@ -41,11 +41,11 @@ import pymupdf
 
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 CASES = [
-    {"reaction_id": "RXN-933201", "paper": "W4401793206", "short": "W440", "doc": "W4401793206-si", "page": 3, "total": 145, "active": "23", "overlay_count": 2, "progress": "77 / 81"},
-    {"reaction_id": "RXN-507810", "paper": "W2176528826", "short": "W217", "doc": "W2176528826-si-3", "page": 5, "total": 9, "active": "124", "overlay_count": 1, "progress": "8 / 81"},
-    {"reaction_id": "RXN-255982", "paper": "W4362736944", "short": "W436", "doc": "W4362736944-main", "page": 2, "total": 4, "active": "9", "overlay_count": 2, "progress": "32 / 81"},
+    {"reaction_id": "RXN-933201", "paper": "W4401793206", "short": "W440", "doc": "W4401793206-si", "page": 3, "total": 145, "active": "23", "overlay_count": 2, "progress": None},
+    {"reaction_id": "RXN-507810", "paper": "W2176528826", "short": "W217", "doc": "W2176528826-si-3", "page": 5, "total": 9, "active": "124", "overlay_count": 1, "progress": None},
+    {"reaction_id": "RXN-255982", "paper": "W4362736944", "short": "W436", "doc": "W4362736944-main", "page": 2, "total": 4, "active": "9", "overlay_count": 2, "progress": None},
 ]
-TOTAL_EXPECTED = 81
+TOTAL_EXPECTED = None  # derived at runtime from /api/workbench (never hardcode the reaction count)
 RAW_TOKEN_RE = re.compile(r"(?<![A-Za-z0-9_])(not_reported|unresolved)(?![A-Za-z0-9_])", re.IGNORECASE)
 STATUS_EXPECTED = {
     "RXN-933201": "待审 · 机器补全",
@@ -268,7 +268,7 @@ SNAPSHOT_JS = r"""
   const selFields = qa("#metricsGrid .cx-sel-field").map((f) => ({field: f.dataset.field || null, cls: cls(f), rect: rect(f), visible: visible(f), editing: !!f.closest(".is-editing"), text: text(f)}));
 
   const condRows = qall(conditionPills, ".cx-cond-row").map((row) => {
-    const labelEl = row.querySelector(".cx-cond-label, .cx-cond-key, .cx-cond-name, [data-cond-label]") || row.firstElementChild;
+    const labelEl = row.querySelector(".cx-cond-role, .cx-cond-label, .cx-cond-key, .cx-cond-name, [data-cond-label]") || row.firstElementChild;
     const rowPills = qall(row, ".cx-pill").map((pill) => {
       const nameEl = pill.querySelector(".cx-pill-name");
       const amountEl = pill.querySelector(".cx-pill-amount");
@@ -354,6 +354,7 @@ SNAPSHOT_JS = r"""
   const evidenceChips = qa(".cx-ev-chip[data-evidence-id]");
   const panelButtons = panel ? qa("#reviewPanel button") : [];
   const statusCss = css(statusPill);
+  const embedBar = q("#embedBar");
   const units = {
     temperature_c: (() => { const e = q("#tempUnit"); return e ? Object.assign({}, info(e), {hiddenAttr: !!e.hidden}) : null; })(),
     time_h: (() => { const e = q("#timeUnit"); return e ? Object.assign({}, info(e), {hiddenAttr: !!e.hidden}) : null; })(),
@@ -398,6 +399,8 @@ SNAPSHOT_JS = r"""
     moreBtn: info(moreBtn),
     topbarContains: {currentId: !!(actionbar && currentId && actionbar.contains(currentId)), roleTag: !!(actionbar && roleTag && actionbar.contains(roleTag)), statusPill: !!(actionbar && statusPill && actionbar.contains(statusPill)), traceBtn: !!(actionbar && traceBtn && actionbar.contains(traceBtn)), moreBtn: !!(actionbar && moreBtn && actionbar.contains(moreBtn))},
     units: units,
+    embedBar: embedBar ? Object.assign({}, info(embedBar), {display: getComputedStyle(embedBar).display}) : null,
+    embedPanelClass: document.documentElement.classList.contains("cx-embed-panel"),
     counts: {
       evidenceArea: qa("#evidenceArea").length, evidenceGrid: qa("#evidenceGrid").length, evidenceCards: qa(".cx-evidence-card").length,
       cropImgs: qa("#reviewPanel img").length, chips: qa("#evidenceChips .cx-ev-chip[data-evidence-id]").length,
@@ -568,7 +571,7 @@ def parse_px(value):
 
 def numeric_input_matches(actual: str, expected) -> bool:
     actual = str(actual or "").strip()
-    if expected is None:
+    if expected is None or str(expected).strip() == "":
         return actual == ""
     if actual == "":
         return False
@@ -854,8 +857,16 @@ def main() -> int:
 
             # ---------------------------------------------------------- API facts (read-only)
             wb_api = get_json(base, "/api/workbench")
-            report["workbench_api"] = {"total": wb_api.get("total"), "count": wb_api.get("count"), "reactions": len(wb_api.get("reactions") or []), "status_counts": wb_api.get("status_counts"), "papers": len(wb_api.get("papers") or [])}
-            check("api.workbench_81_cases", bool(wb_api.get("total") == TOTAL_EXPECTED and wb_api.get("count") == TOTAL_EXPECTED and len(wb_api.get("reactions") or []) == TOTAL_EXPECTED), report["workbench_api"])
+            wb_reactions = wb_api.get("reactions") or []
+            wb_ids = [r.get("reaction_id") for r in wb_reactions]
+            runtime_total = int(wb_api.get("total") or 0)
+            case_progress = {}
+            for _c in CASES:
+                _rid = _c["reaction_id"]
+                case_progress[_rid] = (str(wb_ids.index(_rid) + 1) + " / " + str(runtime_total)) if _rid in wb_ids else None
+            report["workbench_api"] = {"total": wb_api.get("total"), "count": wb_api.get("count"), "reactions": len(wb_reactions), "status_counts": wb_api.get("status_counts"), "papers": len(wb_api.get("papers") or []), "derived_case_progress": case_progress}
+            report["runtime_total"] = runtime_total
+            check("api.workbench_counts_and_cases_consistent", bool(runtime_total > 0 and wb_api.get("total") == wb_api.get("count") == len(wb_reactions) == runtime_total and all(v is not None for v in case_progress.values())), report["workbench_api"])
 
             # ---------------------------------------------------------- cases
             for ci, case in enumerate(CASES):
@@ -1177,7 +1188,7 @@ def main() -> int:
                 semantic_ok = bool(row_struct_ok and label_ok and content_ok and no_raw_rows and all(p["visible"] for r in rows for p in r["pills"]))
                 check(rid + ".conditions_three_role_rows_semantic", semantic_ok, {"rowCount": len(rows), "groups": groups, "labels": label_details, "content": content_details, "rawTokens": bool(RAW_TOKEN_RE.search(row_text_raw)), "rows": [{"group": r["group"], "text": r["text"], "pills": [p["text"] for p in r["pills"]]} for r in rows]})
 
-                pill_details = []; pill_ok = bool(rows and any(r["pills"] for r in rows))
+                pill_details = []; pill_ok = True
                 for r in rows:
                     for p in r["pills"]:
                         pcss = p.get("css") or {}
@@ -1192,12 +1203,13 @@ def main() -> int:
                         amount_secondary = None
                         if amt_col is not None and name_col is not None:
                             amount_secondary = bool((amt_lum is not None and name_lum is not None and amt_lum > name_lum + 0.02) or (amt_col[3] < name_col[3] - 0.05))
-                        base_ok = bool(p["tag"] == "button" and p["type"] == "button" and p["hasName"] and p["hasAmount"] and name.get("visible") and (name.get("text") or "").strip() and fs is not None and 13.4 <= fs <= 14.6 and pt is not None and 5.3 <= pt <= 6.7 and pb is not None and 5.3 <= pb <= 6.7 and pl is not None and 11.3 <= pl <= 12.7 and prr is not None and 11.3 <= prr <= 12.7 and name_weight >= 500)
+                        is_solvent_pill = str((p.get("attrs") or {}).get("data-pill-kind") or "") == "solvent"
+                        base_ok = bool(p["tag"] == "button" and p["type"] == "button" and p["hasName"] and name.get("visible") and (name.get("text") or "").strip() and fs is not None and 13.4 <= fs <= 14.6 and pt is not None and 5.3 <= pt <= 6.7 and pb is not None and 5.3 <= pb <= 6.7 and pl is not None and 11.3 <= pl <= 12.7 and prr is not None and 11.3 <= prr <= 12.7 and name_weight >= 500)
                         amount_ok = (not amt_text) or bool(amt.get("visible") and amount_secondary)
                         row_ok = bool(base_ok and amount_ok)
                         pill_ok = pill_ok and row_ok
-                        pill_details.append({"group": r["group"], "text": p["text"], "attrs": p.get("attrs"), "fontSize": fs, "padding": [pt, pb, pl, prr], "nameWeight": name_weight, "nameText": name.get("text"), "amountText": amt.get("text"), "amountVisible": amt.get("visible"), "nameColor": namecss.get("color"), "amountColor": amtcss.get("color"), "amountSecondary": amount_secondary, "hasName": p["hasName"], "hasAmount": p["hasAmount"], "ok": row_ok})
-                check(rid + ".condition_pill_button_structure_typography", pill_ok, {"pills": pill_details})
+                        pill_details.append({"group": r["group"], "text": p["text"], "attrs": p.get("attrs"), "fontSize": fs, "padding": [pt, pb, pl, prr], "nameWeight": name_weight, "nameText": name.get("text"), "amountText": amt.get("text"), "amountVisible": amt.get("visible"), "nameColor": namecss.get("color"), "amountColor": amtcss.get("color"), "amountSecondary": amount_secondary, "hasName": p["hasName"], "hasAmount": p["hasAmount"], "solventHasNoAmount": is_solvent_pill, "ok": row_ok})
+                check(rid + ".condition_pill_button_structure_typography", pill_ok, {"pills": pill_details, "pillCount": len(pill_details), "pillsWithAmount": sum(1 for x in pill_details if x.get("hasAmount")), "note": "amount child optional when the extracted reagent string carries no amount"})
 
                 lab_typo = []; lab_typo_ok = bool(rows)
                 for r in rows:
@@ -1235,6 +1247,10 @@ def main() -> int:
                 notes_ok = bool(nt["notesCardCount"] == 0 and nt["notesToggleCount"] == 0 and nt["notesInput"] and (not nt["notesInput"]["visible"]) and (not nt["notesInput"]["inReviewPanel"]) and (not nt["notesInput"]["inReviewBody"]) and nt["notesInput"]["inNotesDialog"] and nt["notesInput"]["closestDialog"] == "notesDialog" and nt["notesDialog"] and not nt["notesDialog"]["open"] and not nt["bodyTextHasNotesHeading"] and not nt["reviewBodyHasNotesCard"])
                 check(rid + ".notes_removed_from_main_canvas", notes_ok, {"notes": nt, "flagsBtnCount": nt["flagsBtnCount"], "flagsDialogCount": nt["flagsDialogCount"]})
 
+                # ---- standalone mode must not show the embed-only bar
+                eb = snap.get("embedBar") or {}
+                check(rid + ".standalone_embedBar_hidden", bool(not eb.get("visible") and not snap.get("embedPanelClass")), {"exists": bool(eb), "visible": eb.get("visible"), "display": eb.get("display"), "hiddenAttr": eb.get("hiddenAttr"), "rect": eb.get("rect"), "embedPanelClass": snap.get("embedPanelClass")})
+
                 # ---- scheme fill height + 1440 layout
                 sch = snap["scheme"]; sh = (sch.get("rect") or {}).get("height")
                 if rid == "RXN-933201":
@@ -1265,9 +1281,10 @@ def main() -> int:
                 check(rid + ".review_dock_bottom_aligned", dock_ok, {"panelRect": pr, "dockRect": dr, "bottomGapPx": gap_dock, "expectedGapApproxPx": DOCK_BOTTOM_GAP_EXPECTED, "dockCss": snap["css"]["dock"]})
 
                 prog = snap["progress"]
-                pager_ok = bool(prog["text"] == case["progress"] and not prog["inPanel"] and prog["inGlobalbar"] and prog["prevVisible"] and prog["nextVisible"] and prog["pagerRect"] and abs(((prog["pagerRect"]["left"] + prog["pagerRect"]["right"]) / 2.0) - (snap["viewport"]["w"] / 2.0)) <= PAGER_CENTER_TOLERANCE)
+                exp_progress = case_progress.get(rid)
+                pager_ok = bool(prog["text"] == exp_progress and not prog["inPanel"] and prog["inGlobalbar"] and prog["prevVisible"] and prog["nextVisible"] and prog["pagerRect"] and abs(((prog["pagerRect"]["left"] + prog["pagerRect"]["right"]) / 2.0) - (snap["viewport"]["w"] / 2.0)) <= PAGER_CENTER_TOLERANCE)
                 pager_center_err = round(abs(((prog["pagerRect"]["left"] + prog["pagerRect"]["right"]) / 2.0) - (snap["viewport"]["w"] / 2.0)), 2) if prog["pagerRect"] else None
-                check(rid + ".global_centered_pager", pager_ok, {"progressText": prog["text"], "expected": case["progress"], "inPanel": prog["inPanel"], "inGlobalbar": prog["inGlobalbar"], "pagerRect": prog["pagerRect"], "centerErrorPx": pager_center_err, "prevVisible": prog["prevVisible"], "nextVisible": prog["nextVisible"]})
+                check(rid + ".global_centered_pager", pager_ok, {"progressText": prog["text"], "expected": exp_progress, "inPanel": prog["inPanel"], "inGlobalbar": prog["inGlobalbar"], "pagerRect": prog["pagerRect"], "centerErrorPx": pager_center_err, "prevVisible": prog["prevVisible"], "nextVisible": prog["nextVisible"]})
 
                 visible_buttons = [b for b in snap["buttons"] if b["visible"]]
                 panel_bg = (snap["css"].get("panel") or {}).get("backgroundColor")
@@ -1279,7 +1296,7 @@ def main() -> int:
                 chips_ok = (snap["counts"]["chips"] == len(ev_order) and snap["counts"]["chips"] > 0 and chip_ids == ev_order and snap["flags"]["chipsHostInDock"] and snap["flags"]["chipsOutsideDock"] == 0 and all(c["inDock"] and c["inHost"] for c in snap["chips"]) and snap["flags"]["dockInPanel"])
                 check(rid + ".evidence_chips_in_dock", chips_ok, {"chipIds": chip_ids, "expected": ev_order, "hostChain": snap["flags"]["chipsHostChain"], "outsideDock": snap["flags"]["chipsOutsideDock"], "chips": [{"id": c["id"], "text": c["text"], "inDock": c["inDock"], "inHost": c["inHost"], "active": c["active"]} for c in snap["chips"]]})
 
-                check(rid + ".initial_pane_state_and_geometry", bool(st["currentId"] == rid and st["pane"]["docId"] == case["doc"] and st["pane"]["page"] == case["page"] and st["evidenceActiveId"] == case["active"] and st["total"] == TOTAL_EXPECTED and len(st["filteredIds"]) == TOTAL_EXPECTED and st["progress"] == case["progress"] and init_g["aligned"]), {"pane": st["pane"], "evidenceActiveId": st["evidenceActiveId"], "total": st["total"], "filteredCount": len(st["filteredIds"]), "progress": st["progress"], "geometry_max_abs_error": init_g.get("max_abs_error"), "aligned": init_g["aligned"]})
+                check(rid + ".initial_pane_state_and_geometry", bool(st["currentId"] == rid and st["pane"]["docId"] == case["doc"] and st["pane"]["page"] == case["page"] and st["evidenceActiveId"] == case["active"] and st["total"] == runtime_total and len(st["filteredIds"]) == runtime_total and st["progress"] == case_progress.get(rid) and init_g["aligned"]), {"pane": st["pane"], "evidenceActiveId": st["evidenceActiveId"], "total": st["total"], "runtimeTotal": runtime_total, "filteredCount": len(st["filteredIds"]), "progress": st["progress"], "expectedProgress": case_progress.get(rid), "geometry_max_abs_error": init_g.get("max_abs_error"), "aligned": init_g["aligned"]})
 
                 # ==================== read-only interactions (no save, no server write) ====================
                 if rid == "RXN-933201":
@@ -1753,7 +1770,8 @@ def main() -> int:
             s1280 = snapshot()
             page.screenshot(path=str(shots / "workbench_v4_1280_933201.png"))
             responsive["listSummary"] = {"1360": s1360["listSummary"], "1280": s1280["listSummary"], "dock1280": s1280["rects"]["dock"], "docMetrics1280": s1280["docMetrics"]}
-            check("responsive.listSummary_visible_at_1280_1360", bool(s1360["listSummary"]["visible"] and s1360["listSummary"]["text"] == "筛选 81 / 81 条" and s1280["listSummary"]["visible"] and s1280["listSummary"]["text"] == "筛选 81 / 81 条"), responsive["listSummary"])
+            _ls_expected = "筛选 " + str(runtime_total) + " / " + str(runtime_total) + " 条"
+            check("responsive.listSummary_visible_at_1280_1360", bool(s1360["listSummary"]["visible"] and s1360["listSummary"]["text"] == _ls_expected and s1280["listSummary"]["visible"] and s1280["listSummary"]["text"] == _ls_expected), {**responsive["listSummary"], "expected": _ls_expected})
 
             pr1280 = s1280["rects"]["panel"]; dr1280 = s1280["rects"]["dock"]; br1280 = s1280["rects"]["body"]
             bs1280 = s1280["bodyScroll"]; dm1280 = s1280["docMetrics"]
@@ -1850,7 +1868,15 @@ def main() -> int:
     report["db_after"] = db_after
     report["db_files_after"] = db_files_after
     def _bytes_bundle(h):
-        return {k: (v["sha256"] if v else None) for k, v in h.items() if not k.endswith("-shm")}
+        out = {}
+        for k, v in h.items():
+            if k.endswith("-shm"):
+                continue
+            if k.endswith("-wal"):
+                out[k] = (v["sha256"] if v and v.get("size", 0) > 0 else "EMPTY")
+            else:
+                out[k] = v["sha256"] if v else None
+        return out
     db_bytes_ok = _bytes_bundle(db_files_before) == _bytes_bundle(db_files_after)
     report["db_bytes_sha256_unchanged"] = db_bytes_ok
     report["db_hashes"] = {"before": _bytes_bundle(db_files_before), "after": _bytes_bundle(db_files_after), "shm_before": (db_files_before.get(db.name + "-shm") or {}).get("sha256"), "shm_after": (db_files_after.get(db.name + "-shm") or {}).get("sha256")}

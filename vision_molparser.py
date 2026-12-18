@@ -288,6 +288,11 @@ def _configure_hf_env() -> None:
     hf_home = ROOT / "40_data" / "cache" / "docling_hf"
     os.environ.setdefault("HF_HOME", str(hf_home))
     os.environ.setdefault("HF_MODULES_CACHE", str(hf_home / "modules"))
+    # A GUI (pythonw.exe) server has no stdout/stderr; huggingface_hub's tqdm
+    # bars would raise AttributeError on None.write.  Disable progress bars and
+    # prefer the locally cached snapshots (resolved below) instead of the Hub.
+    os.environ.setdefault("HF_HUB_DISABLE_PROGRESS_BARS", "1")
+    os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
 
 
 def _load_molparser_class():
@@ -303,7 +308,22 @@ def _construct_parser(device: str):
     """Instantiate MolParser with the pinned cache/max_length settings."""
     _configure_hf_env()
     cls = _load_molparser_class()
-    return cls(cache_dir=str(_cache_dir()), max_length=MAX_LENGTH, device=device)
+    kwargs = {"cache_dir": str(_cache_dir()), "max_length": MAX_LENGTH, "device": device}
+    # Resolve cached snapshots locally.  This avoids Hugging Face Hub calls (and
+    # their progress bars, which fail under pythonw.exe) when weights are already
+    # present in 40_data/cache/molparser; a missing snapshot still falls through
+    # to the normal HF/ModelScope resolution error (no stub is ever returned).
+    try:
+        weights = _probe_weights()
+        rec = Path(weights["recognizer_path"]) if weights.get("recognizer_available") else None
+        det = Path(weights["detector_path"]) if weights.get("detector_available") else None
+        if rec is not None and rec.is_file():
+            kwargs["molparser_model_path"] = str(rec.parent)
+        if det is not None and det.is_file():
+            kwargs["moldet_image_model_path"] = str(det)
+    except Exception:
+        pass
+    return cls(**kwargs)
 
 
 def _preferred_device() -> str:
@@ -1009,4 +1029,3 @@ def recognize_scheme(scheme: Mapping[str, Any], page_meta: Any = None) -> dict[s
 def recognize_scheme_objects(scheme: Mapping[str, Any], page_meta: Any = None) -> list[dict[str, Any]]:
     """Convenience wrapper returning just ``recognize_scheme(...)["objects"]``."""
     return recognize_scheme(scheme, page_meta)["objects"]
-

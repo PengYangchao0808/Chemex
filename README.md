@@ -44,14 +44,21 @@ python -m chemex --version
 
 ### 工作台能力
 
-- **一体化左右双栏（3.0 · Apple HIG Bento）**：左 48% 内置本地 PDF.js 3.11.174 原文阅读（Main / SI、Range 流式加载、标准
-  Canvas + TextLayer），右 52% 为「纯白自适应结构画布 + 四张 Bento 指标卡（Yield / Selectivity / Temp / Time）+
-  语义条件胶囊 + 舒适行距备注 + 底部毛玻璃操作条」。右侧旧「原文证据 Crop 网格」已移除（原文证据由底部
-  `产率 · SI p.3` 等彩色定位锚点承担），结构灯箱也只放大结构；高亮是临时 DOM 叠加层，PDF 字节永不改写。
-- 顶栏收敛为 44px：`ChemEx + 返回列表 / 返回队列`、居中 `< n / N >` 分页、少量统计；论文/状态筛选移入
-  「反应队列」对话框。审核区顶栏只留 RXN 编号、状态点与 `···` 菜单（保存草稿 / 标记需修 / 排除 /
-  查看原始 JSON / 请求重跑提取 / 重置未保存修改）；正常态无边框，hover/聚焦显示淡蓝环。证据锚点悬停脉冲、
-  点击跳转/闪烁，并支持拖拽分屏、亮/暗主题与键盘优先流程。
+- **一体化左右双栏（4.0 · Apple HIG Bento 终版）**：左 48% 内置本地 PDF.js 3.11.174 原文阅读（Main / SI、Range 流式加载、标准
+  Canvas + TextLayer），右 52% 为「自适应反应式画布 + 两行 Bento 指标 + 分层条件试剂 + 底部毛玻璃操作条」。旧「原文证据 Crop 网格」与
+  「提取备注」独立卡片均已移除：原文证据由底部 `产率 · SI p.3` 等彩色定位锚点承担，结构只进灯箱放大；高亮是临时 DOM 叠加层，PDF 永不改写。
+- **右栏零空窗（`workbench-v4.css`，最后加载）**：`#reviewBody` 为 flex column，解析态画布 `flex:1 / min-height:220px / max-height:44vh`
+  （1440×900 实测 337px，较 v3 的 294px 多 43px）；下方两行 6 列网格——第一行 2 张结果卡（Yield；Selectivity，ee/dr 用极浅灰角标），
+  第二行 3 张常驻工况卡（温度 TEMP / 时间 TIME / 规模 SCALE）。`#metricsGrid` 与更大号的 14px 条件胶囊 `flex-shrink:0`，最后一张卡到
+  dock 仅 12px；`#reviewBody` 在 1440/1280 下 `scrollHeight == clientHeight`，页面无滚动条。结构缺失保留 64px 琥珀条。
+- 顶栏收敛为 44px：`ChemEx + 返回列表`、居中 `< n / N >` 分页、少量统计；论文/状态筛选移入「反应队列」对话框。审核区顶栏 = RXN 编号 +
+  角色标签（底物拓展 / 关键步骤…，点击可改）+ 可读状态 + `ⓘ 溯源` + `···` 菜单（保存草稿 / 审核备注… / 标记需修 / 排除 / 查看原始 JSON / 请求重跑提取 / 重置未保存修改）。
+  溯源 popover 在 flags 非空时带 6px 琥珀点，悬停预览、点击固定，内含全部异常说明、机器提取备注与通用条件备注；Esc / 点外关闭。
+  正常态无边框，hover / 聚焦显示淡蓝环。证据锚点悬停脉冲、点击跳转 / 闪烁，并支持拖拽分屏、亮 / 暗主题与键盘优先流程。
+- 零阻力原地录入：点击温度 / 时间 / 规模卡或指标值 → 原位输入（自动全选）。温度 / 时间卡下方浮出快捷微按钮
+  `r.t. / 0 °C / 30 °C / reflux`、`12 h / 24 h / 36 h / overnight`；定性词按字面保存（不猜数字）。Enter 提交本地并 blur（dirty），
+  Esc 恢复聚焦前快照，Tab 温度→时间→规模、Shift+Tab 反向；`ee` / `dr` 同款点击编辑。条件胶囊点击变为行内编辑器（保存 / 删除 / 取消），
+  每行 `+` 与原位 `+ 添加` 用同一入口新增；`reagents` 扁平列表与规模同时写 `conditions` 及顶层，随草稿 / 确认落库。
 - 快捷键：`Ctrl/⌘+Enter` 打开两步确认，勾选后确认成功自动切到下一条；`S` 跳过（未保存时先提示）；
   `Ctrl/⌘+S` 保存草稿；`E` 编辑结构；`F` 标记需修；`R` 排除；`B` 打开队列；`A` 仍可打开确认弹窗但不绕过勾选。
   切换反应复用同一个 Ketcher iframe（只发 `set-smiles/get-smiles`，不重载资源）。
@@ -104,16 +111,15 @@ python -m chemex --version
 
 ## 测试与证据
 
-- 当前回归（`chemex/`）：`python -m pytest chemex/tests -q` → **322 passed, 2 skipped**；
-  `node --test static/js/fields.test.mjs` → **8 passed**；`node --test static/js/pdf_geometry.test.mjs` → **13 passed**。
-  新增覆盖：Workbench v3 静态守卫（无右侧证据网格、Bento 指标、64px 缺失结构条、快捷键/状态文案）、PDF Range/HEAD/416 与路径穿越、crop 防穿越、`/api/workbench` 聚合/flag/三态标签、SMILES 合法/非法/单边部分结构实时 RDKit 校验与 SVG、bbox→PDF.js viewport 四旋转×多缩放单测。覆盖产率账本（含 Python / fields.js / 旧 `parse_yield`
-  三端 parity 表：`quant.` 采用旧引擎惯例 ≈100% 并打 `convention_quantitative_as_100` 警告、`ca.` 打
-  `approximate_value`、`no reaction` 为 V1.1 新增 outcome）、共享条件解析（DCM/dichloromethane → `CH2Cl2`）、
-  结构校验 flags 写入（`validate_structure()[1]` 不再被丢弃，unresolved 行统一带
-  `STRUCTURE_INCOMPLETE`/`STRUCTURE_UNRESOLVED_NO_SMILES`/`STRUCTURE_NEEDS_REVIEW`）、
-  以及原有：
-  结构/环分析、WAL/备份/VIEW、缓存损坏恢复与 SQLite 优先、剪切板/旧桥、无口令回环+Origin、ChemDraw/
-  OCSR 端点、编辑→确认→单卡刷新→导出、重提取不覆盖等。
+- 当前回归（项目根，统一环境 `.venv\Scripts\python.exe`；markush 用例依赖其中的 molparser）：`.venv\Scripts\python.exe -m pytest chemex/tests -q` → **427 passed, 3 skipped**；
+  `node --test static/js/fields.test.mjs` → **9 passed**；`node --test static/js/pdf_geometry.test.mjs` → **13 passed**。
+  新增覆盖：Workbench v4 静态守卫与写入契约（2 行 Bento、3 张常驻 scalar 卡、role 分组 14px 胶囊、溯源 / 备注弹窗、无旧 notes 卡 / 旧 condition editor；
+  `review._apply_changes` 的 scale/reagents/定性温度时间双写与非法输入拒绝）；原 v3 守卫继续保留并适配（无右侧证据网格、64px 缺失结构条、快捷键/状态文案）。
+  其余既有覆盖：PDF Range/HEAD/416 与路径穿越、crop 防穿越、`/api/workbench` 聚合/flag/三态标签、SMILES 合法/非法/单边部分结构实时 RDKit 校验与 SVG、
+  bbox→PDF.js viewport 四旋转×多缩放单测；产率账本（含 Python / fields.js / 旧 `parse_yield` 三端 parity 表：`quant.` 采用旧引擎惯例 ≈100% 并打
+  `convention_quantitative_as_100` 警告、`ca.` 打 `approximate_value`、`no reaction` 为 V1.1 新增 outcome）、共享条件解析（DCM/dichloromethane → `CH2Cl2`）、
+  结构校验 flags 写入（`validate_structure()[1]` 不再被丢弃，unresolved 行统一带 `STRUCTURE_INCOMPLETE`/`STRUCTURE_UNRESOLVED_NO_SMILES`/`STRUCTURE_NEEDS_REVIEW`），
+  以及原有结构/环分析、WAL/备份/VIEW、缓存损坏恢复与 SQLite 优先、剪切板/旧桥、无口令回环+Origin、ChemDraw/OCSR 端点、编辑→确认→单卡刷新→导出、重提取不覆盖等。
 - 旧仓库测试（只读旧仓库，未改文件）：安装 `pypdfium2` 后 **232 passed, 1 failed, 2 skipped**；
   唯一失败是原有 `test_p05_reaction_ids_and_legacy_match_golden_fixture`（历史数据断言，与本轮无关）；
   原 8 个 document 失败已恢复通过。旧 clipboard 套件 **88 passed, 4 skipped**（需 Indigo 已装）。
@@ -132,7 +138,32 @@ python -m chemex --version
 - 未调用 RXNMapper（未安装）；成键/成环自动分析使用 RDKit 模板/图比对，歧义标记保留待人工。
 - 旧仓库有原本未提交改动，本轮未修改旧仓库代码或数据；生产记录仍 0 条人工确认。
 
-## 审核工作台 3.0（Apple HIG Bento 重构，当前）
+## 审核工作台 4.0（右栏终版精修，当前）
+
+- 在 3.0 的左右分栏与审批协议上，`workbench-v4.css` 覆盖右栏终版：解析态反应式画布 `flex:1`（min 220 / max 44vh，1440×900 实测 337px；v3 294px），
+  画布 → 两行 Bento → 分层条件卡 → 底部 dock 自上而下自然撑满；`#reviewBody` 在 1440/1280 下无滚动，最后一张卡到 dock 12px，页面无滚动。
+  结构缺失态保留 64px 琥珀提示条（`绘制 / 粘贴`），其余字段底对齐、与 dock 仍保持 12px。
+- Bento：6 列网格——Yield + Selectivity（ee / dr 数值配极浅灰角标）两列；温度 TEMP / 时间 TIME / 规模 SCALE 三张常驻卡。空值显示
+  `点击填写 °C` / `点击填写 h` / `点击填写 mmol` 虚线胶囊，不再收起或藏字段。`scale_mmol` 从条件胶囊迁到 Scale 卡，`reaction_role`
+  （底物拓展 / 关键步骤…）迁到顶栏角色标签；旧「待核查」与重复条件标签不再出现。
+- Click-to-Edit：点卡即聚焦并全选；`Enter` 提交本地更新并 blur（进入未保存态，不发写请求），`Esc` 回滚到聚焦前快照并退出编辑，
+  `Tab` 在温度 → 时间 → 规模间直达、`Shift+Tab` 反向；ee / dr 同款。温度快捷 `r.t. / 0 °C / 30 °C / reflux`，时间快捷
+  `12 h / 24 h / 36 h / overnight`；`r.t. / reflux / overnight` 按原文字符串保存（不猜测数值），数字仍为数字。
+- 条件与试剂：同一白卡内 3 行、左侧 48px 浅灰标签——催化（催化剂 / 配体，浅青绿）、溶剂（浅雾蓝）、添加/当量（中性灰）；
+  胶囊 14px / padding 6px 12px；试剂名深色 600 重量，用量 / 当量次级灰 + 极浅分隔点（如 Fe(OTf)₂ · 10 mol%）。点击胶囊原位变为
+  输入框（保存 / 删除 / 取消），行尾 `+` 与标题 `+ 添加` 均开行内新增；保存 / 删除只改本地草稿，直到保存草稿或确认。
+- 溯源与备注：主画布彻底移除提取备注卡；顶栏 `ⓘ 溯源` 打开毛玻璃 popover（异常 flags + 中文说明 / 机器提取备注 / 通用条件备注），
+  flags 非空时带琥珀小点；悬停可预览、点击固定，Esc / 点外关闭。人工审核备注迁入 `··· → 审核备注…` 轻量弹窗（`#notesDialog`，
+  实时字数、来源标签；「保存草稿」立即提交一次 draft_edit，主菜单也保留保存草稿）。
+- 写入契约：`review._apply_changes` 新增 `scale_mmol`（写 `conditions.scale_mmol` + 顶层）与 `reagents`（清洗后写 `conditions.reagents`，扁平列表）；
+  `temperature_c / time_h` 继续顶层 + `conditions` 双写；`fields.js draftFromPayload` 回读 `conditions.scale_mmol / reagents`。
+- 当前验收：真实库只读 E2E **129/129 checks**（`reports/workbench_v4_e2e.json`：3 条反应、1440 / 1280 / 1024 / 820 响应、运行时 82 条、0 非 GET、
+  0 console error / warning、15 份登记 PDF 与生产 DB SHA-256 不变）；隔离写链 **84/84 checks**（`reports/workbench_v4_isolated_chain.json`：
+  reviews 49→57、82 reactions、最终 80 draft / 1 human_confirmed / 1 rejected、scale / reagents / 温度时间双写、备注弹窗即时保存、
+  两步确认自动下一条、S 跳过 / Ctrl+S / F / E / R / reset / raw / reextract / 409 全通过）。截图：`reports/evidence/workbench_v4_*.png`。
+  复现脚本：`chemex/scripts/verify_workbench_v2.py`、`chemex/scripts/verify_workbench_isolated_chain.py`（文件名保留，检查已升级为 v4）。
+
+## 审核工作台 3.0（历史 · Apple HIG Bento）
 
 - 同一 `http://127.0.0.1:8765/` 入口：左 PDF.js 原文 + 右审核面板；前端仍是原生 ES modules，无构建步骤。
   单源状态为 `reaction_id`，URL 同步 `?paper=…&rxn=…`（并保留 `pf` / `st` 筛选参数以便刷新恢复）。

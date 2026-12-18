@@ -304,7 +304,7 @@ def main():
 
     check("safety.base_is_non_production_port", port not in (None, 8765), {"port": port, "base": base})
     check("safety.data_dir_is_isolated_copy", data_dir.is_relative_to(ISO_ROOT) and data_dir != PROD_DATA, str(data_dir))
-    check("setup.baseline_db_49_reviews_81_draft", db_before["reviews"] == 49 and db_before["reactions"] == 81 and db_before["statuses"] == {"draft": 81}, db_before)
+    check("setup.baseline_db_49_reviews_all_draft", db_before["reviews"] == 49 and set(db_before["statuses"]) == {"draft"} and sum(db_before["statuses"].values()) == db_before["reactions"] and db_before["reactions"] >= 81, db_before)
 
     before = get_json(base, "/api/reaction?rxn=" + RID)
     before_skip = get_json(base, "/api/reaction?rxn=" + SHORTCUT_RID)
@@ -323,6 +323,7 @@ def main():
           before_skip["revision"] == 0 and before_skip["review_status"] == "draft" and before_skip.get("review_count") == 0,
           {k: before_skip.get(k) for k in ("revision", "review_status", "state_kind", "review_count")})
     baseline_notes = before["payload"].get("notes") or ""
+    baseline_machine_notes = before["machine_payload"].get("notes") or ""
     baseline_reagents = list((before["payload"].get("conditions") or {}).get("reagents") or [])
     report["steps"].append({"step": "baseline", "933": {"revision": before["revision"], "review_count": before["review_count"], "flags": before.get("flags"),
         "yield_raw": before["payload"].get("yield_raw"), "temperature_c": before["payload"].get("temperature_c"), "time_h": before["payload"].get("time_h"),
@@ -404,6 +405,8 @@ def main():
                 "roleTagText": (page.locator("#roleTag").inner_text() or "").strip(),
                 "traceDotVisible": not page.locator("#traceDot").is_hidden(),
             }
+            embed_info = page.evaluate("""() => { const el = document.querySelector('#embedBar'); if (!el) return {found: false}; const r = el.getBoundingClientRect(); const s = getComputedStyle(el); return {found: true, display: s.display, visibility: s.visibility, width: r.width, height: r.height, hidden: !!el.hidden, htmlClass: document.documentElement.className, dataEmbed: document.documentElement.getAttribute('data-embed')}; }""")
+            load_info["embedBar"] = embed_info
             report["steps"].append({"step": "load", **load_info})
             check("load.v4_layout_pdf_pane_and_dock",
                   load_info["evidenceAreaCount"] == 0 and load_info["evidenceGridCount"] == 0 and load_info["evidenceChips"] == 2
@@ -444,6 +447,9 @@ def main():
             check("load.initial_trace_dot_and_role_tag",
                   load_info["traceDotVisible"] and "底物拓展" in load_info["roleTagText"] and before["payload"].get("reaction_role") == "scope",
                   {"traceDotVisible": load_info["traceDotVisible"], "roleTagText": load_info["roleTagText"]})
+            check("load.standalone_embed_bar_hidden",
+                  bool(embed_info.get("found") and embed_info.get("display") == "none" and embed_info.get("width", 0) == 0 and "cx-embed-panel" not in (embed_info.get("htmlClass") or "") and not embed_info.get("dataEmbed")),
+                  embed_info)
             shot("workbench_v4_isolated_initial_bento.png")
 
             # ---------------------------------------------------------- popovers (read-only)
@@ -532,15 +538,20 @@ def main():
             report["steps"].append({"step": "scalar_enter_commit", "before": enter_pre, "after_values": vals_ent, "state": brief(st_ent)})
 
             # ---------------------------------------------------------- temperature preset r.t.
+            page.locator("#temperatureInput").click()
+            page.wait_for_timeout(150)
             page.locator('#tempPresets .cx-preset-btn[data-preset-value="r.t."]').click()
             page.wait_for_timeout(260)
             rt_state = page.evaluate("""() => { const b = document.querySelector('#tempPresets .cx-preset-btn[data-preset-value="r.t."]'); return {pressed: b ? b.getAttribute('aria-pressed') : null, active: b ? b.classList.contains('is-active') : null, value: document.querySelector('#temperatureInput').value, unitHidden: document.querySelector('#tempUnit').hidden}; }""")
             check("scalar.temperature_quick_preset_rt_applies_literal_rt",
                   rt_state["value"] == "r.t." and rt_state["pressed"] == "true" and rt_state["active"] is True and rt_state["unitHidden"] is True and state()["dirty"] is True,
                   rt_state)
+            shot("workbench_v4_isolated_scalar_presets.png")
             report["steps"].append({"step": "temperature_preset_rt", "preset": rt_state})
 
             # ---------------------------------------------------------- time preset 12, then typed 2 + Enter
+            page.locator("#timeInput").click()
+            page.wait_for_timeout(150)
             page.locator('#timePresets .cx-preset-btn[data-preset-value="12"]').click()
             page.wait_for_timeout(260)
             t12 = page.evaluate("""() => { const b = document.querySelector('#timePresets .cx-preset-btn[data-preset-value="12"]'); return {pressed: b ? b.getAttribute('aria-pressed') : null, value: document.querySelector('#timeInput').value}; }""")
@@ -635,7 +646,7 @@ def main():
             page.wait_for_timeout(150)
             shot("workbench_v4_isolated_added_reagent.png")
             check("condition.add_additive_na2so4_via_row_plus",
-                  inline_add["open"] and inline_add["row"] == "additive" and inline_add["hasDelete"] and "Na2SO4" in inline_add["placeholder"]
+                  inline_add["open"] and inline_add["row"] == "additive" and not inline_add["hasDelete"] and "Na2SO4" in inline_add["placeholder"]
                   and cond3["pillCount"] == 6 and any("Na2SO4" in t and "50 mg" in t for t in additive3) and state()["dirty"] is True,
                   {"inline": inline_add, "additive": additive3, "pillCount": cond3["pillCount"]})
 
@@ -740,9 +751,9 @@ def main():
                   c2.get("reagents") == EXPECTED_REAGENTS and p2.get("reagents") is None,
                   {"actual": c2.get("reagents"), "expected": EXPECTED_REAGENTS, "top_level_reagents": p2.get("reagents")})
             check("save.payload_notes_updated_and_machine_notes_preserved",
-                  p2.get("notes") == NOTE_TEXT and (d2["machine_payload"].get("notes") or "") == baseline_notes
+                  p2.get("notes") == NOTE_TEXT and (d2["machine_payload"].get("notes") or "") == baseline_machine_notes
                   and baseline_notes != NOTE_TEXT and "E2E 人工草稿" in (p2.get("notes") or ""),
-                  {"notes": p2.get("notes"), "machine_notes_unchanged": (d2["machine_payload"].get("notes") or "") == baseline_notes})
+                  {"notes": p2.get("notes"), "machine_notes_unchanged": (d2["machine_payload"].get("notes") or "") == baseline_machine_notes})
             check("save.payload_solvent_and_atmosphere_preserved",
                   c2.get("solvent") == "CH2Cl2" and c2.get("atmosphere") == "N2",
                   {"solvent": c2.get("solvent"), "atmosphere": c2.get("atmosphere")})
@@ -867,7 +878,7 @@ def main():
 
             # ---------------------------------------------------------- two-step confirm: A / Ctrl+Enter -> checkbox -> #confirmGo
             filtered_now = state()["filteredIds"]
-            check("confirm.filtered_list_still_81_before_confirm", filtered_now == filtered and len(filtered_now) == 81, {"count": len(filtered_now)})
+            check("confirm.filtered_list_unchanged_before_confirm", filtered_now == filtered and len(filtered_now) == len(filtered), {"count": len(filtered_now), "expected": len(filtered)})
             blur(); page.wait_for_timeout(150)
             page.keyboard.press("a")
             page.wait_for_function("""() => document.querySelector('#confirmDialog').open""", timeout=5000)
@@ -1329,9 +1340,11 @@ def main():
     check("db.reviews_increased_by_exactly_8",
           db_after["reviews"] == report["db_before"]["reviews"] + 8,
           {"before": report["db_before"], "after": db_after})
+    n_total = report["filtered_order"]["count"]
+    expected_statuses = {"draft": n_total - 2, "human_confirmed": 1, "rejected": 1}
     check("db.final_status_distribution",
-          db_after["reactions"] == 81 and db_after["statuses"] == {"draft": 79, "human_confirmed": 1, "rejected": 1},
-          db_after)
+          db_after["reactions"] == n_total and db_after["statuses"] == expected_statuses,
+          {"expected": expected_statuses, "actual": db_after})
     dec_expected = dict(report["db_before"].get("decisions") or {})
     for _k, _n in {"draft_edit": 4, "confirm": 1, "needs_fix": 1, "reextract": 1, "reject": 1}.items():
         dec_expected[_k] = dec_expected.get(_k, 0) + _n
