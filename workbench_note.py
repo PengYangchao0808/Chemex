@@ -274,6 +274,7 @@ def build_workbench_block(port: int = DEFAULT_PORT, *, eol: str = "\n") -> str:
         '  <span class="chemex-workbench-sep">·</span>',
         '  <details class="chemex-workbench-details"><summary>连接帮助</summary>',
         '    <div class="chemex-workbench-help-body">无法连接时，请在本机项目根目录运行 <code>start_review.bat</code>（或 <code>python -m chemex editor</code>），再刷新本页；工作台只监听 <code>127.0.0.1</code>，人工确认仅能在本机审核工作台会话内完成。</div>',
+        '    <div class="chemex-workbench-help-body"><strong>一体化双栏工作台：</strong>原文 PDF、无损高亮证据与审核字段在同一窗口联动；请点击上方入口链接，无需再与 <code>RXN-xxxxxx.md</code> 只读属性页分屏拼装。</div>',
         "  </details>",
         "</div>",
         "",

@@ -4,7 +4,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, quote, unquote, urlsplit
-from . import legacy, review, store
+from . import legacy, review, store, workbench_api as wb
 PACKAGE_DIR = Path(__file__).resolve().parent; STATIC_DIR = PACKAGE_DIR / "static"
 SHARED_KETCHER = Path("90_Assets") / "chemex" / "legacy_ketcher"
 def resolve_legacy_dir(data_dir: str | Path, legacy_dir: str | Path | None = None) -> Path:
@@ -29,7 +29,7 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
     vault_dir = Path(vault_dir).resolve() if vault_dir else data_dir.parent / "03_obsidian_vault"
     legacy_dir = resolve_legacy_dir(data_dir, legacy_dir)
     class Handler(BaseHTTPRequestHandler):
-        server_version = "ChemExReview/1.4"
+        server_version = "ChemExReview/2.0"
         def log_message(self, fmt: str, *args: Any) -> None: return
         @property
         def _port(self) -> int: return int(self.server.server_address[1])
@@ -41,11 +41,12 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
             except Exception: return False
         def _origin_ok(self) -> bool:
             return self.headers.get("Origin", "") in {f"http://127.0.0.1:{self._port}", f"http://localhost:{self._port}"}
-        def _send(self, status: int, body: bytes, ctype: str = "application/json; charset=utf-8", extra: dict[str, str] | None = None) -> None:
+        def _send(self, status: int, body: bytes, ctype: str = "application/json; charset=utf-8", extra: dict[str, str] | None = None, *, head: bool = False) -> None:
             self.send_response(status); self.send_header("Content-Type", ctype); self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store"); self.send_header("X-Content-Type-Options", "nosniff"); self.send_header("Referrer-Policy", "no-referrer")
             for k, v in (extra or {}).items(): self.send_header(k, v)
-            self.end_headers(); self.wfile.write(body)
+            self.end_headers()
+            if not head: self.wfile.write(body)
         def _json(self, status: int, obj: Any, extra: dict[str, str] | None = None) -> None:
             self._send(status, json.dumps(obj, ensure_ascii=False).encode("utf-8"), extra=extra)
         def _read_json(self, limit: int) -> dict[str, Any]:
@@ -83,9 +84,11 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
                 if row is None: return None
                 evidence = store.get_evidence(conn, reaction_id)
                 docs = {d["doc_id"]: d for d in store.get_documents(conn, row["paper_id"])}
+                documents = wb.reaction_documents(conn, row["paper_id"])
                 last = conn.execute("SELECT decision,reviewer,reviewed_at,source,base_revision,revision FROM reviews WHERE reaction_id=? ORDER BY review_id DESC LIMIT 1", (reaction_id,)).fetchone()
                 review_count = int(conn.execute("SELECT COUNT(*) FROM reviews WHERE reaction_id=?", (reaction_id,)).fetchone()[0])
             finally: conn.close()
+            last_review = dict(last) if last is not None else None
             payload = store.active_payload(row); structure_rel = review.ensure_structure_image(data_dir, row); structure_url = None
             if structure_rel and (data_dir / structure_rel).is_file():
                 structure_url = "data:image/svg+xml;base64," + base64.b64encode((data_dir / structure_rel).read_bytes()).decode("ascii")
@@ -95,13 +98,23 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
                 doc = docs.get(ev.get("doc_id")) or {}
                 item["doc_type"] = doc.get("doc_type")
                 item["source_url"] = f"/documents/{quote(str(ev.get('doc_id', '')), safe='')}?page={int(ev.get('physical_page') or 1)}"
-                if ev.get("crop_path") and (data_dir / ev["crop_path"]).is_file():
-                    item["image"] = "data:image/png;base64," + base64.b64encode((data_dir / ev["crop_path"]).read_bytes()).decode("ascii")
+                crop_abs = wb.resolve_inside(data_dir, ev.get("crop_path"), suffix=".png")
+                if crop_abs is not None and crop_abs.is_file():
+                    item["image"] = "data:image/png;base64," + base64.b64encode(crop_abs.read_bytes()).decode("ascii")
+                    item["crop_url"] = f"/api/evidence/{int(ev['evidence_id'])}/crop"
+                else:
+                    item["crop_url"] = None
                 crops.append(item)
-            return {"reaction_id": reaction_id, "revision": row["revision"], "review_status": row["review_status"],
+            flags = [str(flag) for flag in (row.get("flags") or []) if str(flag)]
+            structure_status, _reaction_smiles = wb.structure_info(row)
+            state_kind, state_label = wb.reaction_state(row, last_review)
+            return {"reaction_id": reaction_id, "paper_id": row["paper_id"], "revision": row["revision"], "review_status": row["review_status"],
                     "reviewed": row.get("reviewed_payload") is not None, "payload": payload,
                     "machine_payload": row["machine_payload"], "structure_image": structure_url, "evidence": crops,
-                    "last_review": dict(last) if last is not None else None, "review_count": review_count}
+                    "last_review": last_review, "review_count": review_count,
+                    "flags": flags, "flag_count": len(flags), "structure_status": structure_status,
+                    "paper_short": wb.paper_short(row["paper_id"]), "state_kind": state_kind, "state_label": state_label,
+                    "documents": documents}
         def _reaction_list(self, query: dict[str, list[str]]) -> dict[str, Any]:
             status = (query.get("status") or [""])[0].strip(); q = (query.get("q") or [""])[0].strip().casefold(); conn = store.connect(data_dir)
             try: rows = store.list_reactions(conn)
@@ -115,6 +128,52 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
                 if q and q not in hay: continue
                 items.append({"reaction_id": row["reaction_id"], "paper_id": row["paper_id"], "revision": row["revision"], "review_status": row["review_status"], "tier": payload.get("tier"), "entry_label": payload.get("entry_label"), "reaction_title": payload.get("reaction_title"), "yield_raw": payload.get("yield_raw"), "outcome": payload.get("outcome"), "structure_status": (payload.get("structure") or {}).get("structure_status"), "updated_at": row["updated_at"]})
             return {"reactions": items, "count": len(items), "total": len(rows), "status": status or "all", "q": q}
+        def _workbench(self, query: dict[str, list[str]]) -> dict[str, Any]:
+            return wb.build_workbench(data_dir, (query.get("paper") or [""])[0], (query.get("status") or ["all"])[0])
+        def _evidence_crop(self, evidence_id: int) -> None:
+            conn = store.connect(data_dir)
+            try: row = conn.execute("SELECT crop_path FROM evidence WHERE evidence_id=?", (evidence_id,)).fetchone()
+            finally: conn.close()
+            crop = wb.resolve_inside(data_dir, row["crop_path"], suffix=".png") if row is not None else None
+            if crop is None or not crop.is_file(): self._send(404, b"crop not found", "text/plain"); return
+            try: body = crop.read_bytes()
+            except OSError: self._send(404, b"crop not found", "text/plain"); return
+            self._send(200, body, "image/png")
+        def _serve_document(self, raw_doc_id: str, *, head: bool = False, range_header: str | None = None) -> None:
+            """Stream one registered PDF; optional single byte Range, never writes."""
+            doc_id = unquote(raw_doc_id)
+            if not doc_id or doc_id in {".", ".."} or any(ch in doc_id for ch in ("/", "\\", "\x00")):
+                self._send(404, b"document not found", "text/plain", head=head); return
+            conn = store.connect(data_dir)
+            try: doc = conn.execute("SELECT source_path FROM documents WHERE doc_id=?", (doc_id,)).fetchone()
+            finally: conn.close()
+            pdf_path = wb.resolve_inside(data_dir.parent, doc["source_path"], suffix=".pdf") if doc is not None else None
+            if pdf_path is None or not pdf_path.is_file(): self._send(404, b"document not found", "text/plain", head=head); return
+            try: size = pdf_path.stat().st_size
+            except OSError: self._send(404, b"document not found", "text/plain", head=head); return
+            if range_header is not None:
+                bounds = wb.parse_single_range(range_header, size); status = 206
+                if bounds is None:
+                    self._send(416, b"requested range not satisfiable", "text/plain; charset=utf-8",
+                               extra={"Content-Range": f"bytes */{size}", "Accept-Ranges": "bytes"}, head=head); return
+            else: bounds = (0, size - 1) if size else (0, -1); status = 200
+            start, end = bounds; length = max(0, end - start + 1)
+            self.send_response(status); self.send_header("Content-Type", "application/pdf")
+            self.send_header("Content-Length", str(length)); self.send_header("Accept-Ranges", "bytes")
+            self.send_header("Content-Disposition", f'inline; filename="{pdf_path.name}"')
+            self.send_header("Cache-Control", "no-store"); self.send_header("X-Content-Type-Options", "nosniff"); self.send_header("Referrer-Policy", "no-referrer")
+            if status == 206: self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+            self.end_headers()
+            if head or length <= 0: return
+            remaining = length
+            try:
+                with pdf_path.open("rb") as handle:
+                    if start: handle.seek(start)
+                    while remaining > 0:
+                        chunk = handle.read(min(65536, remaining))
+                        if not chunk: break
+                        self.wfile.write(chunk); remaining -= len(chunk)
+            except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError): return
         def _chemdraw_paste(self, body: dict[str, Any]) -> dict[str, Any]:
             text = body.get("text")
             if isinstance(text, str) and text.strip(): return {"source": "text", "candidate": legacy.clipboard_text_candidate(text)}
@@ -133,31 +192,38 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
             try:
                 if not self._loopback_client() or not self._host_ok(): self._send(403, b"loopback host required", "text/plain"); return
                 parsed = urlsplit(self.path); path = parsed.path
-                if path == "/health": self._json(200, {"ok": True, "service": "chemex-editor", "version": "1.4", "auth": "loopback-only",
-                    "features": ["structure-preview", "structure-save", "generic-ocsr"]}); return
+                if path == "/health": self._json(200, {"ok": True, "service": "chemex-editor", "version": "2.0", "auth": "loopback-only",
+                    "features": ["structure-preview", "structure-save", "generic-ocsr", "document-range", "workbench-v2", "evidence-crop", "smiles-validate"]}); return
                 if path in {"/", "/edit"}: self._send(200, (STATIC_DIR / "workbench.html").read_bytes(), "text/html; charset=utf-8"); return
                 if path == "/ketcher_frame": self._send(200, _frame_html(legacy_dir).encode("utf-8"), "text/html; charset=utf-8"); return
                 if path.startswith("/static/"):
                     self._static_workbench(path[len("/static/"):]); return
                 if path.startswith("/documents/"):
-                    doc_id = unquote(path[len("/documents/"):]); conn = store.connect(data_dir)
-                    try: doc = conn.execute("SELECT source_path FROM documents WHERE doc_id=?", (doc_id,)).fetchone()
-                    finally: conn.close()
-                    if doc is None: self._send(404, b"document not found", "text/plain"); return
-                    pdf_path = (data_dir.parent / str(doc["source_path"])).resolve()
-                    if pdf_path.suffix.lower() != ".pdf" or not pdf_path.is_file(): self._send(404, b"document not found", "text/plain"); return
-                    self._send(200, pdf_path.read_bytes(), "application/pdf", extra={"Content-Disposition": f'inline; filename="{pdf_path.name}"'})
-                    return
+                    values = self.headers.get_all("Range") or []
+                    self._serve_document(path[len("/documents/"):], range_header=(values[0] if len(values) == 1 else ("bytes=0-1,2-3" if values else None))); return
                 for prefix in ("/assets/", "/ketcher/", "/legacy/"):
                     if path.startswith(prefix):
                         self._static(path[len("/legacy/"):] if prefix == "/legacy/" else prefix[1:] + path[len(prefix):]); return
-                if path in {"/api/reactions", "/api/reaction"}:
+                if path in {"/api/reactions", "/api/reaction", "/api/workbench"}:
                     query = parse_qs(parsed.query)
                     if path == "/api/reactions": self._json(200, self._reaction_list(query)); return
+                    if path == "/api/workbench": self._json(200, self._workbench(query)); return
                     result = self._reaction_json((query.get("rxn") or [""])[0])
                     if result is None: self._json(404, {"error": "reaction not found"}); return
                     self._json(200, result); return
+                if path.startswith("/api/evidence/") and path.endswith("/crop"):
+                    middle = path[len("/api/evidence/"):-len("/crop")]
+                    if middle.isascii() and middle.isdigit() and len(middle) <= 18: self._evidence_crop(int(middle)); return
                 self._send(404, b"not found", "text/plain")
+            except Exception as exc: self._json(500, {"error": f"{type(exc).__name__}: {exc}"})
+        def do_HEAD(self) -> None:
+            try:
+                if not self._loopback_client() or not self._host_ok(): self._send(403, b"loopback host required", "text/plain", head=True); return
+                path = urlsplit(self.path).path
+                if path.startswith("/documents/"):
+                    values = self.headers.get_all("Range") or []
+                    self._serve_document(path[len("/documents/"):], head=True, range_header=(values[0] if len(values) == 1 else ("bytes=0-1,2-3" if values else None))); return
+                self._send(404, b"not found", "text/plain", head=True)
             except Exception as exc: self._json(500, {"error": f"{type(exc).__name__}: {exc}"})
         def do_POST(self) -> None:
             try:
@@ -165,8 +231,10 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
                 if not self._origin_ok(): self._json(403, {"error": "same-origin required"}); return
                 path = self.path.split("?", 1)[0]
                 if path in {"/api/chemdraw/paste", "/api/ocsr", "/api/ocsr/image", "/api/apply-review-patch",
-                            "/api/structure/preview", "/api/reaction-structure"}:
-                    body = self._read_json(8_000_000 if path == "/api/ocsr/image" else 2_000_000)
+                            "/api/structure/preview", "/api/reaction-structure", "/api/smiles/validate"}:
+                    body = self._read_json(8_000_000 if path in {"/api/ocsr/image", "/api/smiles/validate"} else 2_000_000)
+                    if path == "/api/smiles/validate":
+                        self._json(200, wb.validate_smiles_request(body)); return
                     if path == "/api/chemdraw/paste":
                         try: self._json(200, self._chemdraw_paste(body))
                         except Exception as exc: self._legacy_error(exc)

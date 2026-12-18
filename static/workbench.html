@@ -1,237 +1,378 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>ChemEx 人工审核工作台</title>
+<title>ChemEx · 反应审核工作台</title>
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="/static/workbench.css">
+<link rel="stylesheet" href="/static/workbench-v3.css">
+<link rel="stylesheet" href="/static/workbench-v4.css">
+<script src="/static/vendor/pdfjs/build/pdf.min.js"></script>
 </head>
 <body>
-<a class="cx-skip-link" href="#panelData">跳到主要内容</a>
-<div id="cxApp" class="cx-workbench" data-theme="light">
-  <header class="cx-topbar" aria-label="审核工作台顶栏">
-    <div class="cx-top-left">
-      <button id="prevBtn" class="cx-icon-btn cx-nav-arrow" type="button" aria-label="上一条" title="上一条">‹</button>
-      <button id="queueTrigger" class="cx-queue-trigger" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="queuePopover">
-        <span id="queueStatusDot" class="cx-status-dot" aria-hidden="true"></span>
-        <span id="currentId" class="cx-rid">正在载入…</span>
-        <span id="queuePos" class="cx-pos">…</span>
-        <span class="cx-caret" aria-hidden="true">▾</span>
-      </button>
-      <button id="nextBtn" class="cx-icon-btn cx-nav-arrow" type="button" aria-label="下一条" title="下一条">›</button>
+<div id="cxApp" class="cx-app" data-theme="light">
+  <header class="cx-globalbar" aria-label="全局导航">
+    <div class="cx-global-left">
+      <div class="cx-brand" aria-label="ChemEx 反应审核工作台">
+        <span class="cx-brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><path d="M16 3.2 27 9.6v12.8L16 28.8 5 22.4V9.6L16 3.2Z" fill="none" stroke="currentColor" stroke-width="2.1"/><path d="M10.1 19.9 16 10.1l5.9 9.8H10.1Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="16" cy="16.1" r="1.8" fill="currentColor"/></svg></span>
+        <span class="cx-brand-text"><strong>ChemEx</strong></span>
+      </div>
+      <span class="cx-brand-divider" aria-hidden="true"></span>
+      <button type="button" id="queueBtn" class="cx-top-link" aria-haspopup="dialog" aria-expanded="false" title="打开反应队列与筛选 (B)"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M9.8 3.2 5 8l4.8 4.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>返回列表</span></button>
     </div>
-    <div class="cx-tabs" role="tablist" aria-label="工作台视图">
-      <button id="tabData" class="cx-tab" type="button" role="tab" aria-selected="true" aria-controls="panelData" tabindex="0">反应数据</button>
-      <button id="tabDraw" class="cx-tab" type="button" role="tab" aria-selected="false" aria-controls="panelDraw" tabindex="-1">结构重绘</button>
+    <div class="cx-global-pager" role="group" aria-label="当前筛选结果翻页">
+      <button type="button" id="globalPrev" class="cx-pager-btn" aria-label="上一条反应" title="上一条 (K)">‹</button>
+      <span id="progressText" class="cx-global-progress" aria-live="polite">– / –</span>
+      <button type="button" id="globalNext" class="cx-pager-btn" aria-label="下一条反应" title="下一条 (J)">›</button>
     </div>
-    <div class="cx-top-actions">
-      <span id="dirtyIndicator" class="cx-dirty-indicator" hidden>未保存</span>
-      <button id="btnConfirm" class="cx-btn cx-primary cx-primary-action" type="button">确认通过</button>
-      <button id="moreBtn" class="cx-btn cx-more-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="moreMenu">更多 <span aria-hidden="true">▾</span></button>
+    <div class="cx-global-right">
+      <span id="listSummary" class="cx-list-summary" aria-live="polite">正在读取反应…</span>
+      <button type="button" id="themeBtn" class="cx-icon-btn" aria-label="切换亮暗主题" title="切换亮 / 暗主题"><span id="themeIcon" aria-hidden="true">☾</span></button>
+      <button type="button" id="helpBtn" class="cx-icon-btn cx-help-btn" aria-label="快捷键帮助" title="快捷键帮助 (?)">?</button>
     </div>
   </header>
 
-  <main class="cx-main">
-    <div id="offlineBanner" class="cx-offline-banner" role="status" hidden>
-      <span id="offlineText">连接已断开 · 草稿已保留，写入已禁用</span>
-      <button id="reconnectBtn" class="cx-btn cx-btn-small" type="button">重新连接</button>
-      <button id="offlineDiagBtn" class="cx-btn cx-btn-small cx-btn-quiet" type="button">诊断</button>
-    </div>
-
-    <section id="panelData" class="cx-review" role="tabpanel" aria-labelledby="tabData" tabindex="0">
-      <div id="dataInner" class="cx-data-inner">
-        <div id="dirtyStructureBanner" class="cx-inline-banner cx-inline-warn" hidden>
-          <span>结构有修改，返回重绘</span>
-          <button id="returnRedrawBtn" class="cx-btn cx-btn-small" type="button">返回重绘</button>
+  <main id="workspace" class="cx-workspace" style="--left-pct:48%">
+    <section id="pdfPanel" class="cx-pdf-panel" aria-label="原文 PDF 阅读与无损高亮">
+      <header class="cx-pdf-toolbar">
+        <div class="cx-doc-tabs" role="tablist" aria-label="原文文档">
+          <button type="button" id="mainTab" class="cx-doc-tab" role="tab" aria-selected="true" title="正文 Main (M)" aria-label="正文 Main">正文</button>
+          <button type="button" id="siTab" class="cx-doc-tab" role="tab" aria-selected="false" title="支持信息 SI (I)" aria-label="支持信息 SI">SI</button>
+          <select id="siSelect" class="cx-select cx-si-select" aria-label="选择 SI 文档" hidden></select>
         </div>
-        <div id="globalErrorBanner" class="cx-inline-banner cx-inline-danger" role="alert" hidden>
-          <span id="globalErrorText"></span>
-          <span class="cx-banner-actions">
-            <button id="globalErrorAction" class="cx-btn cx-btn-small" type="button" hidden></button>
-            <button id="globalErrorDismiss" class="cx-icon-btn cx-btn-small" type="button" aria-label="关闭错误提示">×</button>
-          </span>
+        <div class="cx-pdf-pager" role="group" aria-label="PDF 页码">
+          <button type="button" id="pdfPrevPage" class="cx-tool-icon" aria-label="上一页" title="上一页">‹</button>
+          <label class="cx-page-label" for="pdfPageInput">p. <input id="pdfPageInput" class="cx-page-input" type="number" min="1" value="1" inputmode="numeric" aria-label="当前 PDF 页码" disabled> <span class="cx-page-total">/ <span id="pdfPageTotal">–</span></span></label>
+          <button type="button" id="pdfNextPage" class="cx-tool-icon" aria-label="下一页" title="下一页">›</button>
         </div>
-
-        <section class="cx-card cx-scheme-card" aria-label="反应式">
-          <div id="schemeViewport" class="cx-scheme-viewport">
-            <img id="schemeImage" alt="RDKit 反应结构图" hidden>
-            <div id="schemePlaceholder" class="cx-scheme-placeholder">正在载入结构图…</div>
-            <span id="schemeBadge" class="cx-scheme-badge" hidden></span>
-          </div>
-          <div class="cx-scheme-actions">
-            <button id="redrawBtn" class="cx-btn cx-btn-quiet" type="button">重绘结构 ↗</button>
-            <button id="zoomBtn" class="cx-btn cx-btn-quiet" type="button">放大查看</button>
-          </div>
-        </section>
-
-        <div class="cx-evidence-row">
-          <div id="missingHints" class="cx-hints" aria-label="可操作缺项"></div>
-          <div id="sourceSummary" class="cx-sources" aria-label="来源摘要"></div>
+        <div class="cx-pdf-zoom" role="group" aria-label="PDF 缩放">
+          <button type="button" id="pdfZoomOut" class="cx-tool-icon" aria-label="缩小 PDF" title="缩小 (75%–200%)">−</button>
+          <button type="button" id="pdfZoomLabel" class="cx-zoom-label" title="恢复自适应宽度" aria-label="当前缩放，点击恢复自适应宽度">100%</button>
+          <button type="button" id="pdfZoomIn" class="cx-tool-icon" aria-label="放大 PDF" title="放大 (75%–200%)">+</button>
         </div>
+      </header>
 
-        <section class="cx-card cx-metrics" aria-label="关键指标">
-          <div class="cx-metric cx-metric-yield">
-            <div class="cx-metric-label">产率</div>
-            <div class="cx-metric-value-row">
-              <button id="yieldTrigger" class="cx-value-trigger cx-value" type="button" data-edit="yield" aria-label="编辑产率">—</button>
-            </div>
-            <div id="yieldEditArea" class="cx-yield-edit-area"></div>
-            <div class="cx-yield-meta">
-              <label class="cx-enum-select"><span class="cx-sr-only">产率类型</span>
-                <select id="yieldTypeSelect" aria-label="产率类型"></select>
-              </label>
-              <span class="cx-dot-sep" aria-hidden="true">·</span>
-              <label class="cx-enum-select"><span class="cx-sr-only">产率范围</span>
-                <select id="yieldScopeSelect" aria-label="产率范围"></select>
-              </label>
-            </div>
-            <div id="yieldError" class="cx-inline-error" role="alert"></div>
-          </div>
-          <div class="cx-metric cx-metric-ee">
-            <div class="cx-metric-label">ee</div>
-            <div class="cx-metric-value-row">
-              <button id="eeTrigger" class="cx-value-trigger cx-value" type="button" data-edit="ee" aria-label="编辑 ee">—</button>
-            </div>
-            <div id="metricEdit_ee" class="cx-edit-slot"></div>
-            <div id="eeMethodLabel" class="cx-metric-sub"></div>
-            <div id="eeError" class="cx-inline-error" role="alert"></div>
-          </div>
-          <div class="cx-metric cx-metric-dr">
-            <div class="cx-metric-label">dr</div>
-            <div class="cx-metric-value-row">
-              <button id="drTrigger" class="cx-value-trigger cx-value" type="button" data-edit="dr" aria-label="编辑 dr">—</button>
-            </div>
-            <div id="metricEdit_dr" class="cx-edit-slot"></div>
-            <div id="drError" class="cx-inline-error" role="alert"></div>
-          </div>
-          <div class="cx-metric cx-metric-outcome">
-            <div class="cx-metric-label">结果类型</div>
-            <div class="cx-metric-value-row">
-              <button id="outcomeTrigger" class="cx-value-trigger cx-value cx-value-text" type="button" data-edit="outcome" aria-label="编辑结果类型">—</button>
-            </div>
-            <div id="metricEdit_outcome" class="cx-edit-slot"></div>
-            <div id="outcomeError" class="cx-inline-error" role="alert"></div>
-          </div>
-        </section>
-
-        <section class="cx-card cx-conditions" aria-label="反应条件">
-          <div class="cx-condition">
-            <div class="cx-condition-label">溶剂</div>
-            <div class="cx-condition-value"><button id="solventTrigger" class="cx-value-trigger cx-condition-trigger" type="button" data-edit="solvent" aria-label="编辑溶剂">—</button></div>
-            <div id="metricEdit_solvent" class="cx-edit-slot"></div>
-            <div id="solventError" class="cx-inline-error" role="alert"></div>
-          </div>
-          <div class="cx-condition">
-            <div class="cx-condition-label">温度</div>
-            <div class="cx-condition-value"><button id="temperatureTrigger" class="cx-value-trigger cx-condition-trigger" type="button" data-edit="temperature_c" aria-label="编辑温度">—</button></div>
-            <div id="metricEdit_temperature_c" class="cx-edit-slot"></div>
-            <div id="temperatureError" class="cx-inline-error" role="alert"></div>
-          </div>
-          <div class="cx-condition">
-            <div class="cx-condition-label">时间</div>
-            <div class="cx-condition-value"><button id="timeTrigger" class="cx-value-trigger cx-condition-trigger" type="button" data-edit="time_h" aria-label="编辑时间">—</button></div>
-            <div id="metricEdit_time_h" class="cx-edit-slot"></div>
-            <div id="timeError" class="cx-inline-error" role="alert"></div>
-          </div>
-        </section>
-
-        <section class="cx-card cx-notes-card" aria-label="审核备注">
-          <div class="cx-section-head">
-            <h2 class="cx-section-title">审核备注</h2>
-            <button id="notesToggle" class="cx-btn cx-btn-quiet cx-btn-small" type="button" aria-expanded="false">展开查看</button>
-          </div>
-          <div id="notesSummary" class="cx-notes-summary"></div>
-          <div id="notesEditWrap" hidden>
-            <textarea id="notesEditor" class="cx-notes-editor" rows="5" aria-label="审核备注全文"></textarea>
-            <div class="cx-notes-foot"><span class="cx-subtle">Enter 换行 · Esc 恢复本次编辑前值</span><span id="notesCount" class="cx-subtle"></span></div>
-          </div>
-          <div class="cx-subtle cx-notes-hint">原有机器备注、人工意见与排除原因沿用同一字段，不自动拆分或覆写。</div>
-        </section>
-
-        <details id="advancedFields" class="cx-card cx-advanced">
-          <summary class="cx-advanced-summary">高级字段 <span class="cx-subtle">原文、上下限、flags、结构与标识</span></summary>
-          <div id="advancedBody" class="cx-advanced-body"></div>
-        </details>
+      <div id="pdfStage" class="cx-pdf-stage" tabindex="0" aria-label="只读 PDF 原文。可使用 ChemLasso 框选结构。">
+        <div id="pdfViewer" class="cx-pdf-viewer"></div>
+        <div id="pdfPlaceholder" class="cx-pdf-placeholder">
+          <div class="cx-spinner" aria-hidden="true"></div>
+          <span id="pdfPlaceholderText">正在读取原文…</span>
+        </div>
       </div>
+
+      <footer class="cx-pdf-footer">
+        <span id="pdfDocumentLabel" class="cx-pdf-doc-label">尚未载入文档</span>
+        <span class="cx-pdf-readonly"><span class="cx-lock-dot" aria-hidden="true"></span>只读原文 · 不改写 PDF</span>
+      </footer>
     </section>
 
-    <section id="panelDraw" class="cx-draw" role="tabpanel" aria-labelledby="tabDraw" tabindex="0" hidden>
-      <div class="cx-importbar" aria-label="结构导入工具栏">
-        <div class="cx-splitbtn">
-          <button id="btnChemDrawNative" class="cx-btn cx-split-main" type="button">ChemDraw 剪贴板</button>
-          <button id="targetMenuBtn" class="cx-btn cx-split-toggle" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="targetMenu" aria-label="选择导入目标">▾</button>
-        </div>
-        <span id="chemdrawTargetLabel" class="cx-target-label">目标：产物</span>
-        <span class="cx-import-spacer"></span>
-        <button id="applyDraftBtn" class="cx-btn cx-btn-quiet" type="button">应用到草稿</button>
-        <button id="ocsrBtn" class="cx-btn cx-btn-quiet" type="button">截图识别</button>
-        <button id="smilesDrawerBtn" class="cx-btn cx-btn-quiet" type="button">SMILES / CDXML</button>
-        <button id="importMoreBtn" class="cx-btn cx-btn-quiet cx-import-more" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="importMoreMenu">导入更多 ▾</button>
-      </div>
-      <div id="editorHost" class="cx-editor-host">
-        <div id="editorPlaceholder" class="cx-editor-placeholder">
-          <div class="cx-editor-placeholder-title">结构编辑器</div>
-          <div class="cx-subtle">首次进入结构重绘时加载本地 Ketcher；切换记录复用同一实例。</div>
-        </div>
-        <iframe id="ketcherFrame" class="cx-ketcher" title="Ketcher 结构编辑器" hidden></iframe>
-      </div>
-      <div class="cx-statusbar">
-        <div class="cx-canvas-status" aria-live="polite">
-          <span id="canvasStatusIcon" class="cx-canvas-status-icon" aria-hidden="true"></span>
-          <span id="canvasStatusText">未修改</span>
-          <span id="canvasCount" class="cx-canvas-count"></span>
-        </div>
-        <div class="cx-status-actions">
-          <button id="resetCanvasBtn" class="cx-btn cx-btn-quiet cx-btn-small" type="button">还原画布</button>
-          <button id="diagBtnDraw" class="cx-btn cx-btn-quiet cx-btn-small" type="button">诊断</button>
-        </div>
-      </div>
-    </section>
+    <div id="splitHandle" class="cx-split-handle" role="separator" aria-orientation="vertical" aria-label="拖动调整左右分屏比例" aria-valuemin="32" aria-valuemax="66" aria-valuenow="48" tabindex="0" title="拖动调整分屏比例"><span aria-hidden="true"></span></div>
 
-    <div id="emptyState" class="cx-state-overlay" hidden>
-      <div class="cx-state-card">
-        <div id="stateSpinner" class="cx-state-spinner" hidden aria-hidden="true"></div>
-        <h2 id="emptyTitle">正在连接工作台…</h2>
-        <p id="emptyDetail">正在确认本机 ChemEx 审核服务。</p>
-        <div id="emptyActions" class="cx-state-actions"></div>
+    <section id="reviewPanel" class="cx-review-panel" aria-label="反应审核面板">
+      <header class="cx-actionbar" aria-label="当前反应">
+        <div class="cx-actionbar-id">
+          <span id="currentId" class="cx-rxn-id" tabindex="-1">载入中…</span>
+          <button type="button" id="roleTag" class="cx-role-tag" aria-haspopup="dialog" aria-expanded="false" aria-controls="rolePopover" title="反应角色" hidden disabled><span id="roleTagText">底物拓展</span></button>
+          <span id="statusPill" class="cx-status-pill" title="审核状态" role="status">载入中</span>
+          <span id="paperShort" class="cx-paper-short" hidden>—</span>
+          <span id="dirtyIndicator" class="cx-dirty-indicator" title="有尚未保存的字段或结构修改" hidden><i aria-hidden="true"></i>未保存</span>
+        </div>
+        <div class="cx-actionbar-tools">
+          <button type="button" id="traceBtn" class="cx-trace-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="tracePopover" aria-label="提取溯源" title="查看提取提示与机器备注"><span class="cx-trace-icon" aria-hidden="true">ⓘ</span><span class="cx-trace-label">溯源</span><span id="traceDot" class="cx-trace-dot" aria-hidden="true" hidden></span></button>
+          <button type="button" id="moreBtn" class="cx-more-btn" aria-label="更多操作" aria-haspopup="dialog" aria-expanded="false" title="更多操作">···</button>
+        </div>
+        <div id="tracePopover" class="cx-popover cx-trace-popover" role="dialog" aria-label="提取溯源" hidden>
+          <div id="traceBody" class="cx-trace-body"></div>
+        </div>
+        <div id="rolePopover" class="cx-popover cx-role-popover" role="dialog" aria-label="编辑反应角色" hidden>
+          <label class="cx-role-pop-label" for="roleInput">反应角色</label>
+          <select id="roleInput" name="reaction_role" class="cx-role-select" aria-label="反应角色"></select>
+          <p class="cx-role-pop-hint">用于入口类型与队列标注。选择后进入未保存状态，随保存草稿或确认通过写入。</p>
+        </div>
+      </header>
+
+      <div id="reviewLoading" class="cx-review-state" hidden>
+        <div class="cx-spinner" aria-hidden="true"></div>
+        <strong id="reviewLoadingTitle">正在载入反应…</strong>
+        <span>同步原文文档与证据锚点</span>
       </div>
-    </div>
+
+      <div id="emptyReview" class="cx-review-state" hidden>
+        <span class="cx-empty-glyph" aria-hidden="true">∅</span>
+        <strong id="emptyReviewTitle">没有符合条件的反应</strong>
+        <span id="emptyReviewDetail">请调整论文或状态筛选。</span>
+        <button type="button" id="clearFilters" class="cx-btn cx-btn-quiet">清除筛选</button>
+      </div>
+
+      <div id="reviewBody" class="cx-review-body" hidden>
+        <section id="schemeArea" class="cx-scheme-area" aria-label="反应结构画布">
+          <div class="cx-scheme-meta">
+            <span id="structureBadge" class="cx-structure-badge" hidden></span>
+            <span id="schemePreviewFlag" class="cx-scheme-preview-flag" hidden>预览未保存</span>
+          </div>
+          <div id="schemeCanvas" class="cx-scheme-canvas" tabindex="0" aria-label="反应结构图画布，滚轮缩放，点击放大">
+            <div id="schemeStage" class="cx-scheme-stage"></div>
+            <div id="schemeEmpty" class="cx-scheme-empty" hidden><span class="cx-spinner" aria-hidden="true"></span><span>正在绘制反应式…</span></div>
+            <span id="schemeZoomHint" class="cx-scheme-hint" aria-hidden="true">滚轮缩放 · 点击放大</span>
+          </div>
+          <div class="cx-scheme-tools" aria-label="结构工具">
+            <button type="button" id="btnPaste" class="cx-glass-btn" aria-label="编辑结构" title="编辑结构 (E)"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="m12.8 3.7 3.5 3.5M4 16l.7-4 8.9-8.9a1.4 1.4 0 0 1 2 0l1.3 1.3a1.4 1.4 0 0 1 0 2L8 15.3 4 16Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button type="button" id="btnCopySmiles" class="cx-glass-btn" aria-label="复制 Reaction SMILES" title="复制 Reaction SMILES"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><rect x="7" y="7" width="9" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M13 6.6V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h1.1" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+          </div>
+          <div id="unresolvedCard" class="cx-unresolved-card" hidden>
+            <div class="cx-unresolved-mark" aria-hidden="true"><svg viewBox="0 0 20 20" width="17" height="17"><path d="M10 2.8 18 17H2L10 2.8Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 7.6v4.3M10 14.6v.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></div>
+            <div class="cx-unresolved-copy"><strong>结构待补充</strong><span>尚未解析出可用的反应结构</span></div>
+            <button type="button" id="btnUnresolvedPaste" class="cx-unresolved-action" title="打开 SMILES 粘贴或 Ketcher 绘制">绘制 / 粘贴</button>
+          </div>
+        </section>
+
+        <section id="fieldsArea" class="cx-fields-area" aria-label="反应参数">
+          <form id="fieldsForm" class="cx-fields-form" autocomplete="off" novalidate>
+            <div id="metricsGrid" class="cx-metric-grid">
+              <div class="cx-metric cx-metric-yield cx-field" data-field="yield_raw">
+                <div class="cx-metric-head"><label class="cx-metric-label" for="yieldValueInput">产率 <span>YIELD</span></label><span class="cx-field-marks" data-marks="yield_raw"></span></div>
+                <div class="cx-metric-figure"><input id="yieldValueInput" class="cx-metric-number" name="yield_value" type="number" step="any" min="0" max="100" placeholder="—" aria-label="产率数值"><span id="yieldUnit" class="cx-metric-unit">%</span></div>
+                <div class="cx-yield-raw-line"><label class="cx-inline-label" for="yieldRawInput">原文</label><span class="cx-raw-edit-wrap"><input id="yieldRawInput" class="cx-inline-input" name="yield_raw" type="text" maxlength="500" placeholder="—" spellcheck="false" aria-label="产率原文"><span id="yieldRawDisplay" class="cx-yield-raw-display" aria-hidden="true">—</span></span></div>
+                <details id="yieldDetails" class="cx-yield-details">
+                  <summary><span id="yieldMetaSummary">未注明</span><span class="cx-details-chevron" aria-hidden="true">⌄</span></summary>
+                  <div class="cx-yield-meta">
+                    <label class="cx-meta-field"><span>类型</span><select id="yieldTypeSelect" name="yield_type"></select></label>
+                    <label class="cx-meta-field"><span>范围</span><select id="yieldScopeSelect" name="yield_scope"></select></label>
+                    <label class="cx-meta-field"><span>结果</span><select id="outcomeSelect" name="outcome"></select></label>
+                  </div>
+                </details>
+                <div id="yieldMeter" class="cx-meter" role="progressbar" aria-label="产率占比" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="yieldMeterFill"></span></div>
+              </div>
+
+              <div class="cx-metric cx-metric-selectivity">
+                <div class="cx-metric-head"><span class="cx-metric-label">选择性 <span>SELECTIVITY</span></span></div>
+                <div class="cx-selectivity-values">
+                  <div class="cx-field cx-sel-field" data-field="ee">
+                    <div class="cx-sel-head"><label class="cx-sel-badge" for="eeInput">ee</label><span class="cx-field-marks" data-marks="ee"></span></div>
+                    <div class="cx-sel-figure"><span class="cx-sel-edit-wrap"><input id="eeInput" name="ee" type="text" inputmode="decimal" placeholder="—" spellcheck="false" aria-label="对映体过量 ee"><span id="eeDisplay" class="cx-sel-display" aria-hidden="true">—</span></span><span id="eeUnit" class="cx-metric-unit">%</span></div>
+                    <div id="eeMeter" class="cx-meter" role="progressbar" aria-label="ee 占比" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="eeMeterFill"></span></div>
+                  </div>
+                  <div class="cx-field cx-sel-field" data-field="dr">
+                    <div class="cx-sel-head"><label class="cx-sel-badge" for="drInput">dr</label><span class="cx-field-marks" data-marks="dr"></span></div>
+                    <div class="cx-sel-figure"><span class="cx-sel-edit-wrap"><input id="drInput" name="dr" type="text" placeholder="—" spellcheck="false" aria-label="非对映体比例 dr"><span id="drDisplay" class="cx-sel-display" aria-hidden="true">—</span></span></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="cx-metric cx-metric-scalar cx-field" data-field="temperature_c">
+                <div class="cx-metric-head"><label class="cx-metric-label" for="temperatureInput">温度 <span>TEMP</span></label><span class="cx-field-marks" data-marks="temperature_c"></span></div>
+                <div class="cx-scalar-figure"><input id="temperatureInput" class="cx-metric-number cx-scalar-input" name="temperature_c" type="text" inputmode="decimal" autocomplete="off" placeholder="点击填写 °C" aria-label="温度（°C，或 r.t. / reflux）" spellcheck="false"><span id="tempUnit" class="cx-metric-unit" hidden>°C</span></div>
+                <div id="tempPresets" class="cx-preset-row" role="group" aria-label="温度快捷值">
+                  <button type="button" class="cx-preset-btn" data-preset-field="temperature_c" data-preset-value="r.t.">r.t.</button>
+                  <button type="button" class="cx-preset-btn" data-preset-field="temperature_c" data-preset-value="0">0 °C</button>
+                  <button type="button" class="cx-preset-btn" data-preset-field="temperature_c" data-preset-value="30">30 °C</button>
+                  <button type="button" class="cx-preset-btn" data-preset-field="temperature_c" data-preset-value="reflux">reflux</button>
+                </div>
+              </div>
+
+              <div class="cx-metric cx-metric-scalar cx-field" data-field="time_h">
+                <div class="cx-metric-head"><label class="cx-metric-label" for="timeInput">时间 <span>TIME</span></label><span class="cx-field-marks" data-marks="time_h"></span></div>
+                <div class="cx-scalar-figure"><input id="timeInput" class="cx-metric-number cx-scalar-input" name="time_h" type="text" inputmode="decimal" autocomplete="off" placeholder="点击填写 h" aria-label="反应时间（h，或 overnight）" spellcheck="false"><span id="timeUnit" class="cx-metric-unit" hidden>h</span></div>
+                <div id="timePresets" class="cx-preset-row" role="group" aria-label="时间快捷值">
+                  <button type="button" class="cx-preset-btn" data-preset-field="time_h" data-preset-value="12">12 h</button>
+                  <button type="button" class="cx-preset-btn" data-preset-field="time_h" data-preset-value="24">24 h</button>
+                  <button type="button" class="cx-preset-btn" data-preset-field="time_h" data-preset-value="36">36 h</button>
+                  <button type="button" class="cx-preset-btn" data-preset-field="time_h" data-preset-value="overnight">overnight</button>
+                </div>
+              </div>
+
+              <div class="cx-metric cx-metric-scalar cx-field" data-field="scale_mmol">
+                <div class="cx-metric-head"><label class="cx-metric-label" for="scaleInput">规模 <span>SCALE</span></label><span class="cx-field-marks" data-marks="scale_mmol"></span></div>
+                <div class="cx-scalar-figure"><input id="scaleInput" class="cx-metric-number cx-scalar-input" name="scale_mmol" type="text" inputmode="decimal" autocomplete="off" placeholder="点击填写 mmol" aria-label="反应规模（mmol）" spellcheck="false"><span id="scaleUnit" class="cx-metric-unit" hidden>mmol</span></div>
+              </div>
+            </div>
+
+            <section class="cx-conditions-card" aria-labelledby="conditionsTitle">
+              <div class="cx-card-head">
+                <h2 id="conditionsTitle" class="cx-card-title">条件与试剂 <span>CONDITIONS</span></h2>
+                <div class="cx-cond-head-tools">
+                  <span id="atmosphereMeta" class="cx-atmo-meta" hidden></span>
+                  <button type="button" id="btnAddCondition" class="cx-add-btn" aria-label="添加条件（默认添加到添加/当量）" title="添加条件"><span aria-hidden="true">+</span> 添加</button>
+                </div>
+              </div>
+              <div id="conditionPills" class="cx-cond-groups" aria-label="条件与试剂，按化学角色分行"></div>
+            </section>
+          </form>
+        </section>
+      </div>
+
+      <footer id="reviewDock" class="cx-review-dock" aria-label="原文定位与审核操作">
+        <div class="cx-dock-evidence"><div id="evidenceChips" class="cx-evidence-chips" aria-label="原文证据快捷跳转"></div></div>
+        <div class="cx-dock-actions">
+          <button type="button" id="btnSkip" class="cx-dock-btn cx-dock-skip" title="跳过当前反应并前往下一条 (S)" disabled>跳过 <kbd>S</kbd></button>
+          <button type="button" id="btnConfirm" class="cx-dock-btn cx-dock-confirm" title="打开两步确认" disabled>确认通过 <kbd id="confirmKbd">⌘↵</kbd></button>
+        </div>
+      </footer>
+    </section>
   </main>
-
-<div id="queuePopover" class="cx-popover cx-queue-popover" role="dialog" aria-label="审核队列" hidden>
-  <div class="cx-queue-head">
-    <input id="queueSearch" type="search" class="cx-input" autocomplete="off" placeholder="筛选编号、文献、标题、产率…" aria-label="搜索审核队列">
-    <select id="queueStatus" class="cx-select" aria-label="按状态筛选">
-      <option value="pending">待审（未确认）</option>
-      <option value="all">全部状态</option>
-      <option value="draft">草稿</option>
-      <option value="needs_review">待复核</option>
-      <option value="needs_fix">需修正</option>
-      <option value="rejected">已排除</option>
-      <option value="human_confirmed">已通过</option>
-    </select>
-  </div>
-  <div class="cx-queue-count-row">
-    <span id="queueCount" class="cx-queue-count">正在读取队列…</span>
-    <button id="queueClear" class="cx-link-btn" type="button" hidden>清除筛选</button>
-  </div>
-  <div id="queueList" class="cx-queue-list" role="listbox" aria-label="筛选后的审核队列"></div>
-  <div id="queueEmpty" class="cx-queue-empty" hidden>
-    <span>没有匹配的反应</span>
-    <button id="queueEmptyClear" class="cx-btn cx-btn-small" type="button">清除筛选</button>
-  </div>
-  <div class="cx-queue-foot">
-    <span>↑ ↓ 选择 · Enter 打开 · Esc 关闭</span>
-  </div>
 </div>
 
-<div id="moreMenu" class="cx-popover cx-more-menu" role="menu" aria-label="更多操作" hidden></div>
-<div id="targetMenu" class="cx-popover cx-context-menu" role="menu" aria-label="导入目标" hidden></div>
-<div id="importMoreMenu" class="cx-popover cx-context-menu" role="menu" aria-label="更多导入方式" hidden></div>
-<div id="cxDialogRoot"></div>
-<div id="cxToastRegion" class="cx-toast-region" aria-live="polite" aria-atomic="false"></div>
-</div>
+
+<dialog id="schemeDialog" class="cx-modal cx-lightbox cx-scheme-lightbox" aria-labelledby="schemeDialogTitle">
+  <div class="cx-modal-inner">
+    <header class="cx-modal-head"><div><span class="cx-modal-kicker">反应结构</span><h2 id="schemeDialogTitle">放大查看反应式</h2></div><div class="cx-lightbox-head-actions"><button type="button" id="schemeLightboxZoomOut" class="cx-tool-icon" aria-label="缩小灯箱结构">−</button><button type="button" id="schemeLightboxZoomLabel" class="cx-zoom-label">100%</button><button type="button" id="schemeLightboxZoomIn" class="cx-tool-icon" aria-label="放大灯箱结构">+</button><button type="button" class="cx-modal-close" data-close-dialog="schemeDialog" aria-label="关闭结构灯箱">×</button></div></header>
+    <div class="cx-scheme-lightbox-body">
+      <div class="cx-scheme-lightbox-main"><div id="schemeLightboxSvg" class="cx-scheme-lightbox-svg"></div><div id="schemeLightboxEmpty" class="cx-scheme-lightbox-empty" hidden>当前反应尚无可用反应结构图。</div></div>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="structureDialog" class="cx-modal cx-structure-dialog" aria-labelledby="structureDialogTitle">
+  <div class="cx-modal-inner">
+    <header class="cx-modal-head"><div><span class="cx-modal-kicker">结构编辑</span><h2 id="structureDialogTitle">反应结构重绘</h2></div><button type="button" class="cx-modal-close" data-close-dialog="structureDialog" aria-label="关闭结构编辑">×</button></header>
+    <div class="cx-modal-tabs" role="tablist" aria-label="结构编辑方式">
+      <button type="button" id="tabPaste" class="cx-modal-tab is-active" role="tab" aria-selected="true" aria-controls="structurePastePane">粘贴 SMILES / ChemLasso</button>
+      <button type="button" id="tabKetcher" class="cx-modal-tab" role="tab" aria-selected="false" aria-controls="structureKetcherPane">Ketcher 画板</button>
+      <span class="cx-tab-hint">修改先进入预览，保存草稿 / 确认通过时写入</span>
+    </div>
+    <section id="structurePastePane" class="cx-structure-pane" role="tabpanel" aria-labelledby="tabPaste">
+      <div class="cx-structure-instructions"><strong>从 ChemLasso 复制 SMILES 后直接粘贴。</strong> 若复制的是单个分子，请选择它在反应中的位置；若复制的是整条反应（含 <code>&gt;&gt;</code>），选择“整条反应”即可。校验只读、不会写入数据库。</div>
+      <label class="cx-smiles-label" for="smilesInput">SMILES / Reaction SMILES</label>
+      <textarea id="smilesInput" class="cx-smiles-input" rows="3" spellcheck="false" placeholder="例：CCO 或 C=C>>CC"></textarea>
+      <div class="cx-smiles-controls">
+        <label for="smilesSide">粘贴内容按</label>
+        <select id="smilesSide" class="cx-select">
+          <option value="whole">整条反应（含 &gt;&gt;）</option>
+          <option value="product" selected>产物（替换）</option>
+          <option value="reactant_add">反应物（追加）</option>
+          <option value="reactant_replace">反应物（替换）</option>
+        </select>
+        <span id="smilesValidation" class="cx-smiles-validation" aria-live="polite">输入后实时调用 RDKit 校验</span>
+      </div>
+      <div id="smilesError" class="cx-smiles-error" role="alert" hidden></div>
+      <div id="smilesPreview" class="cx-smiles-preview" aria-label="SMILES 实时预览"><span class="cx-preview-placeholder">合法 SMILES 的 RDKit 矢量预览会显示在这里</span></div>
+      <div class="cx-structure-actions"><span class="cx-structure-note">常见单分子：产物替换；也可用 Ketcher 直接编辑整条反应。</span><span class="cx-spacer"></span><button type="button" id="smilesClear" class="cx-btn cx-btn-quiet">清空</button><button type="button" id="smilesApply" class="cx-btn cx-btn-primary" disabled>采用此结构并预览</button></div>
+    </section>
+    <section id="structureKetcherPane" class="cx-structure-pane" role="tabpanel" aria-labelledby="tabKetcher" hidden>
+      <div class="cx-ketcher-toolbar"><span id="ketcherStatus" class="cx-ketcher-status">打开后加载本地 Ketcher 画板…</span><span class="cx-spacer"></span><button type="button" id="btnChemDrawNative" class="cx-btn cx-btn-quiet cx-btn-small" title="从本机剪贴板读取 ChemDraw 结构">ChemDraw 剪贴板</button><button type="button" id="ketcherFetch" class="cx-btn cx-btn-primary cx-btn-small" disabled>取回 SMILES 并校验 →</button></div>
+      <div class="cx-ketcher-host"><iframe id="ketcherFrame" class="cx-ketcher-frame" title="Ketcher 反应结构编辑器" hidden></iframe><div id="ketcherPlaceholder" class="cx-ketcher-placeholder">Ketcher 画板将在首次打开时载入。</div></div>
+      <div class="cx-ketcher-foot">当前画板载入 Reaction SMILES；编辑完成后点击“取回 SMILES 并校验”，回到粘贴页确认预览后采用。切换反应不会重建 Ketcher 实例。</div>
+    </section>
+  </div>
+</dialog>
+
+<dialog id="confirmDialog" class="cx-modal cx-confirm-dialog" aria-labelledby="confirmDialogTitle">
+  <div class="cx-modal-inner">
+    <header class="cx-modal-head"><div><span class="cx-modal-kicker">第二步 · 显式人工确认</span><h2 id="confirmDialogTitle">确认通过这条反应？</h2></div><button type="button" class="cx-modal-close" data-close-dialog="confirmDialog" aria-label="关闭确认">×</button></header>
+    <div class="cx-confirm-body">
+      <div class="cx-confirm-warning"><strong id="confirmReactionLine">确认反应</strong><p>确认后会把当前审核状态记为人工确认，并记录审核人、版本与请求号。它不是自动保存草稿；提交后仍可通过新的草稿修订。</p></div>
+      <div id="confirmSummary" class="cx-confirm-summary"></div>
+      <label class="cx-confirm-check"><input type="checkbox" id="confirmCheck"> <span>我已对照左栏原文高亮与底部原文定位，核对反应结构、产率、条件与选择性；确认这是人工审核决定。</span></label>
+      <div class="cx-confirm-actions"><button type="button" class="cx-btn cx-btn-quiet" data-close-dialog="confirmDialog">取消，不写入</button><button type="button" id="confirmGo" class="cx-btn cx-btn-confirm-solid" disabled>确认通过</button></div>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="rejectDialog" class="cx-modal cx-reject-dialog" aria-labelledby="rejectDialogTitle">
+  <div class="cx-modal-inner">
+    <header class="cx-modal-head"><div><span class="cx-modal-kicker">排除反应</span><h2 id="rejectDialogTitle">排除并记录原因</h2></div><button type="button" class="cx-modal-close" data-close-dialog="rejectDialog" aria-label="关闭排除">×</button></header>
+    <div class="cx-reject-body"><p>排除后这条反应会标记为「已排除」，需要填写原因。当前未保存的字段与结构修改会一并保存。</p><label for="rejectReason">排除原因（必填）</label><textarea id="rejectReason" rows="4" placeholder="例如：非目标环加成 / 原文证据不足，不能作为产品条目。"></textarea><div id="rejectError" class="cx-smiles-error" hidden></div><div class="cx-confirm-actions"><button type="button" class="cx-btn cx-btn-quiet" data-close-dialog="rejectDialog">取消</button><button type="button" id="rejectGo" class="cx-btn cx-btn-reject-solid">排除</button></div></div>
+  </div>
+</dialog>
+
+<dialog id="notesDialog" class="cx-modal cx-notes-dialog" aria-labelledby="notesDialogTitle">
+  <div class="cx-modal-inner">
+    <header class="cx-modal-head"><div><span class="cx-modal-kicker">人工核对备注</span><h2 id="notesDialogTitle">审核备注</h2></div><button type="button" class="cx-modal-close" data-close-dialog="notesDialog" aria-label="关闭审核备注">×</button></header>
+    <div class="cx-notes-dialog-body">
+      <div class="cx-notes-meta-row"><span class="cx-notes-meta-label">当前文本来源</span><span id="notesSource" class="cx-notes-source">机器初稿</span><span id="notesCount" class="cx-notes-count"></span></div>
+      <label class="sr-only" for="notesInput">审核备注</label>
+      <textarea id="notesInput" name="notes" rows="8" placeholder="补充人工核对意见，或记录需要保留的例外情况…" aria-label="审核备注"></textarea>
+      <p class="cx-notes-hint">修改先进入未保存状态；点“保存草稿”或确认通过时写入。机器提取日志与异常原因可在顶栏「溯源」中查看。</p>
+    </div>
+    <div class="cx-notes-dialog-foot"><button type="button" class="cx-btn cx-btn-quiet" data-close-dialog="notesDialog">关闭</button><button type="button" id="notesSaveBtn" class="cx-btn cx-btn-primary">保存草稿</button></div>
+  </div>
+</dialog>
+
+<dialog id="helpDialog" class="cx-modal cx-help-dialog" aria-labelledby="helpDialogTitle">
+  <div class="cx-modal-inner">
+    <header class="cx-modal-head"><div><span class="cx-modal-kicker">键盘优先工作流</span><h2 id="helpDialogTitle">快捷键</h2></div><button type="button" class="cx-modal-close" data-close-dialog="helpDialog" aria-label="关闭帮助">×</button></header>
+    <div class="cx-help-grid">
+      <div><kbd>J</kbd> / <kbd>↓</kbd><span>下一条反应</span></div><div><kbd>K</kbd> / <kbd>↑</kbd><span>上一条反应</span></div>
+      <div><kbd>⌘/Ctrl</kbd> <kbd>↵</kbd><span>打开两步确认</span></div><div><kbd>S</kbd><span>跳过当前，前往下一条</span></div>
+      <div><kbd>⌘/Ctrl</kbd> <kbd>S</kbd><span>保存草稿</span></div><div><kbd>F</kbd><span>标记需修</span></div>
+      <div><kbd>E</kbd><span>编辑反应结构</span></div><div><kbd>R</kbd><span>排除反应（填写原因）</span></div>
+      <div><kbd>B</kbd><span>打开反应队列</span></div><div><kbd>M</kbd> / <kbd>I</kbd><span>左栏切到 Main / SI</span></div>
+      <div><kbd>?</kbd><span>显示本快捷键浮层</span></div><div><kbd>Esc</kbd><span>关闭浮层 / 菜单</span></div>
+    </div>
+    <div class="cx-help-note">点击指标卡或条件胶囊可原地编辑：Enter 提交本地修改，Esc 取消，Tab 在温度 → 时间 → 规模之间切换。表单输入框聚焦时，单字母快捷键自动屏蔽，避免误触；⌘/Ctrl 组合键仍可用。确认通过必须经过两步弹窗并勾选确认，服务端写入后自动进入下一条。</div>
+  </div>
+</dialog>
+
+<dialog id="leaveDialog" class="cx-modal cx-confirm-dialog" aria-labelledby="leaveDialogTitle">
+  <div class="cx-modal-inner">
+    <header class="cx-modal-head"><div><span class="cx-modal-kicker">未保存修改</span><h2 id="leaveDialogTitle">离开当前反应？</h2></div></header>
+    <div class="cx-confirm-body"><p>当前反应有尚未保存的字段或结构修改。离开会丢弃这些本地修改；已提交到服务器的草稿与人工确认不受影响。</p><div class="cx-confirm-actions"><button type="button" id="leaveStay" class="cx-btn cx-btn-primary">留在此处继续编辑</button><button type="button" id="leaveDiscard" class="cx-btn cx-btn-reject-solid">放弃修改并离开</button></div></div>
+  </div>
+</dialog>
+
+<dialog id="queueDialog" class="cx-queue-dialog" aria-labelledby="queueDialogTitle">
+  <div class="cx-queue-inner">
+    <header class="cx-queue-head">
+      <div><span class="cx-modal-kicker">REACTION QUEUE</span><h2 id="queueDialogTitle">反应队列</h2></div>
+      <button type="button" class="cx-modal-close" data-close-dialog="queueDialog" aria-label="关闭反应队列">×</button>
+    </header>
+    <div class="cx-queue-controls">
+      <label class="cx-queue-paper" for="paperFilter"><span>论文</span><select id="paperFilter" class="cx-select" aria-label="按论文筛选"><option value="">全部论文</option></select></label>
+      <div class="cx-queue-status" role="group" aria-label="按状态筛选">
+        <span class="cx-queue-filter-label">状态</span>
+        <div id="statusFilters" class="cx-status-filters">
+          <button type="button" class="cx-filter-chip is-active" data-status="all" aria-pressed="true">全部 <span class="cx-count" data-count="all">0</span></button>
+          <button type="button" class="cx-filter-chip" data-status="pending" aria-pressed="false">待审 <span class="cx-count" data-count="pending">0</span></button>
+          <button type="button" class="cx-filter-chip" data-status="flagged" aria-pressed="false">有告警 Flag <span class="cx-count" data-count="flagged">0</span></button>
+          <button type="button" class="cx-filter-chip" data-status="missing" aria-pressed="false">结构缺失 <span class="cx-count" data-count="missing">0</span></button>
+          <button type="button" class="cx-filter-chip" data-status="confirmed" aria-pressed="false">已确认 <span class="cx-count" data-count="confirmed">0</span></button>
+        </div>
+      </div>
+      <button type="button" id="queueReset" class="cx-queue-reset">重置筛选</button>
+    </div>
+    <div class="cx-queue-subhead"><span id="queueMeta" aria-live="polite"></span><span class="cx-queue-legend">点击任意行打开审核</span></div>
+    <div id="queueList" class="cx-queue-list"></div>
+  </div>
+</dialog>
+
+<dialog id="moreDialog" class="cx-more-dialog" aria-labelledby="moreDialogTitle">
+  <div class="cx-menu">
+    <div class="cx-menu-head"><span id="moreDialogTitle">当前反应操作</span><span id="menuReactionId" class="cx-menu-id">—</span></div>
+    <button type="button" id="btnSave" class="cx-menu-item" disabled><span>保存草稿</span><kbd id="saveKbd">Ctrl S</kbd></button>
+    <button type="button" id="notesMenuBtn" class="cx-menu-item" disabled><span>审核备注…</span><span class="cx-menu-chevron" aria-hidden="true">›</span></button>
+    <button type="button" id="btnNeedsFix" class="cx-menu-item" disabled><span>标记需修</span><kbd>F</kbd></button>
+    <button type="button" id="btnReject" class="cx-menu-item" disabled><span>排除反应…</span><kbd>R</kbd></button>
+    <div class="cx-menu-sep" role="separator"></div>
+    <button type="button" id="rawJsonBtn" class="cx-menu-item" disabled><span>查看原始 JSON</span><span class="cx-menu-chevron" aria-hidden="true">›</span></button>
+    <button type="button" id="reextractBtn" class="cx-menu-item" disabled><span>请求重跑提取…</span><span class="cx-menu-chevron" aria-hidden="true">›</span></button>
+    <button type="button" id="resetDraftBtn" class="cx-menu-item" disabled><span>重置未保存修改</span><kbd>↺</kbd></button>
+  </div>
+</dialog>
+
+<dialog id="rawDialog" class="cx-modal cx-raw-dialog" aria-labelledby="rawDialogTitle">
+  <div class="cx-modal-inner">
+    <header class="cx-modal-head"><div><span class="cx-modal-kicker">只读诊断</span><h2 id="rawDialogTitle">当前反应原始数据</h2></div><button type="button" class="cx-modal-close" data-close-dialog="rawDialog" aria-label="关闭原始 JSON">×</button></header>
+    <div class="cx-raw-body"><p>这是当前反应在服务器上的只读快照，包含当前 payload、机器初稿、提示与最近审核记录；不会修改任何数据。</p><pre id="rawJsonPre" class="cx-raw-pre"></pre></div>
+  </div>
+</dialog>
+
+<dialog id="reextractDialog" class="cx-modal cx-confirm-dialog" aria-labelledby="reextractDialogTitle">
+  <div class="cx-modal-inner">
+    <header class="cx-modal-head"><div><span class="cx-modal-kicker">重跑提取</span><h2 id="reextractDialogTitle">请求重跑提取？</h2></div><button type="button" class="cx-modal-close" data-close-dialog="reextractDialog" aria-label="关闭重跑提取">×</button></header>
+    <div class="cx-confirm-body"><div class="cx-confirm-warning"><strong>将记录一次重跑提取请求</strong><p>这条反应会转入「待复核」，并新增一条重跑请求记录；不会修改原文 PDF，也不会删除已有审核记录。未保存的本地修改不会自动提交。</p></div><div class="cx-confirm-actions"><button type="button" class="cx-btn cx-btn-quiet" data-close-dialog="reextractDialog">取消</button><button type="button" id="reextractGo" class="cx-btn cx-btn-primary">请求重跑提取</button></div></div>
+  </div>
+</dialog>
+
+<dialog id="resetDialog" class="cx-modal cx-confirm-dialog" aria-labelledby="resetDialogTitle">
+  <div class="cx-modal-inner">
+    <header class="cx-modal-head"><div><span class="cx-modal-kicker">重置草稿</span><h2 id="resetDialogTitle">丢弃未保存的修改？</h2></div><button type="button" class="cx-modal-close" data-close-dialog="resetDialog" aria-label="关闭重置草稿">×</button></header>
+    <div class="cx-confirm-body"><p class="cx-reset-copy">仅丢弃浏览器中尚未提交的字段与结构修改，并还原到最近一次保存的版本。服务器上的草稿与审核记录不受影响。</p><div class="cx-confirm-actions"><button type="button" class="cx-btn cx-btn-quiet" data-close-dialog="resetDialog">保留修改</button><button type="button" id="resetGo" class="cx-btn cx-btn-confirm-solid">丢弃并还原</button></div></div>
+  </div>
+</dialog>
+
+<div id="toastRegion" class="cx-toast-region" aria-live="polite" aria-atomic="false"></div>
 <script type="module" src="/static/js/app.js"></script>
 </body>
 </html>

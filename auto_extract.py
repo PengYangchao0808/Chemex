@@ -20,7 +20,11 @@ def _layout(doc: dict) -> dict:
     try: return read_json(Path(doc["parse_dir"]) / "layout.json")
     except Exception: return {}
 def _conditions(text: str) -> dict:
-    from .conditions import parse_conditions       # P2-1: one shared parser + solvent table
+    from .conditions import empty_conditions, is_characterization_text, parse_conditions
+    # P0: m.p./NMR/HRMS blocks characterise the product, not the reaction conditions.
+    # Never hand them to the shared parser (no solvent/temperature/time leakage).
+    if is_characterization_text(text):
+        return empty_conditions()
     return parse_conditions(text)
 def _ordered(docs: list[dict]) -> list[dict]:
     return [d for d in docs if d.get("doc_type") == "si"] + [d for d in docs if d.get("doc_type") != "si"]

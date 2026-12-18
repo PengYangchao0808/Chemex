@@ -9,12 +9,19 @@ description = "Independent reaction extraction, evidence, review and freezing to
 requires-python = ">=3.11"
 dependencies = ["pymupdf>=1.24", "rdkit>=2023.9", "pillow>=10"]
 
+[project.optional-dependencies]
+docling = ["docling==2.159.1"]
+
 [project.scripts]
 chemex = "chemex.cli:main"
 
 [tool.setuptools]
-packages = ["chemex"]
+packages = ["chemex", "chemex.parsers"]
 package-dir = {"chemex" = "."}
 
 [tool.setuptools.package-data]
-chemex = ["static/*.html", "static/*.css", "static/js/*.js"]
+chemex = [
+  "static/*.html", "static/*.css", "static/js/*.js", "static/js/*.mjs",
+  "static/vendor/pdfjs/*", "static/vendor/pdfjs/build/*", "static/vendor/pdfjs/cmaps/*",
+  "static/vendor/pdfjs/standard_fonts/*", "static/vendor/pdfjs/web/*", "static/vendor/pdfjs/web/images/*",
+]

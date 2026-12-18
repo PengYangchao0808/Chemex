@@ -5,6 +5,11 @@ from typing import Any
 from . import store, validate
 from .util import now_iso, sha256_bytes, sha256_file, sha256_json, write_json_atomic, write_text_atomic
 DECISIONS = {"confirm", "needs_fix", "reject", "draft_edit", "reextract"}
+#: Flags that describe a *previous* structure attempt and therefore become stale
+#: as soon as the structure is re-validated (or, for PRODUCT_ONLY_STRUCTURE, once
+#: a complete reactants>>products structure validates as ``valid``).
+STRUCTURE_STALE_PREFIXES = ("STRUCTURE_", "BOND_MAPPING", "MISSING_")
+PRODUCT_ONLY_STRUCTURE_FLAG = "PRODUCT_ONLY_STRUCTURE"
 class ReviewConflict(RuntimeError): pass
 class ReviewPermissionError(PermissionError): pass
 def _normalise_decision(value: Any) -> str | None:
@@ -30,6 +35,23 @@ def _apply_changes(payload: dict[str, Any], changes: dict[str, Any]) -> tuple[di
     for key, value in plain.items():
         if key in {"solvent", "temperature_c", "time_h"}: merged.setdefault("conditions", {})[key] = value
         elif key in {"dr", "ee"}: merged.setdefault("selectivity", {})[key] = value
+        elif key == "scale_mmol":
+            if value is not None and (isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0 or value > 1_000_000):
+                raise ValueError("scale_mmol must be a non-negative number or null")
+            merged.setdefault("conditions", {})["scale_mmol"] = value
+            merged["scale_mmol"] = value
+            continue
+        elif key == "reagents":
+            if value is None: value = []
+            if not isinstance(value, list) or len(value) > 200: raise ValueError("reagents must be a list of strings")
+            cleaned = []
+            for item in value:
+                if not isinstance(item, str): raise ValueError("reagents must be a list of strings")
+                cleaned.append(item.strip())
+            if any(not item for item in cleaned): raise ValueError("reagents entries must not be empty")
+            if any(len(item) > 300 for item in cleaned): raise ValueError("reagent entry is too long")
+            merged.setdefault("conditions", {})["reagents"] = cleaned
+            continue
         merged[key] = value
     # A raw yield change re-derives numeric fields; explicit edits in the same patch win.
     if any(k in changes for k in ("yield_raw", "yield_type", "yield_scope")):
@@ -48,10 +70,15 @@ def _apply_changes(payload: dict[str, Any], changes: dict[str, Any]) -> tuple[di
     for key in ("dipole_class", "dipolarophile_class", "formed_bonds", "broken_bonds", "formed_ring_sizes",
                 "target_carbocycle_sizes", "author_ring_description", "ring_assignment"): merged[key] = new_structure.get(key)
     prior_flags = set(payload.get("flags") or [])
-    if struct_changed:
+    if struct_changed or _status == "valid":
         # A parseable human mapping makes old structure/unmapped-bond warnings stale;
+        # a fully valid structure also retires any leftover structure-status flags.
         # author ring-assignment warnings still need review.
-        prior_flags = {flag for flag in prior_flags if not flag.startswith(("STRUCTURE_", "BOND_MAPPING", "MISSING_"))}
+        prior_flags = {flag for flag in prior_flags if not flag.startswith(STRUCTURE_STALE_PREFIXES)}
+    if _status == "valid":
+        # Completion (retro-template or a human SMILES edit) turns a product-only
+        # precursor into a complete reaction; keeping the old warning would be false.
+        prior_flags.discard(PRODUCT_ONLY_STRUCTURE_FLAG)
     prior_flags.update(s_flags); prior_flags.update(merged.get("_yield_warnings") or [])
     if isinstance(analysis_flags, list):
         prior_flags = {f for f in prior_flags if not str(f).startswith("RING_ASSIGNMENT_")}

@@ -226,6 +226,7 @@ export function draftFromPayload(payload) {
   const p = payload || {};
   const conditions = p.conditions || {};
   const selectivity = p.selectivity || {};
+  const reagents = Array.isArray(conditions.reagents) ? conditions.reagents : (Array.isArray(p.reagents) ? p.reagents : []);
   const pick = (flat, nested, fallback = null) => {
     if (p[flat] !== undefined) return p[flat];
     if (nested !== undefined) return nested;
@@ -242,6 +243,10 @@ export function draftFromPayload(payload) {
     solvent: pick('solvent', p.solvent === undefined ? conditions.solvent : undefined, null),
     temperature_c: pick('temperature_c', p.temperature_c === undefined ? conditions.temperature_c : undefined, null),
     time_h: pick('time_h', p.time_h === undefined ? conditions.time_h : undefined, null),
+    scale_mmol: p.scale_mmol === undefined || p.scale_mmol === null
+      ? (conditions.scale_mmol === undefined ? null : conditions.scale_mmol)
+      : p.scale_mmol,
+    reagents: reagents.map((value) => (value === null || value === undefined ? '' : String(value).trim())).filter(Boolean),
     dr: pick('dr', p.dr === undefined ? selectivity.dr : undefined, null),
     ee: pick('ee', p.ee === undefined ? selectivity.ee : undefined, null),
     notes: p.notes === null || p.notes === undefined ? '' : String(p.notes),

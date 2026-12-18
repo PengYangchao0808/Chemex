@@ -37,14 +37,24 @@ python -m chemex --version
   `serve_editor` 先探测健康端点，同一端口重复启动直接退出 0（保留首进程）；`pythonw` 无控制台窗口。
   一键卸载：`uninstall_autostart.bat`（实测先卸载后重新注册；当前已注册）。
 - 手动启动/打开：根目录 `start_review.bat`（或 `python -m chemex editor --rxn RXN-…`）。
-- Obsidian：左侧打开只读卡 `30_Reactions/RXN-*.md`（阅读视图），右侧打开 `审核工作台.md`（内嵌
-  `http://127.0.0.1:8765/` iframe）。卡片无 Meta Bind 控件、无 YAML 回写、无 `review_decision`；
-  结构图是 RDKit `MolDraw2DSVG` 矢量 `.svg`。
+- Obsidian：`03_obsidian_vault/审核工作台.md` 只保留启动与跳转 `http://127.0.0.1:8765/` 的简洁入口
+  （独立打开 + 可选 iframe 嵌入整页双栏应用）。**不再**引导用户把 `30_Reactions/RXN-*.md` 只读属性卡
+  与右侧工作台分屏拼装；审核在独立 Web 应用的左侧 PDF.js 原文与右侧审核面板内完成。只读卡仍由
+  写入路径自动刷新（RDKit `MolDraw2DSVG` 矢量 `.svg`），无 Meta Bind 控件、无 YAML 回写、无 `review_decision`。
 
 ### 工作台能力
 
-- 待审列表/搜索/状态筛选、上一条/下一条、原文证据裁图+引用、字段表单、保存草稿/两步确认/标记需修/
-  排除（需原因）/重提取请求。切换反应复用同一个 Ketcher iframe（只发 `set-smiles/get-smiles`，不重载资源）。
+- **一体化左右双栏（3.0 · Apple HIG Bento）**：左 48% 内置本地 PDF.js 3.11.174 原文阅读（Main / SI、Range 流式加载、标准
+  Canvas + TextLayer），右 52% 为「纯白自适应结构画布 + 四张 Bento 指标卡（Yield / Selectivity / Temp / Time）+
+  语义条件胶囊 + 舒适行距备注 + 底部毛玻璃操作条」。右侧旧「原文证据 Crop 网格」已移除（原文证据由底部
+  `产率 · SI p.3` 等彩色定位锚点承担），结构灯箱也只放大结构；高亮是临时 DOM 叠加层，PDF 字节永不改写。
+- 顶栏收敛为 44px：`ChemEx + 返回列表 / 返回队列`、居中 `< n / N >` 分页、少量统计；论文/状态筛选移入
+  「反应队列」对话框。审核区顶栏只留 RXN 编号、状态点与 `···` 菜单（保存草稿 / 标记需修 / 排除 /
+  查看原始 JSON / 请求重跑提取 / 重置未保存修改）；正常态无边框，hover/聚焦显示淡蓝环。证据锚点悬停脉冲、
+  点击跳转/闪烁，并支持拖拽分屏、亮/暗主题与键盘优先流程。
+- 快捷键：`Ctrl/⌘+Enter` 打开两步确认，勾选后确认成功自动切到下一条；`S` 跳过（未保存时先提示）；
+  `Ctrl/⌘+S` 保存草稿；`E` 编辑结构；`F` 标记需修；`R` 排除；`B` 打开队列；`A` 仍可打开确认弹窗但不绕过勾选。
+  切换反应复用同一个 Ketcher iframe（只发 `set-smiles/get-smiles`，不重载资源）。
 - SMILES 快捷粘贴框（反应物/产物 → 拼装 reaction SMILES → Ketcher → 取回）。
 - **ChemDraw 粘贴**（旧版 v2 clipboard 解析器）：`POST /api/chemdraw/paste` 支持
   `{"text":"..."}`（CDXML/Molfile/SMILES）或省略 text 直接读取 Windows 原机剪贴板（CDX/MDLCT/
@@ -82,7 +92,7 @@ python -m chemex --version
 02_reactions/drafts/<key>.json      提取缓存（legacy-auto 版本 provider 进入 key）
 02_reactions/assets/crops|structures/  pypdfium2 裁图（新）与 RDKit SVG（内容哈希）
 02_reactions/blind_tests/<paper>/manifest.jsonl   两篇盲测+额外全合成复现的原始 PDF 清单
-03_obsidian_vault/审核工作台.md      右侧 iframe 入口（无口令）
+03_obsidian_vault/审核工作台.md      单一入口：启动/跳转双栏工作台（无口令）
 03_obsidian_vault/30_Reactions/RXN-*.md  只读卡（由 render_card 在写入成功后刷新）
 90_Assets/chemex/legacy_ketcher/     共享 Ketcher 静态资产（代码包外）
 ```
@@ -94,8 +104,9 @@ python -m chemex --version
 
 ## 测试与证据
 
-- 当前回归（`chemex/`）：`python -m pytest -q -p no:cacheprovider tests` → **67 passed, 2 skipped**；
-  `node --test static/js/fields.test.mjs` → **8 passed**。覆盖产率账本（含 Python / fields.js / 旧 `parse_yield`
+- 当前回归（`chemex/`）：`python -m pytest chemex/tests -q` → **322 passed, 2 skipped**；
+  `node --test static/js/fields.test.mjs` → **8 passed**；`node --test static/js/pdf_geometry.test.mjs` → **13 passed**。
+  新增覆盖：Workbench v3 静态守卫（无右侧证据网格、Bento 指标、64px 缺失结构条、快捷键/状态文案）、PDF Range/HEAD/416 与路径穿越、crop 防穿越、`/api/workbench` 聚合/flag/三态标签、SMILES 合法/非法/单边部分结构实时 RDKit 校验与 SVG、bbox→PDF.js viewport 四旋转×多缩放单测。覆盖产率账本（含 Python / fields.js / 旧 `parse_yield`
   三端 parity 表：`quant.` 采用旧引擎惯例 ≈100% 并打 `convention_quantitative_as_100` 警告、`ca.` 打
   `approximate_value`、`no reaction` 为 V1.1 新增 outcome）、共享条件解析（DCM/dichloromethane → `CH2Cl2`）、
   结构校验 flags 写入（`validate_structure()[1]` 不再被丢弃，unresolved 行统一带
@@ -121,7 +132,39 @@ python -m chemex --version
 - 未调用 RXNMapper（未安装）；成键/成环自动分析使用 RDKit 模板/图比对，歧义标记保留待人工。
 - 旧仓库有原本未提交改动，本轮未修改旧仓库代码或数据；生产记录仍 0 条人工确认。
 
-## 审核工作台 1.4（Obsidian 宿主适配）
+## 审核工作台 3.0（Apple HIG Bento 重构，当前）
+
+- 同一 `http://127.0.0.1:8765/` 入口：左 PDF.js 原文 + 右审核面板；前端仍是原生 ES modules，无构建步骤。
+  单源状态为 `reaction_id`，URL 同步 `?paper=…&rxn=…`（并保留 `pf` / `st` 筛选参数以便刷新恢复）。
+- 视觉/信息架构：右侧 `#F5F5F7` 画布上使用纯白 14px 圆角卡片（`workbench-v3.css`），全局顶栏 44px；
+  有结构时结构画布占右栏约 35%（32.5vh），结构缺失时收窄为 64px 琥珀提示条（`绘制 / 粘贴` 一个按钮）；
+  四张 Bento 指标卡（Yield / Selectivity ee·dr / Temp / Time）使用 26/24px 半粗 `tabular-nums` 数值与
+  3px 细进度条；条件渲染为溶剂蓝 / 试剂青绿 / 角色中性软胶囊，点击原地编辑；备注有 3 行阅读态 +
+  「展开备注」全文模式；底部毛玻璃 dock 左边是紧凑原文锚点，右边仅「跳过」与唯一实心「确认通过」。
+- 右侧旧「原文证据 Crop 网格」及结构灯箱的 Crop 侧栏已删除，原文证据只通过底部彩色定位锚点跳转；
+  结构画布 hover 右上角浮出 2 个毛玻璃图标（编辑结构 / 复制 SMILES）；`···` 菜单收纳保存草稿、标记需修、
+  排除、查看原始 JSON、请求重跑提取、重置未保存修改。顶栏 / 队列以 `待审 · 机器补全`、`待审 · 机器初稿` 等
+  短文本显示状态，不直接裸露 `not_reported` / `unresolved` 等枚举；`>99%` 等无数值产率按原文 fallback 显示。
+- 键盘：`Ctrl/⌘+Enter` 打开两步确认（确认成功自动下一条）；`S` 跳过；`E` 编辑结构；`Ctrl/⌘+S` 保存草稿；
+  `F` 标记需修；`R` 排除；`B` 打开队列；`A` 仍可打开确认弹窗但不绕过勾选；`J/K` 或方向键翻条。
+- 只读新增接口：Range PDF 流（`GET/HEAD /documents/<doc_id>`）、`GET /api/workbench` 按论文聚合与状态过滤、
+  `GET /api/evidence/<id>/crop`、`POST /api/smiles/validate`（合法单分子/A>>B/单边部分结构 → canonical + RDKit SVG；
+  非法 → 明确 200 JSON 错误，不写库）。既有确认协议仍只经 `apply_review_patch` 唯一写入口，`trusted` 仅由
+  同源回环服务器在 confirm 时传入；`revision`、`request_id` 唯一性、`skipped_human` 保护全部保持。
+- 端到端证据（v3）：`reports/workbench_v2_e2e.json`（真实 81 条只读切换 + 证据锚点联动 + 几何误差 +
+  全库 PDF SHA-256/MD5 前后零变动 + 生产 DB 不变）、`reports/workbench_v2_isolated_chain.json`（隔离 DB 副本：
+  字段修改 → 菜单保存草稿 → ChemLasso 单分子 → 保存 → 两步确认 → 自动下一条 → 可信导出）、
+  `reports/evidence/workbench_v3_*.png`。最终验收：真实库只读 E2E **61/61 checks**（0 写入、0 浏览器错误、
+  15 份登记 PDF 与生产 DB 不变）；隔离库写链 **32/32 checks**（reviews 49→56，最终 79 draft / 1 human_confirmed /
+  1 rejected；自动下一条、S 跳过 + dirty 提示、Ctrl+S、F/R/raw/reextract/reset 全通过）。
+  复现脚本：`chemex/scripts/verify_workbench_v2.py`、`chemex/scripts/verify_workbench_isolated_chain.py`。
+
+## 审核工作台 2.0（历史 · 一体化双栏+PDF.js）
+
+- 2.0 建立了左 PDF.js + 右审核面板、Range PDF 流、`/api/workbench`、`/api/evidence/<id>/crop` 与
+  `/api/smiles/validate` 只读扩展，以及双栏状态单源与两步确认；这些后端能力在 3.0 中完整保留。
+
+## 审核工作台 1.4（历史 · Obsidian 宿主适配）
 
 - 同一 `http://127.0.0.1:8765/` 入口改为共用外壳双视图：**反应数据** / **结构重绘**。旧独立页与
   Obsidian iframe 共用 `static/workbench.html`（`/`、`/edit`）；前端拆为 `static/js/*.js`，无新框架、

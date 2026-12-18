@@ -8,6 +8,26 @@ from .util import canonical_json, compact_ws, now_iso, read_json, relpath, sha25
 PROMPT_VERSION = "chemex-v1.1-extract-1"
 DEFAULT_MODEL_CONFIG = {"provider": "deterministic-heuristics-v1"}
 DraftProvider = Callable[[list[dict[str, Any]], int], list[dict[str, Any]]]
+
+
+def _resolve_parser(parser: Any, source: dict[str, Any], conn, data_dir: Path):
+    """Resolve ``parser`` (None/callable/'pymupdf'/'docling') -> callback, version, config hash."""
+    from .parsers import docling_adapter as da
+    if parser == "docling":
+        old = conn.execute("SELECT parse_key FROM documents WHERE doc_id=? LIMIT 1", (source["doc_id"],)).fetchone()
+        legacy_path = None
+        if old is not None and old[0]:
+            cand = data_dir / "parsed_raw" / str(old[0]) / "legacy_docindex.json"
+            if cand.is_file(): legacy_path = cand
+        fn = da.make_docling_parser(doc_id=source.get("doc_id"), paper_id=source.get("paper_id"),
+                                    doc_type=source.get("doc_type"), legacy_docindex_path=legacy_path)
+        return fn, da.DOCLING_PARSER_VERSION, da.DOCLING_PARSER_CONFIG_HASH
+    if parser in (None, "pymupdf", "builtin"):
+        return None, cache.PARSER_VERSION, cache.PARSER_CONFIG_HASH
+    if callable(parser):
+        return parser, cache.PARSER_VERSION, cache.PARSER_CONFIG_HASH
+    raise ValueError("parser must be pymupdf, docling, or a callable")
+
 def documents_from_pdf_dir(pdf_dir: str | Path) -> list[dict[str, Any]]:
     root = Path(pdf_dir).resolve()
     if not root.is_dir(): raise NotADirectoryError(root)
@@ -173,7 +193,8 @@ def extract_sources(sources: list[dict[str, Any]], data_dir: str | Path, *, tier
     parsed: dict[str, dict[str, Any]] = {}
     try:
         for source in sources:
-            pdf = Path(source["pdf_path"]).resolve(); t0 = time.perf_counter(); meta = cache.parse_document(pdf, data_dir, parser=parser, conn=conn)
+            pdf = Path(source["pdf_path"]).resolve(); t0 = time.perf_counter(); doc_parser, parser_version, config_hash = _resolve_parser(parser, source, conn, data_dir)
+            meta = cache.parse_document(pdf, data_dir, parser=doc_parser, parser_version=parser_version, config_hash=config_hash, conn=conn)
             parsed[source["doc_id"]] = meta; from_cache = bool(meta.get("from_cache"))
             report["parser_cache_hits" if from_cache else "parser_invocations"] += 1
             if meta.get("cache_recovered"): report["cache_recovered"] += 1

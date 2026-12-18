@@ -1,0 +1,148 @@
+{
+  "generated_at": "2026-12-18T08:05:38Z",
+  "base": "http://127.0.0.1:8767",
+  "data_dir": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\_scratch\\e2e_isolated\\02_reactions",
+  "db_before": {
+    "reviews": 49,
+    "reactions": 81,
+    "statuses": {
+      "draft": 81
+    }
+  },
+  "steps": [
+    {
+      "step": "load",
+      "state": {
+        "revision": 1,
+        "reviewStatus": "draft",
+        "stateLabel": "机器模板补全 rev1 (未人审)",
+        "dirty": false
+      },
+      "pane": {
+        "reactionId": "RXN-933201",
+        "docId": "W4401793206-si",
+        "docType": "si",
+        "page": 3,
+        "totalPages": 145,
+        "selectedEvidenceId": "23",
+        "zoom": 1,
+        "zoomPercent": 100,
+        "scale": 1.0920331978092133,
+        "fitScale": 1.0920331978092133,
+        "evidenceCount": 2,
+        "overlayCount": 2,
+        "renderedPages": [
+          2,
+          3,
+          4
+        ],
+        "textLayerSpans": 750,
+        "documentCount": 2
+      }
+    },
+    {
+      "step": "save_draft",
+      "revision": 2,
+      "state_kind": "human_draft",
+      "state_label": "人工草稿 rev2 (未人审)",
+      "yield_raw": "84%",
+      "yield_value": 84,
+      "time_h": 2,
+      "temperature_c": 25,
+      "last_review": {
+        "decision": "draft_edit",
+        "reviewer": "local-human",
+        "reviewed_at": "2026-12-18T08:05:41Z",
+        "source": "loopback-editor",
+        "base_revision": 1,
+        "revision": 2
+      }
+    },
+    {
+      "step": "paste_and_save_structure",
+      "revision": 3,
+      "structure_smiles": "CCC=[N+]([O-])Cc1ccccc1.O=C(C#Cc1ccccc1)N1CCOC1=O>>CCO",
+      "structure_status": "valid",
+      "last_review": {
+        "decision": "draft_edit",
+        "reviewer": "local-human",
+        "reviewed_at": "2026-12-18T08:05:43Z",
+        "source": "loopback-editor",
+        "base_revision": 2,
+        "revision": 3
+      },
+      "flags": [
+        "CALCULATION_INPUT_INVALIDATED",
+        "ENTRY_TEMP_TIME_NOT_RESOLVED",
+        "PRODUCT_NAME_TO_SMILES_OPSIN",
+        "RING_ASSIGNMENT_AUTO_DERIVED"
+      ]
+    },
+    {
+      "step": "confirm_open",
+      "dialog_open": true,
+      "go_disabled": true,
+      "db_revision": 3,
+      "db_status": "draft",
+      "a_in_dialog_did_not_confirm": true
+    },
+    {
+      "step": "confirmed",
+      "revision": 4,
+      "review_status": "human_confirmed",
+      "state_kind": "human_confirmed",
+      "state_label": "已人工确认",
+      "last_review": {
+        "decision": "confirm",
+        "reviewer": "local-human",
+        "reviewed_at": "2026-12-18T08:05:45Z",
+        "source": "loopback-editor",
+        "base_revision": 3,
+        "revision": 4
+      },
+      "review_count": 4,
+      "machine_yield_raw": "82%",
+      "human_yield_raw": "84%",
+      "card": "E:\\Calculations\\AI4S_ML_Studys\\Phobol\\_scratch\\e2e_isolated\\03_obsidian_vault\\30_Reactions\\RXN-933201.md"
+    },
+    {
+      "step": "shortcut_probe",
+      "reaction": "RXN-255982",
+      "s_saved_revision": 1,
+      "s_decision": "draft_edit",
+      "f_status": "needs_fix",
+      "f_revision": 2,
+      "a_in_textarea_opened_dialog": false
+    }
+  ],
+  "console_errors": [],
+  "failed_requests": [],
+  "http_errors": [],
+  "final_state": {
+    "currentId": "RXN-255982",
+    "revision": 2,
+    "reviewStatus": "needs_fix",
+    "stateKind": "needs_fix",
+    "stateLabel": "需修正",
+    "dirty": true
+  },
+  "db_after": {
+    "reviews": 54,
+    "reactions": 81,
+    "statuses": {
+      "draft": 79,
+      "human_confirmed": 1,
+      "needs_fix": 1
+    }
+  },
+  "chain_ok": true,
+  "trusted_export": {
+    "count": 1,
+    "sha256": "87a07b32c6ebe0de8d42707b88a9a99fec4ac9002e97e54272e4590aa2eff2e3",
+    "file": "_scratch\\e2e_isolated\\verified_export.jsonl",
+    "verified_only": true,
+    "reaction_ids": [
+      "RXN-933201"
+    ]
+  }
+}
