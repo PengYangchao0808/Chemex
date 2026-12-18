@@ -410,3 +410,37 @@ def validate_smiles_request(body: Any) -> dict[str, Any]:
             return _smiles_error("SMILES 校验失败：输入无法被 RDKit 解析")
     except Exception:
         return _smiles_error("SMILES 校验失败：输入无法解析")
+
+
+def candidate_listing(data_dir: str | Path, reaction_id: str) -> dict[str, Any] | None:
+    """Read-only ``GET /api/reactions/{reaction_id}/candidates`` payload.
+
+    Opens SQLite in ``mode=ro`` and never calls the candidate schema migration;
+    a production database without ``structure_candidates`` stays byte-identical
+    and simply returns an empty list with ``migrated: false``.  Returns ``None``
+    when the reaction itself does not exist so the HTTP layer can answer 404.
+    """
+    import sqlite3
+    from . import candidates
+
+    rid = str(reaction_id or "").strip()
+    if not rid or len(rid) > 128:
+        return None
+    db = Path(data_dir).resolve() / "chemex.sqlite3"
+    if not db.is_file():
+        return None
+    conn = sqlite3.connect("file:" + str(db) + "?mode=ro", uri=True)
+    conn.row_factory = sqlite3.Row
+    try:
+        row = conn.execute("SELECT reaction_id,paper_id FROM reactions WHERE reaction_id=?", (rid,)).fetchone()
+        if row is None:
+            return None
+        rows = candidates.list_candidates(conn, rid)
+        summary = candidates.candidate_summary(conn, rid)
+    finally:
+        conn.close()
+    return {"schema": "chemex.structure-candidates-response.v1", "reaction_id": rid,
+            "paper_id": row["paper_id"], "candidates": rows, "count": len(rows),
+            "summary": summary, "readonly": True,
+            "migration": "not_applied_in_readonly_endpoint",
+            "note": "Machine candidates only; never auto-applied to reactions/reviewed_payload."}

@@ -13,7 +13,7 @@ def build_parser() -> argparse.ArgumentParser:
     e.add_argument("--scope", default=None); e.add_argument("--prompt-version", default=PROMPT_VERSION)
     e.add_argument("--draft-file", default=None, help="curated or LLM JSON draft output"); e.add_argument("--no-cards", action="store_true")
     e.add_argument("--extractor", choices=["heuristic", "legacy-auto"], default="heuristic", help="auto extraction provider when no draft file is given")
-    e.add_argument("--parser", choices=["pymupdf", "docling"], default="pymupdf", help="PDF parsing backend: legacy PyMuPDF cache (default) or Docling DocumentAssets in the isolated .venv-docling")
+    e.add_argument("--parser", choices=["pymupdf", "docling"], default="pymupdf", help="PDF parsing backend: legacy PyMuPDF cache (default) or Docling DocumentAssets in the single .venv")
     ed = sub.add_parser("editor", help="run the loopback human review workbench (user-started only)")
     ed.add_argument("--rxn", default=None); ed.add_argument("--port", type=int, default=8765); ed.add_argument("--data-dir", default="02_reactions")
     ed.add_argument("--vault-dir", default=None); ed.add_argument("--ketcher-dir", default=None); ed.add_argument("--no-browser", action="store_true")

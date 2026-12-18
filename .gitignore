@@ -30,3 +30,5 @@ _playwright_*/
 # large static assets / external packages (shared, not vendored)
 90_Assets/
 node_modules/
+n
+pytest-of-*/

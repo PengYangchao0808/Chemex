@@ -547,3 +547,227 @@ dialog.cx-modal { border: 1px solid var(--border); border-radius: 16px; backgrou
 
 /* Legacy workbench.css hides .cx-list-summary at ≤1380; keep the single small stat visible above 1240. */
 @media (min-width: 1241px) { .cx-globalbar .cx-list-summary { display: inline; } }
+/* ================================================================== */
+/* Embed panel mode (?embed=panel)                                     */
+/* Pure reaction panel inside the host workbench: no global bar, no    */
+/* PDF pane, no splitter. html.cx-embed-panel outranks v4 overrides.   */
+/* ================================================================== */
+.cx-embed-bar { display: none; }
+
+html.cx-embed-panel body { overflow: hidden; height: 100dvh; background: var(--bg); }
+html.cx-embed-panel .cx-app { height: 100dvh; min-height: 0; overflow: hidden; }
+html.cx-embed-panel .cx-globalbar,
+html.cx-embed-panel #pdfPanel,
+html.cx-embed-panel #splitHandle { display: none !important; }
+html.cx-embed-panel .cx-workspace {
+  flex: 1 1 auto; min-height: 0; min-width: 0;
+  display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr);
+  gap: 0; padding: 0; overflow: hidden;
+}
+html.cx-embed-panel #reviewPanel.cx-review-panel {
+  grid-column: 1; grid-row: 1; width: 100%; max-width: none; min-width: 0;
+  height: 100%; min-height: 0; margin: 0; padding: 0;
+  border: 0; border-radius: 0; box-shadow: none; background: var(--bg); overflow: hidden;
+}
+
+/* Slim embed bar: current paper + queue progress + prev/next. */
+html.cx-embed-panel .cx-embed-bar {
+  flex: 0 0 46px; height: 46px; min-height: 46px; box-sizing: border-box;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 0 12px 0 14px; border-bottom: 1px solid var(--border);
+  background: var(--panel); color: var(--ink); font-size: 13.5px; z-index: 12;
+}
+html.cx-embed-panel .cx-embed-paper { display: flex; align-items: center; gap: 9px; min-width: 0; }
+html.cx-embed-panel .cx-embed-dot { width: 7px; height: 7px; flex: 0 0 auto; border-radius: 50%; background: var(--confirm); box-shadow: 0 0 0 3px color-mix(in srgb, var(--confirm) 16%, transparent); }
+html.cx-embed-panel .cx-embed-paper-label { font-size: 13.5px; font-weight: 650; letter-spacing: -.01em; line-height: 1.3; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.cx-embed-panel .cx-embed-nav { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 2px; padding: 2px; border-radius: 999px; background: var(--bg); border: 1px solid var(--border); }
+html.cx-embed-panel .cx-embed-nav-btn { width: 28px; height: 28px; padding: 0 0 2px; border: 0; border-radius: 50%; background: transparent; color: var(--ink-2); font-size: 19px; font-weight: 500; line-height: 1; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: background .14s, color .14s; }
+html.cx-embed-panel .cx-embed-nav-btn:hover:not(:disabled) { background: var(--panel-3); color: var(--ink); }
+html.cx-embed-panel .cx-embed-nav-btn:disabled { opacity: .3; cursor: default; }
+html.cx-embed-panel .cx-embed-nav-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; box-shadow: var(--focus-ring); }
+html.cx-embed-panel .cx-embed-progress { min-width: 58px; padding: 0 4px; text-align: center; font-size: 13px; font-weight: 650; font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap; }
+
+/* Actionbar: keep RXN id, status, role and provenance readable at 800px. */
+html.cx-embed-panel #reviewPanel .cx-actionbar { position: relative; z-index: 20; flex: 0 0 46px; height: 46px; min-height: 46px; padding: 0 8px 0 13px; gap: 6px; background: var(--bg); }
+html.cx-embed-panel #reviewPanel .cx-actionbar-id { gap: 7px; }
+html.cx-embed-panel #reviewPanel .cx-rxn-id { font-size: 17px; }
+html.cx-embed-panel #reviewPanel .cx-role-tag { font-size: 12px; height: 24px; line-height: 24px; max-width: 140px; padding: 0 9px; border-radius: 7px; }
+html.cx-embed-panel #reviewPanel .cx-status-pill { font-size: 12px !important; height: 20px; line-height: 20px; }
+html.cx-embed-panel #reviewPanel .cx-paper-short { font-size: 12px; }
+html.cx-embed-panel #reviewPanel .cx-dirty-indicator { font-size: 12px; }
+html.cx-embed-panel #reviewPanel .cx-trace-btn { font-size: 12px; height: 30px; padding: 0 8px; gap: 4px; }
+html.cx-embed-panel #reviewPanel .cx-trace-btn .cx-trace-label { display: inline; font-size: 12px; }
+html.cx-embed-panel #reviewPanel .cx-trace-icon { font-size: 13px; }
+html.cx-embed-panel #reviewPanel .cx-more-btn { width: 32px; height: 32px; font-size: 20px; }
+
+/* Body, structure canvas and empty/loading overlays. */
+html.cx-embed-panel #reviewPanel #reviewBody.cx-review-body { flex: 1 1 auto; min-height: 0; height: auto; overflow-y: auto; overflow-x: hidden; padding: 8px 12px 8px; gap: 10px; justify-content: flex-start; }
+html.cx-embed-panel #reviewPanel #reviewBody > #schemeArea.cx-scheme-area:not(.is-unresolved) { flex: 0 0 auto; height: clamp(230px, 32vh, 300px); min-height: 230px; max-height: 300px; }
+html.cx-embed-panel #reviewPanel #reviewBody > #schemeArea.cx-scheme-area.is-unresolved { flex: 0 0 64px; height: 64px; min-height: 64px; max-height: 64px; }
+html.cx-embed-panel #reviewPanel #schemeArea .cx-structure-badge,
+html.cx-embed-panel #reviewPanel #schemeArea .cx-scheme-preview-flag { font-size: 12px; height: 24px; padding: 0 9px; }
+html.cx-embed-panel #reviewPanel #schemeArea .cx-scheme-hint { font-size: 12px; padding: 4px 9px; }
+html.cx-embed-panel #reviewPanel #schemeArea .cx-unresolved-copy strong { font-size: 13.5px; }
+html.cx-embed-panel #reviewPanel #schemeArea .cx-unresolved-copy span { font-size: 12.5px; }
+html.cx-embed-panel #reviewPanel #schemeArea .cx-unresolved-action { font-size: 12.5px; height: 32px; padding: 0 13px; }
+html.cx-embed-panel #reviewPanel #reviewLoading.cx-review-state,
+html.cx-embed-panel #reviewPanel #emptyReview.cx-review-state { position: absolute; inset: 94px 0 0 0; top: 94px; font-size: 13.5px; gap: 9px; padding: 24px 28px; }
+html.cx-embed-panel #reviewPanel .cx-review-state strong { font-size: 16px; }
+html.cx-embed-panel #reviewPanel .cx-review-state .cx-btn { font-size: 13px; height: 34px; padding: 0 14px; }
+html.cx-embed-panel #reviewPanel .cx-empty-glyph { font-size: 38px; }
+
+/* Metric Bento: keep two result cards + three scalar cards, larger type. */
+html.cx-embed-panel #reviewPanel #metricsGrid.cx-metric-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+html.cx-embed-panel #reviewPanel #metricsGrid .cx-metric { padding: 10px 13px 8px; min-width: 0; }
+html.cx-embed-panel #reviewPanel #metricsGrid .cx-metric-yield,
+html.cx-embed-panel #reviewPanel #metricsGrid .cx-metric-selectivity { grid-column: span 3; min-height: 112px; }
+html.cx-embed-panel #reviewPanel #metricsGrid .cx-metric-scalar { grid-column: span 2; min-height: 92px; }
+html.cx-embed-panel #reviewPanel .cx-metric-head { margin-bottom: 2px; min-height: 18px; }
+html.cx-embed-panel #reviewPanel .cx-metric-label { font-size: 12.5px; line-height: 18px; letter-spacing: .01em; }
+html.cx-embed-panel #reviewPanel .cx-metric-label > span { font-size: 12px; letter-spacing: .05em; font-weight: 600; }
+html.cx-embed-panel #reviewPanel .cx-metric-unit { font-size: 14px; }
+html.cx-embed-panel #reviewPanel #fieldsForm input.cx-metric-number { font-size: 26px; }
+html.cx-embed-panel #reviewPanel #fieldsForm input.cx-scalar-input { font-size: 24px; }
+html.cx-embed-panel #reviewPanel #fieldsForm input.cx-scalar-input::placeholder { font-size: 12.5px; }
+html.cx-embed-panel #reviewPanel #fieldsForm .cx-sel-field input { font-size: 24px; }
+html.cx-embed-panel #reviewPanel .cx-sel-display { font-size: 24px; }
+html.cx-embed-panel #reviewPanel .cx-inline-label { font-size: 12px; }
+html.cx-embed-panel #reviewPanel #fieldsForm .cx-inline-input { font-size: 13.5px; height: 26px; line-height: 26px; }
+html.cx-embed-panel #reviewPanel .cx-yield-raw-display { font-size: 13.5px; line-height: 26px; }
+html.cx-embed-panel #reviewPanel .cx-yield-details { font-size: 12px; }
+html.cx-embed-panel #reviewPanel .cx-yield-details > summary { font-size: 12px; height: 26px; }
+html.cx-embed-panel #reviewPanel .cx-details-chevron { font-size: 12px; }
+html.cx-embed-panel #reviewPanel .cx-yield-meta { gap: 6px; }
+html.cx-embed-panel #reviewPanel .cx-meta-field > span { font-size: 12px; line-height: 16px; }
+html.cx-embed-panel #reviewPanel #fieldsForm .cx-meta-field select { font-size: 12.5px; height: 28px; line-height: 28px; padding: 0 15px 0 6px; }
+html.cx-embed-panel #reviewPanel .cx-sel-head { font-size: 12px; min-height: 18px; gap: 3px; }
+html.cx-embed-panel #reviewPanel .cx-sel-head label.cx-sel-badge { font-size: 12px; height: 20px; line-height: 20px; padding: 0 7px; }
+html.cx-embed-panel #reviewPanel .cx-mark,
+html.cx-embed-panel #reviewPanel .cx-sel-head .cx-mark { font-size: 12px; height: 18px; line-height: 18px; }
+html.cx-embed-panel #reviewPanel .cx-preset-btn { font-size: 12px; height: 26px; padding: 0 8px; }
+
+/* Conditions: 14px pills, 12px role labels and inline editor. */
+html.cx-embed-panel #reviewPanel .cx-conditions-card { padding: 12px 14px 11px; border-radius: 14px; }
+html.cx-embed-panel #reviewPanel .cx-card-head { margin-bottom: 8px; }
+html.cx-embed-panel #reviewPanel .cx-card-title { font-size: 13px; line-height: 20px; gap: 6px; }
+html.cx-embed-panel #reviewPanel .cx-card-title > span { font-size: 12px; letter-spacing: .05em; }
+html.cx-embed-panel #reviewPanel .cx-add-btn { font-size: 12.5px; height: 30px; padding: 0 10px; gap: 4px; }
+html.cx-embed-panel #reviewPanel .cx-cond-groups { gap: 8px; }
+html.cx-embed-panel #reviewPanel .cx-cond-role { flex: 0 0 62px; width: 62px; font-size: 12px; line-height: 16px; }
+html.cx-embed-panel #reviewPanel #conditionPills .cx-pill { font-size: 14px; line-height: 18px; min-height: 32px; padding: 6px 12px; gap: 6px; }
+html.cx-embed-panel #reviewPanel #conditionPills .cx-pill-name { font-size: 14px; line-height: 18px; }
+html.cx-embed-panel #reviewPanel #conditionPills .cx-pill-amount { font-size: 12px; line-height: 18px; }
+html.cx-embed-panel #reviewPanel #conditionPills .cx-pill sub { font-size: 12px; bottom: -.18em; }
+html.cx-embed-panel #reviewPanel .cx-cond-empty { font-size: 12.5px; }
+html.cx-embed-panel #reviewPanel .cx-cond-add { font-size: 18px; width: 28px; height: 32px; }
+html.cx-embed-panel #reviewPanel #condInlineInput.cx-cond-inline-input { font-size: 13.5px; height: 32px; line-height: 32px; }
+html.cx-embed-panel #reviewPanel .cx-inline-btn { font-size: 12px; height: 30px; padding: 0 10px; }
+html.cx-embed-panel #reviewPanel .cx-cond-inline-error { font-size: 12px; }
+html.cx-embed-panel #reviewPanel .cx-atmo-meta { font-size: 12px; height: 24px; }
+html.cx-embed-panel #reviewPanel .cx-atmo-val { font-size: 12px; }
+
+/* Evidence dock + skip/confirm buttons. */
+html.cx-embed-panel #reviewPanel #reviewDock.cx-review-dock { flex: 0 0 auto; margin: 0 12px 10px; padding: 8px 9px 8px 13px; min-height: 54px; gap: 10px; }
+html.cx-embed-panel #reviewPanel .cx-dock-evidence { overflow: hidden; }
+html.cx-embed-panel #reviewPanel #evidenceChips { flex-wrap: wrap; overflow: visible; row-gap: 5px; gap: 6px; }
+html.cx-embed-panel #reviewPanel #evidenceChips.is-empty::before { font-size: 12.5px; }
+html.cx-embed-panel #reviewPanel #evidenceChips .cx-ev-chip { font-size: 13px; font-weight: 550; height: 32px; padding: 0 11px 0 9px; gap: 6px; line-height: 18px; }
+html.cx-embed-panel #reviewPanel #evidenceChips .cx-ev-chip::before { width: 7px; height: 7px; }
+html.cx-embed-panel #reviewPanel .cx-dock-btn { font-size: 13.5px; height: 38px; padding: 0 13px; gap: 6px; border-radius: 11px; }
+html.cx-embed-panel #reviewPanel .cx-dock-btn kbd { font-size: 12px; }
+
+/* Popovers inside the panel (trace / role) keep the same 12px floor. */
+html.cx-embed-panel #reviewPanel .cx-pop-kicker { font-size: 12px; }
+html.cx-embed-panel #reviewPanel .cx-trace-section-title { font-size: 12px; line-height: 16px; }
+html.cx-embed-panel #reviewPanel .cx-trace-count { font-size: 12px; }
+html.cx-embed-panel #reviewPanel .cx-trace-flag-code { font-size: 12px; line-height: 16px; }
+html.cx-embed-panel #reviewPanel .cx-trace-flag-desc { font-size: 13px; line-height: 1.5; }
+html.cx-embed-panel #reviewPanel .cx-trace-note { font-size: 13px; }
+html.cx-embed-panel #reviewPanel .cx-pop-link { font-size: 12.5px; }
+html.cx-embed-panel #reviewPanel .cx-pop-foot-hint { font-size: 12px; }
+html.cx-embed-panel #reviewPanel .cx-role-pop-label { font-size: 12px; }
+html.cx-embed-panel #reviewPanel .cx-role-select { font-size: 13.5px; height: 34px; }
+html.cx-embed-panel #reviewPanel .cx-role-pop-hint { font-size: 12px; }
+
+/* Responsive guards: the <=820 rules in v3/v4 assume a scrolling page; embed stays a fixed-height panel. */
+@media (max-width: 820px) {
+  html.cx-embed-panel .cx-app { height: 100dvh; min-height: 0; overflow: hidden; }
+  html.cx-embed-panel .cx-workspace { flex: 1 1 auto; display: grid; grid-template-columns: minmax(0, 1fr); padding: 0; gap: 0; overflow: hidden; }
+  html.cx-embed-panel #reviewPanel.cx-review-panel { height: 100%; min-height: 0; overflow: hidden; border-radius: 0; background: var(--bg); }
+  html.cx-embed-panel #reviewPanel #reviewBody.cx-review-body { flex: 1 1 auto; height: auto; overflow-y: auto; overflow-x: hidden; padding: 8px 10px 8px; }
+  html.cx-embed-panel #reviewPanel #reviewDock.cx-review-dock { position: relative; margin: 0 10px 8px; }
+  html.cx-embed-panel #reviewPanel .cx-actionbar { padding-left: 11px; padding-right: 6px; }
+  html.cx-embed-panel #reviewPanel #reviewBody > #schemeArea.cx-scheme-area:not(.is-unresolved) { flex: 0 0 auto; height: clamp(220px, 30vh, 280px); min-height: 220px; max-height: 280px; }
+  html.cx-embed-panel #reviewPanel .cx-role-tag { max-width: 120px; }
+  html.cx-embed-panel #reviewPanel .cx-trace-btn { padding: 0 8px; }
+}
+
+/* Long selectivity text (e.g. dr = single diastereomer): readable wrap instead of clipped 24px text. */
+html.cx-embed-panel #reviewPanel .cx-sel-display.is-long { display: block; padding-top: 4px; font-size: 13.5px; line-height: 1.42; letter-spacing: 0; white-space: normal; overflow-wrap: anywhere; }
+html.cx-embed-panel #reviewPanel .cx-metric-selectivity.has-long-dr .cx-selectivity-values { grid-template-columns: minmax(0, .62fr) minmax(0, 1.38fr); gap: 10px; }
+html.cx-embed-panel #reviewPanel #fieldsForm .cx-metric-selectivity.has-long-dr .cx-sel-field[data-field="dr"] input { font-size: 13.5px; line-height: 1.42; letter-spacing: 0; }
+
+/* Dialogs and menus opened from the embed panel keep the 12px text floor. */
+html.cx-embed-panel dialog .cx-modal-kicker { font-size: 12px; letter-spacing: .06em; }
+html.cx-embed-panel dialog .cx-modal-head h2 { font-size: 17px; }
+html.cx-embed-panel dialog .cx-btn { font-size: 13px; height: 34px; padding: 0 13px; }
+html.cx-embed-panel dialog .cx-btn-confirm-solid { font-size: 13px; height: 36px; padding: 0 15px; }
+html.cx-embed-panel dialog .cx-btn-reject-solid { font-size: 13px; height: 36px; padding: 0 15px; }
+html.cx-embed-panel dialog .cx-menu-head { font-size: 12.5px; padding: 8px 11px 7px; }
+html.cx-embed-panel dialog .cx-menu-id { font-size: 12px; }
+html.cx-embed-panel dialog .cx-menu-item { font-size: 13.5px; height: 40px; }
+html.cx-embed-panel dialog .cx-menu-item kbd { font-size: 12px; }
+html.cx-embed-panel dialog .cx-menu-chevron { font-size: 16px; }
+html.cx-embed-panel dialog .cx-confirm-warning strong { font-size: 13.5px; }
+html.cx-embed-panel dialog .cx-confirm-warning p { font-size: 13px; line-height: 1.6; }
+html.cx-embed-panel dialog .cx-confirm-warning code { font-size: 12px; }
+html.cx-embed-panel dialog .cx-confirm-summary { font-size: 13px; gap: 6px 12px; }
+html.cx-embed-panel dialog .cx-confirm-check { font-size: 13px; line-height: 1.55; }
+html.cx-embed-panel dialog .cx-reject-body > p { font-size: 13px; }
+html.cx-embed-panel dialog .cx-reject-body > label { font-size: 12.5px; }
+html.cx-embed-panel dialog .cx-reject-body textarea { font-size: 13.5px; }
+html.cx-embed-panel dialog .cx-notes-meta-label { font-size: 12px; }
+html.cx-embed-panel dialog .cx-notes-source { font-size: 12px; height: 22px; padding: 0 8px; }
+html.cx-embed-panel dialog .cx-notes-count { font-size: 12px; }
+html.cx-embed-panel dialog .cx-notes-hint { font-size: 12.5px; line-height: 1.55; }
+html.cx-embed-panel dialog #notesInput { font-size: 13.5px; }
+html.cx-embed-panel dialog .cx-help-grid > div { font-size: 13px; }
+html.cx-embed-panel dialog .cx-help-grid kbd { font-size: 12px; min-width: 26px; height: 24px; }
+html.cx-embed-panel dialog .cx-help-note { font-size: 12.5px; line-height: 1.6; }
+html.cx-embed-panel dialog .cx-raw-body > p { font-size: 12.5px; }
+html.cx-embed-panel dialog .cx-raw-pre { font-size: 12px; line-height: 1.55; }
+html.cx-embed-panel dialog .cx-zoom-label { font-size: 12px; }
+html.cx-embed-panel dialog .cx-modal-close { font-size: 22px; }
+
+/* Structure editor dialog inside embed. */
+html.cx-embed-panel dialog .cx-modal-tab { font-size: 13px; height: 38px; }
+html.cx-embed-panel dialog .cx-tab-hint { font-size: 12px; }
+html.cx-embed-panel dialog .cx-structure-instructions { font-size: 12.5px; line-height: 1.6; }
+html.cx-embed-panel dialog .cx-structure-instructions code { font-size: 12px; }
+html.cx-embed-panel dialog .cx-smiles-label { font-size: 12px; }
+html.cx-embed-panel dialog .cx-smiles-input { font-size: 13.5px; line-height: 1.55; }
+html.cx-embed-panel dialog .cx-smiles-controls { font-size: 12.5px; }
+html.cx-embed-panel dialog .cx-smiles-controls .cx-select { font-size: 12.5px; height: 30px; }
+html.cx-embed-panel dialog .cx-smiles-validation { font-size: 12px; }
+html.cx-embed-panel dialog .cx-smiles-error { font-size: 12.5px; }
+html.cx-embed-panel dialog .cx-preview-placeholder { font-size: 12.5px; }
+html.cx-embed-panel dialog .cx-structure-note { font-size: 12px; }
+html.cx-embed-panel dialog .cx-ketcher-toolbar { font-size: 12.5px; }
+html.cx-embed-panel dialog .cx-ketcher-status { font-size: 12.5px; }
+html.cx-embed-panel dialog .cx-ketcher-placeholder { font-size: 13px; }
+html.cx-embed-panel dialog .cx-ketcher-foot { font-size: 12px; line-height: 1.55; }
+
+/* Reaction queue dialog (keyboard B) inside embed keeps the 12px floor too. */
+html.cx-embed-panel dialog .cx-queue-paper { font-size: 12.5px; }
+html.cx-embed-panel dialog .cx-queue-paper .cx-select { font-size: 12.5px; height: 32px; }
+html.cx-embed-panel dialog .cx-queue-filter-label { font-size: 12.5px; }
+html.cx-embed-panel dialog .cx-queue-controls .cx-filter-chip { font-size: 12.5px; height: 28px; }
+html.cx-embed-panel dialog .cx-count { font-size: 12px; line-height: 16px; min-width: 18px; }
+html.cx-embed-panel dialog .cx-queue-reset { font-size: 12.5px; height: 30px; }
+html.cx-embed-panel dialog .cx-queue-subhead { font-size: 12px; padding-top: 8px; }
+html.cx-embed-panel dialog .cx-queue-item { min-height: 46px; }
+html.cx-embed-panel dialog .cx-queue-rxn { font-size: 12px; }
+html.cx-embed-panel dialog .cx-queue-paper-tag { font-size: 12px; }
+html.cx-embed-panel dialog .cx-queue-title { font-size: 13px; }
+html.cx-embed-panel dialog .cx-queue-yield { font-size: 12px; }
+html.cx-embed-panel dialog .cx-queue-state { font-size: 12px; }

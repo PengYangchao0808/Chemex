@@ -4,6 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
+<script>
+  // Embed mode must be marked before first paint so the panel never flashes the global bar or PDF pane.
+  (function () {
+    try {
+      if (new URLSearchParams(location.search).get('embed') === 'panel') {
+        document.documentElement.classList.add('cx-embed-panel');
+        document.documentElement.setAttribute('data-embed', 'panel');
+      }
+    } catch (e) { /* keep standalone layout if URLSearchParams is unavailable */ }
+  })();
+</script>
 <title>ChemEx · 反应审核工作台</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="/static/workbench.css">
@@ -71,6 +82,17 @@
     <div id="splitHandle" class="cx-split-handle" role="separator" aria-orientation="vertical" aria-label="拖动调整左右分屏比例" aria-valuemin="32" aria-valuemax="66" aria-valuenow="48" tabindex="0" title="拖动调整分屏比例"><span aria-hidden="true"></span></div>
 
     <section id="reviewPanel" class="cx-review-panel" aria-label="反应审核面板">
+      <div id="embedBar" class="cx-embed-bar" data-testid="embed-bar" role="region" aria-label="当前文献与反应队列翻页">
+        <div class="cx-embed-paper">
+          <span class="cx-embed-dot" aria-hidden="true"></span>
+          <span id="embedPaperLabel" class="cx-embed-paper-label" data-testid="embed-paper-label">正在读取文献…</span>
+        </div>
+        <div class="cx-embed-nav" role="group" aria-label="当前文献反应翻页">
+          <button type="button" id="embedPrev" class="cx-embed-nav-btn" data-testid="embed-prev" aria-label="上一条反应" title="上一条反应 (K)">‹</button>
+          <span id="embedProgress" class="cx-embed-progress" data-testid="embed-progress" aria-live="polite">– / –</span>
+          <button type="button" id="embedNext" class="cx-embed-nav-btn" data-testid="embed-next" aria-label="下一条反应" title="下一条反应 (J)">›</button>
+        </div>
+      </div>
       <header class="cx-actionbar" aria-label="当前反应">
         <div class="cx-actionbar-id">
           <span id="currentId" class="cx-rxn-id" tabindex="-1">载入中…</span>

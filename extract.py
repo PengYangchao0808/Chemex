@@ -106,7 +106,15 @@ def _valid_extraction_cache(path: Path, key: str) -> list[dict[str, Any]] | None
     except Exception: return None
 def extraction_key(doc_infos: list[dict[str, Any]], scope: str, prompt_version: str, model_config: dict[str, Any]) -> str:
     snapshot = sorted(({"doc_id": d["doc_id"], "content_sha256": d["content_sha256"], "layout_sha256": d["layout_sha256"]} for d in doc_infos), key=lambda x: x["doc_id"])
-    return sha256_json({"parsed_content_hashes": snapshot, "scope": scope, "prompt_version": prompt_version, "model_config": model_config})
+    # Stage 2: a switched MolParser checkpoint must never hit an OCSR-derived
+    # extraction cache produced by another provider/version/digest.  The vision
+    # fingerprint joins every extraction key (including caller-supplied configs).
+    try:
+        from . import vision_molparser as vision
+        effective_model_config = vision.augment_extraction_model_config(model_config)
+    except Exception:
+        effective_model_config = dict(model_config)
+    return sha256_json({"parsed_content_hashes": snapshot, "scope": scope, "prompt_version": prompt_version, "model_config": effective_model_config})
 def _reaction_id(paper_id: str, series_key: str, entry_label: str) -> str:
     return "RXN-" + format(int(sha256_text(f"{paper_id}|{series_key}|{entry_label}")[:8], 16) % 1_000_000, "06d")
 def _series_id(paper_id: str, series_key: str) -> str:

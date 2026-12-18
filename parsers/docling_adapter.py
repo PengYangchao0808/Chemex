@@ -699,10 +699,10 @@ def run_docling(pdf_path: str | Path, out_dir: str | Path, *, doc_id: str | None
 
 
 def docling_python() -> str | None:
-    """Interpreter that can import docling, preferring the isolated venv."""
+    """Interpreter that can import docling inside the single unified ``.venv``."""
     explicit = os.environ.get("CHEMEX_DOCLING_PYTHON")
     if explicit and Path(explicit).is_file(): return explicit
-    venv = WORKSPACE / ".venv-docling" / "Scripts" / "python.exe"
+    venv = WORKSPACE / ".venv" / "Scripts" / "python.exe"
     if venv.is_file(): return str(venv)
     try:
         import importlib.util
@@ -728,10 +728,11 @@ def run_docling_parser(pdf_path: str | Path, out_dir: str | Path, *, doc_id: str
                        paper_id: str | None = None, doc_type: str | None = None,
                        legacy_docindex_path: str | Path | None = None, images_scale: float = DEFAULT_IMAGES_SCALE,
                        ocr: str = "auto", threads: int | None = None, timeout: int = 7200) -> dict[str, Any]:
-    """Call Docling in-process when importable, else in the isolated venv subprocess.
+    """Call Docling in-process in the unified ``.venv`` (subprocess only when forced).
 
-    The subprocess is preferred in a normal ChemEx process: Docling's torch/numpy
-    stack never has to share the ChemEx/RDKit environment.  Explicit cache keys
+    Stage 2 uses one interpreter for ChemEx + Docling + MolParser; Docling runs
+    in-process without a local HTTP service.  ``CHEMEX_DOCLING_FORCE_SUBPROCESS=1``
+    keeps the optional subprocess path for debugging.  Explicit cache keys
     (parser version + config hash) live in this module and are passed by
     ``chemex.extract`` to ``cache.parse_document``.
     """
@@ -744,7 +745,7 @@ def run_docling_parser(pdf_path: str | Path, out_dir: str | Path, *, doc_id: str
                            legacy_docindex_path=legacy_docindex_path, images_scale=images_scale, ocr=ocr,
                            threads=threads, hf_home=os.environ.get("HF_HOME"))
     py = docling_python()
-    if not py: raise RuntimeError("docling is not installed; create .venv-docling or set CHEMEX_DOCLING_PYTHON / CHEMEX_DOCLING_URL")
+    if not py: raise RuntimeError("docling is not installed; run chemex/scripts/setup_unified_env.ps1 (single .venv) or set CHEMEX_DOCLING_PYTHON")
     import subprocess
     cmd = [py, "-X", "utf8", "-m", "chemex.parsers.docling_adapter", "--pdf", str(pdf_path), "--out-dir", str(out_dir),
            "--images-scale", str(images_scale), "--ocr", str(ocr)]

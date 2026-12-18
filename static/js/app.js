@@ -23,6 +23,15 @@ const FIELD_INPUT_ID = {
 const VALID_STATUS_FILTERS = new Set(['all', 'pending', 'flagged', 'missing', 'confirmed']);
 const ZOOM_MIN = 0.75;
 const ZOOM_MAX = 2.0;
+// ?embed=panel renders ChemEx as a pure reaction panel inside the host workbench.
+// The html class is added by an inline head script before first paint.
+const EMBED_PANEL = (() => {
+  try {
+    if (typeof document !== 'undefined' && document.documentElement.classList.contains('cx-embed-panel')) return true;
+    return typeof location !== 'undefined' && new URLSearchParams(location.search).get('embed') === 'panel';
+  } catch { return false; }
+})();
+const EMBED_DEFAULT_PAPER = 'W4401793206';
 
 // Human-readable vocabulary. Machine tokens stay in the API / raw JSON dialog.
 const ROLE_OPTIONS = [
@@ -67,7 +76,8 @@ const state = {
   ketcher: null, ketcherLoadedKey: null, ketcherReady: false,
   leavePromise: null, leaveResolve: null,
   fieldEditSnapshot: null, conditionEdit: null, tracePinned: false,
-  initialized: false,
+  initialized: false, ready: false,
+  embed: EMBED_PANEL, embedPaperId: null, embedPaperTitle: '', pendingEmbedPaper: null, lastJumpPdf: null,
 };
 let pane = null;
 let traceOpenTimer = null;
@@ -112,20 +122,20 @@ async function writeClipboard(text) {
 function openDialog(id) { const d = byId(id); if (d && !d.open) d.showModal(); }
 function closeDialog(id) { const d = byId(id); if (d && d.open) d.close(); }
 
-function applyTheme(theme) {
+function applyTheme(theme, { persist = true } = {}) {
   state.theme = theme === 'dark' ? 'dark' : 'light';
   document.documentElement.setAttribute('data-theme', state.theme);
   byId('cxApp').setAttribute('data-theme', state.theme);
   byId('themeIcon').textContent = state.theme === 'dark' ? '☀' : '☾';
   byId('themeBtn').title = state.theme === 'dark' ? '切换亮色主题' : '切换暗色主题';
   byId('themeBtn').setAttribute('aria-label', state.theme === 'dark' ? '切换亮色主题' : '切换暗色主题');
-  try { localStorage.setItem('chemex.theme', state.theme); } catch { /* ignore */ }
+  if (persist) { try { localStorage.setItem('chemex.theme', state.theme); } catch { /* ignore */ } }
 }
 
 function initTheme() {
   let theme = 'light';
   try { const saved = localStorage.getItem('chemex.theme'); if (saved === 'dark' || saved === 'light') theme = saved; } catch { /* ignore */ }
-  applyTheme(theme);
+  applyTheme(theme, { persist: !EMBED_PANEL });
 }
 
 // ------------------------------------------------------- flag metadata
@@ -724,6 +734,7 @@ function updateActionButtons() {
   byId('progressText').textContent = progressFor(state.currentId);
   const menuId = byId('menuReactionId'); if (menuId) menuId.textContent = state.currentId || '—';
   byId('reviewPanel').classList.toggle('is-writing', !!state.writing);
+  updateEmbedBar();
 }
 
 function updateDirtyUI() {
@@ -976,7 +987,12 @@ function onFieldClick(event) {
     if (input.dataset.selectOnClick === '1') { delete input.dataset.selectOnClick; try { input.select(); } catch { /* ignore */ } }
     return;
   }
-  if (target.closest('button, select, textarea, summary, details, a, option, label.cx-inline-label')) return;
+  const forLabel = target.closest('label[for]');
+  if (forLabel && forLabel.closest('#fieldsForm')) {
+    const linked = byId(forLabel.getAttribute('for'));
+    if (linked && CLICK_EDIT_FIELDS.has(linked.name)) { event.preventDefault(); focusFieldInput(linked.name); return; }
+  }
+  if (target.closest('button, select, textarea, summary, details, a, option')) return;
   const scalar = target.closest('.cx-metric-scalar');
   if (scalar) {
     const field = scalar.dataset.field;
@@ -1121,6 +1137,104 @@ function progressFor(id) {
   return (idx >= 0 ? idx + 1 : '–') + ' / ' + state.filtered.length;
 }
 
+// ------------------------------------------------------- embed panel helpers
+function resolvePaperId(value) {
+  const raw = String(value || '').trim();
+  if (!raw) return '';
+  const known = findPaperId(raw);
+  if (known) return known;
+  const low = raw.toLowerCase();
+  if (/^w\d+$/.test(low)) {
+    const byShort = state.papers.find((p) => String(p.short || '').toLowerCase() === low);
+    if (byShort) return byShort.paper_id;
+  }
+  // A paper with zero reactions (e.g. W291) is absent from /api/workbench papers,
+  // so keep the explicit id to drive the dedicated embed empty state.
+  return raw;
+}
+
+function updateEmbedBar() {
+  if (!EMBED_PANEL) return;
+  const label = byId('embedPaperLabel');
+  const progress = byId('embedProgress');
+  const prev = byId('embedPrev');
+  const next = byId('embedNext');
+  if (!label) return;
+  const pid = state.embedPaperId || state.paperFilter || (state.detail && state.detail.paper_id) || '';
+  const count = state.filtered.length;
+  label.textContent = (pid ? shortPaper(pid) : '全部文献') + ' · ' + count + ' 条反应';
+  const paper = state.papers.find((p) => p.paper_id === pid);
+  label.title = state.embedPaperTitle || (paper && (paper.paper_title || paper.title)) || pid || '当前文献';
+  label.dataset.paperId = pid;
+  label.dataset.count = String(count);
+  if (progress) progress.textContent = progressFor(state.currentId);
+  const idx = state.filtered.findIndex((r) => r.reaction_id === state.currentId);
+  const ready = !!state.currentId && !state.loading && !state.writing;
+  if (prev) prev.disabled = !ready || idx <= 0;
+  if (next) next.disabled = !ready || idx < 0 || idx >= count - 1;
+}
+
+function notifyEmbedReady() {
+  if (!EMBED_PANEL) return;
+  try {
+    window.parent.postMessage({
+      type: 'chemex:ready',
+      embed: 'panel',
+      paperId: state.embedPaperId || state.paperFilter || null,
+      reactionId: state.currentId || null,
+      count: state.filtered.length,
+    }, '*');
+  } catch { /* host may be unavailable (sandboxed frame) */ }
+}
+
+async function loadPaper(paperId, { paperTitle = '' } = {}) {
+  const pid = resolvePaperId(paperId);
+  if (!pid) return false;
+  if (!state.ready) {
+    state.pendingEmbedPaper = { paperId: pid, paperTitle: String(paperTitle || '') };
+    return true;
+  }
+  if (state.dirty) { const ok = await askLeaveIfDirty(); if (!ok) return false; }
+  state.embedPaperId = pid;
+  state.embedPaperTitle = String(paperTitle || '');
+  state.paperFilter = pid;
+  state.statusFilter = 'all';
+  state.pendingEmbedPaper = null;
+  recomputeFiltered();
+  renderFilters();
+  syncUrl({ replace: true });
+  if (!state.filtered.length) {
+    showEmptyState({
+      title: '该文献暂无反应草稿',
+      detail: '当前文献 ' + shortPaper(pid) + ' 尚无已抽取的反应草稿；可切换其他文献继续审核。',
+      allowClear: false,
+    });
+    updateEmbedBar();
+    return true;
+  }
+  const ok = await selectReaction(state.filtered[0].reaction_id, { force: true, push: false });
+  updateEmbedBar();
+  return ok;
+}
+
+async function onEmbedMessage(event) {
+  if (!EMBED_PANEL) return;
+  // Only the hosting parent window may steer the embedded panel.
+  if (event.source !== window.parent) return;
+  const data = event.data;
+  if (!data || typeof data !== 'object') return;
+  if (data.type === 'chemex:load-paper') {
+    const pid = data.paperId || data.paper_id || '';
+    if (!pid) return;
+    const title = data.paperTitle || data.paper_title || '';
+    if (!state.ready) { state.pendingEmbedPaper = { paperId: String(pid), paperTitle: String(title) }; return; }
+    await loadPaper(String(pid), { paperTitle: String(title) });
+  } else if (data.type === 'chemex:set-theme') {
+    const theme = data.theme === 'dark' ? 'dark' : data.theme === 'light' ? 'light' : '';
+    if (theme) applyTheme(theme, { persist: false });
+  }
+}
+
 function renderQueueList() {
   const box = byId('queueList'); if (!box) return;
   box.replaceChildren();
@@ -1228,10 +1342,12 @@ function showEmptyState({ title = '没有符合条件的反应', detail = '请�
   state.loadSeq += 1;
   state.loading = false; state.currentId = null; state.detail = null; state.currentList = null; state.form = null; state.baseline = null; state.baselineForm = null;
   state.touched = new Set(); state.structure = null; state.flags = []; state.dirty = false; state.evidenceActiveId = null; state.evalResult = { changes: {}, errors: {}, values: {} };
+  if (EMBED_PANEL && state.paperFilter) state.embedPaperId = state.paperFilter;
   if (pane) pane.clear(title);
   byId('reviewBody').hidden = true; byId('reviewLoading').hidden = true;
   byId('emptyReview').hidden = false; byId('emptyReviewTitle').textContent = title; byId('emptyReviewDetail').textContent = detail;
-  byId('clearFilters').hidden = !allowClear;
+  // Embed panel never offers "clear filters back to the full library".
+  byId('clearFilters').hidden = !allowClear || EMBED_PANEL;
   byId('currentId').textContent = '—'; byId('paperShort').textContent = state.paperFilter ? shortPaper(state.paperFilter) : '—';
   byId('statusPill').className = 'cx-status-pill'; byId('statusPill').textContent = '无匹配'; byId('statusPill').title = '当前筛选无匹配'; byId('statusPill').setAttribute('aria-label', '审核状态：当前筛选无匹配');
   closeTracePopover();
@@ -1409,6 +1525,14 @@ function openSchemeLightbox() {
 // ------------------------------------------------------- filters and routing
 function syncUrl({ push = false, replace = false } = {}) {
   const params = new URLSearchParams();
+  if (EMBED_PANEL) {
+    // Preserve unrelated host parameters (e.g. theme) while keeping embed=panel pinned.
+    try {
+      for (const [key, value] of new URLSearchParams(location.search)) {
+        if (key !== 'embed' && !['rxn', 'paper', 'pf', 'paper_filter', 'st', 'status'].includes(key)) params.set(key, value);
+      }
+    } catch { /* ignore */ }
+  }
   if (state.paperFilter) params.set('pf', state.paperFilter);
   if (state.statusFilter && state.statusFilter !== 'all') params.set('st', state.statusFilter);
   if (state.currentId) {
@@ -1419,6 +1543,7 @@ function syncUrl({ push = false, replace = false } = {}) {
   } else if (state.paperFilter) {
     params.set('paper', state.paperFilter);
   }
+  if (EMBED_PANEL) params.set('embed', 'panel');
   const query = params.toString();
   const url = location.pathname + (query ? '?' + query : '') + location.hash;
   try { history[push ? 'pushState' : 'replaceState']({ chemex: true }, '', url); } catch { /* history can be unavailable in tests */ }
@@ -1439,21 +1564,46 @@ function parseRoute() {
   const stRaw = sp.get('st') || sp.get('status') || 'all';
   let paperFilter = pfRaw ? findPaperId(pfRaw) : '';
   if (!pfRaw && paperParam && !rxn) paperFilter = findPaperId(paperParam) || '';
-  return { rxn, paperFilter, statusFilter: VALID_STATUS_FILTERS.has(stRaw) ? stRaw : 'all' };
+  const rawPaper = String(paperParam || pfRaw || '').trim();
+  return { rxn, paperFilter, statusFilter: VALID_STATUS_FILTERS.has(stRaw) ? stRaw : 'all', rawPaper };
 }
 
 async function applyRouteFromUrl({ initial = false } = {}) {
   const route = parseRoute();
+  if (EMBED_PANEL) {
+    // Embed panel accepts an explicit paper id even when that paper has zero
+    // reactions (e.g. W291) so it can show its dedicated empty state instead of
+    // falling back to the full library. With no paper in the URL, default to
+    // W440 so a bare ?embed=panel opens on the workspace's active paper.
+    if (!route.paperFilter && route.rawPaper) route.paperFilter = route.rawPaper;
+    if (!route.paperFilter && !route.rxn) {
+      const def = state.embedPaperId || findPaperId(EMBED_DEFAULT_PAPER) || (state.papers[0] ? state.papers[0].paper_id : '');
+      if (def) route.paperFilter = def;
+    }
+    if (route.paperFilter) state.embedPaperId = route.paperFilter;
+  }
   state.paperFilter = route.paperFilter; state.statusFilter = route.statusFilter;
   recomputeFiltered(); renderFilters();
   let target = route.rxn && state.list.some((r) => r.reaction_id === route.rxn) ? route.rxn : '';
   if (target && !state.filtered.some((r) => r.reaction_id === target)) {
-    state.paperFilter = ''; state.statusFilter = 'all'; recomputeFiltered(); renderFilters();
+    if (EMBED_PANEL) {
+      const item = state.list.find((r) => r.reaction_id === target);
+      if (item) { state.paperFilter = item.paper_id; state.embedPaperId = item.paper_id; }
+      state.statusFilter = 'all'; recomputeFiltered(); renderFilters();
+    } else {
+      state.paperFilter = ''; state.statusFilter = 'all'; recomputeFiltered(); renderFilters();
+    }
+  }
+  if (EMBED_PANEL && target && !state.paperFilter) {
+    const item = state.list.find((r) => r.reaction_id === target);
+    if (item) { state.paperFilter = item.paper_id; state.embedPaperId = item.paper_id; state.statusFilter = 'all'; recomputeFiltered(); renderFilters(); }
   }
   if (!target) target = state.filtered[0] ? state.filtered[0].reaction_id : '';
   if (target) {
     await selectReaction(target, { force: true, push: false, initial, silentUrl: true });
-    if (initial) syncUrl({ replace: true });
+    if (initial || EMBED_PANEL) syncUrl({ replace: true });
+  } else if (EMBED_PANEL && state.paperFilter) {
+    showEmptyState({ title: '该文献暂无反应草稿', detail: '当前文献 ' + shortPaper(state.paperFilter) + ' 尚无已抽取的反应草稿；可切换其他文献继续审核。', allowClear: false });
   } else {
     showEmptyState({ title: '没有符合条件的反应', detail: '当前论文 / 状态筛选下没有反应；请调整筛选。', allowClear: true });
   }
@@ -1532,7 +1682,14 @@ async function selectReaction(id, { push = true, force = false, initial = false,
   if (!force && state.currentId === targetId && state.detail) return true;
   if (!force && state.dirty) { const ok = await askLeaveIfDirty(); if (!ok) return false; }
   if (!state.filtered.some((r) => r.reaction_id === targetId)) {
-    state.paperFilter = ''; state.statusFilter = 'all'; recomputeFiltered(); renderFilters();
+    if (EMBED_PANEL) {
+      // Never widen the embed panel to the whole library: keep the target's own paper queue.
+      const item = state.list.find((r) => r.reaction_id === targetId);
+      if (item) { state.paperFilter = item.paper_id; state.embedPaperId = item.paper_id; }
+      state.statusFilter = 'all'; recomputeFiltered(); renderFilters();
+    } else {
+      state.paperFilter = ''; state.statusFilter = 'all'; recomputeFiltered(); renderFilters();
+    }
   }
   const seq = ++state.loadSeq;
   state.currentId = targetId; state.detail = null; state.currentList = state.list.find((r) => r.reaction_id === targetId) || null;
@@ -1573,6 +1730,12 @@ function navigateReaction(delta) {
 
 async function changePaperFilter(value) {
   if (state.writing || state.loading) { renderFilters(); return; }
+  if (EMBED_PANEL) {
+    const nextVal = value && state.papers.some((p) => p.paper_id === value) ? value : '';
+    if (!nextVal || nextVal === state.paperFilter) { renderFilters(); return; }
+    await loadPaper(nextVal);
+    return;
+  }
   const newVal = value && state.papers.some((p) => p.paper_id === value) ? value : '';
   if (newVal === state.paperFilter) return;
   const old = state.paperFilter;
@@ -1589,6 +1752,7 @@ async function changePaperFilter(value) {
 }
 
 async function changeStatusFilter(status) {
+  if (EMBED_PANEL) { renderFilters(); return; }
   if (!VALID_STATUS_FILTERS.has(status) || status === state.statusFilter || state.writing || state.loading) return;
   const old = state.statusFilter;
   state.statusFilter = status; recomputeFiltered();
@@ -1605,6 +1769,13 @@ async function changeStatusFilter(status) {
 
 async function clearAllFilters() {
   if (state.writing || state.loading) return;
+  if (EMBED_PANEL) {
+    state.statusFilter = 'all'; recomputeFiltered(); renderFilters();
+    if (state.currentId && state.detail && state.filtered.some((r) => r.reaction_id === state.currentId)) { renderHeader(); syncUrl({ push: true }); return; }
+    if (state.filtered.length) { await selectReaction(state.filtered[0].reaction_id, { force: true, push: true }); return; }
+    showEmptyState({ title: '该文献暂无反应草稿', detail: '当前文献 ' + (state.paperFilter ? shortPaper(state.paperFilter) : '—') + ' 尚无已抽取的反应草稿；可切换其他文献继续审核。', allowClear: false });
+    return;
+  }
   state.paperFilter = ''; state.statusFilter = 'all'; recomputeFiltered(); renderFilters();
   if (state.currentId && state.detail && state.filtered.some((r) => r.reaction_id === state.currentId)) {
     renderHeader(); syncUrl({ push: true }); return;
@@ -2221,6 +2392,7 @@ function handleGlobalKeydown(event) {
   if (key === '?') { event.preventDefault(); openDialog('helpDialog'); return; }
   if (low === 'j' || key === 'ArrowDown') { event.preventDefault(); navigateReaction(1); return; }
   if (low === 'k' || key === 'ArrowUp') { event.preventDefault(); navigateReaction(-1); return; }
+  if (EMBED_PANEL && (low === 'm' || low === 'i')) { event.preventDefault(); return; }
   if (low === 'm') { event.preventDefault(); if (byId('mainTab').disabled) showToast('该论文没有登记的 Main PDF', 'warn', 2200); else void (pane && pane.switchDocumentType('main')); return; }
   if (low === 'i') { event.preventDefault(); if (byId('siTab').disabled) showToast('该论文没有登记的 SI PDF', 'warn', 2200); else void (pane && pane.switchDocumentType('si')); return; }
   if (low === 'b') { event.preventDefault(); openQueueDialog(); return; }
@@ -2407,6 +2579,11 @@ function bindEvents() {
   document.addEventListener('keydown', handleGlobalKeydown);
   window.addEventListener('beforeunload', (e) => { if (state.dirty) { e.preventDefault(); e.returnValue = ''; } });
   window.addEventListener('popstate', () => { void onPopState(); });
+  if (EMBED_PANEL) {
+    byId('embedPrev').addEventListener('click', () => navigateReaction(-1));
+    byId('embedNext').addEventListener('click', () => navigateReaction(1));
+    window.addEventListener('message', (event) => { void onEmbedMessage(event); });
+  }
 }
 
 async function onPopState() {
@@ -2470,6 +2647,8 @@ async function boot() {
   pane = new PdfReviewPane(document, {
     onEvidenceFocus: (id) => { state.evidenceActiveId = id === null || id === undefined ? null : String(id); },
     onError: (message) => showToast(message, 'error', 5000),
+    embed: EMBED_PANEL,
+    onJumpPdf: (payload) => { state.lastJumpPdf = payload; },
   });
   bindEvents();
   window.__chemexPane = pane;
@@ -2477,9 +2656,15 @@ async function boot() {
     const wb = await api('/api/workbench', { timeoutMs: 20000 });
     assignWorkbench(wb);
     await applyRouteFromUrl({ initial: true });
+    state.ready = true;
+    if (EMBED_PANEL && state.pendingEmbedPaper) {
+      const pending = state.pendingEmbedPaper;
+      state.pendingEmbedPaper = null;
+      await loadPaper(pending.paperId, { paperTitle: pending.paperTitle });
+    }
     state.initialized = true;
   } catch (err) {
-    state.initialized = true; state.loading = false; state.loadError = err && err.message ? err.message : String(err);
+    state.initialized = true; state.ready = true; state.loading = false; state.loadError = err && err.message ? err.message : String(err);
     byId('reviewLoading').hidden = true; byId('reviewBody').hidden = true; byId('emptyReview').hidden = false;
     byId('emptyReviewTitle').textContent = '工作台连接失败';
     byId('emptyReviewDetail').textContent = '无法读取本机 ChemEx 审核服务：' + state.loadError + ' 请在项目根目录运行 start_review.bat 后刷新。';
@@ -2488,6 +2673,7 @@ async function boot() {
     byId('statusPill').textContent = '离线';
     showToast('无法连接审核服务', 'error', 6000);
   }
+  notifyEmbedReady();
 }
 
 function getPublicState() {
@@ -2513,6 +2699,12 @@ function getPublicState() {
     evidenceActiveId: state.evidenceActiveId,
     evidenceCount: state.detail ? (state.detail.evidence || []).length : 0,
     schemeZoom: state.schemeZoom,
+    embed: EMBED_PANEL,
+    embedPanel: EMBED_PANEL,
+    embedPaperId: EMBED_PANEL ? (state.embedPaperId || state.paperFilter || null) : null,
+    embedPaperTitle: state.embedPaperTitle || '',
+    embedReady: EMBED_PANEL && state.ready,
+    lastJumpPdf: state.lastJumpPdf,
     pane: p,
     loadError: state.loadError,
   };
@@ -2523,6 +2715,9 @@ window.__chemex = {
   selectReaction: (id, options) => selectReaction(id, options),
   changedPaperFilter: (value) => changePaperFilter(value),
   changedStatusFilter: (status) => changeStatusFilter(status),
+  loadPaper: (paperId, options) => loadPaper(paperId, options),
+  notifyReady: () => notifyEmbedReady(),
+  get embed() { return EMBED_PANEL; },
   get pane() { return pane; },
 };
 window.__chemex.ready = boot();

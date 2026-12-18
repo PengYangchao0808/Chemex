@@ -1,6 +1,6 @@
 """Build Docling DocumentAssets for every document registered in ChemEx (read-only DB).
 
-Usage (normal ChemEx interpreter; Docling runs in .venv-docling subprocesses):
+Usage (single .venv interpreter; Docling runs in-process by default):
   python chemex/scripts/build_docling_assets.py --data-dir 02_reactions \
       --index 60_reports/chemex_v2_phase1_20261218/docling_assets_index.json --workers 4 --threads 8
 

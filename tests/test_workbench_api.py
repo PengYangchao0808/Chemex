@@ -1,11 +1,12 @@
 from __future__ import annotations
 
 import base64
+import hashlib
 import json
 import threading
 
 
-from chemex import editor, legacy, review, store
+from chemex import candidates, editor, legacy, review, store
 from test_review_editor import _fake_legacy, _post, _request, _seed
 
 
@@ -25,6 +26,53 @@ def _stop(server, thread):
     server.shutdown()
     server.server_close()
     thread.join(timeout=5)
+
+
+def test_structure_candidates_route_is_read_only_and_tolerates_unmigrated_table(tmp_path):
+    data, vault, rid, server, info, thread = _server(tmp_path)
+    base = info["url"].rstrip("/")
+    try:
+        conn = store.connect(data)
+        cid = candidates.seed_from_objects(
+            conn, reaction_id=rid, paper_id="p1", doc_id="p1-main-1", page=2,
+            bbox_norm=[0.1, 0.2, 0.4, 0.5], bbox_points=[10, 20, 40, 50], crop_path="assets/crops/x.png",
+            provider="molparser", model_version="molparser-1.0.0", input_sha256="a" * 64,
+            objects=[{"smi": "CCO", "confidence": 0.8}], reaction_smiles="CCO>>CC=O",
+            mapping={"mapping_source": "rdkit_mcs"}, hrms_status="HRMS_MATCH", confidence=0.8,
+        )
+        conn.execute("PRAGMA wal_checkpoint(TRUNCATE)"); conn.close()
+        db = data / "chemex.sqlite3"
+        before = hashlib.sha256(db.read_bytes()).hexdigest()
+        status, body, _ = _request(base + f"/api/reactions/{rid}/candidates")
+        assert status == 200, body
+        payload = json.loads(body)
+        assert payload["readonly"] is True and payload["reaction_id"] == rid
+        assert payload["count"] == 1 and payload["candidates"][0]["candidate_id"] == cid
+        assert payload["candidates"][0]["objects"][0]["smi"] == "CCO"
+        assert payload["candidates"][0]["bbox_norm"] == [0.1, 0.2, 0.4, 0.5]
+        assert payload["summary"]["count"] == 1 and payload["summary"]["migrated"] is True
+        assert hashlib.sha256(db.read_bytes()).hexdigest() == before
+
+        assert _request(base + "/api/reactions/RXN-000000/candidates")[0] == 404
+
+        # An un-migrated database (production before first candidate write) must
+        # remain un-migrated: this GET is strictly read-only.
+        conn = store.connect(data); conn.execute("DROP TABLE structure_candidates"); conn.commit()
+        conn.execute("PRAGMA wal_checkpoint(TRUNCATE)"); conn.close()
+        before2 = hashlib.sha256(db.read_bytes()).hexdigest()
+        status, body, _ = _request(base + f"/api/reactions/{rid}/candidates")
+        assert status == 200, body
+        payload = json.loads(body)
+        assert payload["count"] == 0 and payload["candidates"] == []
+        assert payload["summary"]["migrated"] is False
+        assert hashlib.sha256(db.read_bytes()).hexdigest() == before2
+        c = store.connect(data)
+        try:
+            assert c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='structure_candidates'").fetchone() is None
+        finally:
+            c.close()
+    finally:
+        _stop(server, thread)
 
 
 def test_structure_preview_is_read_only_and_uses_same_validation(tmp_path, monkeypatch):
@@ -150,15 +198,12 @@ def test_structure_save_marks_preview_failure_without_faking_svg(tmp_path, monke
 
 
 def test_generic_ocsr_image_available_and_unavailable_is_explicit(tmp_path, monkeypatch):
+    from chemex import vision_molparser
+
     data, vault, rid, server, info, thread = _server(tmp_path)
     base = info["url"].rstrip("/")
     try:
-        # Default environment: refuse explicitly and do not return a stub.
-        status, body, _ = _post(base, "/api/ocsr/image", {"image_base64": base64.b64encode(b"FAKE-PNG").decode()})
-        assert status == 503
-        payload = json.loads(body)
-        assert "structure" not in payload and payload["provider"]["molscribe"] is False
-
+        # Legacy MolScribe provider, when explicitly configured, still wins and is testable.
         monkeypatch.setattr(legacy, "ocsr_status", lambda: {"molscribe": True, "provider": "molscribe-test"})
         monkeypatch.setattr(legacy, "ocsr_recognize", lambda image: {
             "structure": {"canonical_smiles": "CCO", "molblock_v3000": "fixture"},
@@ -176,9 +221,39 @@ def test_generic_ocsr_image_available_and_unavailable_is_explicit(tmp_path, monk
         after = store.get_reaction(store.connect(data), rid)
         assert after["revision"] == before["revision"] and after["reviewed_payload"] == before["reviewed_payload"]
         assert _post(base, "/api/ocsr/image", {"image_base64": "not-base64!!"})[0] == 400
+
+        # Stage 2 default path: in-process MolParser. Missing weights/inference errors
+        # must surface as explicit 503 MODEL_UNAVAILABLE with no fake structure.
+        monkeypatch.setattr(legacy, "ocsr_status", lambda: {"molscribe": False, "fallback": "stub"})
+        monkeypatch.setattr(vision_molparser, "provider_status", lambda: {"available": False, "provider": "molparser", "reason": "weights missing in test"})
+        def _no_weights(image):
+            raise vision_molparser.VisionUnavailable("MolParser weights missing in test; no stub structure was returned", detail={"stage": "weights"})
+        monkeypatch.setattr(vision_molparser, "recognize_molecule", _no_weights)
+        status, body, _ = _post(base, "/api/ocsr/image", {"image_base64": base64.b64encode(b"FAKE-PNG").decode()})
+        assert status == 503, body
+        payload = json.loads(body)
+        assert payload["code"] == "MODEL_UNAVAILABLE" and "structure" not in payload
+        assert payload["provider"]["molscribe"] is False
+        assert payload["provider"]["molparser"]["available"] is False
+
+        # In-process MolParser success contract (no HTTP service, no write to the reaction).
+        monkeypatch.setattr(vision_molparser, "provider_status", lambda: {"available": True, "provider": "molparser", "model_version": "molparser-test"})
+        monkeypatch.setattr(vision_molparser, "recognize_molecule", lambda image: {
+            "provider": "molparser", "model_version": "molparser-test", "smiles": "CCO", "esmiles": "CCO",
+            "confidence": 0.91, "input_sha256": "0" * 64, "stub": False,
+            "capabilities": {"single_molecule": True, "whole_reaction": False, "stub": False},
+        })
+        before2 = store.get_reaction(store.connect(data), rid)
+        status, body, _ = _post(base, "/api/ocsr/image", {"image_base64": base64.b64encode(b"FAKE-PNG").decode()})
+        assert status == 200, body
+        payload = json.loads(body)
+        assert payload["provider"] == "molparser"
+        assert payload["result"]["smiles"] == "CCO" and payload["result"]["confidence"] == 0.91
+        assert payload["capabilities"]["single_molecule"] is True
+        after2 = store.get_reaction(store.connect(data), rid)
+        assert after2["revision"] == before2["revision"] and after2["reviewed_payload"] == before2["reviewed_payload"]
     finally:
         _stop(server, thread)
-
 
 def test_workbench_static_assets_source_document_and_loopback_guards(tmp_path):
     data, vault, rid, server, info, thread = _server(tmp_path)

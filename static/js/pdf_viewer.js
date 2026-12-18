@@ -69,10 +69,14 @@ function parseBbox(value) {
 function attr(node, name) { return node && node.getAttribute(name); }
 
 export class PdfReviewPane {
-  constructor(root, { onEvidenceFocus = null, onError = null } = {}) {
+  constructor(root, { onEvidenceFocus = null, onError = null, embed = false, onJumpPdf = null } = {}) {
     this.root = root;
     this.onEvidenceFocus = onEvidenceFocus;
     this.onError = onError;
+    // Embed mode keeps the evidence/chip data model but never loads PDF.js
+    // documents: the surrounding host owns the single real PDF leaf.
+    this.embed = !!embed;
+    this.onJumpPdf = typeof onJumpPdf === 'function' ? onJumpPdf : null;
     this.el = {
       stage: root.querySelector('#pdfStage'),
       viewer: root.querySelector('#pdfViewer'),
@@ -155,6 +159,8 @@ export class PdfReviewPane {
       textLayerSpans,
       selectedEvidenceId: this._selectedEvidenceId,
       documentCount: this._docs.length,
+      embed: this.embed,
+      pdfLoaded: !!this._currentDoc,
     };
   }
 
@@ -176,7 +182,9 @@ export class PdfReviewPane {
       const btn = event.target.closest('.cx-ev-chip');
       if (!btn) return;
       const eid = btn.getAttribute('data-evidence-id');
-      if (eid) this.focusEvidenceById(eid, { center: true, flash: true });
+      if (!eid) return;
+      if (this.embed) { this._embedSelectEvidence(eid); return; }
+      this.focusEvidenceById(eid, { center: true, flash: true });
     });
     this.el.stage.addEventListener('scroll', () => {
       if (this._scrollRaf) return;
@@ -307,6 +315,7 @@ export class PdfReviewPane {
 
     if (!this._docs.length) {
       this._clearViewer();
+      if (this.embed) { this._state.docId = null; this._state.docType = null; this._state.page = 1; return; }
       this._setPlaceholder('该反应没有已登记的原文 PDF（Main / SI 均缺失）', { spinner: false, error: true });
       this.el.docLabel.textContent = '原文缺失';
       return;
@@ -320,6 +329,29 @@ export class PdfReviewPane {
     if (doc?.doc_type === 'si') this._preferredSiDocId = String(doc.doc_id);
     else if (primary && primary._docType === 'si' && siDocs.some((d) => String(d.doc_id) === String(primary.doc_id))) this._preferredSiDocId = String(primary.doc_id);
     else if (siDocs.length) this._preferredSiDocId = String(siDocs[0].doc_id);
+
+    if (this.embed) {
+      // No PDF.js document is requested in embed mode. Keep the evidence
+      // selection + chip state in sync with the primary anchor so the dock and
+      // the host reader both know which page the active evidence points to.
+      const chosen = (primary && this._docsById.get(String(primary.doc_id))) || doc;
+      if (primary && chosen) {
+        this._lastEvidenceByDoc.set(String(primary.doc_id), primary._id);
+        this._setSelectedEvidence(primary._id, { notify: false });
+        this._state.docId = String(primary.doc_id);
+        this._state.docType = String(primary._docType || chosen.doc_type || '').toLowerCase();
+        this._state.page = primary._page;
+      } else if (chosen) {
+        this._setSelectedEvidence(null, { notify: false });
+        this._state.docId = String(chosen.doc_id);
+        this._state.docType = String(chosen.doc_type || '').toLowerCase();
+        this._state.page = 1;
+      }
+      this._state.totalPages = 0;
+      this._renderDocTabs();
+      this._updatePager();
+      return;
+    }
 
     if (primary && this._docsById.has(String(primary.doc_id))) {
       this._lastEvidenceByDoc.set(String(primary.doc_id), primary._id);
@@ -366,10 +398,14 @@ export class PdfReviewPane {
   focusEvidenceById(evidenceId, { center = true, flash = true } = {}) {
     const ev = this._evidenceById.get(String(evidenceId));
     if (!ev) return;
+    if (this.embed) { this._embedSelectEvidence(ev._id); return; }
     void this._openEvidence(ev, { center, flash });
   }
 
   hoverEvidenceById(evidenceId, entering) {
+    // Embed mode has no local PDF viewer; hovering a chip must never trigger
+    // hidden document loading or a jump message.
+    if (this.embed) return;
     const ev = this._evidenceById.get(String(evidenceId));
     if (!ev) return;
     if (!entering) {
@@ -441,6 +477,44 @@ export class PdfReviewPane {
     return this._evidence.find((ev) => /yield|conditions/i.test(String(ev.field_path || ''))) || this._evidence[0] || null;
   }
 
+  _embedJumpPayload(ev) {
+    const doc = this._docsById.get(String(ev.doc_id)) || {};
+    const docType = String(ev._docType || doc.doc_type || '').toLowerCase() === 'si' ? 'si' : 'main';
+    return {
+      type: 'chemex:jump-pdf',
+      paperId: this._paperId || (this._detail && this._detail.paper_id) || null,
+      docType,
+      page: Number(ev._page) || 1,
+      docId: String(ev.doc_id || ''),
+      filename: String(doc.filename || doc.file_name || ''),
+      evidenceId: String(ev._id),
+      reactionId: this._state.reactionId || (this._detail && this._detail.reaction_id) || null,
+    };
+  }
+
+  _emitJumpPdf(ev) {
+    if (!ev) return;
+    const payload = this._embedJumpPayload(ev);
+    try { this.onJumpPdf?.(payload); } catch (err) { /* listener errors must not break the click */ }
+    try {
+      const target = globalThis.parent || globalThis;
+      if (target && typeof target.postMessage === 'function') target.postMessage(payload, '*');
+    } catch (err) { /* top-level or sandboxed hosts may reject postMessage; keep local state */ }
+  }
+
+  _embedSelectEvidence(evidenceId) {
+    const ev = this._evidenceById.get(String(evidenceId));
+    if (!ev) return;
+    this._setSelectedEvidence(ev._id, { notify: true });
+    this._lastEvidenceByDoc.set(String(ev.doc_id), ev._id);
+    if (ev._docType === 'si') this._preferredSiDocId = String(ev.doc_id);
+    this._state.docId = String(ev.doc_id || '');
+    this._state.docType = ev._docType;
+    this._state.page = ev._page;
+    this._updatePager();
+    this._emitJumpPdf(ev);
+  }
+
   _setSelectedEvidence(eid, { notify = true } = {}) {
     const next = eid === null || eid === undefined ? null : String(eid);
     if (next === this._selectedEvidenceId) { if (notify && next) this.onEvidenceFocus?.(next); return; }
@@ -473,7 +547,13 @@ export class PdfReviewPane {
       btn.setAttribute('data-evidence-id', ev._id);
       btn.setAttribute('aria-label', '定位原文证据：' + ev._labels);
       btn.setAttribute('aria-pressed', String(this._selectedEvidenceId === ev._id));
-      btn.title = (ev.source_text || '') + '\n点击跳到 ' + ev._labels + '；悬停可在左栏脉冲定位';
+      const doc = this._docsById.get(String(ev.doc_id)) || {};
+      btn.dataset.docType = ev._docType === 'si' ? 'si' : 'main';
+      btn.dataset.page = String(ev._page);
+      btn.dataset.docId = String(ev.doc_id || '');
+      btn.dataset.filename = String(doc.filename || doc.file_name || '');
+      btn.dataset.reactionId = String(this._state.reactionId || '');
+      btn.title = (ev.source_text || '') + (this.embed ? '\n点击通知阅读器跳到 ' : '\n点击跳到 ') + ev._labels + (this.embed ? '' : '；悬停可在左栏脉冲定位');
       btn.textContent = (catNames[ev._cat] || '原文') + ' · ' + (ev._docType === 'si' ? 'SI' : 'Main') + ' p.' + ev._page;
       if (this._selectedEvidenceId === ev._id) btn.classList.add('is-active');
       frag.appendChild(btn);
@@ -601,6 +681,17 @@ export class PdfReviewPane {
   }
 
   async _loadDocument(docId, page, { center = false, flashEid = null } = {}) {
+    if (this.embed) {
+      // Embed mode is a pure reaction panel: never fetch or render PDF pages.
+      const doc = this._docsById.get(String(docId));
+      if (!doc) return;
+      this._state.docId = String(docId);
+      this._state.docType = String(doc.doc_type || '').toLowerCase();
+      this._state.page = Math.max(1, Number(page) || 1);
+      this._renderDocTabs();
+      this._updatePager();
+      return;
+    }
     const seq = ++this._docLoadSeq;
     const reactionSeq = this._seq;
     const doc = this._docsById.get(String(docId));
@@ -962,6 +1053,11 @@ export class PdfReviewPane {
 
   async _openEvidence(ev, { center = true, flash = true, hover = false } = {}) {
     if (!ev) return;
+    if (this.embed) {
+      if (hover) return;
+      this._embedSelectEvidence(ev._id);
+      return;
+    }
     this._setSelectedEvidence(ev._id, { notify: true });
     this._lastEvidenceByDoc.set(String(ev.doc_id), ev._id);
     if (String(ev.doc_id) === String(this._state.docId) && this._currentDoc) {

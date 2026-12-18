@@ -477,10 +477,18 @@ def test_apply_refuses_production_default_and_requires_explicit_isolated_path(tm
     if not repair.PRODUCTION_DB.is_file():
         pytest.skip("production database not present in this workspace")
     production_hash = _sha(repair.PRODUCTION_DB)
+    inv_dir = repair.PRODUCTION_DATA_DIR / "invalidations"
+    archive_dir = repair.PRODUCTION_DATA_DIR / "invalidations_archive"
+    inv_before = sorted(p.name for p in inv_dir.glob("*.json"))
+    archive_before = sorted(str(p.relative_to(archive_dir)) for p in archive_dir.rglob("*") if p.is_file()) if archive_dir.exists() else []
     assert repair.main(["--apply"]) == 2
     assert "isolated" in capsys.readouterr().err
     assert repair.main(["--apply", "--data-dir", str(repair.PRODUCTION_DATA_DIR)]) == 2
     assert repair.main(["--apply", "--db", str(repair.PRODUCTION_DB)]) == 2
     assert _sha(repair.PRODUCTION_DB) == production_hash
-    assert not (repair.PRODUCTION_DATA_DIR / "invalidations_archive").exists()
-    assert len(list((repair.PRODUCTION_DATA_DIR / "invalidations").glob("*.json"))) == 49
+    # Production is already promoted in Stage 1 (invalidations archived).  The
+    # guard test must hold for either pre- or post-promotion state: refuse and
+    # leave both the DB bytes and the sidecar/archive inventory untouched.
+    assert sorted(p.name for p in inv_dir.glob("*.json")) == inv_before
+    archive_after = sorted(str(p.relative_to(archive_dir)) for p in archive_dir.rglob("*") if p.is_file()) if archive_dir.exists() else []
+    assert archive_after == archive_before

@@ -193,7 +193,7 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
                 if not self._loopback_client() or not self._host_ok(): self._send(403, b"loopback host required", "text/plain"); return
                 parsed = urlsplit(self.path); path = parsed.path
                 if path == "/health": self._json(200, {"ok": True, "service": "chemex-editor", "version": "2.0", "auth": "loopback-only",
-                    "features": ["structure-preview", "structure-save", "generic-ocsr", "document-range", "workbench-v2", "evidence-crop", "smiles-validate"]}); return
+                    "features": ["structure-preview", "structure-save", "generic-ocsr", "document-range", "workbench-v2", "evidence-crop", "smiles-validate", "structure-candidates"]}); return
                 if path in {"/", "/edit"}: self._send(200, (STATIC_DIR / "workbench.html").read_bytes(), "text/html; charset=utf-8"); return
                 if path == "/ketcher_frame": self._send(200, _frame_html(legacy_dir).encode("utf-8"), "text/html; charset=utf-8"); return
                 if path.startswith("/static/"):
@@ -214,6 +214,12 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
                 if path.startswith("/api/evidence/") and path.endswith("/crop"):
                     middle = path[len("/api/evidence/"):-len("/crop")]
                     if middle.isascii() and middle.isdigit() and len(middle) <= 18: self._evidence_crop(int(middle)); return
+                if path.startswith("/api/reactions/") and path.endswith("/candidates"):
+                    middle = path[len("/api/reactions/"):-len("/candidates")]
+                    if middle and "/" not in middle and "\\" not in middle:
+                        result = wb.candidate_listing(data_dir, unquote(middle))
+                        if result is None: self._json(404, {"error": "reaction not found"}); return
+                        self._json(200, result); return
                 self._send(404, b"not found", "text/plain")
             except Exception as exc: self._json(500, {"error": f"{type(exc).__name__}: {exc}"})
         def do_HEAD(self) -> None:
@@ -242,19 +248,35 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
                     if path == "/api/ocsr":
                         status, payload = self._ocsr(body); self._json(status, payload); return
                     if path == "/api/ocsr/image":
-                        status = legacy.ocsr_status()
-                        if not status.get("molscribe"):
-                            self._json(503, {"error": "MolScribe/OCSR provider unavailable; no stub structure was returned", "provider": status}); return
+                        legacy_status = legacy.ocsr_status()
                         raw = body.get("image_base64")
                         if not isinstance(raw, str) or not raw.strip(): raise ValueError("image_base64 is required")
                         if "," in raw[:80]: raw = raw.split(",", 1)[1]
                         try: image_bytes = base64.b64decode(raw, validate=True)
                         except Exception as exc: raise ValueError("image_base64 is not valid base64") from exc
                         if not image_bytes or len(image_bytes) > 6_000_000: raise ValueError("image must be between 1 byte and 6 MB")
-                        result = legacy.ocsr_recognize(image_bytes)
-                        self._json(200, {"ok": True, "provider": status.get("provider") or "molscribe", "provider_info": status,
-                                         "result": result, "capabilities": {"single_molecule": True, "whole_reaction": False,
-                                         "note": "当前 provider 的返回契约以单分子候选为主；整条反应请在预览后逐侧选择，不自动推断角色。"}}); return
+                        if legacy_status.get("molscribe"):
+                            result = legacy.ocsr_recognize(image_bytes)
+                            self._json(200, {"ok": True, "provider": legacy_status.get("provider") or "molscribe", "provider_info": legacy_status,
+                                             "result": result, "capabilities": {"single_molecule": True, "whole_reaction": False,
+                                             "note": "当前 provider 的返回契约以单分子候选为主；整条反应请在预览后逐侧选择，不自动推断角色。"}}); return
+                        # Stage 2: in-process MolParser single-molecule OCSR (no local HTTP
+                        # microservice, no placeholder SMILES).  Weight/import/inference
+                        # failures surface as 503 MODEL_UNAVAILABLE.
+                        try:
+                            from . import vision_molparser as vision
+                        except Exception as exc:
+                            self._json(503, {"error": f"MolParser OCSR provider unavailable; no stub structure was returned: {type(exc).__name__}: {exc}",
+                                             "code": "MODEL_UNAVAILABLE", "provider": {"molscribe": False, "molparser": {"available": False}}}); return
+                        status = vision.provider_status()
+                        try:
+                            result = vision.recognize_molecule(image_bytes)
+                        except vision.VisionUnavailable as exc:
+                            self._json(503, {"error": str(exc), "code": "MODEL_UNAVAILABLE", "detail": exc.detail,
+                                             "provider": {"molscribe": False, "molparser": status}}); return
+                        self._json(200, {"ok": True, "provider": "molparser", "provider_info": status,
+                                         "result": result, "capabilities": result.get("capabilities") or {"single_molecule": True, "whole_reaction": False,
+                                         "note": "MolParser 进程内单分子 OCSR；Markush/E-SMILES 会原样返回，需人工确认后才能采用。"}}); return
                     if path == "/api/structure/preview":
                         rid = str(body.get("reaction_id") or "")
                         try: result = review.preview_structure_patch(data_dir, rid, body.get("reaction_smiles"))
