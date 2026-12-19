@@ -217,6 +217,7 @@ def _make_table_expectations(paper_id: str, assets: list[dict[str, Any]], docs: 
                 caption=_clean(table.get("caption")), intent=intent, read_status=status,
                 expected_rows=len(rows) if rows else None,
                 count_confidence="exact" if rows else "unknown", labels=labels, reason_codes=sorted(set(reasons)),
+                bbox_pdf_points=table.get("bbox_pdf_points"),
                 evidence=[_table_caption_evidence(doc_id, table)],
                 footnote_refs=page_bundle.footnote_refs_for_table(table),
             )
@@ -611,6 +612,207 @@ def build_paper_ledger(paper_id: str, assets_list: Iterable[Mapping[str, Any]], 
     return ledger
 
 
+_VLM_COND_FIELDS = ("solvent", "temperature_c", "time_h", "time_nitrone_min", "reagents",
+                    "atmosphere", "scale_mmol", "ee", "dr")
+
+
+def _vlm_footnote_ref(*, marker: str, text: str, scope: str, doc_id: str, page: Any,
+                      bbox: list[float] | None, table_id: str, task_id: str) -> dict[str, Any]:
+    """One transcribed footnote reference; scope is header default or row override."""
+    ev = EvidenceRef(doc_id=doc_id, page=page, bbox_pdf_points=bbox, quote=text[:1000],
+                     table_id=table_id, field_path="footnote", source="dsh_skill")
+    return {"marker": marker, "text": text, "raw_text": text, "scope": scope,
+            "table_id": table_id, "page": page, "bbox_pdf_points": bbox, "block_id": None,
+            "vlm_task_id": task_id, "evidence": ev.to_dict()}
+
+
+def _refresh_vlm_accounting(ledger: PaperLedger, resolved: set[tuple[str | None, str]]) -> None:
+    """Recompute derived coverage and clear stale PRESENT_NO_CELLS uncertainties."""
+    cov = ledger.coverage
+    by_status: dict[str, int] = {}
+    by_intent: dict[str, int] = {}
+    silent_zero = 0
+    unknown_expected = 0
+    for exp in ledger.table_expectations:
+        by_status[exp.read_status] = by_status.get(exp.read_status, 0) + 1
+        by_intent[exp.intent] = by_intent.get(exp.intent, 0) + 1
+        if exp.intent in {tc.TableIntent.SCOPE_TABLE.value, tc.TableIntent.OPTIMIZATION_TABLE.value}:
+            if exp.read_status == tc.TableReadStatus.GRID_PARSED.value and not exp.expected_rows:
+                silent_zero += 1
+            if exp.read_status in {tc.TableReadStatus.NOT_ATTEMPTED.value, ""}:
+                silent_zero += 1
+            if exp.count_confidence == "unknown":
+                unknown_expected += 1
+    cov["tables_by_status"] = dict(sorted(by_status.items()))
+    cov["tables_by_intent"] = dict(sorted(by_intent.items()))
+    cov["silent_zero"] = silent_zero
+    cov["unknown_expected_tables"] = unknown_expected
+    cov["no_table_expected"] = len(ledger.table_expectations) == 0
+    cov["table_presence"] = (tc.TableReadStatus.NO_TABLE_EXPECTED.value if not ledger.table_expectations
+                             else "TABLES_PRESENT")
+    # recount_ledger only refreshes unit/family aggregates; table status and
+    # uncertainties are refreshed here so the audit cannot still claim no-cells.
+    recount_ledger(ledger)
+    ledger.uncertainties = [
+        u for u in ledger.uncertainties
+        if not (u.get("kind") == "table_present_no_cells"
+                and (u.get("doc_id"), u.get("table_id")) in resolved)
+    ]
+
+
+def attach_skill_table_rows(ledger: PaperLedger, asset: Mapping[str, Any], expectation: TableExpectation,
+                            result: Mapping[str, Any], *, task_id: str) -> dict[str, Any]:
+    """Attach validated DSH Skill table rows as entry-only scope units.
+
+    VLM text never becomes a compound label or a structure: rows without an
+    explicitly expected label stay label-less, PRODUCT_STRUCTURE is MISSING,
+    and data slots are capped at TENTATIVE.  Footnote semantics: header-level
+    footnotes (e.g. a) are defaults for every row; row-marked footnotes
+    (e.g. b on entry 9) are applied after them and therefore override.
+    """
+    if expectation.read_status == tc.TableReadStatus.VLM_PARSED.value:
+        return {"families": 0, "units": 0, "tentative": 0, "warnings": [], "blockers": [],
+                "duplicate_skill_result": True}
+    rows = list(result.get("rows") or [])
+    if not rows:
+        return {"families": 0, "units": 0, "tentative": 0,
+                "warnings": ["EMPTY_VLM_TABLE"], "blockers": ["EMPTY_TABLE"]}
+    footnotes = {str(k).strip(): str(v).strip() for k, v in (result.get("footnotes") or {}).items()
+                 if str(k).strip() and str(v).strip()}
+    validation = dict(result.get("validation") or {})
+    scopes = dict(validation.get("footnote_scopes") or {})
+    header_markers = [str(m) for m in (scopes.get("header") or []) if str(m) in footnotes]
+    row_scopes = {str(k): [str(m) for m in (v or [])] for k, v in (scopes.get("row") or {}).items()}
+    if not scopes and footnotes:
+        # Direct callers without scope metadata: treat all as table-level
+        # defaults rather than guessing which row owns an exception.
+        header_markers = list(footnotes)
+    doc_id = str(expectation.doc_id or asset.get("doc_id") or "")
+    paper_id = ledger.paper_id
+    table_id = str(expectation.table_id or "")
+    page = expectation.page
+    bbox = expectation.bbox_pdf_points
+    if bbox is None and expectation.evidence:
+        bbox = expectation.evidence[0].bbox_pdf_points
+    caption = expectation.caption or ""
+    fid = "fam-" + digest_of([paper_id, "dsh_skill_scope_table", doc_id, table_id, task_id])
+    f_anchor = f"{doc_id}:{table_id}"
+    warnings: list[str] = []
+    header_refs = [_vlm_footnote_ref(marker=m, text=footnotes[m], scope="header", doc_id=doc_id,
+                                     page=page, bbox=bbox, table_id=table_id, task_id=task_id)
+                   for m in header_markers]
+    fam_ev = EvidenceRef(doc_id=doc_id, page=page, bbox_pdf_points=bbox, quote=caption[:500],
+                         table_id=table_id, field_path="vlm_table", source="dsh_skill")
+    fam = ReactionFamily(
+        family_uid=fid, paper_id=paper_id, kind="scope_table", anchor=f_anchor, caption=caption,
+        doc_id=doc_id, page=page, bbox_pdf_points=bbox, layout_complexity=LayoutComplexity.SLS.value,
+        shared_context={"conditions": {}, "evidence": [], "source": "dsh_skill", "vlm_task_id": task_id},
+        footnotes=[dict(r) for r in header_refs], table_expectations=[expectation],
+        expected_units=len(rows), count_confidence="lower_bound", evidence=[fam_ev],
+    )
+    units: list[ReactionUnit] = []
+    unit_uids: list[str] = []
+    all_labels: list[str] = []
+    for idx, row in enumerate(rows, start=1):
+        entry = str(row.get("entry") or "").strip()
+        labels: list[str] = []
+        for raw_label in row.get("labels") or []:
+            lab = anchors.normalize_label(raw_label)
+            if lab and lab not in labels:
+                labels.append(lab)
+            if lab and lab not in all_labels:
+                all_labels.append(lab)
+        row_ev = EvidenceRef(doc_id=doc_id, page=page, bbox_pdf_points=bbox, table_id=table_id,
+                             field_path="vlm_table_row", source="dsh_skill",
+                             quote=str(row.get("row_text") or f"entry={entry} | yield={row.get('yield_raw') or ''}")[:500])
+        row_anchor = f"vlm:{task_id}:row:{entry}"
+        uid = make_unit_uid(paper_id, f_anchor, row_anchor, labels)
+        markers = [str(m) for m in row.get("footnote_markers") or []]
+        specific = [m for m in (row_scopes.get(entry) or []) if m in footnotes and m not in header_markers]
+        refs = [dict(r) for r in header_refs] + [
+            _vlm_footnote_ref(marker=m, text=footnotes[m], scope="row", doc_id=doc_id, page=page,
+                              bbox=bbox, table_id=table_id, task_id=task_id) for m in specific]
+        parsed_cond = row.get("parsed_conditions") if isinstance(row.get("parsed_conditions"), Mapping) else {}
+        row_cond = {k: parsed_cond[k] for k in _VLM_COND_FIELDS
+                    if k in parsed_cond and parsed_cond[k] not in (None, "", [])}
+        if str(row.get("conditions") or "").strip() and not row_cond:
+            warnings.append(f"VLM_CONDITION_UNPARSED:{entry}")
+        row_text = " | ".join(x for x in (
+            f"entry {entry}",
+            ("labels " + ",".join(labels)) if labels else "",
+            f"yield {row.get('yield_raw')}" if row.get("yield_raw") else "",
+            str(row.get("conditions") or "").strip(),
+        ) if x)
+        u = ReactionUnit(unit_uid=uid, paper_id=paper_id, family_uid=fid, labels=labels,
+                         row_anchor=row_anchor, footnote_refs=refs)
+        u.add_evidence(row_ev)
+        u.anchors.append(row_ev)
+        u.context.update({
+            "family_anchor": f_anchor, "table_id": table_id, "family_kind": "scope_table",
+            "row_index": idx, "entry": entry, "entry_raw": entry, "row_text": row_text,
+            "doc_id": doc_id, "page": page, "product_label": labels[0] if labels else None,
+            "substrate_label": None, "table_caption": caption,
+            "footnote_markers": markers, "vlm_task_id": task_id, "vlm_origin": True,
+            "value_state_cap": "tentative", "source": "dsh_skill",
+            "vlm_validation": {"warnings": list(validation.get("warnings") or []),
+                               "disallowed_fields_removed": list(validation.get("disallowed_fields_removed") or []),
+                               "footnote_scopes": scopes},
+            "condition_levels": {"table_row": {"conditions": row_cond, "evidence": [row_ev.to_dict()]}},
+            "warnings": [],
+        })
+        if warnings:
+            u.context["warnings"].extend(w for w in warnings if w.endswith(f":{entry}"))
+        u.set_slot(SlotName.ANCHOR, {"labels": labels, "entry": entry, "table_entry": entry, "source": "dsh_skill"},
+                   state=SlotState.TENTATIVE, required=True, evidence_ids=[row_ev.evidence_id], updated_by="DSH_SKILL")
+        u.set_slot(SlotName.ROLE, "scope", state=SlotState.TENTATIVE, required=False,
+                   evidence_ids=[row_ev.evidence_id], updated_by="DSH_SKILL")
+        u.set_slot(SlotName.PRODUCT_STRUCTURE, None, state=SlotState.MISSING, required=True, updated_by="ledger")
+        u.set_slot(SlotName.REACTANT_STRUCTURE, None, state=SlotState.MISSING, required=False, updated_by="ledger")
+        u.set_slot(SlotName.R_GROUPS, None, state=SlotState.NOT_APPLICABLE, required=False, updated_by="ledger")
+        has_cond_source = bool(row_cond or refs)
+        u.set_slot(SlotName.CONDITIONS, None, state=SlotState.MISSING if has_cond_source else SlotState.NOT_APPLICABLE,
+                   required=has_cond_source, updated_by="ledger")
+        if row.get("yield_value") is not None:
+            u.set_slot(SlotName.YIELD, {"value": row.get("yield_value"), "raw": row.get("yield_raw"),
+                                         "source": "dsh_skill"}, state=SlotState.TENTATIVE, required=True,
+                       evidence_ids=[row_ev.evidence_id], updated_by="DSH_SKILL")
+        else:
+            u.set_slot(SlotName.YIELD, None, state=SlotState.NOT_REPORTED, required=False, updated_by="ledger")
+        # VLM table text never triggers label-scoped SI/HRMS in this phase.
+        u.set_slot(SlotName.SI_EXPERIMENT, None, state=SlotState.NOT_APPLICABLE, required=False, updated_by="ledger")
+        u.set_slot(SlotName.HRMS, None, state=SlotState.NOT_APPLICABLE, required=False, updated_by="ledger")
+        u.status = "open"
+        units.append(u); unit_uids.append(uid)
+    expectation.read_status = tc.TableReadStatus.VLM_PARSED.value
+    expectation.read_via = "dsh_skill"
+    expectation.skill_task_id = task_id
+    expectation.expected_rows = len(rows)
+    expectation.count_confidence = "lower_bound"
+    expectation.labels = sorted(set(all_labels), key=anchors.label_sort_key)
+    expectation.reason_codes = sorted(set(list(expectation.reason_codes or []) + [f"VLM_PARSED:{task_id}"]))
+    expectation.evidence.append(fam_ev)
+    all_refs: list[dict[str, Any]] = list(header_refs)
+    for entry, markers in row_scopes.items():
+        for m in markers:
+            if m in footnotes and m not in header_markers and not any(r.get("marker") == m for r in all_refs):
+                all_refs.append(_vlm_footnote_ref(marker=m, text=footnotes[m], scope="row", doc_id=doc_id,
+                                                  page=page, bbox=bbox, table_id=table_id, task_id=task_id))
+    expectation.footnote_refs = all_refs
+    ledger.families.append(fam)
+    ledger.units.extend(units)
+    ledger.metadata.setdefault("vlm_tables", []).append({
+        "task_id": task_id, "doc_id": doc_id, "table_id": table_id, "rows": len(rows),
+        "unit_uids": unit_uids, "family_uid": fid,
+        "footnote_scopes": {"header": header_markers, "row": row_scopes},
+        "disallowed_fields_removed": list(validation.get("disallowed_fields_removed") or []),
+        "warnings": list(validation.get("warnings") or []),
+    })
+    _refresh_vlm_accounting(ledger, {(doc_id, table_id)})
+    return {"families": 1, "units": len(units), "tentative": sum(
+                1 for u in units if any(s.state == SlotState.TENTATIVE for s in u.slots.values())),
+            "family_uid": fid, "unit_uids": unit_uids, "warnings": warnings, "blockers": []}
+
+
 def build_ledger_audit(ledger: PaperLedger) -> dict[str, Any]:
     """Compact, reviewable receipt for one ledger (no trajectories yet)."""
     fams = []
@@ -671,4 +873,5 @@ def recount_ledger(ledger: PaperLedger) -> dict[str, Any]:
     return c
 
 
-__all__ = ["build_paper_ledger", "build_ledger_audit", "ledger_fingerprint", "recount_ledger"]
+__all__ = ["build_paper_ledger", "attach_skill_table_rows", "build_ledger_audit",
+           "ledger_fingerprint", "recount_ledger"]

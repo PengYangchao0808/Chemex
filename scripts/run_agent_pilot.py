@@ -36,14 +36,16 @@ if str(ROOT) not in sys.path:
 from chemex import candidates, cross_doc, hrms, review, store  # noqa: E402
 from chemex.agent import anchors, candidate_bridge, ledger as ledger_mod
 from chemex.agent.diffusion import run_paper_diffusion
-from chemex.agent.navigator import FakeNavigator
+from chemex.agent.navigator import (
+    DshSkillNavigator, FakeNavigator, build_pending_vlm_tasks,
+)
 from chemex.agent.state import (
     EvidenceRef, Hypothesis, LayoutComplexity, ReactionFamily, ReactionUnit,
     SlotName, SlotState, digest_of, make_unit_uid, to_jsonable, utc_now,
 )
 from chemex.agent.tools import ToolBelt
 
-BASELINE_COMMIT = "b01840761a14c80a889730cd7db8e11003ae9e03"
+BASELINE_COMMIT = "07d859b1d711c072e570301a5593310ac58be138"
 EXPECTED_PROD_SHA = "350bf476120fa7f1a1e9947d02c56f4c516f5eba0bd11305ce8b68b3ac3114d5"
 PROD_DB_REL = Path("02_reactions") / "chemex.sqlite3"
 STAGE3_PARSE = Path("_scratch") / "chemex_v2_phase2_eval" / "20261218T125100Z" / "02_reactions" / "parsed_raw"
@@ -152,6 +154,7 @@ def _load_assets(paper_id: str) -> tuple[list[dict[str, Any]], list[dict[str, An
                          "declared_pdf_sha256": a.get("pdf_sha256"), "actual_pdf_sha256": actual_sha,
                          "pdf_sha_matches": bool(actual_sha and actual_sha == a.get("pdf_sha256")),
                          "pages": int(a.get("page_count") or 0)})
+        a["_pdf_path"] = str(pdf_path.resolve()) if pdf_path.is_file() else ""
     assets.sort(key=lambda a: (0 if str(a.get("doc_type") or "").casefold() == "main" else 1, str(a.get("doc_id"))))
     return assets, manifest
 
@@ -398,6 +401,33 @@ def _compute_w440_full_hrms(assets: list[dict[str, Any]], prod_rows: list[dict[s
             "baseline_mismatch_labels": ["3am", "3ao", "3oi"]}
 
 
+def _annotate_w2029_boundary(led, assets: list[dict[str, Any]]) -> dict[str, Any]:
+    """Record why W2029042971 stays an honest no-op (no fake SI/HRMS actions)."""
+    si_assets = [a for a in assets if str(a.get("doc_type") or "").casefold() == "si"]
+    si_blocks = [b for a in si_assets for b in (a.get("blocks") or [])]
+    si_text_blocks = [b for b in si_blocks
+                      if len(str(b.get("text") or "").strip()) >= 80
+                      and "Downloaded from" not in str(b.get("text") or "")]
+    si_actions = sum(1 for u in led.units for t in (u.trace or [])
+                     if t.get("action") in {"SI_SLICE", "HRMS_VERIFY"})
+    multi = []
+    for u in led.units:
+        val = (u.slots.get("product_structure").value if u.slots.get("product_structure") else None)
+        if isinstance(val, list) and len(val) > 1:
+            multi.append({"unit_uid": u.unit_uid, "products": len(val)})
+    diag = {"codes": ["SI_TEXT_UNAVAILABLE", "MULTI_PRODUCT_SCHEME_UNBOUND"],
+            "si_assets": len(si_assets), "si_pages": sum(int(a.get("page_count") or 0) for a in si_assets),
+            "si_blocks": len(si_blocks), "si_text_blocks": len(si_text_blocks),
+            "cross_doc_labels": int((led.metadata.get("cross_doc_counts") or {}).get("labels") or 0),
+            "si_hrms_actions": si_actions, "multi_product_scheme_units": multi,
+            "note": "SI is image-only (no characterization text); main Experimental plain-number headings are not extracted; multi-product Scheme units cannot be safely label-bound -> no anchors, no SI/HRMS actions."}
+    for code in diag["codes"]:
+        led.uncertainties.append({"kind": code, "paper_id": led.paper_id, "table_id": None,
+                                  "si_text_blocks": len(si_text_blocks), "multi_product_units": len(multi)})
+    led.metadata["honest_negative"] = diag
+    return diag
+
+
 def _stage_isolated_review_view(iso_conn: sqlite3.Connection, led, assets: list[dict[str, Any]], out_dir: Path) -> dict[str, int]:
     """Make the *isolated* copy reviewable in the existing read-only workbench.
 
@@ -513,9 +543,9 @@ def _write_report(path: Path, metrics: dict[str, Any], ledger_audit: dict[str, A
     totals = metrics.get("totals") or {}
     P = metrics.get("papers") or {}
     lines = [
-        "# ChemEx V2 Agent P0+P1 实链试点报告", "",
-        f"- 生成时间：{metrics.get('generated_at')}",
-        f"- 基线 commit：{BASELINE_COMMIT}；分支：feat/chemex-v2-agent-p0p1",
+        "# ChemEx V2 Agent P1.5 + P2 实链试点报告", "",
+        f"- 生成时间：{metrics.get('generated_at')}；run_index={metrics.get('run_index')}",
+        f"- 基线 commit：{BASELINE_COMMIT}；分支：feat/chemex-v2-agent-p1.5-p2",
         f"- 运行环境：.venv Python {metrics.get('environment', {}).get('python')}；torch {metrics.get('environment', {}).get('torch')}；"
         f"CUDA {metrics.get('environment', {}).get('cuda_available')}；GPU {metrics.get('environment', {}).get('gpu')}",
         f"- 隔离输出：{metrics.get('out_dir')}",
@@ -523,8 +553,8 @@ def _write_report(path: Path, metrics: dict[str, Any], ledger_audit: dict[str, A
         f"- human_confirmed：{metrics.get('production', {}).get('human_confirmed_before')} → {metrics.get('production', {}).get('human_confirmed_after')}",
         "", "## 结论（Go/No-Go）", "",
         "| 门禁 | 结果 | 关键证据 |", "| --- | --- | --- |",
-        f"| W200 Table 1：7 行、labels、yield、共享条件、零 VLM | {'PASS' if g.get('W200') else 'FAIL'} | {P.get('W2007448868', {}).get('gate_detail', '')} |",
-        f"| W2023 两表 PRESENT_NO_CELLS / BLOCKED(VLM_UNAVAILABLE) | {'PASS' if g.get('W2023') else 'FAIL'} | {P.get('W2023729038', {}).get('gate_detail', '')} |",
+        f"| W200 P1.5：7 行 yield/EtOAc + 7/7 结构诊断零晋升 | {'PASS' if g.get('W200') else 'FAIL'} | {P.get('W2007448868', {}).get('gate_detail', '')} |",
+        f"| W2023 P2：{'Skill 消费/VLM_PARSED/TENTATIVE' if (metrics.get('skill') or {}).get('enabled') else '离线阻塞/2 条 pending'} | {'PASS' if g.get('W2023') else 'FAIL'} | {P.get('W2023729038', {}).get('gate_detail', '')} |",
         f"| W2029 NO_TABLE_EXPECTED，零误触读表 | {'PASS' if g.get('W2029') else 'FAIL'} | {P.get('W2029042971', {}).get('gate_detail', '')} |",
         f"| W228 39 张表全部 NOT_APPLICABLE | {'PASS' if g.get('W228') else 'FAIL'} | {P.get('W2282820038', {}).get('gate_detail', '')} |",
         f"| W197 无 SI：SI/HRMS 全 NOT_APPLICABLE，converged/no_action | {'PASS' if g.get('W197') else 'FAIL'} | {P.get('W1974550540', {}).get('gate_detail', '')} |",
@@ -542,8 +572,8 @@ def _write_report(path: Path, metrics: dict[str, Any], ledger_audit: dict[str, A
         lines.append(f"| {pid} | {p.get('status')} / {p.get('stop_reason')} | {p.get('units_total')} | {cov.get('tables_total')} | "
                      f"{p.get('actions_attempted')} | {p.get('vision_requests', 0)}/{p.get('vision_cache_hits', 0)} | {p.get('gate_detail','')} |")
     lines += ["", "## 核心指标", "",
-              "- W200：7 units，产率 77/70/61/42/26/51/48；SCOPE_TABLE + GRID_PARSED；共享条件溶剂继承 EtOAc。",
-              f"- W2023：2 张表 PRESENT_NO_CELLS；paper stop_reason={P.get('W2023729038', {}).get('stop_reason')}；real_vlm_calls=0，FakeNavigator 请求 {P.get('W2023729038', {}).get('navigator_requests')}。",
+              "- W200：7 units，产率 77/70/61/42/26/51/48；SCOPE_TABLE + GRID_PARSED；EtOAc 共享条件继承；7/7 单元格裁图+raw OCSR+blocker，全部 MISSING（零编造/零晋升）。",
+              f"- W2023：paper stop_reason={P.get('W2023729038', {}).get('stop_reason')}；real_vlm_calls=0；skill_consumed={(P.get('W2023729038', {}).get('skill') or {}).get('consumed')}；vlm_units={(P.get('W2023729038', {}).get('vlm') or {}).get('units')}；pending={len(metrics.get('skill', {}).get('pending_task_ids') or [])}。",
               f"- W228：39/39 N/A（intent 分布 {P.get('W2282820038', {}).get('coverage', {}).get('tables_by_intent')}）；零读表请求。",
               f"- W197：units 状态 {P.get('W1974550540', {}).get('unit_status_counts')}；SI/HRMS 动作=0；stop_reason={P.get('W1974550540', {}).get('stop_reason')}。",
               f"- W440：全 49 条 label-scoped HRMS = {metrics.get('w440_full_hrms', {}).get('status_counts')}（baseline 46 MATCH / 3 MISMATCH）。3ae/3oi 详见 agent_metrics.json。",
@@ -568,8 +598,8 @@ def _write_report(path: Path, metrics: dict[str, Any], ledger_audit: dict[str, A
               "- 启动：.venv\\Scripts\\python.exe -m chemex editor --data-dir _scratch\\chemex_v2_agent_eval\\p0p1_verify --port 8766 --no-browser --ketcher-dir 90_Assets\\chemex\\legacy_ketcher",
               "- 注：现有工作台只有只读候选 API，没有候选渲染面板；本轮未改 UI。以上两处已用 HTTP 实测（见 workbench_verification.json）。",
               "", "## 边界与已知限制", "",
-              "- P0/P1 不接真实 VLM；W2023 的 BLOCKED(VLM_UNAVAILABLE) 是 FakeNavigator 的显式阻塞路径，不是读取成功。",
-              "- W200 的 7 行来自真实 Docling 表网格；表中产物结构未能确定性对应，所以未给 7 行编造 SMILES，7 units 为 partial（缺 product_structure），候选仍落盘并保留缺口。",
+              "- ChemEx 自身不发 VLM/HTTP 调用；W2023 离线模式 BLOCKED(VLM_UNAVAILABLE) 为显式阻塞；Skill 模式只消费 skill_results_dir 的 JSON（可选 skill_fn），无 vlm-cmd 子进程通道。",
+              "- W200 的 7 行来自真实 Docling 表网格；本地 OCSR 原始结果含 Bt 缩写误读/dummy，严格不晋升，7 units 为 partial（缺 product_structure，slot.blockers 写明精确阻因）。",
               "- W228 除 39 张负向表外，scheme 级 unit 可能产生新的机器诊断；这不影响 39/39 表负向门禁。",
               "- W2029 没有抽出可锚定的化合物编号，故 SI 切片动作数为 0（未制造假锚点）；W217 条件/产率满分，但部分历史 unresolved 结构经 4 次单条 OPSIN 仍未解析，paper status=partial。",
               "- 按既有口径在 litrxn 目录跑 58 passed；若在 workspace 根直接跑，test_query.py::test_jsonl_stats_and_filters_on_contract_fixtures 会因既有 00_registry/projects.json 的 project 校验失败（litrxn 未改动，非本轮回归）。",
@@ -586,6 +616,8 @@ def main() -> int:
     ap.add_argument("--out-dir", default="_scratch/chemex_v2_agent_eval/p0p1_verify")
     ap.add_argument("--papers", nargs="+", default=DEFAULT_PAPERS)
     ap.add_argument("--vlm-mode", default="disabled", choices=["disabled"])
+    ap.add_argument("--skill-results-dir", default=None,
+                    help="directory of DSH chemex-read-table skill JSON files; omit for offline run")
     ap.add_argument("--max-actions-per-unit", type=int, default=6)
     ap.add_argument("--reuse-cache", action="store_true")
     args = ap.parse_args()
@@ -597,6 +629,9 @@ def main() -> int:
     if not out_dir.is_absolute():
         out_dir = (Path.cwd() / out_dir).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
+    skill_dir = ((workspace / args.skill_results_dir).resolve()
+                 if args.skill_results_dir else None)
+    skill_enabled = skill_dir is not None
     pids = [_resolve_paper(x) for x in args.papers]
     started = _now()
     prod_db = ROOT / PROD_DB_REL
@@ -613,10 +648,11 @@ def main() -> int:
         prod_conn.row_factory = sqlite3.Row
         try:
             toolbelt = ToolBelt(out_dir, max_opsin_per_paper=30, opsin_timeout_s=5.0)
-            nav = FakeNavigator()
             paper_metrics: dict[str, Any] = {}
             ledgers: dict[str, Any] = {}; audits: dict[str, Any] = {}; results: dict[str, Any] = {}
             manifests: dict[str, Any] = {}
+            skill_summaries: dict[str, Any] = {}
+            all_pending_tasks: list[dict[str, Any]] = []
             for token, pid in zip(args.papers, pids):
                 t_paper = time.perf_counter()
                 assets, manifest = _load_assets(pid)
@@ -631,17 +667,39 @@ def main() -> int:
                     seed_info = seed_w217_regression(led, prod_rows)
                 if pid == "W4401793206":
                     seed_info = _add_w440_focus_units(led, prod_rows)
+                # P2: build pending tasks/crops for every unresolved PRESENT_NO_CELLS
+                # table.  Offline mode keeps them pending; skill mode consumes
+                # results and attaches entry-only units before diffusion so the
+                # engine never marks a resolved table as blocked.
+                pending_tasks = build_pending_vlm_tasks(led, assets, out_dir)
+                if skill_enabled:
+                    nav = DshSkillNavigator(skill_dir, tasks=pending_tasks)
+                    skill_summary: dict[str, Any] = nav.consume(led, assets)
+                else:
+                    nav = FakeNavigator()
+                    skill_summary = {"schema": "chemex.dsh-skill-intake.v1", "consumed": 0,
+                                     "pending": [t["task_id"] for t in pending_tasks], "rejected": [],
+                                     "skill_fn_calls": 0, "disallowed_fields_removed": [],
+                                     "warnings": [], "per_table": [], "pending_tasks": pending_tasks}
+                skill_summaries[pid] = skill_summary
+                exp_by_id = {e.expectation_id: e for e in led.table_expectations}
+                remaining_tasks = [t for t in pending_tasks
+                                   if (exp_by_id.get(t.get("expectation_id")) is not None
+                                       and exp_by_id[t["expectation_id"]].read_status == "PRESENT_NO_CELLS")]
+                all_pending_tasks.extend(remaining_tasks)
                 ledgers[pid] = led
                 before_metrics = copy.deepcopy(toolbelt.metrics)
                 nav_before = len(getattr(nav, "requests", []) or [])
                 td0 = time.perf_counter()
                 res = run_paper_diffusion(led, assets, toolbelt=toolbelt, navigator=nav,
                                           max_actions_per_unit=args.max_actions_per_unit)
-                # FakeNavigator is shared for the run; report per-paper requests.
+                # Per-paper navigator calls (DshSkillNavigator uses read_table only
+                # for unresolved tables; resolved tables are consumed beforehand).
                 res.navigator_requests = max(0, len(getattr(nav, "requests", []) or []) - nav_before)
                 res.condition_inheritance["seed"] = seed_info
                 results[pid] = res
                 dm = _metrics_delta(before_metrics, toolbelt.metrics)
+                w2029_diag = _annotate_w2029_boundary(led, assets) if pid == "W2029042971" else None
                 bridge = candidate_bridge.write_ledger_candidates(iso_conn, led, ledger_id=led.ledger_id)
                 staging = _stage_isolated_review_view(iso_conn, led, assets, out_dir)
                 audit = ledger_mod.build_ledger_audit(led)
@@ -666,6 +724,26 @@ def main() -> int:
                      "candidate_ids": [x["candidate_id"] for x in bridge["written"]],
                      "ledger_seconds": round(tl, 3), "diffusion_seconds": round(time.perf_counter() - td0, 3),
                      "paper_seconds": round(time.perf_counter() - t_paper, 3), "ledger_path": str(audit_path)}
+                vlm_tables = list(led.metadata.get("vlm_tables") or [])
+                p["skill"] = {
+                    "enabled": skill_enabled,
+                    "consumed": int(skill_summary.get("consumed") or 0),
+                    "pending": list(skill_summary.get("pending") or []),
+                    "rejected": list(skill_summary.get("rejected") or []),
+                    "skill_fn_calls": int(skill_summary.get("skill_fn_calls") or 0),
+                    "disallowed_fields_removed": list(skill_summary.get("disallowed_fields_removed") or []),
+                    "warnings": list(skill_summary.get("warnings") or []),
+                    "per_table": list(skill_summary.get("per_table") or []),
+                }
+                if w2029_diag is not None:
+                    p["honest_negative"] = w2029_diag
+                p["vlm"] = {
+                    "tables": len(vlm_tables),
+                    "units": sum(len(x.get("unit_uids") or []) for x in vlm_tables),
+                    "rows": sum(int(x.get("rows") or 0) for x in vlm_tables),
+                    "footnote_scopes": {str(x.get("table_id")): x.get("footnote_scopes") for x in vlm_tables},
+                    "disallowed_fields_removed": [w for x in vlm_tables for w in (x.get("disallowed_fields_removed") or [])],
+                }
                 if pid == "W2007448868":
                     yields = {}
                     for u in led.units:
@@ -700,6 +778,19 @@ def main() -> int:
     finally:
         iso_conn.close()
 
+    # P2 file-delivery artifacts: unresolved tasks for a DSH vision reader and
+    # the per-paper intake receipt (consumed / pending / rejected / stripped).
+    _write_json(out_dir / "pending_vlm_tasks.json", {
+        "schema": "chemex.pending-vlm-tasks.v1", "generated_at": _now(),
+        "task_count": len(all_pending_tasks), "tasks": all_pending_tasks,
+    })
+    _write_json(out_dir / "vlm_intake.json", {
+        "schema": "chemex.vlm-intake.v1", "generated_at": _now(),
+        "skill_enabled": skill_enabled, "results_dir": str(skill_dir) if skill_dir else None,
+        "pending_task_ids": [t["task_id"] for t in all_pending_tasks],
+        "papers": skill_summaries,
+    })
+
     gates: dict[str, bool] = {}
     try:
         led = ledgers["W2007448868"]; p = paper_metrics["W2007448868"]
@@ -707,28 +798,102 @@ def main() -> int:
         labels = set(p.get("w200_labels") or [])
         exp_y = {"12a": 77.0, "12b": 70.0, "12c": 61.0, "12d": 42.0, "12e": 26.0, "12f": 51.0, "12g": 48.0}
         conds_ok = all((u.slots.get("conditions").value or {}).get("solvent") == "EtOAc" and u.slots["conditions"].state.value == "verified" for u in led.units)
+        bindings = [u.context.get("structure_binding") for u in led.units
+                    if isinstance(u.context.get("structure_binding"), Mapping)]
+        binding_ok = bool(len(bindings) == 7 and all(
+            b.get("crop_path") and b.get("crop_sha256") and b.get("blocker")
+            and not b.get("accepted_smiles")
+            and (out_dir / str(b.get("crop_path"))).is_file()
+            for b in bindings))
+        no_promotion = all(
+            (u.slots.get("product_structure") is not None
+             and u.slots["product_structure"].state == SlotState.MISSING
+             and u.slots["product_structure"].value is None
+             and bool(u.slots["product_structure"].blockers))
+            for u in led.units)
         gates["W200"] = bool(len(led.units) == 7 and labels == set(exp_y) | {x.replace("12", "11") for x in exp_y}
                              and p.get("w200_yields") == exp_y and any(e.intent == "SCOPE_TABLE" and e.read_status == "GRID_PARSED" for e in exps)
                              and int(p.get("navigator_requests") or 0) == 0 and int(p.get("real_vlm_calls") or 0) == 0
-                             and conds_ok and (led.coverage.get("silent_zero") == 0))
-        p["gate_detail"] = f"{len(led.units)} units; yields={p.get('w200_yields')}; cond={led.units[0].slots['conditions'].value if led.units else None}; nav=0"
+                             and conds_ok and (led.coverage.get("silent_zero") == 0)
+                             and binding_ok and no_promotion)
+        p["gate_detail"] = (f"{len(led.units)} units; yields={p.get('w200_yields')}; "
+                            f"cond={led.units[0].slots['conditions'].value if led.units else None}; "
+                            f"bindings={len(bindings)}/7 blockers={[b.get('blocker') for b in bindings]}; "
+                            f"products_missing={sum(1 for u in led.units if u.slots['product_structure'].state == SlotState.MISSING)}/7; nav=0")
     except Exception as exc:
         gates["W200"] = False; paper_metrics.setdefault("W2007448868", {})["gate_detail"] = f"error:{exc}"
     try:
         led = ledgers["W2023729038"]; p = paper_metrics["W2023729038"]
-        gates["W2023"] = bool(len(led.table_expectations) == 2 and all(e.read_status == "PRESENT_NO_CELLS" and e.intent == "SCOPE_TABLE" for e in led.table_expectations)
-                              and p.get("status") == "blocked" and p.get("stop_reason") == "BLOCKED(VLM_UNAVAILABLE)"
-                              and len(p.get("blocked_tables") or []) == 2 and int(p.get("real_vlm_calls") or 0) == 0
-                              and led.coverage.get("silent_zero") == 0)
-        p["gate_detail"] = f"blocked_tables={len(p.get('blocked_tables') or [])}; on_tables={[(e.intent,e.read_status) for e in led.table_expectations]}; fake_nav_requests={p.get('navigator_requests')}"
+        if not skill_enabled:
+            pending_ok = bool(len(all_pending_tasks) == 2 and all(
+                t.get("crop_path") and Path(t["crop_path"]).is_file() and t.get("crop_sha256")
+                for t in all_pending_tasks))
+            gates["W2023"] = bool(len(led.table_expectations) == 2 and all(e.read_status == "PRESENT_NO_CELLS" and e.intent == "SCOPE_TABLE" for e in led.table_expectations)
+                                  and p.get("status") == "blocked" and p.get("stop_reason") == "BLOCKED(VLM_UNAVAILABLE)"
+                                  and len(p.get("blocked_tables") or []) == 2 and int(p.get("real_vlm_calls") or 0) == 0
+                                  and led.coverage.get("silent_zero") == 0
+                                  and pending_ok)
+            p["gate_detail"] = (f"blocked_tables={len(p.get('blocked_tables') or [])}; "
+                                f"on_tables={[(e.intent,e.read_status) for e in led.table_expectations]}; "
+                                f"pending={len(all_pending_tasks)}; fake_nav_requests={p.get('navigator_requests')}")
+        else:
+            vlm_units = [u for u in led.units if (u.context or {}).get("source") == "dsh_skill"]
+            old_units = [u for u in led.units if (u.context or {}).get("source") != "dsh_skill"]
+            vlm_tables = list(led.metadata.get("vlm_tables") or [])
+            exp1 = {"1": 66.0, "2": 63.0, "3": 69.0, "4": 44.0, "5": 61.0, "6": 78.0,
+                    "7": 61.0, "8": 66.0, "9": 61.0, "10": 88.0, "11": 55.0}
+            exp2 = {"1": 63.0, "2": 80.0, "3": 62.0, "4": 72.0, "5": 69.0}
+            def _yields(table_id: str) -> dict[str, float]:
+                return {str(u.context.get("entry")): float((u.slots.get("yield").value or {}).get("value"))
+                        for u in vlm_units if u.context.get("table_id") == table_id
+                        and isinstance(u.slots.get("yield").value, Mapping)}
+            t1 = [u for u in vlm_units if u.context.get("table_id") == "table-001"]
+            t2 = [u for u in vlm_units if u.context.get("table_id") == "table-002"]
+            no_verified_vlm = all(s.state != SlotState.VERIFIED for u in vlm_units for s in u.slots.values())
+            t2_cond_ok = bool(t2 and all(
+                u.slots.get("conditions").state == SlotState.TENTATIVE
+                and (u.slots.get("conditions").value or {}).get("solvent") == "MeOH" for u in t2))
+            t1_cond_ok = bool(t1 and all(u.slots.get("conditions").state == SlotState.MISSING for u in t1))
+            old_ok = bool(len(old_units) == 2 and all(
+                u.status == "converged" and u.slots.get("product_structure").state == SlotState.VERIFIED
+                for u in old_units) and sum(1 for u in old_units for t in u.trace
+                                            if t.get("action") == "VISION_SCHEME") == 2)
+            no_stale_unc = not any(u.get("kind") == "table_present_no_cells" for u in led.uncertainties)
+            gates["W2023"] = bool(
+                len(led.table_expectations) == 2
+                and all(e.read_status == "VLM_PARSED" and getattr(e, "read_via", None) == "dsh_skill" for e in led.table_expectations)
+                and all(e.intent == "SCOPE_TABLE" for e in led.table_expectations)
+                and len(vlm_tables) == 2 and p.get("vlm", {}).get("units") == 16 and len(vlm_units) == 16
+                and len(led.units) == 18 and old_ok
+                and p.get("status") == "partial" and not (p.get("blocked_tables") or [])
+                and _yields("table-001") == exp1 and _yields("table-002") == exp2
+                and no_verified_vlm and t2_cond_ok and t1_cond_ok
+                and led.coverage.get("tables_by_status") == {"VLM_PARSED": 2}
+                and led.coverage.get("unknown_expected_tables") == 0 and no_stale_unc
+                and int(skill_summaries.get("W2023729038", {}).get("consumed") or 0) == 2
+                and len(all_pending_tasks) == 0
+                and led.coverage.get("silent_zero") == 0
+                and int(p.get("real_vlm_calls") or 0) == 0
+                and int(p.get("skill", {}).get("skill_fn_calls") or 0) == 0
+                and len(p.get("skill", {}).get("disallowed_fields_removed") or []) == 0)
+            p["gate_detail"] = (f"VLM_PARSED=2; vlm_units={len(vlm_units)} total_units={len(led.units)}; "
+                                f"old_units_ok={old_ok}; paper={p.get('status')}; pending={len(all_pending_tasks)}; "
+                                f"yields_ok={_yields('table-001') == exp1 and _yields('table-002') == exp2}; "
+                                f"no_verified_vlm={no_verified_vlm}; t1_missing={t1_cond_ok}; t2_MeOH_tentative={t2_cond_ok}; "
+                                f"old_scheme_views=2; old_scheme_mcs=2")
     except Exception as exc:
         gates["W2023"] = False; paper_metrics.setdefault("W2023729038", {})["gate_detail"] = f"error:{exc}"
     try:
         led = ledgers["W2029042971"]; p = paper_metrics["W2029042971"]
+        hn = p.get("honest_negative") or {}
         gates["W2029"] = bool(len(led.table_expectations) == 0 and led.coverage.get("no_table_expected") is True
                               and led.coverage.get("table_presence") == "NO_TABLE_EXPECTED"
-                              and not (p.get("blocked_tables") or []) and int(p.get("navigator_requests") or 0) == 0)
-        p["gate_detail"] = f"table_presence={led.coverage.get('table_presence')}; table_exp=0; nav=0"
+                              and not (p.get("blocked_tables") or []) and int(p.get("navigator_requests") or 0) == 0
+                              and hn.get("codes") == ["SI_TEXT_UNAVAILABLE", "MULTI_PRODUCT_SCHEME_UNBOUND"]
+                              and int(hn.get("si_hrms_actions") or 0) == 0 and int(hn.get("si_text_blocks") or 0) == 0)
+        p["gate_detail"] = (f"table_presence={led.coverage.get('table_presence')}; table_exp=0; nav=0; "
+                            f"codes={hn.get('codes')}; si_text_blocks={hn.get('si_text_blocks')}; "
+                            f"si_hrms_actions={hn.get('si_hrms_actions')}; multi_product_units={len(hn.get('multi_product_scheme_units') or [])}")
     except Exception as exc:
         gates["W2029"] = False; paper_metrics.setdefault("W2029042971", {})["gate_detail"] = f"error:{exc}"
     try:
@@ -794,6 +959,13 @@ def main() -> int:
         "staged_evidence": sum(int((p.get("staging") or {}).get("evidence") or 0) for p in paper_metrics.values()),
         "staged_documents": sum(int((p.get("staging") or {}).get("documents") or 0) for p in paper_metrics.values()),
         "candidate_count": after_candidates,
+        "skill_results_consumed": sum(int((p.get("skill") or {}).get("consumed") or 0) for p in paper_metrics.values()),
+        "skill_fn_calls": sum(int((p.get("skill") or {}).get("skill_fn_calls") or 0) for p in paper_metrics.values()),
+        "skill_pending_tasks": len(all_pending_tasks),
+        "vlm_tables": sum(int((p.get("vlm") or {}).get("tables") or 0) for p in paper_metrics.values()),
+        "vlm_units": sum(int((p.get("vlm") or {}).get("units") or 0) for p in paper_metrics.values()),
+        "vlm_rows": sum(int((p.get("vlm") or {}).get("rows") or 0) for p in paper_metrics.values()),
+        "disallowed_fields_removed": sum(len((p.get("skill") or {}).get("disallowed_fields_removed") or []) for p in paper_metrics.values()),
     }
     sha_after, hc_after, n_rxn_after = _production_sha(prod_db)
     production = {"path": str(prod_db), "sha256_before": sha_before, "sha256_after": sha_after,
@@ -813,6 +985,9 @@ def main() -> int:
                    "opsin_calls": totals["opsin_calls"], "opsin_cache_hits": totals["opsin_cache_hits"],
                    "opsin_timeouts": totals["opsin_timeouts"],
                    "silent_zero": totals["silent_zero"], "candidate_count": after_candidates,
+                   "skill_results_consumed": totals["skill_results_consumed"],
+                   "skill_pending_tasks": totals["skill_pending_tasks"],
+                   "vlm_units": totals["vlm_units"],
                    "candidate_ids_sha256": candidate_ids_hash}
     runs.append(run_summary)
     first = runs[0] if runs else None
@@ -836,10 +1011,20 @@ def main() -> int:
                          "candidate_ids_sha256": candidate_ids_hash, "second_run_verified": cache_rerun},
                "runs": runs, "w217_parity": paper_metrics.get("W2176528826", {}).get("w217_parity"),
                "w440_full_hrms": paper_metrics.get("W4401793206", {}).get("w440_full_hrms"),
+               "skill": {"enabled": skill_enabled,
+                         "results_dir": str(skill_dir) if skill_dir else None,
+                         "run_consumed": totals["skill_results_consumed"],
+                         "skill_fn_calls": totals["skill_fn_calls"],
+                         "pending_task_count": len(all_pending_tasks),
+                         "pending_task_ids": [t["task_id"] for t in all_pending_tasks],
+                         "pending_file": str(out_dir / "pending_vlm_tasks.json"),
+                         "intake_file": str(out_dir / "vlm_intake.json"),
+                         "papers": skill_summaries},
                "input_manifest": manifests,
                "outputs": {"ledger_audit": str(out_dir / "ledger_audit.json"), "pilot_report": str(out_dir / "pilot_report.md"),
                            "agent_metrics": str(out_dir / "agent_metrics.json"), "isolated_db": str(iso_db),
-                           "ledgers_dir": str(out_dir / "ledgers")}}
+                           "ledgers_dir": str(out_dir / "ledgers"), "pending_vlm_tasks": str(out_dir / "pending_vlm_tasks.json"),
+                           "vlm_intake": str(out_dir / "vlm_intake.json")}}
     _write_json(out_dir / "ledger_audit.json", _make_ledger_audit_all(audits))
     _write_json(out_dir / "agent_metrics.json", metrics)
     _write_report(out_dir / "pilot_report.md", metrics, _make_ledger_audit_all(audits))

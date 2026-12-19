@@ -185,6 +185,11 @@ class TableExpectation:
     reason_codes: list[str] = field(default_factory=list)
     evidence: list[EvidenceRef] = field(default_factory=list)
     footnote_refs: list[dict[str, Any]] = field(default_factory=list)
+    # P1.5/P2: table geometry for deterministic VLM task/crop construction;
+    # read_via/skill_task_id distinguish DSH Skill transcription from Docling.
+    bbox_pdf_points: list[float] | None = None
+    read_via: str | None = None
+    skill_task_id: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return to_jsonable(self)

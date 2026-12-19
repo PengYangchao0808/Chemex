@@ -21,7 +21,7 @@ import tempfile
 import time
 
 from .state import EvidenceRef, canonical_json, to_jsonable, utc_now
-from .. import auto_extract, cross_doc, hrms
+from .. import auto_extract, cache, cross_doc, hrms, table_conditions as tc
 from .. import vision_molparser as vm
 
 
@@ -133,6 +133,108 @@ def _image_path(scheme: Mapping[str, Any], doc_dir: str | Path) -> Path:
     return p if p.is_absolute() else (Path(doc_dir) / raw)
 
 
+def _same_index(a: Any, b: Any) -> bool:
+    try:
+        return int(a) == int(b)
+    except Exception:
+        return str(a) == str(b)
+
+
+def _product_structure_missing(unit: Any) -> bool:
+    """True when PRODUCT_STRUCTURE is absent or unset (MISSING/TENTATIVE + falsy value)."""
+    slots = getattr(unit, "slots", None) or {}
+    slot = slots.get("product_structure") if isinstance(slots, Mapping) else None
+    if slot is None:
+        return True
+    if isinstance(slot, Mapping):
+        state, value = slot.get("state"), slot.get("value")
+    else:
+        state, value = getattr(slot, "state", None), getattr(slot, "value", None)
+    state = getattr(state, "value", state)
+    return str(state) in {"missing", "tentative"} and not value
+
+
+def annotate_table_structure_eligibility(ledger: Any) -> int:
+    """P1.5 family gate: flag units of a scope_table family that all lack product_structure.
+
+    Eligibility is family-wide: kind=scope_table, all units missing PRODUCT_STRUCTURE,
+    at least one label, and neither family nor unit sourced from dsh_skill.  Marking
+    only eligible units keeps explicit flags untouched.  Returns the eligible unit count.
+    """
+    families = {getattr(f, "family_uid", None): f for f in (getattr(ledger, "families", None) or [])}
+    by_family: dict[Any, list[Any]] = {}
+    for unit in getattr(ledger, "units", None) or []:
+        by_family.setdefault(getattr(unit, "family_uid", None), []).append(unit)
+    eligible = 0
+    for fid, units in by_family.items():
+        fam = families.get(fid)
+        if fam is None or getattr(fam, "kind", None) != "scope_table" or not units:
+            continue
+        shared = getattr(fam, "shared_context", None) or {}
+        if str(shared.get("source") or "").casefold() == "dsh_skill":
+            continue
+        if any(str((getattr(u, "context", None) or {}).get("source") or "").casefold() == "dsh_skill"
+               for u in units):
+            continue
+        if not any(getattr(u, "labels", None) for u in units):
+            continue
+        if not all(_product_structure_missing(u) for u in units):
+            continue
+        for u in units:
+            u.context["structure_binding_eligible"] = True
+        eligible += len(units)
+    return eligible
+
+
+_ESMI_ABBREVIATION_RE = re.compile(r"(?:^|[^A-Za-z0-9])(\d+)\s*:\s*([A-Za-z][A-Za-z0-9]*)")
+
+
+def _trim_table_object(obj: Any, index: int) -> dict[str, Any]:
+    """Small, JSON-safe raw OCSR record for structure_binding diagnostics."""
+    if not isinstance(obj, Mapping):
+        return {"object_index": index, "smiles": None, "esmiles": "", "esmi": "",
+                "confidence": None, "bbox_pdf_points": None, "role_hint": None}
+    raw = obj.get("raw") if isinstance(obj.get("raw"), Mapping) else {}
+    esmiles = obj.get("esmiles") or obj.get("esmi") or raw.get("esmiles") or raw.get("esmi") or ""
+    esmi = obj.get("esmi") or raw.get("esmi") or esmiles
+    bbox = obj.get("bbox_pdf_points")
+    return {"object_index": obj.get("object_index", index), "smiles": obj.get("smiles"),
+            "esmiles": str(esmiles or ""), "esmi": str(esmi or ""),
+            "confidence": obj.get("confidence"),
+            "bbox_pdf_points": list(bbox) if isinstance(bbox, (list, tuple)) else bbox,
+            "role_hint": obj.get("role_hint")}
+
+
+def _first_esmi_abbreviation(obj: Mapping[str, Any]) -> str | None:
+    raw = obj.get("raw") if isinstance(obj.get("raw"), Mapping) else {}
+    for text in (obj.get("esmiles"), obj.get("esmi"), raw.get("esmiles"), raw.get("esmi")):
+        m = _ESMI_ABBREVIATION_RE.search(str(text or ""))
+        if m:
+            return m.group(2)
+    return None
+
+
+def _classify_table_ocsr(objects: list[Any]) -> str:
+    """Strict no-promotion blocker for one table-cell OCSR result."""
+    if not objects:
+        return "NO_MOLECULE_DETECTED"
+    if len(objects) > 1:
+        return "MULTIPLE_OBJECTS"
+    obj = objects[0] if isinstance(objects[0], Mapping) else {}
+    smi = str(obj.get("smiles") or "").strip()
+    try:
+        from rdkit import Chem
+        mol = Chem.MolFromSmiles(smi) if smi else None
+    except Exception:
+        mol = None
+    if mol is None:
+        return "OCSR_INVALID_SMILES"
+    if any(int(a.GetAtomicNum()) == 0 for a in mol.GetAtoms()):
+        label = _first_esmi_abbreviation(obj)
+        return f"UNRESOLVED_ABBREVIATION:{label}" if label else "UNRESOLVED_DUMMY_ATOM"
+    return "OCSR_UNVERIFIED_NO_INDEPENDENT_CHECK"
+
+
 class ToolBelt:
     """Instance-scoped deterministic operators with a persistent local cache."""
 
@@ -211,6 +313,89 @@ class ToolBelt:
             self.metrics["vision_errors"] += 1
             return ToolOutcome(action, ToolStatus.ERROR.value, error=f"{type(exc).__name__}: {exc}",
                                elapsed_ms=(time.perf_counter() - t0) * 1000)
+
+    # ------------------------------------------------------------------
+    # P1.5 table-cell structure diagnostic binding (strict no-promotion)
+    # ------------------------------------------------------------------
+    def bind_table_structure(self, unit: Any, asset: Mapping[str, Any] | None) -> ToolOutcome:
+        """Crop a product table cell, reuse vision_scheme, classify raw OCSR strictly."""
+        t0 = time.perf_counter()
+        asset = asset or {}
+        ctx = getattr(unit, "context", None) or {}
+        table_id = ctx.get("table_id")
+        row_index = ctx.get("row_index")
+        doc_id = ctx.get("doc_id") or asset.get("doc_id") or ""
+        payload: dict[str, Any] = {
+            "action": "bind_table_structure", "paper_id": getattr(unit, "paper_id", None),
+            "doc_id": doc_id, "table_id": table_id, "page": None, "row_index": row_index,
+            "column": None, "product_label": ctx.get("product_label"),
+            "cell_bbox_pdf_points": None, "crop_path": None, "crop_path_abs": None,
+            "crop_sha256": None, "objects": [], "accepted_smiles": None,
+            "blocker": None, "blockers": [], "warnings": [],
+        }
+
+        def fail(status: str, code: str, *, warnings: list[str] | None = None,
+                 cache_hit: bool = False, cache_key: str | None = None) -> ToolOutcome:
+            payload["blocker"] = code
+            payload["blockers"] = [code]
+            payload["warnings"] = list(warnings or [])
+            return ToolOutcome("bind_table_structure", status, payload=payload, error=code,
+                               warnings=list(warnings or []),
+                               elapsed_ms=(time.perf_counter() - t0) * 1000,
+                               cache_hit=bool(cache_hit), cache_key=cache_key)
+
+        table = next((t for t in (asset.get("tables") or [])
+                      if str(t.get("table_id")) == str(table_id)), None)
+        if table is None:
+            return fail(ToolStatus.NOT_FOUND.value, "TABLE_NOT_FOUND")
+        payload["page"] = table.get("page")
+        col = tc.classify_table(table)["columns"].get("product")
+        if col is None:
+            return fail(ToolStatus.NOT_FOUND.value, "NO_PRODUCT_COLUMN")
+        payload["column"] = col
+        cell = next((c for c in (table.get("cells") or [])
+                     if _same_index(c.get("row"), row_index) and _same_index(c.get("col"), col)
+                     and c.get("bbox_pdf_points")), None)
+        if cell is None:
+            return fail(ToolStatus.NOT_FOUND.value, "NO_PRODUCT_CELL_BBOX")
+        bbox = list(cell["bbox_pdf_points"])
+        payload["cell_bbox_pdf_points"] = bbox
+        crop_abs = (self.out_dir / "table_crops" / str(getattr(unit, "paper_id", ""))
+                    / f"{doc_id}__{table_id}__r{row_index}_c{col}.png").resolve()
+        payload["crop_path_abs"] = str(crop_abs)
+        payload["crop_path"] = crop_abs.relative_to(self.out_dir).as_posix()
+        try:
+            pdf = asset.get("_pdf_path") or asset.get("source_pdf")
+            if not pdf:
+                raise FileNotFoundError("no pdf path on asset")
+            cache.crop_region(pdf, table.get("page"), bbox, crop_abs, padding=1.5, zoom=3.0)
+            payload["crop_sha256"] = _sha256_file(crop_abs)
+        except Exception as exc:
+            return fail(ToolStatus.INVALID.value, "CROP_FAILED",
+                        warnings=[f"CROP_FAILED:{type(exc).__name__}: {exc}"])
+        scheme = {"scheme_id": f"table:{table_id}:r{row_index}:c{col}", "page": table.get("page"),
+                  "image_path": str(crop_abs), "bbox_pdf_points": bbox}
+        outcome = self.vision_scheme(scheme, asset.get("_doc_dir") or str(self.out_dir),
+                                     asset.get("pages") or [])
+        warnings = list(outcome.warnings or [])
+        if not outcome.ok:
+            code = f"VISION_{outcome.status}:{outcome.error or ''}"
+            status = (ToolStatus.UNAVAILABLE.value if outcome.status == ToolStatus.UNAVAILABLE.value
+                      else ToolStatus.INVALID.value)
+            return fail(status, code, warnings=warnings, cache_hit=outcome.cache_hit,
+                        cache_key=outcome.cache_key)
+        body = outcome.payload if isinstance(outcome.payload, Mapping) else {}
+        raw_objects = list(body.get("objects") or [])
+        payload["objects"] = [_trim_table_object(o, i) for i, o in enumerate(raw_objects)]
+        payload["accepted_smiles"] = None  # strict no-promotion: no independent check yet
+        blocker = _classify_table_ocsr(raw_objects)
+        payload["blocker"] = blocker
+        payload["blockers"] = [blocker]
+        payload["warnings"] = warnings
+        status = ToolStatus.OK.value if payload["accepted_smiles"] else ToolStatus.INVALID.value
+        return ToolOutcome("bind_table_structure", status, payload=payload, error=blocker,
+                           warnings=warnings, elapsed_ms=(time.perf_counter() - t0) * 1000,
+                           cache_hit=bool(outcome.cache_hit), cache_key=outcome.cache_key)
 
     # ------------------------------------------------------------------
     # OPSIN (delegates to the module-level one-name cache)
@@ -486,4 +671,5 @@ def si_slice_with_gp(si_assets: list[dict[str, Any]], label: str, *,
                        elapsed_ms=max(elapsed_ms, (time.perf_counter() - t0) * 1000))
 
 
-__all__ = ["ToolStatus", "ToolOutcome", "ToolCache", "ToolBelt", "opsin_single_cached", "si_slice_with_gp"]
+__all__ = ["ToolStatus", "ToolOutcome", "ToolCache", "ToolBelt", "annotate_table_structure_eligibility",
+           "opsin_single_cached", "si_slice_with_gp"]

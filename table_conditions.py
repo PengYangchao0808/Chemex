@@ -33,6 +33,7 @@ class TableReadStatus(str, Enum):
     """Typed outcome of reading a table grid (never an ambiguous empty list)."""
 
     GRID_PARSED = "GRID_PARSED"
+    VLM_PARSED = "VLM_PARSED"
     PRESENT_NO_CELLS = "PRESENT_NO_CELLS"
     NOT_APPLICABLE = "NOT_APPLICABLE"
     NO_TABLE_EXPECTED = "NO_TABLE_EXPECTED"
@@ -171,6 +172,25 @@ def _number(value: Any) -> float | None:
     if not m: return None
     try: return float(m.group(0))
     except ValueError: return None
+
+
+_YIELD_PERCENT_RE = re.compile(r"\s*%\s*$")
+
+
+def parse_yield_text(raw: Any) -> tuple[float | None, str | None]:
+    """Parse a transcribed yield cell without requiring a percent sign.
+
+    Qualifiers (``>``, ``~`` etc.) and a trailing percent sign are ignored;
+    the original whitespace-normalised text is returned for audit.  Empty
+    input is ``(None, None)`` and unparsable text keeps its raw string with a
+    ``None`` value so callers can emit a warning instead of guessing.
+    """
+    text = _text(raw)
+    if not text and isinstance(raw, (int, float)) and not isinstance(raw, bool):
+        text = str(raw)  # _text() drops numeric 0 via `value or ""`
+    if not text:
+        return None, None
+    return _number(_YIELD_PERCENT_RE.sub("", text)), text
 
 
 def _clean_label(value: Any) -> str:

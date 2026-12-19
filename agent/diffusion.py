@@ -22,7 +22,7 @@ from .state import (
     EvidenceRef, Hypothesis, ReactionFamily, ReactionUnit, SlotName, SlotState,
     canonical_json, digest_of, make_unit_uid, to_jsonable, utc_now,
 )
-from .tools import ToolBelt, ToolOutcome, ToolStatus
+from .tools import ToolBelt, ToolOutcome, ToolStatus, annotate_table_structure_eligibility
 from .. import auto_extract, conditions, cross_doc
 
 
@@ -84,12 +84,20 @@ def footnote_safety_check(unit: ReactionUnit, family: ReactionFamily | None) -> 
     characterisation guard.  Raw-parser vs guarded results are compared so that
     an m.p./NMR-derived pseudo negative temperature or time is recorded as
     blocked rather than inherited as a condition.
+
+    Merge semantics: header-level (table default) footnotes are applied first;
+    row-marked footnotes (scope="row", e.g. a single-entry exception) are
+    applied afterwards and therefore override the header default for fields
+    they define.  Legacy refs without a scope keep their original order.
     """
     refs = list(unit.footnote_refs or (family.footnotes if family is not None else []) or [])
     out = {"checked": 0, "accepted": [], "rejected": [], "blocked_characterisation_artefacts": 0,
-           "guard_applied": True, "conditions": {}, "evidence": []}
+           "guard_applied": True, "conditions": {}, "evidence": [],
+           "merge_policy": "header_default_then_row_specific", "merge_order": []}
+    def _scope_rank(ref: Mapping[str, Any]) -> int:
+        return 1 if isinstance(ref, Mapping) and str(ref.get("scope") or "").strip().lower() in {"row", "row_specific", "entry"} else 0
     merged: dict[str, Any] = {}
-    for ref in refs:
+    for ref in sorted(refs, key=_scope_rank):
         if not isinstance(ref, Mapping):
             continue
         text = str(ref.get("text") or ref.get("raw_text") or ref.get("footnote") or "").strip()
@@ -112,13 +120,14 @@ def footnote_safety_check(unit: ReactionUnit, family: ReactionFamily | None) -> 
         cleaned = _clean_conditions(guarded)
         if cleaned:
             merged.update(cleaned)
-            out["accepted"].append({"marker": ref.get("marker"), "text": text[:500],
+            out["merge_order"].append({"marker": ref.get("marker"), "scope": ref.get("scope") or "default"})
+            out["accepted"].append({"marker": ref.get("marker"), "scope": ref.get("scope") or "default", "text": text[:500],
                                     "conditions": cleaned,
                                     "evidence": ref.get("evidence") if isinstance(ref.get("evidence"), Mapping) else None})
             if isinstance(ref.get("evidence"), Mapping):
                 out["evidence"].append(dict(ref["evidence"]))
         else:
-            out["rejected"].append({"marker": ref.get("marker"), "text": text[:300],
+            out["rejected"].append({"marker": ref.get("marker"), "scope": ref.get("scope") or "default", "text": text[:300],
                                     "reason": "characterisation_guard" if is_char else "no_condition_tokens",
                                     "raw": raw})
     out["conditions"] = merged
@@ -189,7 +198,9 @@ def resolve_condition_inheritance(unit: ReactionUnit, family: ReactionFamily | N
     slot = unit.ensure_slot(SlotName.CONDITIONS)
     if resolved:
         slot.value = dict(resolved)
-        slot.state = SlotState.VERIFIED
+        # VLM-transcribed values must stay TENTATIVE even after footnote
+        # inheritance; non-VLM units keep the historical VERIFIED behaviour.
+        slot.state = SlotState.TENTATIVE if ctx.get("value_state_cap") == "tentative" else SlotState.VERIFIED
         slot.evidence_ids = sorted(used_ids)
         slot.blockers = []
         slot.updated_by = "condition_inheritance"
@@ -388,6 +399,55 @@ class DiffusionEngine:
             return out, {"reactants": len(rv), "products": len(pv), "mcs_ok": analysis.get("ok"),
                          "mapping_source": analysis.get("mapping_source")}, None
 
+        if action.kind == "VISION_TABLE_STRUCT":
+            doc_id = ctx.get("doc_id") or (self.families.get(unit.family_uid).doc_id
+                                            if self.families.get(unit.family_uid) else None)
+            asset = self.assets_by_doc.get(str(doc_id)) or {}
+            outcome = self.tools.bind_table_structure(unit, asset)
+            payload = dict(outcome.payload or {})
+            ctx["structure_binding"] = payload
+            raw_objs = list(payload.get("objects") or [])
+            quote = ""
+            if raw_objs and isinstance(raw_objs[0], Mapping):
+                quote = str(raw_objs[0].get("smiles") or raw_objs[0].get("esmiles") or "")
+            quote = (quote or str(payload.get("blocker") or "table_cell_ocsr"))[:500]
+            ev = EvidenceRef(doc_id=str(doc_id), page=payload.get("page") or ctx.get("page"),
+                             bbox_pdf_points=payload.get("cell_bbox_pdf_points"),
+                             quote=quote, table_id=payload.get("table_id") or ctx.get("table_id"),
+                             field_path="product_structure", source="table_cell_ocsr")
+            eid = _add_evidence(unit, ev)
+            slot = unit.ensure_slot(SlotName.PRODUCT_STRUCTURE, required=True)
+            slot.required = True
+            blockers = list(payload.get("blockers") or [])
+            if payload.get("blocker") and payload["blocker"] not in blockers:
+                blockers.insert(0, str(payload["blocker"]))
+            smi = payload.get("accepted_smiles")
+            if smi:
+                ok_smi, canonical, _formula = _valid_rdkit_smiles(str(smi))
+                if ok_smi and canonical:
+                    unit.set_slot(SlotName.PRODUCT_STRUCTURE, [canonical], state=SlotState.TENTATIVE,
+                                  required=True, evidence_ids=[eid] if eid else [],
+                                  updated_by="VISION_TABLE_STRUCT", blockers=[])
+                    slot = unit.slots[SlotName.PRODUCT_STRUCTURE.value]
+                else:
+                    blockers.append("OCSR_INVALID_SMILES")
+            if not smi or blockers:
+                # Strict no-promotion: keep the value/state MISSING and record
+                # the exact blocker on the slot so it is visible in diffs/audit.
+                slot.value = None
+                slot.state = SlotState.MISSING
+                slot.required = True
+                slot.blockers = list(dict.fromkeys(blockers or ["OCSR_UNVERIFIED_NO_INDEPENDENT_CHECK"]))
+                slot.evidence_ids = sorted(set(list(slot.evidence_ids or []) + ([eid] if eid else [])))
+                slot.updated_by = "VISION_TABLE_STRUCT"
+            ctx.setdefault("warnings", [])
+            for w in payload.get("warnings") or []:
+                if str(w) not in ctx["warnings"]:
+                    ctx["warnings"].append(str(w))
+            return outcome, {"product_label": payload.get("product_label"),
+                             "blocker": slot.blockers[0] if slot.blockers else None,
+                             "objects": len(raw_objs), "cache_hit": outcome.cache_hit}, None
+
         if action.kind == "SI_SLICE":
             label = str(action.args.get("labels", [unit.labels[0] if unit.labels else ""])[0])
             out = self.tools.si_slice_with_gp(label, si_assets=self.si_assets, cross_doc_map=self.cmap,
@@ -566,6 +626,8 @@ class DiffusionEngine:
 
     def run(self) -> PaperDiffusionResult:
         result = PaperDiffusionResult(self.ledger.paper_id, "partial", None, units_total=len(self.ledger.units))
+        # Family-level eligibility must be decided before per-unit planning.
+        annotate_table_structure_eligibility(self.ledger)
         self._handle_blocked_tables(result)
         for u in self.ledger.units:
             self._prepare_unit(u)

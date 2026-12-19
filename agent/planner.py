@@ -12,6 +12,7 @@ from .state import ReactionUnit, SlotName, SlotState, canonical_json
 ACTION_ORDER = (
     "RESOLVE_ANCHOR_OR_ROLE",
     "VISION_SCHEME",
+    "VISION_TABLE_STRUCT",
     "MCS_ANALYZE",
     "MARKUSH_EXPAND",
     "SI_SLICE",
@@ -61,6 +62,11 @@ def plan_actions(unit: ReactionUnit) -> list[PlannedAction]:
     if has_scheme and missing_struct and "VISION_SCHEME" not in tried:
         acts.append(PlannedAction("VISION_SCHEME", SlotName.PRODUCT_STRUCTURE.value,
                                   {"scheme_id": ctx.get("scheme_id")}, "product_structure_missing"))
+    if (missing_struct and ctx.get("structure_binding_eligible") and labels
+            and not has_scheme and "VISION_TABLE_STRUCT" not in tried):
+        acts.append(PlannedAction("VISION_TABLE_STRUCT", SlotName.PRODUCT_STRUCTURE.value,
+                                  {"table_id": ctx.get("table_id"), "row_index": ctx.get("row_index")},
+                                  "table_cell_product_structure_missing"))
     if has_scheme and ctx.get("_molparser_objects") and ctx.get("_mcs_needed") and "MCS_ANALYZE" not in tried:
         acts.append(PlannedAction("MCS_ANALYZE", SlotName.ROLE.value, {"scheme_id": ctx.get("scheme_id")},
                                   "role_and_mcs_not_checked"))
