@@ -17,6 +17,7 @@ from chemex.util import sha256_file
 W200_12B_RAW = "*C(*)C1=NOC(C)(C(=O)OC)C1"
 W200_12B_EXPANDED = "COC(=O)C1(C)CC(C(n2nnc3ccccc32)n2nnc3ccccc32)=NO1"
 W440_3OI = "CC1=C(C(=O)N2CCOC2=O)[C@@H](CC(C)(C)C)N(Cc2ccccc2)O1"
+W2023_T1_01 = "CC(C)(C)[Si](C)(C)OCCC1=NO[C@H]2[C@@H](O)CC[C@@H]12"
 
 
 def _run(capsys, *argv):
@@ -25,6 +26,12 @@ def _run(capsys, *argv):
     lines = [ln for ln in captured.out.splitlines() if ln.strip()]
     assert len(lines) == 1, f"stdout must be one JSON object, got: {captured.out!r}"
     return rc, json.loads(lines[0])
+
+
+def _write_json(tmp_path, name, payload):
+    path = tmp_path / name
+    path.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+    return path
 
 
 def test_verify_chem_expands_w200_bt_dummies_and_rejects_bad_smiles(capsys):
@@ -72,8 +79,10 @@ def test_check_hrms_w440_3oi_formula_conflict_and_tolerance(capsys):
                    "--observed-formula", "C22H27O4N2")
     assert rc == 0 and out["status"] == "MISMATCH"
     assert out["calc_formula"] == "C20H27N2O4" and out["formula_match"] is False and out["formula_relation"] == "mismatch"
-    assert out["mass_match"] is True and abs(out["delta_ppm"] - (-1.900)) < 0.05
-    assert abs(out["calc_mz"] - 359.197082) < 1e-5 and abs(out["delta_da"] - (-0.000682)) < 1e-6
+    assert out["mass_match"] is True and abs(out["delta_ppm"] - (-0.372)) < 0.05
+    assert out["charge"] == 1 and out["electron_correction"] is True
+    assert abs(out["calc_mz"] - 359.196534) < 1e-5 and abs(out["delta_da"] - (-0.000134)) < 1e-6
+    assert abs(out["calc_mz_uncorrected"] - 359.197082) < 1e-5
 
     # Same candidate, correct reported formula => MATCH; omitting the formula is mass-only.
     rc, good = _run(capsys, "check-hrms", "--smiles", W440_3OI, "--observed-mz", "359.1964",
@@ -93,6 +102,68 @@ def test_check_hrms_w440_3oi_formula_conflict_and_tolerance(capsys):
     rc, ionic = _run(capsys, "check-hrms", "--smiles", W200_12B_EXPANDED, "--observed-mz", "392.1471",
                      "--adduct", "[M+H]+", "--observed-formula", "C19H18N7O3")
     assert rc == 0 and ionic["status"] == "MATCH" and ionic["formula_relation"] == "ion"
+
+
+def test_check_hrms_w2023_electron_correction_and_legacy_switch(capsys):
+    # W2023 T1-01: SI prints Na+ calcd 308.1652 / found 308.1640; subtracting one electron mass fixes the false -5.807 ppm.
+    argv = ["check-hrms", "--smiles", W2023_T1_01, "--observed-mz", "308.1640", "--adduct", "[M+Na]+",
+            "--observed-formula", "C14H27NO3SiNa"]
+    rc, out = _run(capsys, *argv)
+    assert rc == 0 and out["status"] == "MATCH" and out["formula_match"] is True and out["mass_match"] is True
+    assert out["charge"] == 1 and out["electron_correction"] is True
+    assert abs(out["calc_mz"] - 308.165241) < 1e-5
+    assert abs(out["calc_mz_uncorrected"] - 308.16579) < 1e-5
+    assert abs(out["delta_ppm"] - (-4.027)) < 0.05 and abs(out["delta_da"] - (-0.001241)) < 1e-6
+
+    rc, legacy = _run(capsys, *argv, "--no-electron-correction")
+    assert rc == 0 and legacy["status"] == "MISMATCH" and legacy["electron_correction"] is False
+    assert legacy["charge"] == 1 and abs(legacy["calc_mz"] - 308.16579) < 1e-5
+    assert abs(legacy["delta_ppm"] - (-5.807)) < 0.05 and abs(legacy["delta_da"] - (-0.00179)) < 1e-6
+    assert legacy["calc_mz"] == legacy["calc_mz_uncorrected"]
+
+
+def test_batch_verify_and_hrms_isolate_failures(capsys, tmp_path):
+    verify_file = _write_json(tmp_path, "verify.json", {"items": [
+        {"id": "bt", "smiles": W200_12B_RAW, "abbrev": ["Bt=*n1nnc2ccccc12"]},
+        {"id": "bad", "smiles": "not_a_smiles"},
+        {"id": "balanced", "smiles": "C1COC1", "reactants": ["C=C", "C=O"]},
+        "not-an-object",
+    ]})
+    rc, out = _run(capsys, "verify-chem", "--batch", verify_file)
+    assert rc == 0 and out["batch"] is True and (out["total"], out["succeeded"], out["failed"]) == (4, 2, 2)
+    assert [r["index"] for r in out["results"]] == [0, 1, 2, 3]
+    assert out["results"][0]["id"] == "bt" and out["results"][0]["ok"] is True
+    assert out["results"][0]["data"]["canonical_smiles"] == W200_12B_EXPANDED and out["results"][0]["data"]["abbreviations_applied"] == 2
+    assert out["results"][1]["ok"] is False and out["results"][1]["error_code"] == "INVALID_SMILES"
+    assert out["results"][2]["ok"] is True and out["results"][2]["data"]["atoms_balanced"] is True
+    assert out["results"][2]["data"]["reactant_check"]["reactant_smiles"] == ["C=C", "C=O"]
+    assert out["results"][3]["ok"] is False and out["results"][3]["error_code"] == "INVALID_BATCH_ITEM"
+    rc, missing = _run(capsys, "verify-chem", "--batch", tmp_path / "missing.json")
+    assert rc == 1 and missing["error_code"] == "BATCH_NOT_FOUND"
+    bad_json = tmp_path / "bad.json"; bad_json.write_text("{not json", encoding="utf-8")
+    rc, malformed = _run(capsys, "verify-chem", "--batch", bad_json)
+    assert rc == 1 and malformed["error_code"] == "INVALID_BATCH_JSON"
+
+    hrms_file = _write_json(tmp_path, "hrms.json", [
+        {"id": "t1-01", "smiles": W2023_T1_01, "observed_mz": 308.1640, "adduct": "[M+Na]+", "observed_formula": "C14H27NO3SiNa"},
+        {"id": "w440", "smiles": W440_3OI, "observed_mz": 359.1964, "adduct": "[M+H]+", "observed_formula": "C22H27O4N2"},
+        {"id": "bad_mz", "smiles": "CCO", "observed_mz": 0},
+        {"id": "bad_smiles", "smiles": "not_a_smiles", "observed_mz": 46.0419},
+        {"id": "blank_adduct", "smiles": "CCO", "observed_mz": 47.0491, "adduct": ""},
+    ])
+    rc, batch = _run(capsys, "check-hrms", "--batch", hrms_file)
+    assert rc == 0 and batch["batch"] is True and (batch["total"], batch["succeeded"], batch["failed"]) == (5, 2, 3)
+    t1, w440, bad_mz, bad_smiles, blank_adduct = batch["results"]
+    assert t1["ok"] and t1["data"]["status"] == "MATCH" and t1["data"]["charge"] == 1 and t1["data"]["electron_correction"] is True
+    assert abs(t1["data"]["calc_mz"] - 308.165241) < 1e-5 and abs(t1["data"]["delta_ppm"] - (-4.027)) < 0.05
+    assert w440["ok"] and w440["data"]["status"] == "MISMATCH" and w440["data"]["formula_match"] is False
+    assert bad_mz["ok"] is False and bad_mz["error_code"] == "BAD_MZ"
+    assert bad_smiles["ok"] is False and bad_smiles["error_code"] == "INVALID_SMILES"
+    assert blank_adduct["ok"] is False and blank_adduct["error_code"] == "INVALID_ADDUCT"
+
+    rc, legacy = _run(capsys, "check-hrms", "--batch", hrms_file, "--no-electron-correction")
+    assert rc == 0 and legacy["results"][0]["data"]["status"] == "MISMATCH" and legacy["results"][0]["data"]["electron_correction"] is False
+    assert abs(legacy["results"][0]["data"]["calc_mz"] - 308.16579) < 1e-5
 
 
 def test_render_crop_bbox_and_full_page(capsys, tmp_path):
@@ -129,6 +200,42 @@ def test_render_crop_bbox_and_full_page(capsys, tmp_path):
     assert rc == 1 and bad["error_code"] == "BAD_BBOX"
     rc, badpage = _run(capsys, "render-crop", "--pdf", pdf, "--page", "2", "--bbox", "20,10,80,50", "--out", tmp_path / "badpage.png")
     assert rc == 1 and badpage["error_code"] == "BAD_PAGE"
+
+
+def test_batch_render_crop_single_open_and_partial_failures(capsys, monkeypatch, tmp_path):
+    import pymupdf
+
+    pdf = tmp_path / "two-pages.pdf"
+    doc = pymupdf.open()
+    doc.new_page(width=200, height=100).draw_rect(pymupdf.Rect(20, 10, 80, 50), fill=(1, 0, 0))
+    doc.new_page(width=200, height=100).draw_rect(pymupdf.Rect(10, 10, 90, 70), fill=(0, 1, 0))
+    doc.save(str(pdf)); doc.close()
+    opened = []
+    real_open = pymupdf.open
+
+    def counting_open(*args, **kwargs):
+        opened.append(str(args[0] if args else kwargs.get("filename")))
+        return real_open(*args, **kwargs)
+
+    monkeypatch.setattr(pymupdf, "open", counting_open)
+    batch = _write_json(tmp_path, "render.json", [
+        {"id": "crop1", "pdf": str(pdf), "page": 1, "bbox": "20,10,80,50", "zoom": 2, "out": str(tmp_path / "c1.png")},
+        {"id": "full", "pdf": str(pdf), "page": 2, "zoom": 1.5, "out": str(tmp_path / "full.png")},
+        {"id": "bad_page", "pdf": str(pdf), "page": 3, "out": str(tmp_path / "bad-page.png")},
+        {"id": "bad_bbox", "pdf": str(pdf), "page": 1, "bbox": [1, 2, 3], "out": str(tmp_path / "bad-bbox.png")},
+        {"id": "missing", "pdf": str(tmp_path / "none.pdf"), "page": 1, "out": str(tmp_path / "none.png")},
+    ])
+    rc, out = _run(capsys, "render-crop", "--batch", batch)
+    assert rc == 0 and out["batch"] is True and (out["total"], out["succeeded"], out["failed"]) == (5, 2, 3)
+    assert len(opened) == 1 and opened[0] == str(pdf.resolve())
+    crop1, full, bad_page, bad_bbox, missing = out["results"]
+    assert crop1["ok"] and crop1["data"]["width"] == 140 and crop1["data"]["height"] == 100
+    assert crop1["data"]["bbox"] == [20.0, 10.0, 80.0, 50.0] and Path(crop1["data"]["crop_path"]).is_file()
+    assert full["ok"] and full["data"]["width"] == 300 and full["data"]["height"] == 150
+    assert full["data"]["bbox"] == [0.0, 0.0, 200.0, 100.0] and Path(full["data"]["crop_path"]).is_file()
+    assert bad_page["ok"] is False and bad_page["error_code"] == "BAD_PAGE"
+    assert bad_bbox["ok"] is False and bad_bbox["error_code"] == "BAD_BBOX"
+    assert missing["ok"] is False and missing["error_code"] == "PDF_NOT_FOUND"
 
 
 def test_ocsr_contract_and_content_addressed_cache(capsys, monkeypatch, tmp_path):
@@ -170,6 +277,52 @@ def test_ocsr_contract_and_content_addressed_cache(capsys, monkeypatch, tmp_path
     other = tmp_path / "other.png"; Image.new("RGB", (10, 10), (0, 0, 0)).save(other)
     rc, err = _run(capsys, "ocsr", "--image", other, "--cache-db", cache_db)
     assert rc == 1 and err["error_code"] == "OCSR_UNAVAILABLE" and "weights missing" in err["message"]
+
+
+def test_batch_ocsr_cache_reuse_and_failure_isolation(capsys, monkeypatch, tmp_path):
+    cache_db = tmp_path / "ocsr_batch.sqlite3"
+    images = []
+    for i, color in enumerate([(255, 0, 0), (0, 255, 0), (0, 0, 255)]):
+        img = tmp_path / f"img{i}.png"; Image.new("RGB", (20 + i, 15 + i), color).save(img); images.append(img)
+    calls = []
+
+    def fake_status():
+        return {"available": True, "weights_digest": "weights-1", "model_version": "model-1"}
+
+    def fake_scheme(scheme, page_meta=None):
+        calls.append(scheme["image_path"])
+        if scheme["image_path"].endswith("img1.png"):
+            raise RuntimeError("inference boom")
+        return {"objects": [{"smiles": "CCO", "esmiles": "CCO<sep>", "abbreviations": [], "bbox": [1, 2, 3, 4], "confidence": 0.9}],
+                "warnings": []}
+
+    monkeypatch.setattr(tool_cli.vm, "provider_status", fake_status)
+    monkeypatch.setattr(tool_cli.vm, "recognize_scheme", fake_scheme)
+    batch = _write_json(tmp_path, "ocsr.json", {"items": [
+        {"id": "a", "image": str(images[0])},
+        {"id": "b", "image": str(images[1])},
+        {"id": "c", "image": str(images[2])},
+        {"id": "missing", "image": str(tmp_path / "missing.png")},
+    ]})
+    rc, first = _run(capsys, "ocsr", "--batch", batch, "--cache-db", cache_db)
+    assert rc == 0 and first["batch"] is True and (first["total"], first["succeeded"], first["failed"]) == (4, 2, 2)
+    assert len(calls) == 3
+    a, b, c, missing = first["results"]
+    assert a["ok"] and a["data"]["cache_hit"] is False and a["data"]["objects"][0]["smiles"] == "CCO"
+    assert b["ok"] is False and b["error_code"] == "OCSR_FAILED" and "inference boom" in b["message"]
+    assert c["ok"] and c["data"]["cache_hit"] is False and c["data"]["crop_sha256"] == sha256_file(images[2])
+    assert missing["ok"] is False and missing["error_code"] == "IMAGE_NOT_FOUND"
+
+    rc, second = _run(capsys, "ocsr", "--batch", batch, "--cache-db", cache_db)
+    assert rc == 0 and (second["total"], second["succeeded"], second["failed"]) == (4, 2, 2)
+    assert len(calls) == 4 and calls[-1].endswith("img1.png")  # failed b retried; cached a/c untouched
+    a2, b2, c2, _ = second["results"]
+    assert a2["data"]["cache_hit"] is True and c2["data"]["cache_hit"] is True and b2["ok"] is False
+
+    monkeypatch.setattr(tool_cli.vm, "provider_status", lambda: {"available": True, "weights_digest": "weights-2", "model_version": "model-1"})
+    rc, third = _run(capsys, "ocsr", "--batch", batch, "--cache-db", cache_db)
+    assert rc == 0 and third["results"][0]["data"]["cache_hit"] is False and third["results"][2]["data"]["cache_hit"] is False
+    assert len(calls) == 7
 
 
 def _fake_pdf_assets():
@@ -324,6 +477,49 @@ def test_save_candidate_hard_gates_idempotency_and_hrms_lock(capsys, tmp_path):
         assert rc == 1 and err["error_code"] == code and not bad_db.exists(), (db_name, err)
 
 
+def test_batch_save_candidate_isolates_bad_items_and_is_idempotent(capsys, tmp_path):
+    db = tmp_path / "batch.sqlite3"
+    ok_a = _unit(reaction_id="RXN-A", hrms_status="MATCH", status="accepted")
+    ok_b = _unit(reaction_id="RXN-B", hrms_status="MISMATCH", status="accepted")
+    bad_product = _unit(reaction_id="RXN-BAD", product_smiles="C1CC")
+    bad_evidence = _unit(reaction_id="RXN-NOEV", evidence_refs=[{"doc_id": "W2007448868-main", "quote": "missing page"}])
+    bad_confidence = _unit(reaction_id="RXN-CONF", confidence="not-a-number")
+    batch = _write_json(tmp_path, "save-batch.json", [ok_a, bad_product, ok_b, bad_evidence, bad_confidence, 42])
+    rc, out = _run(capsys, "save-candidate", "--db", db, "--batch", batch)
+    assert rc == 0 and out["batch"] is True and (out["total"], out["succeeded"], out["failed"]) == (6, 2, 4)
+    a, bad, b, evidence, confidence, scalar = out["results"]
+    assert a["ok"] and a["id"] == "RXN-A" and a["data"]["created"] is True and a["data"]["status"] == "accepted"
+    assert bad["ok"] is False and bad["error_code"] == "INVALID_SMILES"
+    assert b["ok"] and b["data"]["created"] is True and b["data"]["status"] == "needs_review" and b["data"]["hrms_status"] == "MISMATCH"
+    assert evidence["ok"] is False and evidence["error_code"] == "EVIDENCE_REQUIRED"
+    assert confidence["ok"] is False and confidence["error_code"] == "INVALID_CANDIDATE"
+    assert scalar["ok"] is False and scalar["error_code"] == "INVALID_INPUT_JSON"
+    conn = sqlite3.connect(str(db)); conn.row_factory = sqlite3.Row
+    try:
+        rows = conn.execute("SELECT reaction_id,status,hrms_status,warnings_json FROM structure_candidates ORDER BY reaction_id").fetchall()
+        assert [r["reaction_id"] for r in rows] == ["RXN-A", "RXN-B"]
+        assert rows[0]["status"] == "accepted" and rows[1]["status"] == "needs_review"
+        assert "HRMS_MISMATCH_LOCKED_NEEDS_REVIEW" in json.loads(rows[1]["warnings_json"])
+    finally:
+        conn.close()
+
+    rc, again = _run(capsys, "save-candidate", "--db", db, "--batch", batch)
+    assert rc == 0 and (again["total"], again["succeeded"], again["failed"]) == (6, 2, 4)
+    assert again["results"][0]["data"]["created"] is False and again["results"][2]["data"]["created"] is False
+    conn = sqlite3.connect(str(db))
+    try:
+        assert conn.execute("SELECT COUNT(*) FROM structure_candidates").fetchone()[0] == 2
+    finally:
+        conn.close()
+
+    # A batch whose every item is invalid must never create the database file.
+    all_bad_db = tmp_path / "all-bad.sqlite3"
+    bad_batch = _write_json(tmp_path, "all-bad.json", {"items": [bad_product, bad_evidence, bad_confidence]})
+    rc, bad_out = _run(capsys, "save-candidate", "--db", all_bad_db, "--batch", bad_batch)
+    assert rc == 0 and bad_out["batch"] is True and (bad_out["total"], bad_out["succeeded"], bad_out["failed"]) == (3, 0, 3)
+    assert not all_bad_db.exists()
+
+
 def test_save_candidate_refuses_production_database(capsys, tmp_path):
     before = sha256_file(tool_cli.PROD_DB)
     src = _write_unit(tmp_path, "unit.json", _unit())
@@ -338,6 +534,18 @@ def test_save_candidate_refuses_production_database(capsys, tmp_path):
     assert rc == 1 and backup["error_code"] == "PRODUCTION_DB_FORBIDDEN" and sha256_file(tool_cli.PROD_DB) == before
     rc, inspect_block = _run(capsys, "inspect-pdf", "--pdf", tmp_path / "x.pdf", "--cache-dir", tool_cli.PROD_DB.parent)
     assert rc == 1 and inspect_block["error_code"] == "PRODUCTION_DIR_FORBIDDEN"
+    img = tmp_path / "guard.png"; Image.new("RGB", (10, 10)).save(img)
+    rc, ocsr_block = _run(capsys, "ocsr", "--image", img, "--cache-db", tool_cli.PROD_DB)
+    assert rc == 1 and ocsr_block["error_code"] == "PRODUCTION_DB_FORBIDDEN" and sha256_file(tool_cli.PROD_DB) == before
+    rc, opsin_block = _run(capsys, "opsin", "--name", "ethanol", "--cache-db", tool_cli.PROD_DB)
+    assert rc == 1 and opsin_block["error_code"] == "PRODUCTION_DB_FORBIDDEN" and sha256_file(tool_cli.PROD_DB) == before
+    # Batch mode applies the same protection before opening the batch file or DB.
+    batch = _write_json(tmp_path, "prod-batch.json", [{"reaction_id": "RXN-PROD", "product_smiles": "CCO",
+                                                       "evidence_refs": [{"doc_id": "doc", "page": 1}], "status": "candidate"}])
+    rc, prod_batch = _run(capsys, "save-candidate", "--db", tool_cli.PROD_DB, "--batch", batch)
+    assert rc == 1 and prod_batch["error_code"] == "PRODUCTION_DB_FORBIDDEN" and sha256_file(tool_cli.PROD_DB) == before
+    rc, alias_batch = _run(capsys, "save-candidate", "--db", alias, "--batch", tmp_path / "does-not-exist.json")
+    assert rc == 1 and alias_batch["error_code"] == "PRODUCTION_DB_FORBIDDEN" and sha256_file(tool_cli.PROD_DB) == before
 
 
 def test_opsin_wrapper_maps_statuses_cache_hit_and_timeout(capsys, monkeypatch, tmp_path):
@@ -376,6 +584,87 @@ def test_opsin_wrapper_maps_statuses_cache_hit_and_timeout(capsys, monkeypatch, 
     assert rc == 0 and missing["status"] == "NOT_FOUND" and missing["smiles"] is None
     rc, down = _run(capsys, "opsin", "--name", "down", "--cache-db", db)
     assert rc == 1 and down["error_code"] == "OPSIN_UNAVAILABLE" and "java" in down["message"]
+
+
+def test_batch_opsin_single_jvm_cache_and_timeout_fallback(capsys, monkeypatch, tmp_path):
+    from chemex.agent import tools as agent_tools
+
+    calls = []
+
+    def fake_runtime():
+        return "java", Path("opsin-cli.jar"), "jar-sha"
+
+    def fake_run(cmd, capture_output=True, timeout=None, creationflags=0, **kwargs):
+        names = Path(cmd[-1]).read_text(encoding="utf-8").splitlines()
+        calls.append(tuple(names))
+        if len(names) > 1 and any(n.startswith("batch-timeout") for n in names):
+            raise subprocess.TimeoutExpired(cmd, timeout or 1)
+        if len(names) > 1 and any(n.startswith("batch-error") for n in names):
+            return subprocess.CompletedProcess(cmd, 1, stdout=b"", stderr=b"batch failed")
+        if len(names) == 1:
+            if names[0].endswith("unknown"):
+                return subprocess.CompletedProcess(cmd, 0, stdout=b"", stderr=(names[0] + " is unparsable\r\n").encode())
+            return subprocess.CompletedProcess(cmd, 0, stdout=b"C(C)O\r\n", stderr=b"")
+        out_lines, err_lines = [], []
+        for name in names:
+            if name == "(+)-Brefeldin A":
+                out_lines.append(""); err_lines.append(name + " is unparsable")
+            else:
+                out_lines.append("C(C)O" if name == "ethanol" else "C1=CC=CC=C1")
+        stdout = ("\r\n".join(out_lines) + "\r\n").encode()
+        stderr = ("\r\n".join(err_lines)).encode()
+        return subprocess.CompletedProcess(cmd, 0, stdout=stdout, stderr=stderr)
+
+    monkeypatch.setattr(agent_tools, "_opsin_runtime", fake_runtime)
+    monkeypatch.setattr(tool_cli.subprocess, "run", fake_run)
+    cache_db = tmp_path / "opsin-batch.sqlite3"
+    batch = _write_json(tmp_path, "opsin.json", [
+        {"id": "eth", "name": "ethanol"},
+        {"id": "bref", "name": "(+)-Brefeldin A"},
+        {"id": "benz", "name": "benzene"},
+    ])
+    rc, first = _run(capsys, "opsin", "--batch", batch, "--cache-db", cache_db)
+    assert rc == 0 and first["batch"] is True and (first["total"], first["succeeded"], first["failed"]) == (3, 3, 0)
+    assert calls == [("ethanol", "(+)-Brefeldin A", "benzene")]
+    eth, bref, benz = first["results"]
+    assert eth["data"]["status"] == "OK" and eth["data"]["smiles"] == "CCO" and eth["data"]["cache_hit"] is False
+    assert bref["data"]["status"] == "NOT_FOUND" and bref["data"]["smiles"] is None and "unparsable" in bref["data"]["message"]
+    assert benz["data"]["status"] == "OK" and benz["data"]["smiles"] == "c1ccccc1"
+
+    rc, second = _run(capsys, "opsin", "--batch", batch, "--cache-db", cache_db)
+    assert rc == 0 and len(calls) == 1 and second["succeeded"] == 3
+    assert all(r["data"]["cache_hit"] is True for r in second["results"])
+    assert second["results"][1]["data"]["status"] == "NOT_FOUND"
+
+    # Whole-batch timeout falls back to per-name cached helper; NOT_FOUND stays a normal result.
+    fallback_db = tmp_path / "opsin-fallback.sqlite3"
+    fallback_batch = _write_json(tmp_path, "opsin-fallback.json", [
+        {"id": "ok", "name": "batch-timeout-ok"},
+        {"id": "unknown", "name": "batch-timeout-unknown"},
+    ])
+    rc, fallback = _run(capsys, "opsin", "--batch", fallback_batch, "--cache-db", fallback_db, "--timeout", "0.01")
+    assert rc == 0 and fallback["batch"] is True and fallback["succeeded"] == 2 and fallback["failed"] == 0
+    assert calls[-3:] == [("batch-timeout-ok", "batch-timeout-unknown"), ("batch-timeout-ok",), ("batch-timeout-unknown",)]
+    assert fallback["results"][0]["data"]["status"] == "OK" and fallback["results"][0]["data"]["smiles"] == "CCO"
+    assert fallback["results"][1]["data"]["status"] == "NOT_FOUND" and fallback["results"][1]["data"]["cache_hit"] is False
+
+    # A non-zero whole-batch exit also falls back per name instead of failing the batch.
+    error_db = tmp_path / "opsin-error.sqlite3"
+    error_batch = _write_json(tmp_path, "opsin-error.json", [
+        {"id": "err1", "name": "batch-error-ok"}, {"id": "err2", "name": "batch-error-unknown2"},
+    ])
+    rc, errored = _run(capsys, "opsin", "--batch", error_batch, "--cache-db", error_db)
+    assert rc == 0 and errored["succeeded"] == 2 and all(r["data"]["status"] == "OK" for r in errored["results"])
+    assert calls[-3:] == [("batch-error-ok", "batch-error-unknown2"), ("batch-error-ok",), ("batch-error-unknown2",)]
+
+    # Cached rows remain readable even when Java is unavailable; no JVM is launched.
+    before_java_missing = len(calls)
+    monkeypatch.setattr(agent_tools, "_opsin_runtime", lambda: (_ for _ in ()).throw(FileNotFoundError("java missing")))
+    monkeypatch.setattr(tool_cli, "_opsin_cache_identity", lambda: (Path("opsin-cli.jar"), "jar-sha"))
+    rc, cached = _run(capsys, "opsin", "--batch", batch, "--cache-db", cache_db)
+    assert rc == 0 and cached["succeeded"] == 3 and len(calls) == before_java_missing
+    assert all(r["data"]["cache_hit"] is True for r in cached["results"])
+    assert cached["results"][1]["data"]["status"] == "NOT_FOUND"
 
 
 def test_cli_argument_errors_are_json_and_module_entrypoint_works(tmp_path):
