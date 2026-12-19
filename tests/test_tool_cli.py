@@ -679,3 +679,247 @@ def test_cli_argument_errors_are_json_and_module_entrypoint_works(tmp_path):
     assert bad.returncode == 1
     error = json.loads(bad.stdout)
     assert error["error_code"] == "BAD_ARGS" and error["message"]
+
+
+W200_CORE = "C(n2nnc3ccccc32)n2nnc3ccccc32"
+W200_ISOXAZOLINE_TEMPLATE = "C1CC(C(n2nnc3ccccc32)n2nnc3ccccc32)=NO1"
+W200_12E_GRAFT_TEMPLATE = "[*:1]C1([*:2])CC(C(n2nnc3ccccc32)n2nnc3ccccc32)=NO1"
+W200_12F_GRAFT_TEMPLATE = "[*:1]C1([*:1])CC(C(n2nnc3ccccc32)n2nnc3ccccc32)=NO1"
+W200_12A_EXPANDED = "CC(=O)OCC1CC(C(n2nnc3ccccc32)n2nnc3ccccc32)=NO1"
+W200_12E_EXPANDED = "c1ccc(C2(c3ccccc3)CC(C(n3nnc4ccccc43)n3nnc4ccccc43)=NO2)cc1"
+W200_12F_EXPANDED = "c1ccc2c(c1)nnn2C(C1=NOC2(CCCCC2)C1)n1nnc2ccccc21"
+W200_12G_OPSIN_SMILES = "c1ccc(-c2cc(C(n3nnc4ccccc43)n3nnc4ccccc43)no2)cc1"
+
+
+def _centered_xy(mol):
+    conf = mol.GetConformer()
+    xy = [(conf.GetAtomPosition(i).x, conf.GetAtomPosition(i).y) for i in range(mol.GetNumAtoms())]
+    cx = sum(p[0] for p in xy) / len(xy); cy = sum(p[1] for p in xy) / len(xy)
+    return [(x - cx, y - cy) for x, y in xy]
+
+
+def test_w200_12e_numbered_template_graft_and_hrms_match(capsys):
+    rc, out = _run(capsys, "verify-chem", "--smiles", W200_12E_GRAFT_TEMPLATE,
+                   "--abbrev", "1=*c1ccccc1", "--abbrev", "2=*c1ccccc1")
+    assert rc == 0 and out["valid"] is True and out["has_dummy"] is False
+    assert out["abbreviations_applied"] == 2 and out["formula"] == "C28H21N7O"
+    assert out["canonical_smiles"] == W200_12E_EXPANDED
+    # A plain fragment SMILES (no explicit dummy) is also accepted for an exact numbered site.
+    rc, plain = _run(capsys, "verify-chem", "--smiles", W200_12E_GRAFT_TEMPLATE,
+                     "--abbrev", "1=c1ccccc1", "--abbrev", "2=c1ccccc1")
+    assert rc == 0 and plain["canonical_smiles"] == out["canonical_smiles"]
+    assert plain["formula"] == "C28H21N7O" and plain["abbreviations_applied"] == 2
+    rc, hr = _run(capsys, "check-hrms", "--smiles", out["canonical_smiles"], "--observed-mz", "494.170",
+                  "--adduct", "[M+Na]+", "--observed-formula", "C28H21N7O")
+    assert rc == 0 and hr["status"] == "MATCH" and hr["calc_formula"] == "C28H21N7NaO"
+    assert hr["mass_match"] is True and hr["formula_match"] is True and abs(hr["delta_ppm"]) < 0.5
+
+
+def test_w200_12f_divalent_spiro_graft_and_hrms_match(capsys):
+    rc, out = _run(capsys, "verify-chem", "--smiles", W200_12F_GRAFT_TEMPLATE, "--abbrev", "1=*CCCCC*")
+    assert rc == 0 and out["valid"] is True and out["has_dummy"] is False
+    assert out["formula"] == "C21H21N7O" and out["abbreviations_applied"] == 2
+    assert out["canonical_smiles"] == W200_12F_EXPANDED
+    assert "C1=NOC2(CCCCC2)C1" in out["canonical_smiles"]
+    # The explicit paired-site spelling 1,2=... is the same deterministic spiro graft.
+    rc, paired = _run(capsys, "verify-chem", "--smiles", W200_12E_GRAFT_TEMPLATE, "--abbrev", "1,2=*CCCCC*")
+    assert rc == 0 and paired["formula"] == "C21H21N7O"
+    assert paired["canonical_smiles"] == out["canonical_smiles"]
+    rc, hr = _run(capsys, "check-hrms", "--smiles", out["canonical_smiles"], "--observed-mz", "410.170",
+                  "--adduct", "[M+Na]+", "--observed-formula", "C21H21N7O")
+    assert rc == 0 and hr["status"] == "MATCH" and hr["calc_formula"] == "C21H21N7NaO"
+    assert hr["mass_match"] is True and hr["formula_match"] is True and abs(hr["delta_ppm"]) < 0.5
+
+
+def test_w200_12g_opsin_name_verify_and_hrms_match(capsys, monkeypatch, tmp_path):
+    from chemex.agent import tools as agent_tools
+
+    name = "3-[Bis(benzotriazol-1-yl)methyl]-5-phenylisoxazole"
+
+    def fake_opsin(raw_name, *, cache_path, timeout_s=5.0, **kwargs):
+        assert raw_name == name
+        return {"status": "OK", "smiles": W200_12G_OPSIN_SMILES, "canonical_smiles": W200_12G_OPSIN_SMILES,
+                "formula": "C22H15N7O", "cached": False}
+
+    monkeypatch.setattr(agent_tools, "opsin_single_cached", fake_opsin)
+    rc, opsin = _run(capsys, "opsin", "--name", name, "--cache-db", tmp_path / "opsin.sqlite3")
+    assert rc == 0 and opsin["status"] == "OK" and opsin["formula"] == "C22H15N7O"
+    rc, out = _run(capsys, "verify-chem", "--smiles", opsin["smiles"])
+    assert rc == 0 and out["valid"] is True and out["has_dummy"] is False
+    assert out["formula"] == "C22H15N7O" and out["canonical_smiles"] == W200_12G_OPSIN_SMILES
+    rc, hr = _run(capsys, "check-hrms", "--smiles", out["canonical_smiles"], "--observed-mz", "416.124",
+                  "--adduct", "[M+Na]+", "--observed-formula", "C22H15N7O")
+    assert rc == 0 and hr["status"] == "MATCH" and hr["calc_formula"] == "C22H15N7NaO"
+    assert hr["mass_match"] is True and hr["formula_match"] is True and abs(hr["delta_ppm"]) < 2.5
+
+
+def test_render_mol_coordinate_preprocessing_alignment_and_transforms(capsys, tmp_path):
+    from rdkit.Chem import rdDepictor
+
+    rdDepictor.SetPreferCoordGen(True)
+    m0, mb0, can0, aligned0 = tool_cli._prepare_render_mol("CCO", None, 0, False, False)
+    m90, mb90, _, _ = tool_cli._prepare_render_mol("CCO", None, 90, False, False)
+    mfx, _, _, _ = tool_cli._prepare_render_mol("CCO", None, 0, True, False)
+    a = _centered_xy(m0); b = _centered_xy(m90); f = _centered_xy(mfx)
+    assert aligned0 is False and can0 == "CCO" and "V2000" in mb0 and mb0 != mb90
+    for i in range(len(a)):
+        assert abs(b[i][0] + a[i][1]) < 1e-5 and abs(b[i][1] - a[i][0]) < 1e-5
+        assert abs(f[i][0] + a[i][0]) < 1e-5 and abs(f[i][1] - a[i][1]) < 1e-5
+
+    tpl = tool_cli._load_align_template(W200_ISOXAZOLINE_TEMPLATE)
+    assert len(tpl.GetConformer().GetPositions()) == 24
+    shared = {}
+    for name, smi in (("12a", W200_12A_EXPANDED), ("12e", W200_12E_EXPANDED), ("12f", W200_12F_EXPANDED)):
+        mol, mb, can, aligned = tool_cli._prepare_render_mol(smi, W200_ISOXAZOLINE_TEMPLATE, 0, False, False)
+        assert aligned is True and can == smi and "V2000" in mb
+        match = mol.GetSubstructMatch(tpl)
+        assert len(match) == 24
+        conf = mol.GetConformer(); tconf = tpl.GetConformer()
+        for ti, ci in enumerate(match):
+            assert abs(conf.GetAtomPosition(ci).x - tconf.GetAtomPosition(ti).x) < 0.02
+            assert abs(conf.GetAtomPosition(ci).y - tconf.GetAtomPosition(ti).y) < 0.02
+        shared[name] = [(conf.GetAtomPosition(ci).x, conf.GetAtomPosition(ci).y) for ci in match]
+    for name in ("12e", "12f"):
+        assert max(abs(shared["12a"][i][k] - shared[name][i][k]) for i in range(24) for k in (0, 1)) < 0.02
+
+    # --flip-x applies to the reference coordinates before matching; all three stay on one view.
+    flipped = {}
+    for name, smi in (("12a", W200_12A_EXPANDED), ("12e", W200_12E_EXPANDED), ("12f", W200_12F_EXPANDED)):
+        mol, _, _, aligned = tool_cli._prepare_render_mol(smi, W200_ISOXAZOLINE_TEMPLATE, 0, True, False)
+        assert aligned is True
+        match = mol.GetSubstructMatch(tpl)
+        flipped[name] = [(mol.GetConformer().GetAtomPosition(ci).x, mol.GetConformer().GetAtomPosition(ci).y) for ci in match]
+    for name in ("12e", "12f"):
+        assert max(abs(flipped["12a"][i][k] - flipped[name][i][k]) for i in range(24) for k in (0, 1)) < 0.02
+    mol_rot, _, _, aligned_rot = tool_cli._prepare_render_mol(W200_12E_EXPANDED, W200_ISOXAZOLINE_TEMPLATE, 90, False, False)
+    assert aligned_rot is True
+    mrot = mol_rot.GetSubstructMatch(tpl)
+    for ti, ci in enumerate(mrot):
+        # The template was rotated about its centroid (add the template centroid back).
+        tc = tpl.GetConformer(); cx = sum(tc.GetAtomPosition(i).x for i in range(24)) / 24; cy = sum(tc.GetAtomPosition(i).y for i in range(24)) / 24
+        ox, oy = _centered_xy(tpl)[ti]
+        assert abs(mol_rot.GetConformer().GetAtomPosition(ci).x - (cx - oy)) < 0.02
+        assert abs(mol_rot.GetConformer().GetAtomPosition(ci).y - (cy + ox)) < 0.02
+
+    # Template from a V2000 molfile path, plus the explicit RDKit renderer path.
+    tpl_file = tmp_path / "isoxazoline_core.mol"
+    tpl_file.write_text(Chem.MolToMolBlock(tpl), encoding="utf-8")
+    out = tmp_path / "aligned.png"
+    rc, res = _run(capsys, "render-mol", "--smiles", W200_12E_EXPANDED, "--out", out,
+                   "--renderer", "rdkit", "--align-template", str(tpl_file))
+    assert rc == 0 and res["renderer"] == "rdkit" and res["aligned"] is True and res["compared"] is False
+    assert res["out_path"] == str(out.resolve()) and res["canonical_smiles"] == W200_12E_EXPANDED
+    assert res["width"] == Image.open(out).width and res["height"] == Image.open(out).height
+    assert res["sha256"] == sha256_file(out)
+
+    rc, bad = _run(capsys, "render-mol", "--smiles", W200_12E_EXPANDED, "--out", tmp_path / "mismatch.png",
+                   "--renderer", "rdkit", "--align-template", "c1ccc2ccccc2c1")
+    assert rc == 1 and bad["error_code"] == "TEMPLATE_MISMATCH"
+    rc, invalid = _run(capsys, "render-mol", "--smiles", "not_a_smiles", "--out", tmp_path / "invalid.png", "--renderer", "rdkit")
+    assert rc == 1 and invalid["error_code"] == "INVALID_SMILES"
+
+
+def test_render_mol_compare_crop_batch_and_rdkit_view(capsys, tmp_path):
+    from PIL import ImageDraw
+
+    orig = tmp_path / "orig.png"
+    canvas = Image.new("RGB", (220, 140), "white"); draw = ImageDraw.Draw(canvas)
+    draw.rectangle([30, 20, 150, 110], outline=(0, 0, 0), width=3); draw.text((40, 50), "Bt", fill=(0, 0, 0)); canvas.save(orig)
+
+    out = tmp_path / "compare.png"
+    rc, res = _run(capsys, "render-mol", "--smiles", W200_12A_EXPANDED, "--out", out, "--renderer", "rdkit",
+                   "--compare-crop", orig, "--label", "W200 12a")
+    assert rc == 0 and res["compared"] is True and res["aligned"] is False and res["renderer"] == "rdkit"
+    assert res["out_path"] == str(out.resolve()) and res["sha256"] == sha256_file(out)
+    with Image.open(out) as im:
+        assert im.mode == "RGB" and im.size == (res["width"], res["height"])
+        assert im.height > 140 and im.width > 220
+        assert im.getpixel((0, 0)) == (255, 255, 255)
+        assert im.crop((0, 0, im.width, 30)).convert("L").getextrema()[0] < 100  # header text was drawn
+
+    batch = _write_json(tmp_path, "render_batch.json", {"items": [
+        {"id": "a", "smiles": "CCO", "out": str(tmp_path / "a.png"), "label": "a"},
+        {"id": "bad", "smiles": "not_a_smiles", "out": str(tmp_path / "bad.png")},
+        {"id": "b", "smiles": "c1ccccc1", "out": str(tmp_path / "b.png"), "compare_crop": str(orig)},
+    ]})
+    rc, outb = _run(capsys, "render-mol", "--batch", batch, "--renderer", "rdkit")
+    assert rc == 0 and outb["batch"] is True and (outb["total"], outb["succeeded"], outb["failed"]) == (3, 2, 1)
+    assert outb["results"][0]["ok"] is True and outb["results"][0]["data"]["renderer"] == "rdkit"
+    assert outb["results"][1]["ok"] is False and outb["results"][1]["error_code"] == "INVALID_SMILES"
+    assert outb["results"][2]["ok"] is True and outb["results"][2]["data"]["compared"] is True
+    assert Path(outb["results"][0]["data"]["out_path"]).is_file() and Path(outb["results"][2]["data"]["out_path"]).is_file()
+
+
+def test_render_mol_batch_ketcher_uses_one_session_and_fails_loudly(capsys, monkeypatch, tmp_path):
+    import io
+
+    tiny = Image.new("RGB", (120, 90), "white")
+    tiny.putpixel((10, 10), (0, 0, 0)); tiny.putpixel((60, 45), (0, 0, 0))
+    buf = io.BytesIO(); tiny.save(buf, format="PNG"); png = buf.getvalue()
+
+    calls = {"start": 0, "render": 0, "close": 0}
+
+    class FakeSession:
+        def __init__(self, ketcher_dir): self.ketcher_dir = ketcher_dir
+        def start(self): calls["start"] += 1
+        def render(self, molblock): calls["render"] += 1; return png
+        def close(self): calls["close"] += 1
+
+    original_session = tool_cli._KetcherSession
+    monkeypatch.setattr(tool_cli, "_KetcherSession", FakeSession)
+    batch = _write_json(tmp_path, "kbatch.json", {"items": [
+        {"id": "a", "smiles": "CCO", "out": str(tmp_path / "a.png")},
+        {"id": "b", "smiles": "c1ccccc1", "out": str(tmp_path / "b.png"), "label": "b"},
+    ]})
+    rc, out = _run(capsys, "render-mol", "--batch", batch)
+    assert rc == 0 and out["succeeded"] == 2 and out["failed"] == 0
+    assert calls == {"start": 1, "render": 2, "close": 1}
+    assert all(r["data"]["renderer"] == "ketcher" for r in out["results"])
+
+    monkeypatch.setattr(tool_cli, "_KetcherSession", original_session)
+    original_rdkit_png = tool_cli._rdkit_png
+    monkeypatch.setattr(tool_cli, "_find_browser", lambda: None)
+    monkeypatch.setattr(tool_cli, "_rdkit_png", lambda mol: (_ for _ in ()).throw(AssertionError("RDKit fallback forbidden")))
+    rc, strict = _run(capsys, "render-mol", "--smiles", "CCO", "--out", tmp_path / "no_fallback.png")
+    assert rc == 1 and strict["error_code"] == "KETCHER_RENDER_UNAVAILABLE" and strict["message"]
+    assert not (tmp_path / "no_fallback.png").exists()
+    rc, missing = _run(capsys, "render-mol", "--smiles", "CCO", "--out", tmp_path / "no_assets.png",
+                       "--ketcher-dir", tmp_path / "missing_ketcher")
+    assert rc == 1 and missing["error_code"] == "KETCHER_RENDER_UNAVAILABLE"
+    monkeypatch.setattr(tool_cli, "_rdkit_png", original_rdkit_png)
+    rc, explicit = _run(capsys, "render-mol", "--smiles", "CCO", "--out", tmp_path / "explicit_rdkit.png", "--renderer", "rdkit")
+    assert rc == 0 and explicit["renderer"] == "rdkit"
+
+
+def test_render_mol_refuses_production_out(capsys, tmp_path):
+    prod_out = tool_cli.PROD_DB.parent / "p3_2_render_should_not_exist.png"
+    rc, out = _run(capsys, "render-mol", "--smiles", "CCO", "--out", prod_out, "--renderer", "rdkit")
+    assert rc == 1 and out["error_code"] == "PRODUCTION_DIR_FORBIDDEN"
+    assert not prod_out.exists()
+    batch = _write_json(tmp_path, "prod_batch.json", [{"id": "p", "smiles": "CCO", "out": str(prod_out), "renderer": "rdkit"}])
+    rc, bao = _run(capsys, "render-mol", "--batch", batch)
+    assert rc == 0 and bao["failed"] == 1 and bao["results"][0]["error_code"] == "PRODUCTION_DIR_FORBIDDEN"
+    assert not prod_out.exists()
+
+
+def test_render_mol_real_ketcher_batch_uses_single_browser(capsys, monkeypatch, tmp_path):
+    if not (tool_cli.DEFAULT_KETCHER_DIR / "assets").is_dir() or tool_cli._find_browser() is None:
+        pytest.skip("local Ketcher assets or a headless Chrome/Edge browser are unavailable")
+    starts = []
+    original = tool_cli._KetcherSession.start
+    def counted(self):
+        starts.append(1); return original(self)
+    monkeypatch.setattr(tool_cli._KetcherSession, "start", counted)
+    batch = _write_json(tmp_path, "real_ketcher_batch.json", {"items": [
+        {"id": "12e", "smiles": W200_12E_EXPANDED, "out": str(tmp_path / "12e.png"), "renderer": "ketcher",
+         "align_template": W200_ISOXAZOLINE_TEMPLATE, "flip_x": True},
+        {"id": "12f", "smiles": W200_12F_EXPANDED, "out": str(tmp_path / "12f.png"), "renderer": "ketcher",
+         "align_template": W200_ISOXAZOLINE_TEMPLATE, "flip_x": True},
+    ]})
+    rc, out = _run(capsys, "render-mol", "--batch", batch)
+    assert rc == 0 and out["succeeded"] == 2 and out["failed"] == 0
+    assert len(starts) == 1
+    for r in out["results"]:
+        d = r["data"]; assert d["renderer"] == "ketcher" and d["aligned"] is True and d["compared"] is False
+        assert d["width"] > 100 and d["height"] > 100 and Path(d["out_path"]).is_file()
+        assert d["sha256"] == sha256_file(d["out_path"])
