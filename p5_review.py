@@ -1163,6 +1163,9 @@ def review_detail(base_detail: dict[str, Any], data_dir: str | Path) -> dict[str
     status = _candidate_status({"review_status": detail.get("review_status")})
     gate = _dictionary(p5_raw.get("hrms"))
     packet = p5_raw.get("review_packet") if isinstance(p5_raw.get("review_packet"), dict) else None
+    unit_gap = p5_raw.get("unit_gap") if isinstance(p5_raw.get("unit_gap"), dict) else None
+    if isinstance(packet, dict) and packet.get("kind") == "unit_gap":
+        unit_gap = packet; packet = None
     if packet is None and (gate.get("status") or p5_raw.get("hrms_status")) not in {None, "MATCH"}:
         packet = _normalise_review_packet({}, gate, str(payload.get("entry_label") or rid))
     compare_ok = _asset_exists(data_dir, p5_raw.get("compare_image"))
@@ -1193,6 +1196,7 @@ def review_detail(base_detail: dict[str, Any], data_dir: str | Path) -> dict[str
         "hrms": gate,
         "hrms_target": p5_raw.get("hrms_target"),
         "review_packet": packet,
+        "unit_gap": unit_gap,
         "formula_delta": (_formula_delta(gate.get("observed_formula"), gate.get("calc_formula"))
                           if gate.get("formula_match") is False else {}),
         "audit": p5_raw.get("audit") or {},

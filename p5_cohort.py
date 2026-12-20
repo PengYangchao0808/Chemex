@@ -640,6 +640,9 @@ def build_cohort_review_database(state_root: str | Path | None = None, review_ro
                     visual = vr
                 hrms_status = u.get("hrms_status") or hrms.get("status")
                 packet = u.get("review_packet") if isinstance(u.get("review_packet"), dict) else None
+                unit_gap = None
+                if isinstance(packet, dict) and packet.get("kind") == "unit_gap":
+                    unit_gap = packet; packet = None
                 if packet is None and p4m:
                     try:
                         packet = p5_review._normalise_review_packet(p4m, hrms, label)
@@ -679,7 +682,7 @@ def build_cohort_review_database(state_root: str | Path | None = None, review_ro
                         "schema": "chemex.p5-review.v1", "candidate_status": seed_status,
                         "hrms_status": hrms_status, "hrms": hrms, "hrms_target": u.get("hrms_target") or {},
                         "structure_source": u.get("structure_source") or u.get("route_used") or ("pending" if not product else "skill state"),
-                        "review_packet": packet, "audit": extra_audit or {}, "visual_review": visual,
+                        "review_packet": packet, "unit_gap": unit_gap, "audit": extra_audit or {}, "visual_review": visual,
                         "recrop_history": (u.get("recrop_history") or extra_recrop or []),
                         "round_id": int(u.get("round_id") or 1), "repair_count": int(u.get("repair_count") or 0),
                         "token_usage": {}, "missing_slots": missing,

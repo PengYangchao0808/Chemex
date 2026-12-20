@@ -787,3 +787,47 @@ def test_cli_subprocess_python_m_chemex(tmp_path):
     av = json.loads(p.stdout)
     assert av["ok"] and av["counts"]["passed"] == 0 and av["counts"]["pending_tasks"] >= 2
     assert av["per_paper_counts"][paper]["units_total"] == 2
+
+
+def test_structure_gap_outcome_is_terminal_without_fabricated_structure(tmp_path):
+    """A coarse/multi-product scheme can be closed as needs_review with gap codes.
+
+    It must never manufacture a product/reactant, and closing all units should
+    schedule the normal audit task instead of leaving the paper pending forever.
+    """
+    ws, paper = _make_seeded_workspace(tmp_path)
+    skill_state.skill_init(paper, workspace=ws, no_legacy_structure_cache=True, force=True)
+    sdir = _state_dir(ws, paper)
+    nxt = skill_state.skill_next(paper, workspace=ws)
+    tasks = [t for t in nxt["tasks"] if t["kind"] == "agent2_structure_plan"]
+    assert {t["label"] for t in tasks} == {"A1", "B1"}
+    for i, t in enumerate(tasks, 1):
+        quote = f"entry {i}: {t['label']}, {93 if i == 1 else 96}% yield"
+        payload = {
+            "kind": "agent2_structure_result", "paper_id": paper, "task_id": t["task_id"],
+            "label": t["label"], "round_id": 1, "product_smiles": "", "reactant_smiles": [],
+            "suggested_action": "NEEDS_UNIT_SPLIT",
+            "gap_codes": ["COARSE_SCHEME_UNIT", "MULTI_PRODUCT_PANEL_3"],
+            "notes": "fixture: coarse scheme cannot be represented as one product + reactants",
+            "evidence_refs": [{"doc_id": f"{paper}-main", "page": 1, "quote": quote}],
+        }
+        ppath = tmp_path / f"gap-{t['label']}.json"
+        ppath.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+        res = skill_state.skill_commit(paper, ppath, workspace=ws)
+        assert res["accepted"] is True
+        out = res["result"]
+        assert out["status"] == "needs_review" and out["no_structure_committed"] is True
+        assert out["gap_codes"] == ["COARSE_SCHEME_UNIT", "MULTI_PRODUCT_PANEL_3"]
+    st = json.loads((sdir / "state.json").read_text(encoding="utf-8"))
+    for u in st["units"]:
+        assert u["status"] == "needs_review"
+        assert u["structure_state"] == "missing"
+        assert not u.get("product_smiles") and not u.get("reactant_smiles")
+        assert u["review_packet"]["kind"] == "unit_gap"
+        assert u["review_packet"]["can_be_auto_accepted"] is False
+        assert "COARSE_SCHEME_UNIT" in u["gap_codes"]
+    av = skill_state.skill_audit_view(paper, workspace=ws)
+    assert av["counts"]["needs_review"] == 2 and av["counts"]["pending"] == 0
+    assert av["counts"]["review_packets"] == 2
+    nxt2 = skill_state.skill_next(paper, workspace=ws)
+    assert any(t["kind"] == "audit" for t in nxt2["tasks"])

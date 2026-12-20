@@ -2835,14 +2835,15 @@ function renderReviewScheme() {
   const schemeReactants = Array.isArray(scheme.reactants) ? scheme.reactants : [];
   const schemeProducts = Array.isArray(scheme.products) ? scheme.products : [];
   const hasProduct = schemeProducts.length > 0;
+  const isUnitGap = !!(review.unit_gap && !hasProduct);
   const label = state.detail ? (state.detail.payload && state.detail.payload.entry_label) : '';
   const entry = byId('reviewEntryLabel'); if (entry) entry.textContent = label ? '· ' + label : '';
   const complete = !!scheme.complete;
   const badge = byId('reviewSchemeCompleteness');
   if (badge) {
     badge.className = 'cx-rs-badge ' + (complete ? 'is-complete' : 'is-partial');
-    badge.textContent = complete ? '完整反应式 · 底物 + 条件 + 产物' : (hasProduct ? '产物已核验 · 底物结构待补' : '待提取 · 尚无可用结构');
-    badge.title = complete ? '包含 reactants >> products 与条件文本' : (hasProduct ? 'reactant_smiles 缺失；产物结构不等于完整反应式' : '该单元尚无产物结构，需要先派发 Agent 2/Agent 3 提取任务');
+    badge.textContent = complete ? '完整反应式 · 底物 + 条件 + 产物' : (hasProduct ? '产物已核验 · 底物结构待补' : (isUnitGap ? '需拆单元 · 无单一产物结构' : '待提取 · 尚无可用结构'));
+    badge.title = complete ? '包含 reactants >> products 与条件文本' : (hasProduct ? 'reactant_smiles 缺失；产物结构不等于完整反应式' : (isUnitGap ? '粗粒度 scheme 无法忠实压成单产物+反应物，见审计证据 gap packet' : '该单元尚无产物结构，需要先派发 Agent 2/Agent 3 提取任务'));
   }
   const canvas = byId('reviewSchemeCanvas');
   if (canvas) {
@@ -2871,7 +2872,7 @@ function renderReviewScheme() {
     path.appendChild(makePart('底物 / 反应物 · SUBSTRATES', schemeReactants, hasProduct ? '待补：reactant_smiles 缺失；P4 尚未提取共享/逐行底物结构。' : '待提取：需要 Agent 3 / Agent 2 先读图与原文。'));
     const arrow = reviewText('div', 'cx-rs-arrow');
     arrow.appendChild(reviewText('b', '', '→'));
-    arrow.appendChild(reviewText('span', '', complete ? '条件见下' : (hasProduct ? '产物侧已核验' : '待提取')));
+    arrow.appendChild(reviewText('span', '', complete ? '条件见下' : (hasProduct ? '产物侧已核验' : (isUnitGap ? '待拆单元' : '待提取'))));
     path.appendChild(arrow);
     path.appendChild(makePart('产物 · PRODUCT', schemeProducts, '产物结构尚未解析'));
   }
@@ -2991,6 +2992,7 @@ function renderReviewEvidence() {
   const detail = state.detail || {};
   const payload = detail.payload || {};
   const packet = review.review_packet || null;
+  const unitGap = review.unit_gap || null;
   const hrms = review.hrms || {};
   const checks = Array.isArray(review.edit_checks) ? review.edit_checks : [];
   box.replaceChildren();
@@ -3011,6 +3013,23 @@ function renderReviewEvidence() {
   const rawBtn = reviewText('button', 'cx-ev-mini-btn', '查看原始 JSON'); rawBtn.type = 'button'; rawBtn.dataset.openRaw = '1'; rawRow.appendChild(rawBtn);
   c.appendChild(rawRow);
   box.appendChild(c);
+
+  // 1b. structure-gap packet (coarse scheme / multi-product / cartoon)
+  if (unitGap) {
+    const gc2 = reviewEvCard('STRUCTURE GAP PACKET', '无法表示为单一反应 · 待拆单元', String(unitGap.suggested_action || 'NEEDS_REVIEW'), 'is-warn', true);
+    gc2.appendChild(reviewText('p', 'cx-ev-copy', unitGap.summary || '该单元无法忠实压缩为单产物 + 反应物；未提交任何结构。'));
+    addEvKv(gc2, [
+      ['gap codes', (unitGap.gap_codes || []).join(' · ') || '—'],
+      ['判据', unitGap.guard || 'no structure/SMILES committed; needs human split/re-extraction or reject'],
+    ]);
+    if (unitGap.notes) gc2.appendChild(reviewText('p', 'cx-ev-copy', unitGap.notes));
+    for (const ev of (unitGap.evidence_refs || []).slice(0, 3)) {
+      if (ev && ev.quote) gc2.appendChild(reviewText('blockquote', 'cx-ev-quote', ev.quote + '  — ' + (ev.doc_id || '') + ' p.' + (ev.page ?? '—')));
+    }
+    const row = reviewText('div', 'cx-ev-btn-row');
+    const b = reviewText('button', 'cx-ev-mini-btn', '定位原文 / 页图'); b.type = 'button'; b.dataset.locate = 'entry'; row.appendChild(b); gc2.appendChild(row);
+    box.appendChild(gc2);
+  }
 
   // 2. HRMS gate / review packet
   if (packet) {
@@ -3044,7 +3063,7 @@ function renderReviewEvidence() {
       c2.appendChild(d);
     }
     box.appendChild(c2);
-  } else {
+  } else if (!unitGap) {
     const hc = reviewEvCard('HRMS GATE', 'HRMS 门禁 · 当前无冲突复核包', (hrms.status || review.hrms_status || '—'), (hrms.status || '') === 'MATCH' ? 'is-ok' : 'is-warn');
     addEvKv(hc, [
       ['状态', (hrms.status || review.hrms_status || '—') + ' · ' + (hrms.adduct || packet?.adduct || '—')],

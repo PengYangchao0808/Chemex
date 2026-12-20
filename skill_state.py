@@ -2660,6 +2660,59 @@ def _normalise_evidence_checked(raw: Any, *, require_quote: bool = True) -> list
     return ev
 
 
+GAP_ACTIONS = frozenset({
+    "NEEDS_REVIEW", "NEEDS_UNIT_SPLIT", "UNIT_SPLIT", "NEEDS_ARROW_LEVEL_SPLIT",
+    "NEEDS_ARROW_SPLIT", "NO_SINGLE_PRODUCT", "MULTI_PRODUCT", "MULTI_STEP",
+    "NOT_A_REACTION", "RETROSYNTHETIC_CARTOON", "GAP",
+})
+
+
+def _apply_structure_gap(unit: dict[str, Any], payload: Mapping[str, Any], rnd: int) -> dict[str, Any]:
+    """Record an honest terminal gap (needs_review) when a scheme unit cannot be
+    represented as one product + reactants without fabrication.
+
+    This is deliberately terminal and never invents SMILES.  The reviewer sees
+    the gap codes/review_packet; an audit task is planned once all units are
+    terminal.  A later schema/unit-splitting pass can reopen the unit.
+    """
+    now = _utc_now()
+    suggestion = str(payload.get("suggested_action") or payload.get("action") or "NEEDS_REVIEW").strip().upper()
+    if suggestion not in GAP_ACTIONS:
+        suggestion = "NEEDS_REVIEW"
+    codes = sorted({str(x).strip() for x in (payload.get("gap_codes") or []) if str(x).strip()})
+    if not codes:
+        codes = [suggestion]
+    ev_in = payload.get("evidence_refs")
+    ev_out: list[dict[str, Any]] = []
+    if ev_in not in (None, ""):
+        ev_out = _normalise_evidence_checked(ev_in, require_quote=True)
+        for e in ev_out:
+            if not any(x.get("doc_id") == e["doc_id"] and x.get("page") == e["page"] and _norm_quote(x.get("quote")) == _norm_quote(e.get("quote")) for x in unit.get("evidence") or []):
+                unit.setdefault("evidence", []).append(e)
+    note = str(payload.get("notes") or payload.get("reason") or "").strip()
+    unit["status"] = "needs_review"
+    unit["pending_action"] = None
+    unit["stop_reason"] = "needs_review:STRUCTURE_GAP"
+    unit["structure_state"] = unit.get("structure_state") or "missing"
+    codes_all = sorted(set(str(x) for x in (unit.get("gap_codes") or [])) | set(codes))
+    unit["gap_codes"] = codes_all
+    unit["notes"] = note
+    unit.setdefault("gap_history", []).append({"round_id": rnd, "suggested_action": suggestion, "gap_codes": codes_all,
+                                               "notes": note, "at": now, "no_structure_committed": True})
+    unit["review_packet"] = {
+        "schema": "chemex.agent.structure-gap.v1", "kind": "unit_gap", "label": unit.get("label"),
+        "round_id": rnd, "suggested_action": suggestion, "gap_codes": codes_all,
+        "notes": note, "summary": f"结构未能忠实压缩为单产物+反应物：{', '.join(codes_all)}",
+        "evidence_refs": ev_out or list(unit.get("evidence") or []),
+        "can_be_auto_accepted": False,
+        "guard": "no structure/SMILES was committed; unit is terminal needs_review pending human split / re-extraction or reject",
+        "at": now,
+    }
+    return {"label": unit.get("label"), "status": "needs_review", "suggested_action": suggestion,
+            "gap_codes": codes_all, "notes": note, "round_id": rnd,
+            "no_structure_committed": True, "review_packet": "unit_gap"}
+
+
 # ---- agent2_structure_result ----
 def _handle_structure_result(conn, meta, payload, task, units, state_dir, ws) -> tuple[dict[str, Any], list[str]]:
     paper = meta["paper_id"]
@@ -2688,6 +2741,16 @@ def _handle_structure_result(conn, meta, payload, task, units, state_dir, ws) ->
         raise SkillError("UNIT_TERMINAL", f"unit {unit.get('label')} is already {unit.get('status')}; no further structure commits")
     if unit.get("status") not in {"pending", "repair_pending", "awaiting_visual_review"}:
         raise SkillError("UNIT_NOT_PENDING_STRUCTURE", f"unit {unit.get('label')} status {unit.get('status')!r} does not accept a structure result")
+
+    # Gap-aware terminal outcome: an agent may explicitly report that a scheme
+    # unit is not one product+reactant reaction (multi-product panel, multi-step
+    # branch, cartoon).  Never accept this path when a product_smiles is given.
+    suggestion = str(payload.get("suggested_action") or payload.get("action") or "").strip().upper()
+    gap_codes = [str(x).strip() for x in (payload.get("gap_codes") or []) if str(x).strip()]
+    no_product = not str(payload.get("product_smiles", payload.get("smiles")) or "").strip()
+    if no_product and (suggestion in GAP_ACTIONS or bool(gap_codes) or str(payload.get("status") or "").lower() in {"needs_review", "gap"}):
+        gap_result = _apply_structure_gap(unit, payload, rnd)
+        return gap_result, []
 
     product_raw = payload.get("product_smiles", payload.get("smiles"))
     if not isinstance(product_raw, str) or not product_raw.strip():

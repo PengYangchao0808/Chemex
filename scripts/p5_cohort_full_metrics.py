@@ -73,7 +73,7 @@ def compute() -> dict:
         p5 = payload.get("p5_review") or {}
         st = payload.get("structure") or {}
         src = str(p5.get("structure_source") or "")
-        route = _route(pid, src, st)
+        route = "structure_gap" if p5.get("unit_gap") else _route(pid, src, st)
         routes[route] += 1
         rounds[str(int(p5.get("round_id") or 1))] += 1
         if p5.get("recrop_history"):
