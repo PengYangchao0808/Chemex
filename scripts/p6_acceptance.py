@@ -8,6 +8,19 @@ Examples
         --sample _scratch/chemex_v2_p6/false_pass_sample.json --format md
     python -m chemex.scripts.p6_acceptance --gold _scratch/chemex_v2_p6/gold_structures.json \
         --out _scratch/chemex_v2_p6/acceptance_report.json
+    python -m chemex.scripts.p6_acceptance --precheck --state-root _scratch/chemex_v2_p6/skills \
+        --out _scratch/chemex_v2_p6/precheck_report.json
+
+--precheck is the P6-C three-light precheck mode: it reads the state roots,
+runs the five precheck hard gates (legacy cache reuse, forward complete slot
+rate + no via shortcuts, GREEN step-verify pass rate, SI HRMS binding rate,
+stereo-audit completeness) and emits a precheck JSON/Markdown report.  It does
+not need --gold/--sample and never reports missing_gold/missing_sample as a
+precheck failure.  It always keeps manual_review_unlocked=false, frozen=true
+and human_confirmed=false because blind review is still pending; the report
+exposes blind_review_ready = precheck.passed.  With --strict, exit 1 when the
+precheck fails (0 otherwise).  Without --precheck the legacy acceptance gate
+behaviour and schema are unchanged.
 
 The command only reads P6 state (state.json / state.sqlite3 opened read-only),
 explicit gold/sample JSON and optional cohort metrics.  It never touches the
@@ -41,8 +54,27 @@ from chemex.p6_gate import (  # noqa: E402
     metrics_from_state_summary,
 )
 
+from chemex.p6c_triage import (  # noqa: E402
+    CHECK_KEYS as PRECHECK_CHECK_KEYS,
+    cohort_summary,
+    precheck,
+)
+
 DEFAULT_STATE_ROOT = ROOT / "_scratch" / "chemex_v2_p6" / "skills"
 REPORT_SCHEMA = "chemex.p6-acceptance.v1"
+PRECHECK_REPORT_SCHEMA = "chemex.p6c-precheck-report.v1"
+BLIND_REVIEW_NOTE = (
+    "Blind review is still pending: precheck only prepares the sample. "
+    "manual_review_unlocked=false, frozen=true, human_confirmed=false; "
+    "M4 unlocks only after explicit frozen gold + blind false-pass sample pass the full acceptance gate."
+)
+PRECHECK_NOTES = [
+    "Precheck only: gold structure accuracy and blind false-pass rate are NOT evaluated in --precheck mode.",
+    BLIND_REVIEW_NOTE,
+    "blind_review_ready mirrors precheck.passed; it never unlocks manual review by itself.",
+    "human_confirmed is always false here; a human must confirm rows in the loopback workbench.",
+    "Thresholds: legacy_cache_reused==0; forward complete_slot_rate>=0.95 with via_shortcut_units==0 and skipped_steps_remaining==0; GREEN step-verify pass rate==100%; SI HRMS binding>=0.90; stereo audit 100% or all GREEN audited.",
+]
 # Report output may go to reports/scratch, but never into production data or code.
 PROTECTED_OUT_DIRS = (
     ROOT / "02_reactions",
@@ -188,6 +220,159 @@ def build_report(args: argparse.Namespace) -> dict[str, Any]:
         "warnings": _dedupe(list(gate.get("warnings") or []) + list(summary.get("warnings") or []) + cli_warnings),
     }
     return report
+
+
+def build_precheck_report(args: argparse.Namespace) -> dict[str, Any]:
+    """Build a P6-C precheck report (read-only; never needs gold/sample)."""
+    state_roots = list(args.state_root) if getattr(args, "state_root", None) else [str(DEFAULT_STATE_ROOT)]
+    cohort = cohort_summary(state_roots)
+    pre = precheck(cohort)
+    warnings = _dedupe(list(cohort.get("warnings") or []) + list(pre.get("warnings") or []))
+    ignored: list[str] = []
+    for flag, value in (("--gold", getattr(args, "gold", None)),
+                        ("--sample", getattr(args, "sample", None)),
+                        ("--cohort-metrics", getattr(args, "cohort_metrics", None))):
+        if value:
+            ignored.append(flag)
+    if ignored:
+        warnings.append("precheck_ignores: " + ",".join(ignored) + " (gold/sample/cohort metrics are not part of precheck)")
+    notes = _dedupe(list(pre.get("notes") or []) + PRECHECK_NOTES)
+    inputs = {
+        "state_roots": [str(p) for p in state_roots],
+        "state_dirs": cohort.get("state_dirs"),
+        "state_available": cohort.get("state_available"),
+        "gold": getattr(args, "gold", None),
+        "sample": getattr(args, "sample", None),
+        "cohort_metrics": getattr(args, "cohort_metrics", None),
+        "ignored_inputs": ignored,
+        "out": None,
+        "read_only": True,
+        "mode": "precheck",
+        "needs_gold": False,
+        "needs_sample": False,
+        "thresholds": dict(pre.get("thresholds") or {}),
+    }
+    report: dict[str, Any] = {
+        "schema": PRECHECK_REPORT_SCHEMA,
+        "mode": "precheck",
+        "generated_at": pre.get("generated_at"),
+        "passed": bool(pre.get("passed")),
+        "precheck": pre,
+        "checks": pre.get("checks"),
+        "failures": list(pre.get("failures") or []),
+        "failure_details": pre.get("failure_details") or {},
+        "counts": pre.get("counts"),
+        "notes": notes,
+        "warnings": warnings,
+        "blind_review_ready": bool(pre.get("passed")),
+        "blind_review_pending": True,
+        "manual_review_unlocked": False,
+        "frozen": True,
+        "human_confirmed": False,
+        "m4_state": "frozen_pending_blind_review",
+        "gold_required_for_precheck": False,
+        "sample_required_for_precheck": False,
+        "cohort": cohort,
+        "inputs": inputs,
+    }
+    return report
+
+
+def _fmt_opt(value: Any) -> str:
+    if value is None:
+        return "missing"
+    if isinstance(value, float):
+        return f"{value:.4f}"
+    return str(value)
+
+
+def render_precheck_markdown(report: Mapping[str, Any]) -> str:
+    """Render a human-readable Markdown P6-C precheck report."""
+    lines: list[str] = []
+    passed = bool(report.get("passed"))
+    lines.append("# ChemEx P6-C precheck report")
+    lines.append("")
+    lines.append(f"- **Precheck passed:** {'YES' if passed else 'NO'}")
+    lines.append(f"- **Blind review ready:** {'YES' if report.get('blind_review_ready') else 'NO'}")
+    lines.append(f"- **Blind review pending:** {report.get('blind_review_pending')}")
+    lines.append(f"- **Manual review unlocked:** {'YES' if report.get('manual_review_unlocked') else 'NO'} (precheck never unlocks)")
+    lines.append(f"- **Frozen:** {report.get('frozen')}")
+    lines.append(f"- **M4 state:** {report.get('m4_state')}")
+    lines.append(f"- **Human confirmed:** {report.get('human_confirmed')} (the gate never signs; manual review is still required)")
+    lines.append(f"- **Evaluated at:** {report.get('generated_at')}")
+    lines.append("")
+    lines.append("## Precheck hard gates")
+    lines.append("")
+    lines.append("| Check | Value | Threshold | Status | Detail |")
+    lines.append("|---|---|---|---|---|")
+    checks = report.get("checks") or {}
+    for key in PRECHECK_CHECK_KEYS:
+        check = checks.get(key) or {}
+        operator = check.get("operator", ">=")
+        threshold = check.get("threshold")
+        status = "PASS" if check.get("passed") else "FAIL"
+        lines.append(
+            f"| {key} | {_fmt_opt(check.get('value'))} | {operator} {threshold} | {status} | {check.get('detail')} |"
+        )
+    lines.append("")
+    lines.append("## Failures")
+    lines.append("")
+    failures = report.get("failures") or []
+    details = report.get("failure_details") or {}
+    if failures:
+        for code in failures:
+            lines.append(f"- `{code}`: {details.get(code, '')}")
+    else:
+        lines.append("- none")
+    lines.append("")
+    counts = report.get("counts") or {}
+    lines.append("## Counts summary")
+    lines.append("")
+    lights = counts.get("triage_lights") or {}
+    lines.append(f"- Triage lights: GREEN={lights.get('GREEN')}, YELLOW={lights.get('YELLOW')}, RED={lights.get('RED')} (units={counts.get('units_total')})")
+    lines.append(f"- Forward slots: {counts.get('forward_complete_reactions')}/{counts.get('forward_eligible_reactions')} = {_fmt_opt(counts.get('forward_complete_slot_rate'))}; via_shortcut_units={counts.get('via_shortcut_units')}; skipped_steps_remaining={counts.get('skipped_steps_remaining')}")
+    lines.append(f"- GREEN step-verify: {counts.get('green_step_verify_passed_units')}/{lights.get('GREEN', 0)}; inferred bridge closed={counts.get('inferred_bridge_closed_units')}/{counts.get('inferred_bridged_units')}")
+    lines.append(f"- SI HRMS: bound={counts.get('si_hrms_bound_units')}/{counts.get('si_hrms_eligible_units')} = {_fmt_opt(counts.get('si_hrms_binding_rate'))} (SI papers={counts.get('si_papers_total')}; non-SI papers excluded={counts.get('si_papers_without_si')})")
+    lines.append(f"- Stereo audit: done={counts.get('stereo_audit_done_units')}/{counts.get('units_total')}; stereo_flag_units={counts.get('stereo_flag_units')}; GREEN leaks flag/missing/warning={counts.get('green_with_stereo_flag_units')}/{counts.get('green_missing_stereo_audit_units')}/{counts.get('green_stereo_warning_units')}")
+    lines.append(f"- Legacy cache reused: {counts.get('legacy_cache_reused')}")
+    lines.append("")
+    cohort = report.get("cohort") or {}
+    papers = cohort.get("papers") or []
+    lines.append("## Cohort (read-only)")
+    lines.append("")
+    if papers:
+        lines.append("| Paper | Units | GREEN | YELLOW | RED | Forward | Slot rate | SI HRMS bound/eligible | Legacy | Via shortcut | Skipped | State source |")
+        lines.append("|---|---|---|---|---|---|---|---|---|---|---|---|")
+        for paper in papers:
+            lights_p = paper.get("lights") or {}
+            si = paper.get("si_hrms") or {}
+            lines.append(
+                f"| {paper.get('paper_id')} | {paper.get('units_total')} | {lights_p.get('GREEN')} | {lights_p.get('YELLOW')} | {lights_p.get('RED')} | "
+                f"{paper.get('forward_units')} | {_fmt_opt(paper.get('forward_complete_slot_rate'))} | {si.get('bound')}/{si.get('eligible')} ({si.get('basis')}) | "
+                f"{paper.get('legacy_cache_reused')} | {paper.get('via_shortcut_units')} | {paper.get('skipped_steps_remaining')} | {paper.get('state_source')} |"
+            )
+    else:
+        lines.append("- no state papers found")
+    lines.append("")
+    warnings = report.get("warnings") or []
+    if warnings:
+        lines.append("## Warnings")
+        lines.append("")
+        for warning in warnings:
+            lines.append(f"- {warning}")
+        lines.append("")
+    lines.append("## Inputs")
+    lines.append("")
+    inputs = report.get("inputs") or {}
+    for key in ("state_roots", "state_dirs", "mode", "gold", "sample", "cohort_metrics", "ignored_inputs", "out"):
+        lines.append(f"- {key}: {inputs.get(key)}")
+    lines.append("")
+    lines.append("## Notes")
+    lines.append("")
+    for note in report.get("notes") or []:
+        lines.append(f"- {note}")
+    lines.append("")
+    return "\n".join(lines)
 
 
 def _fmt_rate(value: Any) -> str:
@@ -360,20 +545,54 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--sample", default=None, help="optional false-pass blind-review sample JSON (list or aggregate counts)")
     parser.add_argument("--out", default=None, help="optional report output file (only write; JSON or Markdown by format)")
     parser.add_argument("--format", choices=["json", "md"], default=None, help="stdout/out format (default: json, or md for .md --out)")
-    parser.add_argument("--strict", action="store_true", help="exit 1 when the gate is locked")
+    parser.add_argument("--strict", action="store_true", help="exit 1 when the legacy gate is locked, or when --precheck fails")
+    parser.add_argument(
+        "--precheck", action="store_true",
+        help="P6-C precheck mode: read state roots, run the 5 precheck hard gates, emit precheck JSON/MD; needs no gold/sample",
+    )
     return parser
+
+
+def _emit(text: str, out_path: Path | None) -> None:
+    if out_path is not None:
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(text + "\n", encoding="utf-8")
+    try:
+        if hasattr(sys.stdout, "reconfigure"):
+            sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+    print(text)
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
     try:
+        if getattr(args, "precheck", False):
+            report = build_precheck_report(args)
+            fmt = args.format
+            if fmt is None:
+                out_suffix = Path(args.out).suffix.lower() if args.out else ""
+                fmt = "md" if out_suffix in {".md", ".markdown"} else "json"
+            out_path: Path | None = None
+            if args.out:
+                out_path = guard_out_path(args.out, report.get("cohort") or {})
+                report.setdefault("inputs", {})["out"] = str(out_path)
+            if fmt == "md":
+                text = render_precheck_markdown(report)
+            else:
+                text = json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True)
+            _emit(text, out_path)
+            if args.strict and not report.get("passed"):
+                return 1
+            return 0
         report = build_report(args)
         fmt = args.format
         if fmt is None:
             out_suffix = Path(args.out).suffix.lower() if args.out else ""
             fmt = "md" if out_suffix in {".md", ".markdown"} else "json"
-        out_path: Path | None = None
+        out_path = None
         if args.out:
             out_path = guard_out_path(args.out, report.get("state_summary") or {})
             report.setdefault("inputs", {})["out"] = str(out_path)
@@ -381,15 +600,7 @@ def main(argv: list[str] | None = None) -> int:
             text = render_markdown(report)
         else:
             text = json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True)
-        if out_path is not None:
-            out_path.parent.mkdir(parents=True, exist_ok=True)
-            out_path.write_text(text + "\n", encoding="utf-8")
-        try:
-            if hasattr(sys.stdout, "reconfigure"):
-                sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-        except Exception:
-            pass
-        print(text)
+        _emit(text, out_path)
         if args.strict and not report.get("manual_review_unlocked"):
             return 1
         return 0

@@ -32,6 +32,7 @@ def build_parser() -> argparse.ArgumentParser:
     si.add_argument("--paper", required=True); si.add_argument("--no-legacy-structure-cache", action="store_true", dest="no_legacy_structure_cache")
     si.add_argument("--force", action="store_true"); si.add_argument("--state-root", default=None, help=argparse.SUPPRESS)
     si.add_argument("--p6", action="store_true", help="P6 reaction-graph mode: archive seeded units, start a reaction-graph survey, enforce four-tier provenance and M4 freeze")
+    si.add_argument("--p6c", action="store_true", help="P6-C strict mode: require reaction_outcome, step-verify, crop/visual provenance, forbid via/skipped shortcuts")
     sn = sub.add_parser("skill-next", help="emit the deterministic next batch of DSH native subagent tasks")
     sn.add_argument("--paper", required=True); sn.add_argument("--state-root", default=None, help=argparse.SUPPRESS)
     sc = sub.add_parser("skill-commit", help="validate + apply a structured native-subagent payload; prints result + next")
@@ -45,7 +46,7 @@ def main(argv: list[str] | None = None) -> int:
         from . import skill_state
         try:
             if args.command == "skill-init":
-                result = skill_state.skill_init(args.paper, no_legacy_structure_cache=bool(args.no_legacy_structure_cache), force=bool(args.force), state_root=args.state_root, p6=bool(args.p6))
+                result = skill_state.skill_init(args.paper, no_legacy_structure_cache=bool(args.no_legacy_structure_cache), force=bool(args.force), state_root=args.state_root, p6=bool(args.p6), p6c=bool(args.p6c))
             elif args.command == "skill-next":
                 result = skill_state.skill_next(args.paper, state_root=args.state_root)
             elif args.command == "skill-commit":

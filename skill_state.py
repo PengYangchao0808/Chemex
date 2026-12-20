@@ -552,6 +552,10 @@ def _new_unit(*, unit_uid: str, label: str | None, labels: Sequence[str] | None 
         "provenance_tier": p6_graph.TIER_UNRESOLVED,
         "derivation": {}, "bridge_check": {}, "anchor_labels": [],
         "gap_codes": [], "gap_history": [], "notes": None,
+        # ---- P6-C strict fields: outcome, step-wise RDKit gates, triage, SI backing ----
+        "reaction_outcome": None, "step_verify": {}, "stereo_audit": {}, "stereo_flag": False,
+        "triage_light": None, "visual_gate": {}, "intermediate_hrms_backing": [], "si_hrms_match": {},
+        "step_verify_required": False,
     }
 
 
@@ -2192,12 +2196,40 @@ def _compute_summary(meta: Mapping[str, Any], units: Sequence[Mapping[str, Any]]
         for g in graphs:
             tt = str(g.get("topology") or "unknown")
             graph_topo_counts[tt] = graph_topo_counts.get(tt, 0) + 1
+        has_si = any(str(d.get("doc_type") or "") == "si" for d in (meta.get("documents") or []))
+        outcome_counts = {o: 0 for o in p6_graph.OUTCOMES}
+        for u in units:
+            o = str(u.get("reaction_outcome") or "formed")
+            outcome_counts[o] = outcome_counts.get(o, 0) + 1
+        via_short_units = [u for u in units if u.get("via_node_ids") or int((u.get("derivation") or {}).get("skipped_steps") or 0) > 0]
+        stereo_done = sum(1 for u in units if isinstance(u.get("stereo_audit"), Mapping) and bool(u.get("stereo_audit")))
+        lights = {"GREEN": 0, "YELLOW": 0, "RED": 0}
+        try:
+            from . import p6c_triage as _tri
+            for u in units:
+                l = str(_tri.classify_unit(u, meta).get("light") or "")
+                if l in lights:
+                    lights[l] += 1
+        except Exception:
+            pass
         counts.update({
             "engine_version": P6_ENGINE,
+            "p6c_mode": bool(meta.get("p6c_mode")),
             "provenance_tiers": tier_counts,
             "scheme_topologies": graph_topo_counts,
             "unit_topologies": topo_counts,
             "legacy_cache_units": sum(1 for u in units if p6_graph.is_legacy_cache_unit(u)),
+            "legacy_cache_reused": sum(1 for u in units if p6_graph.is_legacy_cache_unit(u)),
+            "reaction_outcome_counts": outcome_counts,
+            "step_verify_passed_units": sum(1 for u in units if (u.get("step_verify") or {}).get("passed") is True),
+            "step_verify_failed_units": sum(1 for u in units if (u.get("step_verify") or {}).get("passed") is False),
+            "stereo_flag_units": sum(1 for u in units if u.get("stereo_flag") or (u.get("stereo_audit") or {}).get("stereo_flag")),
+            "stereo_audit_done_units": stereo_done,
+            "si_hrms_eligible_units": (sum(1 for u in units if str(u.get("reaction_outcome") or "formed") == "formed") if has_si else 0),
+            "si_hrms_bound_units": (sum(1 for u in units if str(u.get("reaction_outcome") or "formed") == "formed" and isinstance(u.get("hrms_target"), Mapping) and u.get("hrms_target", {}).get("observed_mz") is not None) if has_si else 0),
+            "via_shortcut_units": len(via_short_units),
+            "skipped_steps_remaining": sum(int((u.get("derivation") or {}).get("skipped_steps") or 0) for u in units),
+            "triage_lights": lights,
             "reaction_graphs_total": len(graphs),
             "not_applicable_graphs": sum(1 for g in graphs if g.get("topology") == p6_graph.TOPOLOGY_NOT_APPLICABLE),
             "deduplicated_graphs": sum(1 for g in graphs if g.get("deduplicated")),
@@ -2320,7 +2352,7 @@ def _inspect_fresh_pdf(pdf: str | Path, si_pdf: str | Path | None, cache_dir: Pa
 
 def skill_init(paper: str, *, workspace: str | Path | None = None, state_root: str | Path | None = None,
                no_legacy_structure_cache: bool = False, force: bool = False,
-               inspect_result: Mapping[str, Any] | None = None, p6: bool = False) -> dict[str, Any]:
+               inspect_result: Mapping[str, Any] | None = None, p6: bool = False, p6c: bool = False) -> dict[str, Any]:
     """Layer 0: locate PDFs, seed/resume the ledger, build thumbnails/text/SI indexes, plan first tasks."""
     paper = _validate_paper(paper)
     ws = _workspace_root(workspace)
@@ -2447,12 +2479,17 @@ def skill_init(paper: str, *, workspace: str | Path | None = None, state_root: s
     meta["seed"]["warnings"] = list(seed_warnings)
     meta["seed"]["units"] = len(units)
     meta["seed"]["families"] = len(families)
+    if p6c:
+        p6 = True
     if p6:
         # P6 starts from a clean reaction graph.  P5 seed units are kept only as
         # archival labels (the original P5 state directory is never modified).
         meta["engine_version"] = P6_ENGINE
+        meta["p6c_mode"] = bool(p6c)
         meta["p6_policy"] = {"m4_frozen": True, "allow_visual_only_drawn": True, "allow_anchor_inference": True,
                              "require_bridge_canonical_match": True, "require_reactants": True,
+                             "strict_provenance": bool(p6c), "strict_step_verify": bool(p6c),
+                             "forbid_via_shortcuts": bool(p6c), "require_reaction_outcome": bool(p6c),
                              "thresholds": {"reaction_coverage": 0.95, "structure_accuracy": 0.90, "complete_slot_rate": 0.90, "false_pass_rate": 0.05, "min_blind_sample": 20},
                              "reason": P6_M4_FROZEN_REASON}
         meta["p5_seed_archive"] = {"units": len(units), "families": len(families),
@@ -3230,6 +3267,26 @@ def _handle_structure_result_p6(conn, meta, payload, task, units, state_dir, ws)
         atom_balance = {"atom_diff": diff.get("atom_diff"), "atoms_balanced": diff.get("atoms_balanced")}
     except SkillError:
         atom_balance = {}
+    p6c = bool(meta.get("p6c_mode"))
+    try:
+        outcome = p6_graph.normalize_outcome(payload.get("reaction_outcome") or unit.get("reaction_outcome"))
+    except p6_graph.GraphValidationError as exc:
+        raise SkillError(exc.code, exc.message, exc.detail)
+    if p6c and outcome is None:
+        raise SkillError("REACTION_OUTCOME_REQUIRED", "P6-C requires reaction_outcome for every structure result: formed|not_formed|trace|complex_mixture", {"label": unit.get("label")})
+    unit["reaction_outcome"] = outcome or (unit.get("reaction_outcome") or "formed")
+    if p6c:
+        sv_in = payload.get("step_verify")
+        if not isinstance(sv_in, Mapping) or sv_in.get("passed") is not True:
+            raise SkillError("STEP_VERIFY_REQUIRED",
+                             "P6-C requires a successful step_verify result (all applicable layers passed) embedded in every structure payload",
+                             {"label": unit.get("label")})
+        layers_in = sv_in.get("layers") if isinstance(sv_in.get("layers"), Mapping) else {}
+        if not layers_in:
+            raise SkillError("STEP_VERIFY_LAYERS_REQUIRED", "step_verify must include non-empty layers", {"label": unit.get("label")})
+        sv_bad = [k for k, v in layers_in.items() if isinstance(v, Mapping) and v.get("passed") is False]
+        if sv_bad:
+            raise SkillError("STEP_VERIFY_FAILED", f"step_verify reports failed layers: {sv_bad}", {"label": unit.get("label"), "failed_layers": sv_bad})
 
     tier_raw = payload.get("provenance_tier", payload.get("structure_tier"))
     if tier_raw in (None, ""):
@@ -3255,6 +3312,10 @@ def _handle_structure_result_p6(conn, meta, payload, task, units, state_dir, ws)
     compare = _resolve_asset(compare_raw, ws, state_dir)
     if compare_raw not in (None, "") and compare is None:
         raise SkillError("COMPARE_IMAGE_NOT_FOUND", f"compare_image not found: {compare_raw}")
+    crop_raw = payload.get("crop_path") or unit.get("crop_path")
+    crop = _resolve_asset(crop_raw, ws, state_dir) if crop_raw not in (None, "") else None
+    if crop_raw not in (None, "") and crop is None:
+        raise SkillError("CROP_IMAGE_NOT_FOUND", f"crop_path not found: {crop_raw}")
     inline_review = payload.get("visual_review") if isinstance(payload.get("visual_review"), Mapping) else None
 
     if tier == p6_graph.TIER_VERIFIED:
@@ -3262,6 +3323,19 @@ def _handle_structure_result_p6(conn, meta, payload, task, units, state_dir, ws)
             raise SkillError("TIER_REQUIRES_DRAWN_PRODUCT", "VERIFIED_DRAWN requires the product node to be drawn in the original scheme; use INFERRED_* for undrawn nodes")
         if not compare:
             raise SkillError("COMPARE_IMAGE_REQUIRED", "VERIFIED_DRAWN requires a Ketcher side-by-side compare_image (render-mol --renderer ketcher --compare-crop <crop>)")
+        if p6c:
+            if not crop:
+                raise SkillError("CROP_PATH_REQUIRED", "P6-C VERIFIED_DRAWN requires crop_path pointing to the high-resolution original-molecule crop under the isolated state tree", {"label": unit.get("label")})
+            renderer = str(payload.get("compare_renderer") or "").strip().lower()
+            if renderer != "ketcher" and "ketcher" not in compare.casefold():
+                raise SkillError("KETCHER_COMPARE_REQUIRED", "P6-C VERIFIED_DRAWN requires a Ketcher compare image (render-mol --renderer ketcher)", {"label": unit.get("label")})
+            if not inline_review or str(inline_review.get("verdict") or "").strip().upper() not in PASS_VERDICTS:
+                raise SkillError("VISUAL_PASS_REQUIRED", "P6-C VERIFIED_DRAWN requires a recorded passing visual review (inline visual_review verdict MATCH) in the same commit", {"label": unit.get("label")})
+            unit["visual_gate"] = {"crop_path": crop, "compare_image": compare,
+                                   "crop_sha256": hashlib.sha256(Path(crop).read_bytes()).hexdigest() if crop else None,
+                                   "compare_sha256": hashlib.sha256(Path(compare).read_bytes()).hexdigest() if compare else None,
+                                   "renderer": "ketcher", "visual_verdict": "MATCH", "review_source": "inline_structure_result"}
+            unit["crop_path"] = crop
     elif tier == p6_graph.TIER_BRIDGED:
         if len(anchors) < 2:
             raise SkillError("BRIDGE_ANCHORS_REQUIRED", "INFERRED_BRIDGED requires >=2 distinct VERIFIED_DRAWN anchor labels resolving in this paper",
@@ -3337,12 +3411,32 @@ def _handle_structure_result_p6(conn, meta, payload, task, units, state_dir, ws)
     unit["bridge_check"] = bridge_result
     unit["anchor_labels"] = anchor_labels
     unit["structure_origin"] = "p6_fresh"
+    sv_store = dict(payload.get("step_verify") or {}) if isinstance(payload.get("step_verify"), Mapping) else {}
+    sa_store = dict(payload.get("stereo_audit") or {}) if isinstance(payload.get("stereo_audit"), Mapping) else {}
+    if not sa_store and isinstance(sv_store.get("stereo_audit"), Mapping):
+        sa_store = dict(sv_store.get("stereo_audit"))
+    if not sa_store and isinstance((sv_store.get("layers") or {}).get("stereo_audit"), Mapping):
+        sa_store = dict((sv_store.get("layers") or {}).get("stereo_audit"))
+    unit["step_verify"] = sv_store
+    unit["stereo_audit"] = sa_store
+    unit["stereo_flag"] = bool(payload.get("stereo_flag") or sv_store.get("stereo_flag") or sa_store.get("stereo_flag"))
     unit["verification"] = {"verify_chem": {"valid": True, "canonical_smiles": canonical, "formula": product_ver.get("formula")},
                             "atom_balance": atom_balance,
                             "anchor_resolution": {"resolved": anchors, "problems": anchor_problems}}
     for e in ev:
         if not any(x.get("doc_id") == e["doc_id"] and x.get("page") == e["page"] and _norm_quote(x.get("quote")) == _norm_quote(e.get("quote")) for x in unit.get("evidence") or []):
             unit.setdefault("evidence", []).append(e)
+    if meta.get("p6c_mode"):
+        try:
+            from . import p6c_si_index
+            idx = p6c_si_index.load_hrms_index(state_dir) or p6c_si_index.save_hrms_index(meta, state_dir)
+            lut = p6c_si_index.lookup_by_formula(idx, str(product_ver.get("formula") or ""))
+            if lut.get("backing"):
+                unit["intermediate_hrms_backing"] = [dict(r) for r in (lut.get("records") or [])[:5]]
+                unit["si_formula_lookup"] = {"formula": product_ver.get("formula"), "count": lut.get("count"), "unique": lut.get("unique")}
+            p6c_si_index.bind_hrms_targets_to_units(meta, [unit], state_dir, force=False)
+        except Exception:
+            pass
     hrms_outcome = _check_unit_hrms(unit, meta)
     if hrms_outcome is None:
         unit["hrms_state"] = "missing"; unit["hrms_status"] = None
@@ -3828,7 +3922,8 @@ def _handle_reaction_graph(conn, meta, payload, task, units, state_dir, ws) -> t
     try:
         graphs = p6_graph.normalize_graph_batch({"graphs": prepared}, paper, default_doc_id=default_doc,
                                                  default_page=int(default_page) if default_page is not None else None,
-                                                 default_image_paths=default_images)
+                                                 default_image_paths=default_images,
+                                                 strict_via=bool(meta.get("p6c_mode")))
     except p6_graph.GraphValidationError as exc:
         raise SkillError(exc.code, exc.message, exc.detail) from exc
     existing = {g["graph_id"] for g in _load_graphs(conn, paper)}
@@ -3864,6 +3959,12 @@ def _handle_reaction_graph(conn, meta, payload, task, units, state_dir, ws) -> t
             _save_graph(conn, paper, g)
             all_graph_summaries.append(p6_graph.graph_summary(g))
             continue
+        if bool(meta.get("p6c_mode")) and g.get("topology") != p6_graph.TOPOLOGY_NOT_APPLICABLE:
+            missing_outcome = [str(e.get("arrow_id")) for e in (g.get("edges") or []) if not e.get("reaction_outcome")]
+            if missing_outcome:
+                raise SkillError("REACTION_OUTCOME_REQUIRED",
+                                 f"P6-C graph {gid!r}: every reaction edge requires reaction_outcome in {list(p6_graph.OUTCOMES)}; missing for arrows {missing_outcome}",
+                                 {"graph_id": gid, "arrow_ids": missing_outcome})
         if g.get("deduplicated"):
             # A general scope arrow (e.g. Scheme 3) may duplicate a row-by-row
             # table (Table 1).  Keep the graph for provenance but do not create
@@ -3922,6 +4023,8 @@ def _handle_reaction_graph(conn, meta, payload, task, units, state_dir, ws) -> t
             unit["drawn_product"] = all(bool((g.get("nodes_by_id") or {}).get(t, {}).get("drawn", True)) for t in unit["product_node_ids"]) if unit["product_node_ids"] else True
             unit["provenance_hint"] = edge.get("provenance_hint") or (p6_graph.TIER_VERIFIED if unit["drawn_product"] else p6_graph.TIER_SINGLE)
             unit["provenance_tier"] = p6_graph.TIER_UNRESOLVED
+            unit["reaction_outcome"] = edge.get("reaction_outcome")
+            unit["step_verify_required"] = bool(meta.get("p6c_mode"))
             unit["legacy_cache"] = False
             unit["conditions"] = dict(edge.get("conditions") or {})
             unit["yield_raw"] = edge.get("yield_raw")
@@ -3939,6 +4042,7 @@ def _handle_reaction_graph(conn, meta, payload, task, units, state_dir, ws) -> t
             unit["derivation"] = {"topology": g["topology"], "arrow_id": edge.get("arrow_id"),
                                   "step_index": unit["step_index"], "conditions": dict(unit["conditions"]),
                                   "hint": unit["provenance_hint"],
+                                  "reaction_outcome": unit["reaction_outcome"],
                                   "skipped_steps": edge.get("skipped_steps") or 0,
                                   "via_node_ids": list(unit["via_node_ids"] or []),
                                   "anchor_hints": node_hints, "status": "not_started"}
@@ -3958,6 +4062,14 @@ def _handle_reaction_graph(conn, meta, payload, task, units, state_dir, ws) -> t
               "units_created": len(created_labels), "excluded_graphs": sorted(g["graph_id"] for g in graphs if not g.get("applicable")),
               "deduplicated_graphs": sorted(g["graph_id"] for g in graphs if g.get("deduplicated")),
               "topologies": {t: sum(1 for g in graphs if g["topology"] == t) for t in p6_graph.TOPOLOGIES}}
+    if meta.get("p6c_mode"):
+        try:
+            from . import p6c_si_index
+            idx = p6c_si_index.load_hrms_index(state_dir) or p6c_si_index.save_hrms_index(meta, state_dir)
+            bind = p6c_si_index.bind_hrms_targets_to_units(meta, units, state_dir, force=False)
+            counts["si_hrms_binding"] = {k: bind.get(k) for k in ("bound", "ambiguous", "unbound")}
+        except Exception as exc:
+            warnings.append(f"SI_HRMS_BIND_WARNING:{type(exc).__name__}:{exc}")
     result = {"graphs": counts, "units_created": created_labels, "warnings": warnings}
     return result, warnings
 

@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any
 from rdkit import Chem
 from rdkit.Chem import Descriptors, rdMolDescriptors
-from . import cache, candidates, hrms, p6_tools
+from . import cache, candidates, hrms, p6_tools, p6c_tools
 from . import vision_molparser as vm
 from .parsers import docling_adapter as da, scheme_filter as sf
 from .util import sha256_file
@@ -1328,6 +1328,41 @@ def _cmd_abbrev_library(args):
         "entries": entries,
     }
 
+# 12. P6-C: diff-endpoints / stereo-audit / step-verify --batch
+def _cmd_diff_endpoints(args):
+    if args.batch is not None:
+        items = _load_batch(args.batch)
+        def one(i, item):
+            return p6c_tools.diff_endpoints(item.get("start_smiles") or item.get("start") or item.get("prev_smiles"),
+                                            item.get("end_smiles") or item.get("end") or item.get("next_smiles"))
+        return _run_batch(items, one)
+    if not args.start_smiles or not args.end_smiles:
+        raise CliError("BAD_ARGS", "--start-smiles and --end-smiles are required")
+    return p6c_tools.diff_endpoints(args.start_smiles, args.end_smiles)
+
+def _cmd_stereo_audit(args):
+    if args.batch is not None:
+        items = _load_batch(args.batch)
+        def one(i, item):
+            return p6c_tools.stereo_audit(item.get("smiles"), item.get("text") or item.get("stereo_text"))
+        return _run_batch(items, one)
+    if not args.smiles:
+        raise CliError("BAD_ARGS", "--smiles is required")
+    return p6c_tools.stereo_audit(args.smiles, args.text)
+
+def _cmd_step_verify(args):
+    if args.batch is not None:
+        items = _load_batch(args.batch)
+        def one(i, item):
+            return p6c_tools.step_verify(item)
+        return _run_batch(items, one)
+    item = {"prev_smiles": args.prev_smiles, "next_smiles": args.next_smiles,
+            "reaction_type": args.reaction_type, "reagents": args.reagents or [],
+            "site_hint": args.site_hint, "text": args.text,
+            "target_smiles": args.target_smiles, "is_terminal": bool(args.is_terminal)}
+    return p6c_tools.step_verify(item)
+
+
 def _build_parser():
     p = _Parser(prog="python -m chemex.tool_cli", description="Stateless deterministic ChemEx tools; each command prints one JSON object.")
     sp = p.add_subparsers(dest="command", required=True, parser_class=_Parser)
@@ -1345,6 +1380,13 @@ def _build_parser():
     s.add_argument("--candidate"); s.add_argument("--target"); s.add_argument("--batch"); s.set_defaults(func=_cmd_bridge_check)
     s = sp.add_parser("abbrev-library", help="searchable organic abbreviation / protecting-group library")
     s.add_argument("--query"); s.add_argument("--format", choices=["json", "compact"], default="json"); s.set_defaults(func=_cmd_abbrev_library)
+    s = sp.add_parser("diff-endpoints", help="RDKit MCS endpoint differ: locked core, formula/functional-group/stereo changes")
+    s.add_argument("--start-smiles"); s.add_argument("--end-smiles"); s.add_argument("--batch"); s.set_defaults(func=_cmd_diff_endpoints)
+    s = sp.add_parser("stereo-audit", help="RDKit stereo completeness audit (unassigned centers/double bonds + text hints)")
+    s.add_argument("--smiles"); s.add_argument("--text"); s.add_argument("--batch"); s.set_defaults(func=_cmd_stereo_audit)
+    s = sp.add_parser("step-verify", help="RDKit step-wise verification: valence, stereo lock, transformation rule, stereo audit, endpoint closure")
+    s.add_argument("--prev-smiles"); s.add_argument("--next-smiles"); s.add_argument("--reaction-type"); s.add_argument("--reagents", nargs="*")
+    s.add_argument("--site-hint", nargs="*"); s.add_argument("--text"); s.add_argument("--target-smiles"); s.add_argument("--is-terminal", action="store_true"); s.add_argument("--batch"); s.set_defaults(func=_cmd_step_verify)
     return p
 
 def main(argv=None):

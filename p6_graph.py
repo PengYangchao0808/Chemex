@@ -25,6 +25,11 @@ TIER_SINGLE = "INFERRED_SINGLE"
 TIER_UNRESOLVED = "UNRESOLVED_GAP"
 TIERS = (TIER_VERIFIED, TIER_BRIDGED, TIER_SINGLE, TIER_UNRESOLVED)
 INFERRED_TIERS = (TIER_BRIDGED, TIER_SINGLE)
+OUTCOME_FORMED = "formed"
+OUTCOME_NOT_FORMED = "not_formed"
+OUTCOME_TRACE = "trace"
+OUTCOME_MIXTURE = "complex_mixture"
+OUTCOMES = (OUTCOME_FORMED, OUTCOME_NOT_FORMED, OUTCOME_TRACE, OUTCOME_MIXTURE)
 
 _TOPOLOGY_ALIASES = {
     "single_step": TOPOLOGY_SINGLE_STEP,
@@ -83,6 +88,18 @@ def normalize_tier(raw: Any) -> str:
     if s not in _TIER_ALIASES:
         raise GraphValidationError("INVALID_PROVENANCE_TIER", f"unknown provenance tier: {raw!r}; expected one of {list(TIERS)}")
     return _TIER_ALIASES[s]
+
+
+def normalize_outcome(raw: Any) -> str | None:
+    if raw is None or str(raw).strip() == "":
+        return None
+    s = str(raw).strip().casefold().replace(" ", "_").replace("-", "_")
+    aliases = {"notformed": OUTCOME_NOT_FORMED, "not_formed": OUTCOME_NOT_FORMED, "no_reaction": OUTCOME_NOT_FORMED,
+               "complex": OUTCOME_MIXTURE, "mixture": OUTCOME_MIXTURE, "complex_mixture": OUTCOME_MIXTURE,
+               "trace_amount": OUTCOME_TRACE, "trace": OUTCOME_TRACE, "formed": OUTCOME_FORMED}
+    if s not in aliases:
+        raise GraphValidationError("INVALID_REACTION_OUTCOME", f"unknown reaction_outcome: {raw!r}; expected one of {list(OUTCOMES)}")
+    return aliases[s]
 
 
 def _as_list(value: Any) -> list[Any]:
@@ -205,6 +222,7 @@ def _norm_edge(raw: Mapping[str, Any], idx: int, node_ids: set[str], graph: Mapp
         "yield_raw": None if yield_raw is None else str(yield_raw),
         "yield_percent": yield_percent,
         "skipped_steps": int(raw.get("skipped_steps") or 0),
+        "reaction_outcome": normalize_outcome(raw.get("reaction_outcome") or raw.get("outcome") or graph.get("reaction_outcome") or graph.get("default_reaction_outcome")),
         "provenance_hint": hint,
         "provenance_tier_requested": raw.get("provenance_tier"),
         "unit_label_hint": raw.get("unit_label") or raw.get("unit_label_hint") or raw.get("label") or old_p5,
@@ -217,7 +235,7 @@ def _norm_edge(raw: Mapping[str, Any], idx: int, node_ids: set[str], graph: Mapp
 
 
 def normalize_graph(raw: Any, paper_id: str, *, default_doc_id: str | None = None, default_page: int | None = None,
-                    default_image_paths: Sequence[str] | None = None) -> dict[str, Any]:
+                    default_image_paths: Sequence[str] | None = None, strict_via: bool = False) -> dict[str, Any]:
     """Validate and normalise one scheme graph.  Raises GraphValidationError."""
     if not isinstance(raw, Mapping):
         raise GraphValidationError("INVALID_GRAPH", "each reaction graph must be an object")
@@ -278,6 +296,14 @@ def normalize_graph(raw: Any, paper_id: str, *, default_doc_id: str | None = Non
     g["deduplicated"] = bool(g.get("duplicate_of"))
     if g["deduplicated"] and not g["duplicate_of"]:
         raise GraphValidationError("DUPLICATE_GRAPH_TARGET_REQUIRED", f"graph {graph_id!r}: duplicate_of must name the canonical graph")
+    if strict_via:
+        for e in edges:
+            if int(e.get("skipped_steps") or 0) > 0 or e.get("via_node_ids"):
+                raise GraphValidationError(
+                    "VIA_SHORTCUT_FORBIDDEN",
+                    f"graph {graph_id!r} edge {e.get('arrow_id')!r} uses via/skipped_steps; P6-C requires undrawn intermediates as explicit drawn=false nodes and separate step edges",
+                    {"graph_id": graph_id, "arrow_id": e.get("arrow_id"), "via": e.get("via_node_ids"), "skipped_steps": e.get("skipped_steps")},
+                )
     arrow_ids = [e["arrow_id"] for e in edges]
     if len(set(arrow_ids)) != len(arrow_ids):
         raise GraphValidationError("DUPLICATE_ARROW_ID", f"graph {graph_id!r}: duplicate arrow_id")
@@ -290,7 +316,8 @@ def normalize_graph(raw: Any, paper_id: str, *, default_doc_id: str | None = Non
 
 
 def normalize_graph_batch(payload: Mapping[str, Any], paper_id: str, *, default_doc_id: str | None = None,
-                          default_page: int | None = None, default_image_paths: Sequence[str] | None = None) -> list[dict[str, Any]]:
+                          default_page: int | None = None, default_image_paths: Sequence[str] | None = None,
+                          strict_via: bool = False) -> list[dict[str, Any]]:
     graphs = payload.get("graphs") if isinstance(payload, Mapping) else None
     if not isinstance(graphs, list) or not graphs:
         raise GraphValidationError("GRAPHS_REQUIRED", "reaction_graph payload requires a non-empty 'graphs' list")
@@ -298,7 +325,7 @@ def normalize_graph_batch(payload: Mapping[str, Any], paper_id: str, *, default_
     seen: set[str] = set()
     for i, g in enumerate(graphs):
         ng = normalize_graph(g, paper_id, default_doc_id=default_doc_id, default_page=default_page,
-                              default_image_paths=default_image_paths)
+                              default_image_paths=default_image_paths, strict_via=strict_via)
         if ng["graph_id"] in seen:
             raise GraphValidationError("DUPLICATE_GRAPH_ID", f"duplicate graph_id {ng['graph_id']!r} in payload")
         seen.add(ng["graph_id"])
