@@ -47,10 +47,11 @@ python -m chemex --version
 - **一体化左右双栏（4.0 · Apple HIG Bento 终版）**：左 48% 内置本地 PDF.js 3.11.174 原文阅读（Main / SI、Range 流式加载、标准
   Canvas + TextLayer），右 52% 为「自适应反应式画布 + 两行 Bento 指标 + 分层条件试剂 + 底部毛玻璃操作条」。旧「原文证据 Crop 网格」与
   「提取备注」独立卡片均已移除：原文证据由底部 `产率 · SI p.3` 等彩色定位锚点承担，结构只进灯箱放大；高亮是临时 DOM 叠加层，PDF 永不改写。
-- **右栏零空窗（`workbench-v4.css`，最后加载）**：`#reviewBody` 为 flex column，解析态画布 `flex:1 / min-height:220px / max-height:44vh`
+- **右栏零空窗（`workbench.css` 的 v4 层；P5 M1 已把 v3/v4 合并为单文件）**：`#reviewBody` 为 flex column，解析态画布 `flex:1 / min-height:220px / max-height:44vh`
   （1440×900 实测 337px，较 v3 的 294px 多 43px）；下方两行 6 列网格——第一行 2 张结果卡（Yield；Selectivity，ee/dr 用极浅灰角标），
   第二行 3 张常驻工况卡（温度 TEMP / 时间 TIME / 规模 SCALE）。`#metricsGrid` 与更大号的 14px 条件胶囊 `flex-shrink:0`，最后一张卡到
-  dock 仅 12px；`#reviewBody` 在 1440/1280 下 `scrollHeight == clientHeight`，页面无滚动条。结构缺失保留 64px 琥珀条。
+  dock 仅 12px；`#reviewBody` 在 1440/1280 下 `scrollHeight == clientHeight`，页面无滚动条。结构缺失保留 64px 琥珀条，并把释放高度变成
+  「补全结构，再确认」引导卡（可打开结构编辑），中段无空洞、表单仍贴住 dock。
 - 顶栏收敛为 44px：`ChemEx + 返回列表`、居中 `< n / N >` 分页、少量统计；论文/状态筛选移入「反应队列」对话框。审核区顶栏 = RXN 编号 +
   角色标签（底物拓展 / 关键步骤…，点击可改）+ 可读状态 + `ⓘ 溯源` + `···` 菜单（保存草稿 / 审核备注… / 标记需修 / 排除 / 查看原始 JSON / 请求重跑提取 / 重置未保存修改）。
   溯源 popover 在 flags 非空时带 6px 琥珀点，悬停预览、点击固定，内含全部异常说明、机器提取备注与通用条件备注；Esc / 点外关闭。
@@ -106,7 +107,7 @@ python -m chemex --version
 
 当前生产（2026-12-16）：15 文档、10 series、81 反应、168 证据、49 条 reviews（全为 W440 规则补全的
 `draft_edit`，非人工）、`human_confirmed=0`；结构 valid 71（W440 49 + W217 22）、unresolved 10；
-`v_reactions_v1` 81 行；`journal_mode=wal`。生产 `reviews` 中的补全来源为
+`v_reactions_v1` 81 行；`journal_mode=wal`。P5 M1 起历史 `reports/` 证据已从 git 跟踪区移至 `_scratch/chemex_p5_archive/reports_pre_m1_20261220/`，下文历史 `reports/...` 链接仅保留名称。生产 `reviews` 中的补全来源为
 `w440-structure-completion`，不能当作人工 proof；Skill/CLI 不会传 `trusted=True`。
 
 ## 测试与证据
@@ -138,11 +139,35 @@ python -m chemex --version
 - 未调用 RXNMapper（未安装）；成键/成环自动分析使用 RDKit 模板/图比对，歧义标记保留待人工。
 - 旧仓库有原本未提交改动，本轮未修改旧仓库代码或数据；生产记录仍 0 条人工确认。
 
-## 审核工作台 4.0（右栏终版精修，当前）
+## P5 M1：三栏候选复核工作台（当前）
 
-- 在 3.0 的左右分栏与审批协议上，`workbench-v4.css` 覆盖右栏终版：解析态反应式画布 `flex:1`（min 220 / max 44vh，1440×900 实测 337px；v3 294px），
+- **唯一正式前端**：`chemex editor`（8765 生产只读审核 / 8766+ 隔离复核）仍由同一个 `workbench.html` 提供；P5 M1 将历史三层样式
+  `workbench.css + workbench-v3.css + workbench-v4.css` 合并为唯一 `static/workbench.css`，删除退役层文件与未再引用的旧 `dom.js` / `dialogs.js`；
+  旧前端与证据已归档到 git tag `archive/workbench-v1-v3-pre-p5`。历史证据不再随主干跟踪：`reports/` 已整体移至
+  `_scratch/chemex_p5_archive/reports_pre_m1_20261220/` 并写入 `.gitignore`。
+- **P5 审核模式**：以 `/?review=1` 打开同一前端的 candidate review 视图（数据目录用 `_scratch\chemex_v2_p5\review\02_reactions` 之类的隔离库）。
+  三栏：左栏按论文分组显示提取进度/待审/HRMS 冲突，支持 `candidate / needs_review / verified / rejected` 筛选；中栏为完整反应式（底物/反应物 + 条件 + 产物）、
+  原始 PDF 裁图与 Ketcher 同视角回画并排、门禁清单、Ketcher 编辑入口与 live recheck；右栏在嵌入 PDF.js 原文与「审计证据」标签间切换，
+  集中展示 `review_packet`（如 W440 3oi 的 `mass_match=true / formula_match=false` 与 `C2` 原子差）、逐字引文、`recrop_history`、Agent 1 dispatch、
+  人工审核日志。
+- **实时化学重算**：`POST /api/review/recheck` 不写库，直接复用 `verify-chem` + 电子质量修正的 `check-hrms`；在结构编辑中「采用此结构并预览」后自动刷新界面
+  Δppm、分子式匹配与匹配状态；W2023 T1-01 保持 −4.027 ppm / MATCH，3oi 显示 −0.372 ppm 但 `formula_match=false` / ΔC2。
+- **四个真实人工动作**：`确认入库`、`修改后确认`、`退回重提`、`作废` 全部走既有 loopback `/api/apply-review-patch` 唯一写路径，写
+  `human_confirmed=1` / `needs_review` / `rejected`、revision 与 `reviews` 审计行；Agent 不代签。隔离 E2E 的 human_confirmed 仅为测试库验收，
+  不写入生产 02_reactions。
+- **P5 后端**（`chemex/p5_review.py`）：从 P4 artifacts 幂等构建隔离审核库（3 篇 / 25 行：W200 7 + W2023 16 + W440 2；24 candidate / 1 needs_review），
+  暴露 `GET /api/review/workbench`、`GET /api/review/reaction`、`GET /api/review/asset` 与 `POST /api/review/recheck`；旧 `/api/workbench` 形状保持不变。
+  构建：`.venv\Scripts\python.exe chemex\scripts\build_p5_review_db.py`。
+- **M1 验收**：静态+后端回归见 `tests/test_p5_review.py`、`tests/test_p5_review_ui.py`；真实 Chrome E2E
+  （`chemex/scripts/verify_p5_review_ui.py`，隔离库与临时端口）**59/59 checks**，结果
+  `_scratch/chemex_v2_p5/ui_verify/ui_verification_report.json`，截图 9 张在 `_scratch/chemex_v2_p5/ui_verify/screenshots/`；
+  生产 DB SHA-256 前后同为 `350bf476120fa7f1a1e9947d02c56f4c516f5eba0bd11305ce8b68b3ac3114d5`。
+## 审核工作台 4.0（历史层 · 右栏 Bento，已并入统一 workbench.css）
+
+- 在 3.0 的左右分栏与审批协议上，`workbench.css` 的 v4 层覆盖右栏终版：解析态反应式画布 `flex:1`（min 220 / max 44vh，1440×900 实测 337px；v3 294px），
   画布 → 两行 Bento → 分层条件卡 → 底部 dock 自上而下自然撑满；`#reviewBody` 在 1440/1280 下无滚动，最后一张卡到 dock 12px，页面无滚动。
-  结构缺失态保留 64px 琥珀提示条（`绘制 / 粘贴`），其余字段底对齐、与 dock 仍保持 12px。
+  结构缺失态保留 64px 琥珀提示条（`绘制 / 粘贴`），Bento 紧随其下（间隔 12px）；释放出的高度由「补全结构，再确认」引导卡填充
+  （图标 / 说明 / 打开结构编辑），表单到底部仍与 dock 保持 12px，无中段空洞或底部空白。
 - Bento：6 列网格——Yield + Selectivity（ee / dr 数值配极浅灰角标）两列；温度 TEMP / 时间 TIME / 规模 SCALE 三张常驻卡。空值显示
   `点击填写 °C` / `点击填写 h` / `点击填写 mmol` 虚线胶囊，不再收起或藏字段。`scale_mmol` 从条件胶囊迁到 Scale 卡，`reaction_role`
   （底物拓展 / 关键步骤…）迁到顶栏角色标签；旧「待核查」与重复条件标签不再出现。
@@ -167,7 +192,7 @@ python -m chemex --version
 
 - 同一 `http://127.0.0.1:8765/` 入口：左 PDF.js 原文 + 右审核面板；前端仍是原生 ES modules，无构建步骤。
   单源状态为 `reaction_id`，URL 同步 `?paper=…&rxn=…`（并保留 `pf` / `st` 筛选参数以便刷新恢复）。
-- 视觉/信息架构：右侧 `#F5F5F7` 画布上使用纯白 14px 圆角卡片（`workbench-v3.css`），全局顶栏 44px；
+- 视觉/信息架构：右侧 `#F5F5F7` 画布上使用纯白 14px 圆角卡片（`workbench.css` 的 v3 层），全局顶栏 44px；
   有结构时结构画布占右栏约 35%（32.5vh），结构缺失时收窄为 64px 琥珀提示条（`绘制 / 粘贴` 一个按钮）；
   四张 Bento 指标卡（Yield / Selectivity ee·dr / Temp / Time）使用 26/24px 半粗 `tabular-nums` 数值与
   3px 细进度条；条件渲染为溶剂蓝 / 试剂青绿 / 角色中性软胶囊，点击原地编辑；备注有 3 行阅读态 +

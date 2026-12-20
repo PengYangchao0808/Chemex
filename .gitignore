@@ -32,3 +32,6 @@ _playwright_*/
 node_modules/
 n
 pytest-of-*/
+
+# generated UI evidence, screenshots and verification JSON (archive: _scratch/chemex_p5_archive/reports_pre_m1_20261220)
+/reports/

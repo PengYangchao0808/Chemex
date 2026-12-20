@@ -51,9 +51,9 @@ def test_review_changes_reject_invalid_scale_or_reagents(changes):
 
 def test_v4_bento_has_three_always_present_scalar_cards_and_inline_condition_editor():
     html = _read("workbench.html")
-    css = _read("workbench-v4.css")
+    css = _read("workbench.css")
     js = _read("js/app.js")
-    assert "workbench-v4.css" in html
+    assert "workbench.css" in html and "workbench-v4.css" not in html and "workbench-v3.css" not in html
     for token in ("temperatureInput", "timeInput", "scaleInput", "tempPresets", "timePresets"):
         assert f'id="{token}"' in html, token
     assert 'data-field="temperature_c"' in html and 'data-field="time_h"' in html and 'data-field="scale_mmol"' in html
@@ -84,7 +84,18 @@ def test_v4_removes_notes_card_exposes_trace_popover_and_notes_dialog():
 
 
 def test_v4_layout_contract_keeps_dock_gap_and_elastic_canvas():
-    css = _read("workbench-v4.css")
+    css = _read("workbench.css")
+    html = _read("workbench.html")
+    js = _read("js/app.js")
     assert "#reviewBody.cx-review-body { justify-content: space-between; gap: 12px; padding-bottom: 12px; }" in css
     assert "flex: 1 1 auto; height: auto; min-height: 220px; max-height: 44vh" in css
     assert "#schemeArea.cx-scheme-area.is-unresolved { flex: 0 0 64px; height: 64px; min-height: 64px; max-height: 64px; }" in css
+    # Unresolved rows keep the 64px strip but turn the released height into a
+    # helpful next-step card, so the grid follows the strip and the form reaches
+    # the dock (no 285px hole, no bottom blank).
+    assert 'id="unresolvedHelper"' in html and 'id="unresolvedHelperBtn"' in html
+    assert "#reviewBody.cx-review-body:has(#schemeArea.is-unresolved) { justify-content: flex-start; }" in css
+    assert "#reviewBody.cx-review-body:has(#schemeArea.is-unresolved) > #fieldsArea.cx-fields-area" in css
+    assert "#reviewBody.cx-review-body:has(#schemeArea.is-unresolved) #fieldsForm.cx-fields-form" in css
+    assert "unresolvedHelper.hidden = false" in js and "unresolvedHelper.hidden = true" in js
+    assert "unresolvedHelperBtn" in js and "cx-unresolved-helper" in css

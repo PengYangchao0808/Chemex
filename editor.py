@@ -4,7 +4,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, quote, unquote, urlsplit
-from . import legacy, review, store, workbench_api as wb
+from . import legacy, p5_review, review, store, workbench_api as wb
 PACKAGE_DIR = Path(__file__).resolve().parent; STATIC_DIR = PACKAGE_DIR / "static"
 SHARED_KETCHER = Path("90_Assets") / "chemex" / "legacy_ketcher"
 def resolve_legacy_dir(data_dir: str | Path, legacy_dir: str | Path | None = None) -> Path:
@@ -77,7 +77,7 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
             if hasattr(exc, "code") and hasattr(exc, "status"):
                 self._json(int(getattr(exc, "status", 400)), {"error": str(getattr(exc, "message", exc)), "code": getattr(exc, "code"), "details": getattr(exc, "details", {})})
             else: self._json(400, {"error": f"{type(exc).__name__}: {exc}"})
-        def _reaction_json(self, reaction_id: str) -> dict[str, Any] | None:
+        def _reaction_json(self, reaction_id: str, *, include_evidence_images: bool = True) -> dict[str, Any] | None:
             conn = store.connect(data_dir)
             try:
                 row = store.get_reaction(conn, reaction_id)
@@ -100,7 +100,8 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
                 item["source_url"] = f"/documents/{quote(str(ev.get('doc_id', '')), safe='')}?page={int(ev.get('physical_page') or 1)}"
                 crop_abs = wb.resolve_inside(data_dir, ev.get("crop_path"), suffix=".png")
                 if crop_abs is not None and crop_abs.is_file():
-                    item["image"] = "data:image/png;base64," + base64.b64encode(crop_abs.read_bytes()).decode("ascii")
+                    if include_evidence_images:
+                        item["image"] = "data:image/png;base64," + base64.b64encode(crop_abs.read_bytes()).decode("ascii")
                     item["crop_url"] = f"/api/evidence/{int(ev['evidence_id'])}/crop"
                 else:
                     item["crop_url"] = None
@@ -192,8 +193,8 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
             try:
                 if not self._loopback_client() or not self._host_ok(): self._send(403, b"loopback host required", "text/plain"); return
                 parsed = urlsplit(self.path); path = parsed.path
-                if path == "/health": self._json(200, {"ok": True, "service": "chemex-editor", "version": "2.0", "auth": "loopback-only",
-                    "features": ["structure-preview", "structure-save", "generic-ocsr", "document-range", "workbench-v2", "evidence-crop", "smiles-validate", "structure-candidates"]}); return
+                if path == "/health": self._json(200, {"ok": True, "service": "chemex-editor", "version": "2.1", "auth": "loopback-only",
+                    "features": ["structure-preview", "structure-save", "generic-ocsr", "document-range", "workbench-v2", "evidence-crop", "smiles-validate", "structure-candidates", "p5-review"]}); return
                 if path in {"/", "/edit"}: self._send(200, (STATIC_DIR / "workbench.html").read_bytes(), "text/html; charset=utf-8"); return
                 if path == "/ketcher_frame": self._send(200, _frame_html(legacy_dir).encode("utf-8"), "text/html; charset=utf-8"); return
                 if path.startswith("/static/"):
@@ -204,6 +205,19 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
                 for prefix in ("/assets/", "/ketcher/", "/legacy/"):
                     if path.startswith(prefix):
                         self._static(path[len("/legacy/"):] if prefix == "/legacy/" else prefix[1:] + path[len(prefix):]); return
+                if path == "/api/review/workbench":
+                    query = parse_qs(parsed.query)
+                    self._json(200, p5_review.review_workbench(data_dir, (query.get("paper") or [""])[0], (query.get("status") or ["all"])[0])); return
+                if path == "/api/review/reaction":
+                    query = parse_qs(parsed.query)
+                    base_detail = self._reaction_json((query.get("rxn") or [""])[0], include_evidence_images=False)
+                    if base_detail is None: self._json(404, {"error": "reaction not found"}); return
+                    self._json(200, p5_review.review_detail(base_detail, data_dir)); return
+                if path == "/api/review/asset":
+                    query = parse_qs(parsed.query)
+                    asset = p5_review.asset_path(data_dir, (query.get("rxn") or [""])[0], (query.get("kind") or [""])[0])
+                    if asset is None: self._send(404, b"asset not found", "text/plain"); return
+                    self._send(200, asset.read_bytes(), "image/png"); return
                 if path in {"/api/reactions", "/api/reaction", "/api/workbench"}:
                     query = parse_qs(parsed.query)
                     if path == "/api/reactions": self._json(200, self._reaction_list(query)); return
@@ -237,10 +251,13 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
                 if not self._origin_ok(): self._json(403, {"error": "same-origin required"}); return
                 path = self.path.split("?", 1)[0]
                 if path in {"/api/chemdraw/paste", "/api/ocsr", "/api/ocsr/image", "/api/apply-review-patch",
-                            "/api/structure/preview", "/api/reaction-structure", "/api/smiles/validate"}:
+                            "/api/structure/preview", "/api/reaction-structure", "/api/smiles/validate", "/api/review/recheck"}:
                     body = self._read_json(8_000_000 if path in {"/api/ocsr/image", "/api/smiles/validate"} else 2_000_000)
                     if path == "/api/smiles/validate":
                         self._json(200, wb.validate_smiles_request(body)); return
+                    if path == "/api/review/recheck":
+                        result = p5_review.recheck_smiles(data_dir, str(body.get("reaction_id") or ""), body.get("smiles"), reactant_smiles=body.get("reactant_smiles"))
+                        self._json(200, result); return
                     if path == "/api/chemdraw/paste":
                         try: self._json(200, self._chemdraw_paste(body))
                         except Exception as exc: self._legacy_error(exc)

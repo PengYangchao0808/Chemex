@@ -18,8 +18,6 @@
 <title>ChemEx · 反应审核工作台</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="/static/workbench.css">
-<link rel="stylesheet" href="/static/workbench-v3.css">
-<link rel="stylesheet" href="/static/workbench-v4.css">
 <script src="/static/vendor/pdfjs/build/pdf.min.js"></script>
 </head>
 <body>
@@ -46,7 +44,23 @@
   </header>
 
   <main id="workspace" class="cx-workspace" style="--left-pct:48%">
+    <aside id="reviewQueue" class="cx-review-queue" aria-label="P5 文献复核队列" hidden>
+      <header class="cx-rq-head">
+        <div><span class="cx-rq-kicker">REVIEW QUEUE · P5</span><h2 class="cx-rq-title">文献复核</h2></div>
+        <button type="button" id="reviewSelectAll" class="cx-rq-all" title="清除论文筛选，查看全部文献">全部</button>
+      </header>
+      <div id="reviewQueueStats" class="cx-rq-stats" aria-live="polite"></div>
+      <div id="reviewStatusChips" class="cx-rq-status" role="group" aria-label="按候选状态筛选"></div>
+      <div id="reviewQueueMeta" class="cx-rq-meta" aria-live="polite"></div>
+      <nav id="reviewQueuePapers" class="cx-rq-papers" aria-label="按论文分组的反应队列"></nav>
+      <p class="cx-rq-foot">仅在本机工作台人工确认。确认后写入 <code>human_confirmed</code> 与审计日志；Agent 不代签。</p>
+    </aside>
+
     <section id="pdfPanel" class="cx-pdf-panel" aria-label="原文 PDF 阅读与无损高亮">
+      <div id="reviewRightTabs" class="cx-review-right-tabs" role="tablist" aria-label="右栏视图" hidden>
+        <button type="button" id="rvPdfTab" class="cx-rt-tab is-active" role="tab" aria-selected="true" aria-controls="pdfStage">PDF 原文</button>
+        <button type="button" id="rvEvidenceTab" class="cx-rt-tab" role="tab" aria-selected="false" aria-controls="reviewEvidence">审计证据 <span id="reviewEvidenceCount" class="cx-rt-count">0</span></button>
+      </div>
       <header class="cx-pdf-toolbar">
         <div class="cx-doc-tabs" role="tablist" aria-label="原文文档">
           <button type="button" id="mainTab" class="cx-doc-tab" role="tab" aria-selected="true" title="正文 Main (M)" aria-label="正文 Main">正文</button>
@@ -77,6 +91,9 @@
         <span id="pdfDocumentLabel" class="cx-pdf-doc-label">尚未载入文档</span>
         <span class="cx-pdf-readonly"><span class="cx-lock-dot" aria-hidden="true"></span>只读原文 · 不改写 PDF</span>
       </footer>
+      <div id="reviewEvidence" class="cx-review-evidence" role="tabpanel" aria-label="审计证据卡片" hidden>
+        <div id="reviewEvidenceBody" class="cx-review-evidence-body"></div>
+      </div>
     </section>
 
     <div id="splitHandle" class="cx-split-handle" role="separator" aria-orientation="vertical" aria-label="拖动调整左右分屏比例" aria-valuemin="32" aria-valuemax="66" aria-valuenow="48" tabindex="0" title="拖动调整分屏比例"><span aria-hidden="true"></span></div>
@@ -129,6 +146,15 @@
       </div>
 
       <div id="reviewBody" class="cx-review-body" hidden>
+        <section id="reviewScheme" class="cx-review-scheme" aria-label="完整反应式与溯源" hidden>
+          <header class="cx-rs-head">
+            <div><span class="cx-rs-kicker">REACTION · FULL SCHEME</span><h2 class="cx-rs-title">完整反应式 <span id="reviewEntryLabel"></span></h2></div>
+            <div class="cx-rs-badges"><span id="reviewSchemeCompleteness" class="cx-rs-badge"></span><button type="button" id="rvKetcherBtn" class="cx-btn cx-btn-primary cx-btn-small" title="打开内置 Ketcher 画板，直接修改反应 SMILES">用 Ketcher 编辑</button></div>
+          </header>
+          <div id="reviewSchemeCanvas" class="cx-rs-canvas"></div>
+          <div id="reviewSchemePath" class="cx-rs-path"></div>
+          <div id="reviewSchemeConditions" class="cx-rs-conditions"></div>
+        </section>
         <section id="schemeArea" class="cx-scheme-area" aria-label="反应结构画布">
           <div class="cx-scheme-meta">
             <span id="structureBadge" class="cx-structure-badge" hidden></span>
@@ -147,6 +173,23 @@
             <div class="cx-unresolved-mark" aria-hidden="true"><svg viewBox="0 0 20 20" width="17" height="17"><path d="M10 2.8 18 17H2L10 2.8Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 7.6v4.3M10 14.6v.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></div>
             <div class="cx-unresolved-copy"><strong>结构待补充</strong><span>尚未解析出可用的反应结构</span></div>
             <button type="button" id="btnUnresolvedPaste" class="cx-unresolved-action" title="打开 SMILES 粘贴或 Ketcher 绘制">绘制 / 粘贴</button>
+          </div>
+        </section>
+
+        <section id="reviewCompare" class="cx-review-compare" aria-label="原图与 Ketcher 并排核验" hidden>
+          <header class="cx-rc-head">
+            <div><span class="cx-rs-kicker">DUAL-MODAL CHECK</span><h2 class="cx-rc-title">原图裁图 ↔ Ketcher 同视角回画</h2></div>
+            <span id="reviewCompareSource" class="cx-rc-source"></span>
+          </header>
+          <div class="cx-rc-grid">
+            <figure class="cx-rc-pane"><figcaption>原始 PDF 裁图</figcaption><div id="reviewOriginalCrop" class="cx-rc-img"></div></figure>
+            <figure class="cx-rc-pane"><figcaption>Ketcher 同视角回画</figcaption><div id="reviewKetcherCompare" class="cx-rc-img"></div></figure>
+          </div>
+          <p id="reviewCompareNote" class="cx-rc-note"></p>
+          <div class="cx-rc-checks"><div id="reviewChecks" class="cx-rc-check-list"></div><div class="cx-rc-live"><button type="button" id="rvRecheckBtn" class="cx-btn cx-btn-quiet cx-btn-small" title="实时调用 verify-chem 与 check-hrms，不写入数据库">重算 verify-chem + check-hrms</button><span id="reviewLiveCheck" class="cx-rc-live-text" aria-live="polite"></span></div></div>
+          <div id="reviewLocateBar" class="cx-rc-locate" role="group" aria-label="定位字段原文">
+            <span>点击字段定位原文：</span>
+            <button type="button" data-locate="entry">编号</button><button type="button" data-locate="yield">产率</button><button type="button" data-locate="conditions">条件</button><button type="button" data-locate="hrms">HRMS</button>
           </div>
         </section>
 
@@ -216,10 +259,20 @@
                 <h2 id="conditionsTitle" class="cx-card-title">条件与试剂 <span>CONDITIONS</span></h2>
                 <div class="cx-cond-head-tools">
                   <span id="atmosphereMeta" class="cx-atmo-meta" hidden></span>
-                  <button type="button" id="btnAddCondition" class="cx-add-btn" aria-label="添加条件（默认添加到添加/当量）" title="添加条件"><span aria-hidden="true">+</span> 添加</button>
+                  <button type="button" id="btnAddCondition" class="cx-add-btn" aria-label="添加条件（默认归入添加/当量行）" title="添加条件"><span aria-hidden="true">+</span> 添加</button>
                 </div>
               </div>
               <div id="conditionPills" class="cx-cond-groups" aria-label="条件与试剂，按化学角色分行"></div>
+            </section>
+
+            <section id="unresolvedHelper" class="cx-unresolved-helper" aria-labelledby="unresolvedHelperTitle" hidden>
+              <div class="cx-unresolved-helper-icon" aria-hidden="true"><svg viewBox="0 0 32 32" width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12.6 4.8 21.4 9.8v10L12.6 24.8 3.8 19.8v-10l8.8-5Z" stroke-width="1.7"/><path d="M27 19.6v8M23 23.6h8" stroke-width="1.8"/></svg></div>
+              <div class="cx-unresolved-helper-copy">
+                <span class="cx-unresolved-helper-kicker">STRUCTURE CHECK</span>
+                <h3 id="unresolvedHelperTitle">补全结构，再确认</h3>
+                <p>这条记录还没有可用的反应式。产率、选择性与条件仍可核对并保存；确认前可粘贴 ChemLasso 的 SMILES / Reaction SMILES、读取 ChemDraw 剪贴板，或用 Ketcher 画板补全。</p>
+              </div>
+              <div class="cx-unresolved-helper-actions"><button type="button" id="unresolvedHelperBtn" class="cx-unresolved-helper-btn" title="打开反应结构编辑">打开结构编辑 <span aria-hidden="true">→</span></button></div>
             </section>
           </form>
         </section>
@@ -230,6 +283,12 @@
         <div class="cx-dock-actions">
           <button type="button" id="btnSkip" class="cx-dock-btn cx-dock-skip" title="跳过当前反应并前往下一条 (S)" disabled>跳过 <kbd>S</kbd></button>
           <button type="button" id="btnConfirm" class="cx-dock-btn cx-dock-confirm" title="打开两步确认" disabled>确认通过 <kbd id="confirmKbd">⌘↵</kbd></button>
+        </div>
+        <div id="reviewActions" class="cx-review-actions" hidden>
+          <button type="button" id="rvRequeue" class="cx-dock-btn cx-dock-requeue" title="退回重提：状态回到 needs_review 并记录重跑请求" disabled>退回重提</button>
+          <button type="button" id="rvReject" class="cx-dock-btn cx-dock-reject" title="作废：必须填写原因，状态记为 rejected" disabled>作废</button>
+          <button type="button" id="rvEditConfirm" class="cx-dock-btn cx-dock-editconf" title="修改字段或结构后确认入库" disabled>修改后确认</button>
+          <button type="button" id="rvConfirm" class="cx-dock-btn cx-dock-confirm" title="两步入库确认，写入 human_confirmed 与审计日志" disabled>确认入库 <kbd>⌘↵</kbd></button>
         </div>
       </footer>
     </section>

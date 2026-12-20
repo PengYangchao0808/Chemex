@@ -1,8 +1,0 @@
-﻿Removing the current-user ChemEx pythonw logon autostart entry...
-{
-  "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run",
-  "name": "ChemExReviewWorkbench",
-  "registered": false
-}
-Done. Any already-running workbench process is not killed by this script.
-Press any key to continue . . . 

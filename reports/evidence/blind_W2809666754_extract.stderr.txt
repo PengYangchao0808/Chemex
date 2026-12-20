@@ -1,9 +1,0 @@
-python : C:\Users\彭扬超\AppData\Roaming\Python\Python312\site-packages\fitz\__init__.py:17: FutureWarning: The `fitz` API
- is deprecated and will be removed in future. Use `import pymupdf` instead.
-所在位置 行:1 字符: 482
-+ ... 0=Get-Date; python -m chemex extract --manifest 02_reactions/blind_te ...
-+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : NotSpecified: (C:\Users\彭扬超\Ap...mupdf` instead.:String) [], RemoteException
-    + FullyQualifiedErrorId : NativeCommandError
- 
-  warnings.warn(

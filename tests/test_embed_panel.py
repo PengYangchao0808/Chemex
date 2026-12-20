@@ -34,8 +34,11 @@ def _read(rel: str) -> str:
 
 def _http_get(path: str, timeout: float = 4.0) -> tuple[int, str, str]:
     req = urllib.request.Request(BASE + path, headers={"User-Agent": "chemex-embed-test/1.0"})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return resp.status, resp.headers.get("Content-Type", ""), resp.read().decode("utf-8", "replace")
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return resp.status, resp.headers.get("Content-Type", ""), resp.read().decode("utf-8", "replace")
+    except urllib.error.HTTPError as exc:
+        return exc.code, exc.headers.get("Content-Type", "") if exc.headers else "", exc.read().decode("utf-8", "replace")
 
 
 def _server_available() -> bool:
@@ -89,10 +92,11 @@ def test_embed_bar_markup_and_testids_live_inside_review_panel():
 
 # --------------------------------------------------------------------------- CSS
 def _embed_css() -> str:
-    css = _read("workbench-v3.css")
+    css = _read("workbench.css")
     marker = "/* Embed panel mode (?embed=panel)"
-    assert marker in css, "embed CSS section missing from workbench-v3.css"
-    return css[css.index(marker):]
+    assert marker in css, "embed CSS section missing from unified workbench.css"
+    end = css.find("/* ===== WORKBENCH v4 layer", css.index(marker))
+    return css[css.index(marker): end if end != -1 else len(css)]
 
 
 def test_embed_css_hides_chrome_and_forces_single_full_width_column():
@@ -158,7 +162,7 @@ def test_embed_css_dialog_overrides_and_stylesheet_validity():
         "html.cx-embed-panel dialog .cx-queue-rxn { font-size: 12px",
     ):
         assert rule in css, rule
-    full = _read("workbench-v3.css")
+    full = _read("workbench.css")
     assert not any(line.strip() == "+" for line in full.splitlines()), "stray patch '+' line in workbench-v3.css"
     assert full.count("{") == full.count("}"), "unbalanced braces in workbench-v3.css"
     # v4 loads after v3; embed selectors must carry html.cx-embed-panel so they win by specificity.
@@ -312,11 +316,14 @@ def test_http_serves_embed_markup_css_and_js():
     assert status == 200 and "text/html" in ctype
     assert "cx-embed-panel" in html and 'id="embedBar"' in html and 'data-testid="embed-progress"' in html
     assert html.index("cx-embed-panel") < html.index("</head>")
-    status, _, css = _http_get("/static/workbench-v3.css")
+    status, _, css = _http_get("/static/workbench.css")
     assert status == 200
     assert "html.cx-embed-panel .cx-globalbar" in css and "html.cx-embed-panel #reviewPanel.cx-review-panel" in css
     assert "html.cx-embed-panel #reviewPanel #evidenceChips .cx-ev-chip" in css
     assert not any(line.strip() == "+" for line in css.splitlines())
+    # Legacy layer URLs are retired after the M1 single-stylesheet consolidation.
+    assert _http_get("/static/workbench-v3.css")[0] == 404
+    assert _http_get("/static/workbench-v4.css")[0] == 404
     status, _, app = _http_get("/static/js/app.js")
     assert status == 200 and "chemex:load-paper" in app and "embedPanel: EMBED_PANEL" in app and "loadPaper:" in app
     status, _, pdf = _http_get("/static/js/pdf_viewer.js")
