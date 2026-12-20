@@ -82,3 +82,18 @@ def test_cli_batch_diff_and_step(tmp_path):
                         capture_output=True, text=True, encoding="utf-8")
     assert p2.returncode == 0
     assert json.loads(p2.stdout)["results"][0]["data"]["passed"] is True
+
+def test_step_verify_exact_tbs_protection_rule_is_not_misrouted():
+    res = p6c_tools.step_verify({"prev_smiles": "CCO", "next_smiles": "CCO[Si](C)(C)C(C)(C)C",
+                                 "reaction_type": "protection_tbs", "reagents": ["TBSCl"]})
+    assert res["passed"] is True
+    assert res["layers"]["formula_rule"]["reaction_type"] == "protection_tbs"
+
+
+def test_step_verify_thf_solvent_is_not_hf_deprotection():
+    res = p6c_tools.step_verify({"prev_smiles": "CC(O)C", "next_smiles": "CC(=O)C",
+                                 "reaction_type": "custom_redox", "reagents": ["THF"]})
+    assert res["passed"] is True
+    assert res["layers"]["formula_rule"]["reaction_type"] == "custom_redox"
+    assert res["layers"]["formula_rule"].get("allowed_unchecked") is True
+

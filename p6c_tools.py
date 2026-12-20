@@ -6,6 +6,7 @@ step-verify --batch.
 """
 from __future__ import annotations
 
+import re
 from collections import Counter
 from typing import Any, Mapping, Sequence
 
@@ -244,10 +245,15 @@ def _infer_reaction_rule(reaction_type: str | None, reagents: Sequence[str] | No
     rtext = str(reaction_type or "").strip().casefold().replace("-", "_").replace(" ", "_")
     keys = list(_TRANSFORM_RULES)
     rule_key = None
-    for k in keys:
-        if k in rtext or rtext in k:
-            rule_key = k
-            break
+    # Exact matches win: "protection_tbs" must not be routed to
+    # "deprotection_tbs" by the substring test below (P6-C rule-inference bug).
+    if rtext in _TRANSFORM_RULES:
+        rule_key = rtext
+    if rule_key is None:
+        for k in keys:
+            if k in rtext or rtext in k:
+                rule_key = k
+                break
     if rule_key is None:
         rj = " ".join(str(x) for x in (reagents or [])).casefold()
         if "dmp" in rj or "pcc" in rj or "swern" in rj:
@@ -256,7 +262,8 @@ def _infer_reaction_rule(reaction_type: str | None, reagents: Sequence[str] | No
             rule_key = "reduction"
         elif "tbscl" in rj or "tbsotf" in rj:
             rule_key = "protection_tbs"
-        elif "tbaf" in rj or "hf" in rj:
+        elif "tbaf" in rj or re.search(r"(?<![a-z])hf(?![a-z])", rj):
+            # word-boundary: "THF" must not be mistaken for HF deprotection
             rule_key = "deprotection_tbs"
     return rule_key, _TRANSFORM_RULES.get(rule_key or "", [])
 
