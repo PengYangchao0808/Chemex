@@ -36,6 +36,25 @@ def _slot_value(unit: ReactionUnit, name: str, default: Any = None) -> Any:
     return s.value if s is not None and s.value is not None else default
 
 
+def _slot_list(unit: ReactionUnit, name: str) -> list[str]:
+    """Slot value as a clean list of strings (reactant_smiles is list | str)."""
+    s = unit.slots.get(name)
+    value = s.value if s is not None else None
+    if value is None:
+        return []
+    if isinstance(value, str):
+        return [value] if value.strip() else []
+    if isinstance(value, (list, tuple)):
+        return [str(v) for v in value if str(v or "").strip()]
+    return [str(value)]
+
+
+def _reactant_unverified(unit: ReactionUnit) -> bool:
+    """A required reactant_structure slot in missing/tentative/conflict is a gap."""
+    s = unit.slots.get("reactant_structure")
+    return bool(s is not None and s.required and s.state.value in {"missing", "tentative", "conflict"})
+
+
 def _hrms_status(unit: ReactionUnit) -> str:
     s = unit.slots.get("hrms")
     if s is None:
@@ -83,6 +102,16 @@ def candidate_payload(unit: ReactionUnit, *, ledger_id: str | None = None) -> di
     cid = candidate_id_for(unit)
     rid = reaction_id_for(unit)
     trace_digest = digest_of([to_jsonable(t) for t in unit.trace])
+    reactant_smiles = _slot_list(unit, "reactant_structure")
+    reactant_gap_codes = list(dict.fromkeys(
+        [str(x) for x in (ctx.get("reactant_gap_codes") or []) if str(x).strip()]
+        + [str(x) for x in (getattr(unit, "reactant_gap_codes", None) or []) if str(x).strip()]))
+    reactant_slot = unit.slots.get("reactant_structure")
+    reactant_source = ctx.get("reactant_source") or getattr(unit, "reactant_source", None)
+    reactant_shared = bool(ctx.get("reactant_shared") or getattr(unit, "reactant_shared", False))
+    reactant_shared_from = ctx.get("reactant_shared_from") or getattr(unit, "reactant_shared_from", None)
+    structure_refresh_required = bool(ctx.get("structure_refresh_required"))
+    reactant_unverified = _reactant_unverified(unit)
     mapping = {
         "schema": SCHEMA,
         "granularity": "reaction_unit",
@@ -121,6 +150,18 @@ def candidate_payload(unit: ReactionUnit, *, ledger_id: str | None = None) -> di
         "agent1_audit_dispatch": ctx.get("agent1_audit_dispatch"),
         "p3_cache": ctx.get("p3_mapping"),
         "p4_seed": ctx.get("p4_seed"),
+        # P5 reactant support: canonical reactant list + shared/per-row provenance.
+        "reactant_smiles": reactant_smiles,
+        "reactant_source": reactant_source,
+        "reactant_shared": reactant_shared,
+        "reactant_shared_from": reactant_shared_from,
+        "reactant_provenance": ctx.get("reactant_provenance"),
+        "reactant_gap_codes": reactant_gap_codes,
+        "reactant_structure_state": reactant_slot.state.value if reactant_slot is not None else None,
+        "reactant_structure_required": bool(reactant_slot.required) if reactant_slot is not None else False,
+        # P5 legacy-cache refresh: a pending unit is never a clean candidate.
+        "structure_refresh_required": structure_refresh_required,
+        "legacy_structure_cache": ctx.get("legacy_structure_cache"),
         "evidence_refs": evidence,
         "warnings": list(ctx.get("warnings") or []),
         "reaction_id": rid,
@@ -130,15 +171,22 @@ def candidate_payload(unit: ReactionUnit, *, ledger_id: str | None = None) -> di
     for m in unit.missing_slots():
         warnings.append(f"MISSING_SLOT:{m}")
     warnings.extend(str(w) for w in (ctx.get("warnings") or []))
+    for code in reactant_gap_codes:
+        warnings.append(code)
+    if structure_refresh_required:
+        warnings.append("STRUCTURE_REFRESH_REQUIRED")
     if unit.review_packet:
         warnings.append("HUMAN_REVIEW_REQUIRED_HRMS")
     if ctx.get("_blocked_reason"):
         warnings.append(str(ctx["_blocked_reason"]))
     # De-duplicate warnings while preserving order.
     warnings = list(dict.fromkeys(warnings))
-    status = "needs_review" if (unit.review_packet or unit.status == "needs_review") else "candidate"
-    if unit.status in {"converged", "needs_review"}:
-        confidence = 0.9 if unit.status == "converged" else 0.55
+    status = "needs_review" if (unit.review_packet or unit.status == "needs_review"
+                                or structure_refresh_required or reactant_unverified) else "candidate"
+    if status == "needs_review":
+        confidence = 0.55 if unit.status in {"converged", "needs_review"} else 0.4
+    elif unit.status == "converged":
+        confidence = 0.9
     else:
         confidence = 0.4
     # Pick a representative anchor for top-level geometry (prefer table row).

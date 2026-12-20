@@ -28,9 +28,34 @@ def build_parser() -> argparse.ArgumentParser:
     ex.add_argument("--out", required=True); ex.add_argument("--data-dir", default="02_reactions")
     au = sub.add_parser("autostart", help="install/uninstall/status current-user silent pythonw logon autostart")
     au.add_argument("action", choices=["install", "uninstall", "status"]); au.add_argument("--workspace", default=None); au.add_argument("--port", type=int, default=8765)
+    si = sub.add_parser("skill-init", help="ChemEx P5 skill layer-0 init: seed/resume ledger under _scratch/chemex_v2_p5/skills/<paper>/")
+    si.add_argument("--paper", required=True); si.add_argument("--no-legacy-structure-cache", action="store_true", dest="no_legacy_structure_cache")
+    si.add_argument("--force", action="store_true"); si.add_argument("--state-root", default=None, help=argparse.SUPPRESS)
+    sn = sub.add_parser("skill-next", help="emit the deterministic next batch of DSH native subagent tasks")
+    sn.add_argument("--paper", required=True); sn.add_argument("--state-root", default=None, help=argparse.SUPPRESS)
+    sc = sub.add_parser("skill-commit", help="validate + apply a structured native-subagent payload; prints result + next")
+    sc.add_argument("--paper", required=True); sc.add_argument("--payload", required=True); sc.add_argument("--state-root", default=None, help=argparse.SUPPRESS)
+    sa = sub.add_parser("skill-audit-view", help="concise incremental audit summary + review-workbench artifacts")
+    sa.add_argument("--paper", required=True); sa.add_argument("--state-root", default=None, help=argparse.SUPPRESS)
     return p
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    if args.command.startswith("skill-"):
+        from . import skill_state
+        try:
+            if args.command == "skill-init":
+                result = skill_state.skill_init(args.paper, no_legacy_structure_cache=bool(args.no_legacy_structure_cache), force=bool(args.force), state_root=args.state_root)
+            elif args.command == "skill-next":
+                result = skill_state.skill_next(args.paper, state_root=args.state_root)
+            elif args.command == "skill-commit":
+                result = skill_state.skill_commit(args.paper, args.payload, state_root=args.state_root)
+            else:
+                result = skill_state.skill_audit_view(args.paper, state_root=args.state_root)
+            _print_json(result); return 0
+        except skill_state.SkillError as exc:
+            _print_json({"ok": False, "schema": skill_state.SCHEMA, "command": args.command, "paper": getattr(args, "paper", None), "error_code": exc.code, "message": exc.message, **exc.detail}); return 1
+        except Exception as exc:
+            _print_json({"ok": False, "schema": skill_state.SCHEMA, "command": args.command, "paper": getattr(args, "paper", None), "error_code": type(exc).__name__.upper(), "message": f"{type(exc).__name__}: {exc}"}); return 1
     try:
         if args.command == "extract":
             result = run_extract(data_dir=args.data_dir, pdf_dir=args.pdf_dir, manifest=args.manifest, tier=args.tier,

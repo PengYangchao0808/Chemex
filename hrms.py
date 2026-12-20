@@ -101,6 +101,8 @@ __all__ = [
     "DEFAULT_TOLERANCE_MODE",
     "ELECTRON_MASS",
     "ELEMENT_MASSES",
+    "HRMS_ELECTRON_CORRECTION_VERSION",
+    "HRMS_ADDUCT_RULE_VERSION",
     "parse_hrms_records",
     "parse_hrms_layout",
     "extract_hrms_blocks",
@@ -123,6 +125,18 @@ DEFAULT_TOLERANCE_MODE = "any"
 
 #: Electron mass in Da (for the optional electron-corrected ion-mass convention).
 ELECTRON_MASS = 0.000548579909065
+
+#: Explicit algorithm versions for cached check-hrms results.  The cache key
+#: hashes BOTH values so a result produced under an old convention / adduct
+#: rule table can never be reused after the semantics change.  Bump these
+#: constants whenever the corresponding behaviour changes:
+#:   * HRMS_ELECTRON_CORRECTION_VERSION -- sign, magnitude, charge/z scope or
+#:     rounding of the electron-mass correction applied to a calculated ion m/z
+#:     (see ``electron_corrected`` / ``check-hrms --no-electron-correction``).
+#:   * HRMS_ADDUCT_RULE_VERSION -- the ligand formula table, numeric aliases,
+#:     charge rules and atom-shift semantics implemented by parse_adduct().
+HRMS_ELECTRON_CORRECTION_VERSION = "electron-correction-v1"
+HRMS_ADDUCT_RULE_VERSION = "adduct-rule-v1"
 
 #: Neutral-atom monoisotopic masses (Da), CIAAW/NIST values.
 ELEMENT_MASSES: dict[str, float] = {

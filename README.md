@@ -162,6 +162,25 @@ python -m chemex --version
   （`chemex/scripts/verify_p5_review_ui.py`，隔离库与临时端口）**59/59 checks**，结果
   `_scratch/chemex_v2_p5/ui_verify/ui_verification_report.json`，截图 9 张在 `_scratch/chemex_v2_p5/ui_verify/screenshots/`；
   生产 DB SHA-256 前后同为 `350bf476120fa7f1a1e9947d02c56f4c516f5eba0bd11305ce8b68b3ac3114d5`。
+## P5 M2：DSH 原生 Skill 状态机与数据缺口（当前）
+
+- **Skill 纳入仓库版本管理**：源文件为 `chemex/skills/chemex-extract-paper/SKILL.md`（P5 主控 Skill，37KB）；
+  `python chemex/scripts/sync_skills.py --check` 校验、去 `--check` 同步到工作区 `.agents/skills/chemex-extract-paper/SKILL.md`。
+  其他 7 个 Skill 不受影响；两者 SHA-256 一致。
+- **4 个确定性状态机 CLI**（`python -m chemex skill-...`）：
+  `skill-init --paper <ID> [--no-legacy-structure-cache] [--force]`（Layer 0：PDF → Docling/text index → 90DPI 页图 / SI 编号倒排 → SQLite+JSON 账本）→
+  `skill-next --paper <ID>`（输出下一批 DSH 原生子 Agent 任务：kind、labels、doc/page、prompt、image_paths、payload_path、round）→
+  `skill-commit --paper <ID> --payload <json>`（逐字引文 grounding、结构化校验、verify-chem / check-hrms / Ketcher render 等确定性门禁，回写账本）→
+  `skill-audit-view --paper <ID>`（增量摘要、缺槽位、HRMS/视觉冲突包、审核队列 JSON/MD）。
+  状态只写 `_scratch\chemex_v2_p5\skills\<paper>\`；硬编码 `max_repair=2`、`max_macro_rounds=3`；不调用 HTTP VLM、不写生产库、不代签 human_confirmed。
+- **数据缺口修复**：
+  - HRMS 缓存：`tool_cli check-hrms --cache-db` 使用版本化 key；`HRMS_ELECTRON_CORRECTION_VERSION=electron-correction-v1`、
+    `HRMS_ADDUCT_RULE_VERSION=adduct-rule-v1`、`HRMS_CACHE_NORMALIZATION_VERSION=hrms-input-normalization-v1` 全部进入哈希，旧口径（−5.807 ppm）与电学修正（−4.027 ppm）不会互相命中。
+  - 旧结构缓存清理：pilot 增加 `--no-legacy-structure-cache` / `--refresh-structure-cache`；P3 缓存结构会被置为待重解（`LEGACY_STRUCTURE_CACHE_INVALIDATED`），不再当作本轮 verified；
+    `StructureLoop`/candidate bridge 透传 `structure_refresh_required`。
+  - 反应物补齐：`reactant_structure` 升为必填槽；`build_reactant_structure_slots` 与 `apply_reactant_proposals` 支持共享/逐行底物先验、quote grounding、OPSIN/OCSR/模板/视觉 Ketcher 复核、verify-chem 原子平衡，
+    只有全过才 VERIFIED；candidate mapping 增加 `reactant_smiles` 等 provenance；缺失/失败保留为明确 gap，绝不手写完整 SMILES。
+- **M2 验收**：`tests/test_skill_state.py` 9 项、`tests/test_p5_gaps.py` 14 项；全量 `.venv\Scripts\python.exe -X utf8 -m pytest -q` → **528 passed, 3 skipped**；Node 22 passed。
 ## 审核工作台 4.0（历史层 · 右栏 Bento，已并入统一 workbench.css）
 
 - 在 3.0 的左右分栏与审批协议上，`workbench.css` 的 v4 层覆盖右栏终版：解析态反应式画布 `flex:1`（min 220 / max 44vh，1440×900 实测 337px；v3 294px），

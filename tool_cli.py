@@ -528,6 +528,91 @@ def _cmd_opsin(args):
     return _opsin_payload(res, args.name)
 
 # 6. check-hrms: theoretical m/z + mass/ppm + optional reported-formula conflict
+# Deterministic result cache: the key hashes the normalised inputs (canonical
+# SMILES, decimal-normalised observed_mz/ppm_tol, canonical adduct ion_type,
+# Hill-normalised observed formula, the electron-correction flag) AND the two
+# explicit algorithm version constants from chemex.hrms.  Bumping either
+# version changes every key, so old-convention results (e.g. the legacy
+# electron-ignored W2023 -5.807 ppm MISMATCH) can never be served for
+# electron-corrected/default queries.  Writes go through ToolCache only, in
+# the scratch/isolated --cache-db (the production tree is refused by _cache_db).
+HRMS_CACHE_NAMESPACE = "check_hrms"
+HRMS_CACHE_SCHEMA = "chemex.hrms-check-cache.v1"
+HRMS_CACHE_NORMALIZATION_VERSION = "hrms-input-normalization-v1"
+HRMS_ELECTRON_CORRECTION_VERSION = hrms.HRMS_ELECTRON_CORRECTION_VERSION
+HRMS_ADDUCT_RULE_VERSION = hrms.HRMS_ADDUCT_RULE_VERSION
+def hrms_cache_versions(*, electron_correction_version=None, adduct_rule_version=None,
+                        normalization_version=None):
+    """Resolved algorithm versions that are part of every check-hrms cache key."""
+    return {"electron_correction": str(electron_correction_version or HRMS_ELECTRON_CORRECTION_VERSION),
+            "adduct_rules": str(adduct_rule_version or HRMS_ADDUCT_RULE_VERSION),
+            "normalization": str(normalization_version or HRMS_CACHE_NORMALIZATION_VERSION)}
+def _hrms_cache_num(value):
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return str(value).strip()
+    return repr(number) if math.isfinite(number) else str(value).strip()
+def _hrms_cache_smiles(value):
+    if not isinstance(value, str):
+        return str(value or "").strip()
+    raw = value.strip()
+    if not raw:
+        return ""
+    try:
+        mol = Chem.MolFromSmiles(raw)
+        if mol is not None:
+            return Chem.MolToSmiles(mol, isomericSmiles=True, canonical=True)
+    except Exception:
+        pass
+    return re.sub(r"\s+", "", raw)
+def _hrms_cache_adduct(value):
+    text = str(value if value is not None else "")
+    try:
+        adduct = hrms.parse_adduct(text)
+        if adduct and adduct.get("ion_type"):
+            return str(adduct["ion_type"])
+    except Exception:
+        pass
+    return re.sub(r"\s+", "", text)
+def _hrms_cache_formula(value):
+    if value is None:
+        return None
+    text = str(value).strip()
+    if not text:
+        return None
+    try:
+        counts = hrms.parse_formula(text)
+        if counts:
+            return hrms._hill_formula(counts)
+    except Exception:
+        pass
+    return text
+def hrms_cache_key(smiles, observed_mz, adduct_text="[M+H]+", observed_formula=None, ppm_tol=5.0,
+                   electron_correction=True, *, electron_correction_version=None,
+                   adduct_rule_version=None, normalization_version=None) -> str:
+    """Public deterministic cache key for one check-hrms calculation.
+
+    Normalises: SMILES -> RDKit canonical isomeric SMILES (raw fallback when
+    RDKit cannot parse, though such requests fail before any cache write);
+    adduct -> parse_adduct() canonical ion_type; observed formula -> Hill
+    formula; m/z and ppm tolerance -> canonical float text; electron flag ->
+    bool.  Both algorithm versions and the key-normalisation version are part
+    of the hashed payload, so callers/tests can pass explicit version args to
+    prove invalidation without monkeypatching module globals.
+    """
+    versions = hrms_cache_versions(electron_correction_version=electron_correction_version,
+                                  adduct_rule_version=adduct_rule_version,
+                                  normalization_version=normalization_version)
+    payload = {"schema": HRMS_CACHE_SCHEMA,
+               "smiles": _hrms_cache_smiles(smiles),
+               "observed_mz": _hrms_cache_num(observed_mz),
+               "adduct": _hrms_cache_adduct(adduct_text),
+               "observed_formula": _hrms_cache_formula(observed_formula),
+               "ppm_tol": _hrms_cache_num(ppm_tol),
+               "electron_correction": bool(electron_correction),
+               "versions": versions}
+    return _sha_text(json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True))
 def _hrms_mz(raw):
     if isinstance(raw, bool) or raw is None: raise CliError("BAD_MZ", "observed-mz must be a positive finite number")
     try: value = float(raw)
@@ -540,7 +625,9 @@ def _hrms_tol(raw):
     except (TypeError, ValueError): raise CliError("BAD_ARGS", "ppm-tol must be > 0")
     if not math.isfinite(value) or value <= 0: raise CliError("BAD_ARGS", "ppm-tol must be > 0")
     return value
-def _check_hrms_one(smiles, observed_mz, adduct_text, observed_formula, ppm_tol, electron_correction):
+def _check_hrms_one(smiles, observed_mz, adduct_text, observed_formula, ppm_tol, electron_correction, *,
+                    electron_correction_version=None, adduct_rule_version=None,
+                    normalization_version=None, cache_key=None, cache_hit=False):
     observed_mz = _hrms_mz(observed_mz); ppm_tol = _hrms_tol(ppm_tol)
     if not isinstance(smiles, str) or not smiles.strip(): raise CliError("INVALID_SMILES", "smiles must be a non-empty string", {"valid": False})
     try: info = hrms.formula_and_exact_mass(smiles)
@@ -563,21 +650,70 @@ def _check_hrms_one(smiles, observed_mz, adduct_text, observed_formula, ppm_tol,
         elif obs == info["atom_counts"]: formula_match, formula_relation = True, "neutral"
         else: formula_match, formula_relation = False, "mismatch"
     status = "MATCH" if mass_match and formula_match is not False else "MISMATCH"
-    return {"status": status, "calc_formula": calc_formula, "calc_mz": round(calc_mz, 6), "calc_mz_uncorrected": round(calc_mz_uncorrected, 6), "charge": charge, "electron_correction": bool(electron_correction), "delta_da": round(delta_da, 6), "delta_ppm": round(delta_ppm, 3), "observed_mz": observed_mz, "observed_formula": observed_formula, "formula_match": formula_match, "formula_relation": formula_relation, "mass_match": mass_match, "ppm_tol": ppm_tol, "adduct": adduct_text, "neutral_formula": info["neutral_formula"], "neutral_exact_mass": info["neutral_exact_mass"]}
+    versions = hrms_cache_versions(electron_correction_version=electron_correction_version,
+                                  adduct_rule_version=adduct_rule_version,
+                                  normalization_version=normalization_version)
+    result = {"status": status, "calc_formula": calc_formula, "calc_mz": round(calc_mz, 6), "calc_mz_uncorrected": round(calc_mz_uncorrected, 6), "charge": charge, "electron_correction": bool(electron_correction), "delta_da": round(delta_da, 6), "delta_ppm": round(delta_ppm, 3), "observed_mz": observed_mz, "observed_formula": observed_formula, "formula_match": formula_match, "formula_relation": formula_relation, "mass_match": mass_match, "ppm_tol": ppm_tol, "adduct": adduct_text, "neutral_formula": info["neutral_formula"], "neutral_exact_mass": info["neutral_exact_mass"]}
+    key = cache_key or hrms_cache_key(smiles, observed_mz, adduct_text, observed_formula, ppm_tol, electron_correction,
+                                      electron_correction_version=electron_correction_version,
+                                      adduct_rule_version=adduct_rule_version,
+                                      normalization_version=normalization_version)
+    result.update({"cache_hit": bool(cache_hit), "cache_key": key,
+                   "cache_versions": versions, "versions": dict(versions),
+                   "electron_correction_version": versions["electron_correction"],
+                   "adduct_rule_version": versions["adduct_rules"]})
+    return result
+def check_hrms_cached(store, smiles, observed_mz, adduct_text="[M+H]+", observed_formula=None, ppm_tol=5.0,
+                      electron_correction=True, *, electron_correction_version=None,
+                      adduct_rule_version=None, normalization_version=None):
+    """Compute one check-hrms result through an optional ToolCache (namespace check_hrms).
+
+    The key is hrms_cache_key(...): canonical inputs plus BOTH algorithm
+    versions.  A cached row is reused only when its stored cache_key equals the
+    current key (defensive against a corrupted/wrong payload).  On a hit the
+    stored payload is returned with cache_hit=True and identical status/deltas.
+    ``store=None`` disables caching; explicit version args let tests prove old
+    entries are not reused after an algorithm bump without monkeypatching globals.
+    """
+    key = hrms_cache_key(smiles, observed_mz, adduct_text, observed_formula, ppm_tol, electron_correction,
+                         electron_correction_version=electron_correction_version,
+                         adduct_rule_version=adduct_rule_version,
+                         normalization_version=normalization_version)
+    if store is not None:
+        cached = store.get_json(HRMS_CACHE_NAMESPACE, key)
+        if isinstance(cached, dict) and cached.get("cache_key") == key:
+            out = dict(cached)
+            out["cache_hit"] = True
+            out["cache_key"] = key
+            return out
+    data = _check_hrms_one(smiles, observed_mz, adduct_text, observed_formula, ppm_tol, electron_correction,
+                           electron_correction_version=electron_correction_version,
+                           adduct_rule_version=adduct_rule_version,
+                           normalization_version=normalization_version,
+                           cache_key=key, cache_hit=False)
+    if store is not None:
+        store.put_json(HRMS_CACHE_NAMESPACE, key, data)
+    return data
+
 def _cmd_hrms(args):
-    if args.batch is not None:
-        items = _load_batch(args.batch)
-        def one(i, item):
-            adduct = item["adduct"] if "adduct" in item else args.adduct
-            formula = item.get("observed_formula", args.observed_formula)
-            tol_raw = item.get("ppm_tol", item.get("ppm-tol", args.ppm_tol))
-            if tol_raw is None: tol_raw = args.ppm_tol
-            mz_raw = item.get("observed_mz", item.get("observed-mz"))
-            if mz_raw is None: raise CliError("BAD_ARGS", "observed_mz is required")
-            return _check_hrms_one(item.get("smiles"), mz_raw, adduct, formula, tol_raw, args.electron_correction)
-        return _run_batch(items, one)
-    if args.smiles is None or args.observed_mz is None: raise CliError("BAD_ARGS", "--smiles and --observed-mz are required")
-    return _check_hrms_one(args.smiles, args.observed_mz, args.adduct, args.observed_formula, args.ppm_tol, args.electron_correction)
+    from .agent.tools import ToolCache
+    store = ToolCache(_cache_db(args.cache_db))
+    try:
+        if args.batch is not None:
+            items = _load_batch(args.batch)
+            def one(i, item):
+                adduct = item["adduct"] if "adduct" in item else args.adduct
+                formula = item.get("observed_formula", args.observed_formula)
+                tol_raw = item.get("ppm_tol", item.get("ppm-tol", args.ppm_tol))
+                if tol_raw is None: tol_raw = args.ppm_tol
+                mz_raw = item.get("observed_mz", item.get("observed-mz"))
+                if mz_raw is None: raise CliError("BAD_ARGS", "observed_mz is required")
+                return check_hrms_cached(store, item.get("smiles"), mz_raw, adduct, formula, tol_raw, args.electron_correction)
+            return _run_batch(items, one)
+        if args.smiles is None or args.observed_mz is None: raise CliError("BAD_ARGS", "--smiles and --observed-mz are required")
+        return check_hrms_cached(store, args.smiles, args.observed_mz, args.adduct, args.observed_formula, args.ppm_tol, args.electron_correction)
+    finally:
+        store.close()
 
 # 7. save-candidate: hard-gated idempotent write to an isolated database
 def _isolated_db(path):
@@ -1082,7 +1218,7 @@ def _build_parser():
     s = sp.add_parser("ocsr"); s.add_argument("--image"); s.add_argument("--cache-db"); s.add_argument("--batch"); s.set_defaults(func=_cmd_ocsr)
     s = sp.add_parser("verify-chem"); s.add_argument("--smiles"); s.add_argument("--abbrev", action="append", default=[]); s.add_argument("--reactants"); s.add_argument("--batch"); s.set_defaults(func=_cmd_verify)
     s = sp.add_parser("opsin"); s.add_argument("--name"); s.add_argument("--timeout", type=float, default=5.0); s.add_argument("--cache-db"); s.add_argument("--batch"); s.set_defaults(func=_cmd_opsin)
-    s = sp.add_parser("check-hrms"); s.add_argument("--smiles"); s.add_argument("--observed-mz", type=float); s.add_argument("--adduct", default="[M+H]+"); s.add_argument("--observed-formula"); s.add_argument("--ppm-tol", type=float, default=5.0); s.add_argument("--no-electron-correction", dest="electron_correction", action="store_false", default=True); s.add_argument("--batch"); s.set_defaults(func=_cmd_hrms)
+    s = sp.add_parser("check-hrms"); s.add_argument("--smiles"); s.add_argument("--observed-mz", type=float); s.add_argument("--adduct", default="[M+H]+"); s.add_argument("--observed-formula"); s.add_argument("--ppm-tol", type=float, default=5.0); s.add_argument("--no-electron-correction", dest="electron_correction", action="store_false", default=True); s.add_argument("--cache-db"); s.add_argument("--batch"); s.set_defaults(func=_cmd_hrms)
     s = sp.add_parser("render-mol"); s.add_argument("--smiles"); s.add_argument("--out"); s.add_argument("--compare-crop"); s.add_argument("--align-template"); s.add_argument("--rotate", type=float, default=0.0); s.add_argument("--flip-x", action="store_true"); s.add_argument("--flip-y", action="store_true"); s.add_argument("--label"); s.add_argument("--renderer", default="ketcher"); s.add_argument("--ketcher-dir", default=str(DEFAULT_KETCHER_DIR)); s.add_argument("--batch"); s.set_defaults(func=_cmd_render_mol)
     s = sp.add_parser("save-candidate"); s.add_argument("--db", required=True); s.add_argument("--input"); s.add_argument("--batch"); s.set_defaults(func=_cmd_save)
     return p

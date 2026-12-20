@@ -304,6 +304,11 @@ class ReactionUnit:
     repair_count: int = 0
     round_id: int = 1
     token_usage: dict[str, Any] = field(default_factory=dict)
+    # P5 reactant support (optional, defaulted so P0-P4 ledgers stay compatible).
+    reactant_source: str | None = None
+    reactant_shared: bool = False
+    reactant_shared_from: str | None = None
+    reactant_gap_codes: list[str] = field(default_factory=list)
 
     def add_evidence(self, ref: EvidenceRef | Mapping[str, Any]) -> str:
         if isinstance(ref, Mapping):

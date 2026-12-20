@@ -206,11 +206,12 @@ def _write_db_candidates(db_path: Path, ledger: Any) -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 # W200 full loop
 # ---------------------------------------------------------------------------
-def run_w200(workspace: Path, out_root: Path) -> dict[str, Any]:
+def run_w200(workspace: Path, out_root: Path, *, refresh_structure_cache: bool = False) -> dict[str, Any]:
     pid = "W2007448868"
     od = out_root / pid
     assets, manifest = _load_assets(pid)
     led = ledger_mod.build_paper_ledger(pid, assets)
+    cache_policy = vlm_loop.invalidate_legacy_structure_cache(led, refresh=refresh_structure_cache)
     gw = VLMGateway.from_env(od / "vlm", responses_dir=od / "vlm" / "responses")
     pending: list[dict[str, Any]] = []
     page_paths = _ensure_lowres_pages(assets, od / "agent1_pages")
@@ -270,10 +271,12 @@ def run_w200(workspace: Path, out_root: Path) -> dict[str, Any]:
             _write_json(od / "agent2_plan.json", plan_resp.data)
 
     loop_summary = None
+    tools = None
     if proposals:
         tools = vlm_loop.ToolCLI(workspace, od / "tools", cache_db=ROOT / "_scratch" / "chemex_v2_p3_slim" / "tool_cache.sqlite3")
         pdf_paths = {str(a.get("doc_id")): a.get("_pdf_path") for a in assets if a.get("_pdf_path")}
-        loop = vlm_loop.StructureLoop(led, gateway=gw, tools=tools, out_dir=od, pdf_paths=pdf_paths)
+        loop = vlm_loop.StructureLoop(led, gateway=gw, tools=tools, out_dir=od, pdf_paths=pdf_paths,
+                                      refresh_structure_cache=refresh_structure_cache)
         try:
             loop_summary = loop.run(proposals)
         except VLMResponsePending as exc:
@@ -282,6 +285,23 @@ def run_w200(workspace: Path, out_root: Path) -> dict[str, Any]:
             _write_json(od / "error.json", {"stage": "structure_loop", "error": f"{type(exc).__name__}: {exc}"})
             raise
         _write_json(od / "structure_loop_summary.json", loop_summary or {})
+
+    # P5 reactant stage: apply grounded shared-scheme reactants + per-row
+    # substrate proposals when the Agent 2 plan supplies them (OPSIN / template
+    # graft / OCSR -> Ketcher+review -> verify-chem product>>reactants), else
+    # upgrade reactant_structure to a required MISSING slot with gap codes.
+    reactant_summary = None
+    if loop_summary is not None:
+        plan_data = plan_resp.data if plan_resp is not None and isinstance(plan_resp.data, Mapping) else {}
+        reactant_proposals = plan_data.get("reactant_proposals") if isinstance(plan_data, Mapping) else None
+        if reactant_proposals is None and isinstance(plan_data, Mapping):
+            reactant_proposals = plan_data.get("reactants")
+        if reactant_proposals and tools is not None:
+            reactant_summary = vlm_loop.apply_reactant_proposals(
+                led, reactant_proposals, tools=tools, gateway=gw, out_dir=od)
+        else:
+            reactant_summary = vlm_loop.build_reactant_structure_slots(led)
+        _write_json(od / "reactant_summary.json", reactant_summary)
 
     audit_applied = None
     audit_done = False
@@ -308,12 +328,23 @@ def run_w200(workspace: Path, out_root: Path) -> dict[str, Any]:
 
     _write_json(od / "ledger.json", {"ledger": led.to_dict(), "summary": vlm_loop.ledger_summary(led)})
     _write_json(od / "token_usage.json", usage)
-    result = {"paper_id": pid, "status": "pending_vlm" if pending else "complete",
+    pending_refresh = vlm_loop.pending_structure_refresh(led)
+    if pending_refresh:
+        status = "pending_structure_refresh"
+    elif pending:
+        status = "pending_vlm"
+    else:
+        status = "complete"
+    result = {"paper_id": pid, "status": status,
               "pending_vlm": pending, "pending_count": len(pending), "loop": loop_summary,
+              "refresh_structure_cache": bool(refresh_structure_cache),
+              "pending_structure_refresh": pending_refresh,
+              "legacy_structure_cache": cache_policy,
+              "reactant_summary": reactant_summary,
               "prior_applied": prior_applied, "audit_applied": audit_applied,
               "token_usage": usage["totals"], "roles": usage["by_role"],
               "proposals": len(proposals)}
-    if not pending and loop_summary is not None:
+    if not pending and loop_summary is not None and not pending_refresh:
         _write_json(od / "ledger_final.json", led.to_dict())
         db = out_root / "p4_vlm.sqlite3"
         bridge = _write_db_candidates(db, led)
@@ -333,7 +364,8 @@ def _w2023_entity_key(table_id: str, entry: Any) -> str:
         return f"{table_id}-{entry}"
 
 
-def _seed_w2023_cached_structures(led: Any, od: Path, workspace: Path) -> dict[str, Any]:
+def _seed_w2023_cached_structures(led: Any, od: Path, workspace: Path, *,
+                                   refresh_structure_cache: bool = False) -> dict[str, Any]:
     """Attach the already verified P3 OCSR+HRMS structures to the newly VLM-read rows.
 
     P4's contribution on W2023 is the previously blocked image-table layer: real
@@ -381,7 +413,8 @@ def _seed_w2023_cached_structures(led: Any, od: Path, workspace: Path) -> dict[s
             hrms_items.append(_it)
     hrms_now: dict[str, dict[str, Any]] = {}
     if hrms_items:
-        _payload = vlm_loop.ToolCLI(workspace, od / "tools").check_hrms(hrms_items)
+        _payload = vlm_loop.ToolCLI(workspace, od / "tools",
+                                    cache_db=od / "tools" / "tool_cache.sqlite3").check_hrms(hrms_items)
         for _row in _payload.get("results") or []:
             if isinstance(_row, dict) and _row.get("ok") and isinstance(_row.get("data"), dict):
                 hrms_now[str(_row.get("id"))] = dict(_row["data"])
@@ -500,11 +533,24 @@ def _seed_w2023_cached_structures(led: Any, od: Path, workspace: Path) -> dict[s
         rows.append({"entity": ek, "seeded": True, "smiles": smi, "hrms_status": hr.get("status"),
                      "delta_ppm": hr.get("delta_ppm"), "old_p3_hrms_status": p3.get("hrms_status"),
                      "status": u.status, "evidence_added": len(ev_ids), "from": str(p3_name)})
-    _write_json(od / "w2023_seed_report.json", {"seeded": seeded, "skipped": skipped, "rows": rows})
-    return {"seeded": seeded, "skipped": skipped, "rows": rows}
+    # P5 legacy-cache policy.  Default (refresh_structure_cache=False) keeps the
+    # P4 behaviour: the P3 OCSR seed is carried forward with explicit P3-cache
+    # provenance.  With --no-legacy-structure-cache the same helper the skill
+    # state machine calls invalidates every cached product_structure (required
+    # MISSING + LEGACY_STRUCTURE_CACHE_INVALIDATED), clears structure_source,
+    # marks the P3 hypotheses stale, resets HRMS to TENTATIVE and queues the
+    # units in ledger.metadata["pending_structure_refresh"] for a fresh solve.
+    cache_policy = vlm_loop.invalidate_legacy_structure_cache(led, refresh=refresh_structure_cache)
+    pending_items = vlm_loop.pending_structure_refresh(led)
+    report = {"seeded": seeded, "skipped": skipped, "rows": rows,
+              "refresh_structure_cache": bool(refresh_structure_cache),
+              "cache_policy": cache_policy,
+              "pending_structure_refresh": [p["label"] for p in pending_items]}
+    _write_json(od / "w2023_seed_report.json", report)
+    return {**report, "pending_structure_refresh_items": pending_items}
 
 
-def run_w2023(workspace: Path, out_root: Path) -> dict[str, Any]:
+def run_w2023(workspace: Path, out_root: Path, *, refresh_structure_cache: bool = False) -> dict[str, Any]:
     pid = "W2023729038"
     od = out_root / pid
     assets, manifest = _load_assets(pid)
@@ -549,9 +595,19 @@ def run_w2023(workspace: Path, out_root: Path) -> dict[str, Any]:
             # are kept out of the candidate write so the count stays comparable
             # with the P3 baseline (16 rows).
             led.units = [u for u in led.units if u.context.get("vlm_origin")]
-            seed_info = _seed_w2023_cached_structures(led, od, workspace)
+            seed_info = _seed_w2023_cached_structures(led, od, workspace,
+                                                       refresh_structure_cache=refresh_structure_cache)
             for u in led.units:
                 u.anchor_map = vlm_loop.build_anchor_map(led).get(vlm_loop._unit_label(u) or "", {})
+
+    reactant_summary = None
+    if seed_info is not None:
+        # W2023 has no reactant proposals from the image-table layer yet:
+        # upgrade reactant_structure to required MISSING with gap codes so the
+        # gap is explicit and the skill state machine can dispatch shared /
+        # per-row reactant proposals (apply_reactant_proposals) next.
+        reactant_summary = vlm_loop.build_reactant_structure_slots(led)
+        _write_json(od / "reactant_summary.json", reactant_summary)
 
     audit_applied = None
     if seed_info is not None:
@@ -571,13 +627,26 @@ def run_w2023(workspace: Path, out_root: Path) -> dict[str, Any]:
                          "attribution": "paper-level; batch review/repair calls cover multiple units"}
     _write_json(od / "ledger.json", {"ledger": led.to_dict(), "summary": vlm_loop.ledger_summary(led)})
     _write_json(od / "token_usage.json", usage)
-    result = {"paper_id": pid, "status": "pending_vlm" if pending else ("complete" if seed_info else "partial"),
+    pending_refresh = (seed_info or {}).get("pending_structure_refresh_items") or []
+    if pending_refresh:
+        status = "pending_structure_refresh"
+    elif pending:
+        status = "pending_vlm"
+    elif seed_info:
+        status = "complete"
+    else:
+        status = "partial"
+    result = {"paper_id": pid, "status": status,
               "pending_vlm": pending, "pending_count": len(pending), "tables_expected": len(tasks),
+              "refresh_structure_cache": bool(refresh_structure_cache),
+              "pending_structure_refresh": pending_refresh,
+              "legacy_structure_cache": (seed_info or {}).get("cache_policy"),
+              "reactant_summary": reactant_summary,
               "intake": {k: intake.get(k) for k in ("consumed", "pending", "rejected", "warnings", "per_table")}
               if isinstance(intake, dict) else None,
               "seed": seed_info, "audit_applied": audit_applied, "token_usage": usage["totals"],
               "roles": usage["by_role"]}
-    if not pending and seed_info is not None:
+    if not pending and seed_info is not None and not pending_refresh:
         _write_json(od / "ledger_final.json", led.to_dict())
         db = out_root / "p4_vlm.sqlite3"
         bridge = _write_db_candidates(db, led)
@@ -628,7 +697,7 @@ def _w440_base_summary(led: dict[str, Any]) -> dict[str, Any]:
                        "hrms_conflicts": sum(1 for x in focus if x["hrms_status"] == "MISMATCH")}}
 
 
-def run_w440(workspace: Path, out_root: Path) -> dict[str, Any]:
+def run_w440(workspace: Path, out_root: Path, *, refresh_structure_cache: bool = False) -> dict[str, Any]:
     pid = "W4401793206"
     od = out_root / pid
     assets, manifest = _load_assets(pid)
@@ -664,7 +733,8 @@ def run_w440(workspace: Path, out_root: Path) -> dict[str, Any]:
                 it["ppm_tol"] = h["ppm_tol"]
             items.append(it)
         if items:
-            tools = vlm_loop.ToolCLI(workspace, od / "tools")
+            tools = vlm_loop.ToolCLI(workspace, od / "tools",
+                                     cache_db=od / "tools" / "tool_cache.sqlite3")
             hrms_check = tools.check_hrms(items)
         _write_json(od / "agent3_prior.json", prior)
 
@@ -703,11 +773,37 @@ def run_w440(workspace: Path, out_root: Path) -> dict[str, Any]:
     _write_json(od / "token_usage.json", usage)
     _write_json(od / "final_summary.json", {"base": base_summary, "agent3_prior": prior,
                                              "hrms_check": hrms_check, "agent1_audit": audit})
-    result = {"paper_id": pid, "status": "pending_vlm" if pending else ("complete" if audit is not None else "partial"),
+    # W440 has no fresh structure-solve stage in P4: its two focus rows are a
+    # cached P2 snapshot import.  With --no-legacy-structure-cache the cached
+    # rows must not be imported as candidates; report them as pending refresh.
+    pending_refresh: list[dict[str, Any]] = []
+    cache_policy = None
+    if refresh_structure_cache:
+        pending_refresh = [{"unit_uid": u.get("unit_uid"), "label": u.get("label"),
+                            "reason": vlm_loop.LEGACY_STRUCTURE_REFRESH_BLOCKER,
+                            "stale_smiles": [u.get("product_smiles")] if u.get("product_smiles") else [],
+                            "previous_structure_source": u.get("structure_source")}
+                           for u in base_summary["units"]]
+        cache_policy = {"schema": vlm_loop.SCHEMA_STRUCTURE_CACHE, "refresh_requested": True,
+                        "policy": "refresh", "legacy_units": [{"label": u["label"]} for u in pending_refresh],
+                        "invalidated": [], "already_invalidated": [],
+                        "pending": [u["label"] for u in pending_refresh]}
+    if pending_refresh:
+        status = "pending_structure_refresh"
+    elif pending:
+        status = "pending_vlm"
+    elif audit is not None:
+        status = "complete"
+    else:
+        status = "partial"
+    result = {"paper_id": pid, "status": status,
               "pending_vlm": pending, "pending_count": len(pending),
+              "refresh_structure_cache": bool(refresh_structure_cache),
+              "pending_structure_refresh": pending_refresh,
+              "legacy_structure_cache": cache_policy,
               "hrms_check": hrms_check, "agent1_audit": audit, "audit_applied": audit_applied,
               "token_usage": usage["totals"], "roles": usage["by_role"]}
-    if not pending and audit is not None:
+    if not pending and audit is not None and not pending_refresh:
         # Import only the two audited focus rows from the cached P2 candidate DB
         # into the P4 isolated DB; their structures are not re-solved or
         # re-claimed as P4 VLM output.
@@ -756,6 +852,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--write-response", help="write a host response for a request packet")
     ap.add_argument("--data-file", help="JSON data file for --write-response")
     ap.add_argument("--notes", default="")
+    ap.add_argument("--no-legacy-structure-cache", dest="legacy_structure_cache", action="store_false", default=True,
+                    help="Do not reuse legacy cached P3/P2 product structures; invalidate them and schedule a fresh structure solve.")
+    ap.add_argument("--refresh-structure-cache", dest="legacy_structure_cache", action="store_false",
+                    help="Alias for --no-legacy-structure-cache.")
     args = ap.parse_args(argv)
     if args.write_response:
         data = _read_json(Path(args.data_file), None) if args.data_file else None
@@ -766,14 +866,15 @@ def main(argv: list[str] | None = None) -> int:
     workspace = Path(args.workspace).resolve()
     out_root = (workspace / args.out_dir).resolve() if not Path(args.out_dir).is_absolute() else Path(args.out_dir).resolve()
     out_root.mkdir(parents=True, exist_ok=True)
+    refresh_structure_cache = not args.legacy_structure_cache
     results = []
     for pid in args.papers:
         if pid == "W2007448868":
-            r = run_w200(workspace, out_root)
+            r = run_w200(workspace, out_root, refresh_structure_cache=refresh_structure_cache)
         elif pid == "W2023729038":
-            r = run_w2023(workspace, out_root)
+            r = run_w2023(workspace, out_root, refresh_structure_cache=refresh_structure_cache)
         elif pid == "W4401793206":
-            r = run_w440(workspace, out_root)
+            r = run_w440(workspace, out_root, refresh_structure_cache=refresh_structure_cache)
         else:
             raise SystemExit(f"unsupported paper in this build: {pid}")
         results.append(r)

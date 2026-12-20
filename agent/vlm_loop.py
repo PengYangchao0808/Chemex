@@ -94,6 +94,7 @@ def ledger_summary(ledger: Any, *, include_text: bool = False) -> dict[str, Any]
         ctx = u.context or {}
         hr = u.slots.get(SlotName.HRMS.value)
         ps = u.slots.get(SlotName.PRODUCT_STRUCTURE.value)
+        rs = u.slots.get(SlotName.REACTANT_STRUCTURE.value)
         sl = u.context.get("structure_loop") or {}
         units.append({
             "label": _unit_label(u), "labels": list(u.labels), "unit_uid": u.unit_uid,
@@ -102,10 +103,13 @@ def ledger_summary(ledger: Any, *, include_text: bool = False) -> dict[str, Any]
             "repair_count": int(getattr(u, "repair_count", 0) or 0),
             "blockers": sorted({b for s in u.slots.values() for b in (s.blockers or [])}),
             "product_structure_state": ps.state.value if ps else None,
+            "reactant_structure_state": rs.state.value if rs else None,
+            "reactant_smiles": _unit_slot_values(rs.value if rs else None),
             "hrms_state": hr.state.value if hr else None,
             "hrms_status": (hr.value or {}).get("status") if hr and isinstance(hr.value, Mapping) else None,
             "compare_image": ctx.get("compare_image") or sl.get("compare_image"),
             "structure_source": ctx.get("structure_source"),
+            "structure_refresh_required": bool(ctx.get("structure_refresh_required")),
             "warnings": list(ctx.get("warnings") or [])[:20],
         })
     tables = [{"table_id": getattr(e, "table_id", None), "page": getattr(e, "page", None),
@@ -117,12 +121,15 @@ def ledger_summary(ledger: Any, *, include_text: bool = False) -> dict[str, Any]
                  "expected_units": f.expected_units, "count_confidence": f.count_confidence,
                  "strategy": (f.shared_context.get("agent1") or {}).get("strategy")}
                 for f in ledger.families]
+    pending_refresh = pending_structure_refresh(ledger)
     return {"paper_id": ledger.paper_id, "ledger_id": ledger.ledger_id,
             "families": families, "tables": tables, "units": units,
+            "structure_refresh_pending": [p["label"] for p in pending_refresh],
             "counts": {"units": len(units),
                        "status": {s: sum(1 for x in units if x["status"] == s)
                                   for s in sorted({x["status"] for x in units})},
                        "missing_slots": sorted({m for x in units for m in x["missing_slots"]}),
+                       "structure_refresh_pending": len(pending_refresh),
                        "hrms_conflicts": sum(1 for x in units if x["hrms_status"] == "MISMATCH")}}
 
 
@@ -344,6 +351,968 @@ def apply_agent1_audit(ledger: Any, data: Mapping[str, Any]) -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
+# P5 reactant_structure support: shared scheme reactants + per-row substrates
+# ---------------------------------------------------------------------------
+# A reactant proposal is a plain mapping.  Supported canonical payload::
+#
+#   {"shared": [SPEC, ...] | {"reactants": [SPEC, ...], "source": "scheme-1",
+#                             "family_uid": "fam-..."},
+#    "per_row": {"12a": [SPEC, ...] | {"reactants": [...]}, ...},
+#    "proposals": [{"scope": "shared"|"row", "label": "...", "reactants": [...]}, ...]}
+#
+# SPEC fields: route ("opsin" | "template_graft" | "vlm_smiles" | "smiles" |
+# "ocsr"), name (+ optional fallback for OPSIN), smiles/template_smiles +
+# abbrev, compare_crop/source_crop, and verbatim grounding: name + quote
+# (optionally doc_id/page) OR a real crop path OR a plan_ref.  The helper never
+# builds a complete SMILES itself: OPSIN/OCSR proposals return raw SMILES which
+# are canonicalised by verify-chem; template/direct raw SMILES also go through
+# verify-chem.  Shared reactants are resolved once, then inherited by every
+# unit in scope; per-row substrates are resolved only for their row.  The
+# product is re-verified against the reactant list (verify-chem atoms_balanced /
+# atom_diff) before reactant_structure is written VERIFIED.  With
+# require_visual=True (default) each resolved reactant is rendered with
+# Ketcher and reviewed via the Agent 2 review contract; a missing/failed review,
+# missing grounding, failed verification, or unbalanced atom count leaves the
+# slot TENTATIVE/MISSING/CONFLICT with gap codes and unit status needs_review.
+SCHEMA_REACTANT = "chemex.agent.reactant-structure.v1"
+REACTANT_STRUCTURE_MISSING = "REACTANT_STRUCTURE_MISSING"
+REACTANT_GROUNDING_MISSING = "REACTANT_GROUNDING_MISSING"
+REACTANT_QUOTE_NOT_GROUNDED = "REACTANT_QUOTE_NOT_GROUNDED"
+REACTANT_ATOMS_UNBALANCED = "REACTANT_ATOMS_UNBALANCED"
+REACTANT_VISUAL_REVIEW_PENDING = "REACTANT_VISUAL_REVIEW_PENDING"
+REACTANT_VISUAL_REVIEW_FAILED = "REACTANT_VISUAL_REVIEW_FAILED"
+REACTANT_PRODUCT_STRUCTURE_MISSING = "REACTANT_PRODUCT_STRUCTURE_MISSING"
+_REACTANT_VISUAL_PASS = {"MATCH", "PASS", "OK"}
+
+
+def _reactant_route(spec: Mapping[str, Any]) -> str:
+    route = str(spec.get("route") or "").strip().lower()
+    if route:
+        return route
+    if str(spec.get("name") or "").strip():
+        return "opsin"
+    if spec.get("smiles") or spec.get("template_smiles") or spec.get("raw_smiles"):
+        return "template_graft"
+    for key in ("source_crop", "compare_crop", "crop", "image"):
+        if str(spec.get(key) or "").strip():
+            return "ocsr"
+    return ""
+
+
+def _reactant_spec_list(raw: Any) -> list[dict[str, Any]]:
+    """Normalise a list/single/group reactant proposal into a list of spec dicts."""
+    if raw is None:
+        return []
+    if isinstance(raw, Mapping):
+        if isinstance(raw.get("reactants"), (list, tuple)):
+            return [dict(x) for x in raw["reactants"] if isinstance(x, Mapping)]
+        if any(k in raw for k in ("name", "route", "smiles", "template_smiles", "raw_smiles")):
+            return [dict(raw)]
+        return []
+    if isinstance(raw, (list, tuple)):
+        out = []
+        for item in raw:
+            if isinstance(item, Mapping):
+                out.append(dict(item))
+            elif isinstance(item, str) and item.strip():
+                out.append({"route": "opsin", "name": item.strip()})
+        return out
+    return []
+
+
+def _inherit_reactant_group_grounding(specs: list[dict[str, Any]], group: Any) -> None:
+    """A row/scheme group quote applies to each spec that lacks its own quote."""
+    if not isinstance(group, Mapping):
+        return
+    quote = str(group.get("quote") or "").strip()
+    for spec in specs:
+        if quote and not str(spec.get("quote") or "").strip():
+            spec["quote"] = quote
+        for key in ("doc_id", "page"):
+            if group.get(key) is not None and spec.get(key) is None:
+                spec[key] = group[key]
+
+
+def _normalize_reactant_plan(ledger: Any, data: Mapping[str, Any] | None) -> dict[str, Any]:
+    """Parse the supported shared/per-row proposal shapes without touching units."""
+    warnings: list[str] = []
+    if data is None:
+        return {"shared": [], "rows": {}, "shared_source": None, "shared_family_uid": None, "warnings": warnings}
+    if not isinstance(data, Mapping):
+        raise ValueError("reactant proposal payload must be an object")
+    shared: list[dict[str, Any]] = []
+    shared_source = data.get("shared_source") or data.get("shared_from")
+    shared_family_uid = data.get("shared_family_uid") or data.get("family_uid")
+    shared_raw = data.get("shared")
+    if isinstance(shared_raw, Mapping):
+        shared.extend(_reactant_spec_list(shared_raw))
+        shared_source = shared_raw.get("source") or shared_raw.get("shared_from") or shared_raw.get("scheme_id") or shared_source
+        shared_family_uid = shared_raw.get("family_uid") or shared_family_uid
+    elif shared_raw is not None:
+        shared.extend(_reactant_spec_list(shared_raw))
+    rows: dict[str, list[dict[str, Any]]] = {}
+    rows_raw = data.get("per_row") if data.get("per_row") is not None else data.get("rows")
+    if isinstance(rows_raw, Mapping):
+        for key, raw in rows_raw.items():
+            unit = _find_unit(ledger, key)
+            if unit is None:
+                warnings.append(f"REACTANT_ROW_UNKNOWN_LABEL:{key}")
+                continue
+            specs = _reactant_spec_list(raw)
+            _inherit_reactant_group_grounding(specs, raw)
+            rows.setdefault(unit.unit_uid, []).extend(specs)
+    elif rows_raw is not None:
+        warnings.append("REACTANT_PER_ROW_NOT_OBJECT")
+    props = data.get("proposals")
+    if isinstance(props, list):
+        for i, item in enumerate(props):
+            if not isinstance(item, Mapping):
+                warnings.append(f"REACTANT_PROPOSAL_INVALID:{i}")
+                continue
+            scope = str(item.get("scope") or item.get("mode") or "").strip().casefold()
+            is_group = "reactants" in item
+            target = item.get("label") or item.get("unit_uid") or item.get("target")
+            if is_group:
+                specs = _reactant_spec_list(item)
+                _inherit_reactant_group_grounding(specs, item)
+                if scope in {"shared", "scheme"} or not target:
+                    shared.extend(specs)
+                    shared_source = item.get("source") or item.get("shared_from") or shared_source
+                    shared_family_uid = item.get("family_uid") or shared_family_uid
+                else:
+                    unit = _find_unit(ledger, target)
+                    if unit is None:
+                        warnings.append(f"REACTANT_ROW_UNKNOWN_LABEL:{target}")
+                        continue
+                    rows.setdefault(unit.unit_uid, []).extend(specs)
+            elif scope in {"shared", "scheme"} and not target:
+                shared.append(dict(item))
+                shared_source = item.get("source") or item.get("shared_from") or shared_source
+            else:
+                unit_key = target or item.get("label") or item.get("unit_uid")
+                unit = _find_unit(ledger, unit_key) if unit_key else None
+                if unit is None:
+                    warnings.append(f"REACTANT_ROW_UNKNOWN_LABEL:{unit_key}")
+                    continue
+                rows.setdefault(unit.unit_uid, []).append(dict(item))
+    # A scheme-level quote/plan may be attached to the shared group instead of
+    # every spec; inherit it so grounding does not need to be repeated.
+    shared_quote = ""
+    if isinstance(shared_raw, Mapping):
+        shared_quote = str(shared_raw.get("quote") or "").strip()
+    if shared_quote:
+        for spec in shared:
+            spec.setdefault("quote", shared_quote)
+            for k in ("doc_id", "page"):
+                if shared_raw.get(k) is not None and spec.get(k) is None:
+                    spec[k] = shared_raw[k]
+    return {"shared": shared, "rows": rows, "shared_source": shared_source,
+            "shared_family_uid": shared_family_uid, "warnings": warnings}
+
+
+def _reactant_spec_identity(spec: Mapping[str, Any]) -> dict[str, Any]:
+    return {"route": _reactant_route(spec), "name": _norm(spec.get("name")),
+            "smiles": str(spec.get("smiles") or spec.get("template_smiles") or "").strip(),
+            "quote": _norm(spec.get("quote")),
+            "crop": str(spec.get("compare_crop") or spec.get("source_crop") or spec.get("crop") or "").strip(),
+            "plan_ref": str(spec.get("plan_ref") or spec.get("plan_id") or spec.get("proposal_ref") or "").strip(),
+            "abbrev": spec.get("abbrev") or spec.get("abbreviations")}
+
+
+def _reactant_spec_key(spec: Mapping[str, Any], scope: str, unit_uid: str | None = None) -> str:
+    """Stable id for a reactant spec; shared specs are independent of any row."""
+    explicit = str(spec.get("reactant_id") or spec.get("spec_id") or spec.get("id") or spec.get("key") or "").strip()
+    seed = {"scope": scope, "unit_uid": unit_uid if scope == "row" else None,
+            "explicit": explicit, "identity": _reactant_spec_identity(spec)}
+    return ("sh-" if scope == "shared" else "rw-") + digest_of(seed, length=16)
+
+
+def _reactant_grounding(spec: Mapping[str, Any], *, text_excerpts: Sequence[Mapping[str, Any]] | None,
+                        doc_id: Any, page: Any) -> dict[str, Any]:
+    """Verbatim grounding: quote (span-checked when excerpts are supplied), crop file, or plan_ref."""
+    quote = str(spec.get("quote") or "").strip()
+    crop = str(spec.get("compare_crop") or spec.get("source_crop") or spec.get("crop") or spec.get("image") or "").strip()
+    plan_ref = str(spec.get("plan_ref") or spec.get("plan_id") or spec.get("proposal_ref") or "").strip()
+    doc = spec.get("doc_id")
+    pg = spec.get("page")
+    if quote:
+        if text_excerpts is not None:
+            ok, inferred_doc, inferred_page = _grounded_quote(quote, text_excerpts)
+            if not ok:
+                return {"grounded": False, "gap": REACTANT_QUOTE_NOT_GROUNDED, "quote": quote}
+            # A quote found in a supplied excerpt supplies its real page/doc unless
+            # the proposal itself pinned an explicit location.
+            doc = doc or inferred_doc or doc_id
+            pg = pg if pg is not None else (inferred_page if inferred_page is not None else page)
+        else:
+            doc = doc or doc_id
+            pg = pg if pg is not None else page
+        return {"grounded": True, "kind": "quote", "quote": quote, "doc_id": doc, "page": pg, "crop": crop or None}
+    doc = doc or doc_id
+    pg = pg if pg is not None else page
+    if crop and Path(crop).is_file():
+        return {"grounded": True, "kind": "crop", "quote": f"crop:{Path(crop).name}", "crop": crop,
+                "doc_id": doc, "page": pg}
+    if plan_ref:
+        return {"grounded": True, "kind": "plan", "quote": plan_ref, "plan_ref": plan_ref,
+                "doc_id": doc, "page": pg}
+    return {"grounded": False, "gap": REACTANT_GROUNDING_MISSING}
+
+
+def _ensure_reactant_evidence(unit: ReactionUnit, grounding: Mapping[str, Any], *, spec_key: str) -> list[str]:
+    doc_id = grounding.get("doc_id")
+    page = grounding.get("page")
+    quote = grounding.get("quote")
+    if not doc_id or page is None or not quote:
+        return []
+    try:
+        pg = int(page)
+    except (TypeError, ValueError):
+        return []
+    if pg < 1:
+        return []
+    for ev in unit.evidence:
+        if ev.doc_id == str(doc_id) and ev.page == pg and _norm(ev.quote) == _norm(quote) and ev.field_path == "reactant_grounding":
+            return [ev.evidence_id]
+    ev = EvidenceRef(doc_id=str(doc_id), page=pg, quote=str(quote), field_path="reactant_grounding",
+                     source="p5_reactant_plan")
+    unit.evidence.append(ev)
+    return [ev.evidence_id]
+
+
+def _reactant_new_state(key: str, spec: Mapping[str, Any], scope: str, unit_uid: str | None, *,
+                        text_excerpts: Sequence[Mapping[str, Any]] | None, doc_id: Any, page: Any) -> dict[str, Any]:
+    spec = dict(spec)
+    route = _reactant_route(spec)
+    grounding = _reactant_grounding(spec, text_excerpts=text_excerpts, doc_id=doc_id, page=page)
+    gaps = [] if grounding.get("grounded") else [grounding.get("gap") or REACTANT_GROUNDING_MISSING]
+    return {"key": key, "spec": spec, "scope": scope, "unit_uid": unit_uid, "route": route,
+            "route_used": None, "raw_smiles": None, "canonical": [], "verify": {},
+            "grounding": grounding, "gap_codes": gaps, "visual": {}, "compare_image": None,
+            "rendered": False, "fallback_reason": None, "attempts": []}
+
+
+def build_reactant_structure_slots(ledger: Any) -> dict[str, Any]:
+    """Upgrade reactant_structure to a REQUIRED slot on every unit (never verifies).
+
+    Existing VERIFIED reactants (e.g. imported P2 slots) are preserved.  Every
+    other unit gets reactant_structure.required=True and a missing/tentative/
+    conflict slot carrying gap codes; its status becomes needs_review with
+    stop_reason needs_review:REACTANT_STRUCTURE_MISSING unless another review
+    reason already exists.  Safe to call before apply_reactant_proposals or
+    standalone from a skill/orchestrator that wants the reactant gap surfaced.
+    """
+    units: list[dict[str, Any]] = []
+    for u in ledger.units:
+        ctx = u.context if isinstance(u.context, dict) else {}
+        slot = u.ensure_slot(SlotName.REACTANT_STRUCTURE, required=True)
+        if slot.state == SlotState.VERIFIED and _unit_slot_values(slot.value):
+            if not ctx.get("reactant_source"):
+                ctx["reactant_source"] = getattr(u, "reactant_source", None) or "existing-verified"
+            ctx.setdefault("reactant_shared", bool(getattr(u, "reactant_shared", False)))
+            ctx["reactant_gap_codes"] = []
+            u.reactant_source = ctx.get("reactant_source")
+            u.reactant_shared = bool(ctx.get("reactant_shared"))
+            u.reactant_shared_from = ctx.get("reactant_shared_from")
+            u.reactant_gap_codes = []
+            units.append({"label": _unit_label(u), "unit_uid": u.unit_uid, "state": slot.state.value,
+                          "verified": True, "gap_codes": []})
+            continue
+        if slot.state != SlotState.CONFLICT:
+            slot.state = SlotState.MISSING
+        blockers = list(slot.blockers or [])
+        if REACTANT_STRUCTURE_MISSING not in blockers:
+            blockers.append(REACTANT_STRUCTURE_MISSING)
+        slot.blockers = blockers
+        slot.required = True
+        slot.updated_by = slot.updated_by or "P5_REACTANT_STRUCTURE_SLOT"
+        gaps = list(dict.fromkeys(list(ctx.get("reactant_gap_codes") or []) + [REACTANT_STRUCTURE_MISSING]))
+        ctx["reactant_gap_codes"] = gaps
+        ctx.setdefault("reactant_source", None)
+        ctx.setdefault("reactant_shared", False)
+        u.reactant_source = ctx.get("reactant_source")
+        u.reactant_shared = bool(ctx.get("reactant_shared"))
+        u.reactant_gap_codes = list(gaps)
+        if u.status != "needs_review":
+            u.status = "needs_review"
+            u.stop_reason = f"needs_review:{REACTANT_STRUCTURE_MISSING}"
+            ctx["review_stop_reason"] = u.stop_reason
+        elif not u.stop_reason or u.stop_reason == "no_action":
+            u.stop_reason = f"needs_review:{REACTANT_STRUCTURE_MISSING}"
+            ctx["review_stop_reason"] = u.stop_reason
+        units.append({"label": _unit_label(u), "unit_uid": u.unit_uid, "state": slot.state.value,
+                      "verified": False, "gap_codes": gaps})
+    return {"schema": SCHEMA_REACTANT, "paper_id": getattr(ledger, "paper_id", None),
+            "units": units, "verified": sum(1 for x in units if x["verified"]),
+            "needs_review": sum(1 for x in units if not x["verified"]),
+            "missing": sum(1 for x in units if x["state"] == "missing")}
+
+def apply_reactant_proposals(ledger: Any, proposals: Mapping[str, Any] | None, *, tools: Any,
+                             gateway: Any = None, out_dir: str | Path | None = None,
+                             text_excerpts: Sequence[Mapping[str, Any]] | None = None,
+                             require_visual: bool = True) -> dict[str, Any]:
+    """Resolve grounded shared/per-row reactant proposals via ToolCLI and write slots.
+
+    The deterministic chain mirrors the product StructureLoop: Agent proposals ->
+    OPSIN (batch, once per unique shared/per-row spec, optional fallback) / OCSR
+    / template-graft raw SMILES -> verify-chem canonicalisation -> optional
+    Ketcher render-mol + Agent 2 visual review -> verify-chem product-vs-
+    reactants atom balance.  This function never constructs a complete SMILES:
+    canonical reactant lists come from verify-chem output only.  It writes
+    reactant_structure (required) and the unit/context provenance consumed by
+    candidate_bridge.mapping["reactant_smiles"] / reactant_source / shared.
+
+    Units with no proposals become MISSING with REACTANT_STRUCTURE_MISSING.
+    A failed grounding/OPSIN/OCSR/verify/render/review leaves the slot TENTATIVE
+    (or MISSING) and the unit needs_review; an atom-imbalanced reactant set is
+    CONFLICT with REACTANT_ATOMS_UNBALANCED (value kept for human review); only
+    a fully resolved, balanced, visually reviewed set is VERIFIED.  Pass
+    require_visual=False only when a caller has its own visual gate.
+    """
+    if tools is None:
+        raise ValueError("apply_reactant_proposals requires a ToolCLI-like tools object")
+    base = build_reactant_structure_slots(ledger)
+    plan = _normalize_reactant_plan(ledger, proposals)
+    warnings: list[str] = list(plan["warnings"])
+    out_root = Path(out_dir).resolve() if out_dir is not None else None
+    units = list(ledger.units)
+    shared_units = [u for u in units if not plan["shared_family_uid"] or u.family_uid == plan["shared_family_uid"]]
+    if plan["shared_family_uid"] and not shared_units:
+        warnings.append(f"REACTANT_SHARED_FAMILY_NOT_FOUND:{plan['shared_family_uid']}")
+    registry: dict[str, dict[str, Any]] = {}
+    shared_keys: list[str] = []
+    unit_spec_keys: dict[str, list[str]] = {u.unit_uid: [] for u in units}
+    calls = {"opsin": 0, "ocsr": 0, "verify": 0, "render_mol": 0, "visual_review": 0}
+    first_ctx = (shared_units[0].context or {}) if shared_units else {}
+    for spec in plan["shared"]:
+        key = _reactant_spec_key(spec, "shared")
+        if key not in registry:
+            registry[key] = _reactant_new_state(key, spec, "shared", None, text_excerpts=text_excerpts,
+                                                 doc_id=first_ctx.get("doc_id"), page=first_ctx.get("page"))
+            if not registry[key]["grounding"].get("grounded"):
+                warnings.append(f"{registry[key]['gap_codes'][0]}:{key}")
+        if key not in shared_keys:
+            shared_keys.append(key)
+    for key in shared_keys:
+        for u in shared_units:
+            unit_spec_keys[u.unit_uid].append(key)
+    for u in units:
+        uctx = u.context if isinstance(u.context, dict) else {}
+        for spec in plan["rows"].get(u.unit_uid, []):
+            key = _reactant_spec_key(spec, "row", u.unit_uid)
+            if key not in registry:
+                registry[key] = _reactant_new_state(key, spec, "row", u.unit_uid, text_excerpts=text_excerpts,
+                                                     doc_id=uctx.get("doc_id"), page=uctx.get("page"))
+                if not registry[key]["grounding"].get("grounded"):
+                    warnings.append(f"{registry[key]['gap_codes'][0]}:{key}")
+            if key not in unit_spec_keys[u.unit_uid]:
+                unit_spec_keys[u.unit_uid].append(key)
+
+    # ---- OPSIN: one batch for all unique grounded names ----------------------
+    opsin_states = [st for st in registry.values() if not st["gap_codes"] and not st["raw_smiles"] and st["route"] == "opsin"]
+    named = [st for st in opsin_states if str(st["spec"].get("name") or "").strip()]
+    for st in opsin_states:
+        if not str(st["spec"].get("name") or "").strip():
+            st["gap_codes"].append("REACTANT_NAME_MISSING")
+    if named:
+        calls["opsin"] += 1
+        payload = tools.opsin([{"id": st["key"], "name": str(st["spec"].get("name") or "")} for st in named])
+        rmap = _result_map(payload)
+        for st in named:
+            row = rmap.get(st["key"]) or {}
+            data = row.get("data") or {}
+            if row.get("ok") and data.get("status") == "OK" and data.get("smiles"):
+                st["raw_smiles"] = str(data["smiles"])
+                st["route_used"] = "opsin"
+                st["attempts"].append({"route": "opsin", "status": "OK", "cache_hit": bool(data.get("cache_hit"))})
+                continue
+            stt = str(data.get("status") or row.get("error_code") or "ERROR")
+            st["attempts"].append({"route": "opsin", "status": stt})
+            fb = st["spec"].get("fallback")
+            if isinstance(fb, Mapping):
+                merged = {**st["spec"], **dict(fb)}
+                st["spec"] = merged
+                st["route"] = _reactant_route(merged)
+                st["fallback_reason"] = f"OPSIN_{stt}"
+                continue
+            st["gap_codes"].append(f"REACTANT_OPSIN_{stt}")
+
+    # ---- OCSR: crop -> raw SMILES (canonicalised by verify below) -------------
+    ocsr_states = [st for st in registry.values() if not st["gap_codes"] and not st["raw_smiles"] and st["route"] == "ocsr"]
+    ocsr_items: list[dict[str, Any]] = []
+    for st in ocsr_states:
+        spec = st["spec"]
+        image = spec.get("source_crop") or spec.get("compare_crop") or spec.get("crop") or spec.get("image")
+        if not image:
+            st["gap_codes"].append("REACTANT_CROP_MISSING")
+            continue
+        ocsr_items.append({"id": st["key"], "image": str(image)})
+    if ocsr_items:
+        calls["ocsr"] += 1
+        payload = tools.ocsr(ocsr_items)
+        rmap = _result_map(payload)
+        for it in ocsr_items:
+            st = registry[it["id"]]
+            row = rmap.get(st["key"]) or {}
+            data = row.get("data") or {}
+            objs = data.get("objects") or []
+            pick = next((o for o in objs if isinstance(o, Mapping) and o.get("smiles")), None)
+            if row.get("ok") and pick is not None:
+                st["raw_smiles"] = str(pick.get("smiles"))
+                st["route_used"] = "ocsr"
+                st["ocsr_confidence"] = pick.get("confidence")
+                st["attempts"].append({"route": "ocsr", "status": "OK", "cache_hit": bool(data.get("cache_hit"))})
+                continue
+            stt = str(row.get("error_code") or "NO_OBJECT")
+            st["attempts"].append({"route": "ocsr", "status": stt})
+            fb = st["spec"].get("fallback")
+            if isinstance(fb, Mapping):
+                merged = {**st["spec"], **dict(fb)}
+                st["spec"] = merged
+                st["route"] = _reactant_route(merged)
+                st["fallback_reason"] = f"OCSR_{stt}"
+                continue
+            st["gap_codes"].append(f"REACTANT_OCSR_{stt}")
+
+    # ---- template_graft / vlm_smiles / smiles: raw proposal goes through verify
+    for st in registry.values():
+        if st["gap_codes"] or st["raw_smiles"]:
+            continue
+        spec = st["spec"]
+        route = st["route"]
+        if route in {"template_graft", "vlm_smiles", "smiles"}:
+            raw = spec.get("smiles") or spec.get("template_smiles") or spec.get("raw_smiles")
+            if raw:
+                st["raw_smiles"] = str(raw)
+                st["route_used"] = route
+                st["attempts"].append({"route": route, "status": "PROPOSED"})
+            else:
+                st["gap_codes"].append("REACTANT_STRUCTURE_PROPOSAL_MISSING")
+        elif route == "opsin":
+            if not st["gap_codes"]:
+                st["gap_codes"].append("REACTANT_NAME_MISSING")
+        elif route == "ocsr":
+            continue
+        elif not route:
+            st["gap_codes"].append("REACTANT_ROUTE_MISSING")
+        else:
+            st["gap_codes"].append(f"REACTANT_ROUTE_UNSUPPORTED:{route}")
+
+    # ---- verify-chem: canonical reactant SMILES (never hand-built) ------------
+    verify_states = [st for st in registry.values() if st["raw_smiles"] and not st["gap_codes"]]
+    if verify_states:
+        calls["verify"] += 1
+        vitems = []
+        for st in verify_states:
+            it: dict[str, Any] = {"id": st["key"], "smiles": st["raw_smiles"]}
+            ab = _abbrev_specs(st["spec"].get("abbrev") or st["spec"].get("abbreviations"))
+            if ab:
+                it["abbrev"] = ab
+            vitems.append(it)
+        payload = tools.verify(vitems)
+        rmap = _result_map(payload)
+        for st in verify_states:
+            row = rmap.get(st["key"]) or {}
+            data = row.get("data") or {}
+            st["verify"] = dict(data)
+            if not row.get("ok"):
+                st["gap_codes"].append("REACTANT_VERIFY_" + str(row.get("error_code") or "ERROR"))
+            elif not data.get("valid"):
+                st["gap_codes"].append("REACTANT_VERIFY_INVALID")
+            elif data.get("has_dummy"):
+                st["gap_codes"].append("REACTANT_VERIFY_HAS_DUMMY")
+            else:
+                canon = str(data.get("canonical_smiles") or "")
+                parts = [p for p in canon.split(".") if p.strip()]
+                if parts:
+                    st["canonical"] = parts
+                else:
+                    st["gap_codes"].append("REACTANT_CANONICAL_SMILES_MISSING")
+
+    # ---- grounding evidence per unit ------------------------------------------
+    unit_ev_ids: dict[str, list[str]] = {}
+    for u in units:
+        ids: list[str] = []
+        for key in unit_spec_keys[u.unit_uid]:
+            g = registry[key]["grounding"]
+            if g.get("grounded"):
+                ids.extend(_ensure_reactant_evidence(u, g, spec_key=key))
+        unit_ev_ids[u.unit_uid] = sorted(set(ids))
+    unit_gaps: dict[str, list[str]] = {}
+    for u in units:
+        gaps: list[str] = []
+        for key in unit_spec_keys[u.unit_uid]:
+            gaps.extend(registry[key]["gap_codes"])
+        unit_gaps[u.unit_uid] = list(dict.fromkeys(gaps))
+
+    # ---- product-vs-reactants consistency (verify-chem atoms_balanced) --------
+    unit_check: dict[str, dict[str, Any]] = {}
+    unit_products: dict[str, dict[str, Any]] = {}
+    consistency_items: list[dict[str, Any]] = []
+    for u in units:
+        keys = unit_spec_keys[u.unit_uid]
+        if not keys:
+            continue
+        states = [registry[k] for k in keys]
+        if not all(st["canonical"] and not st["gap_codes"] for st in states):
+            continue
+        ps = u.slots.get(SlotName.PRODUCT_STRUCTURE.value)
+        products = _unit_slot_values(ps.value if ps is not None else None)
+        if not products:
+            unit_gaps[u.unit_uid].append(REACTANT_PRODUCT_STRUCTURE_MISSING)
+            continue
+        rlist: list[str] = []
+        for st in states:
+            for smi in st["canonical"]:
+                if smi not in rlist:
+                    rlist.append(smi)
+        prod = ".".join(products)
+        unit_products[u.unit_uid] = {"product": prod, "reactants": rlist}
+        consistency_items.append({"id": u.unit_uid, "smiles": prod, "reactants": rlist})
+    if consistency_items:
+        calls["verify"] += 1
+        payload = tools.verify(consistency_items)
+        rmap = _result_map(payload)
+        for uid, pinfo in unit_products.items():
+            row = rmap.get(uid) or {}
+            data = row.get("data") or {}
+            if not row.get("ok"):
+                code = str(row.get("error_code") or "ERROR")
+                unit_check[uid] = {"provided": True, "balanced": False, "atoms_balanced": False,
+                                   "atom_diff": {}, "error_code": code}
+                unit_gaps[uid].append("REACTANT_CONSISTENCY_VERIFY_FAILED:" + code)
+                continue
+            rcheck = data.get("reactant_check") if isinstance(data.get("reactant_check"), Mapping) else {}
+            ab = data.get("atoms_balanced")
+            if ab is None:
+                ab = rcheck.get("balanced")
+            balanced = bool(ab)
+            unit_check[uid] = {"provided": bool(rcheck.get("provided", True)), "balanced": balanced,
+                               "atoms_balanced": data.get("atoms_balanced"),
+                               "atom_diff": (data.get("atom_diff") if data.get("atom_diff") is not None
+                                             else (rcheck.get("atom_diff") or {})),
+                               "product_smiles": pinfo["product"],
+                               "reactant_smiles": list(pinfo["reactants"])}
+            if not balanced:
+                unit_gaps[uid].append(REACTANT_ATOMS_UNBALANCED)
+
+    # ---- Ketcher render-mol + Agent 2 visual review (optional but default) ----
+    visual_gaps: dict[str, str] = {}
+    eligible_keys: list[str] = []
+    for u in units:
+        for key in unit_spec_keys[u.unit_uid]:
+            st = registry[key]
+            if st["canonical"] and not st["gap_codes"] and key not in eligible_keys:
+                eligible_keys.append(key)
+    if require_visual and eligible_keys:
+        if gateway is None or out_root is None:
+            for key in eligible_keys:
+                visual_gaps[key] = REACTANT_VISUAL_REVIEW_PENDING
+                registry[key]["visual"] = {"performed": False, "verdict": None, "gap": REACTANT_VISUAL_REVIEW_PENDING}
+        else:
+            items: list[dict[str, Any]] = []
+            for key in eligible_keys:
+                st = registry[key]
+                spec = st["spec"]
+                dest = out_root / "reactant_compare" / f"{_safe_key(ledger.paper_id)}_{key}_ketcher.png"
+                it = {"id": key, "smiles": ".".join(st["canonical"]), "out": str(dest),
+                      "label": f"{ledger.paper_id} {key}", "renderer": "ketcher"}
+                crop = spec.get("compare_crop") or spec.get("source_crop") or spec.get("crop")
+                if crop and Path(str(crop)).is_file():
+                    it["compare_crop"] = str(crop)
+                for extra in ("align_template", "rotate", "flip_x", "flip_y"):
+                    if spec.get(extra) is not None:
+                        it[extra] = spec[extra]
+                if spec.get("ketcher_dir"):
+                    it["ketcher_dir"] = spec["ketcher_dir"]
+                items.append(it)
+            rendered_keys: list[str] = []
+            try:
+                calls["render_mol"] += 1
+                payload = tools.render_mol(items)
+                rmap = _result_map(payload)
+                for key in eligible_keys:
+                    st = registry[key]
+                    row = rmap.get(key) or {}
+                    data = row.get("data") or {}
+                    if row.get("ok") and data.get("out_path"):
+                        st["rendered"] = True
+                        st["compare_image"] = str(data.get("out_path"))
+                        st["visual"] = {"performed": False, "verdict": None,
+                                        "compare_image": st["compare_image"],
+                                        "compared": bool(data.get("compared"))}
+                        rendered_keys.append(key)
+                    else:
+                        visual_gaps[key] = "REACTANT_RENDER_FAILED"
+                        st["visual"] = {"performed": False, "verdict": None, "gap": "REACTANT_RENDER_FAILED"}
+            except Exception as exc:
+                warnings.append(f"REACTANT_RENDER_ERROR:{type(exc).__name__}: {exc}")
+                for key in eligible_keys:
+                    if registry[key].get("rendered"):
+                        rendered_keys.append(key)
+                    elif key not in visual_gaps:
+                        visual_gaps[key] = "REACTANT_RENDER_FAILED"
+                        registry[key]["visual"] = {"performed": False, "verdict": None, "gap": "REACTANT_RENDER_FAILED"}
+            if rendered_keys:
+                review_items = []
+                for key in rendered_keys:
+                    st = registry[key]
+                    review_items.append({"label": key, "page": st["grounding"].get("page"),
+                                         "smiles": ".".join(st["canonical"]),
+                                         "compare_image": st.get("compare_image"),
+                                         "route": st.get("route_used")})
+                prompt = P.agent2_review_prompt(paper_id=ledger.paper_id, items=review_items)
+                req_id = f"{ledger.paper_id}:agent2:reactant_review:r1"
+                try:
+                    calls["visual_review"] += 1
+                    resp = gateway.ask(req_id, role="agent2_visual", prompt=prompt,
+                                       images=[registry[k]["compare_image"] for k in rendered_keys],
+                                       expect_json=True, schema=P.AGENT2_REVIEW_SCHEMA,
+                                       metadata={"stage": "reactant_visual_review", "labels": rendered_keys})
+                except Exception as exc:
+                    if getattr(exc, "code", "") == "VLM_RESPONSE_PENDING":
+                        raise
+                    warnings.append(f"REACTANT_VISUAL_REVIEW_ERROR:{type(exc).__name__}: {exc}")
+                    for key in rendered_keys:
+                        visual_gaps[key] = "REACTANT_VISUAL_REVIEW_ERROR"
+                        registry[key]["visual"].update({"error": f"{type(exc).__name__}: {exc}"})
+                else:
+                    data = resp.data if isinstance(resp.data, Mapping) else {}
+                    reviews = data.get("reviews") if isinstance(data.get("reviews"), list) else []
+                    by_label = {str(r.get("label")): dict(r) for r in reviews if isinstance(r, Mapping)}
+                    for key in rendered_keys:
+                        st = registry[key]
+                        rv = by_label.get(key) or {"verdict": "MISSING", "issues": ["REVIEW_MISSING_FOR_LABEL"]}
+                        verdict = str(rv.get("verdict") or "").upper()
+                        st["visual"].update({"performed": True, "verdict": verdict,
+                                             "confidence": rv.get("confidence"),
+                                             "issues": list(rv.get("issues") or []),
+                                             "notes": rv.get("notes"), "request_id": req_id,
+                                             "provider": getattr(resp, "provider", None),
+                                             "model": getattr(resp, "model", None)})
+                        if verdict not in _REACTANT_VISUAL_PASS:
+                            visual_gaps[key] = REACTANT_VISUAL_REVIEW_FAILED
+    for u in units:
+        for key in unit_spec_keys[u.unit_uid]:
+            gap = visual_gaps.get(key)
+            if gap and gap not in unit_gaps[u.unit_uid]:
+                unit_gaps[u.unit_uid].append(gap)
+
+    # ---- write slots + provenance ---------------------------------------------
+    summary_units: list[dict[str, Any]] = []
+    for u in units:
+        ctx = u.context if isinstance(u.context, dict) else {}
+        keys = unit_spec_keys[u.unit_uid]
+        slot = u.ensure_slot(SlotName.REACTANT_STRUCTURE, required=True)
+        ev_ids = unit_ev_ids.get(u.unit_uid, [])
+        if not keys:
+            existing = slot.state == SlotState.VERIFIED and bool(_unit_slot_values(slot.value))
+            gaps = list(ctx.get("reactant_gap_codes") or ([] if existing else [REACTANT_STRUCTURE_MISSING]))
+            summary_units.append({"label": _unit_label(u), "unit_uid": u.unit_uid, "status": u.status,
+                                  "state": slot.state.value, "reactant_smiles": _unit_slot_values(slot.value),
+                                  "reactant_source": ctx.get("reactant_source"),
+                                  "reactant_shared": bool(ctx.get("reactant_shared")),
+                                  "reactant_shared_from": ctx.get("reactant_shared_from"),
+                                  "balanced": None, "atom_diff": None, "gap_codes": gaps,
+                                  "verified": bool(existing)})
+            continue
+        states = [registry[k] for k in keys]
+        gaps = list(unit_gaps.get(u.unit_uid) or [])
+        canonical: list[str] = []
+        for st in states:
+            for smi in st["canonical"]:
+                if smi not in canonical:
+                    canonical.append(smi)
+        check = unit_check.get(u.unit_uid)
+        balanced = bool(check.get("balanced")) if check else None
+        if not gaps and (check is None or balanced is not True):
+            gaps.append("REACTANT_CONSISTENCY_NOT_VERIFIED")
+        verified = (not gaps) and bool(canonical) and balanced is True
+        has_shared = any(registry[k]["scope"] == "shared" for k in keys)
+        has_row = any(registry[k]["scope"] == "row" for k in keys)
+        source = "+".join([name for flag, name in ((has_shared, "shared-scheme"), (has_row, "per-row")) if flag]) or None
+        shared_from = None
+        if has_shared:
+            shared_from = plan.get("shared_source") or "shared-scheme"
+        mode = "shared+per-row" if has_shared and has_row else ("shared" if has_shared else "per-row")
+        vis_performed = all(bool((registry[k].get("visual") or {}).get("performed")) for k in keys)
+        spec_info = []
+        for k in keys:
+            st = registry[k]
+            g = st["grounding"]
+            spec_info.append({"spec_key": k, "scope": st["scope"], "route": st["route"],
+                              "route_used": st["route_used"], "name": st["spec"].get("name") or None,
+                              "grounding": {kk: g.get(kk) for kk in ("kind", "doc_id", "page", "quote", "crop", "plan_ref") if g.get(kk) is not None},
+                              "canonical_smiles": list(st["canonical"]),
+                              "visual_verdict": (st.get("visual") or {}).get("verdict"),
+                              "compare_image": st.get("compare_image"),
+                              "fallback_reason": st.get("fallback_reason"),
+                              "gap_codes": list(st["gap_codes"]) + ([visual_gaps[k]] if visual_gaps.get(k) else [])})
+        provenance = {"schema": SCHEMA_REACTANT, "paper_id": ledger.paper_id, "unit_uid": u.unit_uid,
+                      "mode": mode, "source": source, "shared": has_shared, "shared_from": shared_from,
+                      "spec_keys": list(keys),
+                      "shared_keys": [k for k in keys if registry[k]["scope"] == "shared"],
+                      "row_keys": [k for k in keys if registry[k]["scope"] == "row"],
+                      "specs": spec_info, "consistency": check, "balanced": balanced,
+                      "atom_diff": (check or {}).get("atom_diff") if check else None,
+                      "gap_codes": list(gaps), "verified": verified,
+                      "visual_review": {"required": bool(require_visual), "performed": vis_performed}}
+        ctx["reactant_provenance"] = provenance
+        ctx["reactant_gap_codes"] = list(gaps)
+        ctx["reactant_source"] = source
+        ctx["reactant_shared"] = bool(has_shared)
+        ctx["reactant_shared_from"] = shared_from
+        u.reactant_source = source
+        u.reactant_shared = bool(has_shared)
+        u.reactant_shared_from = shared_from
+        u.reactant_gap_codes = list(gaps)
+        slot.required = True
+        slot.evidence_ids = ev_ids
+        slot.updated_by = "P5_REACTANT_PIPELINE"
+        if verified:
+            slot.value = canonical
+            slot.state = SlotState.VERIFIED
+            slot.blockers = []
+            slot.confidence = 0.9
+            if not u.missing_slots() and not u.review_packet and not ctx.get("structure_refresh_required"):
+                if u.status in {"needs_review", "partial", "converged", "open"}:
+                    u.status, u.stop_reason = "converged", "no_action"
+            elif u.status == "converged":
+                u.status, u.stop_reason = "partial", "structure_verified_other_gaps"
+        elif balanced is False and canonical:
+            slot.value = canonical
+            slot.state = SlotState.CONFLICT
+            slot.blockers = list(gaps)
+            slot.confidence = None
+            if u.status != "needs_review":
+                u.status = "needs_review"
+                u.stop_reason = f"needs_review:{gaps[0] if gaps else REACTANT_ATOMS_UNBALANCED}"
+                ctx["review_stop_reason"] = u.stop_reason
+            elif not u.stop_reason or u.stop_reason in {"no_action", f"needs_review:{REACTANT_STRUCTURE_MISSING}"}:
+                u.stop_reason = f"needs_review:{gaps[0] if gaps else REACTANT_ATOMS_UNBALANCED}"
+                ctx["review_stop_reason"] = u.stop_reason
+        else:
+            slot.value = canonical if canonical else None
+            slot.state = SlotState.TENTATIVE if canonical else SlotState.MISSING
+            slot.blockers = list(gaps)
+            slot.confidence = None
+            if u.status != "needs_review":
+                u.status = "needs_review"
+                u.stop_reason = f"needs_review:{gaps[0] if gaps else REACTANT_STRUCTURE_MISSING}"
+                ctx["review_stop_reason"] = u.stop_reason
+            elif not u.stop_reason or u.stop_reason in {"no_action", f"needs_review:{REACTANT_STRUCTURE_MISSING}"}:
+                u.stop_reason = f"needs_review:{gaps[0] if gaps else REACTANT_STRUCTURE_MISSING}"
+                ctx["review_stop_reason"] = u.stop_reason
+        summary_units.append({"label": _unit_label(u), "unit_uid": u.unit_uid, "status": u.status,
+                              "state": slot.state.value, "reactant_smiles": list(slot.value or []),
+                              "reactant_source": source, "reactant_shared": bool(has_shared),
+                              "reactant_shared_from": shared_from, "balanced": balanced,
+                              "atom_diff": (check or {}).get("atom_diff") if check else None,
+                              "gap_codes": list(gaps), "verified": verified})
+    shared_canonical: list[str] = []
+    for key in shared_keys:
+        for smi in registry[key]["canonical"]:
+            if smi not in shared_canonical:
+                shared_canonical.append(smi)
+    return {"schema": SCHEMA_REACTANT, "paper_id": getattr(ledger, "paper_id", None),
+            "mode": {"shared_specs": len(shared_keys), "row_units": sum(1 for v in plan["rows"].values() if v)},
+            "shared": {"spec_keys": shared_keys, "canonical_smiles": shared_canonical,
+                       "source": plan.get("shared_source") or ("shared-scheme" if shared_keys else None),
+                       "family_uid": plan.get("shared_family_uid")},
+            "units": summary_units,
+            "verified": sum(1 for x in summary_units if x["verified"]),
+            "needs_review": sum(1 for x in summary_units if not x["verified"]),
+            "gap_codes": sorted({g for x in summary_units for g in x["gap_codes"]}),
+            "warnings": list(dict.fromkeys(warnings)),
+            "tool_calls": calls}
+
+
+# ---------------------------------------------------------------------------
+# Legacy structure-cache policy (P5 refresh switch; shared by pilot + skill)
+# ---------------------------------------------------------------------------
+SCHEMA_STRUCTURE_CACHE = "chemex.agent.legacy-structure-cache.v1"
+LEGACY_STRUCTURE_REFRESH_BLOCKER = "LEGACY_STRUCTURE_CACHE_INVALIDATED"
+LEGACY_STRUCTURE_REFRESH_REASON = LEGACY_STRUCTURE_REFRESH_BLOCKER
+_LEGACY_STRUCTURE_ORIGINS = {"p3_cache_ocsr"}
+_LEGACY_STRUCTURE_UPDATED_BY = {"P3_CACHE_OCSR_SEED"}
+
+
+def _unit_slot_values(value: Any) -> list[str]:
+    if value is None:
+        return []
+    if isinstance(value, str):
+        return [value] if value.strip() else []
+    if isinstance(value, (list, tuple)):
+        return [str(v) for v in value if str(v or "").strip()]
+    return [str(value)]
+
+
+def is_legacy_cached_structure(unit: ReactionUnit) -> bool:
+    """True when a unit product structure came from a legacy (P3/P2) cache.
+
+    A unit that was invalidated and then genuinely re-solved by a fresh route
+    no longer counts as legacy (refresh_completed and no pending flag).
+    """
+    ctx = unit.context or {}
+    lc = ctx.get("legacy_structure_cache")
+    if isinstance(lc, dict) and lc.get("refresh_completed") and not ctx.get("structure_refresh_required"):
+        return False
+    if isinstance(lc, dict) and lc.get("invalidated"):
+        return True
+    if ctx.get("p4_seed") or ctx.get("p3_mapping"):
+        return True
+    src = str(ctx.get("structure_source") or "")
+    if "p3 cache" in src.casefold():
+        return True
+    ps = unit.slots.get(SlotName.PRODUCT_STRUCTURE.value)
+    if ps is not None and str(ps.updated_by or "") in _LEGACY_STRUCTURE_UPDATED_BY:
+        return True
+    return any(str(h.origin or "") in _LEGACY_STRUCTURE_ORIGINS for h in unit.hypotheses)
+
+
+def structure_refresh_pending(unit: ReactionUnit) -> bool:
+    """True while a legacy cached structure is invalidated and awaits fresh solving."""
+    return bool((unit.context or {}).get("structure_refresh_required"))
+
+
+def pending_structure_refresh(ledger: Any) -> list[dict[str, Any]]:
+    """Ledger-level work queue for fresh structure solving (read by the skill state machine)."""
+    out: list[dict[str, Any]] = []
+    for u in ledger.units:
+        if not structure_refresh_pending(u):
+            continue
+        ctx = u.context or {}
+        lc = ctx.get("legacy_structure_cache") if isinstance(ctx.get("legacy_structure_cache"), dict) else {}
+        out.append({"unit_uid": u.unit_uid, "label": _unit_label(u), "family_uid": u.family_uid,
+                    "reason": ctx.get("structure_refresh_reason") or LEGACY_STRUCTURE_REFRESH_REASON,
+                    "stale_smiles": list(lc.get("stale_smiles") or []),
+                    "previous_structure_source": lc.get("previous_structure_source")})
+    return out
+
+
+def _sync_pending_structure_refresh(ledger: Any) -> None:
+    meta = getattr(ledger, "metadata", None)
+    if isinstance(meta, dict) and "pending_structure_refresh" in meta:
+        meta["pending_structure_refresh"] = pending_structure_refresh(ledger)
+
+
+def structure_source_is_fresh(unit: ReactionUnit) -> bool:
+    """Audit helper: product slot is verified AND provenance is not a legacy cache label."""
+    ctx = unit.context or {}
+    if ctx.get("structure_refresh_required"):
+        return False
+    ps = unit.slots.get(SlotName.PRODUCT_STRUCTURE.value)
+    if ps is None or ps.state != SlotState.VERIFIED:
+        return False
+    src = str(ctx.get("structure_source") or "")
+    return bool(src) and "p3 cache" not in src.casefold() and "p2 cache" not in src.casefold()
+
+
+def invalidate_legacy_structure_cache(ledger: Any, *, refresh: bool = False) -> dict[str, Any]:
+    """Apply the legacy-structure-cache policy to a ledger.
+
+    ``refresh=False`` (default) is a pure audit record: P4 seeded P3-cache
+    provenance and converged status are left untouched.  ``refresh=True`` (the
+    ``--no-legacy-structure-cache`` / ``--refresh-structure-cache`` pilot flag,
+    or a skill calling this helper before scheduling fresh work) invalidates
+    every legacy-cached product structure:
+
+    * product_structure -> required MISSING with blocker
+      LEGACY_STRUCTURE_CACHE_INVALIDATED (stale SMILES kept only in context);
+    * hrms -> TENTATIVE (a cached-structure HRMS verdict is not a fresh result);
+    * P3-cache hypotheses -> status "stale";
+    * structure_source -> None, context.structure_refresh_required -> True,
+      p4_seed.invalidated -> True;
+    * unit status -> needs_review with stop_reason
+      needs_review:LEGACY_STRUCTURE_CACHE_INVALIDATED;
+    * ledger.metadata["pending_structure_refresh"] lists units still awaiting a
+      fresh StructureLoop pass; metadata["legacy_structure_cache"] records the
+      policy decision (schema chemex.agent.legacy-structure-cache.v1).
+
+    Idempotent: a second call skips already invalidated units, and a unit
+    completed by a fresh pass is no longer legacy.  StructureLoop._finalize_pass
+    clears structure_refresh_required, records the fresh route provenance and
+    resyncs the pending list.
+    """
+    metadata = getattr(ledger, "metadata", None)
+    if not isinstance(metadata, dict):
+        metadata = {}
+        ledger.metadata = metadata
+    legacy_units: list[dict[str, Any]] = []
+    invalidated: list[dict[str, Any]] = []
+    already: list[str] = []
+    for u in ledger.units:
+        if not is_legacy_cached_structure(u):
+            continue
+        label = _unit_label(u) or u.unit_uid
+        legacy_units.append({"unit_uid": u.unit_uid, "label": label})
+        if not refresh:
+            continue
+        ctx = u.context if isinstance(u.context, dict) else {}
+        lc = ctx.get("legacy_structure_cache")
+        if isinstance(lc, dict) and lc.get("invalidated"):
+            already.append(label)
+            continue
+        ps = u.ensure_slot(SlotName.PRODUCT_STRUCTURE, required=True)
+        stale = _unit_slot_values(ps.value)
+        old_source = ctx.get("structure_source")
+        old_updated = ps.updated_by
+        ctx["legacy_structure_cache"] = {
+            "schema": SCHEMA_STRUCTURE_CACHE, "invalidated": True,
+            "refresh_required": True, "refresh_completed": False,
+            "reason": LEGACY_STRUCTURE_REFRESH_REASON,
+            "previous_structure_source": old_source,
+            "previous_updated_by": old_updated,
+            "stale_smiles": stale,
+        }
+        ctx["structure_source"] = None
+        ctx["structure_refresh_required"] = True
+        ctx["structure_refresh_reason"] = LEGACY_STRUCTURE_REFRESH_REASON
+        seed = ctx.get("p4_seed")
+        if isinstance(seed, dict):
+            seed["invalidated"] = True
+            seed["invalidated_by"] = "legacy_structure_cache_refresh"
+        ps.value = None
+        ps.state = SlotState.MISSING
+        ps.blockers = sorted(set(list(ps.blockers or []) + [LEGACY_STRUCTURE_REFRESH_BLOCKER]))
+        ps.updated_by = "P4_LEGACY_STRUCTURE_CACHE_INVALIDATION"
+        ps.confidence = None
+        hs = u.slots.get(SlotName.HRMS.value)
+        if hs is not None:
+            hs.state = SlotState.TENTATIVE
+            hs.blockers = sorted(set(list(hs.blockers or []) + [LEGACY_STRUCTURE_REFRESH_BLOCKER]))
+            hs.updated_by = "P4_LEGACY_STRUCTURE_CACHE_INVALIDATION"
+        for h in u.hypotheses:
+            if str(h.origin or "") in _LEGACY_STRUCTURE_ORIGINS or (isinstance(h.detail, dict) and str(h.detail.get("source") or "") == "P3 cache"):
+                h.status = "stale"
+                if LEGACY_STRUCTURE_REFRESH_BLOCKER not in (h.warnings or []):
+                    h.warnings = list(h.warnings or []) + [LEGACY_STRUCTURE_REFRESH_BLOCKER]
+        u.status = "needs_review"
+        u.stop_reason = f"needs_review:{LEGACY_STRUCTURE_REFRESH_BLOCKER}"
+        ctx["review_stop_reason"] = u.stop_reason
+        warnings = list(ctx.get("warnings") or [])
+        if LEGACY_STRUCTURE_REFRESH_BLOCKER not in warnings:
+            warnings.append(LEGACY_STRUCTURE_REFRESH_BLOCKER)
+        ctx["warnings"] = warnings
+        invalidated.append({"unit_uid": u.unit_uid, "label": label, "stale_smiles": stale,
+                            "previous_structure_source": old_source})
+    pending = pending_structure_refresh(ledger)
+    record = {
+        "schema": SCHEMA_STRUCTURE_CACHE,
+        "refresh_requested": bool(refresh),
+        "policy": "refresh" if refresh else "reuse_legacy_cache",
+        "legacy_units": legacy_units,
+        "invalidated": invalidated,
+        "already_invalidated": already,
+        "pending": [p["label"] for p in pending],
+    }
+    metadata["legacy_structure_cache"] = record
+    if refresh:
+        metadata["pending_structure_refresh"] = pending
+    return {**record, "count": len(invalidated),
+            "status": "pending_structure_refresh" if pending else ("refreshed" if refresh else "reuse")}
+
+# ---------------------------------------------------------------------------
 # Deterministic tool CLI wrapper (batch only; no SMILES is invented here)
 # ---------------------------------------------------------------------------
 class ToolCLIError(RuntimeError):
@@ -420,7 +1389,9 @@ class ToolCLI:
         return self._run("verify-chem", items, [])
 
     def check_hrms(self, items: list[dict[str, Any]]) -> dict[str, Any]:
-        return self._run("check-hrms", items, [])
+        # check-hrms results are cached per algorithm version; pass the isolated
+        # cache DB so repeated/retried loops never recompute or reuse stale keys.
+        return self._run("check-hrms", items, self._with_cache([]))
 
     def render_mol(self, items: list[dict[str, Any]], *, renderer: str = "ketcher") -> dict[str, Any]:
         return self._run("render-mol", items, ["--renderer", renderer])
@@ -502,7 +1473,7 @@ class StructureLoop:
     def __init__(self, ledger: Any, *, gateway: Any, tools: ToolCLI, out_dir: str | Path,
                  pdf_paths: Mapping[str, str | Path] | None = None,
                  max_repair_steps: int = MAX_REPAIR_STEPS, max_macro_rounds: int = MAX_MACRO_ROUNDS,
-                 prompt_version: str | None = None):
+                 prompt_version: str | None = None, refresh_structure_cache: bool = False):
         self.ledger = ledger
         self.gateway = gateway
         self.tools = tools
@@ -514,6 +1485,10 @@ class StructureLoop:
         self.max_macro_rounds = min(int(max_macro_rounds), MAX_MACRO_ROUNDS)
         self._max_attempts = max(1, min(self.max_repair_steps + 1, self.max_macro_rounds))
         self.prompt_version = prompt_version
+        # When True, legacy cached product structures (P3 OCSR seed etc.) are
+        # invalidated BEFORE this loop solves; a fresh pass removes the pending
+        # refresh flag and writes the new route provenance.
+        self.refresh_structure_cache = bool(refresh_structure_cache)
         self._states: dict[str, _State] = {}
         self.pending_request: dict[str, str] | None = None
 
@@ -552,6 +1527,8 @@ class StructureLoop:
 
     # -- main loop ---------------------------------------------------------------
     def run(self, proposals: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+        if self.refresh_structure_cache:
+            invalidate_legacy_structure_cache(self.ledger, refresh=True)
         self._states = {}
         order: list[str] = []
         for raw in proposals:
@@ -915,6 +1892,18 @@ class StructureLoop:
                "ocsr": "ocsr+verify-chem", "vlm_smiles": "vlm-smiles+verify-chem"}.get(route, route + "+verify-chem")
         src += "+hrms+ketcher-review"
         u.context["structure_source"] = src
+        # A fresh pass completes any pending legacy-cache refresh: provenance now
+        # names the new route, and the ledger work queue drops this unit.
+        lc = u.context.get("legacy_structure_cache")
+        if isinstance(lc, dict) and lc.get("invalidated"):
+            lc["refresh_completed"] = True
+            lc["refresh_required"] = False
+            lc["resolved_by_route"] = route
+            lc["resolved_smiles"] = [s.canonical]
+            lc["resolved_structure_source"] = src
+            lc["resolved_at_attempt"] = s.attempt
+        u.context["structure_refresh_required"] = False
+        u.context.pop("structure_refresh_reason", None)
         u.context["compare_image"] = s.compare.get("out_path")
         u.context["structure_loop"] = {
             "schema": SCHEMA_LOOP, "status": "verified", "route_used": route,
@@ -956,6 +1945,7 @@ class StructureLoop:
             u.status, u.stop_reason = "converged", "no_action"
         else:
             u.status, u.stop_reason = "partial", "structure_verified_other_gaps"
+        _sync_pending_structure_refresh(self.ledger)
 
     def _finalize_fail(self, s: _State, reason: str) -> None:
         s.finalized = True
@@ -1030,9 +2020,12 @@ class StructureLoop:
         return {
             "schema": SCHEMA_LOOP, "paper_id": self.ledger.paper_id,
             "max_repair_steps": self.max_repair_steps, "max_macro_rounds": self.max_macro_rounds,
+            "refresh_structure_cache": bool(self.refresh_structure_cache),
+            "structure_refresh_pending": [p["label"] for p in pending_structure_refresh(self.ledger)],
             "proposed": len(self._states), "verified": len(passed), "needs_review": len(failed),
             "pending": len(pending),
             "units": [{"label": s.key, "status": (s.unit.status if s.finalized else "pending"),
+                       "structure_refresh_required": bool((s.unit.context or {}).get("structure_refresh_required")),
                        "route_used": s.route_used, "attempt": s.attempt,
                        "repair_count": int(getattr(s.unit, "repair_count", 0) or 0),
                        "round_id": int(getattr(s.unit, "round_id", 1) or 1),
@@ -1045,4 +2038,12 @@ class StructureLoop:
 
 __all__ = ["MAX_MACRO_ROUNDS", "MAX_REPAIR_STEPS", "ToolCLI", "ToolCLIError", "StructureLoop",
            "build_anchor_map", "ledger_summary", "apply_agent1_global", "apply_agent3_prior",
+           "invalidate_legacy_structure_cache", "is_legacy_cached_structure",
+           "structure_refresh_pending", "pending_structure_refresh", "structure_source_is_fresh",
+           "LEGACY_STRUCTURE_REFRESH_BLOCKER", "SCHEMA_STRUCTURE_CACHE",
+           "build_reactant_structure_slots", "apply_reactant_proposals",
+           "SCHEMA_REACTANT", "REACTANT_STRUCTURE_MISSING", "REACTANT_GROUNDING_MISSING",
+           "REACTANT_QUOTE_NOT_GROUNDED", "REACTANT_ATOMS_UNBALANCED",
+           "REACTANT_VISUAL_REVIEW_PENDING", "REACTANT_VISUAL_REVIEW_FAILED",
+           "REACTANT_PRODUCT_STRUCTURE_MISSING",
            "apply_agent1_audit", "formula_delta"]
