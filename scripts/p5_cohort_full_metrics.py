@@ -31,14 +31,16 @@ def _sha(path: Path) -> str:
 
 def _route(paper_id: str, source: str, structure: dict) -> str:
     low = str(source or "").lower()
+    if paper_id == "W2029042971":
+        return "p3_e2e_snapshot"
     if "p3 cache" in low:
         return "p3_ocsr_cache"
+    if paper_id == "W2176528826":
+        return "production_w217_snapshot"
     if "opsin" in low:
         return "opsin"
     if "template" in low:
         return "template_graft"
-    if paper_id == "W2176528826":
-        return "production_w217_snapshot"
     if "p2" in low or "production" in low:
         return "p2_snapshot"
     if not structure.get("products"):
@@ -100,7 +102,9 @@ def compute() -> dict:
         gate = p5.get("hrms") or {}
         if gate.get("status") == "MISMATCH":
             rec["hrms_conflict"] += 1
-        if p5.get("cohort", {}).get("source") == "production_snapshot" or pid in {"W4401793206", "W2176528826"}:
+        if pid == "W2029042971":
+            rec["source"] = "p3_e2e_snapshot"
+        elif p5.get("cohort", {}).get("source") == "production_snapshot" or pid in {"W4401793206", "W2176528826"}:
             rec["source"] = "production_snapshot"
         rec["phase"] = (manifest.get("papers", {}).get(pid, {}) or {}).get("stage")
     totals = {"units": len(rows), "candidate": sum(1 for r in rows if r["review_status"] == "draft"),
@@ -133,8 +137,8 @@ def compute() -> dict:
         },
         "production_sha256": _sha(PROD_DB),
         "limitations": [
-            "10/10 papers have a review queue, but only 4 papers (W200, W2023, W440, W217) have all expected units populated; 6 papers remain 42 pending units.",
-            "W200/W2023 candidates (23) still lack reactant_smiles; W2023 structures are P3 OCSR cache; W440/W217 are older production snapshots without fresh P5 Ketcher visual review.",
+            "10/10 papers have a review queue, but only 5 papers (W200, W2023, W440, W217, W2029) have all expected units populated; 5 papers remain 37 pending units.",
+            "W200/W2023 candidates (23) still lack reactant_smiles; W2023 structures are P3 OCSR cache; W440/W217 are older production snapshots, W2029 is a P3 e2e snapshot, none are fresh P5 Ketcher solves.",
             "No human_confirmed, false-pass rate or review time measurement yet; production DB untouched.",
         ],
     }

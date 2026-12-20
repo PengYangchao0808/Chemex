@@ -1005,6 +1005,8 @@ def review_workbench(data_dir: str | Path, paper: str = "", status: str = "all")
         flags = [str(x) for x in (row.get("flags") or []) if str(x)]
         gate = _dictionary(p5.get("hrms"))
         hrms_status = gate.get("status") or p5.get("hrms_status")
+        if str(hrms_status or "").lower() in {"not_applicable", "unverified_no_smiles", "no_hrms", "missing"}:
+            hrms_status = None
         cs = _candidate_status(row)
         kind, label = wb.reaction_state(row, {"source": last_sources.get(str(row["reaction_id"]))})
         compare_available = _asset_exists(data_dir, p5.get("compare_image"))
@@ -1108,6 +1110,8 @@ def _audit_log(data_dir: Path, reaction_id: str) -> list[dict[str, Any]]:
 def edit_check_summary(payload: Mapping[str, Any], p5: Mapping[str, Any]) -> list[dict[str, Any]]:
     gate = _dictionary(p5.get("hrms"))
     status = gate.get("status") or p5.get("hrms_status")
+    if str(status or "").lower() in {"not_applicable", "unverified_no_smiles", "no_hrms", "missing"}:
+        gate = {}; status = None
     checks: list[dict[str, Any]] = []
     has_hrms = bool(status or gate.get("observed_mz") is not None or gate.get("delta_ppm") is not None)
     if has_hrms:

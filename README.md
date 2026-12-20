@@ -189,10 +189,10 @@ python -m chemex --version
 - 完整槽位（reactant+product+conditions+yield+evidence）只有 W440 3ae/3oi **2/70**；其中自动通过 1（3ae），被门禁拦截 1（3oi，C2 公式冲突）；23 条已解结构仍缺 reactant_smiles。
 - `chemex/p5_cohort.py` 将 10 个 state ledger 导入隔离审核库 `_scratch/chemex_v2_p5/cohort_review/02_reactions/chemex.sqlite3`：**70 units / 24 candidate / 46 needs_review**；`chemex/scripts/p5_cohort_metrics.py` 重算指标到 `_scratch/chemex_v2_p5/m3/cohort_metrics.json`。
   10 篇基线队列：<http://127.0.0.1:8768/?review=1>（隔离服务器 8768）；3 篇 P4 详证队列：<http://127.0.0.1:8767/?review=1>。
-- **M3-B 扩展审核库（140 units）**：`chemex/p5_cohort.py --include-production-snapshots` 把 W440 49 行、W217 26 行现有生产快照回填进统一审核库 `_scratch/chemex_v2_p5/cohort_review_full/02_reactions/chemex.sqlite3`：**140 units / 92 candidate / 48 needs_review**；
-  W440 49（46 candidate + 3 HRMS 冲突 3am/3ao/3oi）、W217 26（23 valid candidate + 4x/4y/4z unresolved）；完整槽位 **72/140**（W440 49 + W217 23，均为生产快照，不是 P5 新解）；指标 `_scratch/chemex_v2_p5/m3/cohort_metrics_full.json`；
-  扩展队列：<http://127.0.0.1:8769/?review=1>。仍余 6 篇 42 pending；W200/W2023 23 条缺底物，W2023 16 条仍 P3 缓存，W217 无 HRMS gate。
-- **未完成 / 不粉饰**：M3 没有把 10 篇都 fresh 跑完；W440 49 与 W217 26 是**已有生产快照回填**，W2023 16 条仍为 P3 缓存，仍有 6 篇 42 个 pending 未派发；没有新增 VLM 请求（P4 历史 61,615 est tokens/13 请求）。
+- **M3-B/C 扩展审核库（166 units）**：`chemex/p5_cohort.py --include-production-snapshots --include-p3-w2029` 把 W440 49 行、W217 26 行现有生产快照和 W2029 31 行 P3 e2e 快照回填进统一审核库 `_scratch/chemex_v2_p5/cohort_review_full/02_reactions/chemex.sqlite3`：**166 units / 107 candidate / 59 needs_review**；
+  W440 49（46 candidate + 3 HRMS 冲突 3am/3ao/3oi）、W217 26（23 valid candidate + 4x/4y/4z unresolved）、W2029 31（15 candidate + 16 needs_review，含 2 HRMS mismatch）；完整槽位 **86/166**（W440 49 + W217 23 + W2029 14，均为已有快照，不是 P5 新解）；指标 `_scratch/chemex_v2_p5/m3/cohort_metrics_full.json`；
+  扩展队列：<http://127.0.0.1:8769/?review=1>。5 篇（W200/W2023/W440/W217/W2029）单位数覆盖完整；仍余 5 篇 37 pending；W200/W2023 23 条 + W2029 5 条缺底物，W2023 16 条仍 P3 缓存，W217 无 HRMS gate。
+- **未完成 / 不粉饰**：M3 没有把 10 篇都 fresh 跑完；W440/W217 是**生产快照回填**、W2029 是 P3 e2e 快照；W2023 16 条仍为 P3 缓存；仍有 5 篇 37 个 pending 未派发；没有新增 VLM 请求（P4 历史 61,615 est tokens/13 请求）。
   **M4 未做人工确认**：production `human_confirmed=0`，Agent 不代签；假通过率、平均人工耗时尚不可测；M4 需用户在工作台实际点确认/修改后确认。
 - 报告：`60_reports/chemex_v2_p5_m3_cohort_report_20261220.md`（基线）、`60_reports/chemex_v2_p5_m3b_full_snapshot_report_20261220.md`（140-unit 扩展）、`60_reports/chemex_v2_p5_m4_human_review_handoff_20261220.md`；cohort 计划：`60_reports/chemex_v2_p5_cohort_plan_20261220.md`。
 ## 审核工作台 4.0（历史层 · 右栏 Bento，已并入统一 workbench.css）
