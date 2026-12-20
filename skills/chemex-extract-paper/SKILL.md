@@ -1,6 +1,6 @@
 ---
 name: chemex-extract-paper
-description: ChemEx V2 P6 主控 Skill（Reaction Graph + 锚点传播 + 四级结构溯源；P5 基线保留）——DSH 主控用 chemex skill-init --p6/skill-next 取确定性任务批次，派发原生多模态/文本子 agent 读图读文，再用 skill-commit 提交结构化 payload；支持 scheme_topology 动态拆图、VERIFIED_DRAWN/INFERRED_BRIDGED/INFERRED_SINGLE/UNRESOLVED_GAP、bridge-check/formula-delta/缩写库；所有结构必须经 verify-chem/HRMS/Ketcher/bridge 门禁，绝不手写未验证 SMILES；required reactant_smiles；M4 人工复核冻结直到 95%/90%/90%/5% 硬门禁全过，人工确认只在本机 loopback 工作台，绝不写生产库。
+description: ChemEx V2 P6-C 主控 Skill（Reaction Graph + 锚点传播 + 四级结构溯源 + RDKit 逐步核验；P5 基线保留）——支持 --p6c 严格模式、diff-endpoints/step-verify/stereo-audit、SI HRMS 自动绑定与中间体分子式反查、reaction_outcome 分流、禁 via/skipped 偷懒、三灯与 precheck、25+12 单页盲检；所有结构必须经 verify-chem/HRMS/Ketcher/bridge/step-verify 门禁，绝不手写未验证 SMILES；M4 人工复核冻结直到 95%/90%/90%/5% 硬门禁全过，人工确认只在本机 loopback 工作台，绝不写生产库。
 ---
 
 # ChemEx P6 主控 Skill：Reaction Graph + 锚点传播 + 四级结构溯源（P5 基线保留）
@@ -38,6 +38,32 @@ P6 状态必须写在独立 root：`_scratch\chemex_v2_p6\skills\<PAPER>`（不�
 5. **验收硬门禁与 M4 冻结**：`chemex/scripts/p6_acceptance.py` 读取 P6 state/gold/盲检 sample，4 条全过且 blind sample n≥20 才可能解锁：
    - 可提取反应覆盖率 ≥95%（分母不含 `not_applicable`）；结构正确率 ≥90%（只计 `VERIFIED_DRAWN` + 闭合的 `INFERRED_BRIDGED`，旧 P3/P2 缓存不得计入，`INFERRED_SINGLE` 不计）；完整槽位率 ≥90%；抽检假通过率 ≤5%。
    - state 的 `phase` 在门禁通过前为 `frozen_m4`，`ready_for_human=false`；没有显式 gold/盲检数据时的结果是“未解锁”，绝不能虚报 >90%。`p6_gate.manual_review_unlocked=true` 之前禁止任何 loopback 批量人工复核/确认；Agent 永不代签 `human_confirmed`。\n   - 门禁报告写回 state 用 `chemex.skill_state.record_p6_gate(report)`（只接受四项 checks 全 pass 且 sample_size>=20 的报告才可能解锁；`human_confirmed` 仍被拒绝）；报告可另存 `_scratch/chemex_v2_p6/pilot/p6_acceptance_report.json`。
+
+## P6-C 严格模式（`--p6c`；优先于上面的 P6/P5 说明）
+
+P6-C 用于 10 篇无旧缓存全量重跑与逐步 RDKit 核验。状态 root 是 `_scratch\chemex_v2_p6c\skills\<PAPER>`。
+
+```powershell
+.venv\Scripts\python.exe -m chemex skill-init --paper <PAPER> --p6c --no-legacy-structure-cache --force --state-root _scratch\chemex_v2_p6c\skills
+.venv\Scripts\python.exe -m chemex.scripts.p6_acceptance --precheck --state-root _scratch\chemex_v2_p6c\skills --out ...json
+.venv\Scripts\python.exe -m chemex.scripts.p6c_blind_review --build     # 仅 precheck 全过后才发布给用户盲检
+.venv\Scripts\python.exe -m chemex.scripts.p6c_blind_review --serve --port 8770
+```
+
+1. **Reaction Graph 硬规则**：每个 applicable edge 必须显式 `reaction_outcome`（formed | not_formed | trace | complex_mixture）；**禁止 `via/skipped_steps` 压备注**：`--p6c` 下 `via_node_ids` 非空或 `skipped_steps>0` 直接 `VIA_SHORTCUT_FORBIDDEN`；跳步必须建 `drawn=false` 的中间体节点和独立 step edges。not_formed 仍在账本保留为负例，但永不计正向、永不 GREEN。
+2. **P6-C structure payload 额外必填**：`reaction_outcome` + `step_verify`（`passed=true`，含 layers；建议直接嵌入 `step-verify` 完整输出）+ `stereo_audit`（可由 step-verify 的 `layers.stereo_audit` 提供，code 自动提取）。
+   - `VERIFIED_DRAWN` 额外要求：`crop_path` 指向隔离区高清原图裁切 + Ketcher `compare_image`（文件名含 ketcher 或 `compare_renderer=ketcher`）+ 同次提交的 visual_review MATCH；否则 `CROP_PATH_REQUIRED/KETCHER_COMPARE_REQUIRED/VISUAL_PASS_REQUIRED`。
+   - `INFERRED_BRIDGED`：≥2 VERIFIED_DRAWN anchors + 逐步 step_verify + bridge_check 闭合；单侧 → `INFERRED_SINGLE`（黄灯）。
+3. **新工具**：
+   - `python -m chemex.tool_cli diff-endpoints --start-smiles A --end-smiles B`（batch 同）：RDKit MCS（ringMatchesRingOnly/completeRingsOnly）锁定母核，输出 `mcs_atom_map`、`locked_chiral_centers`、`formula_delta`、官能团增减、`stereo_flips`；跳步先差分划定改动范围。
+   - `python -m chemex.tool_cli step-verify --batch steps.json`：每步 5 层（valence、非反应位点手性/双键锁定、reaction type + formula delta 规则、stereo-audit、可选 endpoint closure）；任一 false 即打回；未知反应类型会明确 `allowed_unchecked` 警告，不能伪称已验证。
+   - `python -m chemex.tool_cli stereo-audit --smiles X [--text "ee/dr..."]`：未定手性/双键与文本立体提示 → `stereo_flag`。
+4. **SI HRMS 绑定**：`--p6c` 自动构建 `si_hrms_index.json`（从 main/SI 文本抽取 label → calcd/found/adduct/formula，支持 Table entry 与 W309 编号标题），graph commit/structure commit 自动 `bind_hrms_targets_to_units`；W2023 16/16 自动命中，W228 main 文本 HRMS 9 条可结构反查；未绑定/歧义不会造数。未画中间体结构提交后按精确分子式 `lookup_by_formula` 记入 `intermediate_hrms_backing`。
+5. **三灯与 precheck**：`p6c_triage.classify_unit` 给出 GREEN/YELLOW/RED（写死；RED>YELLOW>GREEN；non-formed 恒黄）；`p6_acceptance --precheck` 五项：
+   1 legacy_cache_reused==0；2 正向 complete_slot_rate≥95% 且 via_shortcut_units/skipped_steps_remaining==0；3 GREEN step-verify 100%；4 有 SI 论文 SI HRMS 绑定率≥90%；5 stereo-audit 完成且 stereo_flag 不入 GREEN。precheck 通过只代表 `blind_review_ready=true`，**不解锁 M4**；M4 解锁仍需显式 gold + 盲检 sample（随机层 ≥20、假通过 ≤5%）通过完整 p6_acceptance，且由用户明确同意。
+6. **盲检工具**：`p6c_blind_review --build/--serve` 生成 25 条随机 GREEN + 12 条高危（stereo/INFERRED/multi-step/W2023 T1-03/07/08、W309 30e/30f/39/40/1）单页；键 1=全对 2=骨架错 3=立体错 4=跳步错 5=条件产率错；只写 blind_review 目录的 answers/gold/sample，绝不写 state/生产、不签 human_confirmed。**precheck 未全过时不得把它当正式盲检包发给用户**。
+
+---
 
 ---
 
