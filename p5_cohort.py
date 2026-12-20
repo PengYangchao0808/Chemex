@@ -80,8 +80,257 @@ def _cohort_status(u: dict[str, Any]) -> tuple[str, str]:
     return "needs_review", "needs_review"
 
 
+PRODUCTION_SNAPSHOT_PAPERS = frozenset({"W4401793206", "W2176528826"})
+W440_HRMS_AUDIT = WORKSPACE / "60_reports" / "chemex_v2_phase1_20261218" / "w440_hrms_verification.json"
+
+
+def _load_production_snapshot_data() -> dict[str, Any]:
+    """Read-only snapshot of production docs/reactions/evidence + W440 phase1 HRMS audit."""
+    out: dict[str, Any] = {"documents": {}, "reactions": {}, "evidence": {}, "hrms": {}, "hrms_by_label": {}}
+    prod_db = WORKSPACE / "02_reactions" / "chemex.sqlite3"
+    if prod_db.is_file():
+        con = sqlite3.connect("file:" + str(prod_db) + "?mode=ro", uri=True)
+        con.row_factory = sqlite3.Row
+        try:
+            for r in con.execute("SELECT * FROM documents"):
+                out["documents"].setdefault(str(r["paper_id"]), []).append(dict(r))
+            for r in con.execute("SELECT * FROM reactions"):
+                rec = dict(r)
+                for k in ("machine_payload", "reviewed_payload"):
+                    if rec.get(k):
+                        try: rec[k] = json.loads(rec[k])
+                        except Exception: rec[k] = {}
+                out["reactions"].setdefault(str(rec["paper_id"]), []).append(rec)
+            for r in con.execute("SELECT * FROM evidence ORDER BY evidence_id"):
+                rec = dict(r)
+                try: rec["bbox"] = json.loads(rec["bbox"]) if rec.get("bbox") else None
+                except Exception: rec["bbox"] = None
+                out["evidence"].setdefault(str(rec["reaction_id"]), []).append(rec)
+        finally:
+            con.close()
+    audit = _read_json(W440_HRMS_AUDIT) or {}
+    for row in audit.get("rows") or []:
+        if isinstance(row, dict) and row.get("reaction_id"):
+            out["hrms"][str(row["reaction_id"])] = row
+            if row.get("label"):
+                out["hrms_by_label"][str(row["label"])] = row
+    return out
+
+
+def _prod_label(pid: str, payload: dict[str, Any], rid: str, hrms_row: dict[str, Any] | None) -> str:
+    if hrms_row and hrms_row.get("label"):
+        return str(hrms_row["label"])
+    text = " ".join(str(x or "") for x in (payload.get("entry_label"), payload.get("reaction_title"), payload.get("reaction_smiles")))
+    found = re.findall(r"(?<![A-Za-z0-9])(\d+[a-z]{1,2})(?![A-Za-z0-9])", text)
+    if found:
+        return found[0]
+    return _slug(payload.get("entry_label") or rid, 24)
+
+
+def _import_production_paper(*, pid: str, pdir: Path, expected: dict[str, Any], prod: dict[str, Any], data_dir: Path,
+                             review_root: Path, conn: sqlite3.Connection, p4_map: dict[tuple[str, str], dict[str, Any]],
+                             p4_ctx: dict[str, dict[str, Any]], generated_at: str) -> dict[str, Any]:
+    """Import all production rows for a paper as unreviewed candidate snapshots.
+
+    W440 gets current electron-corrected HRMS recheck on every row (phase1
+    inventory is the observed record source); W217 keeps its benchmark
+    baseline structure status.  This is older extraction, not a fresh P5 solve.
+    """
+    from . import tool_cli
+    stats = {"paper_id": pid, "units": 0, "candidate": 0, "needs_review": 0, "verified": 0, "rejected": 0,
+             "candidate_units": [], "needs_review_units": [], "stage": "production_snapshot",
+             "expected": (expected.get("expected_reaction_count") or {}).get("estimate"),
+             "source": "production_snapshot", "hrms_audited": 0, "full_slot_units": []}
+    docs = prod["documents"].get(pid, [])
+    docs_by_id: dict[str, str] = {}
+    for d in docs:
+        doc_id = str(d.get("doc_id") or "")
+        if not doc_id:
+            continue
+        src = WORKSPACE / str(d.get("source_path") or "")
+        if not src.is_file():
+            continue
+        rel = p5_review._workspace_relative(src, f"30_literature/pipeline/archive/external/{pid}/{src.name}")
+        p5_review._copy_or_link(src, review_root / rel)
+        docs_by_id[doc_id] = rel
+        conn.execute("INSERT OR REPLACE INTO documents(doc_id,paper_id,doi,title,doc_type,source_path,document_sha256,parse_key,parse_status,parser_version,error,parsed_at,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                     (doc_id, pid, d.get("doi"), d.get("title"), d.get("doc_type"), rel, d.get("document_sha256") or "",
+                      "p5-cohort-seed", "complete", "production-snapshot-import", None, d.get("parsed_at"), generated_at))
+    rows = sorted(prod["reactions"].get(pid, []), key=lambda r: str(r.get("reaction_id")))
+    for rec in rows:
+        rid = str(rec["reaction_id"])
+        payload = copy.deepcopy(rec.get("reviewed_payload") or rec.get("machine_payload") or {})
+        if not isinstance(payload, dict):
+            payload = {}
+        hrms_row = prod["hrms"].get(rid) if pid == "W4401793206" else None
+        label = _prod_label(pid, payload, rid, hrms_row)
+        p4m = p4_map.get((pid, label)) or {}
+        gate: dict[str, Any] = {}
+        target: dict[str, Any] = {}
+        hrms_status: str | None = None
+        if hrms_row:
+            try:
+                gate = dict(tool_cli._check_hrms_one(hrms_row.get("smiles"), hrms_row.get("found"), hrms_row.get("ion_type") or "[M+H]+",
+                                                       hrms_row.get("formula"), 5.0, True))
+                hrms_status = gate.get("status")
+            except Exception:
+                gate = {}
+            target = {"observed_mz": hrms_row.get("found"), "adduct": hrms_row.get("ion_type") or "[M+H]+",
+                      "observed_formula": hrms_row.get("formula"), "ppm_tol": 5.0,
+                      "doc_id": f"{pid}-si" if str(hrms_row.get("page")) else None,
+                      "page": hrms_row.get("page"), "quote": hrms_row.get("raw_text"),
+                      "source": "phase1 w440_hrms_verification + current electron-corrected check-hrms"}
+            stats["hrms_audited"] += 1
+        elif isinstance((p4m.get("structure_loop") or {}).get("hrms"), dict):
+            gate = dict((p4m.get("structure_loop") or {})["hrms"])
+            hrms_status = gate.get("status")
+            target = dict(p4m.get("hrms_target") or {})
+        packet = None
+        if p4m:
+            try:
+                packet = p5_review._normalise_review_packet(p4m, gate, label)
+            except Exception:
+                packet = None
+        if packet is None and gate and gate.get("status") not in {None, "MATCH"}:
+            try:
+                packet = p5_review._normalise_review_packet({}, gate, label)
+            except Exception:
+                packet = None
+        if packet is not None and hrms_row and hrms_row.get("raw_text"):
+            packet.setdefault("evidence_ref", {"doc_id": target.get("doc_id") or f"{pid}-si", "page": hrms_row.get("page"),
+                                                "bbox": hrms_row.get("bbox_pdf_points"), "quote": hrms_row.get("raw_text"),
+                                                "record_id": hrms_row.get("record_id")})
+            packet.setdefault("evidence_refs", [packet["evidence_ref"]])
+        structure = payload.get("structure") if isinstance(payload.get("structure"), dict) else {}
+        flags = [str(x) for x in (payload.get("flags") or []) if str(x)]
+        unresolved = str(structure.get("structure_status") or "") in {"unresolved", "invalid", "partial"} or not structure.get("reaction_smiles")
+        if pid == "W4401793206":
+            needs = bool(gate) and gate.get("status") != "MATCH"
+        else:
+            needs = unresolved
+        if needs:
+            review_status = "needs_review"
+        else:
+            review_status = "draft"
+        reactants = [str(x) for x in (structure.get("reactants") or []) if str(x).strip()]
+        missing: list[str] = []
+        if not gate or (gate.get("status") != "MATCH"):
+            missing.append("hrms")
+        if not structure.get("products"):
+            missing.append("product_structure")
+        if not reactants:
+            missing.append("reactant_structure")
+        extra_audit = p5_review._audit_payload(p4_ctx.get(pid, {}), p4m) if p4m else {}
+        extra_recrop = p5_review._recrop_history(p4m) if p4m else []
+        visual = p5_review._visual_review(p4m) if p4m else None
+        if p4m and p4m.get("structure_source"):
+            source = str(p4m.get("structure_source"))
+        elif pid == "W4401793206":
+            source = "production P2/P3 snapshot (reactants>>products; phase1 HRMS audit recheck)"
+        else:
+            source = "production snapshot (W217 benchmark baseline; no fresh P5 solve)"
+        compound_flags = set(flags) | {"P5_PRODUCTION_SNAPSHOT"}
+        if packet and packet.get("formula_match") is False:
+            compound_flags.add("HRMS_FORMULA_MISMATCH")
+        if gate and gate.get("status") == "MISMATCH" and gate.get("mass_match") is False:
+            compound_flags.add("HRMS_MASS_MISMATCH")
+        if not gate:
+            compound_flags.add("NO_HRMS_AUDIT")
+        if not reactants:
+            compound_flags.add("REACTANT_SMILES_MISSING")
+        if extra_recrop:
+            compound_flags.add("RECROP_HISTORY_PRESENT")
+        payload["flags"] = sorted(compound_flags)
+        payload.setdefault("tier", 2)
+        payload["p5_review"] = {
+            "schema": "chemex.p5-review.v1", "candidate_status": "needs_review" if needs else "candidate",
+            "hrms_status": hrms_status, "hrms": gate, "hrms_target": target,
+            "structure_source": source, "review_packet": packet, "audit": extra_audit or {},
+            "visual_review": visual, "recrop_history": extra_recrop,
+            "round_id": int(p4m.get("round_id") or 1), "repair_count": int(p4m.get("repair_count") or 0),
+            "token_usage": {}, "missing_slots": missing, "warnings": [],
+            "source_note": "M3-B production snapshot import: existing extraction (not a fresh P5 Skill solve). " +
+                           ("W440 49-row phase1 HRMS audit rechecked electron-corrected; 3 formula conflicts remain needs_review." if pid == "W4401793206"
+                            else "W217 26-row benchmark baseline; product-only/unresolved rows flagged."),
+            "cohort": {"phase": "production_snapshot", "unit_status": "production_snapshot", "pending_action": None,
+                       "source": "production_snapshot", "label": label},
+            "imported_from": "02_reactions/chemex.sqlite3 snapshot", "imported_at": generated_at,
+        }
+        # Assets: reuse production evidence crops as original PDF evidence; no compare image.
+        assets_dir = data_dir / "p5_assets" / pid
+        ev_rows = prod["evidence"].get(rid, [])
+        first_crop = None
+        for ev in ev_rows:
+            crop = ev.get("crop_path")
+            if crop:
+                src_crop = WORKSPACE / "02_reactions" / str(crop)
+                dest_crop = data_dir / str(crop)
+                if src_crop.is_file():
+                    p5_review._copy_or_link(src_crop, dest_crop)
+                    if first_crop is None:
+                        first_crop = str(crop)
+        payload["p5_review"].update({
+            "compare_image": None, "compare_ketcher_image": None, "compare_missing": True,
+            "original_crop": first_crop, "original_crop_kind": "production_evidence" if first_crop else None,
+        })
+        doc_id = str((rec.get("doc_id") or "") or next(iter(docs_by_id), ""))
+        if doc_id not in docs_by_id:
+            doc_id = next(iter(docs_by_id), "")
+        conn.execute("INSERT OR REPLACE INTO reactions(reaction_id,paper_id,series_id,doc_id,machine_payload,reviewed_payload,review_status,revision,outcome,yield_value,flags,structure_hash,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                     (rid, pid, None, doc_id, json.dumps(payload, ensure_ascii=False, sort_keys=True), None,
+                      review_status, 0, payload.get("outcome") or "product", payload.get("yield_value"),
+                      json.dumps(payload["flags"], ensure_ascii=False), str(structure.get("structure_hash") or ""), generated_at))
+        # Production evidence rows (verbatim, with original crop paths)
+        for ev in ev_rows:
+            did = str(ev.get("doc_id") or "")
+            if did not in docs_by_id:
+                continue
+            bbox = ev.get("bbox")
+            bbox_s = json.dumps(bbox, ensure_ascii=False) if isinstance(bbox, (list, tuple)) else (bbox if isinstance(bbox, str) else None)
+            text = str(ev.get("source_text") or "")
+            qh = str(ev.get("quote_hash") or "") or p5_review._sha(text)
+            conn.execute("INSERT OR IGNORE INTO evidence(reaction_id,doc_id,physical_page,bbox,evidence_type,source_text,crop_path,field_path,quote_hash,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)",
+                         (rid, did, ev.get("physical_page"), bbox_s, ev.get("evidence_type") or "production_evidence", text,
+                          ev.get("crop_path"), ev.get("field_path") or "", qh, ev.get("created_at") or generated_at))
+        # Phase1 HRMS audit raw_text is the verbatim HRMS evidence for every W440 row (incl. 3am/3ao/3oi).
+        if hrms_row and hrms_row.get("raw_text") and hrms_row.get("page"):
+            did = f"{pid}-si"
+            if did in docs_by_id:
+                bbox = hrms_row.get("bbox_pdf_points")
+                conn.execute("INSERT OR IGNORE INTO evidence(reaction_id,doc_id,physical_page,bbox,evidence_type,source_text,crop_path,field_path,quote_hash,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)",
+                             (rid, did, int(hrms_row["page"]), json.dumps(bbox, ensure_ascii=False) if isinstance(bbox, (list, tuple)) else None,
+                              "hrms_record", str(hrms_row["raw_text"])[:6000], None, "hrms", p5_review._sha(str(hrms_row["raw_text"])), generated_at))
+        # Add P4 evidence refs (HRMS/characterization) for 3ae/3oi focus rows.
+        for e in (p4m.get("evidence_refs") or []):
+            if not isinstance(e, dict):
+                continue
+            did = str(e.get("doc_id") or "")
+            if did not in docs_by_id or not e.get("quote") or not e.get("page"):
+                continue
+            text = str(e.get("quote") or "")
+            bbox = e.get("bbox_pdf_points") or e.get("bbox")
+            bbox_s = json.dumps(bbox, ensure_ascii=False) if isinstance(bbox, (list, tuple)) else None
+            conn.execute("INSERT OR IGNORE INTO evidence(reaction_id,doc_id,physical_page,bbox,evidence_type,source_text,crop_path,field_path,quote_hash,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)",
+                         (rid, did, int(e["page"]), bbox_s, "p4_evidence_ref", text[:6000], None,
+                          p5_review._normalise_field_path(e.get("field_path"), text), p5_review._sha(text), generated_at))
+        if not ev_rows and not p4m.get("evidence_refs") and doc_id:
+            conn.execute("INSERT OR IGNORE INTO evidence(reaction_id,doc_id,physical_page,bbox,evidence_type,source_text,crop_path,field_path,quote_hash,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)",
+                         (rid, doc_id, 1, None, "state_placeholder", "生产快照行（尚无逐字引文）；请在 PDF 原文核对。", None, "entry", p5_review._sha("prod:" + rid), generated_at))
+        stats["units"] += 1
+        if needs:
+            stats["needs_review"] += 1; stats["needs_review_units"].append(label)
+        else:
+            stats["candidate"] += 1; stats["candidate_units"].append(label)
+        # full-slot check (same definition as baseline metrics)
+        if payload.get("yield_raw") and (payload.get("conditions") or {}) and structure.get("reaction_smiles") and reactants and structure.get("products"):
+            stats["full_slot_units"].append(label)
+    conn.commit()
+    return stats
+
+
 def build_cohort_review_database(state_root: str | Path | None = None, review_root: str | Path | None = None,
-                                 *, cohort_json: str | Path | None = None, force: bool = True) -> dict[str, Any]:
+                                 *, cohort_json: str | Path | None = None, force: bool = True,
+                                 include_production: bool = False) -> dict[str, Any]:
     state_root = Path(state_root or DEFAULT_STATE_ROOT).resolve()
     review_root = Path(review_root or DEFAULT_REVIEW_ROOT).resolve()
     p5_review._assert_review_root_safe(review_root)
@@ -110,6 +359,10 @@ def build_cohort_review_database(state_root: str | Path | None = None, review_ro
         except Exception:
             p4_map = {}; p4_ctx = {}
 
+    prod: dict[str, Any] = {"documents": {}, "reactions": {}, "evidence": {}, "hrms": {}, "hrms_by_label": {}}
+    if include_production:
+        prod = _load_production_snapshot_data()
+
     states: list[tuple[Path, dict[str, Any]]] = []
     for pdir in sorted(state_root.iterdir()):
         sf = pdir / "state.json"
@@ -125,6 +378,11 @@ def build_cohort_review_database(state_root: str | Path | None = None, review_ro
     try:
         for pdir, st in states:
             pid = str(st.get("paper_id"))
+            if include_production and pid in PRODUCTION_SNAPSHOT_PAPERS and prod["reactions"].get(pid):
+                paper_stats[pid] = _import_production_paper(
+                    pid=pid, pdir=pdir, expected=expected_by_pid.get(pid) or {}, prod=prod, data_dir=data_dir,
+                    review_root=review_root, conn=conn, p4_map=p4_map, p4_ctx=p4_ctx, generated_at=generated_at)
+                continue
             meta = st.get("meta") or {}
             units = st.get("units") or []
             docs = meta.get("documents") or []
@@ -331,7 +589,7 @@ def build_cohort_review_database(state_root: str | Path | None = None, review_ro
     result = {"schema": "chemex.p5-cohort-review-import.v1", "generated_at": generated_at,
               "state_root": str(state_root), "review_root": str(review_root), "data_dir": str(data_dir),
               "papers": paper_stats, "papers_count": len(paper_stats), "totals": dict(totals),
-              "production_untouched": True}
+              "include_production_snapshots": bool(include_production), "production_untouched": True}
     (review_root / "cohort_import_manifest.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return result
 
@@ -342,8 +600,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--review-root", default=str(DEFAULT_REVIEW_ROOT))
     ap.add_argument("--cohort-json", default=str(DEFAULT_COHORT_JSON))
     ap.add_argument("--no-force", action="store_true")
+    ap.add_argument("--include-production-snapshots", action="store_true",
+                    help="replace W440/W217 state placeholders with all existing production rows (unreviewed snapshots)")
     args = ap.parse_args(argv)
-    res = build_cohort_review_database(args.state_root, args.review_root, cohort_json=args.cohort_json, force=not args.no_force)
+    res = build_cohort_review_database(args.state_root, args.review_root, cohort_json=args.cohort_json,
+                                       force=not args.no_force, include_production=args.include_production_snapshots)
     print(json.dumps(res, ensure_ascii=False, indent=2, sort_keys=True))
     return 0
 
