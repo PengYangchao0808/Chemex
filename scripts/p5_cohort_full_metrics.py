@@ -41,6 +41,8 @@ def _route(paper_id: str, source: str, structure: dict) -> str:
         return "opsin"
     if "template" in low:
         return "template_graft"
+    if "ocsr" in low:
+        return "fresh_visual_ocsr"
     if "p2" in low or "production" in low:
         return "p2_snapshot"
     if not structure.get("products"):
@@ -133,12 +135,12 @@ def compute() -> dict:
             "recrop_units": recrop_units,
             "p4_prior_tokens_estimated": sum(int((p.get("token_usage") or {}).get("total_tokens") or 0) for p in (_load(P4_METRICS).get("papers") or {}).values()),
             "m3_new_vlm_requests": 0,
-            "note": "W440 49 and W217 26 are existing production snapshots imported for review, not fresh P5 Skill extraction. W217 has no independent current HRMS gate in these artifacts; its HRMS checks remain unknown. W440 HRMS was recomputed electron-corrected: 46 MATCH / 3 MISMATCH (3am/3ao/3oi). W197 3 and W1995 5 coarse scheme units are gap-only needs_review (unit_gap, no SMILES) after native attempts; audits committed.",
+            "note": "W440 49 and W217 26 are existing production snapshots imported for review, not fresh P5 Skill extraction. W217 has no independent current HRMS gate in these artifacts; its HRMS checks remain unknown. W440 HRMS was recomputed electron-corrected: 46 MATCH / 3 MISMATCH (3am/3ao/3oi). W197 3, W1995 5, W436 7, W309 14 and W228 13 coarse scheme/figure/table units are gap-only needs_review (unit_gap, no SMILES) after native attempts; W228 scheme-008 is one real OCSR+verify-chem+visual+HRMS candidate (108th candidate), but lacks yield/conditions so not full-slot. All 10 papers are terminal ready_for_human; audits committed.",
         },
         "production_sha256": _sha(PROD_DB),
         "limitations": [
-            "10/10 papers have a review queue; 7 papers unit ledgers are terminal (W200/W2023/W440/W217/W2029 populated + W197 3 and W1995 5 structure-gap needs_review, no SMILES), while 3 papers remain 29 pending units (W228/W436/W309).",
-            "W200/W2023 candidates (23) still lack reactant_smiles; W2023 structures are P3 OCSR cache; W440/W217 are older production snapshots, W2029 is a P3 e2e snapshot, none are fresh P5 Ketcher solves; W197/W1995 are gap-only, not extracted.",
+            "10/10 papers have terminal unit ledgers (all ready_for_human): 172 units / 108 candidate / 64 needs_review / 0 pending; 42 units are structure-gap needs_review (no SMILES) and 1 unit (W228 scheme-008) is a fresh native OCSR candidate.",
+            "W200/W2023 candidates (23) still lack reactant_smiles; W2023 structures are P3 OCSR cache; W440/W217 are older production snapshots, W2029 is a P3 e2e snapshot; only W228 scheme-008 is a fresh P5 OCSR candidate (missing yield/conditions); the remaining 41 non-candidate units are gaps/not extracted.",
             "No human_confirmed, false-pass rate or review time measurement yet; production DB untouched.",
         ],
     }

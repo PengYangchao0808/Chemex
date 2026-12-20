@@ -2839,11 +2839,15 @@ function renderReviewScheme() {
   const label = state.detail ? (state.detail.payload && state.detail.payload.entry_label) : '';
   const entry = byId('reviewEntryLabel'); if (entry) entry.textContent = label ? '· ' + label : '';
   const complete = !!scheme.complete;
+  const hasConditions = !!(scheme.conditions_text && String(scheme.conditions_text).trim() && String(scheme.conditions_text).trim() !== '—');
+  const payloadNow = (state.detail && state.detail.payload) || {};
+  const hasYield = !!(payloadNow.yield_raw || payloadNow.yield_value != null);
+  const fullySpecified = complete && hasConditions && hasYield;
   const badge = byId('reviewSchemeCompleteness');
   if (badge) {
-    badge.className = 'cx-rs-badge ' + (complete ? 'is-complete' : 'is-partial');
-    badge.textContent = complete ? '完整反应式 · 底物 + 条件 + 产物' : (hasProduct ? '产物已核验 · 底物结构待补' : (isUnitGap ? '需拆单元 · 无单一产物结构' : '待提取 · 尚无可用结构'));
-    badge.title = complete ? '包含 reactants >> products 与条件文本' : (hasProduct ? 'reactant_smiles 缺失；产物结构不等于完整反应式' : (isUnitGap ? '粗粒度 scheme 无法忠实压成单产物+反应物，见审计证据 gap packet' : '该单元尚无产物结构，需要先派发 Agent 2/Agent 3 提取任务'));
+    badge.className = 'cx-rs-badge ' + (fullySpecified ? 'is-complete' : 'is-partial');
+    badge.textContent = fullySpecified ? '完整反应式 · 底物 + 条件 + 产物' : (complete ? '结构已核验 · 条件/产率待补' : (hasProduct ? '产物已核验 · 底物结构待补' : (isUnitGap ? '需拆单元 · 无单一产物结构' : '待提取 · 尚无可用结构')));
+    badge.title = fullySpecified ? '包含 reactants >> products、条件文本与 yield' : (complete ? '产物与底物结构已核验，但 conditions/yield 尚缺；不能当完整槽位' : (hasProduct ? 'reactant_smiles 缺失；产物结构不等于完整反应式' : (isUnitGap ? '粗粒度 scheme 无法忠实压成单产物+反应物，见审计证据 gap packet' : '该单元尚无产物结构，需要先派发 Agent 2/Agent 3 提取任务')));
   }
   const canvas = byId('reviewSchemeCanvas');
   if (canvas) {
@@ -2872,7 +2876,7 @@ function renderReviewScheme() {
     path.appendChild(makePart('底物 / 反应物 · SUBSTRATES', schemeReactants, hasProduct ? '待补：reactant_smiles 缺失；P4 尚未提取共享/逐行底物结构。' : '待提取：需要 Agent 3 / Agent 2 先读图与原文。'));
     const arrow = reviewText('div', 'cx-rs-arrow');
     arrow.appendChild(reviewText('b', '', '→'));
-    arrow.appendChild(reviewText('span', '', complete ? '条件见下' : (hasProduct ? '产物侧已核验' : (isUnitGap ? '待拆单元' : '待提取'))));
+    arrow.appendChild(reviewText('span', '', complete ? (hasConditions ? '条件见下' : '条件待补') : (hasProduct ? '产物侧已核验' : (isUnitGap ? '待拆单元' : '待提取'))));
     path.appendChild(arrow);
     path.appendChild(makePart('产物 · PRODUCT', schemeProducts, '产物结构尚未解析'));
   }

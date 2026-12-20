@@ -26,5 +26,5 @@ def test_review_metrics_reads_audit_trail_without_inventing_human_truth():
     assert any("false_pass_rate" in x for x in m["limits"])
     # Empty review state is represented as zeros/nulls, never as fake human decisions.
     e = p5_review_metrics.compute(FULL_REVIEW)
-    assert e["totals"]["reactions"] == 166 and e["totals"]["reviews"] == 0
+    assert e["totals"]["reactions"] == 172 and e["totals"]["reviews"] == 0
     assert e["totals"]["verified"] == 0 and e["totals"]["first_review_at"] is None

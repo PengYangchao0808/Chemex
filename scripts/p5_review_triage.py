@@ -1,4 +1,4 @@
-"""Generate a review triage/risk register for the 166-unit P5 cohort review library."""
+"""Generate a review triage/risk register for the P5 cohort review library."""
 from __future__ import annotations
 import argparse, csv, json, sqlite3
 from collections import Counter
@@ -12,6 +12,7 @@ DEFAULT_OUT = ROOT / "_scratch" / "chemex_v2_p5" / "m4"
 def build(db: Path = DEFAULT_DB, out_dir: Path = DEFAULT_OUT) -> dict:
     con = sqlite3.connect("file:" + str(db) + "?mode=ro", uri=True); con.row_factory = sqlite3.Row
     rows = con.execute("SELECT reaction_id,paper_id,review_status,machine_payload FROM reactions ORDER BY paper_id,reaction_id").fetchall()
+    ev_counts = {r[0]: int(r[1]) for r in con.execute("SELECT reaction_id, COUNT(*) FROM evidence GROUP BY reaction_id")}
     con.close()
     records = []
     for r in rows:
@@ -28,14 +29,19 @@ def build(db: Path = DEFAULT_DB, out_dir: Path = DEFAULT_OUT) -> dict:
         elif not st.get("reactants"): reasons.append("REACTANT_SMILES_MISSING")
         if "p3 cache" in src.lower(): reasons.append("P3_OCSR_CACHE")
         if "production snapshot" in src.lower() or "p3_e2e_snapshot" in src.lower(): reasons.append("SNAPSHOT_NOT_FRESH")
+        full_slot = bool(st.get("products") and st.get("reactants") and gate and gate.get("status") == "MATCH"
+                         and p.get("yield_raw") and p.get("conditions") and ev_counts.get(r["reaction_id"], 0) > 0)
         if r["review_status"] == "needs_review":
             tier = "P0_NEEDS_REVIEW"
         elif not st.get("products") or not st.get("reactants"):
             tier = "P1_STRUCTURAL_GAP"
-        elif not gate:
+        elif not gate or status != "MATCH":
             tier = "P2_UNVERIFIED_HRMS"
-        else:
+        elif full_slot:
             tier = "P3_FULL_SLOT_CANDIDATE"
+        else:
+            tier = "P2_PARTIAL_CANDIDATE"
+            reasons.append("CONDITIONS_YIELD_OR_EVIDENCE_MISSING")
         records.append({"paper_id": r["paper_id"], "reaction_id": r["reaction_id"], "label": p.get("entry_label"),
                         "candidate_status": "candidate" if r["review_status"] == "draft" else r["review_status"],
                         "tier": tier, "reasons": reasons, "hrms_status": status,

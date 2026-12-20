@@ -182,7 +182,7 @@ python -m chemex --version
     只有全过才 VERIFIED；candidate mapping 增加 `reactant_smiles` 等 provenance；缺失/失败保留为明确 gap，绝不手写完整 SMILES。
 - **M2 验收**：`tests/test_skill_state.py` 10 项、`tests/test_p5_gaps.py` 14 项；全量 `.venv\Scripts\python.exe -X utf8 -m pytest -q` → **531 passed, 3 skipped**（含后续 M4-prep 测试）；Node 22 passed。
 - **gap-aware 终结路径（W197 反馈后补）**：`agent2_structure_result` 允许对多产物/多步/Markush 等粗 scheme 提交 `suggested_action=NEEDS_UNIT_SPLIT|NOT_A_REACTION`（空 product_smiles）；unit 进入 `needs_review`，生成 `unit_gap` review packet（gap codes + guard，**不发明任何 SMILES**），audit 可走正常流程。W197 3 units 已按此终结并 audit committed。
-## P5 M3/M4：10 篇队列基线、生产快照回填与人工复核（M3-B 部分回填；全量 fresh 提取与 M4 人工确认未完成）
+## P5 M3/M4：10 篇队列终结（172 units；42 gap；1 个新的原生 candidate）与人工复核（M4 仍未做）
 
 - `chemex skill-init` 对 cohort 10 篇全部初始化：`_scratch/chemex_v2_p5/skills/<paper>/state.json`；W228/W197/W217/W2029/W436/W309 为 fresh inspect，W200/W2023/W440/W1995 复用 P4/smoke 种子。
 - 10 篇账本共 **70 units**：24 candidate（W200 7、W2023 16、W440 3ae）+ 1 needs_review（W440 3oi）+ **45 pending**；预期估计合计 204（估计，不是完成率）。
@@ -190,16 +190,19 @@ python -m chemex --version
 - 完整槽位（reactant+product+conditions+yield+evidence）只有 W440 3ae/3oi **2/70**；其中自动通过 1（3ae），被门禁拦截 1（3oi，C2 公式冲突）；23 条已解结构仍缺 reactant_smiles。
 - `chemex/p5_cohort.py` 将 10 个 state ledger 导入隔离审核库 `_scratch/chemex_v2_p5/cohort_review/02_reactions/chemex.sqlite3`：**70 units / 24 candidate / 46 needs_review**；`chemex/scripts/p5_cohort_metrics.py` 重算指标到 `_scratch/chemex_v2_p5/m3/cohort_metrics.json`。
   10 篇基线队列：<http://127.0.0.1:8768/?review=1>（隔离服务器 8768）；3 篇 P4 详证队列：<http://127.0.0.1:8767/?review=1>。
-- **M3-B/C 扩展审核库（166 units）**：`chemex/p5_cohort.py --include-production-snapshots --include-p3-w2029` 把 W440 49 行、W217 26 行现有生产快照和 W2029 31 行 P3 e2e 快照回填进统一审核库 `_scratch/chemex_v2_p5/cohort_review_full/02_reactions/chemex.sqlite3`：**166 units / 107 candidate / 59 needs_review**；
-  W440 49（46 candidate + 3 HRMS 冲突 3am/3ao/3oi）、W217 26（23 valid candidate + 4x/4y/4z unresolved）、W2029 31（15 candidate + 16 needs_review，含 2 HRMS mismatch）；完整槽位 **86/166**（W440 49 + W217 23 + W2029 14，均为已有快照，不是 P5 新解）；指标 `_scratch/chemex_v2_p5/m3/cohort_metrics_full.json`；
-  扩展队列：<http://127.0.0.1:8769/?review=1>。7 篇 unit 已终结：W200/W2023/W440/W217/W2029（结构/快照）+ W197 3/3 + W1995 5/5（后两篇**仅 gap needs_review，0 结构**）；仍余 3 篇 29 pending；W200/W2023 23 条 + W2029 5 条缺底物，W2023 16 条仍 P3 缓存，W217 无 HRMS gate。
-- **未完成 / 不粉饰**：M3 没有把 10 篇都 fresh 跑完；W440/W217 是**生产快照回填**、W2029 是 P3 e2e 快照；W2023 16 条仍为 P3 缓存；仍有 3 篇 29 个 pending 未派发；没有新增 VLM 请求（P4 历史 61,615 est tokens/13 请求）。
+- **M3 最终审核库（172 units）**：`chemex/p5_cohort.py --include-production-snapshots --include-p3-w2029` 在 W440 49、W217 26 生产快照与 W2029 31 P3 e2e 快照之上，纳入 W228 14（table-read 扩出的 6 个 DFT conformer 行 + 8 个 scheme 单元）、W436 7、W309 14 与 W197 3、W1995 5 的 gap 终结：**172 units / 108 candidate / 64 needs_review / 0 pending**；全部 10 篇 unit ledger 终结为 `ready_for_human`；
+  结构来源：fresh_visual_ocsr 1（**W228 scheme-008，唯一新提取 candidate**：4b → 10，HRMS [M]+ +1.723 ppm MATCH、Ketcher visual MATCH；缺 yield/conditions，未进 full-slot）、opsin 6、template_graft 1、p3_ocsr_cache 16、p3_e2e_snapshot 31、production_w217_snapshot 26、p2_snapshot 49、structure_gap 42；完整槽位 **86/172**（W440 49 + W217 23 + W2029 14，均为已有快照）；指标 `_scratch/chemex_v2_p5/m3/cohort_metrics_full.json`；
+  扩展队列：<http://127.0.0.1:8769/?review=1>。**10/10 篇 unit ledger 终结，0 pending**：candidate 108（W200 7、W2023 16、W440 46、W217 23、W2029 15、W228 1）、needs_review 64（W440 3、W217 3、W2029 16、W228 13、W436 7、W309 14、W197 3、W1995 5）。W200/W2023 23 条 + W2029 5 条缺底物，W2023 16 条仍 P3 缓存，W217 无 HRMS gate。
+- **未完成 / 不粉饰**：10 篇 ledger 虽全部终结，但 **42/172 是 structure-gap needs_review（无 SMILES）**，不是提取成功；W440/W217 是**生产快照回填**、W2029 是 P3 e2e 快照；W2023 16 条仍为 P3 缓存；没有新增 VLM 请求（P4 历史 61,615 est tokens/13 请求）。真正 fresh 的新结构只有 W228 scheme-008 1 条（且缺 yield/conditions）。
   - W197 原生尝试（子 Agent）提交 2 个缩写文本先验（Cbz/INOC，0 IUPAC/0 HRMS）；3 个粗粒度 scheme（三产物图 / 11步双分支 Scheme / Markush 卡通）无法忠实压成单产物+反应物，已通过新 gap-aware commit 路径终结为 **needs_review**（无 SMILES、review packet=unit_gap、audit committed），gap 见 `_scratch/chemex_v2_p5/skills/W1974550540/evidence/unit_gap_assessment.json`。
   - W1995 原生尝试（子 Agent）7/7 tasks accepted：5 个逐字 IUPAC + 3 个 HRMS 目标（label 待切分）；5 个粗 scheme（TOC 图、Figure 1 天然产物面板、逆合成、双分支、4 箭头/TS）全部 gap→needs_review（0 SMILES），audit committed；gap 见 `_scratch/chemex_v2_p5/skills/W1995739326/evidence/unit_gap_assessment.json`；SI/正文 73% vs 72% 与 HRMS 印刷值异常留待 arrow 级重算。
+  - W436 原生尝试（子 Agent）7/7 tasks accepted：5 缩写、7 个粗 scheme（Figure 1/TOC/逆合成/Scheme 2–5）全部 gap→needs_review（0 SMILES），audit committed；见 `_scratch/chemex_v2_p5/skills/W4362736944/evidence/unit_gap_assessment.json`。
+  - W309 原生尝试（子 Agent）15 findings/14 gaps：14 个 scheme/figure/table 单元（TOC、逆合成、Table 1/2、多步 Scheme）全部 gap→needs_review（0 SMILES），audit committed；见 `_scratch/chemex_v2_p5/skills/W3091539140/audit_summary.md`。
+  - W228 原生尝试（子 Agent）**1 converged + 13 gap**：table-read 扩出 6 个 DFT conformer 行（4a-1…4d-1，因非反应行 gap）；scheme-008（Scheme 5，4b→10，Pd/C/MeOH/rt/6h/99%）经 OCSR+verify-chem+Ketcher 复核通过，HRMS [M]+ +1.723 ppm MATCH；**唯一新增 fresh candidate**（缺 yield/conditions）。其余 7 scheme 与 6 table 行 gap，audit committed；见 `_scratch/chemex_v2_p5/skills/W2282820038/audit_summary.md`。
   **M4 未做人工确认**：production `human_confirmed=0`，Agent 不代签；假通过率、平均人工耗时尚不可测；M4 需用户在工作台实际点确认/修改后确认。
   - 复核指标读取：`chemex/scripts/p5_review_metrics.py --data-dir <review_data_dir>` 输出每篇 decisions、reviews_with_changes、首末审核时间与 wall-clock span（备注：不是逐条点击/专注时长；false-pass 仍需人工金标准）。
 - **最后一步工具**：`chemex/p5_promote.py` 实现仅提升 `human_confirmed` 行的 dry-run/`--apply` 路径（备份、docs/evidence/crop 复制、`p5-promote:<rid>` confirm 审计、revision 冲突拒绝）；`tests/test_p5_promote.py` 用临时生产副本验证已有行 + 新行提升与幂等。当前真实生产 plan `confirmed=0`，未执行写入。
-- 报告：`60_reports/chemex_v2_p5_m3_cohort_report_20261220.md`（基线）、`60_reports/chemex_v2_p5_m3b_full_snapshot_report_20261220.md`（140-unit 扩展）、`60_reports/chemex_v2_p5_m4_human_review_handoff_20261220.md`；cohort 计划：`60_reports/chemex_v2_p5_cohort_plan_20261220.md`。
+- 报告：`60_reports/chemex_v2_p5_m3_final_report_20261220.md`（最终 172-unit 10 篇终结）、`60_reports/chemex_v2_p5_m3_cohort_report_20261220.md`（70 基线）、`60_reports/chemex_v2_p5_m3b_full_snapshot_report_20261220.md`（166 中间态）、`60_reports/chemex_v2_p5_m4_human_review_handoff_20261220.md`；cohort 计划：`60_reports/chemex_v2_p5_cohort_plan_20261220.md`。
 ## 审核工作台 4.0（历史层 · 右栏 Bento，已并入统一 workbench.css）
 
 - 在 3.0 的左右分栏与审批协议上，`workbench.css` 的 v4 层覆盖右栏终版：解析态反应式画布 `flex:1`（min 220 / max 44vh，1440×900 实测 337px；v3 294px），
