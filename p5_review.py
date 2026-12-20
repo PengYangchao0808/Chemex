@@ -36,6 +36,13 @@ PAPER_LABELS = {
     "W2007448868": "W200",
     "W2023729038": "W2023",
     "W4401793206": "W440",
+    "W2282820038": "W228",
+    "W1974550540": "W197",
+    "W2176528826": "W217",
+    "W1995739326": "W1995",
+    "W2029042971": "W2029",
+    "W4362736944": "W436",
+    "W3091539140": "W309",
 }
 
 
@@ -676,7 +683,18 @@ def build_review_database(p4_out: str | Path | None = None, review_root: str | P
             if prod_payload and isinstance(prod_payload.get("structure"), dict) and prod_payload["structure"].get("reaction_smiles"):
                 structure = copy.deepcopy(prod_payload["structure"])
             else:
-                base = {"products": [product] if product else [], "reactants": [], "reaction_smiles": None}
+                # P5 M2 reactant proposals (shared or per-row) land in mapping['reactant_smiles']
+                # and/or the ledger reactant_structure slot.  When present, fold them into
+                # the standard reaction structure; absent means honest product-only partial.
+                reactants = [str(x).strip() for x in _list(m.get("reactant_smiles")) if str(x).strip()]
+                if not reactants and ledger_unit:
+                    rv = _dictionary(_dictionary(ledger_unit.get("slots")).get("reactant_structure")).get("value")
+                    if isinstance(rv, str):
+                        reactants = [x.strip() for x in rv.split(".") if x.strip()]
+                    elif isinstance(rv, list):
+                        reactants = [str(x).strip() for x in rv if str(x).strip()]
+                base = {"products": [product] if product else [], "reactants": reactants,
+                        "reaction_smiles": (".".join(reactants) + ">>" + product) if (reactants and product) else None}
                 for k in ("dipole_class", "dipolarophile_class", "formed_bonds", "broken_bonds", "formed_ring_sizes",
                           "target_carbocycle_sizes", "author_ring_description", "ring_assignment"):
                     base[k] = None
@@ -1091,19 +1109,26 @@ def edit_check_summary(payload: Mapping[str, Any], p5: Mapping[str, Any]) -> lis
     gate = _dictionary(p5.get("hrms"))
     status = gate.get("status") or p5.get("hrms_status")
     checks: list[dict[str, Any]] = []
-    mass_ok = gate.get("mass_match")
-    if mass_ok is None:
-        mass_ok = status == "MATCH"
-    checks.append({"key": "mass", "label": "m/z 质量匹配", "ok": bool(mass_ok),
-                   "value": (f"Δ {gate.get('delta_ppm')} ppm" if gate.get("delta_ppm") is not None else "—"),
-                   "detail": (f"observed {gate.get('observed_mz')} -> calc {gate.get('calc_mz')} · {gate.get('adduct') or ''}".strip())})
-    formula_ok = gate.get("formula_match")
-    fdelta = _formula_delta(gate.get("observed_formula"), gate.get("calc_formula"))
-    delta_text = "".join(f"{el}{n:+d}" for el, n in fdelta.items()) if (fdelta and formula_ok is False) else ""
-    checks.append({"key": "formula", "label": "分子式匹配", "ok": formula_ok,
-                   "value": ("同组成" if formula_ok is True else ("不一致 · " + (delta_text or "原子组成不同") if formula_ok is False else "未报告公式")),
-                   "detail": (f"原文 {gate.get('observed_formula') or '—'} · 候选离子式 {gate.get('calc_formula') or '—'}"
-                              + (f" · 原子差 {delta_text}" if delta_text else ""))})
+    has_hrms = bool(status or gate.get("observed_mz") is not None or gate.get("delta_ppm") is not None)
+    if has_hrms:
+        mass_ok = gate.get("mass_match")
+        if mass_ok is None:
+            mass_ok = status == "MATCH"
+        checks.append({"key": "mass", "label": "m/z 质量匹配", "ok": bool(mass_ok),
+                       "value": (f"Δ {gate.get('delta_ppm')} ppm" if gate.get("delta_ppm") is not None else "—"),
+                       "detail": (f"observed {gate.get('observed_mz')} -> calc {gate.get('calc_mz')} · {gate.get('adduct') or ''}".strip())})
+        formula_ok = gate.get("formula_match")
+        fdelta = _formula_delta(gate.get("observed_formula"), gate.get("calc_formula"))
+        delta_text = "".join(f"{el}{n:+d}" for el, n in fdelta.items()) if (fdelta and formula_ok is False) else ""
+        checks.append({"key": "formula", "label": "分子式匹配", "ok": formula_ok,
+                       "value": ("同组成" if formula_ok is True else ("不一致 · " + (delta_text or "原子组成不同") if formula_ok is False else "未报告公式")),
+                       "detail": (f"原文 {gate.get('observed_formula') or '—'} · 候选离子式 {gate.get('calc_formula') or '—'}"
+                                  + (f" · 原子差 {delta_text}" if delta_text else ""))})
+    else:
+        checks.append({"key": "mass", "label": "m/z 质量匹配", "ok": None, "value": "尚无 HRMS 数据",
+                       "detail": "先完成原文 HRMS 先验与结构提取，再运行 check-hrms。"})
+        checks.append({"key": "formula", "label": "分子式匹配", "ok": None, "value": "未报告公式",
+                       "detail": "尚无 observed_formula / 候选结构。"})
     visual = _dictionary(p5.get("visual_review"))
     if visual:
         vok = str(visual.get("verdict") or "").upper() in {"MATCH", "PASS", "OK"}

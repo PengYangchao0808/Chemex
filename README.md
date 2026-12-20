@@ -181,6 +181,17 @@ python -m chemex --version
   - 反应物补齐：`reactant_structure` 升为必填槽；`build_reactant_structure_slots` 与 `apply_reactant_proposals` 支持共享/逐行底物先验、quote grounding、OPSIN/OCSR/模板/视觉 Ketcher 复核、verify-chem 原子平衡，
     只有全过才 VERIFIED；candidate mapping 增加 `reactant_smiles` 等 provenance；缺失/失败保留为明确 gap，绝不手写完整 SMILES。
 - **M2 验收**：`tests/test_skill_state.py` 9 项、`tests/test_p5_gaps.py` 14 项；全量 `.venv\Scripts\python.exe -X utf8 -m pytest -q` → **528 passed, 3 skipped**；Node 22 passed。
+## P5 M3/M4：10 篇分层队列基线与人工复核（当前状态：M3 基线完成，M3 全量提取与 M4 人工确认未完成）
+
+- `chemex skill-init` 对 cohort 10 篇全部初始化：`_scratch/chemex_v2_p5/skills/<paper>/state.json`；W228/W197/W217/W2029/W436/W309 为 fresh inspect，W200/W2023/W440/W1995 复用 P4/smoke 种子。
+- 10 篇账本共 **70 units**：24 candidate（W200 7、W2023 16、W440 3ae）+ 1 needs_review（W440 3oi）+ **45 pending**；预期估计合计 204（估计，不是完成率）。
+- 结构来源（25 条已解产物）：OPSIN 6、模板嫁接 1、P3 OCSR 缓存 16、P2 快照 2、本轮新视觉 OCSR 0；pending 45 不造结构。
+- 完整槽位（reactant+product+conditions+yield+evidence）只有 W440 3ae/3oi **2/70**；其中自动通过 1（3ae），被门禁拦截 1（3oi，C2 公式冲突）；23 条已解结构仍缺 reactant_smiles。
+- `chemex/p5_cohort.py` 将 10 个 state ledger 导入隔离审核库 `_scratch/chemex_v2_p5/cohort_review/02_reactions/chemex.sqlite3`：**70 units / 24 candidate / 46 needs_review**；`chemex/scripts/p5_cohort_metrics.py` 重算指标到 `_scratch/chemex_v2_p5/m3/cohort_metrics.json`。
+  10 篇总队列：<http://127.0.0.1:8768/?review=1>（隔离服务器 8768）；3 篇 P4 详证队列：<http://127.0.0.1:8767/?review=1>。
+- **未完成 / 不粉饰**：M3 没有把 10 篇都跑完；W440 仍 2/49 focus、W2023 16 条仍为 P3 缓存、B/C 组 45 个 pending 未派发；没有新增 VLM 请求（P4 历史 61,615 est tokens/13 请求）。
+  **M4 未做人工确认**：production `human_confirmed=0`，Agent 不代签；假通过率、平均人工耗时尚不可测；M4 需用户在工作台实际点确认/修改后确认。
+- 报告：`60_reports/chemex_v2_p5_m3_cohort_report_20261220.md`；cohort 计划：`60_reports/chemex_v2_p5_cohort_plan_20261220.md`。
 ## 审核工作台 4.0（历史层 · 右栏 Bento，已并入统一 workbench.css）
 
 - 在 3.0 的左右分栏与审批协议上，`workbench.css` 的 v4 层覆盖右栏终版：解析态反应式画布 `flex:1`（min 220 / max 44vh，1440×900 实测 337px；v3 294px），

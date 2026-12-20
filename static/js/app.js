@@ -2832,14 +2832,17 @@ function renderReviewQueue() {
 function renderReviewScheme() {
   const review = state.review || {};
   const scheme = review.full_scheme || {};
+  const schemeReactants = Array.isArray(scheme.reactants) ? scheme.reactants : [];
+  const schemeProducts = Array.isArray(scheme.products) ? scheme.products : [];
+  const hasProduct = schemeProducts.length > 0;
   const label = state.detail ? (state.detail.payload && state.detail.payload.entry_label) : '';
   const entry = byId('reviewEntryLabel'); if (entry) entry.textContent = label ? '· ' + label : '';
   const complete = !!scheme.complete;
   const badge = byId('reviewSchemeCompleteness');
   if (badge) {
     badge.className = 'cx-rs-badge ' + (complete ? 'is-complete' : 'is-partial');
-    badge.textContent = complete ? '完整反应式 · 底物 + 条件 + 产物' : '产物已核验 · 底物结构待补';
-    badge.title = complete ? '包含 reactants >> products 与条件文本' : 'reactant_smiles 缺失；产物结构不等于完整反应式';
+    badge.textContent = complete ? '完整反应式 · 底物 + 条件 + 产物' : (hasProduct ? '产物已核验 · 底物结构待补' : '待提取 · 尚无可用结构');
+    badge.title = complete ? '包含 reactants >> products 与条件文本' : (hasProduct ? 'reactant_smiles 缺失；产物结构不等于完整反应式' : '该单元尚无产物结构，需要先派发 Agent 2/Agent 3 提取任务');
   }
   const canvas = byId('reviewSchemeCanvas');
   if (canvas) {
@@ -2865,14 +2868,12 @@ function renderReviewScheme() {
       }
       return part;
     };
-    const reactants = Array.isArray(scheme.reactants) ? scheme.reactants : [];
-    const products = Array.isArray(scheme.products) ? scheme.products : [];
-    path.appendChild(makePart('底物 / 反应物 · SUBSTRATES', reactants, '待补：reactant_smiles 缺失；P4 尚未提取共享/逐行底物结构。'));
+    path.appendChild(makePart('底物 / 反应物 · SUBSTRATES', schemeReactants, hasProduct ? '待补：reactant_smiles 缺失；P4 尚未提取共享/逐行底物结构。' : '待提取：需要 Agent 3 / Agent 2 先读图与原文。'));
     const arrow = reviewText('div', 'cx-rs-arrow');
     arrow.appendChild(reviewText('b', '', '→'));
-    arrow.appendChild(reviewText('span', '', complete ? '条件见下' : '产物侧已核验'));
+    arrow.appendChild(reviewText('span', '', complete ? '条件见下' : (hasProduct ? '产物侧已核验' : '待提取')));
     path.appendChild(arrow);
-    path.appendChild(makePart('产物 · PRODUCT', products, '产物结构尚未解析'));
+    path.appendChild(makePart('产物 · PRODUCT', schemeProducts, '产物结构尚未解析'));
   }
   const cond = byId('reviewSchemeConditions');
   if (cond) {
@@ -2938,7 +2939,11 @@ function renderReviewLiveCheck() {
   const out = state.reviewLiveCheck;
   if (!out) {
     node.className = 'cx-rc-live-text';
-    node.textContent = '当前显示 P4 的 check-hrms；修改结构并采用后会实时重算，或点击“重算 verify-chem + check-hrms”。';
+    const rv = state.review || {};
+    const hasHrms = rv.hrms_status || (rv.hrms && rv.hrms.status) || (rv.hrms && rv.hrms.observed_mz != null);
+    node.textContent = hasHrms
+      ? '当前显示 P4 的 check-hrms；修改结构并采用后会实时重算，或点击“重算 verify-chem + check-hrms”。'
+      : '尚无 HRMS 结果；先完成结构/证据提取，再对当前结构运行 verify-chem + check-hrms（不会写入数据库）。';
     return;
   }
   if (!out.ok) {
