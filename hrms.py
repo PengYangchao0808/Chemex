@@ -364,6 +364,10 @@ _LIGAND_FORMULAS: dict[str, dict[str, int]] = {
     "tbs": {"C": 6, "H": 15, "Si": 1},
     "tms": {"C": 3, "H": 9, "Si": 1},
     "h2": {"H": 2},
+    # common protecting-group / substituent losses reported in EI-HRMS (e.g. [M-BnOH]+, [M-MOM]+, [M-OMe]+)
+    "bnoh": {"C": 7, "H": 8, "O": 1},
+    "mom": {"C": 2, "H": 5, "O": 1},
+    "ome": {"C": 1, "H": 3, "O": 1},
 }
 
 #: numeric shorthand used by some papers for nominal adducts: [M+23]+ == [M+Na]+
