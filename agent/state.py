@@ -296,6 +296,14 @@ class ReactionUnit:
     action_count: int = 0
     rounds: int = 0
     state_version: str = SCHEMA_UNIT
+    # P4 shared reaction-ledger fields.  Defaults keep every P0-P3 ledger
+    # backwards compatible; the VLM loop fills these incrementally.
+    anchor_map: dict[str, Any] = field(default_factory=dict)
+    abbreviations: dict[str, str] = field(default_factory=dict)
+    hrms_target: dict[str, Any] = field(default_factory=dict)
+    repair_count: int = 0
+    round_id: int = 1
+    token_usage: dict[str, Any] = field(default_factory=dict)
 
     def add_evidence(self, ref: EvidenceRef | Mapping[str, Any]) -> str:
         if isinstance(ref, Mapping):
@@ -377,6 +385,7 @@ class PaperLedger:
     generated_at: str = field(default_factory=utc_now)
     schema: str = SCHEMA_LEDGER
     metadata: dict[str, Any] = field(default_factory=dict)
+    token_usage: dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         return to_jsonable(self)
