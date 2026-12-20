@@ -31,11 +31,16 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
+from . import p6_graph
+
 SCHEMA = "chemex.skill-state.v1"
 PAPER_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{2,40}$")
 MAX_REPAIR = 2
 MAX_MACRO_ROUNDS = 3
 DEFAULT_LIMITS = {"max_repair": MAX_REPAIR, "max_macro_rounds": MAX_MACRO_ROUNDS}
+P6_ENGINE = "p6"
+P6_SCHEMA = "chemex.p6-skill-state.v1"
+P6_M4_FROZEN_REASON = "M4 human review is frozen until all P6 hard gates pass (coverage>=95%, structure accuracy>=90%, complete slot rate>=90%, blind false-pass<=5% with n>=20)"
 TERMINAL_STATUSES = ("converged", "needs_review")
 PASS_VERDICTS = {"MATCH", "PASS", "OK", "APPROVE", "APPROVED", "YES", "VERIFIED"}
 FAIL_VERDICTS = {"MISMATCH", "FAIL", "REPAIR", "REJECT", "WRONG", "NO", "NEEDS_REPAIR", "CONFLICT"}
@@ -48,6 +53,7 @@ SUBAGENTS = {
     "agent2_visual_review": "chemex-visual-reviewer",
     "recrop": "chemex-crop-reviewer",
     "audit": "chemex-auditor",
+    "agent1_graph_survey": "chemex-reaction-graph-reader",
 }
 EXPECTED_PAYLOAD = {
     "agent3_text_prior": "agent3_text_prior",
@@ -56,6 +62,7 @@ EXPECTED_PAYLOAD = {
     "agent2_visual_review": "agent2_visual_review",
     "recrop": "recrop_result",
     "audit": "audit",
+    "agent1_graph_survey": "reaction_graph",
 }
 COMMIT_TO_TASK = {
     "agent3_text_prior": "agent3_text_prior",
@@ -64,6 +71,7 @@ COMMIT_TO_TASK = {
     "agent2_visual_review": "agent2_visual_review",
     "recrop_result": "recrop",
     "audit": "audit",
+    "reaction_graph": "agent1_graph_survey",
 }
 COMMIT_KIND_ALIASES = {
     "agent3_text_prior": "agent3_text_prior",
@@ -80,6 +88,10 @@ COMMIT_KIND_ALIASES = {
     "audit": "audit",
     "agent1_audit": "audit",
     "final_audit": "audit",
+    "reaction_graph": "reaction_graph",
+    "scheme_graph": "reaction_graph",
+    "agent1_reaction_graph": "reaction_graph",
+    "reaction_graph_survey": "reaction_graph",
 }
 TASK_KINDS = tuple(SUBAGENTS)
 
@@ -320,6 +332,39 @@ CREATE TABLE IF NOT EXISTS commits (
   created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_skill_commits_paper ON commits(paper_id, commit_id);
+CREATE TABLE IF NOT EXISTS reaction_graphs (
+  paper_id TEXT NOT NULL,
+  graph_id TEXT NOT NULL,
+  topology TEXT NOT NULL,
+  applicable INTEGER NOT NULL,
+  doc_id TEXT,
+  page INTEGER,
+  data_json TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  PRIMARY KEY(paper_id, graph_id)
+);
+CREATE TABLE IF NOT EXISTS graph_nodes (
+  paper_id TEXT NOT NULL,
+  graph_id TEXT NOT NULL,
+  node_id TEXT NOT NULL,
+  label TEXT,
+  drawn INTEGER NOT NULL,
+  roles_json TEXT NOT NULL,
+  data_json TEXT NOT NULL,
+  PRIMARY KEY(paper_id, graph_id, node_id)
+);
+CREATE TABLE IF NOT EXISTS graph_edges (
+  paper_id TEXT NOT NULL,
+  graph_id TEXT NOT NULL,
+  arrow_id TEXT NOT NULL,
+  step_index INTEGER NOT NULL,
+  from_json TEXT NOT NULL,
+  to_json TEXT NOT NULL,
+  unit_uid TEXT,
+  unit_label TEXT,
+  data_json TEXT NOT NULL,
+  PRIMARY KEY(paper_id, graph_id, arrow_id)
+);
 """
 
 
@@ -381,6 +426,46 @@ def _save_unit(conn: sqlite3.Connection, paper: str, unit: dict[str, Any]) -> No
         (unit["unit_uid"], paper, unit.get("label"), unit.get("status") or "pending",
          int(unit["page"]) if unit.get("page") is not None else None, _jdumps(unit), unit["updated_at"]),
     )
+
+
+def _save_graph(conn: sqlite3.Connection, paper: str, graph: dict[str, Any]) -> None:
+    """Persist one reaction graph (graph + node/edge index rows)."""
+    now = _utc_now()
+    data = {k: v for k, v in graph.items() if k != "nodes_by_id"}
+    conn.execute(
+        "INSERT INTO reaction_graphs(paper_id, graph_id, topology, applicable, doc_id, page, data_json, updated_at) "
+        "VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(paper_id, graph_id) DO UPDATE SET topology=excluded.topology, "
+        "applicable=excluded.applicable, doc_id=excluded.doc_id, page=excluded.page, data_json=excluded.data_json, updated_at=excluded.updated_at",
+        (paper, graph["graph_id"], graph.get("topology") or "", 1 if graph.get("applicable") else 0,
+         graph.get("doc_id"), int(graph["page"]) if graph.get("page") is not None else None, _jdumps(data), now),
+    )
+    conn.execute("DELETE FROM graph_nodes WHERE paper_id=? AND graph_id=?", (paper, graph["graph_id"]))
+    conn.execute("DELETE FROM graph_edges WHERE paper_id=? AND graph_id=?", (paper, graph["graph_id"]))
+    for n in graph.get("nodes") or []:
+        conn.execute(
+            "INSERT INTO graph_nodes(paper_id, graph_id, node_id, label, drawn, roles_json, data_json) VALUES(?,?,?,?,?,?,?)",
+            (paper, graph["graph_id"], n.get("node_id"), n.get("label"), 1 if n.get("drawn") else 0,
+             _jdumps(n.get("roles") or []), _jdumps(n)),
+        )
+    for e in graph.get("edges") or []:
+        conn.execute(
+            "INSERT INTO graph_edges(paper_id, graph_id, arrow_id, step_index, from_json, to_json, unit_uid, unit_label, data_json) "
+            "VALUES(?,?,?,?,?,?,?,?,?)",
+            (paper, graph["graph_id"], e.get("arrow_id"), int(e.get("step_index") or 1),
+             _jdumps(e.get("from_node_ids") or []), _jdumps(e.get("to_node_ids") or []),
+             e.get("unit_uid"), e.get("unit_label"), _jdumps(e)),
+        )
+
+
+def _load_graphs(conn: sqlite3.Connection, paper: str) -> list[dict[str, Any]]:
+    rows = conn.execute("SELECT data_json FROM reaction_graphs WHERE paper_id=? ORDER BY page, graph_id", (paper,)).fetchall()
+    out: list[dict[str, Any]] = []
+    for r in rows:
+        g = _jloads(r["data_json"], None)
+        if isinstance(g, dict):
+            g["nodes_by_id"] = {n.get("node_id"): n for n in (g.get("nodes") or []) if isinstance(n, Mapping)}
+            out.append(g)
+    return out
 
 
 def _load_tasks(conn: sqlite3.Connection, paper: str) -> list[dict[str, Any]]:
@@ -458,6 +543,15 @@ def _new_unit(*, unit_uid: str, label: str | None, labels: Sequence[str] | None 
         "evidence": [], "iupac_names": [], "abbreviations": {},
         "pending_action": None, "refresh_required": False,
         "provenance": dict(provenance or {}), "created_at": now, "updated_at": now,
+        # ---- P6 reaction-graph / provenance fields (additive; P5 leaves defaults) ----
+        "legacy_cache": False, "scheme_id": None, "graph_id": None, "scheme_topology": None,
+        "arrow_id": None, "step_index": None, "route_id": None,
+        "product_node_ids": [], "reactant_node_ids": [], "via_node_ids": [],
+        "product_label": None, "reactant_labels": [],
+        "drawn_product": True, "provenance_hint": None,
+        "provenance_tier": p6_graph.TIER_UNRESOLVED,
+        "derivation": {}, "bridge_check": {}, "anchor_labels": [],
+        "gap_codes": [], "gap_history": [], "notes": None,
     }
 
 
@@ -514,6 +608,12 @@ def _review_packet(unit: Mapping[str, Any], reason: str) -> dict[str, Any]:
         "recrop_history": list(unit.get("recrop_history") or []),
         "repair_history": list(unit.get("repair_history") or []),
         "evidence_refs": list(unit.get("evidence") or []),
+        "provenance_tier": unit.get("provenance_tier"), "scheme_id": unit.get("scheme_id"),
+        "arrow_id": unit.get("arrow_id"), "step_index": unit.get("step_index"),
+        "scheme_topology": unit.get("scheme_topology"), "product_label": unit.get("product_label"),
+        "reactant_labels": list(unit.get("reactant_labels") or []),
+        "derivation": dict(unit.get("derivation") or {}), "bridge_check": dict(unit.get("bridge_check") or {}),
+        "gap_codes": list(unit.get("gap_codes") or []), "legacy_cache": bool(unit.get("legacy_cache")),
         "questions": [
             "Is the original crop complete and correctly anchored to this label?",
             "Does the SI/HRMS formula and m/z belong to this label, or is the printed formula inconsistent?",
@@ -1386,6 +1486,16 @@ def _payload_template(kind: str, paper: str, task_id: str, label: str | None = N
     elif kind == "audit":
         base.update({"findings": [{"label": "", "kind": "ok", "detail": ""}],
                      "dispatch": [{"label": "", "action": "none", "reason": ""}]})
+    elif kind == "reaction_graph":
+        base.update({"graphs": [{"graph_id": "scheme-001", "page": 1, "topology": "single_step",
+                                  "applicable": True, "reason": "",
+                                  "evidence_refs": [{"doc_id": "", "page": 1, "quote": ""}],
+                                  "nodes": [{"node_id": "n1", "label": "1", "drawn": True, "roles": ["reactant"]},
+                                             {"node_id": "n2", "label": "2", "drawn": True, "roles": ["product"]}],
+                                  "edges": [{"arrow_id": "a1", "step_index": 1, "from": ["n1"], "to": ["n2"],
+                                             "conditions": {}, "yield_raw": None}]}]})
+    elif kind == "agent2_structure_result" and "p6" in base:
+        base.update({"provenance_tier": "VERIFIED_DRAWN", "derivation": {}})
     return base
 
 
@@ -1453,6 +1563,84 @@ def _prompt_structure(paper: str, unit: Mapping[str, Any], images: Sequence[str]
         + _commit_tail(paper, payload_path)
     )
 
+
+def _prompt_graph_survey(paper: str, page_images: Sequence[str], archived_labels: Sequence[str], task_id: str,
+                          payload_path: str, template: Mapping[str, Any]) -> str:
+    imgs = "\n".join(f"- {p}" for p in page_images)
+    return (
+        f"You are {SUBAGENTS['agent1_graph_survey']}, a DSH native MULTIMODAL paper-graph reader for {paper}. "
+        "Read ALL main-text page images and build a Reaction Graph survey, not one flat unit per Scheme.\n"
+        "Images (90-DPI pages):\n" + imgs + "\n"
+        f"Prior P5 seed labels (may help you name graphs; do not copy stale structures): {list(archived_labels)[:80]}\n"
+        "For every Scheme/Figure/Table that depicts reactions, assign one graph_id (reuse scheme-001/table-001 etc. where possible) and topology:\n"
+        "  * not_applicable: retrosynthetic open arrows (=>), mechanism/TS cycles, conceptual background, TOC cartoon. reason required; edges MUST be [].\n"
+        "  * single_step: exactly ONE reaction arrow -> exactly one edge.\n"
+        "  * multi_step_route: full synthesis/multi-step route -> one edge PER reaction arrow, ordered step_index; "
+        "reagents/conditions/yield on each edge; an arrow that skips intermediates gets via=[undrawn node ids], skipped_steps>0.\n"
+        "  * scope_or_divergent: one common arrow with multiple substrate/product rows or branches -> N independent edges sharing "
+        "common reactant nodes + conditions; list every product. Non-reaction tables (e.g. DFT conformer rows) are not_applicable.\n"
+        "Node rules: label = printed compound number (or unlabelled-* with uncertainty), drawn=true only if the structure is actually drawn; "
+        "undrawn intermediates drawn=false and roles include intermediate; anchor_hint may quote an exact IUPAC/commercial name only; "
+        "is_anchor=true for high-confidence starting materials / named compounds. NEVER output SMILES, InChI or formulas here.\n"
+        "Edge rules: arrow_id unique within graph; from/to are node_id arrays; record conditions (reagents/solvent/temperature/time/atmosphere/"
+        "conditions_raw) and yield_raw exactly as printed (null if absent), evidence_refs per graph and preferred per edge (doc_id,page,quote=caption/"
+        "readable text). Do not invent page numbers or quotes. uncertain items go in uncertainty/notes.\n"
+        "Required JSON schema (fill actual values; graphs may include all pages):\n" + json.dumps(template, ensure_ascii=False, indent=1) + "\n"
+        + _commit_tail(paper, payload_path)
+    )
+
+
+def _p6_anchor_context(unit: Mapping[str, Any], units: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
+    out = []
+    gid = unit.get("graph_id")
+    for u in units:
+        if u.get("unit_uid") == unit.get("unit_uid"):
+            continue
+        if not u.get("product_smiles") or u.get("structure_state") != "verified":
+            continue
+        if u.get("provenance_tier") not in (p6_graph.TIER_VERIFIED, p6_graph.TIER_BRIDGED):
+            continue
+        out.append({"label": u.get("label"), "product_label": u.get("product_label"), "smiles": u.get("product_smiles"),
+                    "tier": u.get("provenance_tier"), "page": u.get("page"), "arrow_id": u.get("arrow_id"),
+                    "graph_id": u.get("graph_id"), "same_graph": bool(gid and u.get("graph_id") == gid)})
+    out.sort(key=lambda x: (not x["same_graph"], str(x.get("label") or "")))
+    return out
+
+
+def _prompt_structure_p6(paper: str, unit: Mapping[str, Any], images: Sequence[str], task_id: str, payload_path: str,
+                         template: Mapping[str, Any], round_id: int, units: Sequence[Mapping[str, Any]]) -> str:
+    imgs = "\n".join(f"- {p}" for p in images) or "- (no crop; page image unavailable)"
+    names = unit.get("iupac_names") or []
+    anchors = _p6_anchor_context(unit, units)
+    ctx = {
+        "label": unit.get("label"), "graph_id": unit.get("graph_id"), "arrow_id": unit.get("arrow_id"),
+        "step_index": unit.get("step_index"), "scheme_topology": unit.get("scheme_topology"),
+        "product_node_ids": unit.get("product_node_ids"), "reactant_node_ids": unit.get("reactant_node_ids"),
+        "product_label": unit.get("product_label"), "reactant_labels": unit.get("reactant_labels"),
+        "via_node_ids": unit.get("via_node_ids"), "provenance_hint": unit.get("provenance_hint"),
+        "drawn_product": unit.get("drawn_product"), "conditions": unit.get("conditions"), "yield_raw": unit.get("yield_raw"),
+        "anchor_hints": unit.get("anchor_hints") or [], "anchor_labels": unit.get("anchor_labels") or [],
+    }
+    return (
+        f"You are {SUBAGENTS['agent2_structure_plan']}, a DSH native MULTIMODAL subagent for paper {paper}, label {unit.get('label')!r} "
+        f"(product label {unit.get('product_label')!r}), round_id={round_id}, page {unit.get('page')}.\n"
+        "P6 reaction-graph context:\n" + json.dumps(ctx, ensure_ascii=False, indent=1) + "\n"
+        "Images (clean crop first, then page):\n" + imgs + "\n"
+        f"Known systematic names: {names or 'none'}.\n"
+        f"Already VERIFIED_DRAWN/INFERRED_BRIDGED anchors in this paper graph (use them for anchor propagation): {json.dumps(anchors, ensure_ascii=False)[:6000]}\n"
+        "P6 rules (Anchored derivation + deterministic gates):\n"
+        "  - You MAY (and for multi-step routes SHOULD) propose a chemically reasoned structure from anchors/conditions; prohibition is on unverified hand-written SMILES, not on chemical reasoning.\n"
+        "  - Use verify-chem for every product and reactant; reactant_smiles is REQUIRED. First inherit shared reactants (reactant_labels) then infer missing substrates from the scheme/crop/product; never leave a drawn substrate out.\n"
+        "  - For a drawn product submit provenance_tier='VERIFIED_DRAWN': render a Ketcher side-by-side compare image (render-mol --renderer ketcher with compare_crop); HRMS match (when available) + visual MATCH are deterministic gates.\n"
+        "  - For a genuinely undrawn product/intermediate set provenance_tier='INFERRED_BRIDGED' only when you can close the loop: derivation must include anchor_labels (>=2 existing VERIFIED_DRAWN anchors), rationale, steps, and a bridge closure "
+        "(bridge_terminal_smiles + bridge_target_smiles, or bridge_target_smiles/bridge_target_label). The commit re-runs bridge-check; canonical SMILES with stereochemistry must be 100% identical (a stereo mismatch is rejected). No compare image is required for an undrawn node.\n"
+        "  - Use provenance_tier='INFERRED_SINGLE' when only one anchor supports the structure and no endpoint closure exists: include derivation.anchor_labels (>=1) + rationale; it stays yellow for sampling and never counts as correct.\n"
+        "  - check-hrms MISMATCH now returns formula_delta exact element differences + chemistry hints; feed those into your repair instead of guessing. Use formula-delta and bridge-check tools on ambiguous cases. "
+        "For common protecting-group abbreviations use 'python -m chemex.tool_cli abbrev-library' before asking verify-chem with abbrev specs (NAME=*FRAGMENT); never guess an abbreviation expansion.\n"
+        "  - If the crop is incomplete or mis-anchored, set suggested_action='RECROP' with recrop_bbox_pdf_points. If the graph edge is truly not a reaction, use suggested_action='NOT_A_REACTION' and gap_codes so the topology is sent back rather than fabricating.\n"
+        "Required JSON schema (add provenance_tier and derivation; remove placeholders):\n" + json.dumps(template, ensure_ascii=False, indent=1) + "\n"
+        + _commit_tail(paper, payload_path)
+    )
 
 def _prompt_visual(paper: str, unit: Mapping[str, Any], compare_image: str, payload_path: str,
                    template: Mapping[str, Any], round_id: int) -> str:
@@ -1645,7 +1833,7 @@ def _converge(unit: dict[str, Any]) -> None:
     unit["pending_action"] = None
     unit["refresh_required"] = False
     unit["review_packet"] = None
-    if unit.get("structure_state") == "verified" and unit.get("visual_state") not in {"verified", "seeded"}:
+    if unit.get("structure_state") == "verified" and unit.get("visual_state") not in {"verified", "seeded", "not_applicable"}:
         unit["visual_state"] = "verified"
 
 
@@ -1681,6 +1869,62 @@ def _finalize_unit(unit: dict[str, Any], meta: dict[str, Any]) -> None:
     if unit.get("status") in TERMINAL_STATUSES:
         return
     if unit.get("structure_state") != "verified" or not unit.get("product_smiles"):
+        return
+    if meta.get("engine_version") == P6_ENGINE:
+        tier = unit.get("provenance_tier")
+        if tier == p6_graph.TIER_SINGLE:
+            return  # yellow, terminal needs_review with review_packet already set
+        if tier == p6_graph.TIER_BRIDGED:
+            bridge = unit.get("bridge_check") or {}
+            if not bridge.get("closed"):
+                return
+            if unit.get("hrms_state") == "conflict":
+                _register_failure(unit, meta, "HRMS_MISMATCH", suggested_action="REPAIR_STRUCTURE")
+                return
+            if unit.get("reactant_smiles"):
+                unit["verification_strength"] = "bridge_closed" + ("+hrms" if unit.get("hrms_state") == "verified" else "")
+                _converge(unit)
+            return
+        if tier != p6_graph.TIER_VERIFIED:
+            return
+        if unit.get("legacy_cache"):
+            return
+        if unit.get("visual_state") == "conflict":
+            return
+        if unit.get("visual_state") not in {"verified"}:
+            if unit.get("compare_image"):
+                unit["status"] = "awaiting_visual_review"; unit["stop_reason"] = "awaiting_visual_review"
+            return
+        if unit.get("hrms_state") == "verified":
+            if unit.get("reactant_smiles"):
+                unit["verification_strength"] = "visual+hrms"
+                _converge(unit)
+            return
+        if unit.get("hrms_state") == "conflict":
+            if unit.get("hrms_status") in {"ERROR"}:
+                _register_failure(unit, meta, "HRMS_CHECK_FAILED")
+            else:
+                _register_failure(unit, meta, "HRMS_MISMATCH", suggested_action="REPAIR_STRUCTURE")
+            return
+        target = unit.get("hrms_target") or (meta.get("hrms_targets") or {}).get(unit.get("label") or "")
+        if isinstance(target, Mapping) and target.get("observed_mz") is not None:
+            outcome = _check_unit_hrms(unit, meta)
+            if outcome == "match":
+                if unit.get("reactant_smiles"):
+                    unit["verification_strength"] = "visual+hrms"
+                    _converge(unit)
+                return
+            _register_failure(unit, meta, "HRMS_MISMATCH", suggested_action="REPAIR_STRUCTURE")
+            return
+        tp = meta.get("text_prior") or {}
+        if not tp.get("committed") and _text_paths_from_meta(meta):
+            unit["status"] = "awaiting_hrms"; unit["stop_reason"] = "awaiting_hrms_target"
+            return
+        if unit.get("visual_state") == "verified" and unit.get("reactant_smiles"):
+            unit["verification_strength"] = "visual_only"
+            _converge(unit)
+            return
+        _register_failure(unit, meta, "HRMS_TARGET_MISSING", suggested_action="REPAIR_STRUCTURE")
         return
     if unit.get("visual_state") == "conflict":
         return
@@ -1723,13 +1967,45 @@ def _plan_tasks(conn: sqlite3.Connection, meta: dict[str, Any], units: list[dict
     changed_units: set[str] = set()
     text_paths = _text_paths_from_meta(meta)
     tp = meta.get("text_prior") or {}
+    engine = str(meta.get("engine_version") or "p5")
     unit_by_uid = {u["unit_uid"]: u for u in units}
 
     def _page_img(u: Mapping[str, Any], zoom: float = 2.0) -> str | None:
         return _ensure_page_image(meta, state_dir, u.get("doc_id"), u.get("page"), zoom=zoom)
 
+    if engine == P6_ENGINE:
+        # Refresh prompts of still-open P6 structure tasks so newly verified anchors
+        # (VERIFIED_DRAWN / closed INFERRED_BRIDGED) become visible to the next worker.
+        for t in tasks:
+            if t.get("status") != "open" or t.get("kind") != "agent2_structure_plan" or not t.get("unit_uid"):
+                continue
+            u = unit_by_uid.get(t.get("unit_uid"))
+            if u is None or u.get("status") not in {"pending", "repair_pending", "awaiting_visual_review"}:
+                continue
+            try:
+                new_prompt = _prompt_structure_p6(paper, u, list(t.get("image_paths") or []), t.get("task_id") or "",
+                                                  t.get("payload_path") or "", _payload_template("agent2_structure_result", paper, t.get("task_id") or "", u.get("label"), int(t.get("round_id") or 1)),
+                                                  int(t.get("round_id") or 1), units)
+            except Exception:
+                continue
+            if new_prompt != t.get("prompt"):
+                t["prompt"] = new_prompt
+                _save_task(conn, paper, t)
     for _pass in range(5):
         progressed = False
+        if engine == P6_ENGINE and not meta.get("p6_graphs_committed") and not _task_exists(tasks, "agent1_graph_survey"):
+            page_images = [p for p in (meta.get("agent1_page_images") or []) if Path(str(p)).is_file()]
+            archived = list((meta.get("p5_seed_archive") or {}).get("labels") or [])
+            tid = _task_id(paper, "agent1_graph_survey", "paper", 1)
+            payload_path = str((state_dir / "payloads" / f"{tid}.json").resolve())
+            template = _payload_template("reaction_graph", paper, tid)
+            prompt = _prompt_graph_survey(paper, page_images, archived, tid, payload_path, template)
+            t = _create_task(conn, paper, tasks, state_dir, kind="agent1_graph_survey", label=None, round_id=1,
+                             prompt=prompt, image_paths=page_images,
+                             target={"doc_id": next((d.get("doc_id") for d in meta.get("documents") or [] if d.get("doc_type") == "main"), None),
+                                     "page": 1, "image_paths": page_images, "archived_labels": archived,
+                                     "scheme_ids": archived}, task_id=tid)
+            created.append(t["task_id"]); progressed = True
         has_nonterminal = any(u.get("status") not in TERMINAL_STATUSES for u in units)
         pending_table = any(f.get("kind") in {"scope_table", "table"} and f.get("read_status") == "pending" for f in (meta.get("families") or []))
         if not tp.get("committed") and text_paths and (has_nonterminal or pending_table) and not _task_exists(tasks, "agent3_text_prior"):
@@ -1801,11 +2077,15 @@ def _plan_tasks(conn: sqlite3.Connection, meta: dict[str, Any], units: list[dict
                         tid = _task_id(paper, "agent2_structure_plan", label, rnd)
                         payload_path = str((state_dir / "payloads" / f"{tid}.json").resolve())
                         template = _payload_template("agent2_structure_result", paper, tid, label, rnd)
+                        prompt_s = (_prompt_structure_p6(paper, u, images, tid, payload_path, template, rnd, units)
+                                    if engine == P6_ENGINE else _prompt_structure(paper, u, images, tid, payload_path, template, rnd))
                         t = _create_task(conn, paper, tasks, state_dir, kind="agent2_structure_plan", label=label, unit_uid=uid,
                                          doc_id=u.get("doc_id"), page=u.get("page"), round_id=rnd,
-                                         prompt=_prompt_structure(paper, u, images, tid, payload_path, template, rnd),
+                                         prompt=prompt_s,
                                          image_paths=images, target={"unit_uid": uid, "labels": list(u.get("aliases") or []),
-                                                                     "round_id": rnd, "crop_path": crop}, task_id=tid)
+                                                                     "round_id": rnd, "crop_path": crop,
+                                                                     "graph_id": u.get("graph_id"), "arrow_id": u.get("arrow_id"),
+                                                                     "provenance_hint": u.get("provenance_hint")}, task_id=tid)
                         created.append(t["task_id"]); progressed = True
             elif status == "awaiting_visual_review":
                 compare = _resolve_asset(u.get("compare_image"), workspace, state_dir)
@@ -1901,6 +2181,30 @@ def _compute_summary(meta: Mapping[str, Any], units: Sequence[Mapping[str, Any]]
         "structures_verified": sum(1 for u in units if u.get("structure_state") == "verified"),
         "reactants_present": sum(1 for u in units if u.get("reactant_smiles")),
     }
+    if meta.get("engine_version") == P6_ENGINE:
+        tier_counts = {t: 0 for t in p6_graph.TIERS}
+        topo_counts = {t: 0 for t in p6_graph.TOPOLOGIES}
+        for u in units:
+            tier_counts[str(u.get("provenance_tier") or p6_graph.TIER_UNRESOLVED)] = tier_counts.get(str(u.get("provenance_tier") or p6_graph.TIER_UNRESOLVED), 0) + 1
+            topo_counts[str(u.get("scheme_topology") or "unknown")] = topo_counts.get(str(u.get("scheme_topology") or "unknown"), 0) + 1
+        graphs = list(meta.get("reaction_graphs") or [])
+        graph_topo_counts = {t: 0 for t in p6_graph.TOPOLOGIES}
+        for g in graphs:
+            tt = str(g.get("topology") or "unknown")
+            graph_topo_counts[tt] = graph_topo_counts.get(tt, 0) + 1
+        counts.update({
+            "engine_version": P6_ENGINE,
+            "provenance_tiers": tier_counts,
+            "scheme_topologies": graph_topo_counts,
+            "unit_topologies": topo_counts,
+            "legacy_cache_units": sum(1 for u in units if p6_graph.is_legacy_cache_unit(u)),
+            "reaction_graphs_total": len(graphs),
+            "not_applicable_graphs": sum(1 for g in graphs if g.get("topology") == p6_graph.TOPOLOGY_NOT_APPLICABLE),
+            "deduplicated_graphs": sum(1 for g in graphs if g.get("deduplicated")),
+            "applicable_reaction_edges": sum(len(g.get("unit_uids") or []) for g in graphs if g.get("applicable") and not g.get("deduplicated")),
+            "m4_frozen": True,
+            "manual_review_unlocked": bool((meta.get("p6_gate") or {}).get("manual_review_unlocked")),
+        })
     return counts
 
 
@@ -1910,6 +2214,15 @@ def _compute_phase(meta: Mapping[str, Any], units: Sequence[Mapping[str, Any]], 
     open_tasks = [t for t in tasks if t.get("status") == "open"]
     open_non_audit = [t for t in open_tasks if t.get("kind") != "audit"]
     non_terminal = [u for u in units if u.get("status") not in TERMINAL_STATUSES]
+    if meta.get("engine_version") == P6_ENGINE:
+        audit_state = "committed" if audit.get("committed") else "pending" if units else "not_required"
+        if open_non_audit or non_terminal:
+            return "work", False, audit_state
+        if units and not audit.get("committed"):
+            return "work", False, "pending"
+        if not (meta.get("p6_gate") or {}).get("manual_review_unlocked"):
+            return "frozen_m4", False, audit_state
+        return "ready_for_human", True, audit_state
     if open_non_audit or non_terminal:
         return "work", False, ("committed" if audit.get("committed") else "pending" if units else "not_required")
     if units and not audit.get("committed"):
@@ -1947,6 +2260,9 @@ def _save_state_json(conn: sqlite3.Connection, paper: str, meta: dict[str, Any],
     conn.commit()
     state = {"schema": SCHEMA, "paper_id": paper, "generated_at": _utc_now(), "phase": phase,
              "ready_for_human": ready, "audit_status": audit_status,
+             "engine_version": meta.get("engine_version") or "p5",
+             "m4_frozen": bool(meta.get("engine_version") == P6_ENGINE and not (meta.get("p6_gate") or {}).get("manual_review_unlocked")),
+             "p6_gate": meta.get("p6_gate"),
              "limits": meta.get("limits") or DEFAULT_LIMITS,
              "no_legacy_structure_cache": bool(meta.get("no_legacy_structure_cache")),
              "counts": summary, "units": units,
@@ -1954,7 +2270,8 @@ def _save_state_json(conn: sqlite3.Connection, paper: str, meta: dict[str, Any],
              "tasks_total": len(tasks),
              "meta": {k: meta.get(k) for k in ("seed", "documents", "agent1_page_images", "si_index", "families",
                                                "text_prior", "abbreviations", "hrms_targets", "iupac_by_label",
-                                               "audit", "warnings", "audit_status", "phase")}}
+                                               "audit", "warnings", "audit_status", "phase", "engine_version",
+                                               "p6_policy", "p6_gate", "reaction_graphs", "p5_seed_archive")}}
     _write_json_atomic(state_dir / "state.json", state)
     return state
 
@@ -1968,7 +2285,9 @@ def _next_payload(conn: sqlite3.Connection, paper: str, meta: dict[str, Any], st
     units_by_uid = {u["unit_uid"]: u for u in units}
     public = [_task_public(t, units_by_uid.get(t.get("unit_uid") or "")) for t in open_tasks]
     batch_id = ("b-" + hashlib.sha256(",".join(t["task_id"] for t in open_tasks).encode("utf-8")).hexdigest()[:12]) if open_tasks else None
-    if ready and audit_status == "committed":
+    if meta.get("engine_version") == P6_ENGINE and phase == "frozen_m4":
+        next_hint = "M4 human review is FROZEN: run p6_acceptance and satisfy all hard gates (>90% structure accuracy, >=95% coverage, >=90% slots, <=5% blind false-pass with n>=20) before unlocking. Do not open loopback batch review or sign human_confirmed."
+    elif ready and audit_status == "committed":
         next_hint = "All units are terminal and audit is committed. Human confirmation may happen only in the loopback review workbench; do not auto-confirm or write production."
     elif ready and audit_status == "pending":
         next_hint = "All units are terminal: dispatch the audit subagent, commit its JSON, then hand off to the loopback human review workbench."
@@ -1978,6 +2297,9 @@ def _next_payload(conn: sqlite3.Connection, paper: str, meta: dict[str, Any], st
         next_hint = "Dispatch the listed DSH native subagents (image_paths where present), save JSON to each payload_path, commit each via chemex skill-commit, then call chemex skill-next again."
     return {"ok": True, "schema": SCHEMA, "command": "skill-next", "paper": paper, "phase": phase,
             "ready_for_human": ready, "audit_status": audit_status, "batch_id": batch_id,
+            "engine_version": meta.get("engine_version") or "p5",
+            "m4_frozen": bool(meta.get("engine_version") == P6_ENGINE and not (meta.get("p6_gate") or {}).get("manual_review_unlocked")),
+            "p6_gate": meta.get("p6_gate"),
             "tasks": public, "task_count": len(public), "progress": summary,
             "limits": meta.get("limits") or DEFAULT_LIMITS,
             "no_legacy_structure_cache": bool(meta.get("no_legacy_structure_cache")),
@@ -1998,7 +2320,7 @@ def _inspect_fresh_pdf(pdf: str | Path, si_pdf: str | Path | None, cache_dir: Pa
 
 def skill_init(paper: str, *, workspace: str | Path | None = None, state_root: str | Path | None = None,
                no_legacy_structure_cache: bool = False, force: bool = False,
-               inspect_result: Mapping[str, Any] | None = None) -> dict[str, Any]:
+               inspect_result: Mapping[str, Any] | None = None, p6: bool = False) -> dict[str, Any]:
     """Layer 0: locate PDFs, seed/resume the ledger, build thumbnails/text/SI indexes, plan first tasks."""
     paper = _validate_paper(paper)
     ws = _workspace_root(workspace)
@@ -2020,6 +2342,7 @@ def skill_init(paper: str, *, workspace: str | Path | None = None, state_root: s
                         "state_dir": str(pdir), "state_db": str(db_path), "created": False, "rebuilt": False,
                         "idempotent_hit": True, "phase": phase, "ready_for_human": ready, "audit_status": audit_status,
                         "no_legacy_structure_cache": bool(meta.get("no_legacy_structure_cache")),
+                        "engine_version": meta.get("engine_version") or "p5", "p6_gate": meta.get("p6_gate"), "m4_frozen": bool((meta.get("p6_gate") or {}).get("m4_frozen")),
                         "seed": {k: v for k, v in (meta.get("seed") or {}).items() if k in {"source", "p4_out", "warnings", "p2_ledger", "inspect", "refresh_policy"}},
                         "documents": [{"doc_id": d.get("doc_id"), "doc_type": d.get("doc_type"), "page_count": d.get("page_count"),
                                        "pdf_path": d.get("pdf_path")} for d in (meta.get("documents") or [])],
@@ -2124,6 +2447,29 @@ def skill_init(paper: str, *, workspace: str | Path | None = None, state_root: s
     meta["seed"]["warnings"] = list(seed_warnings)
     meta["seed"]["units"] = len(units)
     meta["seed"]["families"] = len(families)
+    if p6:
+        # P6 starts from a clean reaction graph.  P5 seed units are kept only as
+        # archival labels (the original P5 state directory is never modified).
+        meta["engine_version"] = P6_ENGINE
+        meta["p6_policy"] = {"m4_frozen": True, "allow_visual_only_drawn": True, "allow_anchor_inference": True,
+                             "require_bridge_canonical_match": True, "require_reactants": True,
+                             "thresholds": {"reaction_coverage": 0.95, "structure_accuracy": 0.90, "complete_slot_rate": 0.90, "false_pass_rate": 0.05, "min_blind_sample": 20},
+                             "reason": P6_M4_FROZEN_REASON}
+        meta["p5_seed_archive"] = {"units": len(units), "families": len(families),
+                                   "labels": [str(u.get("label")) for u in units if u.get("label")],
+                                   "note": "archived labels only; P5 state root is the immutable baseline; P6 clears seeded units to rebuild from reaction graph"}
+        meta["seed"]["p6_mode"] = True
+        meta["seed"]["p6_archived_units"] = len(units)
+        meta["seed"]["p6_archived_families"] = len(families)
+        units = []
+        families = []
+        meta["families"] = []
+        meta["text_prior"] = {"committed": False, "source": None, "abbreviations": {}, "iupac": [], "hrms": [], "warnings": []}
+        meta["audit"] = None
+        meta["p6_gate"] = {"status": "not_evaluated", "manual_review_unlocked": False, "m4_frozen": True,
+                           "evaluated_at": None, "reason": P6_M4_FROZEN_REASON}
+        meta["p6_graphs_committed"] = False
+        meta["reaction_graphs"] = []
     for u in units:
         u["page_image"] = _ensure_page_image(meta, pdir, u.get("doc_id"), u.get("page"), zoom=1.25)
     conn = _connect(db_path)
@@ -2148,6 +2494,8 @@ def skill_init(paper: str, *, workspace: str | Path | None = None, state_root: s
     return {"ok": True, "schema": SCHEMA, "command": "skill-init", "paper": paper,
             "state_dir": str(pdir), "state_db": str(db_path), "created": True, "rebuilt": bool(force),
             "idempotent_hit": False, "phase": phase, "ready_for_human": ready, "audit_status": audit_status,
+            "engine_version": meta.get("engine_version") or "p5", "p6_gate": meta.get("p6_gate"),
+            "m4_frozen": bool((meta.get("p6_gate") or {}).get("m4_frozen")),
             "no_legacy_structure_cache": bool(no_legacy_structure_cache),
             "seed": {k: v for k, v in (meta.get("seed") or {}).items()},
             "documents": [{"doc_id": d.get("doc_id"), "doc_type": d.get("doc_type"), "page_count": d.get("page_count"),
@@ -2713,8 +3061,382 @@ def _apply_structure_gap(unit: dict[str, Any], payload: Mapping[str, Any], rnd: 
             "no_structure_committed": True, "review_packet": "unit_gap"}
 
 
+def _p6_anchor_lookup(units: Sequence[Mapping[str, Any]], label: Any, current_uid: str) -> dict[str, Any] | None:
+    key = str(label or "").strip()
+    if not key:
+        return None
+    cands = [u for u in units if u.get("unit_uid") != current_uid
+             and (key == u.get("label") or key == u.get("product_label") or key in (u.get("aliases") or []) or key in (u.get("labels") or []))]
+    verified = [u for u in cands if u.get("structure_state") == "verified" and u.get("provenance_tier") == p6_graph.TIER_VERIFIED
+                and not p6_graph.is_legacy_cache_unit(u)]
+    return verified[0] if verified else (cands[0] if cands else None)
+def _p6_bridge_check(candidate: str, target: str) -> dict[str, Any]:
+    """Deterministic closed-loop check: full isomeric canonical match is required.
+
+    Delegates to the shared chemex.p6_tools.bridge_check when available so the
+    CLI and state machine agree on stereo-difference semantics; the compact
+    fallback below keeps the state machine usable on its own.
+    """
+    try:
+        from . import p6_tools as _p6_tools
+        res = _p6_tools.bridge_check(candidate, target)
+        if isinstance(res, dict):
+            out = dict(res)
+            out.setdefault("schema", "chemex.p6.bridge-check.v1")
+            return out
+    except Exception:
+        pass
+    from rdkit import Chem
+    try:
+        from rdkit.Chem import rdMolDescriptors
+    except Exception:
+        rdMolDescriptors = None
+    out: dict[str, Any] = {"schema": "chemex.p6.bridge-check.v1", "closed": False}
+    cm = Chem.MolFromSmiles(str(candidate or "")); tm = Chem.MolFromSmiles(str(target or ""))
+    if cm is None or tm is None:
+        out.update({"verdict": "INVALID", "canonical_match": False, "connectivity_match": False, "stereo_match": False,
+                    "error": "candidate or target SMILES is invalid"})
+        return out
+    cc = Chem.MolToSmiles(cm, isomericSmiles=True, canonical=True)
+    tc = Chem.MolToSmiles(tm, isomericSmiles=True, canonical=True)
+    cn = Chem.MolToSmiles(Chem.MolFromSmiles(Chem.MolToSmiles(cm, isomericSmiles=False)), isomericSmiles=False, canonical=True)
+    tn = Chem.MolToSmiles(Chem.MolFromSmiles(Chem.MolToSmiles(tm, isomericSmiles=False)), isomericSmiles=False, canonical=True)
+    canonical_match = cc == tc
+    connectivity_match = cn == tn
+    stereo_centers_c = len(Chem.FindMolChiralCenters(cm, includeUnassigned=True, useLegacyImplementation=False))
+    stereo_centers_t = len(Chem.FindMolChiralCenters(tm, includeUnassigned=True, useLegacyImplementation=False))
+    stereo_bonds_c = sum(1 for b in cm.GetBonds() if str(b.GetStereo()) not in {"STEREONONE", "STEREOANY"})
+    stereo_bonds_t = sum(1 for b in tm.GetBonds() if str(b.GetStereo()) not in {"STEREONONE", "STEREOANY"})
+    stereo_match = canonical_match if connectivity_match else False
+    verdict = "CLOSED" if canonical_match else ("STEREO_MISMATCH" if connectivity_match else "CONSTITUTION_MISMATCH")
+    out.update({
+        "closed": canonical_match, "verdict": verdict,
+        "canonical_match": canonical_match, "connectivity_match": connectivity_match, "stereo_match": stereo_match,
+        "candidate_canonical": cc, "target_canonical": tc,
+        "candidate_connectivity": cn, "target_connectivity": tn,
+        "candidate_formula": rdMolDescriptors.CalcMolFormula(cm) if rdMolDescriptors else None,
+        "target_formula": rdMolDescriptors.CalcMolFormula(tm) if rdMolDescriptors else None,
+        "stereo_differences": [] if stereo_match else [{
+            "kind": "stereochemistry_mismatch" if connectivity_match else "constitution_mismatch",
+            "candidate_chiral_centers": stereo_centers_c, "target_chiral_centers": stereo_centers_t,
+            "candidate_stereo_bonds": stereo_bonds_c, "target_stereo_bonds": stereo_bonds_t,
+            "hint": "canonical connectivity matches but isomeric SMILES differs; check R/S and E/Z assignments" if connectivity_match else "constitution differs before stereochemistry; check bond topology/substituents",
+        }],
+    })
+    return out
+
+
+def _p6_resolve_anchor_labels(units: Sequence[Mapping[str, Any]], labels: Sequence[Any], current_uid: str) -> tuple[list[dict[str, Any]], list[str]]:
+    resolved: list[dict[str, Any]] = []
+    problems: list[str] = []
+    seen: set[str] = set()
+    for lab in labels:
+        u = _p6_anchor_lookup(units, lab, current_uid)
+        if u is None:
+            problems.append(f"ANCHOR_NOT_FOUND:{lab}")
+            continue
+        if u.get("structure_state") != "verified" or u.get("provenance_tier") != p6_graph.TIER_VERIFIED or p6_graph.is_legacy_cache_unit(u):
+            problems.append(f"ANCHOR_NOT_VERIFIED_DRAWN:{lab}")
+            continue
+        if u["unit_uid"] in seen:
+            continue
+        seen.add(u["unit_uid"])
+        resolved.append({"label": u.get("label"), "unit_uid": u["unit_uid"], "product_label": u.get("product_label"),
+                         "smiles": u.get("product_smiles"), "tier": u.get("provenance_tier")})
+    return resolved, problems
+
+
+def _apply_structure_gap_p6(unit: dict[str, Any], payload: Mapping[str, Any], rnd: int) -> dict[str, Any]:
+    res = _apply_structure_gap(unit, payload, rnd)
+    unit["provenance_tier"] = p6_graph.TIER_UNRESOLVED
+    recheck_actions = {"NOT_A_REACTION", "RETROSYNTHETIC_CARTOON", "MULTI_STEP", "NEEDS_UNIT_SPLIT", "NEEDS_ARROW_LEVEL_SPLIT", "UNIT_SPLIT", "NEEDS_ARROW_SPLIT", "MULTI_PRODUCT", "NO_SINGLE_PRODUCT"}
+    if str(res.get("suggested_action") or "") in recheck_actions:
+        unit["gap_codes"] = sorted(set(list(unit.get("gap_codes") or []) + ["NEEDS_TOPOLOGY_RECHECK"]))
+    unit["derivation"] = dict(unit.get("derivation") or {})
+    unit["derivation"].update({"status": "gap", "gap_suggested_action": res.get("suggested_action"), "gap_codes": unit.get("gap_codes") or [], "at": _utc_now()})
+    return res
+
+
+def _handle_structure_result_p6(conn, meta, payload, task, units, state_dir, ws) -> tuple[dict[str, Any], list[str]]:
+    paper = meta["paper_id"]
+    warnings: list[str] = []
+    label = str(payload.get("label") or task.get("label") or "").strip()
+    unit = _find_unit(units, label) if label else None
+    if unit is None:
+        raise SkillError("UNKNOWN_LABEL", f"structure result label does not match any ledger unit: {label!r}")
+    if task.get("unit_uid") and task["unit_uid"] != unit["unit_uid"]:
+        raise SkillError("TASK_UNIT_MISMATCH", f"task {task['task_id']} targets unit {task.get('label')!r}, payload label is {label!r}")
+    if task.get("label") and task["label"] != unit.get("label"):
+        raise SkillError("TASK_UNIT_MISMATCH", f"task label {task.get('label')!r} != payload unit label {unit.get('label')!r}")
+    try:
+        rnd = int(payload.get("round_id", task.get("round_id")))
+    except (TypeError, ValueError):
+        raise SkillError("INVALID_PAYLOAD", "round_id must be an integer")
+    limits = meta.get("limits") or DEFAULT_LIMITS
+    if rnd > int(limits.get("max_macro_rounds", MAX_MACRO_ROUNDS)):
+        raise SkillError("ROUND_LIMIT_EXCEEDED", f"round_id {rnd} exceeds max_macro_rounds={limits.get('max_macro_rounds')}")
+    if rnd != int(task.get("round_id") or 1) or rnd != int(unit.get("round_id") or 1):
+        raise SkillError("ROUND_MISMATCH", f"payload round_id {rnd} != task/unit round_id {task.get('round_id')}/{unit.get('round_id')}; use the round_id from the current task")
+    if int(unit.get("repair_count") or 0) > int(limits.get("max_repair", MAX_REPAIR)):
+        raise SkillError("REPAIR_LIMIT_EXCEEDED", f"unit {unit.get('label')} repair_count exceeds max_repair={limits.get('max_repair')}")
+    if unit.get("status") in TERMINAL_STATUSES:
+        raise SkillError("UNIT_TERMINAL", f"unit {unit.get('label')} is already {unit.get('status')}; no further structure commits")
+    if unit.get("status") not in {"pending", "repair_pending", "awaiting_visual_review"}:
+        raise SkillError("UNIT_NOT_PENDING_STRUCTURE", f"unit {unit.get('label')} status {unit.get('status')!r} does not accept a structure result")
+
+    suggestion = str(payload.get("suggested_action") or payload.get("action") or "").strip().upper()
+    gap_codes = [str(x).strip() for x in (payload.get("gap_codes") or []) if str(x).strip()]
+    no_product = not str(payload.get("product_smiles", payload.get("smiles")) or "").strip()
+    if no_product and (suggestion in GAP_ACTIONS or bool(gap_codes) or str(payload.get("status") or "").lower() in {"needs_review", "gap"}):
+        gap_result = _apply_structure_gap_p6(unit, payload, rnd)
+        return gap_result, []
+
+    product_raw = payload.get("product_smiles", payload.get("smiles"))
+    if not isinstance(product_raw, str) or not product_raw.strip():
+        raise SkillError("PRODUCT_SMILES_REQUIRED", "product_smiles is required (canonical_smiles returned by verify-chem)")
+    react_raw = payload.get("reactant_smiles", payload.get("reactants"))
+    react_list = _normalise_reactants(react_raw)
+    if not react_list:
+        raise SkillError("REACTANT_SMILES_REQUIRED",
+                         "reactant_smiles is required and non-empty: list every reactant (shared + per-row substrate) as tool-verified SMILES",
+                         {"label": unit.get("label")})
+    abbrev_specs = _abbrev_specs(payload.get("abbrev", payload.get("abbreviations")))
+    ev_raw = payload.get("evidence_refs")
+    ev = _normalise_evidence_checked(ev_raw, require_quote=True) if ev_raw not in (None, "", []) else list(unit.get("evidence") or [])
+    if not ev:
+        raise SkillError("EVIDENCE_REQUIRED", "at least one evidence_ref with doc_id, positive page and quote is required")
+    try:
+        product_ver = _verify_chem(product_raw, abbrev_specs)
+    except SkillError as exc:
+        raise SkillError(exc.code if exc.code in {"INVALID_SMILES", "UNKNOWN_ABBREV", "AMBIGUOUS_ABBREV", "BAD_ABBREV", "SANITIZE_FAILED", "UNSUPPORTED_DUMMY"} else "INVALID_SMILES",
+                         f"product_smiles rejected by verify-chem: {exc.message}", {"label": unit.get("label"), "product_smiles": product_raw, **exc.detail})
+    if not product_ver.get("valid") or product_ver.get("has_dummy") or not product_ver.get("canonical_smiles"):
+        raise SkillError("INVALID_SMILES", "product_smiles is invalid or still contains dummy atoms after abbreviation expansion", {"label": unit.get("label")})
+    canonical = str(product_ver["canonical_smiles"])
+    canonical_reactants: list[str] = []
+    for r in react_list:
+        try:
+            rv = _verify_chem(r, abbrev_specs)
+        except SkillError as exc:
+            raise SkillError("INVALID_SMILES", f"reactant_smiles rejected by verify-chem: {exc.message}", {"reactant": r, "label": unit.get("label")})
+        if not rv.get("valid") or rv.get("has_dummy") or not rv.get("canonical_smiles"):
+            raise SkillError("INVALID_SMILES", f"reactant_smiles is invalid or still has dummy atoms: {r!r}", {"reactant": r, "label": unit.get("label")})
+        cl = str(rv["canonical_smiles"])
+        if cl not in canonical_reactants:
+            canonical_reactants.append(cl)
+    atom_balance: dict[str, Any] = {}
+    try:
+        diff = _verify_chem(canonical, [], canonical_reactants)
+        atom_balance = {"atom_diff": diff.get("atom_diff"), "atoms_balanced": diff.get("atoms_balanced")}
+    except SkillError:
+        atom_balance = {}
+
+    tier_raw = payload.get("provenance_tier", payload.get("structure_tier"))
+    if tier_raw in (None, ""):
+        tier_raw = unit.get("provenance_hint") or (p6_graph.TIER_VERIFIED if unit.get("drawn_product", True) else p6_graph.TIER_SINGLE)
+        warnings.append(f"PROVENANCE_TIER_DEFAULTED:{tier_raw}")
+    try:
+        tier = p6_graph.normalize_tier(tier_raw)
+    except p6_graph.GraphValidationError as exc:
+        raise SkillError(exc.code, exc.message, exc.detail)
+    if tier == p6_graph.TIER_UNRESOLVED:
+        raise SkillError("TIER_CONFLICT", "a structure payload with a product cannot be committed as UNRESOLVED_GAP; omit product_smiles and use suggested_action for a gap")
+    deriv_in = payload.get("derivation") if isinstance(payload.get("derivation"), Mapping) else {}
+    derivation = dict(unit.get("derivation") or {})
+    derivation.update(dict(deriv_in))
+    derivation.update({"tier": tier, "method": str(derivation.get("method") or ("drawn_visual_hrms" if tier == p6_graph.TIER_VERIFIED else "anchor_derivation")), "at": _utc_now()})
+    anchor_labels = derivation.get("anchor_labels") or payload.get("anchor_labels") or []
+    if isinstance(anchor_labels, (str, bytes)):
+        anchor_labels = [anchor_labels]
+    anchor_labels = [str(x).strip() for x in anchor_labels if str(x).strip()]
+    anchors, anchor_problems = _p6_resolve_anchor_labels(units, anchor_labels, unit["unit_uid"])
+    bridge_result: dict[str, Any] = {}
+    compare_raw = payload.get("compare_image")
+    compare = _resolve_asset(compare_raw, ws, state_dir)
+    if compare_raw not in (None, "") and compare is None:
+        raise SkillError("COMPARE_IMAGE_NOT_FOUND", f"compare_image not found: {compare_raw}")
+    inline_review = payload.get("visual_review") if isinstance(payload.get("visual_review"), Mapping) else None
+
+    if tier == p6_graph.TIER_VERIFIED:
+        if unit.get("drawn_product") is False:
+            raise SkillError("TIER_REQUIRES_DRAWN_PRODUCT", "VERIFIED_DRAWN requires the product node to be drawn in the original scheme; use INFERRED_* for undrawn nodes")
+        if not compare:
+            raise SkillError("COMPARE_IMAGE_REQUIRED", "VERIFIED_DRAWN requires a Ketcher side-by-side compare_image (render-mol --renderer ketcher --compare-crop <crop>)")
+    elif tier == p6_graph.TIER_BRIDGED:
+        if len(anchors) < 2:
+            raise SkillError("BRIDGE_ANCHORS_REQUIRED", "INFERRED_BRIDGED requires >=2 distinct VERIFIED_DRAWN anchor labels resolving in this paper",
+                             {"anchor_labels": anchor_labels, "anchor_problems": anchor_problems, "resolved": anchors})
+        terminal = derivation.get("bridge_terminal_smiles") or payload.get("bridge_terminal_smiles")
+        target_smiles = derivation.get("bridge_target_smiles") or payload.get("bridge_target_smiles")
+        target_label = derivation.get("bridge_target_label")
+        closure_ok = False
+        closure_kind = None
+        if terminal and target_smiles:
+            bridge_result = _p6_bridge_check(str(terminal), str(target_smiles)); closure_kind = "terminal_vs_target"
+            closure_ok = bool(bridge_result.get("closed"))
+        if not closure_ok:
+            if target_smiles:
+                bridge_result = _p6_bridge_check(canonical, str(target_smiles)); closure_kind = "candidate_vs_target_smiles"
+                closure_ok = bool(bridge_result.get("closed"))
+            elif target_label:
+                tu = _p6_anchor_lookup(units, target_label, unit["unit_uid"])
+                if tu is None or tu.get("structure_state") != "verified" or tu.get("provenance_tier") != p6_graph.TIER_VERIFIED:
+                    raise SkillError("BRIDGE_TARGET_NOT_VERIFIED", f"bridge_target_label {target_label!r} is not a VERIFIED_DRAWN anchor unit")
+                target_smiles = tu.get("product_smiles")
+                bridge_result = _p6_bridge_check(canonical, str(target_smiles)); closure_kind = "candidate_vs_target_label"
+                closure_ok = bool(bridge_result.get("closed"))
+            else:
+                raise SkillError("BRIDGE_TARGET_REQUIRED", "INFERRED_BRIDGED requires bridge_target_smiles or bridge_target_label, or bridge_terminal_smiles + bridge_target_smiles")
+        if not closure_ok:
+            raise SkillError("BRIDGE_NOT_CLOSED", f"bridge-check failed ({bridge_result.get('verdict') or 'NOT_CLOSED'}): predicted structure does not match target anchor with full stereochemistry",
+                             {"bridge_check": bridge_result, "closure_kind": closure_kind})
+        bridge_result["closure_kind"] = closure_kind
+        derivation["bridge_check"] = bridge_result
+        derivation["bridge_target_smiles"] = target_smiles
+    elif tier == p6_graph.TIER_SINGLE:
+        if len(anchors) < 1:
+            raise SkillError("ANCHOR_REQUIRED", "INFERRED_SINGLE requires >=1 VERIFIED_DRAWN anchor label resolving in this paper",
+                             {"anchor_labels": anchor_labels, "anchor_problems": anchor_problems})
+        if not str(derivation.get("rationale") or payload.get("rationale") or "").strip():
+            raise SkillError("DERIVATION_RATIONALE_REQUIRED", "INFERRED_SINGLE requires derivation.rationale (chemical logic) for later sampling")
+    derivation["anchor_labels"] = anchor_labels
+    derivation["anchors"] = anchors
+    derivation["anchor_problems"] = anchor_problems
+    derivation["atom_balance"] = atom_balance
+    if derivation.get("steps") in (None, "", []):
+        derivation["steps"] = [{"step_index": int(unit.get("step_index") or 1), "conditions": unit.get("conditions") or {}}]
+    if not str(derivation.get("rationale") or "").strip():
+        derivation["rationale"] = str(payload.get("notes") or payload.get("rationale") or "")
+    now = _utc_now()
+    route = str(payload.get("route_used") or payload.get("route") or payload.get("structure_source") or "").strip().lower()
+    if "opsin" in route:
+        struct_source = "opsin+verify-chem"
+    elif "anchor" in route or "bridge" in route or "infer" in route:
+        struct_source = route if "+verify-chem" in route else route + "+verify-chem"
+    elif "template" in route:
+        struct_source = "template-graft+verify-chem"
+    elif "ocsr" in route:
+        struct_source = "ocsr+verify-chem"
+    elif route:
+        struct_source = route if "+verify-chem" in route else route + "+verify-chem"
+    else:
+        struct_source = "p6-native+verify-chem"
+    unit["product_smiles"] = canonical
+    unit["reactant_smiles"] = canonical_reactants
+    unit["reactant_source"] = str(payload.get("reactant_source") or "dsh-subagent+verify-chem")
+    unit["formula"] = product_ver.get("formula")
+    unit["exact_mass"] = product_ver.get("exact_mass")
+    unit["structure_state"] = "verified"
+    unit["route_used"] = route or None
+    unit["structure_source"] = struct_source
+    unit["compare_image"] = compare
+    unit["refresh_required"] = False
+    unit["legacy_cache"] = False
+    unit["provenance_tier"] = tier
+    unit["derivation"] = derivation
+    unit["bridge_check"] = bridge_result
+    unit["anchor_labels"] = anchor_labels
+    unit["structure_origin"] = "p6_fresh"
+    unit["verification"] = {"verify_chem": {"valid": True, "canonical_smiles": canonical, "formula": product_ver.get("formula")},
+                            "atom_balance": atom_balance,
+                            "anchor_resolution": {"resolved": anchors, "problems": anchor_problems}}
+    for e in ev:
+        if not any(x.get("doc_id") == e["doc_id"] and x.get("page") == e["page"] and _norm_quote(x.get("quote")) == _norm_quote(e.get("quote")) for x in unit.get("evidence") or []):
+            unit.setdefault("evidence", []).append(e)
+    hrms_outcome = _check_unit_hrms(unit, meta)
+    if hrms_outcome is None:
+        unit["hrms_state"] = "missing"; unit["hrms_status"] = None
+    hyp = {"hypothesis_id": "hyp-" + _sha_text(f"{unit['unit_uid']}|{canonical}|{rnd}|{now}")[:16],
+           "smiles": canonical, "candidate_smiles": canonical, "reactant_smiles": list(canonical_reactants), "role": "product",
+           "origin": f"p6_{route or 'subagent'}_verify_chem", "round_id": rnd, "provenance_tier": tier,
+           "repair_count": int(unit.get("repair_count") or 0), "structure_source": struct_source, "route_used": route or None,
+           "formula": product_ver.get("formula"), "exact_mass": product_ver.get("exact_mass"),
+           "hrms_status": unit.get("hrms_status"), "hrms_result": dict(unit.get("hrms_result") or {}),
+           "compare_image": compare, "evidence_refs": ev, "atom_balance": atom_balance,
+           "derivation": derivation, "created_at": now}
+    inline_failed = False; inline_suggestion = "NONE"; inline_hint = None
+    if inline_review is not None:
+        verdict = str(inline_review.get("verdict") or "").strip().upper()
+        if verdict in PASS_VERDICTS:
+            unit["visual_state"] = "verified"
+            unit["visual_review"] = {"verdict": "MATCH", "issues": list(inline_review.get("issues") or []),
+                                     "notes": inline_review.get("notes"), "source": "inline_structure_result", "round_id": rnd}
+        elif verdict in FAIL_VERDICTS:
+            inline_failed = True
+            unit["visual_state"] = "conflict"
+            unit["visual_review"] = {"verdict": "MISMATCH", "issues": list(inline_review.get("issues") or []),
+                                     "notes": inline_review.get("notes"), "source": "inline_structure_result", "round_id": rnd}
+            inline_suggestion = str(inline_review.get("suggested_action") or "REPAIR_STRUCTURE").upper()
+            inline_hint = inline_review.get("recrop_bbox_pdf_points") or inline_review.get("bbox")
+        else:
+            raise SkillError("INVALID_VERDICT", f"inline visual_review verdict must be MATCH or MISMATCH, got {verdict!r}")
+    if inline_failed:
+        hyp["status"] = "needs_review"; hyp["review_reason"] = "VISUAL_MISMATCH"
+        unit["hypotheses"].append(hyp)
+        unit["repair_history"].append({"round_id": rnd, "repair_count": int(unit.get("repair_count") or 0),
+                                       "reason": "INLINE_VISUAL_MISMATCH", "issues": list((unit.get("visual_review") or {}).get("issues") or []),
+                                       "candidate_smiles": canonical, "compare_image": compare,
+                                       "hrms_status": unit.get("hrms_status"), "suggested_action": inline_suggestion, "at": now})
+        _register_failure(unit, meta, "VISUAL_MISMATCH", suggested_action=inline_suggestion, recrop_hint=inline_hint)
+        return {"label": unit.get("label"), "canonical_smiles": canonical, "provenance_tier": tier,
+                "compare_image": compare, "visual_verdict": "MISMATCH", "status": unit.get("status"),
+                "repair_count": unit.get("repair_count"), "round_id": unit.get("round_id"), "warnings": warnings}, warnings
+    if hrms_outcome == "mismatch":
+        hyp["status"] = "needs_review"; hyp["review_reason"] = "HRMS_MISMATCH"
+        unit["hypotheses"].append(hyp)
+        unit["hrms_state"] = "conflict"
+        unit["visual_state"] = "missing" if tier == p6_graph.TIER_VERIFIED else "not_applicable"
+        _register_failure(unit, meta, "HRMS_MISMATCH", suggested_action="REPAIR_STRUCTURE")
+        warnings.append("HRMS_MISMATCH_RETAINED")
+        return {"label": unit.get("label"), "canonical_smiles": canonical, "provenance_tier": tier,
+                "hrms_status": unit.get("hrms_status"), "hrms_result": unit.get("hrms_result"),
+                "hrms_formula_delta": (unit.get("hrms_result") or {}).get("formula_delta"),
+                "compare_image": compare, "status": unit.get("status"), "repair_count": unit.get("repair_count"),
+                "round_id": unit.get("round_id"), "stop_reason": unit.get("stop_reason"), "warnings": warnings}, warnings
+    hyp["status"] = "verified" if hrms_outcome == "match" else "structure_verified"
+    unit["hypotheses"].append(hyp)
+    if tier == p6_graph.TIER_VERIFIED:
+        if inline_review is not None and unit.get("visual_state") == "verified":
+            _finalize_unit(unit, meta)
+        else:
+            unit["visual_state"] = "missing"; unit["visual_review"] = {}
+            unit["status"] = "awaiting_visual_review"; unit["stop_reason"] = "awaiting_visual_review"
+            unit["pending_action"] = None; unit["review_packet"] = None
+    elif tier == p6_graph.TIER_BRIDGED:
+        unit["visual_state"] = "not_applicable"
+        unit["visual_review"] = {"verdict": "NOT_APPLICABLE", "reason": "undrawn structure closed by deterministic bridge-check",
+                                 "bridge_check": bridge_result, "source": "p6_bridge"}
+        _finalize_unit(unit, meta)
+    else:
+        unit["visual_state"] = "not_applicable"
+        unit["visual_review"] = {"verdict": "NOT_APPLICABLE", "reason": "single-anchor inference pending blind sampling"}
+        unit["status"] = "needs_review"; unit["stop_reason"] = "INFERRED_SINGLE_PENDING_SAMPLING"
+        unit["pending_action"] = None; unit["refresh_required"] = False
+        unit["review_packet"] = {
+            "schema": "chemex.p6-inferred-single.v1", "kind": "inferred_single",
+            "label": unit.get("label"), "status": "needs_review", "reason": "INFERRED_SINGLE_PENDING_SAMPLING",
+            "provenance_tier": tier, "candidate_smiles": canonical, "reactant_smiles": list(canonical_reactants),
+            "derivation": derivation, "bridge_check": {}, "anchor_labels": anchor_labels,
+            "formula": unit.get("formula"), "hrms_status": unit.get("hrms_status"), "hrms_result": dict(unit.get("hrms_result") or {}),
+            "compare_image": compare, "crop_path": unit.get("crop_path"), "page": unit.get("page"), "doc_id": unit.get("doc_id"),
+            "evidence_refs": ev, "can_be_auto_accepted": False,
+            "questions": ["Single-anchor inferred structure: confirm against the route/SI or reject before any downstream use.",
+                          "Marked yellow and excluded from the P6 90% accuracy numerator."],
+            "at": now,
+        }
+    warnings_out = list(warnings)
+    return {"label": unit.get("label"), "canonical_smiles": canonical, "product_smiles": canonical,
+            "reactant_smiles": canonical_reactants, "formula": product_ver.get("formula"),
+            "provenance_tier": tier, "derivation": derivation, "bridge_check": bridge_result,
+            "hrms_status": unit.get("hrms_status"), "hrms_result": unit.get("hrms_result"),
+            "compare_image": compare, "status": unit.get("status"), "repair_count": unit.get("repair_count"),
+            "round_id": unit.get("round_id"), "warnings": warnings_out}, warnings_out
+
+
 # ---- agent2_structure_result ----
 def _handle_structure_result(conn, meta, payload, task, units, state_dir, ws) -> tuple[dict[str, Any], list[str]]:
+    if meta.get("engine_version") == P6_ENGINE:
+        return _handle_structure_result_p6(conn, meta, payload, task, units, state_dir, ws)
     paper = meta["paper_id"]
     warnings: list[str] = []
     label = str(payload.get("label") or task.get("label") or "").strip()
@@ -3032,6 +3754,215 @@ def _handle_recrop_result(conn, meta, payload, task, units, state_dir, ws) -> tu
     return result, warnings
 
 
+# ---- P6: reaction graph survey ----
+# ---- P6: reaction graph survey ----
+def _p6_evidence_with_defaults(raw: Any, doc_id: str | None, page: int | None, fallback_quote: str | None = None) -> list[dict[str, Any]]:
+    out: list[dict[str, Any]] = []
+    for item in raw if isinstance(raw, (list, tuple)) else []:
+        if not isinstance(item, Mapping):
+            continue
+        e = dict(item)
+        if not str(e.get("doc_id") or "").strip() and doc_id:
+            e["doc_id"] = doc_id
+        if (e.get("page") in (None, "")) and page is not None:
+            e["page"] = int(page)
+        if not str(e.get("quote") or "").strip() and fallback_quote:
+            e["quote"] = fallback_quote
+        out.append(e)
+    return out
+
+
+def _p6_pick_unit_label(graph: Mapping[str, Any], edge: Mapping[str, Any], units: Sequence[Mapping[str, Any]], used: set[str]) -> str:
+    """Stable unit label: reuse the P5 label for a single-edge graph, else graph.arrow."""
+    gid = str(graph.get("graph_id") or "graph")
+    hint = str(edge.get("unit_label_hint") or "").strip()
+    if not hint:
+        p5 = list(edge.get("existing_p5_labels") or []) or list(graph.get("existing_p5_labels") or [])
+        if len(graph.get("edges") or []) == 1 and p5:
+            hint = str(p5[0])
+        elif len(graph.get("edges") or []) == 1 and len(edge.get("product_labels") or []) == 1:
+            hint = str(edge["product_labels"][0])
+        elif len(graph.get("edges") or []) == 1:
+            hint = gid
+        else:
+            hint = f"{gid}.{edge.get('arrow_id')}"
+    hint = _slug(hint, 64) or _slug(gid, 48) or "unit"
+    cand = hint
+    n = 2
+    while cand in used or _find_unit(units, cand) is not None or _find_unit(units, gid) is not None and cand == gid:
+        cand = f"{hint}-{n}"
+        n += 1
+    return cand
+
+
+def _handle_reaction_graph(conn, meta, payload, task, units, state_dir, ws) -> tuple[dict[str, Any], list[str]]:
+    """Ingest an Agent-1 reaction graph survey: topology first, then one unit per arrow.
+
+    * not_applicable graphs are recorded and excluded from reaction counts/gaps.
+    * each applicable edge becomes exactly one reaction unit (arrow_id / step_index).
+    * no SMILES are invented here; structure tasks do the chemistry later.
+    """
+    paper = meta["paper_id"]
+    warnings: list[str] = []
+    target = task.get("target") or {}
+    graphs_raw = payload.get("graphs")
+    if not isinstance(graphs_raw, list) or not graphs_raw:
+        raise SkillError("GRAPHS_REQUIRED", "reaction_graph payload requires a non-empty 'graphs' list")
+    # default doc/page/image hints from task
+    default_doc = payload.get("doc_id") or target.get("doc_id")
+    default_page = payload.get("page") if payload.get("page") is not None else target.get("page")
+    default_images = list(target.get("image_paths") or task.get("image_paths") or [])
+    prepared = []
+    for i, raw in enumerate(graphs_raw):
+        if isinstance(raw, Mapping):
+            g = dict(raw)
+            if not g.get("doc_id") and default_doc:
+                g["doc_id"] = default_doc
+            if g.get("page") is None and default_page is not None:
+                g["page"] = default_page
+            if not g.get("image_paths"):
+                g["image_paths"] = default_images
+            prepared.append(g)
+        else:
+            prepared.append(raw)
+    try:
+        graphs = p6_graph.normalize_graph_batch({"graphs": prepared}, paper, default_doc_id=default_doc,
+                                                 default_page=int(default_page) if default_page is not None else None,
+                                                 default_image_paths=default_images)
+    except p6_graph.GraphValidationError as exc:
+        raise SkillError(exc.code, exc.message, exc.detail) from exc
+    existing = {g["graph_id"] for g in _load_graphs(conn, paper)}
+    for g in graphs:
+        if g["graph_id"] in existing:
+            raise SkillError("GRAPH_ALREADY_EXISTS", f"reaction graph {g['graph_id']!r} already exists for {paper}; rebuild with --force for a new survey")
+    payload_ev_default = _p6_evidence_with_defaults(payload.get("evidence_refs"), default_doc, default_page)
+    task_quote = str(target.get("caption") or target.get("scheme_caption") or "").strip() or None
+    created_labels: list[str] = []
+    all_graph_summaries: list[dict[str, Any]] = []
+    for g in graphs:
+        gid = g["graph_id"]
+        doc_id = g.get("doc_id") or default_doc
+        page = g.get("page") or default_page
+        caption = g.get("caption") or task_quote or f"{gid} ({g.get('topology')})"
+        g_ev_raw = _p6_evidence_with_defaults(g.get("evidence_refs"), doc_id, page, caption)
+        if not g_ev_raw:
+            g_ev_raw = _p6_evidence_with_defaults(payload_ev_default, doc_id, page, caption)
+        try:
+            g_ev = _normalise_evidence_checked(g_ev_raw, require_quote=True)
+        except SkillError as exc:
+            raise SkillError("GRAPH_EVIDENCE_REQUIRED", f"graph {gid!r}: " + exc.message, {"graph_id": gid})
+        g["evidence_refs"] = g_ev
+        g["caption"] = caption
+        g["doc_id"] = doc_id
+        g["page"] = int(page) if page is not None else None
+        g["unit_uids"] = []
+        g["unit_labels"] = []
+        if g["topology"] == p6_graph.TOPOLOGY_NOT_APPLICABLE:
+            if not str(g.get("reason") or "").strip():
+                raise SkillError("NOT_APPLICABLE_REASON_REQUIRED", f"graph {gid!r} not_applicable requires reason")
+            g["excluded_from_gaps"] = True
+            _save_graph(conn, paper, g)
+            all_graph_summaries.append(p6_graph.graph_summary(g))
+            continue
+        if g.get("deduplicated"):
+            # A general scope arrow (e.g. Scheme 3) may duplicate a row-by-row
+            # table (Table 1).  Keep the graph for provenance but do not create
+            # duplicate units / double-count coverage.
+            g["excluded_from_gaps"] = True
+            g["deduplicated_edges"] = len(g.get("edges") or [])
+            _save_graph(conn, paper, g)
+            all_graph_summaries.append(p6_graph.graph_summary(g))
+            continue
+        for edge in g["edges"]:
+            edge_ev_raw = _p6_evidence_with_defaults(edge.get("evidence_refs"), doc_id, g.get("page"), caption)
+            if not edge_ev_raw:
+                edge_ev_raw = list(g_ev_raw)
+            try:
+                edge_ev = _normalise_evidence_checked(edge_ev_raw, require_quote=True)
+            except SkillError as exc:
+                raise SkillError("GRAPH_EDGE_EVIDENCE_REQUIRED", f"graph {gid!r} edge {edge.get('arrow_id')!r}: " + exc.message,
+                                 {"graph_id": gid, "arrow_id": edge.get("arrow_id")})
+            # merge graph + edge evidence on the unit
+            unit_ev: list[dict[str, Any]] = []
+            seen_ev = set()
+            for e in list(g_ev) + list(edge_ev):
+                k = (e.get("doc_id"), e.get("page"), _norm_quote(e.get("quote")))
+                if k not in seen_ev:
+                    seen_ev.add(k); unit_ev.append(e)
+            used = set(created_labels)
+            label = _p6_pick_unit_label(g, edge, units, used)
+            created_labels.append(label)
+            product_labels = list(edge.get("product_labels") or [])
+            product_labels = [x for x in product_labels if x]
+            reactant_labels = list(edge.get("reactant_labels") or [])
+            unit = _new_unit(
+                unit_uid=_unit_uid(paper, _family_id(paper, gid), label), label=label,
+                labels=[label] + product_labels, family_id=_family_id(paper, gid),
+                doc_id=doc_id, page=int(g["page"]) if g.get("page") is not None else None,
+                kind="reaction_edge", status="pending",
+                provenance={"source": "p6_reaction_graph", "graph_id": gid, "arrow_id": edge.get("arrow_id"),
+                            "topology": g["topology"], "fresh": True},
+            )
+            alias_set = set([label] + product_labels + list(edge.get("existing_p5_labels") or []))
+            if len(g.get("edges") or []) == 1:
+                alias_set.update(g.get("existing_p5_labels") or [])
+            unit["aliases"] = sorted(a for a in alias_set if a)
+            unit["labels"] = [label] + product_labels
+            unit["scheme_id"] = gid
+            unit["graph_id"] = gid
+            unit["scheme_topology"] = g["topology"]
+            unit["arrow_id"] = edge.get("arrow_id")
+            unit["step_index"] = int(edge.get("step_index") or 1)
+            unit["route_id"] = f"{gid}:{edge.get('arrow_id')}"
+            unit["product_node_ids"] = list(edge.get("to_node_ids") or [])
+            unit["reactant_node_ids"] = list(edge.get("from_node_ids") or [])
+            unit["via_node_ids"] = list(edge.get("via_node_ids") or [])
+            unit["product_label"] = product_labels[0] if product_labels else None
+            unit["reactant_labels"] = reactant_labels
+            unit["drawn_product"] = all(bool((g.get("nodes_by_id") or {}).get(t, {}).get("drawn", True)) for t in unit["product_node_ids"]) if unit["product_node_ids"] else True
+            unit["provenance_hint"] = edge.get("provenance_hint") or (p6_graph.TIER_VERIFIED if unit["drawn_product"] else p6_graph.TIER_SINGLE)
+            unit["provenance_tier"] = p6_graph.TIER_UNRESOLVED
+            unit["legacy_cache"] = False
+            unit["conditions"] = dict(edge.get("conditions") or {})
+            unit["yield_raw"] = edge.get("yield_raw")
+            unit["yield_percent"] = edge.get("yield_percent")
+            unit["row_text"] = edge.get("notes") or None
+            unit["notes"] = edge.get("notes") or edge.get("provenance_tier_requested")
+            unit["evidence"] = unit_ev
+            node_hints = []
+            for nid in unit["reactant_node_ids"] + unit["product_node_ids"] + list(unit["via_node_ids"] or []):
+                n = (g.get("nodes_by_id") or {}).get(nid) or {}
+                if n.get("anchor_hint"):
+                    node_hints.append({"node_id": nid, "label": n.get("label"), "anchor_hint": n.get("anchor_hint")})
+            unit["anchor_labels"] = [nid for nid in unit["reactant_node_ids"] + unit["product_node_ids"] if bool(((g.get("nodes_by_id") or {}).get(nid) or {}).get("is_anchor"))]
+            unit["anchor_hints"] = node_hints
+            unit["derivation"] = {"topology": g["topology"], "arrow_id": edge.get("arrow_id"),
+                                  "step_index": unit["step_index"], "conditions": dict(unit["conditions"]),
+                                  "hint": unit["provenance_hint"],
+                                  "skipped_steps": edge.get("skipped_steps") or 0,
+                                  "via_node_ids": list(unit["via_node_ids"] or []),
+                                  "anchor_hints": node_hints, "status": "not_started"}
+            unit["page_image"] = _ensure_page_image(meta, state_dir, doc_id, int(g["page"]) if g.get("page") is not None else None, zoom=1.25)
+            units.append(unit)
+            edge["unit_uid"] = unit["unit_uid"]
+            edge["unit_label"] = label
+            g["unit_uids"].append(unit["unit_uid"])
+            g["unit_labels"].append(label)
+        _save_graph(conn, paper, g)
+        all_graph_summaries.append(p6_graph.graph_summary(g))
+    meta["reaction_graphs"] = all_graph_summaries
+    meta["p6_graphs_committed"] = True
+    counts = {"graphs": len(graphs), "applicable_graphs": sum(1 for g in graphs if g.get("applicable")),
+              "not_applicable_graphs": sum(1 for g in graphs if not g.get("applicable")),
+              "edges": sum(len(g.get("edges") or []) for g in graphs),
+              "units_created": len(created_labels), "excluded_graphs": sorted(g["graph_id"] for g in graphs if not g.get("applicable")),
+              "deduplicated_graphs": sorted(g["graph_id"] for g in graphs if g.get("deduplicated")),
+              "topologies": {t: sum(1 for g in graphs if g["topology"] == t) for t in p6_graph.TOPOLOGIES}}
+    result = {"graphs": counts, "units_created": created_labels, "warnings": warnings}
+    return result, warnings
+
+
+
 # ---- audit ----
 def _handle_audit(conn, meta, payload, task, units, state_dir, ws) -> tuple[dict[str, Any], list[str]]:
     warnings: list[str] = []
@@ -3080,6 +4011,7 @@ HANDLERS = {
     "agent2_visual_review": _handle_visual_review,
     "recrop_result": _handle_recrop_result,
     "audit": _handle_audit,
+    "reaction_graph": _handle_reaction_graph,
 }
 
 

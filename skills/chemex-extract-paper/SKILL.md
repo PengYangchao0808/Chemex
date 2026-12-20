@@ -1,9 +1,45 @@
 ---
 name: chemex-extract-paper
-description: ChemEx V2 P5 主控 Skill（DSH 原生两层编排）——DSH 主控用 chemex skill-init/skill-next 取确定性任务批次，派发原生多模态/文本子 agent 读图读文，再用 skill-commit 提交结构化结果；ChemEx Python 只做确定性预处理、化学工具、账本状态机与审核视图。所有结构必须来自 OPSIN/OCSR/verify-chem，绝不手写 SMILES；硬限制单分子 max_repair=2、整篇 max_macro_rounds=3；required reactant_smiles；人工确认只在本机 loopback 工作台，绝不写生产库。
+description: ChemEx V2 P6 主控 Skill（Reaction Graph + 锚点传播 + 四级结构溯源；P5 基线保留）——DSH 主控用 chemex skill-init --p6/skill-next 取确定性任务批次，派发原生多模态/文本子 agent 读图读文，再用 skill-commit 提交结构化 payload；支持 scheme_topology 动态拆图、VERIFIED_DRAWN/INFERRED_BRIDGED/INFERRED_SINGLE/UNRESOLVED_GAP、bridge-check/formula-delta/缩写库；所有结构必须经 verify-chem/HRMS/Ketcher/bridge 门禁，绝不手写未验证 SMILES；required reactant_smiles；M4 人工复核冻结直到 95%/90%/90%/5% 硬门禁全过，人工确认只在本机 loopback 工作台，绝不写生产库。
 ---
 
-# ChemEx P5 主控 Skill：DSH 原生两层状态机
+# ChemEx P6 主控 Skill：Reaction Graph + 锚点传播 + 四级结构溯源（P5 基线保留）
+
+## P6 模式（先读；P5 的 1-scheme-1-unit 流程只作为历史基线）
+
+P6 把“一张 Scheme = 一条反应”升级为 **Reaction Graph**，并允许并要求基于锚点与箭头条件做化学推理。
+P5 的 M4 人工复核已冻结，172-unit 的 cohort 只是归档基线；**在 4 条 P6 硬门禁全部通过前不要打开批量人工审核**。
+P6 状态必须写在独立 root：`_scratch\chemex_v2_p6\skills\<PAPER>`（不要把 P5 baseline 当 P6 队列修改）。
+
+```powershell
+# P6 初始化（会归档旧标签，但不继承旧结构；只创建 agent1_graph_survey 任务）
+.venv\Scripts\python.exe -m chemex skill-init --paper <PAPER> --p6 --no-legacy-structure-cache --force --state-root _scratch\chemex_v2_p6\skills
+.venv\Scripts\python.exe -m chemex skill-next --paper <PAPER> --state-root _scratch\chemex_v2_p6\skills
+.venv\Scripts\python.exe -m chemex skill-commit --paper <PAPER> --payload <payload.json> --state-root _scratch\chemex_v2_p6\skills
+```
+
+1. **Agent 1 反应图调查（`agent1_graph_survey`，payload kind `reaction_graph`）**：先做拓扑分型，再建 nodes/edges。
+   - `not_applicable`：逆合成（⇐/空心箭头）、机理/过渡态/循环、概念图、TOC 卡通 → 记录 reason，`edges=[]`，**不建 unit、不算 gap**。
+   - `single_step`：恰好 1 条 arrow edge → 1 个 unit。
+   - `multi_step_route`：每条反应箭头 1 个 edge（`step_index` 递增）；跳画中间体用 `drawn=false` 节点、`via=[node_id]`、`skipped_steps>0` 表示，不能把整条路线压成 1 个 unit。
+   - `scope_or_divergent`：公共箭头 + 多底物/产物 → 每个产物一行/一支 edge，共享反应物/条件。
+   - 每个 unit 由 `graph_id + arrow_id + step_index` 定位；不带 SMILES。`not_applicable` 图仍会进入 graph 表，但不进入反应/缺口分母。
+2. **四级结构溯源（units.provenance_tier，必须显式提交）**
+   - `VERIFIED_DRAWN`：原文画出的产物；需 verify-chem + Ketcher compare_image + 独立/内联视觉 MATCH；有 HRMS target 时 HRMS 必须 MATCH（无 target 且 text prior 已提交时可走 `visual_only`，在 `verification_strength` 标明）。
+   - `INFERRED_BRIDGED`：原文未画（drawn=false）但双锚点闭合；derivation 必须含 ≥2 个已解析的 `VERIFIED_DRAWN` `anchor_labels`、rationale/steps，以及 `bridge_terminal_smiles`+`bridge_target_smiles`（或 `bridge_target_smiles`/`bridge_target_label`）。commit 会重跑 `bridge-check`，**完整 isomeric canonical SMILES 必须 100% 一致**；立体化学不一致直接拒绝 `BRIDGE_NOT_CLOSED`。不需要 compare_image。
+   - `INFERRED_SINGLE`：仅单侧锚点；derivation 必须含 ≥1 个 VERIFIED_DRAWN anchor + rationale；保留结构但进入 `needs_review: INFERRED_SINGLE_PENDING_SAMPLING`（黄色，不计入 90% 正确率）。
+   - `UNRESOLVED_GAP`：无 product_smiles 的诚实 gap；不造结构。图拓扑错了就设置 `suggested_action='NOT_A_REACTION'/NEEDS_ARROW_LEVEL_SPLIT` 并让审计回退拓扑。
+   - 允许“化学推理/猜反应”，禁止的是**未经确定性验证的手写 SMILES**：候选仍必须来自 verify-chem canonical_smiles，且推理链写入 `derivation`（anchors、steps、conditions、rationale、bridge_check）。
+3. **确定性工具**
+   - `python -m chemex.tool_cli formula-delta ...`（`--observed-formula`/`--candidate-formula` 或 `--smiles`，支持 `--batch`）：输出精确元素差如 `+C2 -H2 +O`、质量差与常见成因提示；`check-hrms` 不匹配时也会附 `formula_delta`。
+   - `python -m chemex.tool_cli bridge-check --candidate <SMILES> --target <SMILES>`（或 `--batch`）：返回 `closed/canonical_match/connectivity_match/stereo_match/verdict`；立体差异不得算闭合。
+   - `python -m chemex.tool_cli abbrev-library [--query TBS]`：常见保护基/缩写标准库（TBS/TIPS/TES/TBDPS、Boc/Cbz/Fmoc、PMB/PMP/MOM/SEM、Tf/Ts/Ms、Bpin/Bt…）。先查库再给 `--abbrev NAME=*FRAGMENT`，不要凭印象展开。
+4. **底物补齐**：优先继承同一 graph 的共享反应物节点/已核验 anchor，再结合产物、箭头条件与图面逆推底物；所有 reactant 仍必须 verify-chem。不能因“缺 reactant”把整条反应留空；确实推不出时写 gap 并发送回审。
+5. **验收硬门禁与 M4 冻结**：`chemex/scripts/p6_acceptance.py` 读取 P6 state/gold/盲检 sample，4 条全过且 blind sample n≥20 才可能解锁：
+   - 可提取反应覆盖率 ≥95%（分母不含 `not_applicable`）；结构正确率 ≥90%（只计 `VERIFIED_DRAWN` + 闭合的 `INFERRED_BRIDGED`，旧 P3/P2 缓存不得计入，`INFERRED_SINGLE` 不计）；完整槽位率 ≥90%；抽检假通过率 ≤5%。
+   - state 的 `phase` 在门禁通过前为 `frozen_m4`，`ready_for_human=false`；没有显式 gold/盲检数据时的结果是“未解锁”，绝不能虚报 >90%。`p6_gate.manual_review_unlocked=true` 之前禁止任何 loopback 批量人工复核/确认；Agent 永不代签 `human_confirmed`。
+
+---
 
 本 Skill 是单篇论文抽取的 **主控协议**（DSH main agent 执行）。P5 把“看”和“判断”交还给 DSH 原生
 agent；ChemEx Python 只保留确定性能力：PDF/页面预处理、RDKit/OPSIN/OCSR/HRMS/Ketcher 工具、
@@ -39,7 +75,7 @@ chemex/cache.py。
 3. **reactant_smiles 必填**：agent2_structure_result 必须给出该反应的全部反应物（共享反应物 +
    逐行底物/亲偶极体/烯丙醇等）的 canonical SMILES；缺失或任一非法 →
    REACTANT_SMILES_REQUIRED / INVALID_SMILES 拒绝（状态不变，任务保持开放由主控重派）。
-   绝不由主控或工具猜反应物。
+   绝不由主控或工具代写反应物；**P6 模式**允许子 agent 基于 anchor/条件/产物逆推反应物，但必须写入 derivation 并经 verify-chem。
 4. **--no-legacy-structure-cache**：P4/P3/P2 种子里的结构只作为 provenance（stale_structure）
    保留；所有带缓存结构的 unit 重置为 pending 并派发**新鲜结构任务**，不标记 converged。
    默认（不加该 flag）才把 P4 种子按原状态继承（W200 7、W2023 16、W440 2）。
@@ -55,6 +91,7 @@ chemex/cache.py。
    verify-chem 返回的 canonical_smiles（valid=true、has_dummy=false）；abbrev 的 [*:N] 模板与
    NAME=*FRAGMENT 只是确定性拼装输入，完整分子必须由 verify-chem 返回。skill-commit 会用
    tool_cli._verify_one 重新校验产物与每个反应物，非法/带 dummy 直接拒绝。
+   **P6 解释**：允许先基于锚点/条件做化学推演生成候选，再走 verify-chem + HRMS/Ketcher/bridge-check 门禁；禁止的是未验证的手写 SMILES 直接入账。
 7. **绝不覆盖未验证冲突**。HRMS MISMATCH（含 formula_relation=mismatch 的分子式冲突，即使 m/z
    看似吻合）、视觉 MISMATCH、OCR/名称冲突都必须保留双假设与冲突说明；预算耗尽标
    needs_review，不得静默择一或改数为“一致”。hypotheses[] 保留历次候选。

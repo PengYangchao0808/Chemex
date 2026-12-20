@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any
 from rdkit import Chem
 from rdkit.Chem import Descriptors, rdMolDescriptors
-from . import cache, candidates, hrms
+from . import cache, candidates, hrms, p6_tools
 from . import vision_molparser as vm
 from .parsers import docling_adapter as da, scheme_filter as sf
 from .util import sha256_file
@@ -45,7 +45,7 @@ def _item_id(item, index):
     return index
 def _ok_result(index, item, data): return {"index": index, "id": _item_id(item, index), "ok": True, "data": data}
 def _error_result(index, item, exc, code=None):
-    if isinstance(exc, CliError): code, message = exc.code, str(exc)
+    if isinstance(exc, (CliError, p6_tools.P6ToolError)): code, message = exc.code, str(exc)
     else: code, message = code or type(exc).__name__.upper(), str(exc)
     return {"index": index, "id": _item_id(item, index), "ok": False, "error_code": code, "message": message}
 def _batch_summary(results):
@@ -662,6 +662,13 @@ def _check_hrms_one(smiles, observed_mz, adduct_text, observed_formula, ppm_tol,
                    "cache_versions": versions, "versions": dict(versions),
                    "electron_correction_version": versions["electron_correction"],
                    "adduct_rule_version": versions["adduct_rules"]})
+    # P6: on any MISMATCH with comparable formulas attach the exact element
+    # difference + chemistry hints.  The MATCH rule and all existing fields
+    # are unchanged; the cache key does not depend on this derived field.
+    if status == "MISMATCH":
+        formula_delta = p6_tools.formula_delta_for_hrms(result)
+        if formula_delta is not None:
+            result["formula_delta"] = formula_delta
     return result
 def check_hrms_cached(store, smiles, observed_mz, adduct_text="[M+H]+", observed_formula=None, ppm_tol=5.0,
                       electron_correction=True, *, electron_correction_version=None,
@@ -685,6 +692,12 @@ def check_hrms_cached(store, smiles, observed_mz, adduct_text="[M+H]+", observed
             out = dict(cached)
             out["cache_hit"] = True
             out["cache_key"] = key
+            # Older cached payloads predate P6: re-derive formula_delta on the
+            # fly without changing the cache key or the cached status fields.
+            if "formula_delta" not in out:
+                formula_delta = p6_tools.formula_delta_for_hrms(out)
+                if formula_delta is not None:
+                    out["formula_delta"] = formula_delta
             return out
     data = _check_hrms_one(smiles, observed_mz, adduct_text, observed_formula, ppm_tol, electron_correction,
                            electron_correction_version=electron_correction_version,
@@ -1210,6 +1223,111 @@ def _cmd_render_mol(args):
     else: png = _rdkit_png(cfg["mol"])
     return _finish_render(cfg, png)
 
+# 11. P6 chemistry tools: formula-delta, bridge-check, abbrev-library
+def _cmd_formula_delta(args):
+    if args.batch is not None:
+        items = _load_batch(args.batch)
+        def one(i, item):
+            payload = {}
+            nested = item.get("hrms_result")
+            if isinstance(nested, dict):
+                payload.update(nested)
+            payload.update({k: v for k, v in item.items() if k != "hrms_result"})
+            hrms_like = any(payload.get(k) is not None for k in (
+                "status", "formula_relation", "mass_match", "formula_match", "calc_mz",
+                "delta_ppm", "delta_da", "adduct")) or (
+                payload.get("calc_formula") is not None and payload.get("candidate_formula") is None)
+            if hrms_like:
+                kwargs = {"hrms_result": payload}
+                if payload.get("observed_formula") is None and args.observed_formula is not None:
+                    kwargs["observed_formula"] = args.observed_formula
+                has_candidate = any(payload.get(k) is not None for k in (
+                    "candidate_formula", "calc_formula", "candidate_smiles", "smiles"))
+                if not has_candidate:
+                    for key in ("candidate_formula", "calc_formula", "candidate_smiles", "smiles"):
+                        value = getattr(args, key, None)
+                        if value is not None:
+                            kwargs[key] = value
+                            break
+            else:
+                kwargs = {
+                    "observed_formula": payload.get("observed_formula"),
+                    "candidate_formula": payload.get("candidate_formula"),
+                    "candidate_smiles": payload.get("candidate_smiles"),
+                    "smiles": payload.get("smiles"),
+                    "calc_formula": payload.get("calc_formula"),
+                }
+                if kwargs["observed_formula"] is None and args.observed_formula is not None:
+                    kwargs["observed_formula"] = args.observed_formula
+                has_candidate = any(kwargs.get(k) is not None for k in (
+                    "candidate_formula", "calc_formula", "candidate_smiles", "smiles"))
+                if not has_candidate:
+                    for key in ("candidate_formula", "calc_formula", "candidate_smiles", "smiles"):
+                        value = getattr(args, key, None)
+                        if value is not None:
+                            kwargs[key] = value
+                            break
+            return p6_tools.formula_delta(**kwargs)
+        return _run_batch(items, one)
+    if args.observed_formula is None:
+        raise CliError("BAD_ARGS", "--observed-formula is required")
+    cand_smiles = args.smiles if args.smiles is not None else args.candidate_smiles
+    if args.candidate_formula is None and args.calc_formula is None and cand_smiles is None:
+        raise CliError("BAD_ARGS", "formula-delta requires --candidate-formula/--calc-formula or --smiles")
+    return p6_tools.formula_delta(args.observed_formula, args.candidate_formula,
+                                  smiles=cand_smiles, calc_formula=args.calc_formula)
+
+def _bridge_smiles_value(value):
+    if isinstance(value, str):
+        return value
+    if isinstance(value, dict):
+        for key in ("smiles", "candidate_smiles", "target_smiles", "canonical_smiles", "input_smiles"):
+            if isinstance(value.get(key), str):
+                return value[key]
+    if isinstance(value, (list, tuple)) and len(value) == 1 and isinstance(value[0], str):
+        return value[0]
+    return None
+
+def _cmd_bridge_check(args):
+    if args.batch is not None:
+        items = _load_batch(args.batch)
+        def one(i, item):
+            cand = _bridge_smiles_value(item.get("candidate"))
+            if cand is None or not cand.strip():
+                cand = _bridge_smiles_value(item.get("candidate_smiles"))
+            if cand is None or not cand.strip():
+                cand = _bridge_smiles_value(item.get("smiles"))
+            tgt = _bridge_smiles_value(item.get("target"))
+            if tgt is None or not tgt.strip():
+                tgt = _bridge_smiles_value(item.get("target_smiles"))
+            if not isinstance(cand, str) or not cand.strip():
+                raise CliError("BAD_ARGS", "candidate (or candidate_smiles / candidate.smiles) is required")
+            if not isinstance(tgt, str) or not tgt.strip():
+                raise CliError("BAD_ARGS", "target (or target_smiles / target.smiles) is required")
+            return p6_tools.bridge_check(cand, tgt)
+        return _run_batch(items, one)
+    if args.candidate is None or args.target is None:
+        raise CliError("BAD_ARGS", "--candidate and --target are required")
+    return p6_tools.bridge_check(args.candidate, args.target)
+
+def _cmd_abbrev_library(args):
+    fmt = (getattr(args, "format", None) or "json").lower()
+    query = args.query
+    entries = p6_tools.list_abbrevs(query=query)
+    total = len(p6_tools.ORGANIC_ABBREV_LIBRARY)
+    if fmt == "compact":
+        keep = ("name", "expansion", "fragment", "category", "aliases", "needs_context", "abbrev")
+        entries = [{k: e.get(k) for k in keep} for e in entries]
+    return {
+        "format": fmt,
+        "query": query,
+        "count": len(entries),
+        "total": total,
+        "concrete_total": sum(1 for e in p6_tools.ORGANIC_ABBREV_LIBRARY if e.get("fragment")),
+        "context_only_total": sum(1 for e in p6_tools.ORGANIC_ABBREV_LIBRARY if e.get("needs_context")),
+        "entries": entries,
+    }
+
 def _build_parser():
     p = _Parser(prog="python -m chemex.tool_cli", description="Stateless deterministic ChemEx tools; each command prints one JSON object.")
     sp = p.add_subparsers(dest="command", required=True, parser_class=_Parser)
@@ -1221,12 +1339,18 @@ def _build_parser():
     s = sp.add_parser("check-hrms"); s.add_argument("--smiles"); s.add_argument("--observed-mz", type=float); s.add_argument("--adduct", default="[M+H]+"); s.add_argument("--observed-formula"); s.add_argument("--ppm-tol", type=float, default=5.0); s.add_argument("--no-electron-correction", dest="electron_correction", action="store_false", default=True); s.add_argument("--cache-db"); s.add_argument("--batch"); s.set_defaults(func=_cmd_hrms)
     s = sp.add_parser("render-mol"); s.add_argument("--smiles"); s.add_argument("--out"); s.add_argument("--compare-crop"); s.add_argument("--align-template"); s.add_argument("--rotate", type=float, default=0.0); s.add_argument("--flip-x", action="store_true"); s.add_argument("--flip-y", action="store_true"); s.add_argument("--label"); s.add_argument("--renderer", default="ketcher"); s.add_argument("--ketcher-dir", default=str(DEFAULT_KETCHER_DIR)); s.add_argument("--batch"); s.set_defaults(func=_cmd_render_mol)
     s = sp.add_parser("save-candidate"); s.add_argument("--db", required=True); s.add_argument("--input"); s.add_argument("--batch"); s.set_defaults(func=_cmd_save)
+    s = sp.add_parser("formula-delta", help="exact element delta (observed - candidate) with chemistry hints")
+    s.add_argument("--observed-formula"); s.add_argument("--candidate-formula"); s.add_argument("--calc-formula"); s.add_argument("--smiles"); s.add_argument("--candidate-smiles"); s.add_argument("--batch"); s.set_defaults(func=_cmd_formula_delta)
+    s = sp.add_parser("bridge-check", help="dual-anchor structure closure with RDKit stereo checks")
+    s.add_argument("--candidate"); s.add_argument("--target"); s.add_argument("--batch"); s.set_defaults(func=_cmd_bridge_check)
+    s = sp.add_parser("abbrev-library", help="searchable organic abbreviation / protecting-group library")
+    s.add_argument("--query"); s.add_argument("--format", choices=["json", "compact"], default="json"); s.set_defaults(func=_cmd_abbrev_library)
     return p
 
 def main(argv=None):
     try:
         args = _build_parser().parse_args(argv); _emit(args.func(args)); return 0
-    except CliError as exc:
+    except (CliError, p6_tools.P6ToolError) as exc:
         _emit({"error_code": exc.code, "message": str(exc), **exc.extra}); return 1
     except Exception as exc:
         _emit({"error_code": type(exc).__name__.upper(), "message": str(exc)}); return 1
