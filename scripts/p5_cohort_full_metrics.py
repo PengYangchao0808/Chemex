@@ -133,12 +133,12 @@ def compute() -> dict:
             "recrop_units": recrop_units,
             "p4_prior_tokens_estimated": sum(int((p.get("token_usage") or {}).get("total_tokens") or 0) for p in (_load(P4_METRICS).get("papers") or {}).values()),
             "m3_new_vlm_requests": 0,
-            "note": "W440 49 and W217 26 are existing production snapshots imported for review, not fresh P5 Skill extraction. W217 has no independent current HRMS gate in these artifacts; its HRMS checks remain unknown. W440 HRMS was recomputed electron-corrected: 46 MATCH / 3 MISMATCH (3am/3ao/3oi).",
+            "note": "W440 49 and W217 26 are existing production snapshots imported for review, not fresh P5 Skill extraction. W217 has no independent current HRMS gate in these artifacts; its HRMS checks remain unknown. W440 HRMS was recomputed electron-corrected: 46 MATCH / 3 MISMATCH (3am/3ao/3oi). W197 3 coarse scheme units are gap-only needs_review (unit_gap, no SMILES) after native attempt; audit committed.",
         },
         "production_sha256": _sha(PROD_DB),
         "limitations": [
-            "10/10 papers have a review queue, but only 5 papers (W200, W2023, W440, W217, W2029) have all expected units populated; 5 papers remain 37 pending units.",
-            "W200/W2023 candidates (23) still lack reactant_smiles; W2023 structures are P3 OCSR cache; W440/W217 are older production snapshots, W2029 is a P3 e2e snapshot, none are fresh P5 Ketcher solves.",
+            "10/10 papers have a review queue; 6 papers unit ledgers are terminal (W200/W2023/W440/W217/W2029 populated + W197 3 structure-gap needs_review, no SMILES), while 4 papers remain 34 pending units (W228/W1995/W436/W309).",
+            "W200/W2023 candidates (23) still lack reactant_smiles; W2023 structures are P3 OCSR cache; W440/W217 are older production snapshots, W2029 is a P3 e2e snapshot, none are fresh P5 Ketcher solves; W197 is gap-only, not extracted.",
             "No human_confirmed, false-pass rate or review time measurement yet; production DB untouched.",
         ],
     }
