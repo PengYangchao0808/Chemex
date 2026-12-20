@@ -4106,6 +4106,88 @@ def skill_commit(paper: str, payload_path: str | Path, *, workspace: str | Path 
 
 
 # ---------------------------------------------------------------------------
+def record_p6_gate(gate: Mapping[str, Any], *, workspace: str | Path | None = None,
+                   state_root: str | Path | None = None, papers: Sequence[str] | None = None) -> dict[str, Any]:
+    """Record a read-only p6_acceptance result into P6 state(s).
+
+    The state machine never certifies human review itself: only a gate report
+    whose four checks all passed (and which includes an adequate blind sample)
+    can set manual_review_unlocked=true.  A human_confirmed payload is always
+    rejected.  This is the single supported barn door between p6_acceptance and
+    the P6 phase/lock state.
+    """
+    ws = _workspace_root(workspace)
+    sroot = _state_root(ws, state_root)
+    if not isinstance(gate, Mapping):
+        raise SkillError("INVALID_GATE_REPORT", "gate report must be a JSON object")
+    if gate.get("human_confirmed") not in (None, False):
+        raise SkillError("HUMAN_CONFIRMATION_FORBIDDEN", "p6 gate reports must never carry human_confirmed")
+    checks = gate.get("checks") if isinstance(gate.get("checks"), Mapping) else {}
+    required = ("extractable_reaction_coverage", "structure_accuracy", "complete_slot_rate", "false_pass_rate")
+    all_checks_pass = all(isinstance(checks.get(k), Mapping) and checks[k].get("passed") is True for k in required)
+    all_pass = bool(gate.get("all_gates_passed") or gate.get("eligible")) and all_checks_pass
+    requested_unlock = bool(gate.get("manual_review_unlocked") or gate.get("unlocked"))
+    try:
+        sample_size = int(gate.get("sample_size") or 0)
+    except (TypeError, ValueError):
+        sample_size = 0
+    unlocked = bool(all_pass and requested_unlock and sample_size >= 20)
+    now = _utc_now()
+    record: dict[str, Any] = {
+        "schema": "chemex.p6-gate.v1", "status": "unlocked" if unlocked else "frozen",
+        "all_gates_passed": all_pass, "manual_review_unlocked": unlocked, "m4_frozen": not unlocked,
+        "evaluated_at": gate.get("evaluated_at") or now, "recorded_at": now,
+        "failures": list(gate.get("failures") or []), "thresholds": dict(gate.get("thresholds") or {}),
+        "checks": {k: {"passed": bool((checks.get(k) or {}).get("passed")), "value": (checks.get(k) or {}).get("value"),
+                       "status": (checks.get(k) or {}).get("status")} for k in required},
+        "sample_size": sample_size, "human_confirmed": False,
+        "reason": gate.get("reason") or ("all four P6 gates passed" if unlocked else "P6 gate remains frozen; see failures"),
+    }
+    dirs: list[Path] = []
+    raw_dirs = [Path(str(p)) for p in ((gate.get("inputs") or {}).get("state_dirs") or []) if str(p)]
+    if raw_dirs:
+        dirs = raw_dirs
+    elif papers:
+        dirs = [sroot / _validate_paper(p) for p in papers]
+    else:
+        dirs = sorted(p for p in sroot.iterdir() if p.is_dir()) if sroot.is_dir() else []
+    if not dirs:
+        raise SkillError("NO_P6_STATE_DIRS", "no P6 state directories supplied or found")
+    updated: list[dict[str, Any]] = []
+    for pdir in dirs:
+        pdir = pdir.resolve()
+        db_path = pdir / "state.sqlite3" if pdir.is_dir() else pdir
+        if not db_path.is_file():
+            continue
+        conn = _connect(db_path)
+        try:
+            row = conn.execute("SELECT paper_id, meta_json FROM papers LIMIT 1").fetchone()
+            if row is None:
+                continue
+            paper = str(row["paper_id"])
+            meta = _load_meta(conn, paper)
+            if meta is None or meta.get("engine_version") != P6_ENGINE:
+                raise SkillError("NOT_P6_STATE", f"{pdir} is not a P6 state directory")
+            meta["p6_gate"] = dict(record)
+            _save_meta(conn, meta)
+            conn.commit()
+            units = _load_units(conn, paper)
+            tasks = _load_tasks(conn, paper)
+            phase, ready, audit_status = _compute_phase(meta, units, tasks)
+            meta["phase"] = phase
+            meta["audit_status"] = audit_status
+            _save_meta(conn, meta)
+            conn.commit()
+            _save_state_json(conn, paper, meta, pdir)
+            _write_json_atomic(pdir / "next_batch.json", _next_payload(conn, paper, meta, pdir))
+            updated.append({"paper": paper, "phase": phase, "ready_for_human": ready,
+                            "audit_status": audit_status, "manual_review_unlocked": unlocked})
+        finally:
+            conn.close()
+    return {"ok": True, "command": "record-p6-gate", "gate_status": record["status"],
+            "manual_review_unlocked": unlocked, "all_gates_passed": all_pass, "updated": updated}
+
+
 # skill-audit-view
 # ---------------------------------------------------------------------------
 def _quick_paper_counts(db_path: Path) -> dict[str, Any] | None:

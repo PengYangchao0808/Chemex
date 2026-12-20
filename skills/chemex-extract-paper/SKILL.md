@@ -37,7 +37,7 @@ P6 状态必须写在独立 root：`_scratch\chemex_v2_p6\skills\<PAPER>`（不�
 4. **底物补齐**：优先继承同一 graph 的共享反应物节点/已核验 anchor，再结合产物、箭头条件与图面逆推底物；所有 reactant 仍必须 verify-chem。不能因“缺 reactant”把整条反应留空；确实推不出时写 gap 并发送回审。
 5. **验收硬门禁与 M4 冻结**：`chemex/scripts/p6_acceptance.py` 读取 P6 state/gold/盲检 sample，4 条全过且 blind sample n≥20 才可能解锁：
    - 可提取反应覆盖率 ≥95%（分母不含 `not_applicable`）；结构正确率 ≥90%（只计 `VERIFIED_DRAWN` + 闭合的 `INFERRED_BRIDGED`，旧 P3/P2 缓存不得计入，`INFERRED_SINGLE` 不计）；完整槽位率 ≥90%；抽检假通过率 ≤5%。
-   - state 的 `phase` 在门禁通过前为 `frozen_m4`，`ready_for_human=false`；没有显式 gold/盲检数据时的结果是“未解锁”，绝不能虚报 >90%。`p6_gate.manual_review_unlocked=true` 之前禁止任何 loopback 批量人工复核/确认；Agent 永不代签 `human_confirmed`。
+   - state 的 `phase` 在门禁通过前为 `frozen_m4`，`ready_for_human=false`；没有显式 gold/盲检数据时的结果是“未解锁”，绝不能虚报 >90%。`p6_gate.manual_review_unlocked=true` 之前禁止任何 loopback 批量人工复核/确认；Agent 永不代签 `human_confirmed`。\n   - 门禁报告写回 state 用 `chemex.skill_state.record_p6_gate(report)`（只接受四项 checks 全 pass 且 sample_size>=20 的报告才可能解锁；`human_confirmed` 仍被拒绝）；报告可另存 `_scratch/chemex_v2_p6/pilot/p6_acceptance_report.json`。
 
 ---
 

@@ -342,3 +342,42 @@ def test_p6_edge_alias_scoping_and_duplicate_graph_dedup(tmp_path):
     assert state["counts"]["deduplicated_graphs"] == 1
     assert state["counts"]["not_applicable_graphs"] == 0
 
+def test_p6_record_gate_only_unlocks_with_all_checks_and_blind_sample(tmp_path):
+    ws, out = _init_p6(tmp_path)
+    _commit(ws, _graph_payload(ws, out["tasks"]["created"][0]))
+    tp = next(t for t in _all_tasks(ws) if t["kind"] == "agent3_text_prior")
+    _commit(ws, _text_prior(ws, tp["task_id"]))
+    tasks = {t["label"]: t for t in _all_tasks(ws) if t["kind"] == "agent2_structure_plan"}
+    for label, product, reactants in (("A", "CCO", ["CC=O"]), ("B", "CC(=O)O", ["CC=O"])):
+        _commit(ws, _structure(ws, tasks[label]["task_id"], label, product, reactants))
+    gap = {"kind": "agent2_structure_result", "paper_id": PAPER, "task_id": tasks["I"]["task_id"],
+           "label": "I", "round_id": 1, "product_smiles": "", "reactant_smiles": [],
+           "suggested_action": "NEEDS_ARROW_LEVEL_SPLIT", "gap_codes": ["MULTI_STEP"],
+           "evidence_refs": [{"doc_id": f"{PAPER}-main", "page": 1, "quote": "one-pot acetylation"}]}
+    _commit(ws, gap)
+    audit = next(t for t in _all_tasks(ws) if t["kind"] == "audit")
+    _commit(ws, {"kind": "audit", "paper_id": PAPER, "task_id": audit["task_id"],
+                 "findings": [{"label": "A", "kind": "ok", "detail": "model"}],
+                 "dispatch": [{"label": "A", "action": "none", "reason": "model"}]})
+    assert skill_state.skill_next(PAPER, workspace=ws, state_root=_p6_state_root(ws))["phase"] == "frozen_m4"
+    req = ("extractable_reaction_coverage", "structure_accuracy", "complete_slot_rate", "false_pass_rate")
+    # missing blind sample -> stays frozen even if flags claim success
+    gate = {"all_gates_passed": True, "manual_review_unlocked": True, "human_confirmed": False,
+            "sample_size": 0, "evaluated_at": "2026-12-20T00:00:00Z", "failures": [],
+            "thresholds": {}, "checks": {k: {"passed": True, "value": 1.0, "status": "pass"} for k in req},
+            "inputs": {"state_dirs": [str(_state_dir(ws))]}}
+    res = skill_state.record_p6_gate(gate, workspace=ws)
+    assert res["manual_review_unlocked"] is False
+    assert skill_state.skill_next(PAPER, workspace=ws, state_root=_p6_state_root(ws))["phase"] == "frozen_m4"
+    # all four checks + n>=20 -> unlock; human_confirmed still false
+    gate["sample_size"] = 20
+    res = skill_state.record_p6_gate(gate, workspace=ws)
+    assert res["manual_review_unlocked"] is True
+    after = skill_state.skill_next(PAPER, workspace=ws, state_root=_p6_state_root(ws))
+    assert after["phase"] == "ready_for_human" and after["ready_for_human"] is True
+    assert after["m4_frozen"] is False
+    with pytest.raises(skill_state.SkillError) as ei:
+        skill_state.record_p6_gate({**gate, "human_confirmed": True}, workspace=ws)
+    assert ei.value.code == "HUMAN_CONFIRMATION_FORBIDDEN"
+
+
