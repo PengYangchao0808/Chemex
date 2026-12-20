@@ -194,6 +194,7 @@ python -m chemex --version
   扩展队列：<http://127.0.0.1:8769/?review=1>。5 篇（W200/W2023/W440/W217/W2029）单位数覆盖完整；仍余 5 篇 37 pending；W200/W2023 23 条 + W2029 5 条缺底物，W2023 16 条仍 P3 缓存，W217 无 HRMS gate。
 - **未完成 / 不粉饰**：M3 没有把 10 篇都 fresh 跑完；W440/W217 是**生产快照回填**、W2029 是 P3 e2e 快照；W2023 16 条仍为 P3 缓存；仍有 5 篇 37 个 pending 未派发；没有新增 VLM 请求（P4 历史 61,615 est tokens/13 请求）。
   **M4 未做人工确认**：production `human_confirmed=0`，Agent 不代签；假通过率、平均人工耗时尚不可测；M4 需用户在工作台实际点确认/修改后确认。
+- **最后一步工具**：`chemex/p5_promote.py` 实现仅提升 `human_confirmed` 行的 dry-run/`--apply` 路径（备份、docs/evidence/crop 复制、`p5-promote:<rid>` confirm 审计、revision 冲突拒绝）；`tests/test_p5_promote.py` 用临时生产副本验证已有行 + 新行提升与幂等。当前真实生产 plan `confirmed=0`，未执行写入。
 - 报告：`60_reports/chemex_v2_p5_m3_cohort_report_20261220.md`（基线）、`60_reports/chemex_v2_p5_m3b_full_snapshot_report_20261220.md`（140-unit 扩展）、`60_reports/chemex_v2_p5_m4_human_review_handoff_20261220.md`；cohort 计划：`60_reports/chemex_v2_p5_cohort_plan_20261220.md`。
 ## 审核工作台 4.0（历史层 · 右栏 Bento，已并入统一 workbench.css）
 
