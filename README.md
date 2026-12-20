@@ -193,6 +193,7 @@ python -m chemex --version
   W440 49（46 candidate + 3 HRMS 冲突 3am/3ao/3oi）、W217 26（23 valid candidate + 4x/4y/4z unresolved）、W2029 31（15 candidate + 16 needs_review，含 2 HRMS mismatch）；完整槽位 **86/166**（W440 49 + W217 23 + W2029 14，均为已有快照，不是 P5 新解）；指标 `_scratch/chemex_v2_p5/m3/cohort_metrics_full.json`；
   扩展队列：<http://127.0.0.1:8769/?review=1>。5 篇（W200/W2023/W440/W217/W2029）单位数覆盖完整；仍余 5 篇 37 pending；W200/W2023 23 条 + W2029 5 条缺底物，W2023 16 条仍 P3 缓存，W217 无 HRMS gate。
 - **未完成 / 不粉饰**：M3 没有把 10 篇都 fresh 跑完；W440/W217 是**生产快照回填**、W2029 是 P3 e2e 快照；W2023 16 条仍为 P3 缓存；仍有 5 篇 37 个 pending 未派发；没有新增 VLM 请求（P4 历史 61,615 est tokens/13 请求）。
+  - W197 原生尝试（子 Agent）提交了 2 个缩写文本先验（Cbz/INOC，0 IUPAC/0 HRMS）；3 个粗粒度 scheme（三产物图 / 11步双分支 Scheme / Markush 卡通）无法忠实压成单产物+反应物，仍 pending；gap 见 `_scratch/chemex_v2_p5/skills/W1974550540/evidence/unit_gap_assessment.json`。
   **M4 未做人工确认**：production `human_confirmed=0`，Agent 不代签；假通过率、平均人工耗时尚不可测；M4 需用户在工作台实际点确认/修改后确认。
   - 复核指标读取：`chemex/scripts/p5_review_metrics.py --data-dir <review_data_dir>` 输出每篇 decisions、reviews_with_changes、首末审核时间与 wall-clock span（备注：不是逐条点击/专注时长；false-pass 仍需人工金标准）。
 - **最后一步工具**：`chemex/p5_promote.py` 实现仅提升 `human_confirmed` 行的 dry-run/`--apply` 路径（备份、docs/evidence/crop 复制、`p5-promote:<rid>` confirm 审计、revision 冲突拒绝）；`tests/test_p5_promote.py` 用临时生产副本验证已有行 + 新行提升与幂等。当前真实生产 plan `confirmed=0`，未执行写入。
