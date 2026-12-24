@@ -16,11 +16,11 @@ docling = ["docling==2.159.1"]
 chemex = "chemex.cli:main"
 
 [tool.setuptools]
-packages = ["chemex", "chemex.parsers"]
+packages = ["chemex", "chemex.parsers", "chemex.tools", "chemex.tools.parsers", "chemex.engine", "chemex.state", "chemex.workbench", "chemex.scripts"]
 package-dir = {"chemex" = "."}
 
 [tool.setuptools.package-data]
-chemex = [
+"chemex.workbench" = [
   "static/*.html", "static/*.css", "static/js/*.js", "static/js/*.mjs",
   "static/vendor/pdfjs/*", "static/vendor/pdfjs/build/*", "static/vendor/pdfjs/cmaps/*",
   "static/vendor/pdfjs/standard_fonts/*", "static/vendor/pdfjs/web/*", "static/vendor/pdfjs/web/images/*",

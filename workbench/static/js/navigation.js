@@ -1,0 +1,890 @@
+function navigateReaction(delta) {
+  if (state.writing) return;
+  if (!state.filtered.length) return;
+  if (!state.currentId) { void selectReaction(state.filtered[0].reaction_id); return; }
+  const idx = state.filtered.findIndex((r) => r.reaction_id === state.currentId);
+  if (idx < 0) { void selectReaction(state.filtered[0].reaction_id); return; }
+  const next = idx + delta;
+  if (next < 0) { showToast('已是当前筛选的第一条反应', 'info', 1800); return; }
+  if (next >= state.filtered.length) { showToast('已是当前筛选的最后一条反应', 'info', 1800); return; }
+  void selectReaction(state.filtered[next].reaction_id, { push: true });
+}
+
+async function changePaperFilter(value) {
+  if (state.writing || state.loading) { renderFilters(); return; }
+  if (EMBED_PANEL) {
+    const nextVal = value && state.papers.some((p) => p.paper_id === value) ? value : '';
+    if (!nextVal || nextVal === state.paperFilter) { renderFilters(); return; }
+    await loadPaper(nextVal);
+    return;
+  }
+  const newVal = value && state.papers.some((p) => p.paper_id === value) ? value : '';
+  if (newVal === state.paperFilter) return;
+  const old = state.paperFilter;
+  state.paperFilter = newVal; recomputeFiltered();
+  const currentStill = !!(state.currentId && state.detail && state.filtered.some((r) => r.reaction_id === state.currentId));
+  if (!currentStill && state.dirty) {
+    const ok = await askLeaveIfDirty();
+    if (!ok) { state.paperFilter = old; recomputeFiltered(); renderFilters(); return; }
+  }
+  renderFilters();
+  if (!state.filtered.length) { showEmptyState({ title: '没有符合条件的反应', detail: '当前论文 / 状态筛选下没有反应；请调整筛选。' }); return; }
+  if (currentStill) { renderHeader(); syncUrl({ push: true }); return; }
+  await selectReaction(state.filtered[0].reaction_id, { force: true, push: true });
+}
+
+async function changeStatusFilter(status) {
+  if (EMBED_PANEL) { renderFilters(); return; }
+  if (!VALID_STATUS_FILTERS.has(status) || status === state.statusFilter || state.writing || state.loading) return;
+  const old = state.statusFilter;
+  state.statusFilter = status; recomputeFiltered();
+  const currentStill = !!(state.currentId && state.detail && state.filtered.some((r) => r.reaction_id === state.currentId));
+  if (!currentStill && state.dirty) {
+    const ok = await askLeaveIfDirty();
+    if (!ok) { state.statusFilter = old; recomputeFiltered(); renderFilters(); return; }
+  }
+  renderFilters();
+  if (!state.filtered.length) { showEmptyState({ title: '没有符合条件的反应', detail: '当前论文 / 状态筛选下没有反应；请调整筛选。' }); return; }
+  if (currentStill) { renderHeader(); syncUrl({ push: true }); return; }
+  await selectReaction(state.filtered[0].reaction_id, { force: true, push: true });
+}
+
+async function clearAllFilters() {
+  if (state.writing || state.loading) return;
+  if (EMBED_PANEL) {
+    state.statusFilter = 'all'; recomputeFiltered(); renderFilters();
+    if (state.currentId && state.detail && state.filtered.some((r) => r.reaction_id === state.currentId)) { renderHeader(); syncUrl({ push: true }); return; }
+    if (state.filtered.length) { await selectReaction(state.filtered[0].reaction_id, { force: true, push: true }); return; }
+    showEmptyState({ title: '该文献暂无反应草稿', detail: '当前文献 ' + (state.paperFilter ? shortPaper(state.paperFilter) : '—') + ' 尚无已抽取的反应草稿；可切换其他文献继续审核。', allowClear: false });
+    return;
+  }
+  state.paperFilter = ''; state.statusFilter = 'all'; recomputeFiltered(); renderFilters();
+  if (state.currentId && state.detail && state.filtered.some((r) => r.reaction_id === state.currentId)) {
+    renderHeader(); syncUrl({ push: true }); return;
+  }
+  if (state.filtered.length) await selectReaction(state.filtered[0].reaction_id, { force: true, push: true });
+  else showEmptyState({ title: '没有可审核的反应', detail: '当前库中没有 reaction 记录。', allowClear: false });
+}
+
+// ------------------------------------------------------- provenance popover
+function updateTraceButton() {
+  const btn = byId('traceBtn'); if (!btn) return;
+  const flags = state.flags || [];
+  const has = !!(state.detail && state.form);
+  btn.disabled = !has;
+  btn.classList.toggle('has-flags', !!(has && flags.length));
+  const dot = byId('traceDot'); if (dot) dot.hidden = !(has && flags.length);
+  btn.setAttribute('aria-label', has ? (flags.length ? '提取溯源：' + flags.length + ' 项提示' : '提取溯源') : '提取溯源');
+  btn.title = has ? '查看提取提示与机器备注' + (flags.length ? '（' + flags.length + ' 项提示）' : '') : '查看提取溯源';
+}
+function renderFlags() {
+  updateTraceButton();
+  const pop = byId('tracePopover');
+  if (pop && !pop.hidden) renderTracePopover();
+}
+function renderTracePopover() {
+  const body = byId('traceBody'); if (!body) return;
+  const d = state.detail || {};
+  const flags = state.flags || [];
+  const machine = String((d.machine_payload && d.machine_payload.notes) || '').trim();
+  const payload = d.payload || {};
+  const condNotes = String((payload.conditions && payload.conditions.notes) || '').trim();
+  body.replaceChildren();
+  const head = document.createElement('div'); head.className = 'cx-pop-head';
+  const headCopy = document.createElement('div'); headCopy.className = 'cx-pop-head-copy';
+  const kicker = document.createElement('span'); kicker.className = 'cx-pop-kicker'; kicker.textContent = 'PROVENANCE';
+  const title = document.createElement('strong'); title.className = 'cx-pop-title'; title.textContent = '提取溯源';
+  headCopy.append(kicker, title);
+  const close = document.createElement('button'); close.type = 'button'; close.id = 'traceCloseBtn'; close.className = 'cx-pop-close'; close.setAttribute('aria-label', '关闭提取溯源'); close.textContent = '×';
+  head.append(headCopy, close);
+  body.appendChild(head);
+
+  const flagSec = document.createElement('section'); flagSec.className = 'cx-trace-section';
+  const flagHead = document.createElement('div'); flagHead.className = 'cx-trace-section-head';
+  const flagTitle = document.createElement('h3'); flagTitle.className = 'cx-trace-section-title'; flagTitle.textContent = '异常与校验提示';
+  const flagCount = document.createElement('span'); flagCount.className = 'cx-trace-count'; flagCount.textContent = flags.length ? flags.length + ' 项' : '无';
+  flagHead.append(flagTitle, flagCount); flagSec.appendChild(flagHead);
+  const flagList = document.createElement('ul'); flagList.id = 'traceFlags'; flagList.className = 'cx-trace-flags';
+  if (flags.length) {
+    for (const code of flags) {
+      const li = document.createElement('li'); li.className = 'cx-trace-flag';
+      const c = document.createElement('code'); c.className = 'cx-trace-flag-code'; c.textContent = code;
+      const p = document.createElement('p'); p.className = 'cx-trace-flag-desc'; p.textContent = flagDescription(code);
+      li.append(c, p); flagList.appendChild(li);
+    }
+  } else {
+    const li = document.createElement('li'); li.className = 'cx-trace-flag is-empty'; const p = document.createElement('p'); p.className = 'cx-trace-flag-desc'; p.textContent = '当前没有待核对的提取提示。'; li.appendChild(p); flagList.appendChild(li);
+  }
+  flagSec.appendChild(flagList); body.appendChild(flagSec);
+
+  const machineSec = document.createElement('section'); machineSec.className = 'cx-trace-section';
+  const machineTitle = document.createElement('h3'); machineTitle.className = 'cx-trace-section-title'; machineTitle.textContent = '机器提取备注';
+  const machineP = document.createElement('p'); machineP.id = 'traceMachineNotes'; machineP.className = 'cx-trace-note' + (machine ? '' : ' is-empty');
+  machineP.textContent = machine || '无机器提取备注。';
+  machineSec.append(machineTitle, machineP); body.appendChild(machineSec);
+
+  const condSec = document.createElement('section'); condSec.className = 'cx-trace-section';
+  const condTitle = document.createElement('h3'); condTitle.className = 'cx-trace-section-title'; condTitle.textContent = '通用条件备注';
+  const condP = document.createElement('p'); condP.id = 'traceConditionNotes'; condP.className = 'cx-trace-note' + (condNotes ? '' : ' is-empty');
+  condP.textContent = condNotes || '无通用条件备注。';
+  condSec.append(condTitle, condP); body.appendChild(condSec);
+
+  const foot = document.createElement('div'); foot.className = 'cx-pop-foot';
+  const edit = document.createElement('button'); edit.type = 'button'; edit.id = 'traceEditNotesBtn'; edit.className = 'cx-pop-link'; edit.textContent = '编辑审核备注…'; edit.title = '打开人工审核备注';
+  const hint = document.createElement('span'); hint.className = 'cx-pop-foot-hint'; hint.textContent = '只读溯源 · 不修改数据';
+  foot.append(edit, hint); body.appendChild(foot);
+}
+function clearTraceTimers() {
+  if (traceOpenTimer !== null) { clearTimeout(traceOpenTimer); traceOpenTimer = null; }
+  if (traceCloseTimer !== null) { clearTimeout(traceCloseTimer); traceCloseTimer = null; }
+}
+function openTracePopover(pinned = false) {
+  if (!state.detail || !state.form) return;
+  clearTraceTimers();
+  closeRolePopover(false);
+  renderTracePopover();
+  const pop = byId('tracePopover'); if (!pop) return;
+  pop.hidden = false;
+  byId('traceBtn').setAttribute('aria-expanded', 'true');
+  state.tracePinned = !!pinned;
+  if (pinned) setTimeout(() => {
+    const close = byId('traceCloseBtn');
+    if (close && !pop.hidden && state.tracePinned) { try { close.focus({ preventScroll: true }); } catch { /* ignore */ } }
+  }, 25);
+}
+function closeTracePopover({ restoreFocus = false } = {}) {
+  clearTraceTimers();
+  const pop = byId('tracePopover'); if (!pop) return;
+  const wasOpen = !pop.hidden;
+  pop.hidden = true;
+  const btn = byId('traceBtn'); if (btn) btn.setAttribute('aria-expanded', 'false');
+  state.tracePinned = false;
+  if (restoreFocus && wasOpen && btn && !btn.disabled) { try { btn.focus(); } catch { /* ignore */ } }
+}
+function toggleTracePopover() {
+  if (!state.detail || !state.form) return;
+  clearTraceTimers();
+  const pop = byId('tracePopover');
+  if (pop && !pop.hidden && state.tracePinned) { closeTracePopover({ restoreFocus: true }); return; }
+  openTracePopover(true);
+}
+function scheduleTraceHoverOpen() {
+  if (!state.detail || !state.form) return;
+  if (traceCloseTimer !== null) { clearTimeout(traceCloseTimer); traceCloseTimer = null; }
+  if (traceOpenTimer !== null) return;
+  traceOpenTimer = setTimeout(() => {
+    traceOpenTimer = null;
+    if (!state.detail || !state.form) return;
+    const pop = byId('tracePopover'); if (pop && !pop.hidden) return;
+    const btn = byId('traceBtn');
+    if (btn && !btn.matches(':hover')) return;
+    openTracePopover(false);
+  }, 220);
+}
+function scheduleTraceHoverClose() {
+  if (traceOpenTimer !== null) { clearTimeout(traceOpenTimer); traceOpenTimer = null; }
+  if (state.tracePinned) return;
+  if (traceCloseTimer !== null) clearTimeout(traceCloseTimer);
+  traceCloseTimer = setTimeout(() => {
+    traceCloseTimer = null;
+    if (state.tracePinned) return;
+    const btn = byId('traceBtn'); const pop = byId('tracePopover');
+    if (btn && btn.matches(':hover')) return;
+    if (pop && pop.matches(':hover')) return;
+    closeTracePopover();
+  }, 200);
+}
+
+
+// ------------------------------------------------------- dialogs: confirm / reject
+function summaryRow(label, value, warn = false) {
+  const div = document.createElement('div'); if (warn) div.className = 'is-warn';
+  const b = document.createElement('b'); b.textContent = label + '：'; const s = document.createElement('span'); s.textContent = value;
+  div.append(b, s); return div;
+}
+
+function openConfirmDialog() {
+  if (!state.detail || state.writing) return;
+  state.evalResult = evaluateForm();
+  renderFieldMarks();
+  if (Object.keys(state.evalResult.errors).length) { showToast('字段格式有误，请先修正：' + Object.values(state.evalResult.errors)[0], 'error', 5000); focusFirstFieldError(); return; }
+  const d = state.detail; const f = state.form;
+  const changes = state.evalResult.changes;
+  const changeCount = Object.keys(changes).length;
+  const pid = d.paper_id || ''; const short = d.paper_short || shortPaper(pid);
+  byId('confirmReactionLine').textContent = d.reaction_id + ' · ' + short + ' · rev ' + d.revision;
+  const summary = byId('confirmSummary'); summary.replaceChildren();
+  summary.appendChild(summaryRow('反应', d.reaction_id + ' · ' + short));
+  summary.appendChild(summaryRow('当前状态', REVIEW_MODE && state.review ? (CANDIDATE_STATUS_LABELS[state.review.candidate_status] || '候选待审') : (d.state_label || '—')));
+  const hero = yieldHeroInfo();
+  const scopeLabel = optionLabel(byId('yieldScopeSelect'), f.yield_scope);
+  const outcomeLabel = optionLabel(byId('outcomeSelect'), f.outcome);
+  const yieldParts = new Set([hero.text === '—' ? '—' : hero.text + (hero.unit ? '%' : '')]);
+  if (hero.text !== '—') {
+    if (scopeLabel && scopeLabel !== '—') yieldParts.add(scopeLabel);
+    if (outcomeLabel && outcomeLabel !== '未报告') yieldParts.add(outcomeLabel);
+  } else if (outcomeLabel && outcomeLabel !== '未报告') yieldParts.add(outcomeLabel);
+  summary.appendChild(summaryRow('产率', Array.from(yieldParts).join(' · '), !f.yield_raw && !f.yield_value));
+  const condParts = [];
+  if (f.solvent) condParts.push(f.solvent);
+  const tempText = formatTemperatureValue(f.temperature_c); if (tempText) condParts.push(tempText);
+  const timeText = formatTimeValue(f.time_h); if (timeText) condParts.push(timeText);
+  const scaleText = formatScaleValue(f.scale_mmol); if (scaleText) condParts.push(scaleText);
+  summary.appendChild(summaryRow('条件', condParts.join(' · ') || '—', !f.solvent || !f.temperature_c || !f.time_h));
+  summary.appendChild(summaryRow('选择性', 'ee ' + (f.ee || '—') + ' · dr ' + (f.dr || '—')));
+  const structureText = structureStatusText(state.structure && state.structure.status) + (state.structure && state.structure.dirty ? ' · 本地已修改' : '');
+  summary.appendChild(summaryRow('结构', structureText, !!(state.structure && (state.structure.status === 'unresolved' || state.structure.status === 'invalid' || state.structure.dirty))));
+  summary.appendChild(summaryRow('本次待提交', changeCount ? changeCount + ' 项未保存修改（随确认一并提交）' : '无未保存字段修改'));
+  summary.appendChild(summaryRow('提取提示', state.flags.length ? String(state.flags.length) + ' 项（建议逐一核对）' : '无', state.flags.length > 0));
+  summary.appendChild(summaryRow('原文定位', ((d.evidence && d.evidence.length) || 0) + ' 条'));
+  if (REVIEW_MODE && state.review) {
+    const rv = state.review;
+    if (rv.review_packet) {
+      const pk = rv.review_packet;
+      summary.appendChild(summaryRow('HRMS 复核包', 'mass_match=' + String(pk.mass_match) + ' · formula_match=' + String(pk.formula_match) + ' · 原子差 ' + (formatDeltaMap(pk.formula_delta) || '—') + ' · 不能自动通过', true));
+    }
+    if (rv.compare_missing || String(rv.structure_source || '').indexOf('P3 cache') >= 0 || String(rv.structure_source || '').indexOf('P2') >= 0) {
+      summary.appendChild(summaryRow('结构来源限制', rv.source_note || rv.structure_source || 'P4 未做本轮 Ketcher 视觉复核', true));
+    }
+  }
+  byId('confirmCheck').checked = false; byId('confirmGo').disabled = true;
+  openDialog('confirmDialog');
+  setTimeout(() => byId('confirmCheck').focus(), 30);
+}
+
+function openRejectDialog() {
+  if (!state.detail || state.writing) return;
+  const current = String(state.form.notes ?? '');
+  const machine = String((state.detail.machine_payload && state.detail.machine_payload.notes) || '');
+  byId('rejectReason').value = current !== machine ? current : '';
+  byId('rejectError').hidden = true;
+  openDialog('rejectDialog');
+  setTimeout(() => byId('rejectReason').focus(), 30);
+}
+
+async function onRejectGo() {
+  if (!state.detail || state.writing) return;
+  const reason = byId('rejectReason').value.trim();
+  const error = byId('rejectError');
+  if (!reason) { error.textContent = '排除原因必填，请填写后再提交。'; error.hidden = false; byId('rejectReason').focus(); return; }
+  state.form.notes = reason; state.touched.add('notes'); byId('notesInput').value = reason;
+  state.evalResult = evaluateForm(); renderFieldMarks(); renderNotesMeta();
+  if (Object.keys(state.evalResult.errors).length) {
+    error.textContent = '其他字段格式有误，请先修正：' + Object.values(state.evalResult.errors)[0]; error.hidden = false; return;
+  }
+  closeDialog('rejectDialog');
+  await submitReview('reject');
+}
+
+// ------------------------------------------------------- write path
+async function refreshAfterWrite(previousIndex) {
+  let wb = null;
+  try { wb = await api(workbenchListPath(), { timeoutMs: 20000 }); } catch (err) { console.warn('[chemex] list refresh failed', err); }
+  if (wb) { assignWorkbench(wb); recomputeFiltered(); renderFilters(); }
+  if (!state.filtered.some((r) => r.reaction_id === state.currentId)) {
+    if (!state.filtered.length) { state.statusFilter = 'all'; recomputeFiltered(); renderFilters(); }
+    if (state.filtered.length) {
+      const idx = Math.min(Math.max(previousIndex, 0), state.filtered.length - 1);
+      const next = state.filtered[idx] || state.filtered[0];
+      if (next && next.reaction_id !== state.currentId) { await selectReaction(next.reaction_id, { force: true, push: true }); return; }
+    }
+  }
+  await refreshCurrentDetail();
+  syncUrl({ replace: true });
+}
+
+async function submitReview(decision) {
+  if (REVIEW_MODE && state.review?.m4_frozen) { showToast('M4 冻结，请先完成盲检','warn',3200); return false; }
+  if (!state.detail || state.writing) return false;
+  state.evalResult = evaluateForm();
+  renderFieldMarks();
+  if (Object.keys(state.evalResult.errors).length) {
+    showToast('字段格式有误，未提交：' + Object.values(state.evalResult.errors)[0], 'error', 5000);
+    focusFirstFieldError(); return false;
+  }
+  const changes = state.evalResult.changes;
+  if (decision === 'draft_edit' && !Object.keys(changes).length) { showToast('没有待保存的修改', 'info', 2200); return false; }
+  if (decision === 'reject' && !String(changes.notes || '').trim()) { showToast('排除原因必填', 'error', 3000); return false; }
+  const previousIndex = state.filtered.findIndex((r) => r.reaction_id === state.currentId);
+  const confirmedId = state.currentId;
+  const wasConfirm = decision === 'confirm';
+  state.writing = true; updateActionButtons();
+  const requestId = (globalThis.crypto && typeof globalThis.crypto.randomUUID === 'function')
+    ? globalThis.crypto.randomUUID() : 'req-' + Date.now() + '-' + Math.random().toString(16).slice(2);
+  try {
+    const result = await api(REVIEW_MODE ? '/api/p6c/verdict' : '/api/apply-review-patch', {
+      method: 'POST', timeoutMs: 30000,
+      body: { reaction_id: state.currentId, expected_revision: state.revision, decision, changes, reviewer: 'local-human', request_id: requestId },
+    });
+    state.writing = false; updateActionButtons();
+    state.touched = new Set(); state.dirty = false; if (state.structure) state.structure.dirty = false;
+    const labels = { confirm: '已确认通过', draft_edit: '草稿已保存', needs_fix: '已标记需修', reject: '已排除', reextract: '已请求重跑提取' };
+    showToast((labels[decision] || '已提交') + ' · ' + state.currentId + ' · rev ' + (result.revision ?? '?'), 'ok', 3300);
+    await refreshAfterWrite(previousIndex);
+    if (wasConfirm && state.currentId === confirmedId) {
+      const idx = state.filtered.findIndex((r) => r.reaction_id === confirmedId);
+      const next = idx >= 0 ? state.filtered[idx + 1] : null;
+      if (next) await selectReaction(next.reaction_id, { push: true });
+      else showToast('已确认 · 这是当前筛选的最后一条', 'info', 2400);
+    }
+    if (wasConfirm) { try { byId('currentId').focus({ preventScroll: true }); } catch { /* ignore */ } }
+    return true;
+  } catch (err) {
+    state.writing = false; updateActionButtons();
+    if (err && err.status === 409) {
+      showToast('提交被拒绝：' + (err.message || 'revision conflict') + '。已重新载入最新版本，未覆盖服务器数据。', 'error', 6500);
+      state.touched = new Set(); state.dirty = false; if (state.structure) state.structure.dirty = false;
+      try {
+        const wb = await api(workbenchListPath());
+        assignWorkbench(wb); recomputeFiltered(); renderFilters();
+        if (state.currentId && state.list.some((r) => r.reaction_id === state.currentId)) await refreshCurrentDetail();
+        else if (state.filtered.length) await selectReaction(state.filtered[0].reaction_id, { force: true, push: true });
+        else showEmptyState({ title: '没有符合条件的反应', detail: '提交冲突后筛选结果为空，请调整筛选。' });
+      } catch (reloadErr) { showToast('重新载入失败：' + (reloadErr.message || reloadErr), 'error', 6000); }
+    } else {
+      showToast('提交失败：' + (err && err.message ? err.message : err) + '（本地编辑未丢失）', 'error', 6000);
+    }
+    return false;
+  }
+}
+
+function skipCurrentReaction() {
+  if (!state.detail || state.loading || state.writing) return;
+  const idx = state.filtered.findIndex((r) => r.reaction_id === state.currentId);
+  if (idx < 0 || idx >= state.filtered.length - 1) { showToast('已是当前筛选的最后一条反应', 'info', 2000); return; }
+  navigateReaction(1);
+}
+
+function openRawJsonDialog() {
+  if (!state.detail || state.writing) return;
+  const d = state.detail;
+  const info = {
+    reaction_id: d.reaction_id, paper_id: d.paper_id, revision: d.revision, review_status: d.review_status,
+    state_kind: d.state_kind, state_label: d.state_label, structure_status: d.structure_status,
+    flags: d.flags || [], payload: d.payload || {}, machine_payload: d.machine_payload || {},
+    last_review: d.last_review || null, review_count: d.review_count ?? null,
+  };
+  byId('rawJsonPre').textContent = JSON.stringify(info, null, 2);
+  openDialog('rawDialog');
+}
+
+function openReextractDialog() {
+  if (!state.detail || state.writing) return;
+  state.evalResult = evaluateForm();
+  const intro = qs('#reextractDialog .cx-confirm-warning p');
+  if (intro) intro.textContent = state.dirty
+    ? '这条反应会转入「待复核」，并新增一条重跑请求记录；当前未保存的字段与结构修改会随请求一并提交。不会修改原文 PDF，也不会删除已有审核记录。'
+    : '这条反应会转入「待复核」，并新增一条重跑请求记录；不会修改原文 PDF，也不会删除已有审核记录。当前没有未保存修改。';
+  byId('reextractGo').disabled = false;
+  openDialog('reextractDialog');
+}
+
+async function requestReextract() {
+  if (!state.detail || state.writing) return;
+  byId('reextractGo').disabled = true;
+  closeDialog('reextractDialog');
+  const ok = await submitReview('reextract');
+  if (!ok) byId('reextractGo').disabled = false;
+}
+
+function openResetDialog() {
+  if (!state.detail || state.writing) return;
+  if (!state.dirty) { showToast('当前没有未保存的修改', 'info', 2000); return; }
+  openDialog('resetDialog');
+}
+
+function resetLocalEdits() {
+  if (!state.detail || state.writing) return;
+  state.form = formFromPayload(state.detail.payload || {});
+  state.baselineForm = { ...state.form };
+  state.touched = new Set();
+  state.evalResult = { changes: {}, errors: {}, values: {} };
+  if (state.structure) {
+    const baseStructure = (state.detail.payload || {}).structure || {};
+    const baseSmiles = structureSmiles(baseStructure);
+    state.structure.reactionSmiles = baseSmiles; state.structure.baselineSmiles = baseSmiles;
+    state.structure.previewSvg = null; state.structure.dirty = false;
+  }
+  state.schemeZoom = 1; state.currentSchemeSvg = null;
+  closeDialog('resetDialog');
+  state.fieldEditSnapshot = null; state.conditionEdit = null;
+  state.reviewLiveCheck = null; state.reviewLiveSeq += 1;
+  renderScheme(); renderFields(); refreshFormState();
+  if (REVIEW_MODE) renderReviewPanels();
+  showToast('已还原到最近保存的版本', 'ok', 2600);
+}
+
+// ------------------------------------------------------- SMILES / Ketcher
+function resetSmilesPreview(message) {
+  state.modalCandidate = null;
+  byId('smilesApply').disabled = true;
+  byId('smilesError').hidden = true;
+  byId('smilesPreview').replaceChildren();
+  const p = document.createElement('span'); p.className = 'cx-preview-placeholder'; p.textContent = '合法 SMILES 的 RDKit 矢量预览会显示在这里'; byId('smilesPreview').appendChild(p);
+  byId('smilesPreview').title = '';
+  setSmilesValidation('', message || '输入后实时调用 RDKit 校验');
+}
+
+function setSmilesValidation(kind, text) {
+  const el = byId('smilesValidation');
+  el.className = 'cx-smiles-validation' + (kind ? ' is-' + kind : '');
+  el.textContent = text;
+}
+
+function showSmilesError(message) {
+  state.modalCandidate = null;
+  byId('smilesApply').disabled = true;
+  byId('smilesValidation').className = 'cx-smiles-validation is-invalid';
+  byId('smilesValidation').textContent = '✕ SMILES 不合法';
+  const err = byId('smilesError'); err.textContent = message || 'SMILES 校验失败'; err.hidden = false;
+  const prev = byId('smilesPreview'); prev.replaceChildren();
+  const p = document.createElement('span'); p.className = 'cx-preview-placeholder'; p.textContent = '修正 SMILES 后，合法结构的 RDKit 预览会显示在这里'; prev.appendChild(p);
+}
+
+function composeReactionForSide(single, side) {
+  const payload = state.detail ? state.detail.payload || {} : {};
+  const base = payload.structure || {};
+  let sm = state.structure && state.structure.reactionSmiles ? state.structure.reactionSmiles : structureSmiles(base);
+  let reactants = []; let products = [];
+  if (sm.includes('>>')) {
+    const parts = sm.split('>>'); reactants = parts[0] ? parts[0].split('.').filter(Boolean) : []; products = parts[1] ? parts[1].split('.').filter(Boolean) : [];
+  } else {
+    reactants = Array.isArray(base.reactants) ? base.reactants.slice() : [];
+    products = Array.isArray(base.products) ? base.products.slice() : [];
+  }
+  if (side === 'product') products = [single];
+  else if (side === 'reactant_replace') reactants = [single];
+  else if (side === 'reactant_add') { if (!reactants.includes(single)) reactants = reactants.concat(single); }
+  else return null;
+  if (!reactants.length && !products.length) return null;
+  return reactants.join('.') + '>>' + products.join('.');
+}
+
+function showSmilesCandidate(candidate) {
+  state.modalCandidate = candidate;
+  byId('smilesApply').disabled = false;
+  byId('smilesError').hidden = true;
+  setSmilesValidation('valid', '✓ 合法' + (candidate.partial ? ' · 部分结构' : '') + ' · RDKit 已规范化');
+  byId('smilesValidation').title = candidate.canonical_smiles || '';
+  const prev = byId('smilesPreview'); prev.replaceChildren(); prev.title = candidate.canonical_smiles || '';
+  let node = null;
+  try { node = cropSvgElement(candidate.svg); } catch (err) { console.warn('[chemex] smiles preview svg failed', err); }
+  if (node) prev.appendChild(node);
+  else { const p = document.createElement('span'); p.className = 'cx-preview-placeholder'; p.textContent = '预览 SVG 无法显示，但 SMILES 校验已通过。'; prev.appendChild(p); }
+  // A full A>>B reaction is always used as-is. A single molecule follows the
+  // side selector; keeping the selector stable lets a ChemLasso paste replace
+  // a product even after a prefilled full reaction was validated.
+}
+
+async function validateSmilesNow() {
+  const raw = byId('smilesInput').value.trim();
+  const side = byId('smilesSide').value;
+  const seq = ++state.smilesSeq;
+  clearTimeout(state.smilesTimer); state.smilesTimer = null;
+  if (!raw) { resetSmilesPreview(); return; }
+  byId('smilesError').hidden = true;
+  setSmilesValidation('checking', '正在调用 RDKit 校验…');
+  try {
+    const first = await api('/api/smiles/validate', { method: 'POST', body: { smiles: raw }, timeoutMs: 20000 });
+    if (seq !== state.smilesSeq) return;
+    if (!first || first.valid !== true) { showSmilesError((first && first.error) || 'RDKit 无法解析该 SMILES'); return; }
+    let candidate = null;
+    if (first.is_reaction) {
+      candidate = first;
+    } else {
+      // If the selector is still on "整条反应" (its default) but the pasted
+      // text is a ChemLasso single molecule, treat it as a product replacement.
+      let effectiveSide = side;
+      if (effectiveSide === 'whole') { effectiveSide = 'product'; byId('smilesSide').value = 'product'; }
+      const composed = composeReactionForSide(first.canonical_smiles, effectiveSide);
+      if (!composed) { showSmilesError('当前反应缺少另一侧结构，无法由单分子组装；请粘贴完整的 A>>B 反应，或用 Ketcher 补全另一侧。'); return; }
+      const second = await api('/api/smiles/validate', { method: 'POST', body: { smiles: composed }, timeoutMs: 20000 });
+      if (seq !== state.smilesSeq) return;
+      if (!second || second.valid !== true) { showSmilesError('组装后的反应校验失败：' + ((second && second.error) || '未知错误')); return; }
+      candidate = second;
+    }
+    if (!candidate.canonical_smiles || !candidate.svg) { showSmilesError('RDKit 未返回可用的规范化结构或 SVG'); return; }
+    showSmilesCandidate(candidate);
+  } catch (err) {
+    if (seq !== state.smilesSeq) return;
+    showSmilesError('校验请求失败：' + (err && err.message ? err.message : err));
+  }
+}
+
+function onSmilesInput() {
+  clearTimeout(state.smilesTimer);
+  state.smilesSeq += 1;
+  const seq = state.smilesSeq;
+  const raw = byId('smilesInput').value.trim();
+  if (!raw) { resetSmilesPreview(); return; }
+  setSmilesValidation('checking', '等待输入完成…');
+  state.smilesTimer = setTimeout(() => { if (seq === state.smilesSeq) void validateSmilesNow(); }, 260);
+}
+
+function applySmilesCandidate() {
+  if (!state.modalCandidate || !state.structure) return;
+  const c = state.modalCandidate;
+  state.structure.reactionSmiles = c.canonical_smiles;
+  state.structure.previewSvg = c.svg;
+  state.structure.dirty = c.canonical_smiles !== state.structure.baselineSmiles;
+  if (!state.structure.dirty) state.structure.previewSvg = null;
+  state.schemeZoom = 1; state.currentSchemeSvg = null;
+  closeDialog('structureDialog');
+  renderScheme(); refreshFormState();
+  if (REVIEW_MODE) void runLiveRecheck();
+  showToast('结构已采用到本地预览 · 在 ··· 菜单保存草稿，或按 Ctrl/⌘+Enter 确认通过', 'ok', 4300);
+}
+
+function switchStructureTab(tab) {
+  const isPaste = tab !== 'ketcher';
+  byId('tabPaste').classList.toggle('is-active', isPaste); byId('tabKetcher').classList.toggle('is-active', !isPaste);
+  byId('tabPaste').setAttribute('aria-selected', String(isPaste)); byId('tabKetcher').setAttribute('aria-selected', String(!isPaste));
+  byId('structurePastePane').hidden = !isPaste; byId('structureKetcherPane').hidden = isPaste;
+  if (!isPaste) { void ensureKetcherLoaded(); }
+}
+
+function openStructureDialog(tab = 'paste', { prefill = null } = {}) {
+  if (!state.detail || !state.structure || state.writing) return;
+  const current = state.structure.reactionSmiles || '';
+  byId('smilesInput').value = prefill !== null ? prefill : current;
+  byId('smilesSide').value = 'product';
+  state.modalCandidate = null;
+  if (byId('smilesInput').value.trim()) setSmilesValidation('checking', '准备校验…'); else resetSmilesPreview();
+  if (!byId('structureDialog').open) byId('structureDialog').showModal();
+  switchStructureTab(tab);
+  if (tab !== 'ketcher') {
+    setTimeout(() => { const input = byId('smilesInput'); try { input.focus(); input.select(); } catch { /* ignore */ } if (input.value.trim()) void validateSmilesNow(); }, 30);
+  }
+}
+
+function setKetcherStatus(text, cls) {
+  const el = byId('ketcherStatus'); el.textContent = text; el.className = 'cx-ketcher-status' + (cls ? ' ' + cls : '');
+}
+
+function onKetcherReady() {
+  state.ketcherReady = true;
+  byId('ketcherPlaceholder').hidden = true;
+  setKetcherStatus('Ketcher 就绪', 'is-ready');
+}
+
+function onKetcherError(err) {
+  state.ketcherReady = false;
+  byId('ketcherFetch').disabled = true;
+  byId('ketcherPlaceholder').hidden = false; byId('ketcherPlaceholder').textContent = 'Ketcher 载入失败：' + (err && err.message ? err.message : err);
+  setKetcherStatus('Ketcher 载入失败', 'is-error');
+}
+
+function getKetcher() {
+  if (!state.ketcher) {
+    state.ketcher = new KetcherAdapter(byId('ketcherFrame'), {
+      onReady: onKetcherReady,
+      onError: onKetcherError,
+      onContentChange: () => { if (byId('structureKetcherPane') && !byId('structureKetcherPane').hidden) setKetcherStatus('画布已修改 · 点击“取回 SMILES 并校验”', ''); },
+    });
+  }
+  return state.ketcher;
+}
+
+async function ensureKetcherLoaded() {
+  if (!state.detail || !state.structure) return;
+  const key = state.currentId + '|' + (state.structure.reactionSmiles || '');
+  const adapter = getKetcher();
+  if (state.ketcherLoadedKey === key && state.ketcherReady) {
+    byId('ketcherFrame').hidden = false; byId('ketcherPlaceholder').hidden = true; byId('ketcherFetch').disabled = false;
+    return;
+  }
+  state.ketcherReady = false;
+  byId('ketcherFetch').disabled = true;
+  byId('ketcherPlaceholder').hidden = false; byId('ketcherPlaceholder').textContent = '正在加载 Ketcher 画板…';
+  setKetcherStatus('正在加载本地 Ketcher 画板…', '');
+  try {
+    await adapter.init();
+    if (!state.detail || !state.structure) return;
+    setKetcherStatus('Ketcher 就绪，正在载入当前反应…', '');
+    adapter.newRecord();
+    await adapter.setSmiles(state.structure.reactionSmiles || '', { reason: 'reaction-load' });
+    if (!state.detail) return;
+    state.ketcherLoadedKey = key; state.ketcherReady = true;
+    byId('ketcherFrame').hidden = false; byId('ketcherPlaceholder').hidden = true;
+    byId('ketcherFetch').disabled = false;
+    setKetcherStatus('Ketcher 就绪 · 编辑完成后取回 SMILES 校验', 'is-ready');
+  } catch (err) {
+    onKetcherError(err);
+  }
+}
+
+async function fetchKetcherSmiles() {
+  if (!state.ketcher || !state.ketcherReady) return;
+  byId('ketcherFetch').disabled = true;
+  setKetcherStatus('正在读取画布 SMILES…', '');
+  try {
+    const smiles = await state.ketcher.getSmiles();
+    if (!smiles || !smiles.trim()) { setKetcherStatus('画布为空，请先绘制或粘贴结构', 'is-error'); return; }
+    byId('smilesInput').value = smiles.trim();
+    switchStructureTab('paste');
+    setSmilesValidation('checking', '准备校验…');
+    setTimeout(() => { byId('smilesInput').focus(); void validateSmilesNow(); }, 40);
+  } catch (err) {
+    setKetcherStatus('读取画布失败：' + (err && err.message ? err.message : err), 'is-error');
+  } finally { if (state.ketcherReady) byId('ketcherFetch').disabled = false; }
+}
+
+async function importChemDrawClipboard() {
+  if (!state.detail) return;
+  let text = '';
+  try { if (navigator.clipboard && navigator.clipboard.readText) text = await navigator.clipboard.readText(); } catch { text = ''; }
+  try {
+    const body = text && text.trim() ? { text } : {};
+    const res = await api('/api/chemdraw/paste', { method: 'POST', body, timeoutMs: 30000 });
+    const candidate = (res && res.candidate) || {};
+    const smiles = (candidate.structure && (candidate.structure.canonical_smiles || candidate.structure.smiles)) || candidate.canonical_smiles || '';
+    if (!smiles) { setKetcherStatus('剪贴板中未能解析出 SMILES 结构', 'is-error'); return; }
+    byId('smilesInput').value = smiles;
+    switchStructureTab('paste'); setSmilesValidation('checking', '准备校验…');
+    setTimeout(() => { byId('smilesInput').focus(); void validateSmilesNow(); }, 40);
+  } catch (err) { setKetcherStatus('ChemDraw 剪贴板读取失败：' + (err && err.message ? err.message : err), 'is-error'); }
+}
+
+// ------------------------------------------------------- leave dialog / keyboard
+function askLeaveIfDirty() {
+  if (!state.dirty) return Promise.resolve(true);
+  if (state.leavePromise) return state.leavePromise;
+  state.leavePromise = new Promise((resolve) => { state.leaveResolve = resolve; openDialog('leaveDialog'); });
+  return state.leavePromise;
+}
+
+function finishLeave(ok) {
+  const dialog = byId('leaveDialog'); const resolve = state.leaveResolve;
+  state.leaveResolve = null; state.leavePromise = null;
+  if (dialog.open) dialog.close();
+  if (resolve) resolve(!!ok);
+}
+
+function isEditableTarget(target) {
+  if (!(target instanceof Element)) return false;
+  if (target.isContentEditable) return true;
+  return ['INPUT', 'TEXTAREA', 'SELECT', 'OPTION'].includes(target.tagName);
+}
+
+function handleGlobalKeydown(event) {
+  if (event.defaultPrevented) return;
+  const mod = event.ctrlKey || event.metaKey;
+  const key = event.key;
+  const low = key.length === 1 ? key.toLowerCase() : key.toLowerCase();
+  const dialogOpen = !!document.querySelector('dialog[open]');
+  const popoverOpen = !byId('tracePopover').hidden || !byId('rolePopover').hidden;
+  if (popoverOpen) {
+    if (key === 'Escape') {
+      event.preventDefault();
+      if (!byId('rolePopover').hidden) closeRolePopover(true);
+      if (!byId('tracePopover').hidden) closeTracePopover({ restoreFocus: true });
+    }
+    return;
+  }
+  if (mod) {
+    if (low === 'enter') { event.preventDefault(); if (!dialogOpen && state.detail && !state.writing) openConfirmDialog(); return; }
+    if (low === 's') { event.preventDefault(); if (!dialogOpen && state.detail && !state.writing) void submitReview('draft_edit'); return; }
+    return;
+  }
+  if (dialogOpen) return;
+  if (event.altKey) return;
+  if (isEditableTarget(event.target)) return;
+  if (key === '?') { event.preventDefault(); openDialog('helpDialog'); return; }
+  if (low === 'j' || key === 'ArrowDown') { event.preventDefault(); navigateReaction(1); return; }
+  if (low === 'k' || key === 'ArrowUp') { event.preventDefault(); navigateReaction(-1); return; }
+  if (EMBED_PANEL && (low === 'm' || low === 'i')) { event.preventDefault(); return; }
+  if (low === 'm') { event.preventDefault(); if (byId('mainTab').disabled) showToast('该论文没有登记的 Main PDF', 'warn', 2200); else void (pane && pane.switchDocumentType('main')); return; }
+  if (low === 'i') { event.preventDefault(); if (byId('siTab').disabled) showToast('该论文没有登记的 SI PDF', 'warn', 2200); else void (pane && pane.switchDocumentType('si')); return; }
+  if (low === 'b') { event.preventDefault(); openQueueDialog(); return; }
+  if (low === 'a') { event.preventDefault(); openConfirmDialog(); return; }
+  if (low === 'f') { event.preventDefault(); if (!state.detail || state.writing) return; void submitReview('needs_fix'); return; }
+  if (low === 'r') { event.preventDefault(); openRejectDialog(); return; }
+  if (low === 's') { event.preventDefault(); skipCurrentReaction(); return; }
+  if (low === 'e') { event.preventDefault(); openStructureDialog('paste'); return; }
+}
+
+// ------------------------------------------------------- event binding
+function bindEvents() {
+  byId('themeBtn').addEventListener('click', () => applyTheme(state.theme === 'dark' ? 'light' : 'dark'));
+  byId('helpBtn').addEventListener('click', () => openDialog('helpDialog'));
+  byId('paperFilter').addEventListener('change', (e) => { void changePaperFilter(e.target.value); });
+  byId('statusFilters').addEventListener('click', (e) => {
+    const btn = e.target.closest('.cx-filter-chip'); if (!btn) return;
+    void changeStatusFilter(btn.dataset.status);
+  });
+  byId('clearFilters').addEventListener('click', () => { void clearAllFilters(); });
+  byId('fieldsForm').addEventListener('input', onFieldInput);
+  byId('fieldsForm').addEventListener('submit', (e) => e.preventDefault());
+  byId('fieldsForm').addEventListener('focusin', onFieldFocusIn);
+  byId('fieldsForm').addEventListener('focusout', onFieldFocusOut);
+  byId('fieldsForm').addEventListener('pointerdown', onFieldPointerDown);
+  byId('fieldsForm').addEventListener('click', onFieldClick);
+  byId('fieldsForm').addEventListener('keydown', onFieldKeydown);
+  byId('queueBtn').addEventListener('click', openQueueDialog);
+  byId('queueReset').addEventListener('click', () => { void clearAllFilters(); });
+  byId('queueList').addEventListener('click', (e) => {
+    const row = e.target.closest('.cx-queue-item'); if (!row) return;
+    const id = row.dataset.reactionId; closeDialog('queueDialog');
+    if (id && id !== state.currentId) void selectReaction(id, { push: true }).then((ok) => { if (ok) { try { byId('currentId').focus({ preventScroll: true }); } catch { /* ignore */ } } });
+  });
+  byId('globalPrev').addEventListener('click', () => navigateReaction(-1));
+  byId('globalNext').addEventListener('click', () => navigateReaction(1));
+  byId('moreBtn').addEventListener('click', openMoreDialog);
+  byId('moreDialog').addEventListener('close', () => { byId('moreBtn').setAttribute('aria-expanded', 'false'); });
+  byId('queueDialog').addEventListener('close', () => { byId('queueBtn').setAttribute('aria-expanded', 'false'); });
+
+  byId('btnSave').addEventListener('click', () => { closeDialog('moreDialog'); void submitReview('draft_edit'); });
+  byId('btnNeedsFix').addEventListener('click', () => { closeDialog('moreDialog'); void submitReview('needs_fix'); });
+  byId('btnReject').addEventListener('click', () => { closeDialog('moreDialog'); openRejectDialog(); });
+  byId('rawJsonBtn').addEventListener('click', () => { closeDialog('moreDialog'); openRawJsonDialog(); });
+  byId('reextractBtn').addEventListener('click', () => { closeDialog('moreDialog'); openReextractDialog(); });
+  byId('resetDraftBtn').addEventListener('click', () => { closeDialog('moreDialog'); openResetDialog(); });
+  byId('reextractGo').addEventListener('click', () => { void requestReextract(); });
+  byId('resetGo').addEventListener('click', resetLocalEdits);
+  byId('btnSkip').addEventListener('click', skipCurrentReaction);
+  byId('btnConfirm').addEventListener('click', () => openConfirmDialog());
+
+  byId('confirmCheck').addEventListener('change', (e) => { byId('confirmGo').disabled = !e.target.checked || state.writing; });
+  byId('confirmGo').addEventListener('click', () => {
+    if (!byId('confirmCheck').checked || state.writing) return;
+    byId('confirmGo').disabled = true;
+    closeDialog('confirmDialog');
+    void submitReview('confirm');
+  });
+  byId('rejectGo').addEventListener('click', () => { void onRejectGo(); });
+
+  // Notes dialog: live local edit, explicit save, and rail-menu entry.
+  byId('notesInput').addEventListener('input', onFieldInput);
+  byId('notesMenuBtn').addEventListener('click', () => { closeDialog('moreDialog'); openNotesDialog(); });
+  byId('notesSaveBtn').addEventListener('click', () => {
+    if (state.writing) return;
+    closeDialog('notesDialog');
+    void submitReview('draft_edit');
+  });
+
+  // Role tag popover at the top bar.
+  byId('roleTag').addEventListener('click', () => {
+    if (byId('rolePopover').hidden) openRolePopover(); else closeRolePopover(true);
+  });
+  byId('roleInput').addEventListener('change', applyRoleFromSelect);
+
+  // Provenance popover: click pins, hover peeks, Esc / outside click closes.
+  byId('traceBtn').addEventListener('click', toggleTracePopover);
+  byId('traceBtn').addEventListener('pointerenter', scheduleTraceHoverOpen);
+  byId('traceBtn').addEventListener('pointerleave', scheduleTraceHoverClose);
+  byId('tracePopover').addEventListener('pointerenter', () => { clearTraceTimers(); });
+  byId('tracePopover').addEventListener('pointerleave', scheduleTraceHoverClose);
+  byId('tracePopover').addEventListener('click', (e) => {
+    const t = e.target; if (!(t instanceof Element)) return;
+    if (t.closest('#traceCloseBtn')) { closeTracePopover({ restoreFocus: true }); return; }
+    if (t.closest('#traceEditNotesBtn')) { closeTracePopover(); openNotesDialog(); return; }
+  });
+
+  // Role-grouped condition pills: click a pill to edit/delete inline; + adds.
+  byId('btnAddCondition').addEventListener('click', () => beginReagentAdd('additive'));
+  byId('conditionPills').addEventListener('click', (e) => {
+    const t = e.target; if (!(t instanceof Element)) return;
+    if (t.closest('#condInlineSave')) { commitConditionInline(); return; }
+    if (t.closest('#condInlineDelete')) { deleteConditionInline(); return; }
+    if (t.closest('#condInlineCancel')) { cancelConditionInline(); return; }
+    const pill = t.closest('.cx-pill');
+    if (pill) {
+      if (pill.dataset.pillKind === 'solvent') beginSolventEdit();
+      else if (pill.dataset.pillKind === 'reagent') beginReagentEdit(Number(pill.dataset.reagentIndex));
+      return;
+    }
+    const add = t.closest('.cx-cond-add');
+    if (add) { beginReagentAdd(add.dataset.addGroup || 'additive'); return; }
+  });
+  byId('conditionPills').addEventListener('input', (e) => {
+    if (e.target && e.target.id === 'condInlineInput') {
+      const err = byId('condInlineError'); if (err) err.hidden = true;
+      e.target.removeAttribute('aria-invalid');
+    }
+  });
+  byId('conditionPills').addEventListener('keydown', (e) => {
+    if (e.target && e.target.id === 'condInlineInput') {
+      if (e.key === 'Enter') { e.preventDefault(); commitConditionInline(); }
+      else if (e.key === 'Escape') { e.preventDefault(); cancelConditionInline(); }
+      return;
+    }
+    if (e.key === 'Escape' && e.target instanceof Element && e.target.closest('#condInlineEditor')) { e.preventDefault(); cancelConditionInline(); }
+  });
+  byId('evidenceChips').addEventListener('mouseover', (e) => {
+    const chip = e.target.closest('.cx-ev-chip'); if (!chip) return;
+    if (e.relatedTarget && chip.contains(e.relatedTarget)) return;
+    if (pane) pane.hoverEvidenceById(chip.dataset.evidenceId, true);
+  });
+  byId('evidenceChips').addEventListener('mouseout', (e) => {
+    const chip = e.target.closest('.cx-ev-chip'); if (!chip) return;
+    if (e.relatedTarget && chip.contains(e.relatedTarget)) return;
+    if (pane) pane.hoverEvidenceById(chip.dataset.evidenceId, false);
+  });
+
+  byId('btnPaste').addEventListener('click', () => openStructureDialog('paste'));
+  byId('btnUnresolvedPaste').addEventListener('click', () => openStructureDialog('paste'));
+  byId('unresolvedHelperBtn').addEventListener('click', () => openStructureDialog('paste'));
+  byId('btnCopySmiles').addEventListener('click', async () => {
+    const smiles = (state.structure && state.structure.reactionSmiles) || '';
+    if (!smiles) { showToast('该反应结构缺失，暂无可复制的 Reaction SMILES', 'warn', 3000); return; }
+    const ok = await writeClipboard(smiles);
+    showToast(ok ? '已复制 Reaction SMILES' : '复制失败，请检查浏览器剪贴板权限', ok ? 'ok' : 'error', 2600);
+  });
+
+  byId('schemeCanvas').addEventListener('wheel', (e) => {
+    if (!state.currentSchemeSvg) return;
+    e.preventDefault();
+    const delta = e.deltaY < 0 ? 0.12 : -0.12;
+    state.schemeZoom = Math.min(3.5, Math.max(0.75, Math.round((state.schemeZoom + delta) * 100) / 100));
+    applySchemeZoom();
+  }, { passive: false });
+  byId('schemeCanvas').addEventListener('click', (e) => {
+    if (e.target.closest('button')) return;
+    if (!state.currentSchemeSvg) return;
+    openSchemeLightbox();
+  });
+  byId('schemeLightboxZoomIn').addEventListener('click', () => { state.lightboxZoom = Math.min(3, (state.lightboxZoom || 1) + 0.2); applyLightboxZoom(); });
+  byId('schemeLightboxZoomOut').addEventListener('click', () => { state.lightboxZoom = Math.max(0.6, (state.lightboxZoom || 1) - 0.2); applyLightboxZoom(); });
+  byId('schemeLightboxZoomLabel').addEventListener('click', () => { state.lightboxZoom = 1; applyLightboxZoom(); });
+
+  byId('tabPaste').addEventListener('click', () => switchStructureTab('paste'));
+  byId('tabKetcher').addEventListener('click', () => switchStructureTab('ketcher'));
+  byId('smilesInput').addEventListener('input', onSmilesInput);
+  byId('smilesSide').addEventListener('change', () => { if (byId('smilesInput').value.trim()) void validateSmilesNow(); });
+  byId('smilesInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); if (!byId('smilesApply').disabled) applySmilesCandidate(); }
+  });
+  byId('smilesClear').addEventListener('click', () => { byId('smilesInput').value = ''; byId('smilesSide').value = 'product'; state.smilesSeq += 1; resetSmilesPreview(); byId('smilesInput').focus(); });
+  byId('smilesApply').addEventListener('click', () => applySmilesCandidate());
+  byId('ketcherFetch').addEventListener('click', () => { void fetchKetcherSmiles(); });
+  byId('btnChemDrawNative').addEventListener('click', () => { void importChemDrawClipboard(); });
+
+  byId('leaveStay').addEventListener('click', () => finishLeave(false));
+  byId('leaveDiscard').addEventListener('click', () => finishLeave(true));
+  byId('leaveDialog').addEventListener('close', () => { if (state.leaveResolve) finishLeave(false); });
+
+  document.addEventListener('click', (e) => {
+    const closer = e.target.closest('[data-close-dialog]');
+    if (closer) closeDialog(closer.getAttribute('data-close-dialog'));
+    const target = e.target;
+    if (target instanceof Element) {
+      const trace = byId('tracePopover');
+      if (trace && !trace.hidden && !target.closest('#tracePopover') && !target.closest('#traceBtn')) closeTracePopover();
+      const role = byId('rolePopover');
+      if (role && !role.hidden && !target.closest('#rolePopover') && !target.closest('#roleTag')) closeRolePopover(false);
+    }
+  });
+  for (const dialog of $$('dialog')) {
+    dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+  }
+  document.addEventListener('keydown', handleGlobalKeydown);
+  window.addEventListener('beforeunload', (e) => { if (state.dirty) { e.preventDefault(); e.returnValue = ''; } });
+  window.addEventListener('popstate', () => { void onPopState(); });
+  if (EMBED_PANEL) {
+    byId('embedPrev').addEventListener('click', () => navigateReaction(-1));
+    byId('embedNext').addEventListener('click', () => navigateReaction(1));
+    window.addEventListener('message', (event) => { void onEmbedMessage(event); });
+  }
+  if (REVIEW_MODE) bindReviewEvents();
+}
+

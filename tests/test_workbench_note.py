@@ -9,7 +9,7 @@ import pytest
 from chemex import workbench_note as wn
 
 REPO = Path(__file__).resolve().parents[2]
-STATIC_CSS = REPO / "chemex" / "static" / "chemex-workbench-host.css"
+STATIC_CSS = REPO / "chemex" / "workbench" / "static" / "chemex-workbench-host.css"
 REPO_VAULT = REPO / "03_obsidian_vault"
 
 OLD_IFRAME = (

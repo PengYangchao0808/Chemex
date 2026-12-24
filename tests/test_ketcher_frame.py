@@ -25,7 +25,7 @@ import pytest
 from chemex import editor
 
 ROOT = Path(__file__).resolve().parents[2]
-FRAME_HTML = ROOT / "chemex" / "static" / "ketcher_frame.html"
+FRAME_HTML = ROOT / "chemex" / "workbench" / "static" / "ketcher_frame.html"
 REAL_LEGACY = ROOT / "90_Assets" / "chemex" / "legacy_ketcher"
 CHROME_CANDIDATES = [
     os.environ.get("CHEMEX_CHROME", ""),

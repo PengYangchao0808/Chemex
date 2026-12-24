@@ -15,7 +15,7 @@ reasons, so the reviewer is not anchored by the machine conclusion.
 Commands (run from the workspace root that contains the chemex package)::
 
     python -m chemex.scripts.p6c_blind_review --build
-    python -m chemex.scripts.p6c_blind_review --serve --port 8770
+    python -m chemex.scripts.p6c_blind_review --serve --port 8765
     python -m chemex.scripts.p6c_blind_review --status
 
 Defaults: state root 02_reactions/p6c_state/skills, output directory
@@ -88,7 +88,7 @@ from chemex.paths import p6c_state_dir, state_root
 
 DEFAULT_STATE_ROOT = state_root()
 DEFAULT_OUT_DIR = p6c_state_dir() / "blind_review_all10"
-TEMPLATE_PATH = ROOT / "chemex" / "static" / "p6c_blind_review.html"
+TEMPLATE_PATH = ROOT / "chemex" / "workbench" / "static" / "p6c_blind_review.html"
 
 PACKET_SCHEMA = "chemex.p6c-blind-review.packet.v1"
 MANIFEST_SCHEMA = "chemex.p6c-blind-review.manifest.v1"
@@ -97,7 +97,7 @@ EXPORTS_SCHEMA = "chemex.p6c-blind-review.exports.v1"
 DEFAULT_SEED = 20261220
 DEFAULT_RANDOM_N = 25
 DEFAULT_HIGHRISK_N = 12
-DEFAULT_PORT = 8770
+DEFAULT_PORT = 8765
 DEFAULT_HOST = "127.0.0.1"
 
 ERROR_CODE_LABELS = {
@@ -1463,7 +1463,8 @@ def build_review(state_roots: Sequence[str | Path] | None = None, out_dir: str |
     tpl = Path(template_path) if template_path is not None else TEMPLATE_PATH
     if not tpl.is_file():
         raise FileNotFoundError(f"HTML template not found: {tpl}")
-    template_text = tpl.read_text(encoding="utf-8")
+    from chemex.workbench.assets import asset_text
+    template_text = asset_text(tpl.name) if tpl == TEMPLATE_PATH else tpl.read_text(encoding="utf-8")
     changed = {
         "blind_packet.json": _write_text_if_changed(packet_path, _json_text(packet)),
         "manifest.json": _write_text_if_changed(manifest_path, _json_text(manifest)),
@@ -1865,136 +1866,7 @@ def _origin_allowed(origin: str | None) -> bool:
     return parsed.scheme in {"http", "https"} and _hostname_is_loopback(parsed.hostname)
 
 
-class _BlindReviewHTTPServer(ThreadingHTTPServer):
-    daemon_threads = True
-    allow_reuse_address = True
-
-    def __init__(self, addr: tuple[str, int], handler: type[BaseHTTPRequestHandler], out_dir: str | Path, quiet: bool = True) -> None:
-        self.out_dir = Path(out_dir).resolve()
-        self.quiet = bool(quiet)
-        super().__init__(addr, handler)
-
-
-class _BlindReviewHandler(BaseHTTPRequestHandler):
-    protocol_version = "HTTP/1.1"
-    server_version = "ChemExBlindReview/1.0"
-    server: _BlindReviewHTTPServer
-
-    def log_message(self, fmt: str, *args: Any) -> None:
-        if not getattr(self.server, "quiet", True):
-            super().log_message(fmt, *args)
-
-    def _send(self, status: int, body: bytes | str = b"", content_type: str = "application/json; charset=utf-8") -> None:
-        data = body.encode("utf-8") if isinstance(body, str) else body
-        self.send_response(status)
-        self.send_header("Content-Type", content_type)
-        self.send_header("Content-Length", str(len(data)))
-        self.send_header("Cache-Control", "no-store")
-        self.send_header("X-Content-Type-Options", "nosniff")
-        self.send_header("Referrer-Policy", "no-referrer")
-        self.send_header("Connection", "close")
-        self.end_headers()
-        if data and self.command != "HEAD":
-            try:
-                self.wfile.write(data)
-            except (BrokenPipeError, ConnectionResetError):
-                pass
-        self.close_connection = True
-
-    def _json(self, status: int, obj: Any) -> None:
-        self._send(status, json.dumps(obj, ensure_ascii=False), "application/json; charset=utf-8")
-
-    def _check_request_origin(self) -> bool:
-        if not _host_header_allowed(self.headers.get("Host")):
-            self._json(403, {"ok": False, "error": "forbidden_host"})
-            return False
-        if not _origin_allowed(self.headers.get("Origin")):
-            self._json(403, {"ok": False, "error": "forbidden_origin"})
-            return False
-        return True
-
-    def do_GET(self) -> None:
-        if not self._check_request_origin():
-            return
-        path = unquote(urlsplit(self.path).path)
-        out = self.server.out_dir
-        if path in ("/", "/index.html"):
-            f = out / "index.html"
-            if not f.is_file():
-                self._json(404, {"ok": False, "error": "index_missing"})
-                return
-            self._send(200, f.read_bytes(), "text/html; charset=utf-8")
-            return
-        if path == "/api/packet":
-            try:
-                resp = packet_for_client(out)
-            except SaveError as exc:
-                self._json(exc.status, {"ok": False, "error": exc.message})
-                return
-            except Exception as exc:
-                self._json(500, {"ok": False, "error": f"packet_failed:{type(exc).__name__}:{exc}"})
-                return
-            self._json(200, resp)
-            return
-        if path == "/api/health":
-            self._json(200, {"ok": True, "service": "chemex-p6c-blind-review"})
-            return
-        if path.startswith("/images/"):
-            name = path[len("/images/"):]
-            if not name or "/" in name or "\\" in name or ".." in name or name != Path(name).name:
-                self._json(404, {"ok": False, "error": "not_found"})
-                return
-            images_dir = (out / "images").resolve()
-            f = (images_dir / name).resolve()
-            if not _is_within(f, images_dir) or not f.is_file():
-                self._json(404, {"ok": False, "error": "not_found"})
-                return
-            ctype = mimetypes.guess_type(str(f))[0] or "application/octet-stream"
-            self._send(200, f.read_bytes(), ctype)
-            return
-        if path == "/favicon.ico":
-            self._send(204, b"", "image/x-icon")
-            return
-        self._json(404, {"ok": False, "error": "not_found"})
-
-    do_HEAD = do_GET
-
-    def do_POST(self) -> None:
-        if not self._check_request_origin():
-            return
-        path = unquote(urlsplit(self.path).path)
-        if path != "/api/save":
-            self._json(404, {"ok": False, "error": "not_found"})
-            return
-        cl = self.headers.get("Content-Length")
-        try:
-            length = int(cl) if cl is not None else -1
-        except ValueError:
-            length = -1
-        if length < 0:
-            self._json(411, {"ok": False, "error": "content_length_required"})
-            return
-        if length > _MAX_BODY:
-            self._json(413, {"ok": False, "error": "payload_too_large"})
-            return
-        raw = self.rfile.read(length) if length else b""
-        try:
-            payload = json.loads(raw.decode("utf-8-sig"))
-        except Exception:
-            self._json(400, {"ok": False, "error": "invalid_json"})
-            return
-        try:
-            result = save_answer(self.server.out_dir, payload)
-        except SaveError as exc:
-            self._json(exc.status, {"ok": False, "error": exc.message})
-            return
-        except Exception as exc:
-            self._json(500, {"ok": False, "error": f"save_failed:{type(exc).__name__}:{exc}"})
-            return
-        self._json(200, result)
-
-
-def make_server(out_dir: str | Path, host: str = DEFAULT_HOST, port: int = DEFAULT_PORT, *, quiet: bool = True) -> _BlindReviewHTTPServer:
+def make_server(out_dir: str | Path, host: str = DEFAULT_HOST, port: int = DEFAULT_PORT, *, quiet: bool = True):
     """Create a loopback-only blind-review HTTP server (not yet serving)."""
     host_norm = validate_loopback_host(host)
     out = Path(out_dir).expanduser().resolve()
@@ -2003,7 +1875,8 @@ def make_server(out_dir: str | Path, host: str = DEFAULT_HOST, port: int = DEFAU
     port_i = int(port)
     if port_i < 0 or port_i > 65535:
         raise ValueError("--port must be between 0 and 65535")
-    return _BlindReviewHTTPServer((host_norm, port_i), _BlindReviewHandler, out, quiet=quiet)
+    from chemex.workbench.editor import make_server as workbench
+    return workbench(ROOT / "02_reactions", port=port_i, blind_dir=out)[0]
 
 
 def run_server(out_dir: str | Path, host: str = DEFAULT_HOST, port: int = DEFAULT_PORT, *, quiet: bool = False) -> int:
@@ -2012,7 +1885,7 @@ def run_server(out_dir: str | Path, host: str = DEFAULT_HOST, port: int = DEFAUL
     bind_host = str(addr[0])
     bind_port = int(addr[1])
     url_host = f"[{bind_host}]" if ":" in bind_host else bind_host
-    url = f"http://{url_host}:{bind_port}/"
+    url = f"http://{url_host}:{bind_port}/blind"
     print(f"ChemEx P6-C blind review: {url}")
     print(f"output dir: {Path(out_dir).expanduser().resolve()}")
     print("loopback only; answers persist via /api/save into the output dir; Ctrl+C to stop.")
@@ -2115,7 +1988,7 @@ def build_parser() -> argparse.ArgumentParser:
                         help="P6-C state root or paper state dir (repeatable; default: 02_reactions/p6c_state/skills)")
     parser.add_argument("--out", default=None, help="blind review output directory (default: 02_reactions/p6c_state/blind_review_all10)")
     parser.add_argument("--host", default=DEFAULT_HOST, help="loopback bind host only: 127.0.0.1 (default), localhost or ::1")
-    parser.add_argument("--port", type=int, default=DEFAULT_PORT, help="loopback port (default 8770; 0 picks a free port)")
+    parser.add_argument("--port", type=int, default=DEFAULT_PORT, help="loopback port (default 8765; 0 picks a free port)")
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED, help=f"random seed for sampling (default {DEFAULT_SEED})")
     parser.add_argument("--random-n", type=int, default=DEFAULT_RANDOM_N, help=f"random GREEN sample target (default {DEFAULT_RANDOM_N})")
     parser.add_argument("--highrisk-n", type=int, default=DEFAULT_HIGHRISK_N, help=f"high-risk layer target (default {DEFAULT_HIGHRISK_N})")

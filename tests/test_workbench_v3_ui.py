@@ -6,11 +6,12 @@ covered by the read-only and isolated Playwright verifiers in chemex/scripts.
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-STATIC = ROOT / "chemex" / "static"
+STATIC = ROOT / "chemex" / "workbench" / "static"
 
 
 def _read(name: str) -> str:
-    return (STATIC / name).read_text(encoding="utf-8")
+    from chemex.workbench.assets import asset_text
+    return asset_text(name)
 
 
 def test_workbench_v3_retires_right_crop_grid_and_uses_docked_bento_layout():

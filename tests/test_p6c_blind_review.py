@@ -244,7 +244,7 @@ def _request(server, method, path, body=None, headers=None):
 
     data = body if isinstance(body, bytes) else (
         (body if isinstance(body, str) else json.dumps(body)).encode() if body is not None else b"")
-    fields = {"Host": f"127.0.0.1:{server.server_port}", "Content-Type": "application/json",
+    fields = {"Origin": f"http://127.0.0.1:{server.server_port}", "Host": f"127.0.0.1:{server.server_port}", "Content-Type": "application/json",
               "Content-Length": len(data), **(headers or {})}
     head = f"{method} {path} HTTP/1.1\r\n" + "".join(f"{k}: {v}\r\n" for k,v in fields.items())
     stream, reply = BytesIO(head.encode() + b"\r\n" + data), BytesIO()
@@ -261,13 +261,13 @@ def _request(server, method, path, body=None, headers=None):
 
 def test_defaults_and_loopback_validation():
     assert br.DEFAULT_HOST == "127.0.0.1"
-    assert br.DEFAULT_PORT == 8770
+    assert br.DEFAULT_PORT == 8765
     assert br.DEFAULT_RANDOM_N == 25
     assert br.DEFAULT_HIGHRISK_N == 12
     assert br.DEFAULT_STATE_ROOT.name == "skills" and br.DEFAULT_STATE_ROOT.parent.name == "p6c_state"
     assert br.DEFAULT_OUT_DIR.name == "blind_review_all10" and br.DEFAULT_OUT_DIR.parent.name == "p6c_state"
     args = br.build_parser().parse_args(["--serve"])
-    assert args.host == "127.0.0.1" and args.port == 8770
+    assert args.host == "127.0.0.1" and args.port == 8765
     args = br.build_parser().parse_args(["--build"])
     assert args.seed == br.DEFAULT_SEED and args.random_n == 25 and args.highrisk_n == 12
 
@@ -279,12 +279,12 @@ def test_defaults_and_loopback_validation():
         with pytest.raises(ValueError):
             br.validate_loopback_host(bad)
 
-    assert br._host_header_allowed("127.0.0.1:8770")
-    assert br._host_header_allowed("localhost:8770")
-    assert br._host_header_allowed("[::1]:8770")
-    assert not br._host_header_allowed("evil.example:8770")
+    assert br._host_header_allowed("127.0.0.1:8765")
+    assert br._host_header_allowed("localhost:8765")
+    assert br._host_header_allowed("[::1]:8765")
+    assert not br._host_header_allowed("evil.example:8765")
     assert not br._origin_allowed("http://evil.example")
-    assert br._origin_allowed("http://127.0.0.1:8770")
+    assert br._origin_allowed("http://127.0.0.1:8765")
 
 
 def test_out_guard_refuses_state_and_production(tmp_path):
@@ -938,7 +938,8 @@ def test_untouched_answers_are_not_exported(tmp_path):
 # ---------------------------------------------------------------------------
 
 def test_html_template_has_keyboard_1_to_5_progress_and_endpoints():
-    html = br.TEMPLATE_PATH.read_text(encoding="utf-8")
+    from chemex.workbench.assets import asset_text
+    html = asset_text(br.TEMPLATE_PATH.name)
     for literal in (
         "全对", "骨架或官能团错", "立体构型错", "跳步中间体错", "条件产率错",
         "data-code=\"1\"", "data-code=\"2\"", "data-code=\"3\"", "data-code=\"4\"", "data-code=\"5\"",
@@ -982,7 +983,7 @@ def test_server_loopback_endpoints_save_and_state_readonly(tmp_path):
     thread.start()
     try:
         # ---- GET / (single page) ----
-        status, raw, ctype = _request(server, "GET", "/")
+        status, raw, ctype = _request(server, "GET", "/blind")
         assert status == 200 and "text/html" in ctype
         html = raw.decode("utf-8")
         assert html == (out / "index.html").read_text(encoding="utf-8")

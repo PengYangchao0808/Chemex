@@ -36,7 +36,7 @@ DOCLING_VERSION = "2.159.1"
 DOCLING_PARSER_VERSION = "chemex-docling-2.159.1-assets-v1"
 DEFAULT_IMAGES_SCALE = 4.0
 DEFAULT_TABLE_MODE = "accurate"
-WORKSPACE = Path(__file__).resolve().parents[2]
+WORKSPACE = Path(__file__).resolve().parents[3]
 DEFAULT_HF_HOME = WORKSPACE / "40_data" / "cache" / "docling_hf"
 
 

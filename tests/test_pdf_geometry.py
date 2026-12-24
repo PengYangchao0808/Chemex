@@ -18,8 +18,8 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-STATIC_JS = ROOT / "chemex" / "static" / "js"
-VENDOR = ROOT / "chemex" / "static" / "vendor" / "pdfjs"
+STATIC_JS = ROOT / "chemex" / "workbench" / "static" / "js"
+VENDOR = ROOT / "chemex" / "workbench" / "static" / "vendor" / "pdfjs"
 NODE_TEST = STATIC_JS / "pdf_geometry.test.mjs"
 _DSH_NODE = Path(os.path.expanduser("~")) / ".dsh" / "dsh-runtimes" / "dsh-primary-runtime" / "dependencies" / "node" / "bin" / "node.exe"
 

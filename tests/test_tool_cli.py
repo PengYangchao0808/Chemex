@@ -11,6 +11,7 @@ from PIL import Image
 from rdkit import Chem
 
 from chemex import tool_cli
+from chemex.tools import render, tool_cli as tool_impl
 from chemex.parsers import docling_adapter as da
 from chemex.util import sha256_file
 
@@ -378,7 +379,7 @@ def test_inspect_pdf_cache_scheme_filter_and_si_summary(capsys, monkeypatch, tmp
         return parse
 
     monkeypatch.setattr(da, "make_docling_parser", fake_make_docling_parser)
-    monkeypatch.setattr(tool_cli, "SCRATCH", tmp_path / "scratch")
+    monkeypatch.setattr(tool_impl, "SCRATCH", tmp_path / "scratch")
     main_pdf = tmp_path / "W1-main.pdf"; main_pdf.write_bytes(b"%PDF-1.4 main")
     si_pdf = tmp_path / "W1-si.pdf"; si_pdf.write_bytes(b"%PDF-1.4 si")
     cache_dir = tmp_path / "cache"
@@ -660,7 +661,7 @@ def test_batch_opsin_single_jvm_cache_and_timeout_fallback(capsys, monkeypatch, 
     # Cached rows remain readable even when Java is unavailable; no JVM is launched.
     before_java_missing = len(calls)
     monkeypatch.setattr(agent_tools, "_opsin_runtime", lambda: (_ for _ in ()).throw(FileNotFoundError("java missing")))
-    monkeypatch.setattr(tool_cli, "_opsin_cache_identity", lambda: (Path("opsin-cli.jar"), "jar-sha"))
+    monkeypatch.setattr(tool_impl, "_opsin_cache_identity", lambda: (Path("opsin-cli.jar"), "jar-sha"))
     rc, cached = _run(capsys, "opsin", "--batch", batch, "--cache-db", cache_db)
     assert rc == 0 and cached["succeeded"] == 3 and len(calls) == before_java_missing
     assert all(r["data"]["cache_hit"] is True for r in cached["results"])
@@ -866,7 +867,7 @@ def test_render_mol_batch_ketcher_uses_one_session_and_fails_loudly(capsys, monk
         def close(self): calls["close"] += 1
 
     original_session = tool_cli._KetcherSession
-    monkeypatch.setattr(tool_cli, "_KetcherSession", FakeSession)
+    monkeypatch.setattr(render, "_KetcherSession", FakeSession)
     batch = _write_json(tmp_path, "kbatch.json", {"items": [
         {"id": "a", "smiles": "CCO", "out": str(tmp_path / "a.png")},
         {"id": "b", "smiles": "c1ccccc1", "out": str(tmp_path / "b.png"), "label": "b"},
@@ -876,17 +877,17 @@ def test_render_mol_batch_ketcher_uses_one_session_and_fails_loudly(capsys, monk
     assert calls == {"start": 1, "render": 2, "close": 1}
     assert all(r["data"]["renderer"] == "ketcher" for r in out["results"])
 
-    monkeypatch.setattr(tool_cli, "_KetcherSession", original_session)
+    monkeypatch.setattr(render, "_KetcherSession", original_session)
     original_rdkit_png = tool_cli._rdkit_png
-    monkeypatch.setattr(tool_cli, "_find_browser", lambda: None)
-    monkeypatch.setattr(tool_cli, "_rdkit_png", lambda mol: (_ for _ in ()).throw(AssertionError("RDKit fallback forbidden")))
+    monkeypatch.setattr(render, "_find_browser", lambda: None)
+    monkeypatch.setattr(render, "_rdkit_png", lambda mol: (_ for _ in ()).throw(AssertionError("RDKit fallback forbidden")))
     rc, strict = _run(capsys, "render-mol", "--smiles", "CCO", "--out", tmp_path / "no_fallback.png")
     assert rc == 1 and strict["error_code"] == "KETCHER_RENDER_UNAVAILABLE" and strict["message"]
     assert not (tmp_path / "no_fallback.png").exists()
     rc, missing = _run(capsys, "render-mol", "--smiles", "CCO", "--out", tmp_path / "no_assets.png",
                        "--ketcher-dir", tmp_path / "missing_ketcher")
     assert rc == 1 and missing["error_code"] == "KETCHER_RENDER_UNAVAILABLE"
-    monkeypatch.setattr(tool_cli, "_rdkit_png", original_rdkit_png)
+    monkeypatch.setattr(render, "_rdkit_png", original_rdkit_png)
     rc, explicit = _run(capsys, "render-mol", "--smiles", "CCO", "--out", tmp_path / "explicit_rdkit.png", "--renderer", "rdkit")
     assert rc == 0 and explicit["renderer"] == "rdkit"
 

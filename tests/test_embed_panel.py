@@ -21,7 +21,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-STATIC = ROOT / "chemex" / "static"
+STATIC = ROOT / "chemex" / "workbench" / "static"
 BASE = "http://127.0.0.1:8765"
 W440 = "W4401793206"
 W217 = "W2176528826"
@@ -29,7 +29,8 @@ W291 = "W2916934470"
 
 
 def _read(rel: str) -> str:
-    return (STATIC / rel).read_text(encoding="utf-8")
+    from chemex.workbench.assets import asset_text
+    return asset_text(rel)
 
 
 def _http_get(path: str, timeout: float = 4.0) -> tuple[int, str, str]:

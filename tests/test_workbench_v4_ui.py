@@ -8,11 +8,12 @@ import pytest
 from chemex import review
 
 ROOT = Path(__file__).resolve().parents[2]
-STATIC = ROOT / "chemex" / "static"
+STATIC = ROOT / "chemex" / "workbench" / "static"
 
 
 def _read(name: str) -> str:
-    return (STATIC / name).read_text(encoding="utf-8")
+    from chemex.workbench.assets import asset_text
+    return asset_text(name)
 
 
 def test_review_changes_persist_scale_reagents_and_qualitative_scalars():

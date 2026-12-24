@@ -16,7 +16,7 @@ import pytest
 
 from chemex import conditions, legacy, validate
 
-STATIC_JS = Path(__file__).resolve().parents[1] / "static" / "js"
+STATIC_JS = Path(__file__).resolve().parents[1] / "workbench" / "static" / "js"
 _DSH_NODE = Path(os.path.expanduser("~")) / ".dsh" / "dsh-runtimes" / "dsh-primary-runtime" / "dependencies" / "node" / "bin" / "node.exe"
 
 
