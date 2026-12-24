@@ -4,7 +4,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, quote, unquote, urlsplit
-from . import legacy, p5_review, review, store, workbench_api as wb
+from . import legacy, paths, p6c_review_adapter as adapter, review, store, workbench_api as wb
 PACKAGE_DIR = Path(__file__).resolve().parent; STATIC_DIR = PACKAGE_DIR / "static"
 SHARED_KETCHER = Path("90_Assets") / "chemex" / "legacy_ketcher"
 def resolve_legacy_dir(data_dir: str | Path, legacy_dir: str | Path | None = None) -> Path:
@@ -28,6 +28,10 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
     data_dir = Path(data_dir).resolve()
     vault_dir = Path(vault_dir).resolve() if vault_dir else data_dir.parent / "03_obsidian_vault"
     legacy_dir = resolve_legacy_dir(data_dir, legacy_dir)
+    root = paths.p6c_state_dir(data_dir.parent) if data_dir.name=="02_reactions" else data_dir/"p6c_state"
+    active = (root/"skills").is_dir()
+    blind_dir = root/"blind_review_all10"
+    from chemex.scripts import p6c_blind_review as blind
     class Handler(BaseHTTPRequestHandler):
         server_version = "ChemExReview/2.0"
         def log_message(self, fmt: str, *args: Any) -> None: return
@@ -145,9 +149,18 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
             doc_id = unquote(raw_doc_id)
             if not doc_id or doc_id in {".", ".."} or any(ch in doc_id for ch in ("/", "\\", "\x00")):
                 self._send(404, b"document not found", "text/plain", head=head); return
-            conn = store.connect(data_dir)
-            try: doc = conn.execute("SELECT source_path FROM documents WHERE doc_id=?", (doc_id,)).fetchone()
-            finally: conn.close()
+            if active:
+                from contextlib import closing
+                doc = None
+                for db in adapter.databases(root):
+                    with closing(adapter.connect(db)) as conn:
+                        m = adapter.metadata(conn, db.parent.name)
+                    doc = next(({"source_path":d["pdf_path"]} for d in m["documents"] if d["doc_id"]==doc_id),None)
+                    if doc: break
+            else:
+                conn = store.connect(data_dir)
+                try: doc = conn.execute("SELECT source_path FROM documents WHERE doc_id=?", (doc_id,)).fetchone()
+                finally: conn.close()
             pdf_path = wb.resolve_inside(data_dir.parent, doc["source_path"], suffix=".pdf") if doc is not None else None
             if pdf_path is None or not pdf_path.is_file(): self._send(404, b"document not found", "text/plain", head=head); return
             try: size = pdf_path.stat().st_size
@@ -194,7 +207,16 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
                 if not self._loopback_client() or not self._host_ok(): self._send(403, b"loopback host required", "text/plain"); return
                 parsed = urlsplit(self.path); path = parsed.path
                 if path == "/health": self._json(200, {"ok": True, "service": "chemex-editor", "version": "2.1", "auth": "loopback-only",
-                    "features": ["structure-preview", "structure-save", "generic-ocsr", "document-range", "workbench-v2", "evidence-crop", "smiles-validate", "structure-candidates", "p5-review"]}); return
+                    "features": ["structure-preview", "structure-save", "generic-ocsr", "document-range", "workbench-v2", "evidence-crop", "smiles-validate", "structure-candidates", "p6c-review"]}); return
+                if path in ("/blind","/blind/"):
+                    self._send(200,(STATIC_DIR/"p6c_blind_review.html").read_bytes(),"text/html; charset=utf-8");return
+                if path=="/api/packet":
+                    self._json(200,blind.packet_for_client(blind_dir));return
+                if path.startswith(("/images/","/blind/images/")):
+                    image=(blind_dir/"images"/unquote(path.split("/images/",1)[1])).resolve()
+                    if image.parent!=(blind_dir/"images") or image.suffix!=".png" or not image.is_file():
+                        self._send(404,b"missing");return
+                    self._send(200,image.read_bytes(),"image/png");return
                 if path in {"/", "/edit"}: self._send(200, (STATIC_DIR / "workbench.html").read_bytes(), "text/html; charset=utf-8"); return
                 if path == "/ketcher_frame": self._send(200, _frame_html(legacy_dir).encode("utf-8"), "text/html; charset=utf-8"); return
                 if path.startswith("/static/"):
@@ -205,19 +227,21 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
                 for prefix in ("/assets/", "/ketcher/", "/legacy/"):
                     if path.startswith(prefix):
                         self._static(path[len("/legacy/"):] if prefix == "/legacy/" else prefix[1:] + path[len(prefix):]); return
-                if path == "/api/review/workbench":
-                    query = parse_qs(parsed.query)
-                    self._json(200, p5_review.review_workbench(data_dir, (query.get("paper") or [""])[0], (query.get("status") or ["all"])[0])); return
-                if path == "/api/review/reaction":
-                    query = parse_qs(parsed.query)
-                    base_detail = self._reaction_json((query.get("rxn") or [""])[0], include_evidence_images=False)
-                    if base_detail is None: self._json(404, {"error": "reaction not found"}); return
-                    self._json(200, p5_review.review_detail(base_detail, data_dir)); return
-                if path == "/api/review/asset":
-                    query = parse_qs(parsed.query)
-                    asset = p5_review.asset_path(data_dir, (query.get("rxn") or [""])[0], (query.get("kind") or [""])[0])
-                    if asset is None: self._send(404, b"asset not found", "text/plain"); return
-                    self._send(200, asset.read_bytes(), "image/png"); return
+                if path.startswith("/api/review/"):
+                    q = dict((k,v[0]) for k,v in parse_qs(parsed.query).items())
+                    if path=="/api/review/workbench":
+                        self._json(200,adapter.queue(root,q.get("paper"),q.get("light"),q.get("tier") or q.get("provenance_tier"),q.get("status","all")));return
+                    if path=="/api/review/reaction":
+                        self._json(200,adapter.detail(root,q.get("rxn")));return
+                    if path=="/api/review/asset":
+                        _,db,_,u,_=adapter.get(root,q.get("rxn"))
+                        asset=adapter.image_paths(root,db,u)[0].get(q.get("kind"))
+                        if not asset: self._send(404,b"missing");return
+                        self._send(200,asset.read_bytes(),"image/png");return
+                if active and path.endswith("/candidates"):
+                    self._json(200,{"candidates":[]});return
+                if active:
+                    self._send(404,b"Use P6-C review");return
                 if path in {"/api/reactions", "/api/reaction", "/api/workbench"}:
                     query = parse_qs(parsed.query)
                     if path == "/api/reactions": self._json(200, self._reaction_list(query)); return
@@ -250,13 +274,19 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
                 if not self._loopback_client() or not self._host_ok(): self._json(403, {"error": "loopback host required"}); return
                 if not self._origin_ok(): self._json(403, {"error": "same-origin required"}); return
                 path = self.path.split("?", 1)[0]
+                if path=="/api/save":
+                    self._json(200,blind.save_answer(blind_dir,self._read_json(2_000_000)));return
+                if path=="/api/p6c/verdict":
+                    self._json(200,adapter.verdict(root,self._read_json(2_000_000),getpass.getuser()));return
+                if active and path in {"/api/apply-review-patch","/api/reaction-structure","/api/ocsr"}:
+                    self._json(403,{"error":"Use P6-C verdict"});return
                 if path in {"/api/chemdraw/paste", "/api/ocsr", "/api/ocsr/image", "/api/apply-review-patch",
                             "/api/structure/preview", "/api/reaction-structure", "/api/smiles/validate", "/api/review/recheck"}:
                     body = self._read_json(8_000_000 if path in {"/api/ocsr/image", "/api/smiles/validate"} else 2_000_000)
                     if path == "/api/smiles/validate":
                         self._json(200, wb.validate_smiles_request(body)); return
                     if path == "/api/review/recheck":
-                        result = p5_review.recheck_smiles(data_dir, str(body.get("reaction_id") or ""), body.get("smiles"), reactant_smiles=body.get("reactant_smiles"))
+                        result = adapter.recheck(adapter.get(root,body.get("reaction_id"))[3], body.get("smiles"))
                         self._json(200, result); return
                     if path == "/api/chemdraw/paste":
                         try: self._json(200, self._chemdraw_paste(body))
@@ -296,6 +326,11 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
                                          "note": "MolParser 进程内单分子 OCSR；Markush/E-SMILES 会原样返回，需人工确认后才能采用。"}}); return
                     if path == "/api/structure/preview":
                         rid = str(body.get("reaction_id") or "")
+                        if active:
+                            p = adapter.detail(root,rid)["payload"]
+                            merged,st,changed=review._apply_changes(p,{"reaction_smiles":body["reaction_smiles"]})
+                            self._json(200,dict(ok=True,structure=st,structure_changed=changed,flags=merged.get("flags",[]),
+                                                preview=adapter.svg_url(st),reaction_id=rid));return
                         try: result = review.preview_structure_patch(data_dir, rid, body.get("reaction_smiles"))
                         except KeyError: self._json(404, {"error": "reaction not found"}); return
                         svg = result.pop("preview_svg", None)
@@ -320,6 +355,8 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
                         trusted=(decision == "confirm"), source="loopback-editor", request_id=str(body.get("request_id") or uuid.uuid4().hex), vault_dir=vault_dir)
                     self._json(200, result); return
                 self._json(404, {"error": "not found"})
+            except PermissionError as exc: self._json(403, {"error":str(exc)})
+            except blind.SaveError as exc: self._json(400, {"error":str(exc)})
             except review.ReviewConflict as exc: self._json(409, {"error": str(exc)})
             except (KeyError, ValueError, TypeError, json.JSONDecodeError) as exc: self._json(400, {"error": f"{type(exc).__name__}: {exc}"})
             except Exception as exc: self._json(500, {"error": f"{type(exc).__name__}: {exc}"})
@@ -336,7 +373,7 @@ def _existing(port: int) -> bool:
     except Exception: return False
 def serve_editor(data_dir: str | Path, vault_dir: str | Path | None = None, *, rxn: str | None = None,
                  port: int = 8765, open_browser: bool = True, legacy_dir: str | Path | None = None) -> int:
-    url = f"http://127.0.0.1:{int(port)}/"; query = f"?rxn={rxn}" if rxn else ""
+    url = f"http://127.0.0.1:{int(port)}/"; query = "?review=1" + (f"&rxn={quote(rxn)}" if rxn else "")
     if int(port) and _existing(port):
         if open_browser: webbrowser.open(url + query)
         return 0  # duplicate launch (e.g. logon autostart while already serving): silently keep the first process

@@ -44,12 +44,15 @@
   </header>
 
   <main id="workspace" class="cx-workspace" style="--left-pct:48%">
-    <aside id="reviewQueue" class="cx-review-queue" aria-label="P5 文献复核队列" hidden>
+    <aside id="reviewQueue" class="cx-review-queue" aria-label="P6-C 文献复核队列" hidden>
       <header class="cx-rq-head">
-        <div><span class="cx-rq-kicker">REVIEW QUEUE · P5</span><h2 class="cx-rq-title">文献复核</h2></div>
+        <div><span class="cx-rq-kicker">REVIEW QUEUE · P6-C</span><h2 class="cx-rq-title">文献复核</h2></div>
         <button type="button" id="reviewSelectAll" class="cx-rq-all" title="清除论文筛选，查看全部文献">全部</button>
       </header>
-      <div id="reviewQueueStats" class="cx-rq-stats" aria-live="polite"></div>
+      <div style="display:flex;gap:4px;padding:5px;flex-wrap:wrap"><a href="/blind" target="_blank">25+12 盲检</a>
+<select aria-label="三灯" id="p6Light"><option value="">全部灯色</option><option>YELLOW</option><option>RED</option><option>GREEN</option></select>
+<select aria-label="结构来源" id="p6Tier" style="max-width:100%"><option value="">全部来源</option><option>VERIFIED_DRAWN</option><option>INFERRED_BRIDGED</option><option>INFERRED_SINGLE</option><option>UNRESOLVED_GAP</option></select></div>
+<div id="reviewQueueStats" class="cx-rq-stats" aria-live="polite"></div>
       <div id="reviewStatusChips" class="cx-rq-status" role="group" aria-label="按候选状态筛选"></div>
       <div id="reviewQueueMeta" class="cx-rq-meta" aria-live="polite"></div>
       <nav id="reviewQueuePapers" class="cx-rq-papers" aria-label="按论文分组的反应队列"></nav>
@@ -287,8 +290,8 @@
         <div id="reviewActions" class="cx-review-actions" hidden>
           <button type="button" id="rvRequeue" class="cx-dock-btn cx-dock-requeue" title="退回重提：状态回到 needs_review 并记录重跑请求" disabled>退回重提</button>
           <button type="button" id="rvReject" class="cx-dock-btn cx-dock-reject" title="作废：必须填写原因，状态记为 rejected" disabled>作废</button>
-          <button type="button" id="rvEditConfirm" class="cx-dock-btn cx-dock-editconf" title="修改字段或结构后确认入库" disabled>修改后确认</button>
-          <button type="button" id="rvConfirm" class="cx-dock-btn cx-dock-confirm" title="两步入库确认，写入 human_confirmed 与审计日志" disabled>确认入库 <kbd>⌘↵</kbd></button>
+          <button type="button" id="rvEditConfirm" class="cx-dock-btn cx-dock-editconf" title="修改字段或结构后确认通过" disabled>修改后确认</button>
+          <button type="button" id="rvConfirm" class="cx-dock-btn cx-dock-confirm" title="两步入库确认，写入 human_confirmed 与审计日志" disabled>确认通过 <kbd>⌘↵</kbd></button>
         </div>
       </footer>
     </section>

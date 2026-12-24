@@ -23,11 +23,11 @@ const FIELD_INPUT_ID = {
 const REVIEW_MODE = (() => {
   try {
     const sp = new URLSearchParams(location.search);
-    return sp.get('review') === '1' || sp.get('view') === 'review';
+    return sp.get('review') !== '0' || sp.get('view') === 'review';
   } catch { return false; }
 })();
 const VALID_STATUS_FILTERS = new Set(['all', 'pending', 'flagged', 'missing', 'confirmed', 'candidate', 'needs_review', 'verified', 'rejected']);
-const CANDIDATE_STATUS_LABELS = { candidate: '候选待审', needs_review: '需复核', verified: '已确认入库', rejected: '已作废' };
+const CANDIDATE_STATUS_LABELS = { candidate: '候选待审', needs_review: '需复核', verified: '已确认通过', rejected: '已作废' };
 function workbenchListPath() { return REVIEW_MODE ? '/api/review/workbench?status=all' : '/api/workbench'; }
 function reactionDetailPath(id) {
   const encoded = encodeURIComponent(id);
@@ -90,7 +90,7 @@ const state = {
   fieldEditSnapshot: null, conditionEdit: null, tracePinned: false,
   initialized: false, ready: false,
   embed: EMBED_PANEL, embedPaperId: null, embedPaperTitle: '', pendingEmbedPaper: null, lastJumpPdf: null,
-  review: null, reviewLiveCheck: null, reviewLiveSeq: 0, reviewRightTab: 'pdf',
+  review: null, reviewLiveCheck: null, reviewLiveSeq: 0, reviewRightTab: 'evidence',
 };
 let pane = null;
 let traceOpenTimer = null;
@@ -1127,7 +1127,8 @@ function statusMatch(item, filter) {
 }
 
 function recomputeFiltered() {
-  state.filtered = state.list.filter((item) => (!state.paperFilter || item.paper_id === state.paperFilter) && statusMatch(item, state.statusFilter));
+  const light=byId('p6Light')?.value, tier=byId('p6Tier')?.value;
+  state.filtered = state.list.filter((item) => (!light || item.light===light) && (!tier || item.provenance_tier===tier) && (!state.paperFilter || item.paper_id === state.paperFilter) && statusMatch(item, state.statusFilter));
 }
 
 function renderFilters() {
@@ -1660,7 +1661,7 @@ async function refreshCurrentDetail() {
 
 function hydrateDetail(detail, { preserveEvidenceId = null } = {}) {
   state.detail = detail; state.currentId = detail.reaction_id; state.revision = detail.revision;
-  state.review = REVIEW_MODE ? (detail.review_p5 || null) : null;
+  state.review = REVIEW_MODE ? (detail.review_p6c || null) : null;
   state.reviewLiveCheck = null; state.reviewLiveSeq += 1;
   state.loading = false; state.loadError = null;
   const payload = detail.payload || {};
@@ -2054,6 +2055,7 @@ async function refreshAfterWrite(previousIndex) {
 }
 
 async function submitReview(decision) {
+  if (REVIEW_MODE && state.review?.m4_frozen) { showToast('M4 冻结，请先完成盲检','warn',3200); return false; }
   if (!state.detail || state.writing) return false;
   state.evalResult = evaluateForm();
   renderFieldMarks();
@@ -2071,7 +2073,7 @@ async function submitReview(decision) {
   const requestId = (globalThis.crypto && typeof globalThis.crypto.randomUUID === 'function')
     ? globalThis.crypto.randomUUID() : 'req-' + Date.now() + '-' + Math.random().toString(16).slice(2);
   try {
-    const result = await api('/api/apply-review-patch', {
+    const result = await api(REVIEW_MODE ? '/api/p6c/verdict' : '/api/apply-review-patch', {
       method: 'POST', timeoutMs: 30000,
       body: { reaction_id: state.currentId, expected_revision: state.revision, decision, changes, reviewer: 'local-human', request_id: requestId },
     });
@@ -2698,7 +2700,7 @@ function initSplit() {
   });
 }
 
-// ------------------------------------------------------- P5 review console
+// ------------------------------------------------------- P6-C review console
 function reviewText(tag, className, text) {
   const node = document.createElement(tag || 'div');
   if (className) node.className = className;
@@ -2747,7 +2749,7 @@ function renderReviewQueue() {
   if (!REVIEW_MODE) return;
   const sidebar = byId('reviewQueue'); if (!sidebar) return;
   sidebar.hidden = false;
-  const all = Array.isArray(state.list) ? state.list : [];
+  const all = (state.list || []).filter(r=>(!byId("p6Light").value || r.light===byId("p6Light").value)&&(!byId("p6Tier").value || r.provenance_tier===byId("p6Tier").value));
   const counts = { all: all.length, candidate: 0, needs_review: 0, verified: 0, rejected: 0, conflicts: 0 };
   for (const item of all) {
     const cs = candidateStatusOf(item);
@@ -2759,7 +2761,7 @@ function renderReviewQueue() {
     stats.replaceChildren();
     const defs = [
       ['候选待审', counts.candidate, ''], ['需复核', counts.needs_review, 'is-alert'],
-      ['已确认入库', counts.verified, ''], ['HRMS 冲突', counts.conflicts, counts.conflicts ? 'is-alert' : ''],
+      ['已确认通过', counts.verified, ''], ['HRMS 冲突', counts.conflicts, counts.conflicts ? 'is-alert' : ''],
     ];
     for (const [label, value, cls] of defs) {
       const card = reviewText('div', 'cx-rq-stat' + (cls ? ' ' + cls : ''));
@@ -2838,6 +2840,10 @@ function renderReviewScheme() {
   const isUnitGap = !!(review.unit_gap && !hasProduct);
   const label = state.detail ? (state.detail.payload && state.detail.payload.entry_label) : '';
   const entry = byId('reviewEntryLabel'); if (entry) entry.textContent = label ? '· ' + label : '';
+  if (entry && review.graph) {
+    const g=review.graph;
+    entry.textContent += ' · ' + review.light + ' · '+review.provenance_tier+' · '+(g.reactant_node_ids||[]).join('+')+' → '+(g.product_node_ids||[]).join('+');
+  }
   const complete = !!scheme.complete;
   const hasConditions = !!(scheme.conditions_text && String(scheme.conditions_text).trim() && String(scheme.conditions_text).trim() !== '—');
   const payloadNow = (state.detail && state.detail.payload) || {};
@@ -2914,25 +2920,13 @@ function renderReviewCompare() {
   const review = state.review || {};
   const source = byId('reviewCompareSource');
   if (source) source.textContent = (review.structure_source || '—') + ' · round ' + (review.round_id ?? '—') + ' · repair ' + (review.repair_count ?? 0);
-  const origText = (state.detail && state.detail.paper_id === 'W4401793206')
-    ? 'P2 快照未提供结构原图裁图；请到右栏 PDF 查看 SI 表征。'
-    : '尚无原始 PDF 裁图；请切换到右栏 PDF 原文并点击字段定位。';
-  let cmpText = '尚无 Ketcher 并排回画图。';
-  if (review.compare_missing) {
-    if (String(review.structure_source || '').indexOf('P3 cache') >= 0) cmpText = 'P4 未生成本轮 Ketcher 并排图：结构来自 P3 OCSR 缓存，需 M5/M3 强制重解后补齐。';
-    else if (String(review.structure_source || '').indexOf('P2') >= 0 || String(review.structure_source || '').toLowerCase().indexOf('production') >= 0) cmpText = 'P4 未生成本轮 Ketcher 并排图：结构来自 P2 快照，仅做了文本先验、HRMS 重算与审计。';
-    else cmpText = '尚无 Ketcher 并排回画图；请人工核对原图与结构。';
-  }
+  const origText = '无原图，请查看 PDF';
+  const cmpText = '无 Ketcher 回画，请核查结构';
   reviewImageSlot(byId('reviewOriginalCrop'), review.original_crop_url || null, '原始 PDF 证据裁图', origText);
   reviewImageSlot(byId('reviewKetcherCompare'), review.compare_ketcher_url || review.compare_url || null, 'Ketcher 同视角回画图', cmpText);
   const note = byId('reviewCompareNote');
   if (note) {
-    let text = '';
-    if (review.compare_missing) text = review.source_note || '';
-    else if (Number(review.recrop_count || 0) > 0) {
-      const vr = review.visual_review || {};
-      text = '已发生 ' + review.recrop_count + ' 次 RECROP 重裁；最终视觉复核 ' + (vr.verdict || '—') + (vr.confidence != null ? '（confidence ' + vr.confidence + '）' : '') + '。历史见右栏「RECROP 重裁历史」。';
-    }
+    const text = review.hrms_status + ' · ' + (review.reporting?.reason || review.hrms_target?.quote || '');
     note.textContent = text; note.hidden = !text;
   }
   renderReviewChecks();
@@ -2942,12 +2936,16 @@ function renderReviewCompare() {
 function renderReviewLiveCheck() {
   const node = byId('reviewLiveCheck'); if (!node) return;
   const out = state.reviewLiveCheck;
+  if (out?.step_verify) {
+    node.textContent = out.hrms_status + ' · ' + Object.entries(out.step_verify.layers).map(([k,v])=>k+' '+v.status).join(' · ');
+    return;
+  }
   if (!out) {
     node.className = 'cx-rc-live-text';
     const rv = state.review || {};
     const hasHrms = rv.hrms_status || (rv.hrms && rv.hrms.status) || (rv.hrms && rv.hrms.observed_mz != null);
     node.textContent = hasHrms
-      ? '当前显示 P4 的 check-hrms；修改结构并采用后会实时重算，或点击“重算 verify-chem + check-hrms”。'
+      ? '当前显示 P6-C 的 check-hrms；修改结构并采用后会实时重算，或点击“重算 verify-chem + check-hrms”。'
       : '尚无 HRMS 结果；先完成结构/证据提取，再对当前结构运行 verify-chem + check-hrms（不会写入数据库）。';
     return;
   }
@@ -2986,7 +2984,7 @@ function addEvKv(card, pairs) {
 }
 
 function reviewDecisionLabel(decision) {
-  return ({ confirm: '确认入库', reextract: '退回重提', reject: '作废', draft_edit: '保存草稿', needs_fix: '标记需修' })[decision] || decision || '—';
+  return ({ confirm: '确认通过', reextract: '退回重提', reject: '作废', draft_edit: '保存草稿', needs_fix: '标记需修' })[decision] || decision || '—';
 }
 
 function renderReviewEvidence() {
@@ -3001,6 +2999,12 @@ function renderReviewEvidence() {
   const checks = Array.isArray(review.edit_checks) ? review.edit_checks : [];
   box.replaceChildren();
 
+  const diag = reviewText('details','cx-rc-live-text');
+  diag.open = true;
+  diag.appendChild(reviewText('summary','', (review.m4_frozen?'M4 冻结 · ':'') + review.light+' · '+review.hrms_status));
+  const pre = reviewText('pre','',JSON.stringify({step_verify:review.step_verify,stereo_audit:review.stereo_audit,conditions:payload.conditions,yield:payload.yield_raw,notes:payload.notes},null,2));
+  pre.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto';
+  diag.appendChild(pre);box.appendChild(diag);
   // 1. provenance / token ledger
   const cand = review.candidate_status || 'candidate';
   const c = reviewEvCard('AUDIT TRAIL', '审计总览', CANDIDATE_STATUS_LABELS[cand] || '候选待审',
@@ -3295,17 +3299,18 @@ function applyReviewModeChrome() {
   set('rejectGo', '作废');
   set('reextractDialogTitle', '退回重提？');
   set('reextractGo', '退回重提');
-  set('confirmGo', '确认入库');
+  set('confirmGo', '确认通过');
   const intro = qs('#rejectDialog .cx-reject-body p');
   if (intro) intro.textContent = '作废后这条候选会标记为「已作废」，必须填写原因。当前未保存的字段与结构修改会一并保存。';
   const confirmIntro = qs('#confirmDialog .cx-confirm-warning p');
-  if (confirmIntro) confirmIntro.textContent = '确认后会把当前候选记为人工确认（human_confirmed=1），并记录审核人、版本、请求号与审计日志。Agent 不代签。';
+  if (confirmIntro) confirmIntro.textContent = '确认将写入论文审核表，提升后才进入生产库，并记录审核人、版本、请求号与审计日志。Agent 不代签。';
   const ck = qs('#confirmDialog .cx-confirm-check span');
   if (ck) ck.textContent = '我已对照右侧原文定位与审计证据，核对反应结构、底物、产率、条件与选择性；确认这是人工审核决定。';
 }
 
 function bindReviewEvents() {
   const on = (id, ev, fn) => { const n = byId(id); if (n) n.addEventListener(ev, fn); };
+  for(const id of ['p6Light','p6Tier']) on(id,'change',async()=>{recomputeFiltered();renderReviewQueue();if(state.filtered.length) await selectReaction(state.filtered[0].reaction_id,{push:true});});
   on('reviewSelectAll', 'click', () => { if (!state.loading && !state.writing) void changePaperFilter(''); });
   on('reviewStatusChips', 'click', (e) => {
     const b = e.target.closest('.cx-rq-chip'); if (b) void changeStatusFilter(b.dataset.reviewStatus);

@@ -249,7 +249,7 @@ def _request(server, method, path, body=None, headers=None):
     head = f"{method} {path} HTTP/1.1\r\n" + "".join(f"{k}: {v}\r\n" for k,v in fields.items())
     stream, reply = BytesIO(head.encode() + b"\r\n" + data), BytesIO()
     req = SimpleNamespace(makefile=lambda *args: stream, sendall=reply.write)
-    br._BlindReviewHandler(req, ("127.0.0.1", 0), server)
+    server.RequestHandlerClass(req, ("127.0.0.1", 0), server)
     headers, raw = reply.getvalue().split(b"\r\n\r\n", 1)
     mime = next(x.split(": ", 1)[1] for x in headers.decode().splitlines() if x.startswith("Content-Type:"))
     return int(headers.split()[1]), raw, mime
