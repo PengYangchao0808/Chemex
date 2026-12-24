@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 
-from chemex import auto_extract, conditions, extract, legacy, validate
+from chemex import conditions, legacy, validate
 
 STATIC_JS = Path(__file__).resolve().parents[1] / "static" / "js"
 _DSH_NODE = Path(os.path.expanduser("~")) / ".dsh" / "dsh-runtimes" / "dsh-primary-runtime" / "dependencies" / "node" / "bin" / "node.exe"
@@ -119,7 +119,6 @@ def test_approximate_prefix_is_flagged_like_legacy():
 
 def test_condition_parser_is_shared_and_canonicalises_solvents():
     prose = "The nitrone was stirred in DCM at 0 °C for 45 min, then warmed to reflux in dichloromethane."
-    assert extract._condition_guess(prose) == auto_extract._conditions(prose)
     parsed = conditions.parse_conditions(prose)
     assert parsed["solvent"] == "CH2Cl2" and parsed["temperature_c"] == 0.0 and parsed["time_h"] == 0.75
     assert conditions.parse_conditions("in chloroform at 25 oC")["solvent"] == "CHCl3"

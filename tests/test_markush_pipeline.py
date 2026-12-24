@@ -18,7 +18,7 @@ from pathlib import Path
 
 import pytest
 
-from chemex import candidates, markush_pipeline as mp, store
+from chemex import candidate_store as candidates, markush_pipeline as mp, store
 from chemex.hrms import (
     STATUS_HRMS_MATCH,
     STATUS_HRMS_MISMATCH,

@@ -421,7 +421,7 @@ def candidate_listing(data_dir: str | Path, reaction_id: str) -> dict[str, Any] 
     when the reaction itself does not exist so the HTTP layer can answer 404.
     """
     import sqlite3
-    from . import candidates
+    from . import candidate_store as candidates
 
     rid = str(reaction_id or "").strip()
     if not rid or len(rid) > 128:

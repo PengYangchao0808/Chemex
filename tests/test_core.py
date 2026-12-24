@@ -9,7 +9,6 @@ import pymupdf as fitz
 import pytest
 
 from chemex import cache, store, validate
-from chemex.extract import documents_from_manifest, extraction_key, run_extract
 
 YIELD_PRODUCT = "C=CC>>CCC"
 VALID_STRUCTURE = {
@@ -86,35 +85,6 @@ def test_structure_validation_preserves_ring_fields_and_flags_invalid_smiles():
     assert "STRUCTURE_UNRESOLVED_NO_SMILES" in flags
 
 
-def test_extract_persists_structure_validator_flags_alongside_draft_flags(tmp_path):
-    """P1-3 regression: extract.py used to drop validate_structure()[1]; the stored
-    reaction flags must be draft flags ∪ validator flags ∪ evidence flags, in both
-    reactions.flags and machine_payload.flags."""
-    pdf = make_pdf(tmp_path / "papers" / "W280" / "paper.pdf", "A name-only product gave 55% yield.")
-    data = tmp_path / "02_reactions"
-    unresolved = draft_for("W280", "W280-main", "A name-only product gave 55% yield.", smiles=None)
-    unresolved["structure"] = {**VALID_STRUCTURE, "reaction_smiles": None, "reactants": [], "products": []}
-    unresolved["flags"] = ["LEGACY_AUTO_MAIN_TEXT_BLOCK"]              # legacy-engine draft flag
-    unresolved["entry_label"] = "unresolved entry"
-    resolved = draft_for("W280", "W280-main", "A name-only product gave 55% yield.")
-    resolved["flags"] = []; resolved["entry_label"] = "resolved entry"
-    draft_file = tmp_path / "drafts.json"
-    draft_file.write_text(json.dumps([unresolved, resolved]), encoding="utf-8")
-    run_extract(data_dir=data, pdf_dir=pdf.parent, tier=1, draft_file=draft_file)
-    conn = sqlite3.connect(data / "chemex.sqlite3")
-    try:
-        stored = [(json.loads(p)["entry_label"], json.loads(f), json.loads(p)["flags"]) for f, p in conn.execute(
-            "SELECT flags, machine_payload FROM reactions")]
-    finally:
-        conn.close()
-    rows = {label: (flags, payload_flags) for label, flags, payload_flags in stored}
-    unresolved_flags, unresolved_payload_flags = rows["unresolved entry"]
-    assert "LEGACY_AUTO_MAIN_TEXT_BLOCK" in unresolved_flags                 # draft flag kept
-    assert {"STRUCTURE_INCOMPLETE", "STRUCTURE_UNRESOLVED_NO_SMILES", "STRUCTURE_NEEDS_REVIEW"} <= set(unresolved_flags)
-    assert unresolved_flags == sorted(set(unresolved_flags))                  # canonical order
-    assert unresolved_payload_flags == unresolved_flags                       # payload.flags == reactions.flags
-    resolved_flags, _ = rows["resolved entry"]
-    assert not any(f.startswith("STRUCTURE_") for f in resolved_flags)       # a valid structure adds no flag
 
 
 def test_sqlite_backup_api_migration_and_public_view(tmp_path):
@@ -201,65 +171,10 @@ def test_parse_cache_prefers_sqlite_document_state_and_rebuilds_pending(tmp_path
     assert reused["from_cache"] is True and reused["cache_source"] == "sqlite" and len(calls) == 2
 
 
-def test_shared_pdfdir_manifest_cache_extraction_key_and_si_incremental(tmp_path):
-    papers = tmp_path / "papers"
-    p = papers / "p1"
-    make_pdf(p / "paper.pdf", "Intramolecular nitrone cycloaddition gave product in 78% yield.")
-    data = tmp_path / "02_reactions"
-    first = run_extract(data_dir=data, pdf_dir=papers, tier=1)
-    assert first["parser_invocations"] == 1 and first["extraction_invocations"] == 1
-    assert first["ingested"] == 1 and first["evidence_rows"] == 1
-    again = run_extract(data_dir=data, pdf_dir=papers, tier=1)
-    assert again["parser_invocations"] == 0 and again["parser_cache_hits"] == 1
-    assert again["documents"][0]["cache_source"] == "sqlite"
-    assert again["extraction_invocations"] == 0 and again["extraction_cache_hits"] == 1
-    assert again["ingested"] == 1
-
-    manifest = tmp_path / "document_manifest.jsonl"
-    manifest.write_text(json.dumps({"doc_id": "p1-main", "paper_id": "p1", "doc_type": "main",
-                                    "pdf": "papers/p1/paper.pdf"}) + "\n", encoding="utf-8")
-    rows = documents_from_manifest(manifest)
-    assert rows[0]["paper_id"] == "p1" and Path(rows[0]["pdf_path"]).is_file()
-    via_manifest = run_extract(data_dir=tmp_path / "mdata", manifest=manifest, tier=1)
-    assert via_manifest["ingested"] == 1 and via_manifest["parser_invocations"] == 1
-
-    make_pdf(p / "si" / "si.pdf", "General procedure nitrone cycloaddition product in 80% yield.")
-    after_si = run_extract(data_dir=data, pdf_dir=papers, tier=1)
-    assert after_si["parser_invocations"] == 1 and after_si["parser_cache_hits"] == 1
-    assert after_si["extraction_invocations"] == 1
-    tier2 = run_extract(data_dir=data, pdf_dir=papers, tier=2)
-    assert tier2["parser_invocations"] == 0 and tier2["parser_cache_hits"] == 2
-    assert tier2["extraction_invocations"] == 1
-    prompt = run_extract(data_dir=data, pdf_dir=papers, tier=2, prompt_version="different-prompt")
-    assert prompt["parser_invocations"] == 0 and prompt["extraction_invocations"] == 1
-    conn = sqlite3.connect(data / "chemex.sqlite3")
-    assert conn.execute("SELECT COUNT(*) FROM reactions").fetchone()[0] == 1
-    assert conn.execute("SELECT COUNT(*) FROM v_reactions_v1").fetchone()[0] == 1
-    conn.close()
 
 
-def test_pdfdir_single_paper_folder_and_flat_si_suffix_grouping(tmp_path):
-    single = tmp_path / "one_paper"
-    make_pdf(single / "paper.pdf", "nitrone cycloaddition 70% yield")
-    make_pdf(single / "si" / "paper_si.pdf", "supporting nitrone cycloaddition 71% yield")
-    rows = run_extract(data_dir=tmp_path / "single_data", pdf_dir=single)
-    assert {d["paper_id"] for d in rows["documents"]} == {"one_paper"}
-    assert {d["doc_type"] for d in rows["documents"]} == {"main", "si"}
-    flat = tmp_path / "flat"
-    make_pdf(flat / "paper1.pdf", "nitrone cycloaddition 70% yield")
-    make_pdf(flat / "paper1_si.pdf", "supporting nitrone cycloaddition 71% yield")
-    flat_rows = run_extract(data_dir=tmp_path / "flat_data", pdf_dir=flat)
-    assert {d["paper_id"] for d in flat_rows["documents"]} == {"paper1"}
-    assert {d["doc_type"] for d in flat_rows["documents"]} == {"main", "si"}
 
 
-def test_extraction_key_includes_parsed_hashes_scope_prompt_and_model():
-    infos = [{"doc_id": "a", "content_sha256": "c", "layout_sha256": "l"}]
-    base = extraction_key(infos, "tier-1", "p1", {"m": 1})
-    assert base != extraction_key([{**infos[0], "content_sha256": "c2"}], "tier-1", "p1", {"m": 1})
-    assert base != extraction_key(infos, "tier-2", "p1", {"m": 1})
-    assert base != extraction_key(infos, "tier-1", "p2", {"m": 1})
-    assert base != extraction_key(infos, "tier-1", "p1", {"m": 2})
 
 
 def test_rdkit_render_structure_outputs_vector_svg(tmp_path):

@@ -34,7 +34,7 @@ import re
 import sqlite3
 from typing import Any, Mapping, Sequence
 
-from . import candidates as _candidates
+from . import candidate_store as _candidates
 from .hrms import (
     DEFAULT_TOLERANCE_DA,
     DEFAULT_TOLERANCE_MODE,

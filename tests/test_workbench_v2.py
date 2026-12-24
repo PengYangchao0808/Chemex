@@ -16,6 +16,8 @@ from test_review_editor import _fake_legacy, _post, _request, _seed
 @contextmanager
 def _running_server(data, vault, tmp_path):
     server, info = editor.make_server(data, vault, port=0, legacy_dir=_fake_legacy(tmp_path / "fake_legacy"))
+    from chemex.tests.http_fixture import editor_servers
+    editor_servers[server.server_port] = server
     thread = threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True)
     thread.start()
     try:
@@ -25,13 +27,7 @@ def _running_server(data, vault, tmp_path):
 
 
 def _raw_http(port, method, path, *, headers=None, body=None):
-    conn = http.client.HTTPConnection("127.0.0.1", int(port), timeout=20)
-    try:
-        conn.request(method, path, body=body, headers=headers or {})
-        response = conn.getresponse()
-        return response.status, response.read(), dict(response.getheaders())
-    finally:
-        conn.close()
+    return _request(f"http://127.0.0.1:{port}{path}", method=method, headers=headers, data=body)
 
 
 def _tree_digest(root):

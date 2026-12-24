@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import pytest
 
-from chemex import auto_extract, conditions, extract
+from chemex import conditions
 
 EMPTY = conditions.empty_conditions()
 
@@ -219,61 +219,9 @@ def test_nmr_block_incidental_solvent_does_not_leak():
     assert conditions.parse_conditions(block) == EMPTY
 
 
-@pytest.mark.parametrize("text", [
-    W217_4A_SNIPPET,
-    HRMS_SNIPPET,
-    "1H NMR (300 MHz, CDCl3): δ 7.25 (s, 1H).",
-    "b.p. 120-122 °C",
-])
-def test_auto_extract_never_calls_parser_on_characterization(text, monkeypatch):
-    calls: list[str] = []
-    real_parse = conditions.parse_conditions
-
-    def spy(value):
-        calls.append(value)
-        return real_parse(value)
-
-    monkeypatch.setattr(conditions, "parse_conditions", spy)
-    assert auto_extract._conditions(text) == EMPTY
-    assert calls == []                       # parser never saw the characterisation text
 
 
-def test_auto_extract_still_parses_ordinary_condition_prose(monkeypatch):
-    calls: list[str] = []
-    real_parse = conditions.parse_conditions
-
-    def spy(value):
-        calls.append(value)
-        return real_parse(value)
-
-    monkeypatch.setattr(conditions, "parse_conditions", spy)
-    parsed = auto_extract._conditions(PROCEDURE)
-    assert calls == [PROCEDURE]
-    assert parsed["solvent"] == "CH2Cl2"
-    assert parsed["temperature_c"] == 0.0 and parsed["time_h"] == 0.75
-    assert parsed == extract._condition_guess(PROCEDURE)
 
 
-def test_legacy_auto_draft_keeps_yield_but_drops_characterization_conditions():
-    doc = {"paper_id": "W2176528826", "doc_id": "DOC-W217-SI", "doc_type": "si"}
-    row = {"doc": doc, "id": "named-4a", "snippet": W217_4A_SNIPPET,
-           "name": "3,3a,4,9b-Tetrahydro-1-phenyl-1H-chromeno[4,3-c]isoxazole",
-           "label": "4a", "yield_raw": "86%", "yield_type": None, "ee": None,
-           "page": 2, "extra_evidence": None}
-    draft = auto_extract._draft(row, 2, {})
-    assert draft["conditions"] == EMPTY
-    assert draft["yield_raw"] == "86%"
-    assert draft["reaction_title"] == row["name"]
-    assert draft["evidence"][0]["quote"] == W217_4A_SNIPPET[:360]
 
 
-def test_legacy_auto_draft_still_parses_conditions_from_procedure_text():
-    doc = {"paper_id": "W2176528826", "doc_id": "DOC-W217-MAIN", "doc_type": "main"}
-    row = {"doc": doc, "id": "proc-1", "snippet": PROCEDURE,
-           "name": "3,3a,4,9b-Tetrahydro-1-phenyl-1H-chromeno[4,3-c]isoxazole",
-           "label": "4a", "yield_raw": "86%", "yield_type": None, "ee": None,
-           "page": 1, "extra_evidence": None}
-    draft = auto_extract._draft(row, 2, {})
-    assert draft["conditions"]["solvent"] == "CH2Cl2"
-    assert draft["conditions"]["temperature_c"] == 0.0
-    assert draft["conditions"]["time_h"] == 0.75

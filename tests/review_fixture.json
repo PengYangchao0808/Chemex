@@ -1,0 +1,93 @@
+{
+  "documents": [
+    {
+      "doc_id": "p1-main-1",
+      "paper_id": "p1",
+      "doi": null,
+      "title": null,
+      "doc_type": "main",
+      "source_path": "papers/p1/paper.pdf",
+      "document_sha256": "d502fbbd3774c44f8e10f5d35ceb8ed700c6a60e1547d1f57a3d4109e7f6d321",
+      "parse_key": "856ab089733ba3590dbe4151730a066868f5da59c04ae15b4ef2f1372f892ddd",
+      "parse_status": "complete",
+      "parser_version": "chemex-pymupdf-block-2",
+      "error": null,
+      "parsed_at": "2026-12-24T13:07:53Z",
+      "created_at": "2026-12-24T13:07:53Z"
+    }
+  ],
+  "series": [
+    {
+      "series_id": "SER-651347",
+      "paper_id": "p1",
+      "doc_id": "p1-main-1",
+      "substrate_general": null,
+      "general_conditions_json": null,
+      "general_procedure_text": null,
+      "source_locator": "test",
+      "inheritance_json": "[]",
+      "created_at": "2026-12-24T13:07:53Z",
+      "updated_at": "2026-12-24T13:07:54Z"
+    }
+  ],
+  "reactions": [
+    {
+      "reaction_id": "RXN-644037",
+      "paper_id": "p1",
+      "series_id": "SER-651347",
+      "doc_id": "p1-main-1",
+      "machine_payload": "{\"_yield_warnings\":[],\"author_ring_description\":\"test only\",\"broken_bonds\":[],\"conditions\":{\"reagents\":[],\"solvent\":\"toluene\",\"temperature_c\":110,\"time_h\":12},\"dipolarophile_class\":\"test dipolarophile\",\"dipole_class\":\"test dipole\",\"dr\":null,\"ee\":null,\"entry_label\":\"test key step\",\"extraction_key\":\"f8ecc972251e23ee5e93f587c6ac7b18b60f37796e7226e92a3c1c3851c5e839\",\"flags\":[],\"formed_bonds\":[],\"formed_ring_sizes\":[],\"notes\":\"synthetic test fixture\",\"outcome\":\"product\",\"paper_id\":\"p1\",\"reaction_role\":\"key_step\",\"reaction_title\":\"Test nitrone cycloaddition\",\"ring_assignment\":\"test only\",\"schema\":\"chemex.reaction.v1.1\",\"selectivity\":{\"dr\":null,\"ee\":null,\"er\":null,\"regioselectivity\":null},\"series_key\":\"series-test\",\"solvent\":\"toluene\",\"structure\":{\"author_ring_description\":\"test only\",\"broken_bonds\":[],\"dipolarophile_class\":\"test dipolarophile\",\"dipole_class\":\"test dipole\",\"formed_bonds\":[],\"formed_ring_sizes\":[],\"product_carbocycle_sizes\":[],\"product_ring_sizes\":[],\"products\":[\"CCC\"],\"reactants\":[\"C=CC\"],\"reaction_smiles\":\"C=CC>>CCC\",\"ring_assignment\":\"test only\",\"structure_hash\":\"097b0a5e1a84bc5d52c8b90fb4fcc2a413d488359c794794a026af2021ad4922\",\"structure_status\":\"valid\",\"target_carbocycle_sizes\":[]},\"target_carbocycle_sizes\":[],\"temperature_c\":110,\"tier\":1,\"time_h\":12,\"yield_lower\":78,\"yield_raw\":\"78%\",\"yield_scope\":\"single_step\",\"yield_type\":\"isolated\",\"yield_upper\":78,\"yield_value\":78}",
+      "reviewed_payload": null,
+      "review_status": "draft",
+      "revision": 0,
+      "outcome": "product",
+      "yield_value": 78.0,
+      "flags": "[]",
+      "structure_hash": "097b0a5e1a84bc5d52c8b90fb4fcc2a413d488359c794794a026af2021ad4922",
+      "updated_at": "2026-12-24T13:07:53Z"
+    },
+    {
+      "reaction_id": "RXN-070346",
+      "paper_id": "p1",
+      "series_id": "SER-651347",
+      "doc_id": "p1-main-1",
+      "machine_payload": "{\"_yield_warnings\":[],\"author_ring_description\":\"test only\",\"broken_bonds\":[],\"conditions\":{\"reagents\":[],\"solvent\":\"toluene\",\"temperature_c\":110,\"time_h\":12},\"dipolarophile_class\":\"test dipolarophile\",\"dipole_class\":\"test dipole\",\"dr\":null,\"ee\":null,\"entry_label\":\"second key step\",\"extraction_key\":\"5f19b70a52c550665b806449582fe1aebe705d4abdade22ed6c86d2418acd67b\",\"flags\":[],\"formed_bonds\":[],\"formed_ring_sizes\":[],\"notes\":\"synthetic test fixture\",\"outcome\":\"product\",\"paper_id\":\"p1\",\"reaction_role\":\"key_step\",\"reaction_title\":\"Second workbench fixture\",\"ring_assignment\":\"test only\",\"schema\":\"chemex.reaction.v1.1\",\"selectivity\":{\"dr\":null,\"ee\":null,\"er\":null,\"regioselectivity\":null},\"series_key\":\"series-test\",\"solvent\":\"toluene\",\"structure\":{\"author_ring_description\":\"test only\",\"broken_bonds\":[],\"dipolarophile_class\":\"test dipolarophile\",\"dipole_class\":\"test dipole\",\"formed_bonds\":[],\"formed_ring_sizes\":[],\"product_carbocycle_sizes\":[],\"product_ring_sizes\":[],\"products\":[\"CCC\"],\"reactants\":[\"C=CC\"],\"reaction_smiles\":\"C=CC>>CCC\",\"ring_assignment\":\"test only\",\"structure_hash\":\"097b0a5e1a84bc5d52c8b90fb4fcc2a413d488359c794794a026af2021ad4922\",\"structure_status\":\"valid\",\"target_carbocycle_sizes\":[]},\"target_carbocycle_sizes\":[],\"temperature_c\":110,\"tier\":1,\"time_h\":12,\"yield_lower\":78,\"yield_raw\":\"78%\",\"yield_scope\":\"single_step\",\"yield_type\":\"isolated\",\"yield_upper\":78,\"yield_value\":78}",
+      "reviewed_payload": null,
+      "review_status": "draft",
+      "revision": 0,
+      "outcome": "product",
+      "yield_value": 78.0,
+      "flags": "[]",
+      "structure_hash": "097b0a5e1a84bc5d52c8b90fb4fcc2a413d488359c794794a026af2021ad4922",
+      "updated_at": "2026-12-24T13:07:54Z"
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": 1,
+      "reaction_id": "RXN-644037",
+      "doc_id": "p1-main-1",
+      "physical_page": 1,
+      "bbox": "[50.0, 59.1, 382.808, 75.588]",
+      "evidence_type": "text",
+      "source_text": "Intramolecular nitrone cycloaddition gave product in 78% yield.",
+      "crop_path": "assets/crops/RXN-644037/p1-main-1-p1-341fbd5a.png",
+      "field_path": "yield_raw",
+      "quote_hash": "341fbd5ace19c02aa7e4354b95ee3bd81aabb76b4f4999572261cbad46963b48",
+      "created_at": "2026-12-24T13:07:53Z"
+    },
+    {
+      "evidence_id": 2,
+      "reaction_id": "RXN-070346",
+      "doc_id": "p1-main-1",
+      "physical_page": 1,
+      "bbox": "[50.0, 59.1, 382.808, 75.588]",
+      "evidence_type": "text",
+      "source_text": "Intramolecular nitrone cycloaddition gave product in 78% yield.",
+      "crop_path": "assets/crops/RXN-070346/p1-main-1-p1-341fbd5a.png",
+      "field_path": "yield_raw",
+      "quote_hash": "341fbd5ace19c02aa7e4354b95ee3bd81aabb76b4f4999572261cbad46963b48",
+      "created_at": "2026-12-24T13:07:54Z"
+    }
+  ]
+}

@@ -6,7 +6,7 @@ import json
 import threading
 
 
-from chemex import candidates, editor, legacy, review, store
+from chemex import candidate_store as candidates, editor, legacy, review, store
 from test_review_editor import _fake_legacy, _post, _request, _seed
 
 
@@ -15,6 +15,8 @@ def _server(tmp_path, monkeypatch=None):
     server, info = editor.make_server(
         data, vault, port=0, legacy_dir=_fake_legacy(tmp_path / "fake_legacy")
     )
+    from chemex.tests.http_fixture import editor_servers
+    editor_servers[server.server_port] = server
     thread = threading.Thread(
         target=server.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True
     )

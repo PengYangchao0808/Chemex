@@ -2,18 +2,10 @@ from __future__ import annotations
 import argparse, json, sys
 from pathlib import Path
 from . import __version__, review, store
-from .extract import PROMPT_VERSION, run_extract
 def _print_json(value) -> None: print(json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True))
 def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="chemex", description="ChemEx V1.1: extract, review and freeze reactions")
+    p = argparse.ArgumentParser(prog="chemex", description="ChemEx P6-C: review and freeze reactions")
     p.add_argument("--version", action="version", version=__version__); sub = p.add_subparsers(dest="command", required=True)
-    e = sub.add_parser("extract", help="parse/cache PDFs and extract reaction drafts"); inp = e.add_mutually_exclusive_group(required=True)
-    inp.add_argument("--pdf-dir", help="folder containing main/SI PDFs"); inp.add_argument("--manifest", help="document_manifest.jsonl")
-    e.add_argument("--data-dir", default="02_reactions"); e.add_argument("--tier", type=int, choices=[1, 2], default=1)
-    e.add_argument("--scope", default=None); e.add_argument("--prompt-version", default=PROMPT_VERSION)
-    e.add_argument("--draft-file", default=None, help="curated or LLM JSON draft output"); e.add_argument("--no-cards", action="store_true")
-    e.add_argument("--extractor", choices=["heuristic", "legacy-auto"], default="heuristic", help="auto extraction provider when no draft file is given")
-    e.add_argument("--parser", choices=["pymupdf", "docling"], default="pymupdf", help="PDF parsing backend: legacy PyMuPDF cache (default) or Docling DocumentAssets in the single .venv")
     ed = sub.add_parser("editor", help="run the loopback human review workbench (user-started only)")
     ed.add_argument("--rxn", default=None); ed.add_argument("--port", type=int, default=8765); ed.add_argument("--data-dir", default="02_reactions")
     ed.add_argument("--vault-dir", default=None); ed.add_argument("--ketcher-dir", default=None); ed.add_argument("--no-browser", action="store_true")
@@ -59,11 +51,6 @@ def main(argv: list[str] | None = None) -> int:
         except Exception as exc:
             _print_json({"ok": False, "schema": skill_state.SCHEMA, "command": args.command, "paper": getattr(args, "paper", None), "error_code": type(exc).__name__.upper(), "message": f"{type(exc).__name__}: {exc}"}); return 1
     try:
-        if args.command == "extract":
-            result = run_extract(data_dir=args.data_dir, pdf_dir=args.pdf_dir, manifest=args.manifest, tier=args.tier,
-                                 scope=args.scope, prompt_version=args.prompt_version, draft_file=args.draft_file, extractor=args.extractor, parser=args.parser)
-            if not args.no_cards: result["cards"] = [str(p) for p in review.export_cards(args.data_dir, Path(args.data_dir).resolve().parent / "03_obsidian_vault")]
-            _print_json(result); return 0
         if args.command == "cards":
             paths = review.export_cards(args.data_dir, args.vault_dir); _print_json({"cards": [str(p) for p in paths], "count": len(paths)}); return 0
         if args.command == "note":

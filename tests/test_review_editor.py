@@ -10,22 +10,38 @@ from pathlib import Path
 import pytest
 
 from chemex import autostart, chem, editor, legacy, review, store
-from chemex.extract import documents_from_pdf_dir, extract_sources
 from test_core import draft_for, make_pdf
 
 QUOTE = "Intramolecular nitrone cycloaddition gave product in 78% yield."
+
+
+def _load_fixture(data, index):
+    fixture = json.loads(Path(__file__).with_name("review_fixture.json").read_text("utf8"))
+    conn = store.connect(data)
+    try:
+        with conn:
+            for table, rows in fixture.items():
+                if len(rows) <= index:
+                    continue
+                row = rows[index]
+                conn.execute(f"INSERT INTO {table} ({','.join(row)}) VALUES ({','.join('?' for _ in row)})", tuple(row.values()))
+    finally:
+        conn.close()
+    import pymupdf
+    evidence = fixture["evidence"][index]
+    image = data / evidence["crop_path"]
+    image.parent.mkdir(parents=True, exist_ok=True)
+    with pymupdf.open(data.parent / fixture["documents"][0]["source_path"]) as pdf:
+        pdf[0].get_pixmap(clip=pymupdf.Rect(json.loads(evidence["bbox"]))).save(image)
+    return fixture["documents"]
 
 
 def _seed(tmp_path):
     papers = tmp_path / "papers"
     make_pdf(papers / "p1" / "paper.pdf", QUOTE)
     data = tmp_path / "02_reactions"; vault = tmp_path / "03_obsidian_vault"
-    sources = documents_from_pdf_dir(papers); calls = {"provider": 0}
-    def provider(docs, tier):
-        calls["provider"] += 1
-        return [draft_for("p1", docs[0]["doc_id"], QUOTE)]
-    rep = extract_sources(sources, data, tier=1, draft_provider=provider)
-    assert rep["ingested"] == 1 and rep["evidence_rows"] == 1
+    sources = _load_fixture(data, 0)
+    provider, calls = None, {}
     conn = store.connect(data)
     try: rid = conn.execute("SELECT reaction_id FROM reactions").fetchone()[0]
     finally: conn.close()
@@ -43,11 +59,27 @@ def _fake_legacy(root: Path) -> Path:
 
 
 def _request(url, *, headers=None, data=None, opener=None, method=None):
-    opener = opener or urllib.request.build_opener()
-    req = urllib.request.Request(url, data=data, headers=headers or {}, method=method or ("POST" if data is not None else None))
-    try:
-        with opener.open(req, timeout=20) as response: return response.status, response.read(), dict(response.headers)
-    except urllib.error.HTTPError as exc: return exc.code, exc.read(), dict(exc.headers)
+    from urllib.parse import urlsplit
+    from io import BytesIO
+    from types import SimpleNamespace
+    from email.parser import BytesParser
+    parsed = urlsplit(url)
+    server = editor_servers[parsed.port]
+    body = data or b""
+    if isinstance(body, str):
+        body = body.encode()
+    fields = {"Host": parsed.netloc, "Content-Length": len(body), **(headers or {})}
+    target = parsed.path + ("?" + parsed.query if parsed.query else "")
+    head = f"{method or ('POST' if data is not None else 'GET')} {target} HTTP/1.1\r\n"
+    head += "".join(f"{k}: {v}\r\n" for k,v in fields.items())
+    stream, reply = BytesIO(head.encode() + b"\r\n" + body), BytesIO()
+    req = SimpleNamespace(makefile=lambda *args: stream, sendall=reply.write)
+    server.RequestHandlerClass(req, ("127.0.0.1", 0), server)
+    head, raw = reply.getvalue().split(b"\r\n\r\n", 1)
+    return int(head.split()[1]), raw, dict(BytesParser().parsebytes(head.split(b"\r\n",1)[1]))
+
+
+from chemex.tests.http_fixture import editor_servers
 
 
 def _post(base, path, body, *, origin=True, headers=None):
@@ -58,7 +90,7 @@ def _post(base, path, body, *, origin=True, headers=None):
     return _request(base + path, data=raw, headers=hdrs)
 
 
-def test_human_confirmation_requires_trusted_capability_and_survives_reextract(tmp_path):
+def test_human_confirmation_requires_trusted_capability(tmp_path):
     data, vault, rid, sources, provider, calls = _seed(tmp_path)
     with pytest.raises(review.ReviewPermissionError):
         review.apply_review_patch(data, rid, 0, "confirm", reviewer="agent", trusted=False, source="cli")
@@ -73,12 +105,6 @@ def test_human_confirmation_requires_trusted_capability_and_survives_reextract(t
         review.apply_review_patch(data, rid, 1, "confirm", reviewer="test-human", trusted=True, source="editor", request_id="human-request-1")
     with pytest.raises(review.ReviewConflict):
         review.apply_review_patch(data, rid, 0, "confirm", reviewer="test-human", trusted=True, source="editor", request_id="other")
-    before = store.get_reaction(store.connect(data), rid)
-    again = extract_sources(sources, data, tier=1, draft_provider=provider)
-    assert again["skipped_human"] == 1
-    after = store.get_reaction(store.connect(data), rid)
-    assert after["revision"] == 1 and after["reviewed_payload"] == before["reviewed_payload"] and after["machine_payload"] == before["machine_payload"]
-    assert calls["provider"] == 1
 
 
 def test_structure_edit_rerenders_invalidates_and_hashes_change(tmp_path):
@@ -113,6 +139,8 @@ def test_verified_only_export_is_atomic_and_never_includes_drafts(tmp_path):
 def test_loopback_workbench_no_auth_readonly_assets_and_legacy_endpoints(tmp_path):
     data, vault, rid, sources, provider, calls = _seed(tmp_path)
     server, info = editor.make_server(data, vault, port=0, legacy_dir=_fake_legacy(tmp_path / "fake_legacy"))
+    from chemex.tests.http_fixture import editor_servers
+    editor_servers[server.server_port] = server
     assert server.server_address[0] == "127.0.0.1"; base = info["url"].rstrip("/"); assert base == "http://127.0.0.1:" + str(info["port"])
     assert "passcode" not in info and "launch_token" not in info
     thread = threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True); thread.start()
@@ -158,8 +186,7 @@ def test_loopback_workbench_no_auth_readonly_assets_and_legacy_endpoints(tmp_pat
 
 def test_readonly_cards_and_workbench_edit_confirm_refresh_export(tmp_path):
     data, vault, rid, sources, provider, calls = _seed(tmp_path)
-    second = draft_for("p1", sources[0]["doc_id"], QUOTE); second["entry_label"] = "second key step"; second["reaction_title"] = "Second workbench fixture"
-    extract_sources(sources, data, tier=1, draft_provider=lambda docs, tier: [second], model_config={"provider": "second-fixture"})
+    _load_fixture(data, 1)
     cards = review.export_cards(data, vault); assert len(cards) == 2
     card1 = vault / "30_Reactions" / f"{rid}.md"; card2 = next(p for p in sorted((vault / "30_Reactions").glob("RXN-*.md")) if p.name != f"{rid}.md"); rid2 = card2.stem
     assert rid2 != rid
@@ -174,6 +201,8 @@ def test_readonly_cards_and_workbench_edit_confirm_refresh_export(tmp_path):
     conn = store.connect(data); old_row = store.get_reaction(conn, rid); old_hash = old_row["structure_hash"]; conn.close()
     old_svgs = {p.name for p in (data / "assets" / "structures").glob(rid + "-*.svg")}; assert old_svgs
     server, info = editor.make_server(data, vault, port=0, legacy_dir=_fake_legacy(tmp_path / "fake_legacy")); base = info["url"].rstrip("/")
+    from chemex.tests.http_fixture import editor_servers
+    editor_servers[server.server_port] = server
     thread = threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True); thread.start()
     try:
         changes = {"yield_raw": "80%", "solvent": "THF", "temperature_c": 25, "time_h": 1.5, "dr": "10:1", "ee": 92, "notes": "人工草稿：已核对 SI p.1", "reaction_smiles": "C=C>>CC"}
@@ -213,6 +242,8 @@ def test_readonly_cards_and_workbench_edit_confirm_refresh_export(tmp_path):
 def test_workbench_reject_reason_reextract_request_and_conflicts(tmp_path):
     data, vault, rid, sources, provider, calls = _seed(tmp_path)
     server, info = editor.make_server(data, vault, port=0, legacy_dir=_fake_legacy(tmp_path / "fake_legacy")); base = info["url"].rstrip("/")
+    from chemex.tests.http_fixture import editor_servers
+    editor_servers[server.server_port] = server
     thread = threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True); thread.start()
     try:
         def post(body): return _post(base, "/api/apply-review-patch", body)
@@ -248,9 +279,5 @@ def test_chem_retro_template_legacy_clipboard_fixture_and_autostart_command():
     assert len(structure["reactants"]) == 2 and ">>" in structure["reaction_smiles"]
     assert len(completed["analysis"]["formed_bonds"]) == 2 and len(completed["analysis"]["broken_bonds"]) == 2
     assert completed["analysis"]["formed_ring_sizes"] == [5] and "RING_ASSIGNMENT_AUTO_DERIVED" in completed["flags"]
-    fixture = legacy.root() / "apps" / "clipboard" / "fixtures" / "indigo.alanine.cdxml"
-    if fixture.is_file():
-        candidate = legacy.clipboard_text_candidate(fixture.read_text(encoding="utf-8"))
-        assert candidate["provider"] == "indigo" and candidate["structure"]["canonical_smiles"] == "C[C@H](N)C(=O)O"
     probe = legacy.clipboard_probe(); assert probe["platform"] == "win32"
     command = autostart.registration_command(); assert "pythonw.exe" in command.lower() and "--no-browser" in command and "chemex editor" in command

@@ -6,14 +6,14 @@ from pathlib import Path
 from typing import Any
 from rdkit import Chem
 from rdkit.Chem import Descriptors, rdMolDescriptors
-from . import cache, candidates, hrms, p6_tools, p6c_tools
+from . import cache, candidate_store as candidates, hrms, p6_tools, p6c_tools
 from . import vision_molparser as vm
 from .parsers import docling_adapter as da, scheme_filter as sf
 from .util import sha256_file
 ROOT = Path(__file__).resolve().parent.parent
 from .paths import prod_db
 PROD_DB = prod_db()
-SCRATCH = ROOT / "_scratch" / "chemex_v2_p3_slim"
+SCRATCH = ROOT / ".cache" / "chemex"
 DEFAULT_CACHE_DIR = SCRATCH / "cache"; DEFAULT_CACHE_DB = SCRATCH / "tool_cache.sqlite3"
 DEFAULT_KETCHER_DIR = ROOT / "90_Assets" / "chemex" / "legacy_ketcher"
 ELECTRON_MASS = 0.000548579909
@@ -181,7 +181,7 @@ def _norm_objects(objects):
         out.append({"smiles": o.get("smiles") or "", "esmiles": o.get("esmiles") or "", "abbreviations": abbr, "bbox": o.get("bbox"), "confidence": o.get("confidence")})
     return out
 def _ocsr_batch(args):
-    from .agent.tools import ToolCache
+    from .tool_cache import ToolCache
     items = _load_batch(args.batch); results = [None] * len(items); pending = []
     store = ToolCache(_cache_db(args.cache_db))
     try:
@@ -218,7 +218,7 @@ def _ocsr_batch(args):
     finally: store.close()
 def _cmd_ocsr(args):
     if args.batch is not None: return _ocsr_batch(args)
-    from .agent.tools import ToolCache
+    from .tool_cache import ToolCache
     if not args.image: raise CliError("BAD_ARGS", "--image is required")
     path = Path(args.image).resolve()
     if not path.is_file(): raise CliError("IMAGE_NOT_FOUND", f"image not found: {path}")
@@ -400,10 +400,10 @@ def _opsin_payload(res, name):
     if res.get("error"): out["message"] = str(res.get("error"))
     return out
 def _opsin_runtime():
-    from .agent import tools as agent_tools
+    from . import tool_cache as agent_tools
     return agent_tools._opsin_runtime()
 def _opsin_cache_conn(cache_path):
-    from .agent import tools as agent_tools
+    from . import tool_cache as agent_tools
     return agent_tools._opsin_cache_conn(cache_path)
 def _opsin_cache_identity():
     from . import legacy
@@ -456,7 +456,7 @@ def _opsin_store(conn, raw, norm, res, jar_sha):
                  "jar_sha256=excluded.jar_sha256,updated_at=excluded.updated_at",
                  (norm, raw, res["status"], res.get("smiles"), res.get("canonical_smiles"), res.get("formula"), res.get("error"), jar_sha, now, now))
 def _cmd_opsin_batch(args):
-    from .agent import tools as agent_tools
+    from . import tool_cache as agent_tools
     items = _load_batch(args.batch); results = [None] * len(items); normed = []; raw_for_norm = {}
     for i, item in enumerate(items):
         try:
@@ -524,7 +524,7 @@ def _cmd_opsin_batch(args):
 def _cmd_opsin(args):
     if args.batch is not None: return _cmd_opsin_batch(args)
     if args.name is None: raise CliError("BAD_ARGS", "--name is required")
-    from .agent import tools as agent_tools
+    from . import tool_cache as agent_tools
     res = agent_tools.opsin_single_cached(args.name, cache_path=_cache_db(args.cache_db), timeout_s=args.timeout)
     return _opsin_payload(res, args.name)
 
@@ -710,7 +710,7 @@ def check_hrms_cached(store, smiles, observed_mz, adduct_text="[M+H]+", observed
     return data
 
 def _cmd_hrms(args):
-    from .agent.tools import ToolCache
+    from .tool_cache import ToolCache
     store = ToolCache(_cache_db(args.cache_db))
     try:
         if args.batch is not None:

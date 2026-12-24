@@ -732,7 +732,7 @@ def test_check_hrms_formula_delta_on_mismatch_and_cache(capsys, tmp_path):
     assert hit["formula_delta"] == out["formula_delta"]
 
     # Simulate an old cache payload without formula_delta: it must be re-attached on read.
-    from chemex.agent.tools import ToolCache
+    from chemex.tool_cache import ToolCache
     store = ToolCache(cache_db)
     legacy = {k: v for k, v in out.items() if k != "formula_delta"}
     store.put_json(tool_cli.HRMS_CACHE_NAMESPACE, out["cache_key"], legacy)

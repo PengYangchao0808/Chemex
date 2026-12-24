@@ -4,7 +4,7 @@ import sqlite3
 
 import pytest
 
-from chemex import candidates, store
+from chemex import candidate_store as candidates, store
 
 
 def _tables(db):

@@ -549,7 +549,7 @@ def test_save_candidate_refuses_production_database(capsys, tmp_path):
 
 
 def test_opsin_wrapper_maps_statuses_cache_hit_and_timeout(capsys, monkeypatch, tmp_path):
-    from chemex.agent import tools as agent_tools
+    from chemex import tool_cache as agent_tools
 
     calls = []
     state = {"cached": False}
@@ -587,7 +587,7 @@ def test_opsin_wrapper_maps_statuses_cache_hit_and_timeout(capsys, monkeypatch, 
 
 
 def test_batch_opsin_single_jvm_cache_and_timeout_fallback(capsys, monkeypatch, tmp_path):
-    from chemex.agent import tools as agent_tools
+    from chemex import tool_cache as agent_tools
 
     calls = []
 
@@ -732,7 +732,7 @@ def test_w200_12f_divalent_spiro_graft_and_hrms_match(capsys):
 
 
 def test_w200_12g_opsin_name_verify_and_hrms_match(capsys, monkeypatch, tmp_path):
-    from chemex.agent import tools as agent_tools
+    from chemex import tool_cache as agent_tools
 
     name = "3-[Bis(benzotriazol-1-yl)methyl]-5-phenylisoxazole"
 
@@ -903,6 +903,12 @@ def test_render_mol_refuses_production_out(capsys, tmp_path):
 
 
 def test_render_mol_real_ketcher_batch_uses_single_browser(capsys, monkeypatch, tmp_path):
+    import socket
+    with socket.socket() as listener, socket.socket() as client:
+        listener.bind(("127.0.0.1", 0))
+        listener.listen()
+        if client.connect_ex(listener.getsockname()) == 10013:
+            pytest.skip("Windows blocks loopback connections to Chrome (WSAEACCES 10013)")
     if not (tool_cli.DEFAULT_KETCHER_DIR / "assets").is_dir() or tool_cli._find_browser() is None:
         pytest.skip("local Ketcher assets or a headless Chrome/Edge browser are unavailable")
     starts = []
