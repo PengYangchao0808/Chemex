@@ -10,7 +10,7 @@ _CHEMDATA_SCRIPT_NAMES = ("attachment", "rgroup", "reconstruct")
 
 def root() -> Path:
     """Locate the frozen legacy checkout; CHEMEX_LEGACY_DIR overrides the workspace sibling."""
-    env = os.environ.get("CHEMEX_LEGACY_DIR"); workspace = Path(__file__).resolve().parents[2]
+    env = os.environ.get("CHEMEX_LEGACY_DIR"); workspace = Path(__file__).resolve().parents[3]
     for candidate in ([Path(env)] if env else []) + [workspace / "dsh-plugin-chemdata"]:
         if (candidate / "apps" / "local" / "chemex_local").is_dir():
             return candidate.resolve()

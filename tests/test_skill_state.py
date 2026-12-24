@@ -57,7 +57,7 @@ def test_sync_skills_idempotent_and_check(tmp_path):
 # ---------------------------------------------------------------------------
 def test_cli_main_dispatch_and_guards(tmp_path, monkeypatch, capsys):
     ws, paper = (tmp_path / "ws", "W1234567890")
-    state_root = ws / "02_reactions" / "p6c_state" / "skills"
+    state_root = ws / "data" / "reactions" / "p6c_state" / "skills"
     monkeypatch.setenv("CHEMEX_SKILL_WORKSPACE", str(ws))
     monkeypatch.setenv("CHEMEX_SKILL_STATE_ROOT", str(state_root))
 
@@ -78,10 +78,10 @@ def test_cli_main_dispatch_and_guards(tmp_path, monkeypatch, capsys):
     assert "counts" in out and "per_paper_counts" in out
 
     # production state root refused, no directory created
-    rc = cli.main(["skill-init", "--paper", paper, "--state-root", str(ws / "02_reactions" / "skillstate")])
+    rc = cli.main(["skill-init", "--paper", paper, "--state-root", str(ws / "data" / "reactions" / "skillstate")])
     out = json.loads(capsys.readouterr().out)
     assert rc == 1 and out["ok"] is False and out["error_code"] == "PRODUCTION_DIR_FORBIDDEN"
-    assert not (ws / "02_reactions" / "skillstate").exists()
+    assert not (ws / "data" / "reactions" / "skillstate").exists()
 
     # invalid paper id / uninitialized paper / missing payload -> JSON errors, non-zero
     rc = cli.main(["skill-next", "--paper", "../escape"])

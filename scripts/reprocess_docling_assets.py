@@ -8,7 +8,7 @@ from __future__ import annotations
 import argparse, hashlib, json, sys, time
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 if str(ROOT) not in sys.path: sys.path.insert(0, str(ROOT))
 from chemex.parsers.docling_adapter import build_document_assets  # noqa: E402
 
@@ -18,8 +18,8 @@ def _sha(path: Path) -> str: return hashlib.sha256(path.read_bytes()).hexdigest(
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--data-dir", default=str(ROOT / "02_reactions"))
-    ap.add_argument("--index", default=str(ROOT / "60_reports" / "chemex_v2_phase1_20261218" / "docling_assets_index.json"))
+    ap.add_argument("--data-dir", default=str(ROOT / "data" / "reactions"))
+    ap.add_argument("--index", default=str(ROOT / "docs" / "reports" / "chemex_v2_phase1_20261218" / "docling_assets_index.json"))
     ap.add_argument("--doc-id", action="append", default=[])
     a = ap.parse_args(argv); data_dir = Path(a.data_dir).resolve(); ip = Path(a.index).resolve()
     idx = json.loads(ip.read_text(encoding="utf-8")); changed = []
@@ -29,7 +29,7 @@ def main(argv=None) -> int:
         out = Path(rec["parse_dir"]); asset_path = out / "document_assets.json"; doc_path = out / "docling_document.json"
         if not asset_path.is_file() or not doc_path.is_file(): continue
         old = json.loads(asset_path.read_text(encoding="utf-8")); doc = json.loads(doc_path.read_text(encoding="utf-8"))
-        pdf = (data_dir.parent / rec["source_path"]).resolve()
+        pdf = ((data_dir.parent.parent if data_dir.parts[-2:] == ("data", "reactions") else data_dir.parent) / rec["source_path"]).resolve()
         legacy = data_dir / "parsed_raw" / str(rec.get("old_parse_key") or "") / "legacy_docindex.json"
         # The old parse key is the production documents row in this workspace (build script does not change DB).
         if not legacy.is_file():

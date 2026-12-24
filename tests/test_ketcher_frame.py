@@ -24,9 +24,9 @@ import pytest
 
 from chemex import editor
 
-ROOT = Path(__file__).resolve().parents[2]
-FRAME_HTML = ROOT / "chemex" / "workbench" / "static" / "ketcher_frame.html"
-REAL_LEGACY = ROOT / "90_Assets" / "chemex" / "legacy_ketcher"
+ROOT = Path(__file__).resolve().parents[3]
+FRAME_HTML = ROOT / "code" / "chemex" / "workbench" / "static" / "ketcher_frame.html"
+REAL_LEGACY = ROOT / "data" / "assets" / "chemex" / "legacy_ketcher"
 CHROME_CANDIDATES = [
     os.environ.get("CHEMEX_CHROME", ""),
     r"C:\Program Files\Google\Chrome\Application\chrome.exe",
@@ -187,7 +187,7 @@ def test_real_chrome_ketcher_bridge_protocol(tmp_path):
 
     chrome = _find_chrome()
     legacy = Path(os.environ.get("CHEMEX_KETCHER_DIR") or REAL_LEGACY).resolve()
-    server, info = editor.make_server(tmp_path / "02_reactions", tmp_path / "03_obsidian_vault",
+    server, info = editor.make_server(tmp_path / "data" / "reactions", tmp_path / "vault",
                                       port=0, legacy_dir=legacy)
     thread = threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True)
     thread.start()
@@ -491,7 +491,7 @@ def test_real_chrome_immediate_set_after_ready_survives_mount_settling(tmp_path)
 
     chrome = _find_chrome()
     legacy = Path(os.environ.get("CHEMEX_KETCHER_DIR") or REAL_LEGACY).resolve()
-    server, info = editor.make_server(tmp_path / "02_reactions", tmp_path / "03_obsidian_vault",
+    server, info = editor.make_server(tmp_path / "data" / "reactions", tmp_path / "vault",
                                       port=0, legacy_dir=legacy)
     thread = threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True)
     thread.start()

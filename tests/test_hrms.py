@@ -33,12 +33,12 @@ from chemex.hrms import (
     verify_hrms,
 )
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 W440_KEY = "28ce9fcf90c452ba8814d500d21aa8552175748fa34b245960d5d6d0e808e92d"
 W217_KEY = "706e3b289dd5bca08b107511de8930a88108e9b040710ba1ea03ffca3dea485c"
-W440_SI = ROOT / "02_reactions" / "parsed_raw" / W440_KEY / "content.md"
-W440_LAYOUT = ROOT / "02_reactions" / "parsed_raw" / W440_KEY / "layout.json"
-W217_SI = ROOT / "02_reactions" / "parsed_raw" / W217_KEY / "content.md"
+W440_SI = ROOT / "data" / "reactions" / "parsed_raw" / W440_KEY / "content.md"
+W440_LAYOUT = ROOT / "data" / "reactions" / "parsed_raw" / W440_KEY / "layout.json"
+W217_SI = ROOT / "data" / "reactions" / "parsed_raw" / W217_KEY / "content.md"
 
 # The W440 SI example: note the newline between "calcd for" and the formula.
 W440_TEXT = "HRMS (ESI) m/z: [M + H]+ calcd for\nC21H21O4N2 365.1496; found: 365.1488."

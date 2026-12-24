@@ -528,7 +528,7 @@ def test_save_candidate_refuses_production_database(capsys, tmp_path):
     assert rc == 1 and out["error_code"] == "PRODUCTION_DB_FORBIDDEN" and "production" in out["message"].lower()
     assert sha256_file(tool_cli.PROD_DB) == before
     # Same protection for a non-normalised alias path.
-    alias = tool_cli.PROD_DB.parent / ".." / "02_reactions" / "chemex.sqlite3"
+    alias = tool_cli.PROD_DB.parent / ".." / "reactions" / "chemex.sqlite3"
     rc, out2 = _run(capsys, "save-candidate", "--db", alias, "--input", src)
     assert rc == 1 and out2["error_code"] == "PRODUCTION_DB_FORBIDDEN" and sha256_file(tool_cli.PROD_DB) == before
     rc, backup = _run(capsys, "save-candidate", "--db", tool_cli.PROD_DB.parent / "backups" / "x.sqlite3", "--input", src)

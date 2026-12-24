@@ -140,14 +140,14 @@ def _workspace_root(workspace: str | Path | None = None) -> Path:
     if workspace is not None:
         return Path(workspace).resolve()
     env = os.environ.get("CHEMEX_SKILL_WORKSPACE")
-    return Path(env).resolve() if env else _repo_root().parent
+    return Path(env).resolve() if env else _repo_root().parent.parent
 
 
 def _in_prod_tree(path: str | Path, workspace: Path) -> bool:
     resolved = Path(path).resolve()
     if resolved == paths.prod_db(workspace):
         return True
-    return (resolved.is_relative_to((workspace / "02_reactions").resolve())
+    return (resolved.is_relative_to((workspace / "data" / "reactions").resolve())
             and not resolved.is_relative_to(paths.state_root(workspace)))
 
 
@@ -158,7 +158,7 @@ def _state_root(workspace: Path, state_root: str | Path | None = None) -> Path:
         env = os.environ.get("CHEMEX_SKILL_STATE_ROOT")
         root = Path(env).resolve() if env else paths.state_root(workspace)
     if _in_prod_tree(root, workspace):
-        raise SkillError("PRODUCTION_DIR_FORBIDDEN", "skill state must not live under the production 02_reactions tree",
+        raise SkillError("PRODUCTION_DIR_FORBIDDEN", "skill state must not live under the production data/reactions tree",
                          {"state_root": str(root)})
     return root
 

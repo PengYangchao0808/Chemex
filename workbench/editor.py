@@ -13,12 +13,14 @@ from chemex.workbench import review
 from chemex.workbench import store
 from chemex.workbench import workbench_api as wb
 PACKAGE_DIR = Path(__file__).resolve().parent; STATIC_DIR = PACKAGE_DIR / "static"
-SHARED_KETCHER = Path("90_Assets") / "chemex" / "legacy_ketcher"
+SHARED_KETCHER = Path("data") / "assets" / "chemex" / "legacy_ketcher"
 def resolve_legacy_dir(data_dir: str | Path, legacy_dir: str | Path | None = None) -> Path:
     if legacy_dir: return Path(legacy_dir).resolve()
     env = os.environ.get("CHEMEX_KETCHER_DIR")
     if env: return Path(env).resolve()
-    return (Path(data_dir).resolve().parent / SHARED_KETCHER).resolve()
+    d = Path(data_dir).resolve()
+    ws = d.parent.parent if d.parts[-2:] == ("data", "reactions") else d.parent
+    return (ws / SHARED_KETCHER).resolve()
 def _frame_html(legacy_dir: Path) -> str:
     html = (STATIC_DIR / "ketcher_frame.html").read_text(encoding="utf-8"); assets = legacy_dir / "assets"
     chunk = next(iter(sorted(assets.glob("ketcherCanvas-*.js"))), None); kcss = next(iter(sorted(assets.glob("ketcherCanvas-*.css"))), None)
@@ -33,9 +35,10 @@ class ReviewHTTPServer(ThreadingHTTPServer):
 def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, port: int = 8765,
                 legacy_dir: str | Path | None = None, blind_dir=None) -> tuple[ReviewHTTPServer, dict[str, Any]]:
     data_dir = Path(data_dir).resolve()
-    vault_dir = Path(vault_dir).resolve() if vault_dir else data_dir.parent / "03_obsidian_vault"
+    ws_root = data_dir.parent.parent if data_dir.parts[-2:] == ("data", "reactions") else data_dir.parent
+    vault_dir = Path(vault_dir).resolve() if vault_dir else ws_root / "vault"
     legacy_dir = resolve_legacy_dir(data_dir, legacy_dir)
-    root = paths.p6c_state_dir(data_dir.parent) if data_dir.name=="02_reactions" else data_dir/"p6c_state"
+    root = paths.p6c_state_dir(ws_root) if data_dir.parts[-2:] == ("data", "reactions") else data_dir / "p6c_state"
     active = (root/"skills").is_dir()
     blind_dir = Path(blind_dir) if blind_dir else root/"blind_review_all10"
     blind_lock = Lock()
@@ -170,7 +173,7 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
                 conn = store.connect(data_dir)
                 try: doc = conn.execute("SELECT source_path FROM documents WHERE doc_id=?", (doc_id,)).fetchone()
                 finally: conn.close()
-            pdf_path = wb.resolve_inside(data_dir.parent, doc["source_path"], suffix=".pdf") if doc is not None else None
+            pdf_path = wb.resolve_inside(data_dir.parent.parent if data_dir.parts[-2:] == ("data", "reactions") else data_dir.parent, doc["source_path"], suffix=".pdf") if doc is not None else None
             if pdf_path is None or not pdf_path.is_file(): self._send(404, b"document not found", "text/plain", head=head); return
             try: size = pdf_path.stat().st_size
             except OSError: self._send(404, b"document not found", "text/plain", head=head); return

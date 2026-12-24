@@ -28,11 +28,11 @@ $paper = "W2023729038"
 & $py -m chemex skill-commit --paper $paper --payload $payload
 & $py -m chemex skill-next --paper $paper
 & $py -m chemex skill-audit-view --paper $paper
-& $py chemex\scripts\p6_acceptance.py --precheck --strict
+& $py code\chemex\scripts\p6_acceptance.py --precheck --strict
 ```
 
-CHEMEX_P6C_STATE_DIR 默认指向 02_reactions/p6c_state。每篇使用 skills/<paper_id>/state.sqlite3。
-生产库 CHEMEX_PROD_DB 默认指向 02_reactions/chemex.sqlite3。两个目录的写入职责分开。
+CHEMEX_P6C_STATE_DIR 默认指向 data/reactions/p6c_state。每篇使用 skills/<paper_id>/state.sqlite3。
+生产库 CHEMEX_PROD_DB 默认指向 data/reactions/chemex.sqlite3。两个目录的写入职责分开。
 缓存位于 .cache/chemex。禁止改动或移动 dsh-plugin-chemdata。
 
 预检覆盖旧缓存、逐步槽位、绿色步骤核验、已报道 HRMS 绑定率和立体审计。
@@ -66,25 +66,25 @@ CHEMEX_P6C_STATE_DIR 默认指向 02_reactions/p6c_state。每篇使用 skills/<
 下游通过 v_reactions_v1 读取。每次发布选用新的 version。
 
 ```powershell
-& $py -m chemex.p6c_promote --state-dir 02_reactions\p6c_state --prod-db 02_reactions\chemex.sqlite3
+& $py -m chemex.p6c_promote --state-dir data\reactions\p6c_state --prod-db data\reactions\chemex.sqlite3
 & $py -m litrxn stats --json
 & $py -m litrxn vault refresh
 & $py -m litrxn freeze --project phorbol --version P6C_001
 ```
 
-任一命令失败应停止后续步骤。笔记位于 03_obsidian_vault/30_Reactions，导出位于 04_exports/verified_only。
+任一命令失败应停止后续步骤。笔记位于 vault/30_Reactions，导出位于 data/exports/verified_only。
 
 ## 测试、进度与同步
 
 ```powershell
 & $py -m pytest -q -rs
-& $py -m pytest chemex\tests\test_p6c_pipeline.py -q
+& $py -m pytest code\chemex\tests\test_p6c_pipeline.py -q
 & $py -m chemex.workbench.progress
-& $py chemex\skills\sync_skills.py
-& $py chemex\skills\sync_skills.py --check
+& $py code\chemex\skills\sync_skills.py
+& $py code\chemex\skills\sync_skills.py --check
 ```
 
 隔离回归测试复制论文状态库，模拟审核，使用 --staging 提升至临时库，再运行 LitRxn 统计、笔记刷新与导出。
 生产库、盲检答案和正式裁决不能作为测试写入目标。
-同步命令需要 .agents/skills 写权限，会将退役的两套指引移至 90_archive/skills。
+同步命令需要 .agents/skills 写权限，会将退役的两套指引移至 archive/skills。
 工作区只读时可用 --workspace 指定临时目录演练。历史说明见 CHANGELOG.md。

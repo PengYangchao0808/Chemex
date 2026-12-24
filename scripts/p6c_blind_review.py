@@ -18,8 +18,8 @@ Commands (run from the workspace root that contains the chemex package)::
     python -m chemex.scripts.p6c_blind_review --serve --port 8765
     python -m chemex.scripts.p6c_blind_review --status
 
-Defaults: state root 02_reactions/p6c_state/skills, output directory
-02_reactions/p6c_state/blind_review_all10.  --serve binds loopback only.
+Defaults: state root data/reactions/p6c_state/skills, output directory
+data/reactions/p6c_state/blind_review_all10.  --serve binds loopback only.
 
 Guarantees / boundaries
 ------------------------
@@ -81,14 +81,14 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import unquote, urlsplit
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from chemex.paths import p6c_state_dir, state_root
 
 DEFAULT_STATE_ROOT = state_root()
 DEFAULT_OUT_DIR = p6c_state_dir() / "blind_review_all10"
-TEMPLATE_PATH = ROOT / "chemex" / "workbench" / "static" / "p6c_blind_review.html"
+TEMPLATE_PATH = ROOT / "code" / "chemex" / "workbench" / "static" / "p6c_blind_review.html"
 
 PACKET_SCHEMA = "chemex.p6c-blind-review.packet.v1"
 MANIFEST_SCHEMA = "chemex.p6c-blind-review.manifest.v1"
@@ -113,10 +113,10 @@ STRUCTURE_CORRECT_BY_CODE = {1: True, 2: False, 3: False, 4: False, 5: True}
 
 # Protected output roots: never write blind-review data into production/code.
 PROTECTED_OUT_DIRS = (
-    ROOT / "02_reactions",
-    ROOT / "00_registry",
-    ROOT / "04_exports",
-    ROOT / "chemex",
+    ROOT / "data" / "reactions",
+    ROOT / "data" / "literature" / "registry",
+    ROOT / "data" / "exports",
+    ROOT / "code" / "chemex",
 )
 
 # High-risk named targets requested by the P6-C blind-review protocol.
@@ -302,7 +302,7 @@ def guard_out_dir(out_dir: str | Path, state_roots: Sequence[str | Path]) -> Pat
             rp = Path.cwd() / rp
         protected.append((rp.resolve(), "state root"))
     for parent, label in protected:
-        if parent == ROOT / "02_reactions" and out == DEFAULT_OUT_DIR and label != "state root":
+        if parent == ROOT / "data" / "reactions" and out == DEFAULT_OUT_DIR and label != "state root":
             continue
         if _is_within(out, parent):
             raise ValueError(f"--out must not be inside a {label}: {parent} (got {out})")
@@ -1876,7 +1876,7 @@ def make_server(out_dir: str | Path, host: str = DEFAULT_HOST, port: int = DEFAU
     if port_i < 0 or port_i > 65535:
         raise ValueError("--port must be between 0 and 65535")
     from chemex.workbench.editor import make_server as workbench
-    return workbench(ROOT / "02_reactions", port=port_i, blind_dir=out)[0]
+    return workbench(ROOT / "data" / "reactions", port=port_i, blind_dir=out)[0]
 
 
 def run_server(out_dir: str | Path, host: str = DEFAULT_HOST, port: int = DEFAULT_PORT, *, quiet: bool = False) -> int:
@@ -1985,8 +1985,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--serve", action="store_true", help="serve the built page on loopback (auto-builds if missing); saves answers via /api/save")
     parser.add_argument("--status", action="store_true", help="show answered / unanswered progress for the built blind review")
     parser.add_argument("--state-root", "--state-dir", dest="state_root", action="append", default=None,
-                        help="P6-C state root or paper state dir (repeatable; default: 02_reactions/p6c_state/skills)")
-    parser.add_argument("--out", default=None, help="blind review output directory (default: 02_reactions/p6c_state/blind_review_all10)")
+                        help="P6-C state root or paper state dir (repeatable; default: data/reactions/p6c_state/skills)")
+    parser.add_argument("--out", default=None, help="blind review output directory (default: data/reactions/p6c_state/blind_review_all10)")
     parser.add_argument("--host", default=DEFAULT_HOST, help="loopback bind host only: 127.0.0.1 (default), localhost or ::1")
     parser.add_argument("--port", type=int, default=DEFAULT_PORT, help="loopback port (default 8765; 0 picks a free port)")
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED, help=f"random seed for sampling (default {DEFAULT_SEED})")

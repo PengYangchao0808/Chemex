@@ -16,11 +16,11 @@ $hook = ".agents\skills\litscout-run-and-review\scripts\workbench_hook.ps1"
 & $hook -Phase finish -Status success -Done 1 -Total 1 -Summary "已进入待审队列"
 ```
 
-每次写入 03_obsidian_vault/00_Live_Progress.md 前调用根解释器运行 chemex.workbench.progress。
+每次写入 vault/00_Live_Progress.md 前调用根解释器运行 chemex.workbench.progress。
 按以下口径展示两类数据。
 
-- 02_reactions/p6c_state/skills/*/state.sqlite3 中尚无正式裁决的图边计入待审。
-- 02_reactions/chemex.sqlite3 的 v_reactions_v1 中 review_status 为 human_confirmed 的记录计入生产库确认数。
+- data/reactions/p6c_state/skills/*/state.sqlite3 中尚无正式裁决的图边计入待审。
+- data/reactions/chemex.sqlite3 的 v_reactions_v1 中 review_status 为 human_confirmed 的记录计入生产库确认数。
 
 计数失败需显示不可用。抽取量、已裁决量、生产确认量分别展示。
 从 LitScout 获取论文和 SI 后使用 chemex-extract-paper，交给 8765 的 chemex-review。

@@ -18,8 +18,8 @@ from PIL import Image
 
 from chemex import vision_molparser as vm
 
-WORKSPACE = Path(__file__).resolve().parents[2]
-W440_MAIN = WORKSPACE / "02_reactions" / "parsed_raw" / "b28a0b5f7a78617818e95c01384541b0322d72d9604bd0f31522b7da2d85f2b2"
+WORKSPACE = Path(__file__).resolve().parents[3]
+W440_MAIN = WORKSPACE / "data" / "reactions" / "parsed_raw" / "b28a0b5f7a78617818e95c01384541b0322d72d9604bd0f31522b7da2d85f2b2"
 
 
 @pytest.fixture(autouse=True)

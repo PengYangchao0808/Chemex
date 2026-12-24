@@ -49,7 +49,7 @@ def _state_dir(ws: Path) -> Path:
 
 def _init_p6(tmp_path: Path):
     ws = tmp_path / "ws"
-    archive = ws / "30_literature" / "pipeline" / "archive" / f"2026_Test_{PAPER}"
+    archive = ws / "data" / "literature" / "pipeline" / "archive" / f"2026_Test_{PAPER}"
     _write_pdf(archive / "paper.pdf", [
         "Scheme 1. A model two-step route from aldehyde to ester.",
         "Table 1. Scope of the model reaction.",

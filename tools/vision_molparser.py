@@ -20,8 +20,8 @@ from chemex.tools.geometry import (
 
 
 PROVIDER = "molparser"
-ROOT = Path(__file__).resolve().parents[2]
-CACHE_DIR = ROOT / "40_data" / "cache" / "molparser"
+ROOT = Path(__file__).resolve().parents[3]
+CACHE_DIR = ROOT / "data" / "compute" / "cache" / "molparser"
 MODEL_REPO = "UniParser/MolParser-Mobile-V2"
 DETECTOR_REPO = "UniParser/MolDetv2"
 RECOGNIZER_WEIGHT = "model.safetensors"
@@ -253,9 +253,9 @@ def _configure_hf_env() -> None:
     ``transformers`` writes remote-code modules below ``HF_MODULES_CACHE``
     (default ``~/.cache/huggingface/modules``), which is not writable in this
     workspace.  The preflight already populated the workspace HF home under
-    ``40_data/cache/docling_hf``; reuse it unless the caller set HF env vars.
+    ``data/compute/cache/docling_hf``; reuse it unless the caller set HF env vars.
     """
-    hf_home = ROOT / "40_data" / "cache" / "docling_hf"
+    hf_home = ROOT / "data" / "compute" / "cache" / "docling_hf"
     os.environ.setdefault("HF_HOME", str(hf_home))
     os.environ.setdefault("HF_MODULES_CACHE", str(hf_home / "modules"))
     # A GUI (pythonw.exe) server has no stdout/stderr; huggingface_hub's tqdm
@@ -281,7 +281,7 @@ def _construct_parser(device: str):
     kwargs = {"cache_dir": str(_cache_dir()), "max_length": MAX_LENGTH, "device": device}
     # Resolve cached snapshots locally.  This avoids Hugging Face Hub calls (and
     # their progress bars, which fail under pythonw.exe) when weights are already
-    # present in 40_data/cache/molparser; a missing snapshot still falls through
+    # present in data/compute/cache/molparser; a missing snapshot still falls through
     # to the normal HF/ModelScope resolution error (no stub is ever returned).
     try:
         weights = _probe_weights()

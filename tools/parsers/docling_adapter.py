@@ -36,8 +36,8 @@ DOCLING_VERSION = "2.159.1"
 DOCLING_PARSER_VERSION = "chemex-docling-2.159.1-assets-v1"
 DEFAULT_IMAGES_SCALE = 4.0
 DEFAULT_TABLE_MODE = "accurate"
-WORKSPACE = Path(__file__).resolve().parents[3]
-DEFAULT_HF_HOME = WORKSPACE / "40_data" / "cache" / "docling_hf"
+WORKSPACE = Path(__file__).resolve().parents[4]
+DEFAULT_HF_HOME = WORKSPACE / "data" / "compute" / "cache" / "docling_hf"
 
 
 def _config(images_scale: float = DEFAULT_IMAGES_SCALE) -> dict[str, Any]:

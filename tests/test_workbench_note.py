@@ -8,9 +8,9 @@ import pytest
 
 from chemex import workbench_note as wn
 
-REPO = Path(__file__).resolve().parents[2]
-STATIC_CSS = REPO / "chemex" / "workbench" / "static" / "chemex-workbench-host.css"
-REPO_VAULT = REPO / "03_obsidian_vault"
+REPO = Path(__file__).resolve().parents[3]
+STATIC_CSS = REPO / "code" / "chemex" / "workbench" / "static" / "chemex-workbench-host.css"
+REPO_VAULT = REPO / "vault"
 
 OLD_IFRAME = (
     '<iframe src="http://127.0.0.1:8765/" title="ChemEx 人工审核工作台" '

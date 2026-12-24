@@ -295,7 +295,7 @@ def test_out_guard_refuses_state_and_production(tmp_path):
         br.guard_out_dir(state_root / "blind_review", [state_root])
     with pytest.raises(ValueError):
         br.guard_out_dir(state_root / "P1" / "x", [state_root])
-    for protected in ("02_reactions", "00_registry", "04_exports", "chemex"):
+    for protected in ("data/reactions", "data/literature/registry", "data/exports", "code/chemex"):
         with pytest.raises(ValueError):
             br.guard_out_dir(br.ROOT / protected / "blind_review_tmp", [state_root])
     ok = br.guard_out_dir(tmp_path / "blind_review", [state_root])

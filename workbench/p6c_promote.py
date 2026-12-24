@@ -13,7 +13,7 @@ from chemex.workbench import p6c_review_adapter as adapter
 
 def promote(root, target, *, staging=False, project="phorbol"):
     root, target = Path(root).resolve(), Path(target).resolve()
-    live = paths.ROOT / "02_reactions"
+    live = paths.ROOT / "data/reactions"
     if target.name != "chemex.sqlite3" or target.is_relative_to(root):
         raise ValueError("Expected a separate .../chemex.sqlite3")
     if staging:

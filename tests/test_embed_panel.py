@@ -7,8 +7,8 @@ from collections import Counter
 from pathlib import Path
 
 
-ROOT = Path(__file__).resolve().parents[2]
-STATIC = ROOT / "chemex" / "workbench" / "static"
+ROOT = Path(__file__).resolve().parents[3]
+STATIC = ROOT / "code" / "chemex" / "workbench" / "static"
 W440 = "W4401793206"
 W217 = "W2176528826"
 W291 = "W2916934470"
@@ -22,7 +22,7 @@ def _read(rel: str) -> str:
 def _http_get(path: str) -> tuple[int, str, str]:
     from chemex.workbench import editor
     from chemex.tests.test_p6c_blind_review import _request
-    with editor.make_server(ROOT / "02_reactions", port=0)[0] as server:
+    with editor.make_server(ROOT / "data" / "reactions", port=0)[0] as server:
         status, body, mime = _request(server, "GET", path)
         return status, mime, body.decode("utf8", "replace")
 

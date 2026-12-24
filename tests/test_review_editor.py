@@ -31,7 +31,7 @@ def _load_fixture(data, index):
     evidence = fixture["evidence"][index]
     image = data / evidence["crop_path"]
     image.parent.mkdir(parents=True, exist_ok=True)
-    with pymupdf.open(data.parent / fixture["documents"][0]["source_path"]) as pdf:
+    with pymupdf.open((data.parent.parent if data.parts[-2:] == ("data", "reactions") else data.parent) / fixture["documents"][0]["source_path"]) as pdf:
         pdf[0].get_pixmap(clip=pymupdf.Rect(json.loads(evidence["bbox"]))).save(image)
     return fixture["documents"]
 
@@ -39,7 +39,7 @@ def _load_fixture(data, index):
 def _seed(tmp_path):
     papers = tmp_path / "papers"
     make_pdf(papers / "p1" / "paper.pdf", QUOTE)
-    data = tmp_path / "02_reactions"; vault = tmp_path / "03_obsidian_vault"
+    data = tmp_path / "data" / "reactions"; vault = tmp_path / "vault"
     sources = _load_fixture(data, 0)
     provider, calls = None, {}
     conn = store.connect(data)
@@ -265,8 +265,8 @@ def test_workbench_reject_reason_reextract_request_and_conflicts(tmp_path):
 
 
 def test_ketcher_dir_resolution_uses_shared_assets_and_env(tmp_path, monkeypatch):
-    workspace = tmp_path / "workspace"; data = workspace / "02_reactions"; monkeypatch.delenv("CHEMEX_KETCHER_DIR", raising=False)
-    assert editor.resolve_legacy_dir(data) == (workspace / "90_Assets" / "chemex" / "legacy_ketcher").resolve()
+    workspace = tmp_path / "workspace"; data = workspace / "data" / "reactions"; monkeypatch.delenv("CHEMEX_KETCHER_DIR", raising=False)
+    assert editor.resolve_legacy_dir(data) == (workspace / "data" / "assets" / "chemex" / "legacy_ketcher").resolve()
     custom = tmp_path / "custom-ketcher"; monkeypatch.setenv("CHEMEX_KETCHER_DIR", str(custom)); assert editor.resolve_legacy_dir(data) == custom.resolve()
     assert editor.resolve_legacy_dir(data, tmp_path / "arg-ketcher") == (tmp_path / "arg-ketcher").resolve()
 

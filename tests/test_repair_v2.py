@@ -12,8 +12,8 @@ import pytest
 
 from chemex import review, store, validate
 
-ROOT = Path(__file__).resolve().parents[2]
-REPAIR_SCRIPT = ROOT / "chemex" / "scripts" / "repair_v2.py"
+ROOT = Path(__file__).resolve().parents[3]
+REPAIR_SCRIPT = ROOT / "code" / "chemex" / "scripts" / "repair_v2.py"
 NOW = "2026-12-16T13:33:55Z"
 SIDECAR_ATS = ("2026-12-16T13:19:58Z", "2026-12-16T13:19:59Z", "2026-12-16T13:20:00Z")
 
@@ -118,7 +118,7 @@ def _write_sidecar(data_dir: Path, reaction_id: str, *, new_hash: str, old_hash:
 def _seed(tmp_path: Path, *, n_w440: int = 49, n_roles: int = 25, write_sidecars: bool = True,
           include_protected: bool = True) -> Path:
     """Temporary ChemEx data dir shaped like the live W440/W217 repair targets."""
-    data = tmp_path / "02_reactions"
+    data = tmp_path / "data" / "reactions"
     data.mkdir(parents=True, exist_ok=True)
     (data / "invalidations").mkdir(exist_ok=True)
     valid = _valid_structure()

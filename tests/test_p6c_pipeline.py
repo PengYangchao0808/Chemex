@@ -22,7 +22,7 @@ def test_frozen_workbench(tmp_path):
                 pytest.skip("Live ledgers have already been reviewed")
     with pytest.raises(PermissionError):
         promote.promote(root,tmp_path/"chemex.sqlite3")
-    server,_ = editor.make_server(paths.ROOT/"02_reactions",port=0)
+    server,_ = editor.make_server(paths.ROOT/"data" / "reactions",port=0)
     with server:
         def get(path):
             code,body,_ = _request(server,"GET",path)
@@ -45,9 +45,9 @@ def test_frozen_workbench(tmp_path):
         assert d["review_p6c"]["m4_frozen"] and d["structure_image"]
         assert get(d["review_p6c"]["original_crop_url"])
         assert get(d["documents"][0]["source_url"]).startswith(b"%PDF")
-    with editor.make_server(tmp_path/"02_reactions", port=0)[0] as server:
+    with editor.make_server(tmp_path/"data" / "reactions", port=0)[0] as server:
         db = next(paths.state_root().glob(rid.split(":")[0]+"/state.sqlite3"))
-        copy = tmp_path/"02_reactions"/"p6c_state"/"skills"/db.parent.name/db.name
+        copy = tmp_path/"data" / "reactions"/"p6c_state"/"skills"/db.parent.name/db.name
         copy.parent.mkdir(parents=True)
         shutil.copyfile(db, copy)
         code,_,_=_request(server,"POST","/api/p6c/verdict",dict(reaction_id=rid,expected_revision=0,verdict="CONFIRMED"),
@@ -57,7 +57,7 @@ def test_frozen_workbench(tmp_path):
 
 
 def test_staging(tmp_path):
-    root=tmp_path/"02_reactions"/"p6c_state"
+    root=tmp_path/"data" / "reactions"/"p6c_state"
     db=next(paths.state_root().glob("W2023*/state.sqlite3"))
     copy=root/"skills"/db.parent.name/db.name
     copy.parent.mkdir(parents=True)
@@ -87,9 +87,9 @@ def test_staging(tmp_path):
         assert conn.execute("select count(*) from reviews").fetchone()==(2,)
     assert run("litrxn","stats","--root",tmp_path,"--json")["reactions_human_confirmed"]==2
     run("litrxn","vault","refresh","--root",tmp_path)
-    assert len(list((tmp_path/"03_obsidian_vault/30_Reactions").glob("*.md")))==2
+    assert len(list((tmp_path/"vault/30_Reactions").glob("*.md")))==2
     run("litrxn","freeze","--root",tmp_path,"--project","phorbol","--version","smoke")
-    assert len(next((tmp_path/"04_exports/verified_only").rglob("verified_reactions.jsonl")).read_text(encoding="utf8").splitlines())==2
+    assert len(next((tmp_path/"data/exports/verified_only").rglob("verified_reactions.jsonl")).read_text(encoding="utf8").splitlines())==2
 
 
 def test_progress_reads_both_sources():

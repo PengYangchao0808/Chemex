@@ -8,9 +8,9 @@ def _winreg():
     import winreg
     return winreg
 def registration_command(workspace: str | Path | None = None, port: int = 8765) -> str:
-    root = Path(workspace).resolve() if workspace else Path(__file__).resolve().parents[2]
+    root = Path(workspace).resolve() if workspace else Path(__file__).resolve().parents[3]
     exe = Path(sys.executable).resolve(); pw = exe.with_name("pythonw.exe"); exe = pw if pw.is_file() else exe
-    return f'"{exe}" -m chemex editor --port {int(port)} --data-dir "{root / "02_reactions"}" --vault-dir "{root / "03_obsidian_vault"}" --no-browser'
+    return f'"{exe}" -m chemex editor --port {int(port)} --data-dir "{root / "data/reactions"}" --vault-dir "{root / "vault"}" --no-browser'
 def status() -> dict:
     try:
         winreg = _winreg()

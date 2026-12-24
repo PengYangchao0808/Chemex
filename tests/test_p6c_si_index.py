@@ -83,7 +83,7 @@ def test_exact_mass_versus_label_and_pending_target():
 def test_environment_paths_are_disjoint(tmp_path, monkeypatch):
     import pytest
     from chemex import paths, skill_state
-    root = tmp_path / "02_reactions" / "p6c_state"
+    root = tmp_path / "data" / "reactions" / "p6c_state"
     assert paths.state_root(tmp_path) == root / "skills"
     assert not skill_state._in_prod_tree(root / "skills" / "W123", tmp_path)
     assert skill_state._in_prod_tree(paths.prod_db(tmp_path), tmp_path)

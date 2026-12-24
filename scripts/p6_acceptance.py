@@ -3,13 +3,13 @@
 Examples
 --------
     python -m chemex.scripts.p6_acceptance
-    python -m chemex.scripts.p6_acceptance --state-root 02_reactions/p6c_state/skills \
-        --cohort-metrics 60_reports/cohort_metrics.json \
-        --sample 60_reports/false_pass_sample.json --format md
-    python -m chemex.scripts.p6_acceptance --gold 60_reports/gold_structures.json \
-        --out 60_reports/acceptance_report.json
-    python -m chemex.scripts.p6_acceptance --precheck --state-root 02_reactions/p6c_state/skills \
-        --out 60_reports/precheck_report.json
+    python -m chemex.scripts.p6_acceptance --state-root data/reactions/p6c_state/skills \
+        --cohort-metrics docs/reports/cohort_metrics.json \
+        --sample docs/reports/false_pass_sample.json --format md
+    python -m chemex.scripts.p6_acceptance --gold docs/reports/gold_structures.json \
+        --out docs/reports/acceptance_report.json
+    python -m chemex.scripts.p6_acceptance --precheck --state-root data/reactions/p6c_state/skills \
+        --out docs/reports/precheck_report.json
 
 --precheck is the P6-C three-light precheck mode: it reads the state roots,
 runs the five precheck hard gates (legacy cache reuse, forward complete slot
@@ -40,7 +40,7 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
@@ -79,10 +79,10 @@ PRECHECK_NOTES = [
 ]
 # Report output may go to reports/scratch, but never into production data or code.
 PROTECTED_OUT_DIRS = (
-    ROOT / "02_reactions",
-    ROOT / "00_registry",
-    ROOT / "04_exports",
-    ROOT / "chemex",
+    ROOT / "data" / "reactions",
+    ROOT / "data" / "literature" / "registry",
+    ROOT / "data" / "exports",
+    ROOT / "code" / "chemex",
 )
 
 
@@ -544,7 +544,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--state-root", action="append", default=None,
-        help="P6 state root, paper state dir, or state.json/sqlite3 path (repeatable; default: 02_reactions/p6c_state/skills)",
+        help="P6 state root, paper state dir, or state.json/sqlite3 path (repeatable; default: data/reactions/p6c_state/skills)",
     )
     parser.add_argument("--cohort-metrics", default=None, help="optional JSON with explicit gate metrics/counts")
     parser.add_argument("--gold", default=None, help="optional explicit frozen gold JSON (structure records or counts)")

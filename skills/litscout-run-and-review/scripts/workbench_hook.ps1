@@ -86,12 +86,12 @@ function Norm-Path([string]$p) {
 function Resolve-WorkspaceRoot {
     if ($WorkspaceRoot) { return (Resolve-Path -LiteralPath $WorkspaceRoot).Path }
     $cand = $PSScriptRoot
-    for ($i = 0; $i -lt 5 -and $cand; $i++) {
-        if (Test-Path -LiteralPath (Join-Path $cand '03_obsidian_vault')) { return $cand }
+    for ($i = 0; $i -lt 7 -and $cand; $i++) {
+        if (Test-Path -LiteralPath (Join-Path $cand 'vault')) { return $cand }
         $cand = Split-Path -Parent $cand
     }
-    if (Test-Path -LiteralPath (Join-Path (Get-Location).Path '03_obsidian_vault')) { return (Get-Location).Path }
-    throw '无法定位工作区根目录（找不到 03_obsidian_vault）；请用 -WorkspaceRoot 指定。'
+    if (Test-Path -LiteralPath (Join-Path (Get-Location).Path 'vault')) { return (Get-Location).Path }
+    throw '无法定位工作区根目录（找不到 vault）；请用 -WorkspaceRoot 指定。'
 }
 
 function Get-RunKeyCommand {
@@ -221,7 +221,7 @@ function Register-Vault([string]$vaultDir) {
 
 function Resolve-Vault([string]$root, [switch]$Register) {
     $dir = $VaultDir
-    if (-not $dir) { $dir = Join-Path $root '03_obsidian_vault' }
+    if (-not $dir) { $dir = Join-Path $root 'vault' }
     $dir = (Resolve-Path -LiteralPath $dir).Path
     $reg = Get-ObsidianRegistry
     $entry = Find-VaultEntry $reg $dir
@@ -243,7 +243,7 @@ function Open-Obsidian([string]$uri) {
 }
 
 function Ensure-Gitignore([string]$vaultDir) {
-    # 若 03_obsidian_vault 处于 Git 管理下，把实时进度页加入 .gitignore（否则不动）。
+    # 若 vault 处于 Git 管理下，把实时进度页加入 .gitignore（否则不动）。
     try {
         $null = & git -C $vaultDir rev-parse --is-inside-work-tree 2>&1
         if ($LASTEXITCODE -ne 0) { return 'not-a-git-repo' }

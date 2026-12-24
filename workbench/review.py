@@ -115,7 +115,7 @@ def render_card(data_dir: str | Path, vault_dir: str | Path, reaction_id: str) -
         if row is None: raise KeyError(reaction_id)
         evidence = store.get_evidence(conn, reaction_id); docs = {d["doc_id"]: d for d in store.get_documents(conn)}
     finally: conn.close()
-    payload = store.active_payload(row); structures = payload.get("structure") or {}; project_root = data_dir.parent
+    payload = store.active_payload(row); structures = payload.get("structure") or {}; project_root = data_dir.parent.parent if data_dir.parts[-2:] == ("data", "reactions") else data_dir.parent
     card_dir = vault_dir / "30_Reactions"; assets_dir = vault_dir / "90_Assets" / "Reactions" / reaction_id
     card_dir.mkdir(parents=True, exist_ok=True); assets_dir.mkdir(parents=True, exist_ok=True)
     struct_hash = structures.get("structure_hash") or ""; structure_md = "_结构尚未解析或校验，需人工处理；不以占位结构冒充真实结构。_"
@@ -173,7 +173,7 @@ def render_card(data_dir: str | Path, vault_dir: str | Path, reaction_id: str) -
     out = card_dir / f"{reaction_id}.md"
     write_text_atomic(out, "\n".join(fm_lines) + "\n\n" + "\n".join(body)); return out
 def export_cards(data_dir: str | Path, vault_dir: str | Path | None = None) -> list[Path]:
-    data_dir = Path(data_dir).resolve(); vault_dir = Path(vault_dir).resolve() if vault_dir else data_dir.parent / "03_obsidian_vault"
+    data_dir = Path(data_dir).resolve(); vault_dir = Path(vault_dir).resolve() if vault_dir else (data_dir.parent.parent if data_dir.parts[-2:] == ("data", "reactions") else data_dir.parent) / "vault"
     conn = store.connect(data_dir)
     try: ids = [r[0] for r in conn.execute("SELECT reaction_id FROM reactions ORDER BY reaction_id")]
     finally: conn.close()
@@ -235,7 +235,7 @@ def apply_review_patch(data_dir: str | Path, reaction_id: str, expected_revision
     if not reviewer or not str(reviewer).strip(): raise ValueError("reviewer is required")
     if decision == "confirm" and not trusted: raise ReviewPermissionError("human_confirmed requires a trusted loopback review-server session")
     data_dir = Path(data_dir).resolve(); changes = dict(changes or {})
-    vault_dir = Path(vault_dir).resolve() if vault_dir else data_dir.parent / "03_obsidian_vault"
+    vault_dir = Path(vault_dir).resolve() if vault_dir else (data_dir.parent.parent if data_dir.parts[-2:] == ("data", "reactions") else data_dir.parent) / "vault"
     conn = store.connect(data_dir); request_id = request_id or uuid.uuid4().hex
     try:
         conn.execute("BEGIN IMMEDIATE"); row = store.get_reaction(conn, reaction_id)

@@ -52,7 +52,7 @@ def _guard_payload(payload: Mapping[str, Any], ws: Path) -> None:
         raise SkillError("HUMAN_CONFIRMATION_FORBIDDEN", "skill-commit never accepts confirm decisions")
     for k in ("write_production", "production_write", "write_prod"):
         if payload.get(k):
-            raise SkillError("PRODUCTION_WRITE_FORBIDDEN", "skill-commit never writes the production database or 02_reactions tree")
+            raise SkillError("PRODUCTION_WRITE_FORBIDDEN", "skill-commit never writes the production database or data/reactions tree")
     for k in ("target_db", "production_db", "db", "db_path", "output_db"):
         v = payload.get(k)
         if isinstance(v, str) and v.strip() and _in_prod_tree(v, ws):

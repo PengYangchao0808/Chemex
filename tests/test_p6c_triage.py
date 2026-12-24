@@ -28,7 +28,7 @@ from chemex.p6c_triage import (
 )
 from chemex.scripts import p6_acceptance
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 
 
 # ---------------------------------------------------------------------------
@@ -1139,11 +1139,11 @@ def test_cli_precheck_markdown_and_out_guard(tmp_path, capsys):
 
     # --out inside protected code dir is refused too.
     rc4 = p6_acceptance.main(["--precheck", "--state-root", str(root),
-                              "--out", str(ROOT / "chemex" / "precheck_report.json")])
+                              "--out", str(ROOT / "code" / "chemex" / "precheck_report.json")])
     err4 = capsys.readouterr().err
     assert rc4 == 2
     assert "must not be inside" in err4
-    assert not (ROOT / "chemex" / "precheck_report.json").exists()
+    assert not (ROOT / "code" / "chemex" / "precheck_report.json").exists()
 
 
 def test_cli_precheck_failure_strict_and_missing_inputs(tmp_path, capsys):

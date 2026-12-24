@@ -91,7 +91,7 @@ def _extract_documents(paper: str, workspace: Path) -> list[dict[str, Any]]:
                 conn.close()
     arch_main: Path | None = None
     arch_si: list[Path] = []
-    archive = workspace / "30_literature" / "pipeline" / "archive"
+    archive = workspace / "data" / "literature" / "pipeline" / "archive"
     if archive.is_dir():
         for d in sorted(archive.iterdir()):
             if not d.is_dir():

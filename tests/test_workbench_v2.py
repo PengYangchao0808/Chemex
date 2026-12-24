@@ -95,7 +95,7 @@ def _payload(paper_id, *, title="Fixture reaction", tier=1, entry_label="fixture
 
 
 def _make_dataset(tmp_path):
-    data = tmp_path / "02_reactions"; vault = tmp_path / "03_obsidian_vault"; papers = tmp_path / "papers"
+    data = tmp_path / "data" / "reactions"; vault = tmp_path / "vault"; papers = tmp_path / "papers"
     for rel in ("W4401793206/paper.pdf", "W4401793206/si.pdf", "W2176528826/paper.pdf",
                 "W2809666754/paper.pdf", "W3014483157/paper.pdf"):
         make_pdf(papers / rel, "fixture " + rel)

@@ -25,9 +25,9 @@ from chemex.hrms import (
     STATUS_MS_MISSING,
 )
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 W217_ASSETS = (
-    ROOT / "02_reactions" / "parsed_raw"
+    ROOT / "data" / "reactions" / "parsed_raw"
     / "4f01da07c9bb1feec63d090a0a624e60f253cf5c00ee7239acc5ed00497f191d"
     / "document_assets.json"
 )

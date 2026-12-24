@@ -43,7 +43,7 @@ def _sha256(data: bytes) -> str:
 
 def _default_workspace() -> Path:
     env = os.environ.get("CHEMEX_SKILL_WORKSPACE")
-    return Path(env).resolve() if env else REPO_ROOT.parent
+    return Path(env).resolve() if env else REPO_ROOT.parent.parent
 
 
 def _frontmatter_name(text: str) -> str | None:
@@ -109,8 +109,8 @@ def sync_skills(*, workspace: str | Path | None = None, source: str | Path | Non
     except ValueError:
         raise SyncError("UNSAFE_TARGET", f"target skills directory escapes workspace: {dst_root}")
     try:
-        dst_root.relative_to((ws / "02_reactions").resolve())
-        raise SyncError("PRODUCTION_DIR_FORBIDDEN", "refusing to sync skills into the production 02_reactions tree")
+        dst_root.relative_to((ws / "data" / "reactions").resolve())
+        raise SyncError("PRODUCTION_DIR_FORBIDDEN", "refusing to sync skills into the production data/reactions tree")
     except ValueError as exc:
         if isinstance(exc, SyncError):
             raise
@@ -166,7 +166,7 @@ def sync_skills(*, workspace: str | Path | None = None, source: str | Path | Non
             if check:
                 report["drift"].append(old)
                 continue
-            backup = ws / "90_archive" / "skills" / old
+            backup = ws / "archive" / "skills" / old
             if folder.resolve() != folder or not backup.resolve().is_relative_to(ws):
                 raise SyncError("UNSAFE_TARGET", str(folder))
             backup.parent.mkdir(parents=True, exist_ok=True)

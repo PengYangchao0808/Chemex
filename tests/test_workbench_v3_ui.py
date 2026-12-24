@@ -5,8 +5,8 @@ covered by the read-only and isolated Playwright verifiers in chemex/scripts.
 """
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
-STATIC = ROOT / "chemex" / "workbench" / "static"
+ROOT = Path(__file__).resolve().parents[3]
+STATIC = ROOT / "code" / "chemex" / "workbench" / "static"
 
 
 def _read(name: str) -> str:

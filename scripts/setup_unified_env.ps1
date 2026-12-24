@@ -12,12 +12,12 @@ python -m uv --version *> $null
 if ($LASTEXITCODE -ne 0) { python -m pip install --disable-pip-version-check uv }
 if (-not (Test-Path ".venv\Scripts\python.exe")) { python -m uv venv .venv --python 3.12 }
 python -m uv sync --locked
-$env:HF_HOME = Join-Path $root "40_data\cache\docling_hf"
-New-Item -ItemType Directory -Force -Path $env:HF_HOME, (Join-Path $root "40_data\cache\molparser") | Out-Null
+$env:HF_HOME = Join-Path $root "data\compute\cache\docling_hf"
+New-Item -ItemType Directory -Force -Path $env:HF_HOME, (Join-Path $root "data\compute\cache\molparser") | Out-Null
 if (-not $SkipSmoke) {
     & ".venv\Scripts\python.exe" -c "import torch,torchvision,docling,rdkit,molparser,chemex,litrxn; print('single .venv OK', torch.__version__, torch.cuda.is_available(), docling.__version__, molparser.__version__, rdkit.__version__)"
     if ($LASTEXITCODE -ne 0) { throw "unified environment smoke check failed" }
 }
 Write-Output "Unified .venv ready: $root\.venv\Scripts\python.exe"
-Write-Output "HF_HOME=$env:HF_HOME; MolParser cache=$root\40_data\cache\molparser"
+Write-Output "HF_HOME=$env:HF_HOME; MolParser cache=$root\data\compute\cache\molparser"
 Write-Output "Retired old .venv-docling; do not create per-model virtualenvs or local HTTP OCSR services."

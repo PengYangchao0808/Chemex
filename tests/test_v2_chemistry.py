@@ -10,7 +10,7 @@ from rdkit.Chem import rdChemReactions
 
 from chemex import chem, legacy
 
-WORKSPACE = Path(__file__).resolve().parents[2]
+WORKSPACE = Path(__file__).resolve().parents[3]
 
 NITRONE_4_ISOXAZOLINE = "CC(C)(C)C[C@H]1C(C(=O)N2CCOC2=O)=C(c2ccccc2)ON1Cc1ccccc1"
 NITRONE_ISOXAZOLIDINE = "CC1(C)CN(c2ccccc2)OC1c1ccccc1"

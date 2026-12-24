@@ -2,7 +2,7 @@
 """ChemEx V2 Phase 1 data repair for W440 stale flags, role taxonomy and sidecars.
 
 Default mode is a read-only dry run.  --apply is accepted only for an explicitly
-supplied isolated database and refuses the production 02_reactions tree.
+supplied isolated database and refuses the production data/reactions tree.
 
 --apply performs three narrowly-scoped repairs:
   1. RXN-119191 and RXN-176529: when the active structure validates as valid,
@@ -29,7 +29,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
@@ -45,7 +45,7 @@ ROLE_TO = "scope"
 DEFAULT_FINAL_REVIEW_AT = "2026-12-16T13:33:55Z"
 ARCHIVE_ROOT_NAME = "invalidations_archive"
 INVALIDATION_FLAG = "CALCULATION_INPUT_INVALIDATED"
-PRODUCTION_DATA_DIR = (ROOT / "02_reactions").resolve()
+PRODUCTION_DATA_DIR = (ROOT / "data" / "reactions").resolve()
 PRODUCTION_DB = (PRODUCTION_DATA_DIR / "chemex.sqlite3").resolve()
 PROTECTED_ROW_FIELDS = (
     "revision", "review_status", "updated_at", "structure_hash",
@@ -593,7 +593,7 @@ def _guard_apply(args: argparse.Namespace, data_dir: Path, db: Path) -> None:
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="ChemEx V2 repair (dry-run by default): stale W440 flags, reaction_role normalization, old invalidation sidecar archive.")
-    parser.add_argument("--data-dir", type=Path, default=None, help="ChemEx data dir (contains chemex.sqlite3 and invalidations/). Defaults to the repo 02_reactions (dry-run only).")
+    parser.add_argument("--data-dir", type=Path, default=None, help="ChemEx data dir (contains chemex.sqlite3 and invalidations/). Defaults to the repo data/reactions (dry-run only).")
     parser.add_argument("--db", type=Path, default=None, help="Explicit sqlite DB path; defaults to <data-dir>/chemex.sqlite3.")
     parser.add_argument("--apply", action="store_true", help="Apply changes to an explicitly supplied ISOLATED database copy (production path is refused).")
     parser.add_argument("--report-json", type=Path, default=None, help="Write the full JSON audit report to this path.")

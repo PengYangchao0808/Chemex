@@ -7,8 +7,8 @@ import pytest
 
 from chemex import review
 
-ROOT = Path(__file__).resolve().parents[2]
-STATIC = ROOT / "chemex" / "workbench" / "static"
+ROOT = Path(__file__).resolve().parents[3]
+STATIC = ROOT / "code" / "chemex" / "workbench" / "static"
 
 
 def _read(name: str) -> str:

@@ -9,9 +9,9 @@ import pytest
 from chemex import cross_doc
 
 
-ROOT = Path(__file__).resolve().parents[2]
-W440_SI_ASSETS = ROOT / "02_reactions" / "parsed_raw" / "10b14d1057b12c0bfa7750d3dbb213f4ff6cfe7019543aa7a2993de8d2cc3e79" / "document_assets.json"
-W440_MAIN_ASSETS = ROOT / "02_reactions" / "parsed_raw" / "b28a0b5f7a78617818e95c01384541b0322d72d9604bd0f31522b7da2d85f2b2" / "document_assets.json"
+ROOT = Path(__file__).resolve().parents[3]
+W440_SI_ASSETS = ROOT / "data" / "reactions" / "parsed_raw" / "10b14d1057b12c0bfa7750d3dbb213f4ff6cfe7019543aa7a2993de8d2cc3e79" / "document_assets.json"
+W440_MAIN_ASSETS = ROOT / "data" / "reactions" / "parsed_raw" / "b28a0b5f7a78617818e95c01384541b0322d72d9604bd0f31522b7da2d85f2b2" / "document_assets.json"
 
 
 def _heading(block_id, page, text):

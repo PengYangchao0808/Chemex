@@ -14,7 +14,7 @@ from rdkit.Chem import Descriptors
 
 from chemex import hrms, p6_tools, tool_cli
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 W440_3OI = "CC1=C(C(=O)N2CCOC2=O)[C@@H](CC(C)(C)C)N(Cc2ccccc2)O1"
 
 

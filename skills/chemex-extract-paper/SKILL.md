@@ -18,11 +18,11 @@ $paper = "W2023729038"
 
 ## 路径与权限
 
-- 默认根目录为 02_reactions/p6c_state，环境变量 CHEMEX_P6C_STATE_DIR 可覆盖。
+- 默认根目录为 data/reactions/p6c_state，环境变量 CHEMEX_P6C_STATE_DIR 可覆盖。
 - 每篇使用 skills/<paper_id>/state.sqlite3，state.json 是镜像。
 - 裁图和比对图保存在同篇目录中，保持路径可解析。
 - 工具缓存与临时候选库单独放在 .cache/chemex。
-- 生产库由 CHEMEX_PROD_DB 指定，默认 02_reactions/chemex.sqlite3。
+- 生产库由 CHEMEX_PROD_DB 指定，默认 data/reactions/chemex.sqlite3。
 - 抽取过程不得修改生产库、手填审核记录或解除 M4。
 - 不改动或移动 dsh-plugin-chemdata。
 - 已有进度直接续跑。不要在正式目录使用 --force。
@@ -155,7 +155,7 @@ audit 提交逐项 findings、dispatch 与理由。
 全批机器预检使用下列命令。
 
 ```powershell
-& $py chemex\scripts\p6_acceptance.py --precheck --strict
+& $py code\chemex\scripts\p6_acceptance.py --precheck --strict
 ```
 
 预检通过只表示可进入盲检。M4 保持冻结。

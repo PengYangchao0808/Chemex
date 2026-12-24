@@ -11,11 +11,11 @@ from chemex.tools.util import sha256_file
 from chemex.paths import prod_db, state_root
 
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 PROD_DB = prod_db()
 SCRATCH = ROOT / ".cache" / "chemex"
 DEFAULT_CACHE_DIR = SCRATCH / "cache"; DEFAULT_CACHE_DB = SCRATCH / "tool_cache.sqlite3"
-DEFAULT_KETCHER_DIR = ROOT / "90_Assets" / "chemex" / "legacy_ketcher"
+DEFAULT_KETCHER_DIR = ROOT / "data" / "assets" / "chemex" / "legacy_ketcher"
 ELECTRON_MASS = 0.000548579909
 class CliError(Exception):
     def __init__(self, code, message, extra=None):

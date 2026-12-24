@@ -88,8 +88,8 @@ def test_structure_validation_preserves_ring_fields_and_flags_invalid_smiles():
 
 
 def test_sqlite_backup_api_migration_and_public_view(tmp_path):
-    data = tmp_path / "02_reactions"
-    data.mkdir()
+    data = tmp_path / "data" / "reactions"
+    data.mkdir(parents=True)
     dbfile = data / "chemex.sqlite3"
     conn = sqlite3.connect(dbfile)
     conn.execute("CREATE TABLE old_data(x TEXT)")
@@ -123,7 +123,7 @@ def test_parse_cache_reuse_corruption_recovery_and_key_formula(tmp_path):
         calls.append(time.time())
         cache._builtin_parse(path, out)
 
-    first = cache.parse_document(pdf, tmp_path / "02_reactions", parser=parser)
+    first = cache.parse_document(pdf, tmp_path / "data" / "reactions", parser=parser)
     assert first["from_cache"] is False and calls
     sha = cache.sha256_file(pdf)
     assert first["parse_key"] == cache.parse_key(sha)
@@ -133,18 +133,18 @@ def test_parse_cache_reuse_corruption_recovery_and_key_formula(tmp_path):
     assert (Path(first["parse_dir"]) / "images").is_dir()
     assert (Path(first["parse_dir"]) / "complete.json").is_file()
     count = len(calls)
-    second = cache.parse_document(pdf, tmp_path / "02_reactions", parser=parser)
+    second = cache.parse_document(pdf, tmp_path / "data" / "reactions", parser=parser)
     assert second["from_cache"] is True and len(calls) == count
     (Path(second["parse_dir"]) / "content.md").write_text("corrupted", encoding="utf-8")
-    recovered = cache.parse_document(pdf, tmp_path / "02_reactions", parser=parser)
+    recovered = cache.parse_document(pdf, tmp_path / "data" / "reactions", parser=parser)
     assert recovered["from_cache"] is False and recovered["cache_recovered"] is True
     assert len(calls) == count + 1
-    assert cache.parse_document(pdf, tmp_path / "02_reactions", parser=parser)["from_cache"] is True
+    assert cache.parse_document(pdf, tmp_path / "data" / "reactions", parser=parser)["from_cache"] is True
 
 
 def test_parse_cache_prefers_sqlite_document_state_and_rebuilds_pending(tmp_path):
     pdf = make_pdf(tmp_path / "paper.pdf", "Intramolecular nitrone cycloaddition gave product in 78% yield.")
-    data = tmp_path / "02_reactions"
+    data = tmp_path / "data" / "reactions"
     calls = []
 
     def parser(path: Path, out: Path):

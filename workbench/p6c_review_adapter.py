@@ -164,7 +164,7 @@ def verdict(root, body, reviewer, *, staging=False):
     rid, db, meta, u, rv = get(root,body.get("reaction_id"))
     if not staging and not unlocked(meta):
         raise PermissionError("M4 frozen")
-    if staging and (db.is_relative_to(paths.state_root()) or db.is_relative_to(paths.ROOT/"02_reactions")):
+    if staging and (db.is_relative_to(paths.state_root()) or db.is_relative_to(paths.ROOT/"data/reactions")):
         raise ValueError("Staging requires a separate ledger copy")
     action = body.get("verdict") or {"confirm":"CONFIRMED","reject":"REJECTED"}.get(body.get("decision"))
     changes = dict(body.get("changes") or {})

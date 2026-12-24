@@ -1,7 +1,7 @@
 """Generate and update the ChemEx Obsidian workbench host note.
 
 The right-hand ChemEx workbench is an iframe embedded in
-``03_obsidian_vault/审核工作台.md``.  Obsidian's readable-line-width mode caps
+``vault/审核工作台.md``.  Obsidian's readable-line-width mode caps
 that note at ``--file-line-width: 700px`` and its reading renderer adds an
 inline ``min-height`` / ``padding-bottom`` to the sizer, so the iframe ends up
 narrow and the outer note scrolls.
@@ -23,7 +23,7 @@ generated long-form note to the compact template.
 
 Also runnable without touching ``chemex/cli.py``::
 
-    python -m chemex.workbench_note --vault 03_obsidian_vault --port 8765
+    python -m chemex.workbench_note --vault vault --port 8765
 """
 
 from __future__ import annotations
@@ -544,9 +544,9 @@ def ensure_workbench_note(
 
 
 def main(argv: list[str] | None = None) -> int:
-    default_vault = Path(__file__).resolve().parents[2] / "03_obsidian_vault"
+    default_vault = Path(__file__).resolve().parents[3] / "vault"
     parser = argparse.ArgumentParser(description="Create/update the ChemEx Obsidian workbench host note and CSS snippet.")
-    parser.add_argument("--vault", default=str(default_vault), help="Obsidian vault root (default: repository 03_obsidian_vault)")
+    parser.add_argument("--vault", default=str(default_vault), help="Obsidian vault root (default: repository vault)")
     parser.add_argument("--port", type=int, default=DEFAULT_PORT, help="ChemEx workbench loopback port (default: 8765)")
     parser.add_argument("--note-name", default=NOTE_NAME, help="Relative note path inside the vault")
     parser.add_argument("--snippet-name", default=SNIPPET_NAME, help="CSS snippet base name (without .css)")

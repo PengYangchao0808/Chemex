@@ -29,7 +29,7 @@ from chemex.p6_gate import (
 )
 from chemex.scripts import p6_acceptance
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 
 
 # ---------------------------------------------------------------------------
