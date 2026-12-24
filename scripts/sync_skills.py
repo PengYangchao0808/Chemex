@@ -67,7 +67,7 @@ def discover_skills(source: Path, names: Iterable[str] | None = None) -> list[di
     for d in sorted(source.iterdir()):
         if not d.is_dir():
             continue
-        if d.name.startswith("."):
+        if d.name.startswith(".") or d.name == "__pycache__":
             continue
         if not SKILL_NAME_RE.match(d.name):
             raise SyncError("INVALID_SKILL_NAME", f"invalid skill directory name: {d.name!r} (expected lowercase kebab-case)")
@@ -158,6 +158,24 @@ def sync_skills(*, workspace: str | Path | None = None, source: str | Path | Non
         statuses = {x["status"] for x in entry["files"]}
         entry["status"] = "drift" if "drift" in statuses else ("changed" if statuses & {"created", "updated"} else "unchanged")
         report["skills"].append(entry)
+    if not names and src == DEFAULT_SOURCE.resolve():
+        for old in ("chemex-extract", "chemex-read-table"):
+            folder = dst_root / old
+            if not folder.exists():
+                continue
+            if check:
+                report["drift"].append(old)
+                continue
+            backup = ws / "90_archive" / "skills" / old
+            if folder.resolve() != folder or not backup.resolve().is_relative_to(ws):
+                raise SyncError("UNSAFE_TARGET", str(folder))
+            backup.parent.mkdir(parents=True, exist_ok=True)
+            if backup.exists():
+                backup = backup.with_name(old + "-" + uuid.uuid4().hex[:8])
+            folder.rename(backup)
+            report["changed"].append(old + " -> " + str(backup))
+            if old in other_skills:
+                other_skills.remove(old)
     report["ok"] = not report["drift"] and not report["errors"]
     report["summary"] = {"managed_skills": len(skills), "skills_changed": sum(1 for s in report["skills"] if s["status"] == "changed"),
                          "files_changed": len(report["changed"]), "files_unchanged": len(report["unchanged"]),
@@ -179,6 +197,9 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     try:
         report = sync_skills(workspace=args.workspace, source=args.source, check=args.check, names=args.skill)
+    except PermissionError as exc:
+        print(json.dumps(dict(ok=False, error_code="READ_ONLY_TARGET", message=str(exc))))
+        return 1
     except SyncError as exc:
         print(json.dumps({"ok": False, "schema": SCHEMA, "error_code": exc.code, "message": exc.message}, ensure_ascii=False, sort_keys=True))
         return 1

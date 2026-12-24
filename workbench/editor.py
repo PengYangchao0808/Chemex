@@ -29,7 +29,7 @@ def _frame_html(legacy_dir: Path) -> str:
     return html
 class ReviewHTTPServer(ThreadingHTTPServer):
     daemon_threads = True
-    allow_reuse_address = True
+    allow_reuse_address = False
 def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, port: int = 8765,
                 legacy_dir: str | Path | None = None, blind_dir=None) -> tuple[ReviewHTTPServer, dict[str, Any]]:
     data_dir = Path(data_dir).resolve()
@@ -215,7 +215,7 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
             try:
                 if not self._loopback_client() or not self._host_ok(): self._send(403, b"loopback host required", "text/plain"); return
                 parsed = urlsplit(self.path); path = parsed.path
-                if path in {"/health","/api/health"}: self._json(200, {"ok": True, "service": "chemex-editor", "version": "2.1", "auth": "loopback-only",
+                if path in {"/health","/api/health"}: self._json(200, {"ok": True, "service": "chemex-editor", "version": "P6-C", "auth": "loopback-only",
                     "features": ["structure-preview", "structure-save", "generic-ocsr", "document-range", "workbench-v2", "evidence-crop", "smiles-validate", "structure-candidates", "p6c-review"]}); return
                 if path in ("/blind","/blind/"):
                     self._send(200,asset_text("p6c_blind_review.html").encode(),"text/html; charset=utf-8");return
@@ -381,8 +381,14 @@ def _existing(port: int) -> bool:
     except OSError: return False
     try:
         with urllib.request.urlopen(f"http://127.0.0.1:{int(port)}/health", timeout=2) as response:
-            return response.status == 200 and b'"service": "chemex-editor"' in response.read()
-    except Exception: return False
+            health = json.load(response)
+    except (OSError, ValueError):
+        return False
+    if health.get("service") != "chemex-editor":
+        return False
+    if health.get("version") != "P6-C":
+        raise RuntimeError(f"Older ChemEx service on {port}. Close the old ChemEx editor and relaunch start_review.bat.")
+    return True
 def serve_editor(data_dir: str | Path, vault_dir: str | Path | None = None, *, rxn: str | None = None,
                  port: int = 8765, open_browser: bool = True, legacy_dir: str | Path | None = None) -> int:
     url = f"http://127.0.0.1:{int(port)}/"; query = "?review=1" + (f"&rxn={quote(rxn)}" if rxn else "")

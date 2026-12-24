@@ -288,10 +288,10 @@
           <button type="button" id="btnConfirm" class="cx-dock-btn cx-dock-confirm" title="打开两步确认" disabled>确认通过 <kbd id="confirmKbd">⌘↵</kbd></button>
         </div>
         <div id="reviewActions" class="cx-review-actions" hidden>
-          <button type="button" id="rvRequeue" class="cx-dock-btn cx-dock-requeue" title="退回重提：状态回到 needs_review 并记录重跑请求" disabled>退回重提</button>
+          <button type="button" id="rvRequeue" hidden style="display:none" class="cx-dock-btn cx-dock-requeue" title="退回重提：状态回到 needs_review 并记录重跑请求" disabled>退回重提</button>
           <button type="button" id="rvReject" class="cx-dock-btn cx-dock-reject" title="作废：必须填写原因，状态记为 rejected" disabled>作废</button>
           <button type="button" id="rvEditConfirm" class="cx-dock-btn cx-dock-editconf" title="修改字段或结构后确认通过" disabled>修改后确认</button>
-          <button type="button" id="rvConfirm" class="cx-dock-btn cx-dock-confirm" title="两步入库确认，写入 human_confirmed 与审计日志" disabled>确认通过 <kbd>⌘↵</kbd></button>
+          <button type="button" id="rvConfirm" class="cx-dock-btn cx-dock-confirm" title="确认本步骤，单独提升后入库 与审计日志" disabled>确认通过 <kbd>⌘↵</kbd></button>
         </div>
       </footer>
     </section>

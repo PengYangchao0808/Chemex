@@ -1,37 +1,9 @@
-"""Tests for the ChemEx P5 DSH-native skill state machine (task-8).
-
-All tests use tmp_path workspaces/fixtures; nothing here touches production
-02_reactions data or the real _scratch skill state.  A tiny synthetic P4 seed
-and a tiny synthetic fresh PDF/inspect fixture cover the round trips.
-"""
-from __future__ import annotations
-
+"""P6-C CLI, storage guards and workflow synchronization."""
 import json
-import os
-import sqlite3
-import subprocess
-import sys
 from pathlib import Path
-
-import pymupdf
 import pytest
-from PIL import Image
-
 from chemex import cli, skill_state
 from chemex.scripts import sync_skills
-
-PRODUCT_3AE = "CCCCC[C@H]1C(C(=O)N2CCOC2=O)=C(c2ccccc2)ON1Cc1ccccc1"
-REACTANTS_3AE = ["CCCCCC=[N+]([O-])Cc1ccccc1", "O=C(C#Cc1ccccc1)N1CCOC1=O"]
-PRODUCT_3OI = "CC1=C(C(=O)N2CCOC2=O)[C@@H](CC(C)(C)C)N(Cc2ccccc2)O1"
-REACTANTS_3OI = ["CC(C)(C)CC=[N+]([O-])Cc1ccccc1", "CC#CC(=O)N1CCOC1=O"]
-
-IUPAC_3AE = "(S)-3-(2-benzyl-3-pentyl-5-phenyl-2,3-dihydroisoxazole-4-carbonyl)oxazolidin-2-one"
-HRMS_QUOTE_3AE = "HRMS (ESI) m/z: [M + H] + calcd for C25H29O4N2 421.2122; found: 421.2118."
-TARGET_3AE = {"observed_mz": 421.2118, "adduct": "[M+H]+", "observed_formula": "C25H29O4N2", "ppm_tol": 5.0}
-TARGET_3OI_BAD = {"observed_mz": 359.1964, "adduct": "[M+H]+", "observed_formula": "C22H27O4N2", "ppm_tol": 5.0}
-
-FRESH_PAPER = "W9000000001"
-SEEDED_PAPER = "W9000000002"
 
 
 def test_sync_skills_idempotent_and_check(tmp_path):
@@ -42,7 +14,7 @@ def test_sync_skills_idempotent_and_check(tmp_path):
     other.write_text("---\nname: other-skill\n---\nkeep me\n", encoding="utf-8")
 
     r1 = sync_skills.sync_skills(workspace=ws, source=repo_skills)
-    assert r1["ok"] is True and r1["summary"]["skills_changed"] == 1
+    assert r1["ok"] is True and r1["summary"]["skills_changed"] == 3
     assert "chemex-extract-paper/SKILL.md" in r1["changed"]
     target = ws / ".agents" / "skills" / "chemex-extract-paper" / "SKILL.md"
     src = repo_skills / "chemex-extract-paper" / "SKILL.md"
@@ -51,7 +23,7 @@ def test_sync_skills_idempotent_and_check(tmp_path):
     assert "other-skill" in r1["other_skills_untouched"]
 
     r2 = sync_skills.sync_skills(workspace=ws, source=repo_skills)
-    assert r2["ok"] is True and r2["changed"] == [] and r2["summary"]["files_unchanged"] == 1
+    assert r2["ok"] is True and r2["changed"] == [] and r2["summary"]["files_unchanged"] == 4
     assert target.read_bytes() == src.read_bytes()
 
     chk = sync_skills.sync_skills(workspace=ws, source=repo_skills, check=True)

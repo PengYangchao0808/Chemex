@@ -1,4 +1,5 @@
 from __future__ import annotations
+import argparse
 from chemex.tools import cache
 from chemex.tools import candidate_store as candidates
 from chemex.tools import hrms
@@ -69,7 +70,7 @@ def _cmd_step_verify(args):
 def _build_parser():
     p = _Parser(prog="python -m chemex.tool_cli", description="Stateless deterministic ChemEx tools; each command prints one JSON object.")
     sp = p.add_subparsers(dest="command", required=True, parser_class=_Parser)
-    s = sp.add_parser("inspect-pdf"); s.add_argument("--pdf", required=True); s.add_argument("--si-pdf"); s.add_argument("--cache-dir"); s.set_defaults(func=_cmd_inspect)
+    s = sp.add_parser("inspect-pdf"); s.add_argument("--pdf"); s.add_argument("--batch"); s.add_argument("--si-pdf"); s.add_argument("--cache-dir"); s.set_defaults(func=_cmd_inspect)
     s = sp.add_parser("render-crop"); s.add_argument("--pdf"); s.add_argument("--page", type=int); s.add_argument("--bbox"); s.add_argument("--zoom", type=float, default=2.5); s.add_argument("--out"); s.add_argument("--batch"); s.set_defaults(func=_cmd_render)
     s = sp.add_parser("ocsr"); s.add_argument("--image"); s.add_argument("--cache-db"); s.add_argument("--batch"); s.set_defaults(func=_cmd_ocsr)
     s = sp.add_parser("verify-chem"); s.add_argument("--smiles"); s.add_argument("--abbrev", action="append", default=[]); s.add_argument("--reactants"); s.add_argument("--batch"); s.set_defaults(func=_cmd_verify)
@@ -82,7 +83,7 @@ def _build_parser():
     s = sp.add_parser("bridge-check", help="dual-anchor structure closure with RDKit stereo checks")
     s.add_argument("--candidate"); s.add_argument("--target"); s.add_argument("--batch"); s.set_defaults(func=_cmd_bridge_check)
     s = sp.add_parser("abbrev-library", help="searchable organic abbreviation / protecting-group library")
-    s.add_argument("--query"); s.add_argument("--format", choices=["json", "compact"], default="json"); s.set_defaults(func=_cmd_abbrev_library)
+    s.add_argument("--query"); s.add_argument("--batch"); s.add_argument("--format", choices=["json", "compact"], default="json"); s.set_defaults(func=_cmd_abbrev_library)
     s = sp.add_parser("diff-endpoints", help="RDKit MCS endpoint differ: locked core, formula/functional-group/stereo changes")
     s.add_argument("--start-smiles"); s.add_argument("--end-smiles"); s.add_argument("--batch"); s.set_defaults(func=_cmd_diff_endpoints)
     s = sp.add_parser("stereo-audit", help="RDKit stereo completeness audit (unassigned centers/double bonds + text hints)")
@@ -94,7 +95,22 @@ def _build_parser():
 
 def main(argv=None):
     try:
-        args = _build_parser().parse_args(argv); _emit(args.func(args)); return 0
+        args = _build_parser().parse_args(argv)
+        if args.func in (_cmd_inspect, _cmd_abbrev_library) and args.batch is not None:
+            def run_item(_, item):
+                values = vars(args).copy()
+                for key in ("pdf", "si_pdf", "cache_dir", "query", "format"):
+                    if key in values and key in item:
+                        values[key] = item[key]
+                values["batch"] = None
+                return args.func(argparse.Namespace(**values))
+            result = _run_batch(_load_batch(args.batch), run_item)
+        else:
+            if args.func is _cmd_inspect and not args.pdf:
+                raise CliError("BAD_ARGS", "--pdf or --batch required")
+            result = args.func(args)
+        _emit(result)
+        return 0
     except (CliError, p6_tools.P6ToolError) as exc:
         _emit({"error_code": exc.code, "message": str(exc), **exc.extra}); return 1
     except Exception as exc:

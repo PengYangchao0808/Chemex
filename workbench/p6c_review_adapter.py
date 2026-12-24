@@ -53,7 +53,11 @@ def queue(root, paper="", light="", tier="", status="all"):
         verdict = rv.get("verdict")
         cs = ("rejected" if verdict == "REJECTED" else "verified" if verdict else
               "candidate" if color == "GREEN" else "needs_review")
-        papers[pid] = papers.get(pid, 0) + 1
+        stats = papers.setdefault(pid, dict(paper_id=pid, short=pid[:5], count=0, candidate=0,
+                                            needs_review=0, verified=0, rejected=0, hrms_conflict=0))
+        stats["count"] += 1
+        stats[cs] += 1
+        stats["hrms_conflict"] += int(info["hrms_mismatch"])
         if ((paper and pid != paper) or (light and color != light) or (tier and provenance != tier)
                 or status not in ("all", "", cs)):
             continue
@@ -64,8 +68,7 @@ def queue(root, paper="", light="", tier="", status="all"):
                          flags=info["reasons"], state_label=color, state_kind=cs, structure_missing=not u.get("product_smiles"),
                          m4_frozen=not unlocked(meta), evidence_count=len(u.get("evidence") or [])))
     rows.sort(key=lambda r: ("YELLOW","RED","GREEN").index(r["light"]))
-    return dict(count=len(rows), total=len(rows), reactions=rows, papers=[
-        dict(paper_id=p, count=n, short=p[:5]) for p,n in papers.items()])
+    return dict(count=len(rows), total=len(rows), reactions=rows, papers=list(papers.values()))
 
 
 def payload(u):
@@ -123,13 +126,22 @@ def detail(root, rid):
                  source_url="/documents/"+quote(d["doc_id"],safe="")) for d in meta["documents"]]
     checks = [dict(key=k,label=k,ok=v.get("passed"),value=v.get("status"),detail=json.dumps(v,ensure_ascii=False))
               for k,v in (verify.get("layers") or {}).items() if isinstance(v,dict)]
-    rvdata = dict(light=info["light"], provenance_tier=u["provenance_tier"], graph=graph, step_verify=verify,
+    history = []
+    if rv:
+        with closing(connect(db)) as conn:
+            for row in conn.execute("SELECT revision,verdict,reviewer,reviewed_at,changes FROM human_reviews "
+                                    "WHERE graph_edge_id=? ORDER BY revision", (edge(u),)):
+                history.append(dict(revision=row["revision"], base_revision=row["revision"]-1,
+                                    decision=row["verdict"], reviewer=row["reviewer"], source="8765",
+                                    reviewed_at=row["reviewed_at"], changes=json.loads(row["changes"])))
+    rvdata = dict(audit_log=history, round_id=u.get("round_id"), repair_count=u.get("repair_count"),
+                  review_packet=u.get("review_packet"), light=info["light"], provenance_tier=u["provenance_tier"], graph=graph, step_verify=verify,
                   stereo_audit=diagnostics.get("stereo_audit") or u.get("stereo_audit"),
                   hrms_status=diagnostics.get("hrms_status",info["hrms_status"]), hrms=u.get("hrms_result") or {},
                   hrms_target=u.get("hrms_target"), reporting=u.get("hrms_reporting_evidence"),
                   original_crop_url=url("original"),compare_url=url("compare"),compare_missing="compare" not in images,
                   structure_source=renderer if "compare" in images else "SMILES", edit_checks=checks,
-                  full_scheme=dict(**st,conditions_text=(data.get("conditions") or {}).get("conditions_raw"),complete=bool(st["products"])),
+                  full_scheme=dict(**st,conditions_text=(data.get("conditions") or {}).get("conditions_raw"),complete=bool(st.get("reactants") and st.get("products"))),
                   verdict=rv.get("verdict"), m4_frozen=not unlocked(meta))
     return dict(reaction_id=rid,paper_id=db.parent.name,revision=rv.get("revision",0),review_p6c=rvdata,
                 payload=data,documents=docs,evidence=ev,flags=info["reasons"],structure_image=svg_url(st),

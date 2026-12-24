@@ -930,3 +930,20 @@ def test_render_mol_real_ketcher_batch_uses_single_browser(capsys, monkeypatch, 
         d = r["data"]; assert d["renderer"] == "ketcher" and d["aligned"] is True and d["compared"] is False
         assert d["width"] > 100 and d["height"] > 100 and Path(d["out_path"]).is_file()
         assert d["sha256"] == sha256_file(d["out_path"])
+
+
+def test_all_14_batch_contracts(tmp_path, capsys, monkeypatch):
+    import argparse
+    from chemex.engine import commands
+
+    dispatch = next(a for a in commands._build_parser()._actions if isinstance(a, argparse._SubParsersAction))
+    assert len(dispatch.choices) == 14
+    for parser in dispatch.choices.values():
+        assert "--batch" in parser._option_string_actions
+    batch = _write_json(tmp_path, "batch.json", {"items": [{"query": "Boc"}]})
+    rc, result = _run(capsys, "abbrev-library", "--batch", batch)
+    assert rc == 0 and result["succeeded"] == 1
+    monkeypatch.setattr(commands, "_cmd_inspect", lambda args: {"file": args.pdf})
+    batch = _write_json(tmp_path, "pdfs.json", [{"pdf": "paper.pdf"}])
+    rc, result = _run(capsys, "inspect-pdf", "--batch", batch)
+    assert rc == 0 and result["results"][0]["data"]["file"] == "paper.pdf"

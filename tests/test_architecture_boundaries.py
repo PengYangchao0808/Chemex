@@ -48,5 +48,7 @@ def test_retired_modules_stay_retired():
         assert not (ROOT / name).is_dir()
         assert not (ROOT / (name + ".py")).exists()
     for path in [*ROOT.glob("*.py"), *(ROOT / "scripts").glob("*.py")]:
-        for target in imports(ast.parse(path.read_text("utf-8-sig")), "chemex"):
+        source = path.read_text("utf-8-sig")
+        assert "_scratch" not in source, path
+        for target in imports(ast.parse(source), "chemex"):
             assert not (target.startswith("chemex.") and target.split(".")[1] in RETIRED), path

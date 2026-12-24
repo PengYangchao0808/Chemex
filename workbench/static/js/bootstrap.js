@@ -519,7 +519,7 @@ function renderReviewEvidence() {
       ul.appendChild(li);
     }
     lc.appendChild(ul);
-  } else lc.appendChild(reviewText('p', 'cx-ev-empty', '尚无人工审核记录。四个动作提交后会在此追加 review 行与审计时间。'));
+  } else lc.appendChild(reviewText('p', 'cx-ev-empty', '尚无人工审核记录。裁决保存在该论文的独立审核表。'));
   box.appendChild(lc);
 
   const cnt = byId('reviewEvidenceCount'); if (cnt) cnt.textContent = String((detail.evidence || []).length);

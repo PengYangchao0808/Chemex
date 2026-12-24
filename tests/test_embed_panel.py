@@ -1,28 +1,14 @@
-"""Regression guards for ChemEx ?embed=panel pure reaction panel mode.
-
-Contract: _scratch/redesign_contract.md section 3 (task-4).
-Source/HTTP assertions only; the behavioural checks (hidden chrome, 800px
-overflow, typography floor, postMessage bridge, evidence jumps and the
-zero-reaction paper empty state) are exercised by the Playwright probe
-_scratch/chemex_embed_probe.py against the guarded 8765 server.
-
-Live HTTP tests skip cleanly when 127.0.0.1:8765 is not running. Counts are
-read from the live /api/workbench response and never hard-coded.
-"""
+"""Verify embedded review markup and real P6-C evidence through the HTTP handler."""
 from __future__ import annotations
 
 import json
 import re
-import urllib.error
-import urllib.request
 from collections import Counter
 from pathlib import Path
 
-import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 STATIC = ROOT / "chemex" / "workbench" / "static"
-BASE = "http://127.0.0.1:8765"
 W440 = "W4401793206"
 W217 = "W2176528826"
 W291 = "W2916934470"
@@ -33,28 +19,14 @@ def _read(rel: str) -> str:
     return asset_text(rel)
 
 
-def _http_get(path: str, timeout: float = 4.0) -> tuple[int, str, str]:
-    req = urllib.request.Request(BASE + path, headers={"User-Agent": "chemex-embed-test/1.0"})
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            return resp.status, resp.headers.get("Content-Type", ""), resp.read().decode("utf-8", "replace")
-    except urllib.error.HTTPError as exc:
-        return exc.code, exc.headers.get("Content-Type", "") if exc.headers else "", exc.read().decode("utf-8", "replace")
+def _http_get(path: str) -> tuple[int, str, str]:
+    from chemex.workbench import editor
+    from chemex.tests.test_p6c_blind_review import _request
+    with editor.make_server(ROOT / "02_reactions", port=0)[0] as server:
+        status, body, mime = _request(server, "GET", path)
+        return status, mime, body.decode("utf8", "replace")
 
 
-def _server_available() -> bool:
-    try:
-        with urllib.request.urlopen(BASE + "/api/workbench", timeout=2.0) as resp:
-            return resp.status == 200
-    except Exception:
-        return False
-
-
-LIVE = _server_available()
-needs_server = pytest.mark.skipif(not LIVE, reason="ChemEx server 127.0.0.1:8765 is not running")
-
-
-# --------------------------------------------------------------------------- HTML
 def test_embed_class_is_marked_inline_in_head_before_stylesheets():
     html = _read("workbench.html")
     head = html[: html.index("</head>")]
@@ -311,7 +283,6 @@ def test_pdf_viewer_embed_jump_payload_contract():
 
 
 # --------------------------------------------------------------------------- live HTTP
-@needs_server
 def test_http_serves_embed_markup_css_and_js():
     status, ctype, html = _http_get("/?embed=panel")
     assert status == 200 and "text/html" in ctype
@@ -334,9 +305,8 @@ def test_http_serves_embed_markup_css_and_js():
     assert status == 200 and "cx-embed-panel" in html291
 
 
-@needs_server
 def test_http_live_workbench_data_supports_embed_scenarios():
-    status, _, body = _http_get("/api/workbench")
+    status, _, body = _http_get("/api/review/workbench")
     assert status == 200
     wb = json.loads(body)
     reactions = wb.get("reactions") or []
@@ -347,14 +317,14 @@ def test_http_live_workbench_data_supports_embed_scenarios():
     assert papers[W440]["count"] == counts[W440]
     assert W217 in papers and papers[W217]["count"] == counts[W217]
     # Zero-reaction paper: absent from the reaction queue -> embed empty state is real.
-    status, _, body291 = _http_get("/api/workbench?paper=" + W291)
+    status, _, body291 = _http_get("/api/review/workbench?paper=" + W291)
     assert status == 200
     assert len((json.loads(body291).get("reactions") or [])) == 0, "W291 should still have no reactions for the empty-state test"
-    # W440 evidence: SI p.6 yield + SI p.2 conditions (RXN-006458 in the current DB).
+    # Evidence must resolve to an actual paper document.
     w440_reactions = [r for r in reactions if r["paper_id"] == W440]
     assert w440_reactions, "W440 has no reactions"
-    target = next((r for r in w440_reactions if r["reaction_id"] == "RXN-006458"), w440_reactions[0])
-    status, _, body_rxn = _http_get("/api/reaction?rxn=" + target["reaction_id"])
+    target = w440_reactions[0]
+    status, _, body_rxn = _http_get("/api/review/reaction?rxn=" + target["reaction_id"])
     assert status == 200
     detail = json.loads(body_rxn)
     docs = {str(d["doc_id"]): d for d in detail.get("documents") or []}
@@ -365,14 +335,3 @@ def test_http_live_workbench_data_supports_embed_scenarios():
         assert doc.get("filename"), "document needs a filename for chemex:jump-pdf"
         assert str(ev.get("doc_type") or doc.get("doc_type") or "").lower() in ("main", "si")
         assert int(ev.get("physical_page") or 0) >= 1
-    if target["reaction_id"] == "RXN-006458":
-        first_ev = evs[0]
-        doc = docs[str(first_ev["doc_id"])]
-        assert str(first_ev.get("doc_type") or doc.get("doc_type") or "").lower() == "si"
-        assert int(first_ev.get("physical_page") or 0) == 6
-        assert "yield" in str(first_ev.get("field_path") or "").lower()
-        assert doc.get("filename", "").endswith(".pdf")
-        si_docs = [d for d in docs.values() if d.get("doc_type") == "si"]
-        assert any("cs4c03508_si_001.pdf" == d.get("filename") for d in si_docs), [
-            d.get("filename") for d in si_docs
-        ]

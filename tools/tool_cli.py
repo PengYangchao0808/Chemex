@@ -8,7 +8,7 @@ from rdkit.Chem import Descriptors, rdMolDescriptors
 from chemex.tools import vision_molparser as vm
 from chemex.tools.parsers import docling_adapter as da, scheme_filter as sf
 from chemex.tools.util import sha256_file
-from chemex.paths import prod_db
+from chemex.paths import prod_db, state_root
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -78,7 +78,7 @@ def _si_summary(si_pdf, cache_dir):
     return {"provided": True, "doc_id": assets.get("doc_id"), "page_count": int(assets.get("page_count") or meta.get("page_count") or 0), "block_count": len(blocks), "text_block_count": len(valid), "image_only": not valid}
 def _cmd_inspect(args):
     cache_dir = Path(args.cache_dir).resolve() if args.cache_dir else DEFAULT_CACHE_DIR
-    if _in_prod_tree(cache_dir): raise CliError("PRODUCTION_DIR_FORBIDDEN", f"cache-dir must not be under production data root: {PROD_DB.parent}")
+    if _in_prod_tree(cache_dir) and not cache_dir.is_relative_to(state_root()): raise CliError("PRODUCTION_DIR_FORBIDDEN", f"cache-dir must not be under production data root: {PROD_DB.parent}")
     meta, assets = _load_assets(Path(args.pdf).resolve(), cache_dir, "main"); filt = sf.filter_scheme_candidates(assets)
     kept = {c.get("scheme_id") for c in filt.get("candidates", [])}
     tables = [{"table_id": t.get("table_id"), "page": t.get("page"), "bbox": t.get("bbox_pdf_points") or t.get("bbox"), "caption": t.get("caption") or "", "num_rows": int(t.get("num_rows") or len(t.get("grid") or [])), "has_cells": bool(t.get("cells"))} for t in assets.get("tables", [])]

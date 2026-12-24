@@ -29,7 +29,9 @@ def _payload_template(kind: str, paper: str, task_id: str, label: str | None = N
         base.update({"rows": [{"entry": "", "labels": [], "yield_raw": "", "conditions": {},
                                "evidence_refs": [{"doc_id": "", "page": 1, "quote": "", "bbox": []}]}]})
     elif kind == "agent2_structure_result":
-        base.update({"product_smiles": "", "reactant_smiles": [], "abbrev": [], "route_used": "",
+        base.update({"provenance_tier": "", "derivation": {}, "reaction_outcome": "", "step_verify": {},
+                     "crop_path": "", "compare_renderer": "", "visual_review": {},
+                     "product_smiles": "", "reactant_smiles": [], "abbrev": [], "route_used": "",
                      "compare_image": "", "evidence_refs": [{"doc_id": "", "page": 1, "quote": "", "bbox": []}]})
     elif kind == "agent2_visual_review":
         base.update({"verdict": "MATCH", "issues": [], "suggested_action": "NONE"})
@@ -45,15 +47,13 @@ def _payload_template(kind: str, paper: str, task_id: str, label: str | None = N
                                   "nodes": [{"node_id": "n1", "label": "1", "drawn": True, "roles": ["reactant"]},
                                              {"node_id": "n2", "label": "2", "drawn": True, "roles": ["product"]}],
                                   "edges": [{"arrow_id": "a1", "step_index": 1, "from": ["n1"], "to": ["n2"],
-                                             "conditions": {}, "yield_raw": None}]}]})
-    elif kind == "agent2_structure_result" and "p6" in base:
-        base.update({"provenance_tier": "VERIFIED_DRAWN", "derivation": {}})
+                                             "reaction_outcome": "", "conditions": {}, "yield_raw": None}]}]})
     return base
 
 
 def _commit_tail(paper: str, payload_path: str) -> str:
     return (f"Write ONLY that JSON object to {payload_path} (UTF-8, no markdown fences), then the DSH main agent "
-            f"commits it with: python -m chemex skill-commit --paper {paper} --payload {payload_path}")
+            f"commits it with: .\\.venv\\Scripts\\python.exe -m chemex skill-commit --paper {paper} --payload {payload_path}")
 
 
 def _prompt_text_prior(paper: str, text_paths: Sequence[Mapping[str, Any]], labels: Sequence[str], task_id: str,
@@ -97,12 +97,12 @@ def _prompt_graph_survey(paper: str, page_images: Sequence[str], archived_labels
         f"You are {SUBAGENTS['agent1_graph_survey']}, a DSH native MULTIMODAL paper-graph reader for {paper}. "
         "Read ALL main-text page images and build a Reaction Graph survey, not one flat unit per Scheme.\n"
         "Images (90-DPI pages):\n" + imgs + "\n"
-        f"Prior P5 seed labels (may help you name graphs; do not copy stale structures): {list(archived_labels)[:80]}\n"
+        f"Prior graph labels (may help you name graphs; do not copy stale structures): {list(archived_labels)[:80]}\n"
         "For every Scheme/Figure/Table that depicts reactions, assign one graph_id (reuse scheme-001/table-001 etc. where possible) and topology:\n"
         "  * not_applicable: retrosynthetic open arrows (=>), mechanism/TS cycles, conceptual background, TOC cartoon. reason required; edges MUST be [].\n"
         "  * single_step: exactly ONE reaction arrow -> exactly one edge.\n"
         "  * multi_step_route: full synthesis/multi-step route -> one edge PER reaction arrow, ordered step_index; "
-        "reagents/conditions/yield on each edge; an arrow that skips intermediates gets via=[undrawn node ids], skipped_steps>0.\n"
+        "reagents/conditions/yield on each edge; create explicit drawn=false nodes and separate edges for undrawn steps. Never use via or skipped_steps. Every edge requires reaction_outcome (formed, not_formed, trace, complex_mixture).\n"
         "  * scope_or_divergent: one common arrow with multiple substrate/product rows or branches -> N independent edges sharing "
         "common reactant nodes + conditions; list every product. Non-reaction tables (e.g. DFT conformer rows) are not_applicable.\n"
         "Node rules: label = printed compound number (or unlabelled-* with uncertainty), drawn=true only if the structure is actually drawn; "
@@ -154,7 +154,7 @@ def _prompt_structure_p6(paper: str, unit: Mapping[str, Any], images: Sequence[s
         "Images (clean crop first, then page):\n" + imgs + "\n"
         f"Known systematic names: {names or 'none'}.\n"
         f"Already VERIFIED_DRAWN/INFERRED_BRIDGED anchors in this paper graph (use them for anchor propagation): {json.dumps(anchors, ensure_ascii=False)[:6000]}\n"
-        "P6 rules (Anchored derivation + deterministic gates):\n"
+        "P6-C: submit reaction_outcome, step_verify with all five layers, and crop_path with compare_renderer=ketcher for drawn structures.\n"
         "  - You MAY (and for multi-step routes SHOULD) propose a chemically reasoned structure from anchors/conditions; prohibition is on unverified hand-written SMILES, not on chemical reasoning.\n"
         "  - Use verify-chem for every product and reactant; reactant_smiles is REQUIRED. First inherit shared reactants (reactant_labels) then infer missing substrates from the scheme/crop/product; never leave a drawn substrate out.\n"
         "  - For a drawn product submit provenance_tier='VERIFIED_DRAWN': render a Ketcher side-by-side compare image (render-mol --renderer ketcher with compare_crop); HRMS match (when available) + visual MATCH are deterministic gates.\n"
@@ -162,7 +162,7 @@ def _prompt_structure_p6(paper: str, unit: Mapping[str, Any], images: Sequence[s
         "(bridge_terminal_smiles + bridge_target_smiles, or bridge_target_smiles/bridge_target_label). The commit re-runs bridge-check; canonical SMILES with stereochemistry must be 100% identical (a stereo mismatch is rejected). No compare image is required for an undrawn node.\n"
         "  - Use provenance_tier='INFERRED_SINGLE' when only one anchor supports the structure and no endpoint closure exists: include derivation.anchor_labels (>=1) + rationale; it stays yellow for sampling and never counts as correct.\n"
         "  - check-hrms MISMATCH now returns formula_delta exact element differences + chemistry hints; feed those into your repair instead of guessing. Use formula-delta and bridge-check tools on ambiguous cases. "
-        "For common protecting-group abbreviations use 'python -m chemex.tool_cli abbrev-library' before asking verify-chem with abbrev specs (NAME=*FRAGMENT); never guess an abbreviation expansion.\n"
+        "For common protecting-group abbreviations use '.\\.venv\\Scripts\\python.exe -m chemex.tool_cli abbrev-library' before asking verify-chem with abbrev specs (NAME=*FRAGMENT); never guess an abbreviation expansion.\n"
         "  - If the crop is incomplete or mis-anchored, set suggested_action='RECROP' with recrop_bbox_pdf_points. If the graph edge is truly not a reaction, use suggested_action='NOT_A_REACTION' and gap_codes so the topology is sent back rather than fabricating.\n"
         "Required JSON schema (add provenance_tier and derivation; remove placeholders):\n" + json.dumps(template, ensure_ascii=False, indent=1) + "\n"
         + _commit_tail(paper, payload_path)

@@ -1,4 +1,5 @@
 from __future__ import annotations
+from chemex.paths import state_root
 import argparse, base64, hashlib, json, math, mimetypes, os, re, shutil, socket, sqlite3, subprocess, tempfile, threading, time, uuid
 from pathlib import Path
 from rdkit import Chem
@@ -324,7 +325,7 @@ def _render_mol_config(opts):
     if not isinstance(smiles, str) or not smiles.strip(): raise CliError("INVALID_SMILES", "smiles must be a non-empty string", {"valid": False})
     if not isinstance(out_spec, str) or not out_spec.strip(): raise CliError("BAD_ARGS", "out is required")
     out_path = Path(out_spec).resolve()
-    if _in_prod_tree(out_path): raise CliError("PRODUCTION_DIR_FORBIDDEN", f"refusing to write rendered output into production tree: {PROD_DB.parent}", {"out": str(out_path)})
+    if _in_prod_tree(out_path) and not (out_path.is_relative_to(state_root()) and out_path.suffix.lower() == ".png"): raise CliError("PRODUCTION_DIR_FORBIDDEN", f"refusing to write rendered output into production tree: {PROD_DB.parent}", {"out": str(out_path)})
     renderer = str(opts.get("renderer") or "ketcher").strip().lower()
     if renderer not in ("ketcher", "rdkit"): raise CliError("BAD_RENDERER", f"renderer must be ketcher or rdkit, got: {renderer}")
     rotate = _render_rotate(opts.get("rotate")); flip_x = bool(opts.get("flip_x")); flip_y = bool(opts.get("flip_y"))

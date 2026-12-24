@@ -733,7 +733,11 @@ function updateActionButtons() {
     const btn = byId(id); if (btn) btn.disabled = !enabled;
   }
   for (const id of ['rvConfirm', 'rvEditConfirm', 'rvRequeue', 'rvReject']) {
-    const btn = byId(id); if (btn) btn.disabled = !enabled;
+    const btn = byId(id);
+    if (btn) {
+      btn.disabled = !enabled || !!state.review?.m4_frozen;
+      if (state.review?.m4_frozen) btn.title = 'M4 冻结，完成盲检并通过验收后开放';
+    }
   }
   const save = byId('btnSave');
   if (save) save.disabled = !enabled || !state.dirty;

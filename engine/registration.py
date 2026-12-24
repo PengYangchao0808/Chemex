@@ -42,7 +42,7 @@ def _p6_evidence_with_defaults(raw: Any, doc_id: str | None, page: int | None, f
 
 
 def _p6_pick_unit_label(graph: Mapping[str, Any], edge: Mapping[str, Any], units: Sequence[Mapping[str, Any]], used: set[str]) -> str:
-    """Stable unit label: reuse the P5 label for a single-edge graph, else graph.arrow."""
+    """Stable unit label: reuse the source label for a single-edge graph, else graph.arrow."""
     gid = str(graph.get("graph_id") or "graph")
     hint = str(edge.get("unit_label_hint") or "").strip()
     if not hint:

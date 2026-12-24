@@ -42,7 +42,7 @@ def _new_unit(*, unit_uid: str, label: str | None, labels: Sequence[str] | None 
         "evidence": [], "iupac_names": [], "abbreviations": {},
         "pending_action": None, "refresh_required": False,
         "provenance": dict(provenance or {}), "created_at": now, "updated_at": now,
-        # ---- P6 reaction-graph / provenance fields (additive; P5 leaves defaults) ----
+        # ---- P6 reaction-graph / provenance fields ----
         "legacy_cache": False, "scheme_id": None, "graph_id": None, "scheme_topology": None,
         "arrow_id": None, "step_index": None, "route_id": None,
         "product_node_ids": [], "reactant_node_ids": [], "via_node_ids": [],

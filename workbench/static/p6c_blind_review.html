@@ -756,7 +756,7 @@ __BLIND_CSS__</style>
     box.hidden = false;
     clearNode(box);
     box.appendChild(el("div", null, "无法加载盲检数据：" + (err && err.message ? err.message : String(err))));
-    box.appendChild(el("div", "small", "请确认已运行 python -m chemex.scripts.p6c_blind_review --serve --port 8770，并通过 http://127.0.0.1:8770/ 打开本页（不要直接用 file:// 打开 index.html）。"));
+    box.appendChild(el("div", "small", "请在根目录运行 start_review.bat 并通过 http://127.0.0.1:8765/blind 打开本页。"));
   }
 
   function init(data) {

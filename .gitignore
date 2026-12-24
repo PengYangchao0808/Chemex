@@ -30,7 +30,6 @@ _playwright_*/
 # large static assets / external packages (shared, not vendored)
 90_Assets/
 node_modules/
-n
 pytest-of-*/
 
 # generated UI evidence, screenshots and verification JSON (archive: _scratch/chemex_p5_archive/reports_pre_m1_20261220)

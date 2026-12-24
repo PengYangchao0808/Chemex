@@ -197,7 +197,7 @@ def skill_init(paper: str, *, workspace: str | Path | None = None, state_root: s
                          "reason": P6_M4_FROZEN_REASON}
     meta["p5_seed_archive"] = {"units": len(units), "families": len(families),
                                "labels": [str(u.get("label")) for u in units if u.get("label")],
-                               "note": "archived labels only; P5 state root is the immutable baseline; P6 clears seeded units to rebuild from reaction graph"}
+                               "note": "archived labels only; P6-C clears seeded units to rebuild from reaction graph"}
     meta["seed"]["p6_mode"] = True
     meta["seed"]["p6_archived_units"] = len(units)
     meta["seed"]["p6_archived_families"] = len(families)
