@@ -404,7 +404,7 @@ footer.pagefoot .keys { color: #475569; }
       <div class="col-visual">
         <figure class="panel image-panel" style="margin:0">
           <figcaption>
-            <span>原图（左） vs Ketcher 同视角回画（右）</span>
+            <span id="compareTitle">原图（左） vs Ketcher 同视角回画（右）</span>
             <span class="hint">点击图片可在新标签页放大查看</span>
           </figcaption>
           <div class="img-wrap">
@@ -842,9 +842,12 @@ footer.pagefoot .keys { color: #475569; }
     var link = $("compareLink");
     var img = $("compareImg");
     var missing = $("compareMissing");
+    $("compareTitle").textContent = card.renderer === "rdkit_product"
+      ? "RDKit 候选产物，请与下方原图对照（无 Ketcher 回画）"
+      : "原图（左） vs Ketcher 同视角回画（右）";
     if (card.compare_image) {
       img.src = card.compare_image;
-      img.alt = "原图与 Ketcher 回画对比：" + card.paper_id + " " + card.label;
+      img.alt = $("compareTitle").textContent + " " + card.paper_id + " " + card.label;
       link.href = card.compare_image;
       link.style.display = "block";
       missing.hidden = true;

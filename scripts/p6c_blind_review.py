@@ -18,8 +18,8 @@ Commands (run from the workspace root that contains the chemex package)::
     python -m chemex.scripts.p6c_blind_review --serve --port 8770
     python -m chemex.scripts.p6c_blind_review --status
 
-Defaults: state root _scratch/chemex_v2_p6c/skills, output directory
-_scratch/chemex_v2_p6c/blind_review.  --serve binds loopback only.
+Defaults: state root 02_reactions/p6c_state/skills, output directory
+02_reactions/p6c_state/blind_review_all10.  --serve binds loopback only.
 
 Guarantees / boundaries
 ------------------------
@@ -82,8 +82,12 @@ from typing import Any
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_STATE_ROOT = ROOT / "_scratch" / "chemex_v2_p6c" / "skills"
-DEFAULT_OUT_DIR = ROOT / "_scratch" / "chemex_v2_p6c" / "blind_review"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from chemex.paths import p6c_state_dir, state_root
+
+DEFAULT_STATE_ROOT = state_root()
+DEFAULT_OUT_DIR = p6c_state_dir() / "blind_review_all10"
 TEMPLATE_PATH = ROOT / "chemex" / "static" / "p6c_blind_review.html"
 
 PACKET_SCHEMA = "chemex.p6c-blind-review.packet.v1"
@@ -298,6 +302,8 @@ def guard_out_dir(out_dir: str | Path, state_roots: Sequence[str | Path]) -> Pat
             rp = Path.cwd() / rp
         protected.append((rp.resolve(), "state root"))
     for parent, label in protected:
+        if parent == ROOT / "02_reactions" and out == DEFAULT_OUT_DIR and label != "state root":
+            continue
         if _is_within(out, parent):
             raise ValueError(f"--out must not be inside a {label}: {parent} (got {out})")
     return out
@@ -918,6 +924,12 @@ def _prepare_images(rec: Mapping[str, Any], images_dir: Path) -> tuple[dict[str,
     warnings: list[str] = []
     for kind, key in (("compare", "compare_image"), ("crop", "crop_path")):
         raw = unit.get(key)
+        if not raw and kind == "crop":
+            sid = str(unit.get("scheme_id") or "")
+            if re.fullmatch(r"(scheme|table)-[0-9]+", sid):
+                crop = Path(rec["state_dir"]) / (sid.split("-")[0] + "_crops") / (sid + ".png")
+                if crop.is_file():
+                    raw = crop
         if not raw:
             continue
         src = _resolve_asset(raw, str(rec["state_dir"]))
@@ -940,6 +952,21 @@ def _prepare_images(rec: Mapping[str, Any], images_dir: Path) -> tuple[dict[str,
         if not (dest.is_file() and dest.read_bytes() == data):
             dest.write_bytes(data)
         out[kind] = f"images/{dest_name}"
+    if "compare" not in out and "crop" in out and unit.get("product_smiles"):
+        # A product-only diagram is not a visual verification or a Ketcher overlay.
+        from rdkit import Chem
+        from rdkit.Chem.Draw import rdMolDraw2D
+        mol = Chem.MolFromSmiles(str(unit["product_smiles"]))
+        if mol is not None:
+            draw = rdMolDraw2D.MolDraw2DCairo(780, 460)
+            draw.DrawMolecule(mol, legend="Candidate product (RDKit)")
+            draw.FinishDrawing()
+            data = draw.GetDrawingText()
+            name = hashlib.sha256(data).hexdigest()[:16] + "__candidate.png"
+            dest = images_dir / name
+            if not dest.is_file():
+                dest.write_bytes(data)
+            out.update(compare="images/" + name, renderer="rdkit_product")
     return out, warnings
 
 
@@ -1237,6 +1264,7 @@ def _make_packet_card(index: int, rec: Mapping[str, Any], images: Mapping[str, s
         "label": rec["label"],
         "product_label": _clean_text(product_label, 120) if product_label is not None else None,
         "compare_image": images.get("compare"),
+        **({"renderer": images["renderer"]} if images.get("renderer") else {}),
         "crop_image": images.get("crop"),
         "reaction_path": _build_reaction_path(rec, graph, outcome),
         "step_verify": summarize_step_verify(unit),
@@ -1280,6 +1308,7 @@ def _make_manifest_card(index: int, rec: Mapping[str, Any], layer: str, reasons:
         "reactant_smiles": reactant_smiles,
         "product_smiles": product_smiles,
         "compare_image": images.get("compare"),
+        **({"renderer": images["renderer"]} if images.get("renderer") else {}),
         "crop_image": images.get("crop"),
     }
 
@@ -1299,7 +1328,7 @@ def build_acceptance_info(state_roots: Sequence[str], out_dir: Path) -> dict[str
     sample = _display_path(out_dir / "sample.json")
     highrisk = _display_path(out_dir / "highrisk_sample.json")
     answers = _display_path(out_dir / "answers.json")
-    parts = ["python", "-m", "chemex.scripts.p6_acceptance"]
+    parts = [r".\.venv\Scripts\python.exe", "-m", "chemex.scripts.p6_acceptance"]
     for raw in state_roots:
         parts.extend(["--state-root", _quote_arg(_state_root_display(raw))])
     parts.extend(["--gold", _quote_arg(gold), "--sample", _quote_arg(sample)])
@@ -2083,8 +2112,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--serve", action="store_true", help="serve the built page on loopback (auto-builds if missing); saves answers via /api/save")
     parser.add_argument("--status", action="store_true", help="show answered / unanswered progress for the built blind review")
     parser.add_argument("--state-root", "--state-dir", dest="state_root", action="append", default=None,
-                        help="P6-C state root or paper state dir (repeatable; default: _scratch/chemex_v2_p6c/skills)")
-    parser.add_argument("--out", default=None, help="blind review output directory (default: _scratch/chemex_v2_p6c/blind_review)")
+                        help="P6-C state root or paper state dir (repeatable; default: 02_reactions/p6c_state/skills)")
+    parser.add_argument("--out", default=None, help="blind review output directory (default: 02_reactions/p6c_state/blind_review_all10)")
     parser.add_argument("--host", default=DEFAULT_HOST, help="loopback bind host only: 127.0.0.1 (default), localhost or ::1")
     parser.add_argument("--port", type=int, default=DEFAULT_PORT, help="loopback port (default 8770; 0 picks a free port)")
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED, help=f"random seed for sampling (default {DEFAULT_SEED})")

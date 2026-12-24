@@ -633,9 +633,9 @@ def test_cohort_summary_per_paper_fields_and_readonly(tmp_path):
     si = paper["si_hrms"]
     assert si["paper_has_si"] is True
     assert si["eligible"] == 5 and si["eligible_inferred"] == 5
-    assert si["bound"] == 3 and si["bound_inferred"] == 3
+    assert si["bound"] == 2 and si["bound_inferred"] == 2
     assert si["match"] == 2 and si["mismatch"] == 1
-    assert si["binding_rate"] == pytest.approx(0.6)
+    assert si["binding_rate"] == pytest.approx(0.4)
     assert si["basis"] == "inferred_units"
     assert paper["legacy_cache_reused"] == 0
     assert paper["via_shortcut_units"] == 0
@@ -644,7 +644,7 @@ def test_cohort_summary_per_paper_fields_and_readonly(tmp_path):
     assert paper["stereo_flag_units"] == 0
     totals = summary["totals"]
     assert totals["green"] == 3 and totals["forward_units"] == 5
-    assert totals["si_hrms_binding_rate"] == pytest.approx(0.6)
+    assert totals["si_hrms_binding_rate"] == pytest.approx(0.4)
     assert totals["inferred_green_units"] == 3
 
 
@@ -1004,7 +1004,7 @@ def test_precheck_counts_priority_and_state_summary(tmp_path):
     assert cohort["declared_counts"]["triage_lights"] == {"GREEN": 3, "YELLOW": 0, "RED": 0}
     res = precheck(cohort)
     assert res["passed"] is True, res["failures"]
-    assert res["counts"]["si_hrms_basis"] == "counts"
+    assert res["counts"]["si_hrms_basis"] == "inferred_units"
     assert res["checks"]["si_hrms_binding_rate"]["value"] == pytest.approx(1.0)
     assert res["warnings"] == [] or all("explicit_metrics" not in w for w in res["warnings"])
 
@@ -1212,3 +1212,28 @@ def test_cli_precheck_module_entrypoint(tmp_path):
     assert report["manual_review_unlocked"] is False
     assert report["frozen"] is True
     assert report["human_confirmed"] is False
+
+
+def test_reported_denominator_requires_evidence_and_overrides_old_counts(tmp_path):
+    absent = dict(hrms_state="missing", hrms_target={}, hrms_status=None, hrms_result={},
+                  verification_strength="visual_only", product_label="B")
+    proof = {"doc_id": "P-si", "pages": [4], "reason": "used crude", "product_label": "B",
+             "status": "HRMS_NOT_REPORTED"}
+    units = [_unit("a", "A"), _unit("b", "B", **absent, hrms_reporting_evidence=proof),
+             _unit("c", "C", **absent), _unit("d", "D", hrms_status="MISMATCH"),
+             _unit("e", "E", **absent, hrms_reporting_evidence=proof,
+                   si_hrms_match={"status": "ambiguous"})]
+    _write_state(tmp_path, "P", units, docs=_si_docs("P"))
+    path = tmp_path / "P" / "state.json"
+    doc = json.loads(path.read_text(encoding="utf8"))
+    doc["counts"] = {"si_hrms_bound_units": 5, "si_hrms_eligible_units": 5}
+    path.write_text(json.dumps(doc), encoding="utf8")
+    summary = cohort_summary(tmp_path)
+    paper = summary["papers"][0]
+    assert paper["si_hrms"]["not_reported"] == 1
+    assert paper["si_hrms"]["unbound"] == 2
+    assert next(x for x in paper["units"] if x["label"] == "D")["light"] == "RED"
+    result = precheck(summary)
+    assert result["counts"]["reported_hrms_bind_rate"] == 1 / 4
+    assert result["counts"]["global_hrms_coverage"] == 1 / 5
+    assert not result["checks"]["si_hrms_binding_rate"]["passed"]

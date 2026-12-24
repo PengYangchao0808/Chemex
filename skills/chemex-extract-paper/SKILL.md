@@ -41,11 +41,11 @@ P6 状态必须写在独立 root：`_scratch\chemex_v2_p6\skills\<PAPER>`（不�
 
 ## P6-C 严格模式（`--p6c`；优先于上面的 P6/P5 说明）
 
-P6-C 用于 10 篇无旧缓存全量重跑与逐步 RDKit 核验。状态 root 是 `_scratch\chemex_v2_p6c\skills\<PAPER>`。
+P6-C 用于 10 篇无旧缓存全量重跑与逐步 RDKit 核验。状态 root 是 `02_reactions\p6c_state\skills\<PAPER>`。
 
 ```powershell
-.venv\Scripts\python.exe -m chemex skill-init --paper <PAPER> --p6c --no-legacy-structure-cache --force --state-root _scratch\chemex_v2_p6c\skills
-.venv\Scripts\python.exe -m chemex.scripts.p6_acceptance --precheck --state-root _scratch\chemex_v2_p6c\skills --out ...json
+.venv\Scripts\python.exe -m chemex skill-init --paper <PAPER> --p6c --no-legacy-structure-cache --force --state-root 02_reactions\p6c_state\skills
+.venv\Scripts\python.exe -m chemex.scripts.p6_acceptance --precheck --state-root 02_reactions\p6c_state\skills --out ...json
 .venv\Scripts\python.exe -m chemex.scripts.p6c_blind_review --build     # 仅 precheck 全过后才发布给用户盲检
 .venv\Scripts\python.exe -m chemex.scripts.p6c_blind_review --serve --port 8770
 ```

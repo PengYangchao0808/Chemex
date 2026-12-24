@@ -237,25 +237,22 @@ def _read_json(path: Path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def _request(port: int, method: str, path: str, body=None, headers=None):
-    conn = http.client.HTTPConnection("127.0.0.1", port, timeout=15)
-    hdrs = dict(headers or {})
-    data = None
-    if body is not None:
-        if isinstance(body, bytes):
-            data = body
-        elif isinstance(body, str):
-            data = body.encode("utf-8")
-        else:
-            data = json.dumps(body).encode("utf-8")
-        hdrs.setdefault("Content-Type", "application/json")
-    try:
-        conn.request(method, path, body=data, headers=hdrs)
-        resp = conn.getresponse()
-        raw = resp.read()
-        return resp.status, raw, resp.getheader("Content-Type") or ""
-    finally:
-        conn.close()
+def _request(server, method, path, body=None, headers=None):
+    """Exercise HTTP parsing and responses without requiring a socket client."""
+    from io import BytesIO
+    from types import SimpleNamespace
+
+    data = body if isinstance(body, bytes) else (
+        (body if isinstance(body, str) else json.dumps(body)).encode() if body is not None else b"")
+    fields = {"Host": f"127.0.0.1:{server.server_port}", "Content-Type": "application/json",
+              "Content-Length": len(data), **(headers or {})}
+    head = f"{method} {path} HTTP/1.1\r\n" + "".join(f"{k}: {v}\r\n" for k,v in fields.items())
+    stream, reply = BytesIO(head.encode() + b"\r\n" + data), BytesIO()
+    req = SimpleNamespace(makefile=lambda *args: stream, sendall=reply.write)
+    br._BlindReviewHandler(req, ("127.0.0.1", 0), server)
+    headers, raw = reply.getvalue().split(b"\r\n\r\n", 1)
+    mime = next(x.split(": ", 1)[1] for x in headers.decode().splitlines() if x.startswith("Content-Type:"))
+    return int(headers.split()[1]), raw, mime
 
 
 # ---------------------------------------------------------------------------
@@ -267,8 +264,8 @@ def test_defaults_and_loopback_validation():
     assert br.DEFAULT_PORT == 8770
     assert br.DEFAULT_RANDOM_N == 25
     assert br.DEFAULT_HIGHRISK_N == 12
-    assert br.DEFAULT_STATE_ROOT.name == "skills" and br.DEFAULT_STATE_ROOT.parent.name == "chemex_v2_p6c"
-    assert br.DEFAULT_OUT_DIR.name == "blind_review" and br.DEFAULT_OUT_DIR.parent.name == "chemex_v2_p6c"
+    assert br.DEFAULT_STATE_ROOT.name == "skills" and br.DEFAULT_STATE_ROOT.parent.name == "p6c_state"
+    assert br.DEFAULT_OUT_DIR.name == "blind_review_all10" and br.DEFAULT_OUT_DIR.parent.name == "p6c_state"
     args = br.build_parser().parse_args(["--serve"])
     assert args.host == "127.0.0.1" and args.port == 8770
     args = br.build_parser().parse_args(["--build"])
@@ -598,7 +595,7 @@ def test_build_sampling_layers_images_idempotence_and_answers_preserved(tmp_path
     # Packet is sanitised: no layer/triage/machine conclusions and no triage colour words.
     allowed_card_keys = {
         "index", "reaction_id", "paper_id", "label", "product_label", "compare_image", "crop_image",
-        "reaction_path", "step_verify", "hrms", "provenance_tier", "review_status",
+        "reaction_path", "step_verify", "hrms", "provenance_tier", "review_status", "renderer",
     }
     for pc in packet["cards"]:
         assert set(pc.keys()) <= allowed_card_keys
@@ -985,14 +982,14 @@ def test_server_loopback_endpoints_save_and_state_readonly(tmp_path):
     thread.start()
     try:
         # ---- GET / (single page) ----
-        status, raw, ctype = _request(port, "GET", "/")
+        status, raw, ctype = _request(server, "GET", "/")
         assert status == 200 and "text/html" in ctype
         html = raw.decode("utf-8")
         assert html == (out / "index.html").read_text(encoding="utf-8")
         assert "/api/packet" in html and "/api/save" in html and "data-code=\"5\"" in html
 
         # ---- GET /api/packet (sanitised, existing answers merged) ----
-        status, raw, ctype = _request(port, "GET", "/api/packet")
+        status, raw, ctype = _request(server, "GET", "/api/packet")
         assert status == 200 and "application/json" in ctype
         pkt = json.loads(raw.decode("utf-8"))
         assert pkt["total"] == 37 and pkt["answered_count"] == 0 and pkt["answers"] == {}
@@ -1009,21 +1006,21 @@ def test_server_loopback_endpoints_save_and_state_readonly(tmp_path):
         # ---- GET images ----
         pc0 = pkt["cards"][0]
         assert pc0["compare_image"] and pc0["compare_image"].startswith("images/")
-        status, raw, ctype = _request(port, "GET", "/" + pc0["compare_image"])
+        status, raw, ctype = _request(server, "GET", "/" + pc0["compare_image"])
         assert status == 200 and raw.startswith(PNG_SIG) and "image/png" in ctype
-        status, _, _ = _request(port, "GET", "/images/does-not-exist.png")
+        status, _, _ = _request(server, "GET", "/images/does-not-exist.png")
         assert status == 404
-        status, _, _ = _request(port, "GET", "/images/..%2Fmanifest.json")
+        status, _, _ = _request(server, "GET", "/images/..%2Fmanifest.json")
         assert status == 404
-        status, _, _ = _request(port, "GET", "/manifest.json")
+        status, _, _ = _request(server, "GET", "/manifest.json")
         assert status == 404
-        status, _, _ = _request(port, "GET", "/blind_packet.json")
+        status, _, _ = _request(server, "GET", "/blind_packet.json")
         assert status == 404
-        status, _, _ = _request(port, "GET", "/api/health")
+        status, _, _ = _request(server, "GET", "/api/health")
         assert status == 200
 
         # ---- POST /api/save: valid random answer ----
-        status, raw, _ = _request(port, "POST", "/api/save", {
+        status, raw, _ = _request(server, "POST", "/api/save", {
             "reaction_id": random_card["reaction_id"], "verdict": "correct", "error_code": 1, "note": "全对 ✓",
         })
         assert status == 200, raw
@@ -1037,7 +1034,7 @@ def test_server_loopback_endpoints_save_and_state_readonly(tmp_path):
             assert (out / fname).is_file(), fname
 
         # ---- POST /api/save: valid high-risk answer (must not enter sample.json) ----
-        status, raw, _ = _request(port, "POST", "/api/save", {
+        status, raw, _ = _request(server, "POST", "/api/save", {
             "reaction_id": highrisk_card["reaction_id"], "verdict": "wrong", "error_code": 2, "note": "骨架错",
         })
         assert status == 200
@@ -1049,7 +1046,7 @@ def test_server_loopback_endpoints_save_and_state_readonly(tmp_path):
         assert _read_json(out / "highrisk_sample.json")[0]["human_blind_result"] == "incorrect"
 
         # ---- Update existing answer (code 5) and then answer all random cards for completion ----
-        status, raw, _ = _request(port, "POST", "/api/save", {
+        status, raw, _ = _request(server, "POST", "/api/save", {
             "reaction_id": random_card["reaction_id"], "verdict": "wrong", "error_code": 5, "note": "yield typo",
         })
         assert status == 200
@@ -1070,22 +1067,22 @@ def test_server_loopback_endpoints_save_and_state_readonly(tmp_path):
             ({"reaction_id": random_card["reaction_id"], "verdict": "wrong", "error_code": 8}, 400),
         ]
         for payload, expected in bad_payloads:
-            status, raw, _ = _request(port, "POST", "/api/save", payload)
+            status, raw, _ = _request(server, "POST", "/api/save", payload)
             assert status == expected, (payload, status, raw)
             assert b"error" in raw
-        status, raw, _ = _request(port, "POST", "/api/save", b"{not valid json", headers={"Content-Type": "application/json"})
+        status, raw, _ = _request(server, "POST", "/api/save", b"{not valid json", headers={"Content-Type": "application/json"})
         assert status == 400
-        status, raw, _ = _request(port, "POST", "/api/save", {"reaction_id": random_card["reaction_id"], "error_code": 1},
+        status, raw, _ = _request(server, "POST", "/api/save", {"reaction_id": random_card["reaction_id"], "error_code": 1},
                                   headers={"Origin": "http://evil.example"})
         assert status == 403
-        status, raw, _ = _request(port, "GET", "/api/packet", headers={"Host": "evil.example"})
+        status, raw, _ = _request(server, "GET", "/api/packet", headers={"Host": "evil.example"})
         assert status == 403
         assert (out / "answers.json").read_bytes() == answers_before
-        status, _, _ = _request(port, "POST", "/api/unknown", {})
+        status, _, _ = _request(server, "POST", "/api/unknown", {})
         assert status == 404
 
         # ---- GET /api/packet reflects persisted answers and progress ----
-        status, raw, _ = _request(port, "GET", "/api/packet")
+        status, raw, _ = _request(server, "GET", "/api/packet")
         pkt2 = json.loads(raw.decode("utf-8"))
         assert pkt2["answered_count"] == 2
         assert set(pkt2["answers"].keys()) == {random_card["reaction_id"], highrisk_card["reaction_id"]}
@@ -1196,3 +1193,26 @@ def test_existing_answers_preserved_and_corrupt_answers_refused(tmp_path):
         br.build_review([root], out, seed=20261220)
     with pytest.raises(br.SaveError):
         br.save_answer(out, {"reaction_id": cards[0]["reaction_id"], "error_code": 1, "verdict": "correct"})
+
+
+def test_finalization_rejects_duplicates_missing_highrisk_and_stale_units(tmp_path):
+    from chemex.scripts.p6c_finalize import checked_exports
+    root = _scenario_a(tmp_path)
+    out = tmp_path / "blind_review"
+    br.build_review([root], out)
+    manifest = br._load_manifest(out)
+    units = {(x["paper_id"], x["unit_uid"]): dict(x) for x in manifest["cards"]}
+    answers = [{"reaction_id": x["reaction_id"], "error_code": 1} for x in manifest["cards"]]
+    for partial in (answers[:-1], answers[:-1] + answers[:1], answers[:25]):
+        with pytest.raises(ValueError):
+            checked_exports(manifest, partial, units)
+    exports = checked_exports(manifest, answers, units)
+    assert len(exports["sample"]) == 25 and len(exports["highrisk_sample"]) == 12
+    from chemex import p6_gate
+    summary = p6_gate.gate_from_state_dirs([root])
+    gate = p6_gate.evaluate_gates(p6_gate.metrics_from_state_summary(summary),
+                                  sample=exports["sample"], gold=exports["gold"])
+    assert gate["all_gates_passed"] and gate["sample_size"] == 25
+    next(iter(units.values()))["product_smiles"] = "changed"
+    with pytest.raises(ValueError, match="Stale"):
+        checked_exports(manifest, answers, units)

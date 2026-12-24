@@ -3,13 +3,13 @@
 Examples
 --------
     python -m chemex.scripts.p6_acceptance
-    python -m chemex.scripts.p6_acceptance --state-root _scratch/chemex_v2_p6/skills \
-        --cohort-metrics _scratch/chemex_v2_p6/cohort_metrics.json \
-        --sample _scratch/chemex_v2_p6/false_pass_sample.json --format md
-    python -m chemex.scripts.p6_acceptance --gold _scratch/chemex_v2_p6/gold_structures.json \
-        --out _scratch/chemex_v2_p6/acceptance_report.json
-    python -m chemex.scripts.p6_acceptance --precheck --state-root _scratch/chemex_v2_p6/skills \
-        --out _scratch/chemex_v2_p6/precheck_report.json
+    python -m chemex.scripts.p6_acceptance --state-root 02_reactions/p6c_state/skills \
+        --cohort-metrics 60_reports/cohort_metrics.json \
+        --sample 60_reports/false_pass_sample.json --format md
+    python -m chemex.scripts.p6_acceptance --gold 60_reports/gold_structures.json \
+        --out 60_reports/acceptance_report.json
+    python -m chemex.scripts.p6_acceptance --precheck --state-root 02_reactions/p6c_state/skills \
+        --out 60_reports/precheck_report.json
 
 --precheck is the P6-C three-light precheck mode: it reads the state roots,
 runs the five precheck hard gates (legacy cache reuse, forward complete slot
@@ -60,7 +60,9 @@ from chemex.p6c_triage import (  # noqa: E402
     precheck,
 )
 
-DEFAULT_STATE_ROOT = ROOT / "_scratch" / "chemex_v2_p6" / "skills"
+from chemex.paths import state_root
+
+DEFAULT_STATE_ROOT = state_root()
 REPORT_SCHEMA = "chemex.p6-acceptance.v1"
 PRECHECK_REPORT_SCHEMA = "chemex.p6c-precheck-report.v1"
 BLIND_REVIEW_NOTE = (
@@ -262,6 +264,8 @@ def build_precheck_report(args: argparse.Namespace) -> dict[str, Any]:
         "failures": list(pre.get("failures") or []),
         "failure_details": pre.get("failure_details") or {},
         "counts": pre.get("counts"),
+        "reported_hrms_bind_rate": pre["counts"]["reported_hrms_bind_rate"],
+        "global_hrms_coverage": pre["counts"]["global_hrms_coverage"],
         "notes": notes,
         "warnings": warnings,
         "blind_review_ready": bool(pre.get("passed")),
@@ -332,7 +336,9 @@ def render_precheck_markdown(report: Mapping[str, Any]) -> str:
     lines.append(f"- Triage lights: GREEN={lights.get('GREEN')}, YELLOW={lights.get('YELLOW')}, RED={lights.get('RED')} (units={counts.get('units_total')})")
     lines.append(f"- Forward slots: {counts.get('forward_complete_reactions')}/{counts.get('forward_eligible_reactions')} = {_fmt_opt(counts.get('forward_complete_slot_rate'))}; via_shortcut_units={counts.get('via_shortcut_units')}; skipped_steps_remaining={counts.get('skipped_steps_remaining')}")
     lines.append(f"- GREEN step-verify: {counts.get('green_step_verify_passed_units')}/{lights.get('GREEN', 0)}; inferred bridge closed={counts.get('inferred_bridge_closed_units')}/{counts.get('inferred_bridged_units')}")
-    lines.append(f"- SI HRMS: bound={counts.get('si_hrms_bound_units')}/{counts.get('si_hrms_eligible_units')} = {_fmt_opt(counts.get('si_hrms_binding_rate'))} (SI papers={counts.get('si_papers_total')}; non-SI papers excluded={counts.get('si_papers_without_si')})")
+    lines.append(f"- Global HRMS coverage (observational only): {_fmt_opt(counts.get('global_hrms_coverage'))}")
+    lines.append(f"- Unbound: {counts.get('hrms_unbound_units')}, documented non-reports: {counts.get('hrms_not_reported_units')}")
+    lines.append(f"- SI HRMS match/reported: {counts.get('si_hrms_bound_units')}/{counts.get('si_hrms_eligible_units')} = {_fmt_opt(counts.get('si_hrms_binding_rate'))} (SI papers={counts.get('si_papers_total')}; non-SI papers excluded={counts.get('si_papers_without_si')})")
     lines.append(f"- Stereo audit: done={counts.get('stereo_audit_done_units')}/{counts.get('units_total')}; stereo_flag_units={counts.get('stereo_flag_units')}; GREEN leaks flag/missing/warning={counts.get('green_with_stereo_flag_units')}/{counts.get('green_missing_stereo_audit_units')}/{counts.get('green_stereo_warning_units')}")
     lines.append(f"- Legacy cache reused: {counts.get('legacy_cache_reused')}")
     lines.append("")
@@ -341,7 +347,7 @@ def render_precheck_markdown(report: Mapping[str, Any]) -> str:
     lines.append("## Cohort (read-only)")
     lines.append("")
     if papers:
-        lines.append("| Paper | Units | GREEN | YELLOW | RED | Forward | Slot rate | SI HRMS bound/eligible | Legacy | Via shortcut | Skipped | State source |")
+        lines.append("| Paper | Units | GREEN | YELLOW | RED | Forward | Slot rate | SI HRMS match/reported | Legacy | Via shortcut | Skipped | State source |")
         lines.append("|---|---|---|---|---|---|---|---|---|---|---|---|")
         for paper in papers:
             lights_p = paper.get("lights") or {}
@@ -538,7 +544,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--state-root", action="append", default=None,
-        help="P6 state root, paper state dir, or state.json/sqlite3 path (repeatable; default: _scratch/chemex_v2_p6/skills)",
+        help="P6 state root, paper state dir, or state.json/sqlite3 path (repeatable; default: 02_reactions/p6c_state/skills)",
     )
     parser.add_argument("--cohort-metrics", default=None, help="optional JSON with explicit gate metrics/counts")
     parser.add_argument("--gold", default=None, help="optional explicit frozen gold JSON (structure records or counts)")

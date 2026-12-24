@@ -11,7 +11,8 @@ from . import vision_molparser as vm
 from .parsers import docling_adapter as da, scheme_filter as sf
 from .util import sha256_file
 ROOT = Path(__file__).resolve().parent.parent
-PROD_DB = ROOT / "02_reactions" / "chemex.sqlite3"
+from .paths import prod_db
+PROD_DB = prod_db()
 SCRATCH = ROOT / "_scratch" / "chemex_v2_p3_slim"
 DEFAULT_CACHE_DIR = SCRATCH / "cache"; DEFAULT_CACHE_DB = SCRATCH / "tool_cache.sqlite3"
 DEFAULT_KETCHER_DIR = ROOT / "90_Assets" / "chemex" / "legacy_ketcher"

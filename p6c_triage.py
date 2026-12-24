@@ -50,17 +50,16 @@ Precheck hard gates (5)
    AND skipped_steps_remaining == 0 (zero denominator fails closed)
 3. GREEN step-verify pass rate == 100% (no GREEN missing/failed step_verify);
    inferred_bridge closure rate is reported
-4. SI HRMS binding rate >= 0.90 (papers with SI only; papers without SI such as
-   W200 are excluded; denominator = eligible forward units).  Declared counts
-   (counts.si_hrms_bound_units / counts.si_hrms_eligible_units) take priority
-   over unit inference.
+4. SI HRMS: matches / (matches + mismatches + unbound) >= 0.90.
+   Exclude only documented non-reports from SI forward units. Unit records
+   override historic target counts. Global coverage is observational only.
 5. stereo audit complete: stereo_flag units never GREEN; all GREEN units carry
    a completed stereo_audit; no stereo warning entry on a GREEN unit; either
    stereo_audit_done_units ratio == 100% or all GREEN units are audited.
 
 State 'counts' (when present) are preferred for scalar aggregates such as
 legacy_cache_reused, via_shortcut_units, skipped_steps_remaining,
-si_hrms_*_units and stereo_audit_done_units; missing values are inferred from
+and stereo_audit_done_units; missing values are inferred from
 units and documented with warnings.  Where a declared "bad" count is lower than
 the unit-derived count the more conservative (larger) value wins, and where a
 declared "done" count exceeds the unit-derived one the conservative (smaller)
@@ -70,6 +69,8 @@ from __future__ import annotations
 
 import json
 import math
+from .p6c_si_index import (reporting_status, HRMS_MATCH, HRMS_MISMATCH,
+                           HRMS_UNBOUND, HRMS_NOT_REPORTED)
 from collections import Counter
 from collections.abc import Mapping, Sequence
 from datetime import datetime, timezone
@@ -421,6 +422,9 @@ def _hrms_info(unit: Mapping[str, Any], meta: Mapping[str, Any] | None = None) -
     status = str(unit.get("hrms_status") or "").strip().upper()
     result = unit.get("hrms_result") if isinstance(unit.get("hrms_result"), Mapping) else {}
     result_status = str(result.get("status") or "").strip().upper()
+    indexed = unit.get("si_hrms_status") if not result_status and not status else None
+    if indexed in (HRMS_MATCH, HRMS_MISMATCH) and unit.get("hrms_target"):
+        status = indexed
     strength = str(unit.get("verification_strength") or "").strip().lower()
     reasons: list[str] = []
 
@@ -471,9 +475,9 @@ def _hrms_info(unit: Mapping[str, Any], meta: Mapping[str, Any] | None = None) -
 
     match = False
     if not mismatch:
-        if state == "verified" or status in {"MATCH", "MATCHED", "PASS", "PASSED", "OK", "VERIFIED"}:
+        if state == "verified" or status in {"MATCH", "HRMS_MATCH", "MATCHED", "PASS", "PASSED", "OK", "VERIFIED"}:
             match = True
-        elif result_status in {"MATCH", "MATCHED", "PASS", "PASSED", "OK", "VERIFIED"}:
+        elif result_status in {"MATCH", "HRMS_MATCH", "MATCHED", "PASS", "PASSED", "OK", "VERIFIED"}:
             match = True
         elif result.get("matched") is True or result.get("match") is True or result.get("passed") is True:
             match = True
@@ -866,6 +870,7 @@ def _result(
         "step_verify_passed": sv.get("passed"),
         "step_verify_failures": list(sv.get("failures") or []),
         "hrms_verdict": hrms.get("verdict"),
+        "hrms_status": reporting_status(unit, verdict=hrms.get("verdict"), has_target=hrms.get("target")),
         "hrms_match": bool(hrms.get("match")),
         "hrms_mismatch": bool(hrms.get("mismatch")),
         "hrms_formula_mismatch": bool(hrms.get("formula_mismatch")),
@@ -1312,33 +1317,18 @@ def _summarise_paper(doc: Mapping[str, Any]) -> dict[str, Any]:
             hrms["none"] += 1
 
     has_si = _paper_has_si(meta, state)
-    si_forward_indices = forward_indices
-    si_inferred_eligible = len(si_forward_indices) if has_si else 0
-    si_inferred_bound = (
-        sum(1 for i in si_forward_indices if info_by_index[i].get("hrms_target_present")
-            or info_by_index[i].get("hrms_verdict") in {"match", "mismatch"})
-        if has_si else 0
-    )
-    si_inferred_match = sum(
-        1 for i in si_forward_indices if info_by_index[i].get("hrms_verdict") == "match"
-    ) if has_si else 0
-    si_inferred_mismatch = sum(
-        1 for i in si_forward_indices if info_by_index[i].get("hrms_verdict") == "mismatch"
-    ) if has_si else 0
-    si_inferred_pending = sum(
-        1 for i in si_forward_indices if info_by_index[i].get("hrms_verdict") == "pending"
-    ) if has_si else 0
+    statuses = Counter(info_by_index[i].get("hrms_status", HRMS_UNBOUND)
+                       for i in forward_indices if has_si)
+    si_inferred_match = statuses[HRMS_MATCH]
+    si_inferred_mismatch = statuses[HRMS_MISMATCH]
+    si_inferred_pending = statuses[HRMS_UNBOUND]
+    si_inferred_eligible = si_inferred_match + si_inferred_mismatch + si_inferred_pending
+    si_inferred_bound = si_inferred_match
     declared_si_eligible = _as_int(counts.get("si_hrms_eligible_units"))
     declared_si_bound = _as_int(counts.get("si_hrms_bound_units"))
-    si_eligible = declared_si_eligible if declared_si_eligible is not None else si_inferred_eligible
-    si_bound = declared_si_bound if declared_si_bound is not None else si_inferred_bound
-    if not has_si:
-        # No SI document => excluded from the SI binding gate.
-        si_eligible = 0 if declared_si_eligible is None else declared_si_eligible
-        si_bound = 0 if declared_si_bound is None else declared_si_bound
-    si_basis = "counts" if (declared_si_eligible is not None and declared_si_bound is not None) else (
-        "not_applicable" if not has_si else "inferred_units"
-    )
+    si_eligible, si_bound = si_inferred_eligible, si_inferred_bound
+    si_basis = "inferred_units" if has_si else "not_applicable"
+    global_matches = sum(item.get("hrms_status") == HRMS_MATCH for item in info_by_index)
     si_hrms = {
         "paper_has_si": bool(has_si),
         "eligible": int(si_eligible or 0),
@@ -1346,6 +1336,11 @@ def _summarise_paper(doc: Mapping[str, Any]) -> dict[str, Any]:
         "match": si_inferred_match,
         "mismatch": si_inferred_mismatch,
         "pending": si_inferred_pending,
+        "unbound": si_inferred_pending,
+        "not_reported": statuses[HRMS_NOT_REPORTED],
+        "global_matches": global_matches,
+        "global_hrms_coverage": global_matches / len(units) if units else None,
+        "reported_hrms_bind_rate": si_bound / si_eligible if si_eligible else None,
         "binding_rate": (si_bound / si_eligible) if si_eligible else None,
         "eligible_inferred": si_inferred_eligible,
         "bound_inferred": si_inferred_bound,
@@ -1502,7 +1497,7 @@ def _empty_totals() -> dict[str, Any]:
         "hrms": {"target": 0, "bound": 0, "match": 0, "mismatch": 0, "formula_mismatch": 0,
                  "pending": 0, "none": 0},
         "si_hrms": {"papers_with_si": 0, "papers_without_si": 0, "eligible": 0, "bound": 0,
-                    "match": 0, "mismatch": 0, "pending": 0, "binding_rate": None},
+                    "match": 0, "mismatch": 0, "pending": 0, "unbound": 0, "not_reported": 0, "global_matches": 0, "binding_rate": None},
         "si_hrms_eligible_units": 0, "si_hrms_bound_units": 0, "si_hrms_binding_rate": None,
         "legacy_cache_reused": 0, "via_shortcut_units": 0, "skipped_steps_remaining": 0,
         "stereo_audit_done_units": 0, "stereo_audit_done_rate": None, "stereo_flag_units": 0,
@@ -1544,7 +1539,7 @@ def _aggregate(papers: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
             totals["si_hrms"]["papers_with_si"] += 1
         else:
             totals["si_hrms"]["papers_without_si"] += 1
-        for k in ("match", "mismatch", "pending"):
+        for k in ("match", "mismatch", "pending", "unbound", "not_reported", "global_matches"):
             totals["si_hrms"][k] += int(si.get(k) or 0)
     totals["lights"] = lights
     totals["green"], totals["yellow"], totals["red"] = lights["GREEN"], lights["YELLOW"], lights["RED"]
@@ -1570,6 +1565,9 @@ def _aggregate(papers: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
         if totals["si_hrms_eligible_units"] > 0 else None
     )
     totals["si_hrms_binding_rate"] = totals["si_hrms"]["binding_rate"]
+    totals["reported_hrms_bind_rate"] = totals["si_hrms_binding_rate"]
+    totals["global_hrms_coverage"] = (totals["si_hrms"]["global_matches"] / totals["units_total"]
+                                      if totals["units_total"] else None)
     totals["stereo_audit_done_rate"] = (
         totals["stereo_audit_done_units"] / totals["units_total"] if totals["units_total"] > 0 else None
     )
@@ -2012,18 +2010,15 @@ def precheck(
     si_decl_bound = _declared_int("si_hrms_bound_units")
     si_inf_eligible = inferred["si_hrms_eligible_units"]
     si_inf_bound = inferred["si_hrms_bound_units"]
-    si_eligible = si_decl_eligible if si_decl_eligible is not None else si_inf_eligible
-    si_bound = si_decl_bound if si_decl_bound is not None else si_inf_bound
-    if si_eligible is not None and si_bound is not None and si_bound > si_eligible:
-        warnings.append(f"si_hrms_bound_exceeds_eligible:bound={si_bound}>eligible={si_eligible}")
-    if si_decl_eligible is not None and si_inf_eligible is not None and si_decl_eligible != si_inf_eligible:
-        warnings.append(f"si_hrms_eligible_conservative:declared={si_decl_eligible},inferred={si_inf_eligible}")
-    if si_decl_bound is not None and si_inf_bound is not None and si_decl_bound != si_inf_bound:
-        warnings.append(f"si_hrms_bound_conservative:declared={si_decl_bound},inferred={si_inf_bound}")
-    si_basis = "counts" if (si_decl_eligible is not None and si_decl_bound is not None) else (
-        "counts+inferred" if (si_decl_eligible is not None or si_decl_bound is not None) else
-        "inferred_units" if (si_inf_eligible is not None) else "missing"
-    )
+    if cohort:
+        si_eligible, si_bound = si_inf_eligible, si_inf_bound
+        si_basis = "inferred_units"
+    else:
+        si_eligible, si_bound = si_decl_eligible, si_decl_bound
+        si_basis = "counts" if None not in (si_eligible, si_bound) else "missing"
+    if si_eligible is not None and si_bound is not None and not 0 <= si_bound <= si_eligible:
+        warnings.append("invalid_si_hrms_counts")
+        si_bound = None
     si_rate = (si_bound / si_eligible) if (si_eligible and si_bound is not None and si_eligible > 0) else None
     si_papers = int((totals.get("si_hrms") or {}).get("papers_with_si") or 0) if cohort else _declared_int("si_papers_total")
     if si_papers is None:
@@ -2179,7 +2174,7 @@ def precheck(
               f"SI HRMS binding rate {si_bound}/{si_eligible} = {si_rate:.4f} < 0.90")
     si_rate_text = f"{si_bound}/{si_eligible} = {si_rate:.4f}" if si_rate is not None else "missing"
     c4_detail = (
-        f"SI HRMS bound/eligible = {si_rate_text} (threshold >= 0.90, basis={si_basis}); "
+        f"SI HRMS match/reported = {si_rate_text} (threshold >= 0.90, basis={si_basis}); "
         f"SI papers={si_papers}, non-SI papers excluded={si_no_papers}"
     )
     checks["si_hrms_binding_rate"] = {
@@ -2271,6 +2266,10 @@ def precheck(
         "si_hrms_eligible_units": si_eligible,
         "si_hrms_binding_rate": si_rate,
         "si_hrms_basis": si_basis,
+        "reported_hrms_bind_rate": si_rate,
+        "global_hrms_coverage": totals.get("global_hrms_coverage") if cohort else None,
+        "hrms_unbound_units": totals["si_hrms"]["unbound"] if cohort else None,
+        "hrms_not_reported_units": totals["si_hrms"]["not_reported"] if cohort else None,
         "si_papers_total": si_papers,
         "si_papers_without_si": si_no_papers,
         "si_hrms_match_units": (totals.get("si_hrms") or {}).get("match") if cohort else None,

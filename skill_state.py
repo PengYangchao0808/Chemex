@@ -13,8 +13,7 @@ All reading / seeing / chemical decisions are done by DSH native agents
 * renders an incremental audit summary for the review workbench.
 
 No HTTP VLM client is used here.  No production database or editor file is
-written.  All state lives under
-<workspace>/_scratch/chemex_v2_p5/skills/<paper>/.
+written. P6-C uses 02_reactions/p6c_state/skills/<paper>/ by default.
 """
 from __future__ import annotations
 
@@ -31,7 +30,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
-from . import p6_graph
+from . import p6_graph, paths
 
 SCHEMA = "chemex.skill-state.v1"
 PAPER_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{2,40}$")
@@ -163,11 +162,11 @@ def _workspace_root(workspace: str | Path | None = None) -> Path:
 
 
 def _in_prod_tree(path: str | Path, workspace: Path) -> bool:
-    try:
-        Path(path).resolve().relative_to((workspace / "02_reactions").resolve())
+    resolved = Path(path).resolve()
+    if resolved == paths.prod_db(workspace):
         return True
-    except (ValueError, OSError):
-        return False
+    return (resolved.is_relative_to((workspace / "02_reactions").resolve())
+            and not resolved.is_relative_to(paths.state_root(workspace)))
 
 
 def _state_root(workspace: Path, state_root: str | Path | None = None) -> Path:
@@ -189,8 +188,12 @@ def _validate_paper(paper: Any) -> str:
 
 
 def _paper_paths(paper: str, workspace: Path, state_root: str | Path | None = None) -> tuple[Path, Path]:
+    if state_root is None and (paths.state_root(workspace) / paper / "state.sqlite3").is_file():
+        state_root = paths.state_root(workspace)
     sroot = _state_root(workspace, state_root)
     pdir = sroot / paper
+    if pdir.resolve().parent != sroot or (pdir / "state.sqlite3").resolve() == paths.prod_db(workspace):
+        raise SkillError("PRODUCTION_DIR_FORBIDDEN", "Invalid paper state directory")
     return pdir, pdir / "state.sqlite3"
 
 
@@ -702,7 +705,7 @@ def _render_crop_png(pdf_path: str | Path, page_no: int, bbox: Sequence[float], 
 
 def _extract_documents(paper: str, workspace: Path, p4_dir: Path, p4_docs: Sequence[Mapping[str, Any]] | None) -> list[dict[str, Any]]:
     prod_docs: list[tuple[str, str, Path]] = []
-    prod_db = workspace / "02_reactions" / "chemex.sqlite3"
+    prod_db = paths.prod_db(workspace)
     if prod_db.is_file():
         conn = _connect_ro(prod_db)
         if conn is not None:
@@ -2204,14 +2207,14 @@ def _compute_summary(meta: Mapping[str, Any], units: Sequence[Mapping[str, Any]]
         via_short_units = [u for u in units if u.get("via_node_ids") or int((u.get("derivation") or {}).get("skipped_steps") or 0) > 0]
         stereo_done = sum(1 for u in units if isinstance(u.get("stereo_audit"), Mapping) and bool(u.get("stereo_audit")))
         lights = {"GREEN": 0, "YELLOW": 0, "RED": 0}
-        try:
-            from . import p6c_triage as _tri
-            for u in units:
-                l = str(_tri.classify_unit(u, meta).get("light") or "")
-                if l in lights:
-                    lights[l] += 1
-        except Exception:
-            pass
+        from . import p6c_triage as _tri
+        from collections import Counter
+        classified = [_tri.classify_unit(u, meta) for u in units]
+        statuses = Counter(item["hrms_status"] for item in classified if has_si and item["forward"])
+        for item in classified:
+            lights[item["light"]] += 1
+        matches = statuses[_tri.HRMS_MATCH]
+        reported = matches + statuses[_tri.HRMS_MISMATCH] + statuses[_tri.HRMS_UNBOUND]
         counts.update({
             "engine_version": P6_ENGINE,
             "p6c_mode": bool(meta.get("p6c_mode")),
@@ -2225,8 +2228,12 @@ def _compute_summary(meta: Mapping[str, Any], units: Sequence[Mapping[str, Any]]
             "step_verify_failed_units": sum(1 for u in units if (u.get("step_verify") or {}).get("passed") is False),
             "stereo_flag_units": sum(1 for u in units if u.get("stereo_flag") or (u.get("stereo_audit") or {}).get("stereo_flag")),
             "stereo_audit_done_units": stereo_done,
-            "si_hrms_eligible_units": (sum(1 for u in units if str(u.get("reaction_outcome") or "formed") == "formed") if has_si else 0),
-            "si_hrms_bound_units": (sum(1 for u in units if str(u.get("reaction_outcome") or "formed") == "formed" and isinstance(u.get("hrms_target"), Mapping) and u.get("hrms_target", {}).get("observed_mz") is not None) if has_si else 0),
+            "si_hrms_eligible_units": reported,
+            "si_hrms_bound_units": matches,
+            "hrms_not_reported_units": statuses[_tri.HRMS_NOT_REPORTED],
+            "hrms_unbound_units": statuses[_tri.HRMS_UNBOUND],
+            "reported_hrms_bind_rate": matches / reported if reported else None,
+            "global_hrms_coverage": sum(it["hrms_status"] == _tri.HRMS_MATCH for it in classified) / len(units) if units else None,
             "via_shortcut_units": len(via_short_units),
             "skipped_steps_remaining": sum(int((u.get("derivation") or {}).get("skipped_steps") or 0) for u in units),
             "triage_lights": lights,
@@ -2234,7 +2241,7 @@ def _compute_summary(meta: Mapping[str, Any], units: Sequence[Mapping[str, Any]]
             "not_applicable_graphs": sum(1 for g in graphs if g.get("topology") == p6_graph.TOPOLOGY_NOT_APPLICABLE),
             "deduplicated_graphs": sum(1 for g in graphs if g.get("deduplicated")),
             "applicable_reaction_edges": sum(len(g.get("unit_uids") or []) for g in graphs if g.get("applicable") and not g.get("deduplicated")),
-            "m4_frozen": True,
+            "m4_frozen": not (meta.get("p6_gate") or {}).get("manual_review_unlocked", False),
             "manual_review_unlocked": bool((meta.get("p6_gate") or {}).get("manual_review_unlocked")),
         })
     return counts
@@ -2294,6 +2301,7 @@ def _save_state_json(conn: sqlite3.Connection, paper: str, meta: dict[str, Any],
              "ready_for_human": ready, "audit_status": audit_status,
              "engine_version": meta.get("engine_version") or "p5",
              "m4_frozen": bool(meta.get("engine_version") == P6_ENGINE and not (meta.get("p6_gate") or {}).get("manual_review_unlocked")),
+             "m4_state": (meta.get("p6_gate") or {}).get("m4_state"),
              "p6_gate": meta.get("p6_gate"),
              "limits": meta.get("limits") or DEFAULT_LIMITS,
              "no_legacy_structure_cache": bool(meta.get("no_legacy_structure_cache")),
@@ -2356,7 +2364,11 @@ def skill_init(paper: str, *, workspace: str | Path | None = None, state_root: s
     """Layer 0: locate PDFs, seed/resume the ledger, build thumbnails/text/SI indexes, plan first tasks."""
     paper = _validate_paper(paper)
     ws = _workspace_root(workspace)
+    if p6c and state_root is None:
+        state_root = paths.state_root(ws)
     state_root_path = _state_root(ws, state_root)
+    if not p6c and state_root_path.is_relative_to(paths.state_root(ws)):
+        raise SkillError("P6C_REQUIRED", "The P6-C ledger requires --p6c")
     pdir, db_path = _paper_paths(paper, ws, state_root_path)
     if pdir.exists() and db_path.exists() and not force:
         conn = _connect(db_path)
@@ -2503,7 +2515,7 @@ def skill_init(paper: str, *, workspace: str | Path | None = None, state_root: s
         meta["families"] = []
         meta["text_prior"] = {"committed": False, "source": None, "abbreviations": {}, "iupac": [], "hrms": [], "warnings": []}
         meta["audit"] = None
-        meta["p6_gate"] = {"status": "not_evaluated", "manual_review_unlocked": False, "m4_frozen": True,
+        meta["p6_gate"] = {"m4_state": "frozen_pending_blind_review", "status": "not_evaluated", "manual_review_unlocked": False, "m4_frozen": True,
                            "evaluated_at": None, "reason": P6_M4_FROZEN_REASON}
         meta["p6_graphs_committed"] = False
         meta["reaction_graphs"] = []
@@ -2556,8 +2568,7 @@ def skill_next(paper: str, *, workspace: str | Path | None = None, state_root: s
     """Return the deterministic next batch of concrete subagent tasks; no VLM calls."""
     paper = _validate_paper(paper)
     ws = _workspace_root(workspace)
-    sroot = _state_root(ws, state_root)
-    pdir, db_path = _paper_paths(paper, ws, sroot)
+    pdir, db_path = _paper_paths(paper, ws, state_root)
     if not db_path.is_file():
         raise SkillError("PAPER_NOT_INITIALIZED", f"no skill state for {paper}; run chemex skill-init --paper {paper} first",
                          {"state_dir": str(pdir)})
@@ -4132,8 +4143,7 @@ def skill_commit(paper: str, payload_path: str | Path, *, workspace: str | Path 
     """Validate and apply one structured child payload; print result + next batch."""
     paper = _validate_paper(paper)
     ws = _workspace_root(workspace)
-    sroot = _state_root(ws, state_root)
-    pdir, db_path = _paper_paths(paper, ws, sroot)
+    pdir, db_path = _paper_paths(paper, ws, state_root)
     if not db_path.is_file():
         raise SkillError("PAPER_NOT_INITIALIZED", f"no skill state for {paper}; run chemex skill-init --paper {paper} first")
     payload, payload_file, sha = _read_payload(payload_path)
@@ -4280,7 +4290,14 @@ def record_p6_gate(gate: Mapping[str, Any], *, workspace: str | Path | None = No
             meta = _load_meta(conn, paper)
             if meta is None or meta.get("engine_version") != P6_ENGINE:
                 raise SkillError("NOT_P6_STATE", f"{pdir} is not a P6 state directory")
-            meta["p6_gate"] = dict(record)
+            if meta.get("p6c_mode") and unlocked:
+                proof = gate.get("blind_review") or {}
+                if (sample_size != 25 or proof.get("random") != 25 or proof.get("highrisk") != 12
+                        or not proof.get("packet_id") or proof.get("precheck_passed") is not True):
+                    raise SkillError("BLIND_REVIEW_REQUIRED", "Use p6c_finalize after the full 25+12 blind review")
+            meta["m4_state"] = "ready_for_review" if unlocked else "frozen_pending_blind_review"
+            meta["p6_gate"] = dict(record, m4_state=meta["m4_state"], blind_review=gate.get("blind_review"))
+            meta.setdefault("p6_policy", {})["m4_frozen"] = not unlocked
             _save_meta(conn, meta)
             conn.commit()
             units = _load_units(conn, paper)
@@ -4431,8 +4448,8 @@ def skill_audit_view(paper: str, *, workspace: str | Path | None = None, state_r
     """Concise incremental audit summary + artifacts for the review workbench."""
     paper = _validate_paper(paper)
     ws = _workspace_root(workspace)
-    sroot = _state_root(ws, state_root)
-    pdir, db_path = _paper_paths(paper, ws, sroot)
+    pdir, db_path = _paper_paths(paper, ws, state_root)
+    sroot = pdir.parent
     if not db_path.is_file():
         raise SkillError("PAPER_NOT_INITIALIZED", f"no skill state for {paper}; run chemex skill-init --paper {paper} first")
     conn = _connect(db_path)

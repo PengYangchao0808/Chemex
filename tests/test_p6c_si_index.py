@@ -65,3 +65,32 @@ def test_ambiguous_same_label_and_intermediate_formula_lookup(tmp_path):
     assert m2["status"] in {"bound", "ambiguous", "unbound"}
     look = si.lookup_by_formula(idx, "C20H42O4Si2Na")
     assert look["unique"] is True
+
+
+def test_exact_mass_versus_label_and_pending_target():
+    record = {"status": "candidate", "record_id": "a", "observed_mz": 47.04914,
+              "adduct": "[M+H]+", "label_candidates": ["2a"]}
+    index = {"records": [record]}
+    unit = {"label": "2a", "product_label": "2a", "product_smiles": "CCO"}
+    assert si.match_unit_hrms(index, unit)["hrms_status"] == si.HRMS_MATCH
+    assert si.match_unit_hrms(index, dict(unit, product_smiles="CC"))["hrms_status"] == si.HRMS_MISMATCH
+    assert si.match_unit_hrms(index, dict(unit, product_smiles=None))["hrms_status"] == si.HRMS_UNBOUND
+    assert si.match_unit_hrms({}, unit)["hrms_status"] == si.HRMS_UNBOUND
+    record["adduct"] = "unsupported"
+    assert si.match_unit_hrms(index, unit)["hrms_status"] == si.HRMS_UNBOUND
+
+
+def test_environment_paths_are_disjoint(tmp_path, monkeypatch):
+    import pytest
+    from chemex import paths, skill_state
+    root = tmp_path / "02_reactions" / "p6c_state"
+    assert paths.state_root(tmp_path) == root / "skills"
+    assert not skill_state._in_prod_tree(root / "skills" / "W123", tmp_path)
+    assert skill_state._in_prod_tree(paths.prod_db(tmp_path), tmp_path)
+    monkeypatch.setenv("CHEMEX_P6C_STATE_DIR", str(tmp_path / "test"))
+    monkeypatch.setenv("CHEMEX_PROD_DB", str(tmp_path / "live.db"))
+    assert paths.state_root(tmp_path) == tmp_path / "test" / "skills"
+    assert paths.prod_db(tmp_path) == tmp_path / "live.db"
+    monkeypatch.setenv("CHEMEX_PROD_DB", str(tmp_path / "test" / "live.db"))
+    with pytest.raises(ValueError):
+        paths.state_root(tmp_path)

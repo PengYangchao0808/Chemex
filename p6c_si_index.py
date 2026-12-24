@@ -218,6 +218,52 @@ def _candidate_score(unit: Mapping[str, Any], rec: Mapping[str, Any]) -> int:
     return score
 
 
+HRMS_MATCH = "HRMS_MATCH"
+HRMS_MISMATCH = "HRMS_MISMATCH"
+HRMS_UNBOUND = "HRMS_UNBOUND"
+HRMS_NOT_REPORTED = "HRMS_NOT_REPORTED"
+
+
+def reporting_status(unit, *, verdict=None, has_target=False):
+    """An empty index, missing label or unsupported ion never proves absence."""
+    target = unit.get("hrms_target") or {}
+    result = unit.get("hrms_result") or {}
+    if not isinstance(result, Mapping):
+        result = {}
+    flags = {str(v).upper() for v in (unit.get("hrms_status"), result.get("status"), verdict)}
+    if (flags & {"MISMATCH", HRMS_MISMATCH, "CONFLICT"} or result.get("formula_match") is False
+            or result.get("mass_match") is False):
+        return HRMS_MISMATCH
+    if flags & {"MATCH", HRMS_MATCH, "MATCHED"} and isinstance(target, Mapping) and (
+        target.get("observed_mz") or target.get("mz")
+    ):
+        return HRMS_MATCH
+    binding = unit.get("si_hrms_match") or {}
+    if has_target or target or verdict == "pending" or (isinstance(binding, Mapping) and (
+        binding.get("status") == "ambiguous" or binding.get("record_id")
+    )):
+        return HRMS_UNBOUND
+    proof = unit.get("hrms_reporting_evidence") or {}
+    if (isinstance(proof, Mapping) and proof.get("status") == HRMS_NOT_REPORTED
+            and proof.get("doc_id") and proof.get("pages") and proof.get("reason")
+            and proof.get("product_label") and proof["product_label"] == unit.get("product_label")):
+        return HRMS_NOT_REPORTED
+    return HRMS_UNBOUND
+
+
+def _binding_status(unit, target):
+    if not unit.get("product_smiles") or not target.get("observed_mz"):
+        return HRMS_UNBOUND
+    from .tool_cli import CliError, _check_hrms_one
+    try:
+        result = _check_hrms_one(unit["product_smiles"], target["observed_mz"],
+                                 target.get("adduct"), target.get("observed_formula"),
+                                 target.get("ppm_tol", 5.0), True)
+    except (CliError, ValueError, TypeError, RuntimeError):
+        return HRMS_UNBOUND
+    return {"MATCH": HRMS_MATCH, "MISMATCH": HRMS_MISMATCH}.get(result.get("status"), HRMS_UNBOUND)
+
+
 def match_unit_hrms(index: Mapping[str, Any], unit: Mapping[str, Any]) -> dict[str, Any]:
     recs = index.get("records") or []
     scored = []
@@ -289,9 +335,9 @@ def match_unit_hrms(index: Mapping[str, Any], unit: Mapping[str, Any]) -> dict[s
         if len(pm_all) == 1:
             top = pm_all; label_source = "product_hrms_exact_match"; all_matched = True
     if len(top) > 1:
-        return {"status": "ambiguous", "target": None, "candidates": top, "reason": "MULTIPLE_HRMS_FOR_LABEL"}
+        return {"status": "ambiguous", "hrms_status": HRMS_UNBOUND, "target": None, "candidates": top, "reason": "MULTIPLE_HRMS_FOR_LABEL"}
     if not top:
-        return {"status": "unbound", "target": None, "candidates": [], "reason": "NO_HRMS_MATCH"}
+        return {"status": "unbound", "hrms_status": reporting_status(unit) if not scored else HRMS_UNBOUND, "target": None, "candidates": [], "reason": "NO_HRMS_MATCH"}
     r = top[0]
     conflicting = bool(r.get("label_candidates")) and not (_unit_label_tokens(unit) & set(r.get("label_candidates") or []))
     target = {"observed_mz": r.get("observed_mz"), "adduct": r.get("adduct"),
@@ -300,7 +346,7 @@ def match_unit_hrms(index: Mapping[str, Any], unit: Mapping[str, Any]) -> dict[s
               "label_source": label_source, "record_id": r.get("record_id"),
               "match_score": 200 if all_matched else best, "adduct_raw": r.get("adduct_raw"),
               "label_conflict": conflicting, "si_label_guess": (r.get("label_candidates") or [None])[0]}
-    return {"status": "bound", "target": target, "record": r, "candidates": top,
+    return {"status": "bound", "hrms_status": _binding_status(unit, target), "target": target, "record": r, "candidates": top,
             "reason": "PRODUCT_HRMS_EXACT_MATCH" if all_matched else "LABEL_MATCH"}
 
 
@@ -325,12 +371,14 @@ def bind_hrms_targets_to_units(meta: Mapping[str, Any], units: Sequence[dict[str
     idx = load_hrms_index(state_dir)
     if idx is None:
         idx = save_hrms_index(meta, state_dir)
-    bound = ambiguous = unbound = 0
+    bound = ambiguous = 0
     for u in units:
         if not force and isinstance(u.get("hrms_target"), Mapping) and u["hrms_target"].get("observed_mz") is not None:
+            u["si_hrms_status"] = _binding_status(u, u["hrms_target"])
             bound += 1
             continue
         res = match_unit_hrms(idx, u)
+        u["si_hrms_status"] = res["hrms_status"]
         if res["status"] == "bound":
             target = dict(res["target"])
             # Do not overwrite when unit already has a different target unless force
@@ -345,9 +393,10 @@ def bind_hrms_targets_to_units(meta: Mapping[str, Any], units: Sequence[dict[str
         elif res["status"] == "ambiguous":
             u["si_hrms_match"] = {"status": "ambiguous", "candidate_count": len(res.get("candidates") or [])}
             ambiguous += 1
-        else:
-            unbound += 1
-    return {"bound": bound, "ambiguous": ambiguous, "unbound": unbound, "index_stats": idx.get("stats")}
+    counts = {k: sum(u["si_hrms_status"] == k for u in units)
+              for k in (HRMS_MATCH, HRMS_MISMATCH, HRMS_UNBOUND, HRMS_NOT_REPORTED)}
+    return {"bound": bound, "ambiguous": ambiguous, "unbound": counts[HRMS_UNBOUND],
+            "hrms_status_counts": counts, "index_stats": idx.get("stats")}
 
 
 __all__ = ["build_hrms_index", "save_hrms_index", "load_hrms_index", "match_unit_hrms",
