@@ -235,7 +235,7 @@ def _norm_edge(raw: Mapping[str, Any], idx: int, node_ids: set[str], graph: Mapp
 
 
 def normalize_graph(raw: Any, paper_id: str, *, default_doc_id: str | None = None, default_page: int | None = None,
-                    default_image_paths: Sequence[str] | None = None, strict_via: bool = False) -> dict[str, Any]:
+                    default_image_paths: Sequence[str] | None = None, strict_via: bool = True) -> dict[str, Any]:
     """Validate and normalise one scheme graph.  Raises GraphValidationError."""
     if not isinstance(raw, Mapping):
         raise GraphValidationError("INVALID_GRAPH", "each reaction graph must be an object")
@@ -296,14 +296,13 @@ def normalize_graph(raw: Any, paper_id: str, *, default_doc_id: str | None = Non
     g["deduplicated"] = bool(g.get("duplicate_of"))
     if g["deduplicated"] and not g["duplicate_of"]:
         raise GraphValidationError("DUPLICATE_GRAPH_TARGET_REQUIRED", f"graph {graph_id!r}: duplicate_of must name the canonical graph")
-    if strict_via:
-        for e in edges:
-            if int(e.get("skipped_steps") or 0) > 0 or e.get("via_node_ids"):
-                raise GraphValidationError(
-                    "VIA_SHORTCUT_FORBIDDEN",
-                    f"graph {graph_id!r} edge {e.get('arrow_id')!r} uses via/skipped_steps; P6-C requires undrawn intermediates as explicit drawn=false nodes and separate step edges",
-                    {"graph_id": graph_id, "arrow_id": e.get("arrow_id"), "via": e.get("via_node_ids"), "skipped_steps": e.get("skipped_steps")},
-                )
+    for e in edges:
+        if int(e.get("skipped_steps") or 0) > 0 or e.get("via_node_ids"):
+            raise GraphValidationError(
+                "VIA_SHORTCUT_FORBIDDEN",
+                f"graph {graph_id!r} edge {e.get('arrow_id')!r} uses via/skipped_steps; P6-C requires undrawn intermediates as explicit drawn=false nodes and separate step edges",
+                {"graph_id": graph_id, "arrow_id": e.get("arrow_id"), "via": e.get("via_node_ids"), "skipped_steps": e.get("skipped_steps")},
+            )
     arrow_ids = [e["arrow_id"] for e in edges]
     if len(set(arrow_ids)) != len(arrow_ids):
         raise GraphValidationError("DUPLICATE_ARROW_ID", f"graph {graph_id!r}: duplicate arrow_id")
@@ -317,7 +316,7 @@ def normalize_graph(raw: Any, paper_id: str, *, default_doc_id: str | None = Non
 
 def normalize_graph_batch(payload: Mapping[str, Any], paper_id: str, *, default_doc_id: str | None = None,
                           default_page: int | None = None, default_image_paths: Sequence[str] | None = None,
-                          strict_via: bool = False) -> list[dict[str, Any]]:
+                          strict_via: bool = True) -> list[dict[str, Any]]:
     graphs = payload.get("graphs") if isinstance(payload, Mapping) else None
     if not isinstance(graphs, list) or not graphs:
         raise GraphValidationError("GRAPHS_REQUIRED", "reaction_graph payload requires a non-empty 'graphs' list")

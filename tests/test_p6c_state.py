@@ -23,11 +23,12 @@ def test_p6c_strict_explicit_step_edges_pass():
     assert [e["arrow_id"] for e in g["edges"]] == ["e1", "e2"]
 
 
-def test_p6c_strict_via_shortcut_raises():
+@pytest.mark.parametrize("strict", [False, True])
+def test_p6c_strict_via_shortcut_raises(strict):
     with pytest.raises(p6_graph.GraphValidationError) as ei:
         p6_graph.normalize_graph(_graph(edges=[
             {"arrow_id": "e1", "step_index": 1, "from": ["a"], "to": ["b"], "via": ["i"],
-             "skipped_steps": 1, "reaction_outcome": "formed"}]), "W1", strict_via=True)
+             "skipped_steps": 1, "reaction_outcome": "formed"}]), "W1", strict_via=strict)
     assert ei.value.code == "VIA_SHORTCUT_FORBIDDEN"
 
 

@@ -55,7 +55,7 @@ def _init_p6(tmp_path: Path):
         "Table 1. Scope of the model reaction.",
     ])
     inspect = {"tables": [], "schemes": [], "si_summary": {"provided": False, "page_count": 1}}
-    out = skill_state.skill_init(PAPER, workspace=ws, state_root=_p6_state_root(ws), p6=True,
+    out = skill_state.skill_init(PAPER, workspace=ws, state_root=_p6_state_root(ws), p6c=True,
                                  no_legacy_structure_cache=True, force=True, inspect_result=inspect)
     assert out["ok"] and out["engine_version"] == "p6" and out["m4_frozen"] is True
     assert out["units"]["units_total"] == 0
@@ -86,14 +86,14 @@ def _graph_payload(ws: Path, task_id: str) -> dict:
                     {"node_id": "nI", "label": "I", "drawn": False, "roles": ["product", "intermediate"]},
                 ],
                 "edges": [
-                    {"arrow_id": "a1", "step_index": 1, "from": ["nR"], "to": ["nA"], "unit_label_hint": "A",
+                    {"reaction_outcome": "formed", "arrow_id": "a1", "step_index": 1, "from": ["nR"], "to": ["nA"], "unit_label_hint": "A",
                      "reagents": ["NaBH4"], "solvent": "MeOH", "temperature": "0 C", "yield_raw": "90%", "yield_percent": 90,
                      "evidence_refs": [{"doc_id": f"{PAPER}-main", "page": 1, "quote": "aldehyde to alcohol"}]},
-                    {"arrow_id": "a2", "step_index": 2, "from": ["nA"], "to": ["nB"], "unit_label_hint": "B",
+                    {"reaction_outcome": "formed", "arrow_id": "a2", "step_index": 2, "from": ["nA"], "to": ["nB"], "unit_label_hint": "B",
                      "reagents": ["Jones"], "solvent": "acetone", "temperature": "rt", "yield_raw": "85%", "yield_percent": 85,
                      "evidence_refs": [{"doc_id": f"{PAPER}-main", "page": 1, "quote": "alcohol to acid"}]},
-                    {"arrow_id": "a3", "step_index": 3, "from": ["nA"], "to": ["nI"], "unit_label_hint": "I",
-                     "provenance_hint": "INFERRED_BRIDGED", "via": ["nI"], "skipped_steps": 1,
+                    {"reaction_outcome": "formed", "arrow_id": "a3", "step_index": 3, "from": ["nA"], "to": ["nI"], "unit_label_hint": "I",
+                     "provenance_hint": "INFERRED_BRIDGED",
                      "reagents": ["Ac2O"], "yield_raw": None,
                      "evidence_refs": [{"doc_id": f"{PAPER}-main", "page": 1, "quote": "one-pot acetylation"}]},
                 ],
@@ -123,6 +123,8 @@ def _structure(ws: Path, task_id: str, label: str, product: str, reactants: list
     d = {
         "kind": "agent2_structure_result", "paper_id": PAPER, "task_id": task_id, "label": label,
         "round_id": 1, "product_smiles": product, "reactant_smiles": reactants, "route_used": "anchor",
+        "reaction_outcome": "formed", "crop_path": str(_png(ws / "_tmp_payloads" / f"{label}_crop.png")),
+        "compare_renderer": "ketcher", "step_verify": {"passed": True, "layers": {"mass": {"passed": True}}},
         "compare_image": str(_png(ws / "_tmp_payloads" / f"{label}_compare.png")),
         "evidence_refs": [{"doc_id": f"{PAPER}-main", "page": 1, "quote": "Scheme 1. A model two-step route from aldehyde to ester."}],
         "visual_review": {"verdict": "MATCH", "issues": [], "notes": "unit test"}, "provenance_tier": "VERIFIED_DRAWN",
@@ -157,16 +159,16 @@ def test_graph_normalization_requires_arrow_units_and_topology_consistency():
     base = {"graph_id": "s2", "topology": "not_applicable", "reason": "conceptual",
             "evidence_refs": [{"doc_id": "d", "page": 1, "quote": "caption"}]}
     with pytest.raises(p6_graph.GraphValidationError) as ei2:
-        p6_graph.normalize_graph({**base, "edges": [{"arrow_id": "a", "from": ["x"], "to": ["y"]}]}, PAPER)
+        p6_graph.normalize_graph({**base, "edges": [{"reaction_outcome": "formed", "arrow_id": "a", "from": ["x"], "to": ["y"]}]}, PAPER)
     assert ei2.value.code == "NOT_APPLICABLE_HAS_EDGES"
     g = p6_graph.normalize_graph({"graph_id": "s3", "topology": "single_step", "nodes": [
         {"node_id": "a", "label": "1", "drawn": True}, {"node_id": "b", "label": "2", "drawn": True}],
-        "edges": [{"arrow_id": "a1", "from": ["a"], "to": ["b"], "yield_raw": "80%"}]}, PAPER)
+        "edges": [{"reaction_outcome": "formed", "arrow_id": "a1", "from": ["a"], "to": ["b"], "yield_raw": "80%"}]}, PAPER)
     assert g["applicable"] and g["edges"][0]["provenance_hint"] == "VERIFIED_DRAWN"
     with pytest.raises(p6_graph.GraphValidationError) as ei3:
         p6_graph.normalize_graph({"graph_id": "s4", "topology": "single_step", "nodes": [
             {"node_id": "a", "label": "1"}, {"node_id": "b", "label": "2"}, {"node_id": "c", "label": "3"}],
-            "edges": [{"arrow_id": "a1", "from": ["a"], "to": ["b"]}, {"arrow_id": "a2", "from": ["b"], "to": ["c"]}]}, PAPER)
+            "edges": [{"reaction_outcome": "formed", "arrow_id": "a1", "from": ["a"], "to": ["b"]}, {"reaction_outcome": "formed", "arrow_id": "a2", "from": ["b"], "to": ["c"]}]}, PAPER)
     assert ei3.value.code == "SINGLE_STEP_MUST_HAVE_ONE_EDGE"
 
 
@@ -315,9 +317,9 @@ def test_p6_edge_alias_scoping_and_duplicate_graph_dedup(tmp_path):
              "nodes": [{"node_id": "nR", "label": "R", "drawn": True}, {"node_id": "nA", "label": "A", "drawn": True},
                        {"node_id": "nB", "label": "B", "drawn": True}],
              "edges": [
-                 {"arrow_id": "a1", "step_index": 1, "from": ["nR"], "to": ["nA"], "old_p5_label": "A",
+                 {"reaction_outcome": "formed", "arrow_id": "a1", "step_index": 1, "from": ["nR"], "to": ["nA"], "old_p5_label": "A",
                   "conditions": {"solvent": "THF"}, "yield_raw": "80%"},
-                 {"arrow_id": "a2", "step_index": 1, "from": ["nR"], "to": ["nB"], "old_p5_label": "B",
+                 {"reaction_outcome": "formed", "arrow_id": "a2", "step_index": 1, "from": ["nR"], "to": ["nB"], "old_p5_label": "B",
                   "conditions": {"solvent": "THF"}, "yield_raw": "70%"}]},
             {"graph_id": "scheme-002", "doc_id": f"{PAPER}-main", "page": 1, "caption": "Scheme 2 general arrow.",
              "topology": "scope_or_divergent", "applicable": True, "duplicate_of": "scheme-001",
@@ -325,8 +327,8 @@ def test_p6_edge_alias_scoping_and_duplicate_graph_dedup(tmp_path):
              "nodes": [{"node_id": "xR", "label": "R", "drawn": False}, {"node_id": "xA", "label": "A", "drawn": False},
                        {"node_id": "xB", "label": "B", "drawn": False}],
              "edges": [
-                 {"arrow_id": "g1", "step_index": 1, "from": ["xR"], "to": ["xA"]},
-                 {"arrow_id": "g2", "step_index": 1, "from": ["xR"], "to": ["xB"]}]},
+                 {"reaction_outcome": "formed", "arrow_id": "g1", "step_index": 1, "from": ["xR"], "to": ["xA"]},
+                 {"reaction_outcome": "formed", "arrow_id": "g2", "step_index": 1, "from": ["xR"], "to": ["xB"]}]},
         ],
     }
     res = _commit(ws, payload)
@@ -369,8 +371,10 @@ def test_p6_record_gate_only_unlocks_with_all_checks_and_blind_sample(tmp_path):
     res = skill_state.record_p6_gate(gate, workspace=ws)
     assert res["manual_review_unlocked"] is False
     assert skill_state.skill_next(PAPER, workspace=ws, state_root=_p6_state_root(ws))["phase"] == "frozen_m4"
-    # all four checks + n>=20 -> unlock; human_confirmed still false
     gate["sample_size"] = 20
+    with pytest.raises(skill_state.SkillError, match="25"):
+        skill_state.record_p6_gate(gate, workspace=ws)
+    gate.update(sample_size=25, blind_review={"random":25,"highrisk":12,"precheck_passed":True,"packet_id":"fixture"})
     res = skill_state.record_p6_gate(gate, workspace=ws)
     assert res["manual_review_unlocked"] is True
     after = skill_state.skill_next(PAPER, workspace=ws, state_root=_p6_state_root(ws))

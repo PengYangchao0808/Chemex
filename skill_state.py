@@ -174,7 +174,7 @@ def _state_root(workspace: Path, state_root: str | Path | None = None) -> Path:
         root = Path(state_root).resolve()
     else:
         env = os.environ.get("CHEMEX_SKILL_STATE_ROOT")
-        root = Path(env).resolve() if env else workspace / "_scratch" / "chemex_v2_p5" / "skills"
+        root = Path(env).resolve() if env else paths.state_root(workspace)
     if _in_prod_tree(root, workspace):
         raise SkillError("PRODUCTION_DIR_FORBIDDEN", "skill state must not live under the production 02_reactions tree",
                          {"state_root": str(root)})
@@ -703,7 +703,7 @@ def _render_crop_png(pdf_path: str | Path, page_no: int, bbox: Sequence[float], 
     return str(out.resolve())
 
 
-def _extract_documents(paper: str, workspace: Path, p4_dir: Path, p4_docs: Sequence[Mapping[str, Any]] | None) -> list[dict[str, Any]]:
+def _extract_documents(paper: str, workspace: Path) -> list[dict[str, Any]]:
     prod_docs: list[tuple[str, str, Path]] = []
     prod_db = paths.prod_db(workspace)
     if prod_db.is_file():
@@ -766,27 +766,7 @@ def _extract_documents(paper: str, workspace: Path, p4_dir: Path, p4_docs: Seque
         docs.append(entry)
         return entry
 
-    p4_list = list(p4_docs or [])
-    p4_si = [d for d in p4_list if str(d.get("doc_type") or "").casefold() == "si"]
-    for d in p4_list:
-        did = str(d.get("doc_id") or f"{paper}-{'si' if str(d.get('doc_type')).casefold() == 'si' else 'main'}")
-        dtype = "si" if str(d.get("doc_type") or "").casefold() == "si" or did.casefold().endswith("-si") else "main"
-        sp = d.get("source_pdf") or d.get("pdf_path")
-        path: Path | None = Path(sp) if sp and Path(sp).is_file() else None
-        if path is None:
-            if dtype == "main":
-                path = arch_main or (prod_docs[0][2] if prod_docs else None)
-            else:
-                idx = p4_si.index(d)
-                si_prod = [x for x in prod_docs if x[1] == "si"]
-                if idx < len(arch_si):
-                    path = arch_si[idx]
-                elif idx < len(si_prod):
-                    path = si_prod[idx][2]
-                elif arch_si:
-                    path = arch_si[min(idx, len(arch_si) - 1)]
-        if path is not None:
-            add(did, dtype, path, page_count=d.get("page_count"), source="p4_ledger")
+
     for did, dtype, sp in prod_docs:
         add(did, dtype, sp, source="production_documents")
     if arch_main is not None:
@@ -797,35 +777,15 @@ def _extract_documents(paper: str, workspace: Path, p4_dir: Path, p4_docs: Seque
     return docs
 
 
-def _find_p4_dir(paper: str, workspace: Path) -> Path:
-    return workspace / "_scratch" / "chemex_v2_p4_vlm" / "out" / paper
-
-
-def _p4_seed_source(paper: str, workspace: Path) -> tuple[Path, str | None, dict[str, Any] | None]:
-    p4_dir = _find_p4_dir(paper, workspace)
-    for fname, kind in (("ledger_final.json", "p4_ledger_final"), ("final_summary.json", "p4_final_summary")):
-        f = p4_dir / fname
-        if f.is_file():
-            try:
-                data = json.loads(f.read_text(encoding="utf-8-sig"))
-            except Exception:
-                continue
-            if isinstance(data, dict):
-                return p4_dir, kind, data
-    return p4_dir, None, None
-
-
-def _prepare_assets(paper: str, state_dir: Path, docs: list[dict[str, Any]], p4_dir: Path) -> dict[str, Any]:
+def _prepare_assets(paper: str, state_dir: Path, docs: list[dict[str, Any]]) -> dict[str, Any]:
     """Render 90-DPI main-page thumbnails, export per-page text, build SI number index."""
     warnings: list[str] = []
-    p4_pages = p4_dir / "agent1_pages"
-    p4_texts = p4_dir / "texts"
+
+
     texts_dir = state_dir / "texts"
     texts_dir.mkdir(parents=True, exist_ok=True)
-    p4_text_by_key: dict[str, str] = {}
-    if p4_texts.is_dir():
-        for f in p4_texts.glob("*.txt"):
-            p4_text_by_key[f.stem] = f.name
+
+
     agent1_pages: list[str] = []
     text_index: list[dict[str, Any]] = []
     si_docs: list[dict[str, Any]] = []
@@ -846,10 +806,8 @@ def _prepare_assets(paper: str, state_dir: Path, docs: list[dict[str, Any]], p4_
             img_path: str | None = None
             if target.is_file() and target.stat().st_size > 0:
                 img_path = str(target.resolve())
-            elif dtype == "main" and (p4_pages / f"{stem}.png").is_file():
-                target.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(p4_pages / f"{stem}.png", target)
-                img_path = str(target.resolve())
+
+
             elif pdf and dtype == "main":
                 img_path = _render_page_png(pdf, pno, target, zoom=PAGE_DPI_ZOOM)
             if img_path:
@@ -867,16 +825,8 @@ def _prepare_assets(paper: str, state_dir: Path, docs: list[dict[str, Any]], p4_
                         d.close()
                 except Exception:
                     txt = ""
-            p4_name = p4_text_by_key.get(stem)
-            if p4_name:
-                try:
-                    p4_txt = (p4_texts / p4_name).read_text(encoding="utf-8", errors="replace")
-                except OSError:
-                    p4_txt = ""
-                if p4_txt.strip():
-                    p4n = _norm_quote(p4_txt)
-                    if p4n and p4n not in _norm_quote(txt):
-                        txt = (txt.rstrip() + "\n\n[p4]\n" + p4_txt) if txt.strip() else p4_txt
+
+
             text_path = texts_dir / f"{stem}.txt"
             if txt or not text_path.exists():
                 text_path.write_text(txt, encoding="utf-8", newline="\n")
@@ -937,65 +887,6 @@ def _ensure_page_image(meta: dict[str, Any], state_dir: Path, doc_id: str | None
 # ---------------------------------------------------------------------------
 # Seeding
 # ---------------------------------------------------------------------------
-def _desc_from_p4_hypotheses(u: Mapping[str, Any]) -> tuple[dict[str, Any] | None, str]:
-    for h in u.get("hypotheses") or []:
-        if isinstance(h, Mapping) and h.get("smiles") and str(h.get("role") or "product") == "product":
-            return dict(h), "p4"
-    return None, ""
-
-
-def _p4_crop_path(workspace: Path, paper: str, p4_dir: Path, label: str) -> str | None:
-    cands: list[Path] = []
-    crops_dir = p4_dir / "crops"
-    if crops_dir.is_dir():
-        cands.extend(sorted(crops_dir.glob(f"{paper}_{label}_recrop*.png"), reverse=True))
-    cands.append(p4_dir / "agent2_crops" / f"{label}.png")
-    p3 = workspace / "_scratch" / "chemex_v2_p3_slim" / "e2e" / paper
-    cands.append(p3 / "crops" / f"cell_{label.casefold().replace('-', '_')}.png")
-    cands.append(p3 / "crops" / f"{label}.png")
-    for c in cands:
-        try:
-            if c.is_file() and not _in_prod_tree(c, workspace):
-                return str(c.resolve())
-        except OSError:
-            continue
-    return None
-
-
-def _p4_compare_image(workspace: Path, paper: str, p4_dir: Path, label: str, u: Mapping[str, Any]) -> str | None:
-    ctx = u.get("context") or {}
-    cands: list[str] = []
-    if ctx.get("compare_image"):
-        cands.append(str(ctx["compare_image"]))
-    for h in u.get("hypotheses") or []:
-        if isinstance(h, Mapping):
-            d = h.get("detail") or {}
-            if isinstance(d, Mapping) and d.get("compare_image"):
-                cands.append(str(d["compare_image"]))
-    cdir = p4_dir / "compare"
-    if cdir.is_dir():
-        cands.extend(str(x) for x in sorted(cdir.glob(f"{paper}_{label}_a*_ketcher.png"), reverse=True))
-        cands.extend(str(x) for x in sorted(cdir.glob(f"{paper}_{label}*ketcher*.png"), reverse=True))
-    for c in cands:
-        try:
-            if c and Path(c).is_file() and not _in_prod_tree(Path(c), workspace):
-                return str(Path(c).resolve())
-        except OSError:
-            continue
-    return None
-
-
-def _p3_unit(workspace: Path, paper: str, label: str) -> dict[str, Any] | None:
-    for name in (f"{paper}-{label}.json", f"{paper}-{label.upper()}.json"):
-        f = workspace / "_scratch" / "chemex_v2_p3_slim" / "e2e" / paper / "units" / name
-        if f.is_file():
-            try:
-                d = json.loads(f.read_text(encoding="utf-8-sig"))
-                if isinstance(d, dict):
-                    return d
-            except Exception:
-                return None
-    return None
 
 
 def _normalise_reactants(raw: Any) -> list[str]:
@@ -1065,279 +956,6 @@ def _apply_structure_refresh(unit: dict[str, Any], *, reason: str = "LEGACY_STRU
         "review_packet": None, "pending_action": None, "refresh_required": True,
     })
     return True
-
-
-def _seed_from_ledger(paper: str, data: Mapping[str, Any], *, workspace: Path, p4_dir: Path, docs: list[dict[str, Any]],
-                      meta: dict[str, Any], refresh: bool) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[str]]:
-    warnings: list[str] = []
-    families: list[dict[str, Any]] = []
-    fam_by_uid: dict[str, dict[str, Any]] = {}
-    for f in data.get("families") or []:
-        if not isinstance(f, Mapping):
-            continue
-        fid = str(f.get("family_uid") or f.get("family_id") or _family_id(paper, str(f.get("anchor") or "")))
-        fam = {"family_id": fid, "kind": str(f.get("kind") or "family"), "anchor": f.get("anchor"),
-               "caption": str(f.get("caption") or ""), "doc_id": f.get("doc_id"), "page": f.get("page"),
-               "bbox_pdf_points": f.get("bbox_pdf_points"), "expected_units": f.get("expected_units"),
-               "count_confidence": f.get("count_confidence") or "unknown",
-               "label_ranges": list(f.get("label_ranges") or []), "read_status": "seeded",
-               "source": "p4_ledger_final"}
-        families.append(fam)
-        fam_by_uid[fid] = fam
-    loop_units: dict[str, dict[str, Any]] = {}
-    sloop = (data.get("metadata") or {}).get("structure_loop") or {}
-    for item in sloop.get("units") or []:
-        if isinstance(item, Mapping) and item.get("label"):
-            loop_units[str(item["label"])] = dict(item)
-    prior = (data.get("metadata") or {}).get("agent3_prior") if isinstance(data.get("metadata"), Mapping) else None
-    prior_hrms = {str(h.get("label")): h for h in (prior or {}).get("hrms", []) if isinstance(h, Mapping) and h.get("label")} if isinstance(prior, Mapping) else {}
-    units: list[dict[str, Any]] = []
-    for i, u in enumerate(data.get("units") or []):
-        if not isinstance(u, Mapping):
-            continue
-        ctx = u.get("context") or {}
-        p4_labels = [str(x) for x in (u.get("labels") or []) if str(x).strip()]
-        label = str(ctx.get("product_label") or ctx.get("entity_label") or (p4_labels[0] if p4_labels else "") or f"unit-{i + 1:02d}")
-        fid = str(u.get("family_uid") or u.get("family_id") or "")
-        fam = fam_by_uid.get(fid) or {}
-        doc_id = str(ctx.get("doc_id") or fam.get("doc_id") or "")
-        page = ctx.get("page") if ctx.get("page") is not None else fam.get("page")
-        unit = _new_unit(unit_uid=_unit_uid(paper, fid, label),
-                         label=label, labels=p4_labels or [label], family_id=fid or None, doc_id=doc_id or None, page=page,
-                         kind=str(ctx.get("family_kind") or fam.get("kind") or "unit"))
-        unit["provenance"] = {"paper_id": paper, "source": "p4_ledger_final", "p4_status": u.get("status"),
-                              "p4_out": str(p4_dir)}
-        hyp, _ = _desc_from_p4_hypotheses(u)
-        ps_slot = (u.get("slots") or {}).get("product_structure") or {}
-        prod_raw = None
-        if isinstance(ps_slot.get("value"), list) and ps_slot["value"]:
-            prod_raw = str(ps_slot["value"][0])
-        if not prod_raw and hyp:
-            prod_raw = str(hyp.get("smiles") or "")
-        if prod_raw:
-            try:
-                ver = _verify_chem(prod_raw)
-                if ver.get("valid") and not ver.get("has_dummy") and ver.get("canonical_smiles"):
-                    unit["product_smiles"] = str(ver["canonical_smiles"])
-                    unit["formula"] = ver.get("formula")
-                    unit["exact_mass"] = ver.get("exact_mass")
-                else:
-                    warnings.append(f"SEED_INVALID_STRUCTURE:{label}")
-            except SkillError as exc:
-                warnings.append(f"SEED_VERIFY_FAILED:{label}:{exc.code}")
-        reactants = _normalise_reactants(u.get("reactant_smiles") or ctx.get("reactant_smiles"))
-        if not reactants:
-            p3u = _p3_unit(workspace, paper, label)
-            if p3u is not None:
-                reactants = _normalise_reactants(p3u.get("reactant_smiles") or (p3u.get("mapping") or {}).get("reactant_smiles"))
-        unit["reactant_smiles"] = reactants
-        unit["reactant_source"] = "p3_unit" if reactants else None
-        hs = (u.get("slots") or {}).get("hrms") or {}
-        hv = hs.get("value") if isinstance(hs.get("value"), Mapping) else {}
-        hrms_target = dict(u.get("hrms_target") or {})
-        if not hrms_target and label in prior_hrms:
-            ph = prior_hrms[label]
-            hrms_target = {"observed_mz": ph.get("observed_mz"), "adduct": ph.get("adduct"),
-                           "observed_formula": ph.get("observed_formula"), "ppm_tol": ph.get("ppm_tol", 5.0),
-                           "doc_id": ph.get("doc_id"), "page": ph.get("page"), "quote": ph.get("quote")}
-        if hrms_target.get("observed_mz") is not None:
-            hrms_target.setdefault("ppm_tol", 5.0)
-            unit["hrms_target"] = hrms_target
-        hrms_status = hv.get("status") or ("MATCH" if hs.get("state") == "verified" else "MISMATCH" if hs.get("state") == "conflict" else None)
-        if hrms_status:
-            unit["hrms_status"] = str(hrms_status)
-            unit["hrms_result"] = dict(hv) if hv else {"status": str(hrms_status)}
-            unit["hrms_state"] = "verified" if str(hrms_status).upper() == "MATCH" else "conflict"
-        lu = loop_units.get(label) or {}
-        verdict = str(lu.get("review_verdict") or "").upper()
-        s_hyp_detail = (hyp or {}).get("detail") or {}
-        if not verdict and isinstance(s_hyp_detail.get("visual_review"), Mapping):
-            verdict = str(s_hyp_detail["visual_review"].get("verdict") or "").upper()
-        if verdict:
-            unit["visual_review"] = {"verdict": verdict, "source": "p4_structure_loop", "attempt": lu.get("attempt", 1)}
-            unit["visual_state"] = "verified" if verdict in PASS_VERDICTS else "conflict"
-        elif u.get("status") in {"converged", "needs_review"}:
-            unit["visual_state"] = "seeded"
-        unit["structure_source"] = ctx.get("structure_source") or (s_hyp_detail.get("structure_source") if isinstance(s_hyp_detail, Mapping) else None) or (
-            ("p4_agent2_" + str(lu.get("route_used"))) if lu.get("route_used") else None)
-        unit["route_used"] = str(lu.get("route_used")) if lu.get("route_used") else None
-        _src = str(unit.get("structure_source") or "")
-        if unit["product_smiles"]:
-            unit["provenance"]["structure_provenance"] = ("p3_cache" if ("cache" in _src.casefold() or ctx.get("p3_mapping") or ctx.get("p4_seed"))
-                                                          else ("p4_vlm_loop" if "p4_agent2" in str((hyp or {}).get("origin") or "") else "seeded_ledger"))
-        unit["compare_image"] = _p4_compare_image(workspace, paper, p4_dir, label, u)
-        unit["crop_path"] = _p4_crop_path(workspace, paper, p4_dir, label)
-        unit["evidence"] = _normalise_evidence(u.get("evidence"))
-        cond = ((u.get("slots") or {}).get("conditions") or {}).get("value")
-        if isinstance(cond, Mapping):
-            unit["conditions"] = dict(cond)
-        yslot = (u.get("slots") or {}).get("yield") or {}
-        yval = yslot.get("value")
-        if isinstance(yval, Mapping):
-            unit["yield_raw"] = yval.get("raw") if yval.get("raw") is not None else (str(yval.get("value")) + "%" if yval.get("value") is not None else None)
-            try:
-                unit["yield_percent"] = float(yval.get("value")) if yval.get("value") is not None else None
-            except (TypeError, ValueError):
-                unit["yield_percent"] = None
-        elif yval is not None:
-            unit["yield_raw"] = str(yval)
-        unit["row_text"] = ctx.get("row_text")
-        unit["iupac_names"] = [str(x) for x in (ctx.get("iupac_names") or []) if str(x).strip()]
-        if isinstance(u.get("abbreviations"), Mapping):
-            unit["abbreviations"] = {str(k): str(v) for k, v in u["abbreviations"].items()}
-        unit["repair_count"] = min(int(u.get("repair_count") or 0), MAX_REPAIR)
-        unit["round_id"] = max(1, min(int(u.get("round_id") or 1), MAX_MACRO_ROUNDS))
-        p4_status = str(u.get("status") or "").casefold()
-        if unit["product_smiles"]:
-            _ps_state = str(ps_slot.get("state") or "").casefold()
-            unit["structure_state"] = (_ps_state if _ps_state in {"verified", "conflict", "tentative", "missing"}
-                                        else ("verified" if p4_status == "converged" else ("conflict" if p4_status == "needs_review" else "tentative")))
-        if p4_status == "converged":
-            unit["status"] = "converged"; unit["stop_reason"] = "no_action"
-        elif p4_status == "needs_review":
-            unit["status"] = "needs_review"; unit["stop_reason"] = str(u.get("stop_reason") or "needs_review")
-        else:
-            unit["status"] = "pending" if not unit["product_smiles"] else "awaiting_visual_review"
-        if unit["status"] == "needs_review":
-            rp = u.get("review_packet")
-            if isinstance(rp, Mapping) and rp:
-                pk = dict(rp)
-                pk.setdefault("schema", "chemex.p5-review-packet.v1")
-                pk.setdefault("paper_id", paper)
-                pk.setdefault("label", label)
-                pk.setdefault("unit_uid", unit["unit_uid"])
-                pk.setdefault("candidate_smiles", unit["product_smiles"])
-                pk.setdefault("hrms_status", unit["hrms_status"])
-                pk.setdefault("hrms_result", dict(unit["hrms_result"] or {}))
-                pk.setdefault("hrms_target", dict(unit["hrms_target"] or {}))
-                pk.setdefault("reason", unit["stop_reason"])
-                unit["review_packet"] = pk
-            else:
-                unit["review_packet"] = _review_packet({**unit, "paper_id": paper}, unit["stop_reason"] or "needs_review")
-        if refresh:
-            _apply_structure_refresh(unit)
-        units.append(unit)
-    return units, families, warnings
-
-
-def _p2_unit_map(workspace: Path, paper: str) -> dict[str, dict[str, Any]]:
-    f = workspace / "_scratch" / "chemex_v2_agent_eval" / "p1_5_p2_verify" / "round2" / "ledgers" / f"{paper}.json"
-    if not f.is_file():
-        return {}
-    try:
-        d = json.loads(f.read_text(encoding="utf-8-sig"))
-    except Exception:
-        return {}
-    led = d.get("ledger") if isinstance(d, dict) else None
-    out: dict[str, dict[str, Any]] = {}
-    for u in (led or {}).get("units") or []:
-        if isinstance(u, Mapping):
-            for lab in u.get("labels") or []:
-                out[str(lab)] = dict(u)
-    return out
-
-
-def _seed_from_summary(paper: str, data: Mapping[str, Any], *, workspace: Path, p4_dir: Path, docs: list[dict[str, Any]],
-                       meta: dict[str, Any], refresh: bool) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[str]]:
-    warnings: list[str] = []
-    prior = data.get("agent3_prior") if isinstance(data.get("agent3_prior"), Mapping) else {}
-    prior_hrms = {str(h.get("label")): h for h in (prior.get("hrms") or []) if isinstance(h, Mapping) and h.get("label")}
-    prior_iupac: dict[str, list[dict[str, Any]]] = {}
-    for it in prior.get("iupac") or []:
-        if isinstance(it, Mapping) and it.get("label"):
-            prior_iupac.setdefault(str(it["label"]), []).append(dict(it))
-    p2_map = _p2_unit_map(workspace, paper)
-    base = data.get("base") if isinstance(data.get("base"), Mapping) else {}
-    units: list[dict[str, Any]] = []
-    for i, u in enumerate(base.get("units") or []):
-        if not isinstance(u, Mapping):
-            continue
-        labels = [str(x) for x in (u.get("labels") or []) if str(x).strip()]
-        label = str(u.get("label") or (labels[0] if labels else "") or f"unit-{i + 1:02d}")
-        p2 = p2_map.get(label) or {}
-        p2slots = p2.get("slots") or {}
-        p2ctx = p2.get("context") or {}
-        unit = _new_unit(unit_uid=_unit_uid(paper, None, label), label=label, labels=labels or [label],
-                         family_id=None, doc_id=str(p2ctx.get("doc_id") or ""), page=p2ctx.get("page"),
-                         kind="focused_unit", status="pending")
-        unit["provenance"] = {"paper_id": paper, "source": "p4_final_summary", "p4_out": str(p4_dir),
-                              "p4_status": u.get("status"), "p2_ledger": bool(p2)}
-        prod_raw = u.get("product_smiles") or ((p2slots.get("product_structure") or {}).get("value") or [None])[0]
-        if prod_raw:
-            try:
-                ver = _verify_chem(str(prod_raw))
-                if ver.get("valid") and not ver.get("has_dummy") and ver.get("canonical_smiles"):
-                    unit["product_smiles"] = str(ver["canonical_smiles"])
-                    unit["formula"] = ver.get("formula"); unit["exact_mass"] = ver.get("exact_mass")
-                else:
-                    warnings.append(f"SEED_INVALID_STRUCTURE:{label}")
-            except SkillError as exc:
-                warnings.append(f"SEED_VERIFY_FAILED:{label}:{exc.code}")
-        reactants = _normalise_reactants((p2slots.get("reactant_structure") or {}).get("value")) or _normalise_reactants(p2.get("reactant_smiles"))
-        unit["reactant_smiles"] = reactants
-        unit["reactant_source"] = "p2_ledger_reactant_structure" if reactants else None
-        ph = prior_hrms.get(label) or {}
-        if ph.get("observed_mz") is not None:
-            unit["hrms_target"] = {"observed_mz": ph.get("observed_mz"), "adduct": ph.get("adduct") or "[M+H]+",
-                                   "observed_formula": ph.get("observed_formula"), "ppm_tol": ph.get("ppm_tol", 5.0),
-                                   "doc_id": ph.get("doc_id"), "page": ph.get("page"), "quote": ph.get("quote")}
-        unit["hrms_status"] = u.get("hrms_status")
-        hv = dict(u.get("hrms_value") or {})
-        gate = u.get("deterministic_hrms_gate")
-        if isinstance(gate, Mapping):
-            hv["deterministic_gate"] = dict(gate)
-            for _k in ("calc_formula", "candidate_ion_formula", "delta_ppm", "delta_da", "mass_match", "formula_match",
-                       "formula_relation", "calc_mz", "calc_mz_uncorrected", "electron_correction", "ppm_tol"):
-                if gate.get(_k) is not None:
-                    hv[_k] = gate.get(_k)
-            if hv.get("candidate_ion_formula") is None and gate.get("calc_formula"):
-                hv["candidate_ion_formula"] = gate.get("calc_formula")
-        unit["hrms_result"] = hv
-        if str(u.get("hrms_status") or "").upper() == "MATCH":
-            unit["hrms_state"] = "verified"
-        elif str(u.get("hrms_status") or "").upper() == "MISMATCH":
-            unit["hrms_state"] = "conflict"
-        if u.get("product_structure_state") == "verified" or unit["product_smiles"]:
-            unit["structure_state"] = "verified"
-        unit["visual_state"] = "seeded"
-        unit["structure_source"] = "p2_cached_structure+verify-chem"
-        if unit["product_smiles"]:
-            unit["provenance"]["structure_provenance"] = "p2_cached_structure"
-        unit["compare_image"] = _resolve_asset(u.get("compare_image"), workspace, None)
-        unit["crop_path"] = _p4_crop_path(workspace, paper, p4_dir, label)
-        cond = (p2slots.get("conditions") or {}).get("value")
-        if isinstance(cond, Mapping):
-            unit["conditions"] = dict(cond)
-        yv = (p2slots.get("yield") or {}).get("value")
-        if isinstance(yv, Mapping):
-            unit["yield_raw"] = yv.get("raw"); unit["yield_percent"] = yv.get("value")
-        unit["evidence"] = _normalise_evidence(p2.get("evidence"))
-        for it in prior_iupac.get(label, []):
-            if it.get("name") and it["name"] not in unit["iupac_names"]:
-                unit["iupac_names"].append(str(it["name"]))
-        unit["repair_count"] = min(int(u.get("repair_count") or 0), MAX_REPAIR)
-        unit["round_id"] = max(1, min(int(u.get("round_id") or 1), MAX_MACRO_ROUNDS))
-        status = str(u.get("status") or "").casefold()
-        if status == "converged":
-            unit["status"] = "converged"; unit["stop_reason"] = "no_action"
-        elif status == "needs_review":
-            unit["status"] = "needs_review"; unit["stop_reason"] = str(u.get("stop_reason") or "needs_review")
-            rp = u.get("review_packet") or p2.get("review_packet")
-            if isinstance(rp, Mapping) and rp:
-                pk = dict(rp); pk.setdefault("schema", "chemex.p5-review-packet.v1"); pk.setdefault("paper_id", paper)
-                pk.setdefault("label", label); pk.setdefault("unit_uid", unit["unit_uid"])
-                pk.setdefault("candidate_smiles", unit["product_smiles"])
-                pk.setdefault("hrms_status", unit["hrms_status"]); pk.setdefault("hrms_result", dict(unit["hrms_result"]))
-                pk.setdefault("hrms_target", dict(unit["hrms_target"])); pk.setdefault("reason", unit["stop_reason"])
-                unit["review_packet"] = pk
-            else:
-                unit["review_packet"] = _review_packet({**unit, "paper_id": paper}, unit["stop_reason"] or "needs_review")
-        else:
-            unit["status"] = "pending"
-        if refresh:
-            _apply_structure_refresh(unit)
-        units.append(unit)
-    return units, [], warnings
 
 
 def _table_caption_is_waste(caption: str) -> bool:
@@ -1423,52 +1041,6 @@ def _seed_from_inspect(paper: str, inspect: Mapping[str, Any] | None, *, workspa
     return units, families, warnings, extra
 
 
-def _seed_text_prior(prior: Mapping[str, Any] | None, *, source: str, meta: dict[str, Any], units: list[dict[str, Any]]) -> None:
-    """Store a seeded P4 Agent-3 prior (already applied to unit targets); mark text prior done."""
-    if not isinstance(prior, Mapping):
-        return
-    abbrevs: dict[str, str] = {}
-    raw_abbr = prior.get("abbreviations") or {}
-    if isinstance(raw_abbr, Mapping):
-        for k, v in raw_abbr.items():
-            if isinstance(v, str):
-                abbrevs[str(k)] = v
-            elif isinstance(v, Mapping):
-                exp = str(v.get("expansion") or v.get("value") or "").strip()
-                if exp:
-                    abbrevs[str(k)] = exp
-    iupac = [dict(x) for x in (prior.get("iupac") or []) if isinstance(x, Mapping)]
-    hrms = [dict(x) for x in (prior.get("hrms") or []) if isinstance(x, Mapping)]
-    meta["text_prior"] = {"committed": True, "source": source, "committed_at": None, "legacy_seed": True,
-                          "abbreviations": abbrevs, "iupac": iupac, "hrms": hrms, "warnings": []}
-    meta["abbreviations"] = dict(abbrevs)
-    for k, v in abbrevs.items():
-        for u in units:
-            u["abbreviations"].setdefault(k, v)
-    for it in iupac:
-        lab = str(it.get("label") or "")
-        if lab and it.get("name"):
-            names = meta.setdefault("iupac_by_label", {}).setdefault(lab, [])
-            if it["name"] not in names:
-                names.append(str(it["name"]))
-            for u in units:
-                if lab in (u.get("aliases") or []) and it["name"] not in u["iupac_names"]:
-                    u["iupac_names"].append(str(it["name"]))
-    for it in hrms:
-        lab = str(it.get("label") or "")
-        if lab and it.get("observed_mz") is not None:
-            target = {"observed_mz": it.get("observed_mz"), "adduct": it.get("adduct") or it.get("ion") or "[M+H]+",
-                      "observed_formula": it.get("observed_formula"), "ppm_tol": it.get("ppm_tol", 5.0),
-                      "doc_id": it.get("doc_id"), "page": it.get("page"), "quote": it.get("quote")}
-            meta.setdefault("hrms_targets", {})[lab] = target
-            for u in units:
-                if lab in (u.get("aliases") or []) and not u.get("hrms_target"):
-                    u["hrms_target"] = dict(target)
-
-
-# ---------------------------------------------------------------------------
-# Task prompts / planning
-# ---------------------------------------------------------------------------
 def _payload_template(kind: str, paper: str, task_id: str, label: str | None = None, round_id: int = 1,
                       table_id: str | None = None) -> dict[str, Any]:
     base: dict[str, Any] = {"kind": kind, "paper_id": paper, "task_id": task_id}
@@ -1540,32 +1112,6 @@ def _prompt_table_read(paper: str, fam: Mapping[str, Any], task_id: str, payload
         "never guess chemical structures or SMILES. Each row needs evidence_refs with doc_id, positive page, quote (row transcription) "
         "and bbox in PDF points when available. Include molecule-cell bbox_pdf_points when a single product molecule is clearly boxed "
         "(optional; use crop_path only if the main agent rendered a crop).\n"
-        "Required JSON schema:\n" + json.dumps(template, ensure_ascii=False, indent=1) + "\n"
-        + _commit_tail(paper, payload_path)
-    )
-
-
-def _prompt_structure(paper: str, unit: Mapping[str, Any], images: Sequence[str], task_id: str, payload_path: str,
-                      template: Mapping[str, Any], round_id: int) -> str:
-    imgs = "\n".join(f"- {p}" for p in images) or "- (no image available; use the page text / names from the text prior)"
-    names = unit.get("iupac_names") or []
-    return (
-        f"You are {SUBAGENTS['agent2_structure_plan']}, a DSH native MULTIMODAL subagent for paper {paper}, "
-        f"label {unit.get('label')!r} (aliases {list(unit.get('aliases') or [])}), round_id={round_id}, page {unit.get('page')}.\n"
-        "Images:\n" + imgs + "\n"
-        f"Known systematic names: {names or 'none'}.\n"
-        "Allowed deterministic routes (never hand-write or hand-edit SMILES):\n"
-        "  a) OPSIN: chemex.tool_cli opsin --batch / --name, then verify-chem;\n"
-        "  b) OCSR: ask the main agent / run chemex.tool_cli ocsr --batch on a clean single-molecule crop;\n"
-        "  c) template graft with explicit abbrev (NAME=*FRAGMENT) only for simple readable fragments; always pass through verify-chem.\n"
-        "Use the canonical_smiles returned by 'python -m chemex.tool_cli verify-chem' as product_smiles (has_dummy must be false). "
-        "reactant_smiles is REQUIRED: list every reactant in the reaction (shared reactants + per-row substrate) as tool-verified canonical SMILES. "
-        "If a reactant cannot be determined, do not invent one: set suggested_action='RECROP' or explain in notes and leave reactant_smiles empty "
-        "(the commit will be rejected until reactants are grounded).\n"
-        "Visual gate: render a Ketcher side-by-side compare image with the crop via "
-        "'python -m chemex.tool_cli render-mol --batch ...' (compare_crop = original crop, renderer=ketcher) and set compare_image to that PNG path. "
-        "Evidence: evidence_refs with doc_id, positive page, quote (verbatim text/caption substring, or 'figure crop: <description>') and bbox. "
-        "If the crop is incomplete or mis-anchored, set suggested_action='RECROP' with recrop_bbox_pdf_points instead of guessing.\n"
         "Required JSON schema:\n" + json.dumps(template, ensure_ascii=False, indent=1) + "\n"
         + _commit_tail(paper, payload_path)
     )
@@ -1877,61 +1423,24 @@ def _finalize_unit(unit: dict[str, Any], meta: dict[str, Any]) -> None:
         return
     if unit.get("structure_state") != "verified" or not unit.get("product_smiles"):
         return
-    if meta.get("engine_version") == P6_ENGINE:
-        tier = unit.get("provenance_tier")
-        if tier == p6_graph.TIER_SINGLE:
-            return  # yellow, terminal needs_review with review_packet already set
-        if tier == p6_graph.TIER_BRIDGED:
-            bridge = unit.get("bridge_check") or {}
-            if not bridge.get("closed"):
-                return
-            if unit.get("hrms_state") == "conflict":
-                _register_failure(unit, meta, "HRMS_MISMATCH", suggested_action="REPAIR_STRUCTURE")
-                return
-            if unit.get("reactant_smiles"):
-                unit["verification_strength"] = "bridge_closed" + ("+hrms" if unit.get("hrms_state") == "verified" else "")
-                _converge(unit)
-            return
-        if tier != p6_graph.TIER_VERIFIED:
-            return
-        if unit.get("legacy_cache"):
-            return
-        if unit.get("visual_state") == "conflict":
-            return
-        if unit.get("visual_state") not in {"verified"}:
-            if unit.get("compare_image"):
-                unit["status"] = "awaiting_visual_review"; unit["stop_reason"] = "awaiting_visual_review"
-            return
-        if unit.get("hrms_state") == "verified":
-            if unit.get("reactant_smiles"):
-                unit["verification_strength"] = "visual+hrms"
-                _converge(unit)
+
+    tier = unit.get("provenance_tier")
+    if tier == p6_graph.TIER_SINGLE:
+        return  # yellow, terminal needs_review with review_packet already set
+    if tier == p6_graph.TIER_BRIDGED:
+        bridge = unit.get("bridge_check") or {}
+        if not bridge.get("closed"):
             return
         if unit.get("hrms_state") == "conflict":
-            if unit.get("hrms_status") in {"ERROR"}:
-                _register_failure(unit, meta, "HRMS_CHECK_FAILED")
-            else:
-                _register_failure(unit, meta, "HRMS_MISMATCH", suggested_action="REPAIR_STRUCTURE")
-            return
-        target = unit.get("hrms_target") or (meta.get("hrms_targets") or {}).get(unit.get("label") or "")
-        if isinstance(target, Mapping) and target.get("observed_mz") is not None:
-            outcome = _check_unit_hrms(unit, meta)
-            if outcome == "match":
-                if unit.get("reactant_smiles"):
-                    unit["verification_strength"] = "visual+hrms"
-                    _converge(unit)
-                return
             _register_failure(unit, meta, "HRMS_MISMATCH", suggested_action="REPAIR_STRUCTURE")
             return
-        tp = meta.get("text_prior") or {}
-        if not tp.get("committed") and _text_paths_from_meta(meta):
-            unit["status"] = "awaiting_hrms"; unit["stop_reason"] = "awaiting_hrms_target"
-            return
-        if unit.get("visual_state") == "verified" and unit.get("reactant_smiles"):
-            unit["verification_strength"] = "visual_only"
+        if unit.get("reactant_smiles"):
+            unit["verification_strength"] = "bridge_closed" + ("+hrms" if unit.get("hrms_state") == "verified" else "")
             _converge(unit)
-            return
-        _register_failure(unit, meta, "HRMS_TARGET_MISSING", suggested_action="REPAIR_STRUCTURE")
+        return
+    if tier != p6_graph.TIER_VERIFIED:
+        return
+    if unit.get("legacy_cache"):
         return
     if unit.get("visual_state") == "conflict":
         return
@@ -1941,6 +1450,7 @@ def _finalize_unit(unit: dict[str, Any], meta: dict[str, Any]) -> None:
         return
     if unit.get("hrms_state") == "verified":
         if unit.get("reactant_smiles"):
+            unit["verification_strength"] = "visual+hrms"
             _converge(unit)
         return
     if unit.get("hrms_state") == "conflict":
@@ -1954,6 +1464,7 @@ def _finalize_unit(unit: dict[str, Any], meta: dict[str, Any]) -> None:
         outcome = _check_unit_hrms(unit, meta)
         if outcome == "match":
             if unit.get("reactant_smiles"):
+                unit["verification_strength"] = "visual+hrms"
                 _converge(unit)
             return
         _register_failure(unit, meta, "HRMS_MISMATCH", suggested_action="REPAIR_STRUCTURE")
@@ -1962,7 +1473,12 @@ def _finalize_unit(unit: dict[str, Any], meta: dict[str, Any]) -> None:
     if not tp.get("committed") and _text_paths_from_meta(meta):
         unit["status"] = "awaiting_hrms"; unit["stop_reason"] = "awaiting_hrms_target"
         return
+    if unit.get("visual_state") == "verified" and unit.get("reactant_smiles"):
+        unit["verification_strength"] = "visual_only"
+        _converge(unit)
+        return
     _register_failure(unit, meta, "HRMS_TARGET_MISSING", suggested_action="REPAIR_STRUCTURE")
+    return
 
 
 def _plan_tasks(conn: sqlite3.Connection, meta: dict[str, Any], units: list[dict[str, Any]], state_dir: Path,
@@ -1974,33 +1490,33 @@ def _plan_tasks(conn: sqlite3.Connection, meta: dict[str, Any], units: list[dict
     changed_units: set[str] = set()
     text_paths = _text_paths_from_meta(meta)
     tp = meta.get("text_prior") or {}
-    engine = str(meta.get("engine_version") or "p5")
+
     unit_by_uid = {u["unit_uid"]: u for u in units}
 
     def _page_img(u: Mapping[str, Any], zoom: float = 2.0) -> str | None:
         return _ensure_page_image(meta, state_dir, u.get("doc_id"), u.get("page"), zoom=zoom)
 
-    if engine == P6_ENGINE:
-        # Refresh prompts of still-open P6 structure tasks so newly verified anchors
-        # (VERIFIED_DRAWN / closed INFERRED_BRIDGED) become visible to the next worker.
-        for t in tasks:
-            if t.get("status") != "open" or t.get("kind") != "agent2_structure_plan" or not t.get("unit_uid"):
-                continue
-            u = unit_by_uid.get(t.get("unit_uid"))
-            if u is None or u.get("status") not in {"pending", "repair_pending", "awaiting_visual_review"}:
-                continue
-            try:
-                new_prompt = _prompt_structure_p6(paper, u, list(t.get("image_paths") or []), t.get("task_id") or "",
-                                                  t.get("payload_path") or "", _payload_template("agent2_structure_result", paper, t.get("task_id") or "", u.get("label"), int(t.get("round_id") or 1)),
-                                                  int(t.get("round_id") or 1), units)
-            except Exception:
-                continue
-            if new_prompt != t.get("prompt"):
-                t["prompt"] = new_prompt
-                _save_task(conn, paper, t)
+
+    # Refresh prompts of still-open P6 structure tasks so newly verified anchors
+    # (VERIFIED_DRAWN / closed INFERRED_BRIDGED) become visible to the next worker.
+    for t in tasks:
+        if t.get("status") != "open" or t.get("kind") != "agent2_structure_plan" or not t.get("unit_uid"):
+            continue
+        u = unit_by_uid.get(t.get("unit_uid"))
+        if u is None or u.get("status") not in {"pending", "repair_pending", "awaiting_visual_review"}:
+            continue
+        try:
+            new_prompt = _prompt_structure_p6(paper, u, list(t.get("image_paths") or []), t.get("task_id") or "",
+                                              t.get("payload_path") or "", _payload_template("agent2_structure_result", paper, t.get("task_id") or "", u.get("label"), int(t.get("round_id") or 1)),
+                                              int(t.get("round_id") or 1), units)
+        except Exception:
+            continue
+        if new_prompt != t.get("prompt"):
+            t["prompt"] = new_prompt
+            _save_task(conn, paper, t)
     for _pass in range(5):
         progressed = False
-        if engine == P6_ENGINE and not meta.get("p6_graphs_committed") and not _task_exists(tasks, "agent1_graph_survey"):
+        if not meta.get("p6_graphs_committed") and not _task_exists(tasks, "agent1_graph_survey"):
             page_images = [p for p in (meta.get("agent1_page_images") or []) if Path(str(p)).is_file()]
             archived = list((meta.get("p5_seed_archive") or {}).get("labels") or [])
             tid = _task_id(paper, "agent1_graph_survey", "paper", 1)
@@ -2084,8 +1600,8 @@ def _plan_tasks(conn: sqlite3.Connection, meta: dict[str, Any], units: list[dict
                         tid = _task_id(paper, "agent2_structure_plan", label, rnd)
                         payload_path = str((state_dir / "payloads" / f"{tid}.json").resolve())
                         template = _payload_template("agent2_structure_result", paper, tid, label, rnd)
-                        prompt_s = (_prompt_structure_p6(paper, u, images, tid, payload_path, template, rnd, units)
-                                    if engine == P6_ENGINE else _prompt_structure(paper, u, images, tid, payload_path, template, rnd))
+                        prompt_s = _prompt_structure_p6(paper, u, images, tid, payload_path, template, rnd, units)
+
                         t = _create_task(conn, paper, tasks, state_dir, kind="agent2_structure_plan", label=label, unit_uid=uid,
                                          doc_id=u.get("doc_id"), page=u.get("page"), round_id=rnd,
                                          prompt=prompt_s,
@@ -2188,62 +1704,62 @@ def _compute_summary(meta: Mapping[str, Any], units: Sequence[Mapping[str, Any]]
         "structures_verified": sum(1 for u in units if u.get("structure_state") == "verified"),
         "reactants_present": sum(1 for u in units if u.get("reactant_smiles")),
     }
-    if meta.get("engine_version") == P6_ENGINE:
-        tier_counts = {t: 0 for t in p6_graph.TIERS}
-        topo_counts = {t: 0 for t in p6_graph.TOPOLOGIES}
-        for u in units:
-            tier_counts[str(u.get("provenance_tier") or p6_graph.TIER_UNRESOLVED)] = tier_counts.get(str(u.get("provenance_tier") or p6_graph.TIER_UNRESOLVED), 0) + 1
-            topo_counts[str(u.get("scheme_topology") or "unknown")] = topo_counts.get(str(u.get("scheme_topology") or "unknown"), 0) + 1
-        graphs = list(meta.get("reaction_graphs") or [])
-        graph_topo_counts = {t: 0 for t in p6_graph.TOPOLOGIES}
-        for g in graphs:
-            tt = str(g.get("topology") or "unknown")
-            graph_topo_counts[tt] = graph_topo_counts.get(tt, 0) + 1
-        has_si = any(str(d.get("doc_type") or "") == "si" for d in (meta.get("documents") or []))
-        outcome_counts = {o: 0 for o in p6_graph.OUTCOMES}
-        for u in units:
-            o = str(u.get("reaction_outcome") or "formed")
-            outcome_counts[o] = outcome_counts.get(o, 0) + 1
-        via_short_units = [u for u in units if u.get("via_node_ids") or int((u.get("derivation") or {}).get("skipped_steps") or 0) > 0]
-        stereo_done = sum(1 for u in units if isinstance(u.get("stereo_audit"), Mapping) and bool(u.get("stereo_audit")))
-        lights = {"GREEN": 0, "YELLOW": 0, "RED": 0}
-        from . import p6c_triage as _tri
-        from collections import Counter
-        classified = [_tri.classify_unit(u, meta) for u in units]
-        statuses = Counter(item["hrms_status"] for item in classified if has_si and item["forward"])
-        for item in classified:
-            lights[item["light"]] += 1
-        matches = statuses[_tri.HRMS_MATCH]
-        reported = matches + statuses[_tri.HRMS_MISMATCH] + statuses[_tri.HRMS_UNBOUND]
-        counts.update({
-            "engine_version": P6_ENGINE,
-            "p6c_mode": bool(meta.get("p6c_mode")),
-            "provenance_tiers": tier_counts,
-            "scheme_topologies": graph_topo_counts,
-            "unit_topologies": topo_counts,
-            "legacy_cache_units": sum(1 for u in units if p6_graph.is_legacy_cache_unit(u)),
-            "legacy_cache_reused": sum(1 for u in units if p6_graph.is_legacy_cache_unit(u)),
-            "reaction_outcome_counts": outcome_counts,
-            "step_verify_passed_units": sum(1 for u in units if (u.get("step_verify") or {}).get("passed") is True),
-            "step_verify_failed_units": sum(1 for u in units if (u.get("step_verify") or {}).get("passed") is False),
-            "stereo_flag_units": sum(1 for u in units if u.get("stereo_flag") or (u.get("stereo_audit") or {}).get("stereo_flag")),
-            "stereo_audit_done_units": stereo_done,
-            "si_hrms_eligible_units": reported,
-            "si_hrms_bound_units": matches,
-            "hrms_not_reported_units": statuses[_tri.HRMS_NOT_REPORTED],
-            "hrms_unbound_units": statuses[_tri.HRMS_UNBOUND],
-            "reported_hrms_bind_rate": matches / reported if reported else None,
-            "global_hrms_coverage": sum(it["hrms_status"] == _tri.HRMS_MATCH for it in classified) / len(units) if units else None,
-            "via_shortcut_units": len(via_short_units),
-            "skipped_steps_remaining": sum(int((u.get("derivation") or {}).get("skipped_steps") or 0) for u in units),
-            "triage_lights": lights,
-            "reaction_graphs_total": len(graphs),
-            "not_applicable_graphs": sum(1 for g in graphs if g.get("topology") == p6_graph.TOPOLOGY_NOT_APPLICABLE),
-            "deduplicated_graphs": sum(1 for g in graphs if g.get("deduplicated")),
-            "applicable_reaction_edges": sum(len(g.get("unit_uids") or []) for g in graphs if g.get("applicable") and not g.get("deduplicated")),
-            "m4_frozen": not (meta.get("p6_gate") or {}).get("manual_review_unlocked", False),
-            "manual_review_unlocked": bool((meta.get("p6_gate") or {}).get("manual_review_unlocked")),
-        })
+
+    tier_counts = {t: 0 for t in p6_graph.TIERS}
+    topo_counts = {t: 0 for t in p6_graph.TOPOLOGIES}
+    for u in units:
+        tier_counts[str(u.get("provenance_tier") or p6_graph.TIER_UNRESOLVED)] = tier_counts.get(str(u.get("provenance_tier") or p6_graph.TIER_UNRESOLVED), 0) + 1
+        topo_counts[str(u.get("scheme_topology") or "unknown")] = topo_counts.get(str(u.get("scheme_topology") or "unknown"), 0) + 1
+    graphs = list(meta.get("reaction_graphs") or [])
+    graph_topo_counts = {t: 0 for t in p6_graph.TOPOLOGIES}
+    for g in graphs:
+        tt = str(g.get("topology") or "unknown")
+        graph_topo_counts[tt] = graph_topo_counts.get(tt, 0) + 1
+    has_si = any(str(d.get("doc_type") or "") == "si" for d in (meta.get("documents") or []))
+    outcome_counts = {o: 0 for o in p6_graph.OUTCOMES}
+    for u in units:
+        o = str(u.get("reaction_outcome") or "formed")
+        outcome_counts[o] = outcome_counts.get(o, 0) + 1
+    via_short_units = [u for u in units if u.get("via_node_ids") or int((u.get("derivation") or {}).get("skipped_steps") or 0) > 0]
+    stereo_done = sum(1 for u in units if isinstance(u.get("stereo_audit"), Mapping) and bool(u.get("stereo_audit")))
+    lights = {"GREEN": 0, "YELLOW": 0, "RED": 0}
+    from . import p6c_triage as _tri
+    from collections import Counter
+    classified = [_tri.classify_unit(u, meta) for u in units]
+    statuses = Counter(item["hrms_status"] for item in classified if has_si and item["forward"])
+    for item in classified:
+        lights[item["light"]] += 1
+    matches = statuses[_tri.HRMS_MATCH]
+    reported = matches + statuses[_tri.HRMS_MISMATCH] + statuses[_tri.HRMS_UNBOUND]
+    counts.update({
+        "engine_version": P6_ENGINE,
+        "p6c_mode": True,
+        "provenance_tiers": tier_counts,
+        "scheme_topologies": graph_topo_counts,
+        "unit_topologies": topo_counts,
+        "legacy_cache_units": sum(1 for u in units if p6_graph.is_legacy_cache_unit(u)),
+        "legacy_cache_reused": sum(1 for u in units if p6_graph.is_legacy_cache_unit(u)),
+        "reaction_outcome_counts": outcome_counts,
+        "step_verify_passed_units": sum(1 for u in units if (u.get("step_verify") or {}).get("passed") is True),
+        "step_verify_failed_units": sum(1 for u in units if (u.get("step_verify") or {}).get("passed") is False),
+        "stereo_flag_units": sum(1 for u in units if u.get("stereo_flag") or (u.get("stereo_audit") or {}).get("stereo_flag")),
+        "stereo_audit_done_units": stereo_done,
+        "si_hrms_eligible_units": reported,
+        "si_hrms_bound_units": matches,
+        "hrms_not_reported_units": statuses[_tri.HRMS_NOT_REPORTED],
+        "hrms_unbound_units": statuses[_tri.HRMS_UNBOUND],
+        "reported_hrms_bind_rate": matches / reported if reported else None,
+        "global_hrms_coverage": sum(it["hrms_status"] == _tri.HRMS_MATCH for it in classified) / len(units) if units else None,
+        "via_shortcut_units": len(via_short_units),
+        "skipped_steps_remaining": sum(int((u.get("derivation") or {}).get("skipped_steps") or 0) for u in units),
+        "triage_lights": lights,
+        "reaction_graphs_total": len(graphs),
+        "not_applicable_graphs": sum(1 for g in graphs if g.get("topology") == p6_graph.TOPOLOGY_NOT_APPLICABLE),
+        "deduplicated_graphs": sum(1 for g in graphs if g.get("deduplicated")),
+        "applicable_reaction_edges": sum(len(g.get("unit_uids") or []) for g in graphs if g.get("applicable") and not g.get("deduplicated")),
+        "m4_frozen": not (meta.get("p6_gate") or {}).get("manual_review_unlocked", False),
+        "manual_review_unlocked": bool((meta.get("p6_gate") or {}).get("manual_review_unlocked")),
+    })
     return counts
 
 
@@ -2253,20 +1769,15 @@ def _compute_phase(meta: Mapping[str, Any], units: Sequence[Mapping[str, Any]], 
     open_tasks = [t for t in tasks if t.get("status") == "open"]
     open_non_audit = [t for t in open_tasks if t.get("kind") != "audit"]
     non_terminal = [u for u in units if u.get("status") not in TERMINAL_STATUSES]
-    if meta.get("engine_version") == P6_ENGINE:
-        audit_state = "committed" if audit.get("committed") else "pending" if units else "not_required"
-        if open_non_audit or non_terminal:
-            return "work", False, audit_state
-        if units and not audit.get("committed"):
-            return "work", False, "pending"
-        if not (meta.get("p6_gate") or {}).get("manual_review_unlocked"):
-            return "frozen_m4", False, audit_state
-        return "ready_for_human", True, audit_state
+
+    audit_state = "committed" if audit.get("committed") else "pending" if units else "not_required"
     if open_non_audit or non_terminal:
-        return "work", False, ("committed" if audit.get("committed") else "pending" if units else "not_required")
+        return "work", False, audit_state
     if units and not audit.get("committed"):
-        return "ready_for_human", True, "pending"
-    return "ready_for_human", True, ("committed" if audit.get("committed") else "not_required")
+        return "work", False, "pending"
+    if not (meta.get("p6_gate") or {}).get("manual_review_unlocked"):
+        return "frozen_m4", False, audit_state
+    return "ready_for_human", True, audit_state
 
 
 def _write_review_packets(meta: Mapping[str, Any], units: Sequence[Mapping[str, Any]], state_dir: Path) -> dict[str, Any]:
@@ -2299,7 +1810,7 @@ def _save_state_json(conn: sqlite3.Connection, paper: str, meta: dict[str, Any],
     conn.commit()
     state = {"schema": SCHEMA, "paper_id": paper, "generated_at": _utc_now(), "phase": phase,
              "ready_for_human": ready, "audit_status": audit_status,
-             "engine_version": meta.get("engine_version") or "p5",
+             "engine_version": P6_ENGINE,
              "m4_frozen": bool(meta.get("engine_version") == P6_ENGINE and not (meta.get("p6_gate") or {}).get("manual_review_unlocked")),
              "m4_state": (meta.get("p6_gate") or {}).get("m4_state"),
              "p6_gate": meta.get("p6_gate"),
@@ -2337,7 +1848,7 @@ def _next_payload(conn: sqlite3.Connection, paper: str, meta: dict[str, Any], st
         next_hint = "Dispatch the listed DSH native subagents (image_paths where present), save JSON to each payload_path, commit each via chemex skill-commit, then call chemex skill-next again."
     return {"ok": True, "schema": SCHEMA, "command": "skill-next", "paper": paper, "phase": phase,
             "ready_for_human": ready, "audit_status": audit_status, "batch_id": batch_id,
-            "engine_version": meta.get("engine_version") or "p5",
+            "engine_version": P6_ENGINE,
             "m4_frozen": bool(meta.get("engine_version") == P6_ENGINE and not (meta.get("p6_gate") or {}).get("manual_review_unlocked")),
             "p6_gate": meta.get("p6_gate"),
             "tasks": public, "task_count": len(public), "progress": summary,
@@ -2359,34 +1870,38 @@ def _inspect_fresh_pdf(pdf: str | Path, si_pdf: str | Path | None, cache_dir: Pa
 
 
 def skill_init(paper: str, *, workspace: str | Path | None = None, state_root: str | Path | None = None,
-               no_legacy_structure_cache: bool = False, force: bool = False,
-               inspect_result: Mapping[str, Any] | None = None, p6: bool = False, p6c: bool = False) -> dict[str, Any]:
+               no_legacy_structure_cache: bool = True, force: bool = False,
+               inspect_result: Mapping[str, Any] | None = None, p6c: bool = True) -> dict[str, Any]:
     """Layer 0: locate PDFs, seed/resume the ledger, build thumbnails/text/SI indexes, plan first tasks."""
     paper = _validate_paper(paper)
     ws = _workspace_root(workspace)
-    if p6c and state_root is None:
-        state_root = paths.state_root(ws)
+    if not p6c:
+        raise SkillError("P6C_REQUIRED", "Only P6-C state is supported")
+    no_legacy_structure_cache = True
+
     state_root_path = _state_root(ws, state_root)
-    if not p6c and state_root_path.is_relative_to(paths.state_root(ws)):
-        raise SkillError("P6C_REQUIRED", "The P6-C ledger requires --p6c")
+
+
     pdir, db_path = _paper_paths(paper, ws, state_root_path)
     if pdir.exists() and db_path.exists() and not force:
         conn = _connect(db_path)
         try:
             meta = _load_meta(conn, paper)
             if meta is not None:
+                if not meta.get("p6c_mode"):
+                    raise SkillError("P6C_REQUIRED", "Legacy ledger cannot be resumed")
                 units = _load_units(conn, paper)
                 tasks = _load_tasks(conn, paper)
                 phase, ready, audit_status = _compute_phase(meta, units, tasks)
                 summary = _compute_summary(meta, units, tasks)
                 note = "existing state reused (idempotent); pass --force to rebuild"
-                if bool(meta.get("no_legacy_structure_cache")) != bool(no_legacy_structure_cache):
-                    note += "; existing state has a different --no-legacy-structure-cache flag"
+
+
                 return {"ok": True, "schema": SCHEMA, "command": "skill-init", "paper": paper,
                         "state_dir": str(pdir), "state_db": str(db_path), "created": False, "rebuilt": False,
                         "idempotent_hit": True, "phase": phase, "ready_for_human": ready, "audit_status": audit_status,
                         "no_legacy_structure_cache": bool(meta.get("no_legacy_structure_cache")),
-                        "engine_version": meta.get("engine_version") or "p5", "p6_gate": meta.get("p6_gate"), "m4_frozen": bool((meta.get("p6_gate") or {}).get("m4_frozen")),
+                        "engine_version": P6_ENGINE, "p6_gate": meta.get("p6_gate"), "m4_frozen": bool((meta.get("p6_gate") or {}).get("m4_frozen")),
                         "seed": {k: v for k, v in (meta.get("seed") or {}).items() if k in {"source", "p4_out", "warnings", "p2_ledger", "inspect", "refresh_policy"}},
                         "documents": [{"doc_id": d.get("doc_id"), "doc_type": d.get("doc_type"), "page_count": d.get("page_count"),
                                        "pdf_path": d.get("pdf_path")} for d in (meta.get("documents") or [])],
@@ -2405,15 +1920,15 @@ def skill_init(paper: str, *, workspace: str | Path | None = None, state_root: s
         _reset_state_dir(pdir)
     pdir.mkdir(parents=True, exist_ok=True)
     now = _utc_now()
-    p4_dir, seed_kind, seed_data = _p4_seed_source(paper, ws)
-    p4_docs = (seed_data or {}).get("documents") if (seed_kind == "p4_ledger_final" and isinstance(seed_data, Mapping)) else None
-    docs = _extract_documents(paper, ws, p4_dir, p4_docs)
-    asset_info = _prepare_assets(paper, pdir, docs, p4_dir)
+
+
+    docs = _extract_documents(paper, ws)
+    asset_info = _prepare_assets(paper, pdir, docs)
     meta: dict[str, Any] = {
         "schema": SCHEMA, "paper_id": paper, "created_at": now, "updated_at": now,
         "no_legacy_structure_cache": bool(no_legacy_structure_cache),
         "limits": dict(DEFAULT_LIMITS),
-        "seed": {"source": seed_kind or "fresh", "p4_out": str(p4_dir) if seed_kind else None,
+        "seed": {"source": "fresh",
                  "seeded_at": now, "warnings": []},
         "documents": docs, "agent1_page_images": asset_info["agent1_page_images"],
         "text_index_path": str((pdir / "text_index.json").resolve()),
@@ -2426,54 +1941,28 @@ def skill_init(paper: str, *, workspace: str | Path | None = None, state_root: s
     families: list[dict[str, Any]] = []
     seed_warnings: list[str] = []
     inspect_extra: dict[str, Any] = {}
-    if seed_kind == "p4_ledger_final" and isinstance(seed_data, Mapping):
-        units, families, seed_warnings = _seed_from_ledger(paper, seed_data, workspace=ws, p4_dir=p4_dir, docs=docs,
-                                                           meta=meta, refresh=no_legacy_structure_cache)
-        md = seed_data.get("metadata") or {}
-        prior = md.get("agent3_prior")
-        _seed_text_prior(prior if isinstance(prior, Mapping) else None, source="seed:p4_ledger_final", meta=meta, units=units)
-        legacy_audit = md.get("agent1_audit") if isinstance(md.get("agent1_audit"), Mapping) else None
-        if legacy_audit:
-            meta["seed"]["legacy_audit_counts"] = {"findings": len(legacy_audit.get("findings") or []),
-                                                  "dispatch": len(legacy_audit.get("dispatch") or [])}
-        sloop = md.get("structure_loop") if isinstance(md.get("structure_loop"), Mapping) else None
-        if sloop:
-            meta["seed"]["legacy_structure_loop"] = {k: sloop.get(k) for k in ("max_macro_rounds", "max_repair_steps", "proposed", "verified", "needs_review", "pending") if k in sloop}
-        meta["seed"]["legacy_structure_cache_present"] = bool(units)
-        meta["seed"]["refresh_policy"] = "LEGACY_STRUCTURE_CACHE_INVALIDATED" if no_legacy_structure_cache else "seeded_converged"
-    elif seed_kind == "p4_final_summary" and isinstance(seed_data, Mapping):
-        units, families, seed_warnings = _seed_from_summary(paper, seed_data, workspace=ws, p4_dir=p4_dir, docs=docs,
-                                                            meta=meta, refresh=no_legacy_structure_cache)
-        prior = seed_data.get("agent3_prior")
-        _seed_text_prior(prior if isinstance(prior, Mapping) else None, source="seed:p4_final_summary", meta=meta, units=units)
-        legacy_audit = seed_data.get("agent1_audit") if isinstance(seed_data.get("agent1_audit"), Mapping) else None
-        if legacy_audit:
-            meta["seed"]["legacy_audit_counts"] = {"findings": len(legacy_audit.get("findings") or []),
-                                                  "dispatch": len(legacy_audit.get("dispatch") or [])}
-        meta["seed"]["p2_ledger"] = bool(_p2_unit_map(ws, paper))
-        meta["seed"]["legacy_structure_cache_present"] = bool(units)
-        meta["seed"]["refresh_policy"] = "LEGACY_STRUCTURE_CACHE_INVALIDATED" if no_legacy_structure_cache else "seeded_converged"
-    else:
-        inspect: Mapping[str, Any] | None = inspect_result
-        main_doc = next((d for d in docs if d.get("doc_type") == "main"), None)
-        si_doc = next((d for d in docs if d.get("doc_type") == "si"), None)
-        if inspect is None:
-            if main_doc and main_doc.get("pdf_path"):
-                try:
-                    inspect = _inspect_fresh_pdf(main_doc["pdf_path"], si_doc.get("pdf_path") if si_doc else None, pdir / "docling_cache")
-                except Exception as exc:
-                    meta["warnings"].append(f"INSPECT_FAILED:{type(exc).__name__}:{exc}")
-                    inspect = None
-            else:
-                meta["warnings"].append("NO_MAIN_PDF: skipped inspect-pdf; pending ledger has text/task skeleton only")
-        if isinstance(inspect, Mapping):
-            units, families, seed_warnings, inspect_extra = _seed_from_inspect(
-                paper, inspect, workspace=ws, state_dir=pdir, docs=docs, meta=meta, refresh=no_legacy_structure_cache)
-            meta["seed"]["inspect"] = {"tables_total": inspect_extra.get("inspect_tables_total"),
-                                       "tables_included": inspect_extra.get("tables_included"),
-                                       "tables_skipped": inspect_extra.get("tables_skipped"),
-                                       "schemes_kept": inspect_extra.get("schemes_kept"),
-                                       "si_summary": inspect_extra.get("inspect_si_summary")}
+
+
+    inspect: Mapping[str, Any] | None = inspect_result
+    main_doc = next((d for d in docs if d.get("doc_type") == "main"), None)
+    si_doc = next((d for d in docs if d.get("doc_type") == "si"), None)
+    if inspect is None:
+        if main_doc and main_doc.get("pdf_path"):
+            try:
+                inspect = _inspect_fresh_pdf(main_doc["pdf_path"], si_doc.get("pdf_path") if si_doc else None, pdir / "docling_cache")
+            except Exception as exc:
+                meta["warnings"].append(f"INSPECT_FAILED:{type(exc).__name__}:{exc}")
+                inspect = None
+        else:
+            meta["warnings"].append("NO_MAIN_PDF: skipped inspect-pdf; pending ledger has text/task skeleton only")
+    if isinstance(inspect, Mapping):
+        units, families, seed_warnings, inspect_extra = _seed_from_inspect(
+            paper, inspect, workspace=ws, state_dir=pdir, docs=docs, meta=meta, refresh=no_legacy_structure_cache)
+        meta["seed"]["inspect"] = {"tables_total": inspect_extra.get("inspect_tables_total"),
+                                   "tables_included": inspect_extra.get("tables_included"),
+                                   "tables_skipped": inspect_extra.get("tables_skipped"),
+                                   "schemes_kept": inspect_extra.get("schemes_kept"),
+                                   "si_summary": inspect_extra.get("inspect_si_summary")}
     for u in units:
         _apply_prior_to_unit(u, meta)
         if not u.get("hrms_target"):
@@ -2491,36 +1980,33 @@ def skill_init(paper: str, *, workspace: str | Path | None = None, state_root: s
     meta["seed"]["warnings"] = list(seed_warnings)
     meta["seed"]["units"] = len(units)
     meta["seed"]["families"] = len(families)
-    if p6c:
-        p6 = True
-    if p6:
-        # P6 starts from a clean reaction graph.  P5 seed units are kept only as
-        # archival labels (the original P5 state directory is never modified).
-        meta["engine_version"] = P6_ENGINE
-        meta["p6c_mode"] = bool(p6c)
-        meta["p6_policy"] = {"m4_frozen": True, "allow_visual_only_drawn": True, "allow_anchor_inference": True,
-                             "require_bridge_canonical_match": True, "require_reactants": True,
-                             "strict_provenance": bool(p6c), "strict_step_verify": bool(p6c),
-                             "forbid_via_shortcuts": bool(p6c), "require_reaction_outcome": bool(p6c),
-                             "thresholds": {"reaction_coverage": 0.95, "structure_accuracy": 0.90, "complete_slot_rate": 0.90, "false_pass_rate": 0.05, "min_blind_sample": 20},
-                             "reason": P6_M4_FROZEN_REASON}
-        meta["p5_seed_archive"] = {"units": len(units), "families": len(families),
-                                   "labels": [str(u.get("label")) for u in units if u.get("label")],
-                                   "note": "archived labels only; P5 state root is the immutable baseline; P6 clears seeded units to rebuild from reaction graph"}
-        meta["seed"]["p6_mode"] = True
-        meta["seed"]["p6_archived_units"] = len(units)
-        meta["seed"]["p6_archived_families"] = len(families)
-        units = []
-        families = []
-        meta["families"] = []
-        meta["text_prior"] = {"committed": False, "source": None, "abbreviations": {}, "iupac": [], "hrms": [], "warnings": []}
-        meta["audit"] = None
-        meta["p6_gate"] = {"m4_state": "frozen_pending_blind_review", "status": "not_evaluated", "manual_review_unlocked": False, "m4_frozen": True,
-                           "evaluated_at": None, "reason": P6_M4_FROZEN_REASON}
-        meta["p6_graphs_committed"] = False
-        meta["reaction_graphs"] = []
-    for u in units:
-        u["page_image"] = _ensure_page_image(meta, pdir, u.get("doc_id"), u.get("page"), zoom=1.25)
+
+
+    meta["engine_version"] = P6_ENGINE
+    meta["p6c_mode"] = True
+    meta["p6_policy"] = {"m4_frozen": True, "allow_visual_only_drawn": True, "allow_anchor_inference": True,
+                         "require_bridge_canonical_match": True, "require_reactants": True,
+                         "strict_provenance": True, "strict_step_verify": True,
+                         "forbid_via_shortcuts": True, "require_reaction_outcome": True,
+                         "thresholds": {"reaction_coverage": 0.95, "structure_accuracy": 0.90, "complete_slot_rate": 0.90, "false_pass_rate": 0.05, "min_blind_sample": 20},
+                         "reason": P6_M4_FROZEN_REASON}
+    meta["p5_seed_archive"] = {"units": len(units), "families": len(families),
+                               "labels": [str(u.get("label")) for u in units if u.get("label")],
+                               "note": "archived labels only; P5 state root is the immutable baseline; P6 clears seeded units to rebuild from reaction graph"}
+    meta["seed"]["p6_mode"] = True
+    meta["seed"]["p6_archived_units"] = len(units)
+    meta["seed"]["p6_archived_families"] = len(families)
+    units = []
+    families = []
+    meta["families"] = []
+    meta["text_prior"] = {"committed": False, "source": None, "abbreviations": {}, "iupac": [], "hrms": [], "warnings": []}
+    meta["audit"] = None
+    meta["p6_gate"] = {"m4_state": "frozen_pending_blind_review", "status": "not_evaluated", "manual_review_unlocked": False, "m4_frozen": True,
+                       "evaluated_at": None, "reason": P6_M4_FROZEN_REASON}
+    meta["p6_graphs_committed"] = False
+    meta["reaction_graphs"] = []
+
+
     conn = _connect(db_path)
     try:
         conn.execute("BEGIN")
@@ -2543,7 +2029,7 @@ def skill_init(paper: str, *, workspace: str | Path | None = None, state_root: s
     return {"ok": True, "schema": SCHEMA, "command": "skill-init", "paper": paper,
             "state_dir": str(pdir), "state_db": str(db_path), "created": True, "rebuilt": bool(force),
             "idempotent_hit": False, "phase": phase, "ready_for_human": ready, "audit_status": audit_status,
-            "engine_version": meta.get("engine_version") or "p5", "p6_gate": meta.get("p6_gate"),
+            "engine_version": P6_ENGINE, "p6_gate": meta.get("p6_gate"),
             "m4_frozen": bool((meta.get("p6_gate") or {}).get("m4_frozen")),
             "no_legacy_structure_cache": bool(no_legacy_structure_cache),
             "seed": {k: v for k, v in (meta.get("seed") or {}).items()},
@@ -3205,7 +2691,7 @@ def _apply_structure_gap_p6(unit: dict[str, Any], payload: Mapping[str, Any], rn
     return res
 
 
-def _handle_structure_result_p6(conn, meta, payload, task, units, state_dir, ws) -> tuple[dict[str, Any], list[str]]:
+def _handle_structure_result(conn, meta, payload, task, units, state_dir, ws) -> tuple[dict[str, Any], list[str]]:
     paper = meta["paper_id"]
     warnings: list[str] = []
     label = str(payload.get("label") or task.get("label") or "").strip()
@@ -3278,26 +2764,26 @@ def _handle_structure_result_p6(conn, meta, payload, task, units, state_dir, ws)
         atom_balance = {"atom_diff": diff.get("atom_diff"), "atoms_balanced": diff.get("atoms_balanced")}
     except SkillError:
         atom_balance = {}
-    p6c = bool(meta.get("p6c_mode"))
+
     try:
         outcome = p6_graph.normalize_outcome(payload.get("reaction_outcome") or unit.get("reaction_outcome"))
     except p6_graph.GraphValidationError as exc:
         raise SkillError(exc.code, exc.message, exc.detail)
-    if p6c and outcome is None:
+    if outcome is None:
         raise SkillError("REACTION_OUTCOME_REQUIRED", "P6-C requires reaction_outcome for every structure result: formed|not_formed|trace|complex_mixture", {"label": unit.get("label")})
     unit["reaction_outcome"] = outcome or (unit.get("reaction_outcome") or "formed")
-    if p6c:
-        sv_in = payload.get("step_verify")
-        if not isinstance(sv_in, Mapping) or sv_in.get("passed") is not True:
-            raise SkillError("STEP_VERIFY_REQUIRED",
-                             "P6-C requires a successful step_verify result (all applicable layers passed) embedded in every structure payload",
-                             {"label": unit.get("label")})
-        layers_in = sv_in.get("layers") if isinstance(sv_in.get("layers"), Mapping) else {}
-        if not layers_in:
-            raise SkillError("STEP_VERIFY_LAYERS_REQUIRED", "step_verify must include non-empty layers", {"label": unit.get("label")})
-        sv_bad = [k for k, v in layers_in.items() if isinstance(v, Mapping) and v.get("passed") is False]
-        if sv_bad:
-            raise SkillError("STEP_VERIFY_FAILED", f"step_verify reports failed layers: {sv_bad}", {"label": unit.get("label"), "failed_layers": sv_bad})
+
+    sv_in = payload.get("step_verify")
+    if not isinstance(sv_in, Mapping) or sv_in.get("passed") is not True:
+        raise SkillError("STEP_VERIFY_REQUIRED",
+                         "P6-C requires a successful step_verify result (all applicable layers passed) embedded in every structure payload",
+                         {"label": unit.get("label")})
+    layers_in = sv_in.get("layers") if isinstance(sv_in.get("layers"), Mapping) else {}
+    if not layers_in:
+        raise SkillError("STEP_VERIFY_LAYERS_REQUIRED", "step_verify must include non-empty layers", {"label": unit.get("label")})
+    sv_bad = [k for k, v in layers_in.items() if isinstance(v, Mapping) and v.get("passed") is False]
+    if sv_bad:
+        raise SkillError("STEP_VERIFY_FAILED", f"step_verify reports failed layers: {sv_bad}", {"label": unit.get("label"), "failed_layers": sv_bad})
 
     tier_raw = payload.get("provenance_tier", payload.get("structure_tier"))
     if tier_raw in (None, ""):
@@ -3334,19 +2820,19 @@ def _handle_structure_result_p6(conn, meta, payload, task, units, state_dir, ws)
             raise SkillError("TIER_REQUIRES_DRAWN_PRODUCT", "VERIFIED_DRAWN requires the product node to be drawn in the original scheme; use INFERRED_* for undrawn nodes")
         if not compare:
             raise SkillError("COMPARE_IMAGE_REQUIRED", "VERIFIED_DRAWN requires a Ketcher side-by-side compare_image (render-mol --renderer ketcher --compare-crop <crop>)")
-        if p6c:
-            if not crop:
-                raise SkillError("CROP_PATH_REQUIRED", "P6-C VERIFIED_DRAWN requires crop_path pointing to the high-resolution original-molecule crop under the isolated state tree", {"label": unit.get("label")})
-            renderer = str(payload.get("compare_renderer") or "").strip().lower()
-            if renderer != "ketcher" and "ketcher" not in compare.casefold():
-                raise SkillError("KETCHER_COMPARE_REQUIRED", "P6-C VERIFIED_DRAWN requires a Ketcher compare image (render-mol --renderer ketcher)", {"label": unit.get("label")})
-            if not inline_review or str(inline_review.get("verdict") or "").strip().upper() not in PASS_VERDICTS:
-                raise SkillError("VISUAL_PASS_REQUIRED", "P6-C VERIFIED_DRAWN requires a recorded passing visual review (inline visual_review verdict MATCH) in the same commit", {"label": unit.get("label")})
-            unit["visual_gate"] = {"crop_path": crop, "compare_image": compare,
-                                   "crop_sha256": hashlib.sha256(Path(crop).read_bytes()).hexdigest() if crop else None,
-                                   "compare_sha256": hashlib.sha256(Path(compare).read_bytes()).hexdigest() if compare else None,
-                                   "renderer": "ketcher", "visual_verdict": "MATCH", "review_source": "inline_structure_result"}
-            unit["crop_path"] = crop
+
+        if not crop:
+            raise SkillError("CROP_PATH_REQUIRED", "P6-C VERIFIED_DRAWN requires crop_path pointing to the high-resolution original-molecule crop under the isolated state tree", {"label": unit.get("label")})
+        renderer = str(payload.get("compare_renderer") or "").strip().lower()
+        if renderer != "ketcher" and "ketcher" not in compare.casefold():
+            raise SkillError("KETCHER_COMPARE_REQUIRED", "P6-C VERIFIED_DRAWN requires a Ketcher compare image (render-mol --renderer ketcher)", {"label": unit.get("label")})
+        if not inline_review or str(inline_review.get("verdict") or "").strip().upper() not in PASS_VERDICTS:
+            raise SkillError("VISUAL_PASS_REQUIRED", "P6-C VERIFIED_DRAWN requires a recorded passing visual review (inline visual_review verdict MATCH) in the same commit", {"label": unit.get("label")})
+        unit["visual_gate"] = {"crop_path": crop, "compare_image": compare,
+                               "crop_sha256": hashlib.sha256(Path(crop).read_bytes()).hexdigest() if crop else None,
+                               "compare_sha256": hashlib.sha256(Path(compare).read_bytes()).hexdigest() if compare else None,
+                               "renderer": "ketcher", "visual_verdict": "MATCH", "review_source": "inline_structure_result"}
+        unit["crop_path"] = crop
     elif tier == p6_graph.TIER_BRIDGED:
         if len(anchors) < 2:
             raise SkillError("BRIDGE_ANCHORS_REQUIRED", "INFERRED_BRIDGED requires >=2 distinct VERIFIED_DRAWN anchor labels resolving in this paper",
@@ -3437,17 +2923,17 @@ def _handle_structure_result_p6(conn, meta, payload, task, units, state_dir, ws)
     for e in ev:
         if not any(x.get("doc_id") == e["doc_id"] and x.get("page") == e["page"] and _norm_quote(x.get("quote")) == _norm_quote(e.get("quote")) for x in unit.get("evidence") or []):
             unit.setdefault("evidence", []).append(e)
-    if meta.get("p6c_mode"):
-        try:
-            from . import p6c_si_index
-            idx = p6c_si_index.load_hrms_index(state_dir) or p6c_si_index.save_hrms_index(meta, state_dir)
-            lut = p6c_si_index.lookup_by_formula(idx, str(product_ver.get("formula") or ""))
-            if lut.get("backing"):
-                unit["intermediate_hrms_backing"] = [dict(r) for r in (lut.get("records") or [])[:5]]
-                unit["si_formula_lookup"] = {"formula": product_ver.get("formula"), "count": lut.get("count"), "unique": lut.get("unique")}
-            p6c_si_index.bind_hrms_targets_to_units(meta, [unit], state_dir, force=False)
-        except Exception:
-            pass
+
+    try:
+        from . import p6c_si_index
+        idx = p6c_si_index.load_hrms_index(state_dir) or p6c_si_index.save_hrms_index(meta, state_dir)
+        lut = p6c_si_index.lookup_by_formula(idx, str(product_ver.get("formula") or ""))
+        if lut.get("backing"):
+            unit["intermediate_hrms_backing"] = [dict(r) for r in (lut.get("records") or [])[:5]]
+            unit["si_formula_lookup"] = {"formula": product_ver.get("formula"), "count": lut.get("count"), "unique": lut.get("unique")}
+        p6c_si_index.bind_hrms_targets_to_units(meta, [unit], state_dir, force=False)
+    except Exception:
+        pass
     hrms_outcome = _check_unit_hrms(unit, meta)
     if hrms_outcome is None:
         unit["hrms_state"] = "missing"; unit["hrms_status"] = None
@@ -3539,202 +3025,8 @@ def _handle_structure_result_p6(conn, meta, payload, task, units, state_dir, ws)
 
 
 # ---- agent2_structure_result ----
-def _handle_structure_result(conn, meta, payload, task, units, state_dir, ws) -> tuple[dict[str, Any], list[str]]:
-    if meta.get("engine_version") == P6_ENGINE:
-        return _handle_structure_result_p6(conn, meta, payload, task, units, state_dir, ws)
-    paper = meta["paper_id"]
-    warnings: list[str] = []
-    label = str(payload.get("label") or task.get("label") or "").strip()
-    unit = _find_unit(units, label) if label else None
-    if unit is None:
-        raise SkillError("UNKNOWN_LABEL", f"structure result label does not match any ledger unit: {label!r}")
-    if task.get("unit_uid") and task["unit_uid"] != unit["unit_uid"]:
-        raise SkillError("TASK_UNIT_MISMATCH", f"task {task['task_id']} targets unit {task.get('label')!r}, payload label is {label!r}")
-    if task.get("label") and task["label"] != unit.get("label"):
-        raise SkillError("TASK_UNIT_MISMATCH", f"task label {task.get('label')!r} != payload unit label {unit.get('label')!r}")
-    rnd_raw = payload.get("round_id", task.get("round_id"))
-    try:
-        rnd = int(rnd_raw)
-    except (TypeError, ValueError):
-        raise SkillError("INVALID_PAYLOAD", "round_id must be an integer")
-    limits = meta.get("limits") or DEFAULT_LIMITS
-    if rnd > int(limits.get("max_macro_rounds", MAX_MACRO_ROUNDS)):
-        raise SkillError("ROUND_LIMIT_EXCEEDED", f"round_id {rnd} exceeds max_macro_rounds={limits.get('max_macro_rounds')}")
-    if rnd != int(task.get("round_id") or 1) or rnd != int(unit.get("round_id") or 1):
-        raise SkillError("ROUND_MISMATCH", f"payload round_id {rnd} != task/unit round_id {task.get('round_id')}/{unit.get('round_id')}; use the round_id from the current task")
-    if int(unit.get("repair_count") or 0) > int(limits.get("max_repair", MAX_REPAIR)):
-        raise SkillError("REPAIR_LIMIT_EXCEEDED", f"unit {unit.get('label')} repair_count exceeds max_repair={limits.get('max_repair')}")
-    if unit.get("status") in TERMINAL_STATUSES:
-        raise SkillError("UNIT_TERMINAL", f"unit {unit.get('label')} is already {unit.get('status')}; no further structure commits")
-    if unit.get("status") not in {"pending", "repair_pending", "awaiting_visual_review"}:
-        raise SkillError("UNIT_NOT_PENDING_STRUCTURE", f"unit {unit.get('label')} status {unit.get('status')!r} does not accept a structure result")
-
-    # Gap-aware terminal outcome: an agent may explicitly report that a scheme
-    # unit is not one product+reactant reaction (multi-product panel, multi-step
-    # branch, cartoon).  Never accept this path when a product_smiles is given.
-    suggestion = str(payload.get("suggested_action") or payload.get("action") or "").strip().upper()
-    gap_codes = [str(x).strip() for x in (payload.get("gap_codes") or []) if str(x).strip()]
-    no_product = not str(payload.get("product_smiles", payload.get("smiles")) or "").strip()
-    if no_product and (suggestion in GAP_ACTIONS or bool(gap_codes) or str(payload.get("status") or "").lower() in {"needs_review", "gap"}):
-        gap_result = _apply_structure_gap(unit, payload, rnd)
-        return gap_result, []
-
-    product_raw = payload.get("product_smiles", payload.get("smiles"))
-    if not isinstance(product_raw, str) or not product_raw.strip():
-        raise SkillError("PRODUCT_SMILES_REQUIRED", "product_smiles is required (canonical_smiles returned by verify-chem)")
-    react_raw = payload.get("reactant_smiles", payload.get("reactants"))
-    react_list = _normalise_reactants(react_raw)
-    if not react_list:
-        raise SkillError("REACTANT_SMILES_REQUIRED",
-                         "reactant_smiles is required and non-empty: list every reactant (shared + per-row substrate) as tool-verified SMILES",
-                         {"label": unit.get("label")})
-    abbrev_specs = _abbrev_specs(payload.get("abbrev", payload.get("abbreviations")))
-    ev = _normalise_evidence_checked(payload.get("evidence_refs"), require_quote=True)
-    compare_raw = payload.get("compare_image")
-    compare = _resolve_asset(compare_raw, ws, state_dir)
-    if compare_raw not in (None, "") and compare is None:
-        raise SkillError("COMPARE_IMAGE_NOT_FOUND", f"compare_image not found: {compare_raw}")
-    inline_review = payload.get("visual_review") if isinstance(payload.get("visual_review"), Mapping) else None
-    if compare is None:
-        raise SkillError("COMPARE_IMAGE_REQUIRED",
-                         "compare_image is required: render a Ketcher side-by-side image via tool_cli render-mol --compare-crop <crop> and include its path",
-                         {"label": unit.get("label")})
-    try:
-        product_ver = _verify_chem(product_raw, abbrev_specs)
-    except SkillError as exc:
-        raise SkillError(exc.code if exc.code in {"INVALID_SMILES", "UNKNOWN_ABBREV", "AMBIGUOUS_ABBREV", "BAD_ABBREV", "SANITIZE_FAILED", "UNSUPPORTED_DUMMY"} else "INVALID_SMILES",
-                         f"product_smiles rejected by verify-chem: {exc.message}", {"label": unit.get("label"), "product_smiles": product_raw, **exc.detail})
-    if not product_ver.get("valid"):
-        raise SkillError("INVALID_SMILES", "verify-chem rejected product_smiles", {"label": unit.get("label")})
-    if product_ver.get("has_dummy"):
-        raise SkillError("INVALID_SMILES", "product_smiles still contains dummy atoms after abbreviation expansion; provide complete structures or valid abbrev definitions",
-                         {"label": unit.get("label"), "product_smiles": product_raw})
-    canonical = str(product_ver.get("canonical_smiles") or "")
-    if not canonical:
-        raise SkillError("INVALID_SMILES", "verify-chem returned no canonical_smiles")
-    canonical_reactants: list[str] = []
-    for r in react_list:
-        try:
-            rv = _verify_chem(r, abbrev_specs)
-        except SkillError as exc:
-            raise SkillError("INVALID_SMILES", f"reactant_smiles rejected by verify-chem: {exc.message}", {"reactant": r, "label": unit.get("label")})
-        if not rv.get("valid") or rv.get("has_dummy") or not rv.get("canonical_smiles"):
-            raise SkillError("INVALID_SMILES", f"reactant_smiles is invalid or still has dummy atoms: {r!r}", {"reactant": r, "label": unit.get("label")})
-        cl = str(rv["canonical_smiles"])
-        if cl not in canonical_reactants:
-            canonical_reactants.append(cl)
-    atom_balance: dict[str, Any] = {}
-    try:
-        diff = _verify_chem(canonical, [], canonical_reactants)
-        atom_balance = {"atom_diff": diff.get("atom_diff"), "atoms_balanced": diff.get("atoms_balanced")}
-    except SkillError:
-        atom_balance = {}
-    now = _utc_now()
-    route = str(payload.get("route_used") or payload.get("route") or payload.get("structure_source") or "").strip().lower()
-    if "opsin" in route:
-        struct_source = "opsin+verify-chem"
-    elif "template" in route:
-        struct_source = "template-graft+verify-chem"
-    elif "ocsr" in route:
-        struct_source = "ocsr+verify-chem"
-    elif route:
-        struct_source = route if "+verify-chem" in route else route + "+verify-chem"
-    else:
-        struct_source = "dsh-subagent+verify-chem"
-    unit["product_smiles"] = canonical
-    unit["reactant_smiles"] = canonical_reactants
-    unit["reactant_source"] = "dsh-subagent+verify-chem"
-    unit["formula"] = product_ver.get("formula")
-    unit["exact_mass"] = product_ver.get("exact_mass")
-    unit["structure_state"] = "verified"
-    unit["route_used"] = route or None
-    unit["structure_source"] = struct_source
-    unit["compare_image"] = compare
-    unit["refresh_required"] = False
-    if (unit.get("provenance") or {}).get("structure_refresh_required"):
-        unit["provenance"]["structure_refresh_required"] = False
-        unit["provenance"]["structure_refresh_completed_at"] = now
-    for e in ev:
-        if not any(x.get("doc_id") == e["doc_id"] and x.get("page") == e["page"] and _norm_quote(x.get("quote")) == _norm_quote(e.get("quote")) for x in unit["evidence"]):
-            unit["evidence"].append(e)
-    hrms_outcome = _check_unit_hrms(unit, meta)
-    if hrms_outcome is None:
-        unit["hrms_state"] = "missing"; unit["hrms_status"] = None
-    hyp = {"hypothesis_id": "hyp-" + _sha_text(f"{unit['unit_uid']}|{canonical}|{rnd}|{now}")[:16],
-           "smiles": canonical, "candidate_smiles": canonical, "reactant_smiles": list(canonical_reactants), "role": "product",
-           "origin": f"dsh_{route or 'subagent'}_verify_chem", "round_id": rnd,
-           "repair_count": int(unit.get("repair_count") or 0),
-           "structure_source": struct_source, "route_used": route or None,
-           "formula": product_ver.get("formula"), "exact_mass": product_ver.get("exact_mass"),
-           "hrms_status": unit.get("hrms_status"), "hrms_result": dict(unit.get("hrms_result") or {}),
-           "compare_image": compare, "evidence_refs": ev, "atom_balance": atom_balance, "created_at": now}
-    inline_failed = False
-    inline_suggestion = "NONE"
-    inline_hint = None
-    if inline_review is not None:
-        verdict = str(inline_review.get("verdict") or "").strip().upper()
-        if verdict in PASS_VERDICTS:
-            unit["visual_state"] = "verified"
-            unit["visual_review"] = {"verdict": "MATCH", "issues": list(inline_review.get("issues") or []),
-                                     "notes": inline_review.get("notes"), "source": "inline_structure_result", "round_id": rnd}
-        elif verdict in FAIL_VERDICTS:
-            inline_failed = True
-            unit["visual_state"] = "conflict"
-            unit["visual_review"] = {"verdict": "MISMATCH", "issues": list(inline_review.get("issues") or []),
-                                     "notes": inline_review.get("notes"), "source": "inline_structure_result", "round_id": rnd}
-            inline_suggestion = str(inline_review.get("suggested_action") or "REPAIR_STRUCTURE").upper()
-            inline_hint = inline_review.get("recrop_bbox_pdf_points") or inline_review.get("bbox")
-        else:
-            raise SkillError("INVALID_VERDICT", f"inline visual_review verdict must be MATCH or MISMATCH, got {verdict!r}")
-    if inline_failed:
-        hyp["status"] = "needs_review"; hyp["review_reason"] = "VISUAL_MISMATCH"
-        unit["hypotheses"].append(hyp)
-        unit["repair_history"].append({"round_id": rnd, "repair_count": int(unit.get("repair_count") or 0),
-                                       "reason": "INLINE_VISUAL_MISMATCH", "issues": list((unit.get("visual_review") or {}).get("issues") or []),
-                                       "candidate_smiles": canonical, "compare_image": compare,
-                                       "hrms_status": unit.get("hrms_status"), "suggested_action": inline_suggestion, "at": now})
-        _register_failure(unit, meta, "VISUAL_MISMATCH", suggested_action=inline_suggestion, recrop_hint=inline_hint)
-        result = {"label": unit.get("label"), "canonical_smiles": canonical, "product_smiles": canonical,
-                  "reactant_smiles": canonical_reactants, "formula": product_ver.get("formula"),
-                  "hrms_status": unit.get("hrms_status"), "hrms_result": unit.get("hrms_result"),
-                  "compare_image": compare, "visual_verdict": "MISMATCH", "status": unit.get("status"),
-                  "repair_count": unit.get("repair_count"), "round_id": unit.get("round_id"), "warnings": warnings}
-        return result, warnings
-    if hrms_outcome == "mismatch":
-        hyp["status"] = "needs_review"; hyp["review_reason"] = "HRMS_MISMATCH"
-        unit["hypotheses"].append(hyp)
-        unit["hrms_state"] = "conflict"
-        unit["visual_state"] = "missing"
-        _register_failure(unit, meta, "HRMS_MISMATCH", suggested_action="REPAIR_STRUCTURE")
-        warnings.append("HRMS_MISMATCH_RETAINED")
-        result = {"label": unit.get("label"), "canonical_smiles": canonical, "product_smiles": canonical,
-                  "reactant_smiles": canonical_reactants, "formula": product_ver.get("formula"),
-                  "hrms_status": unit.get("hrms_status"), "hrms_result": unit.get("hrms_result"),
-                  "compare_image": compare, "status": unit.get("status"),
-                  "repair_count": unit.get("repair_count"), "round_id": unit.get("round_id"),
-                  "stop_reason": unit.get("stop_reason"), "warnings": warnings}
-        return result, warnings
-    hyp["status"] = "verified" if hrms_outcome == "match" else "structure_verified"
-    unit["hypotheses"].append(hyp)
-    if inline_review is not None and unit.get("visual_state") == "verified":
-        _finalize_unit(unit, meta)
-    else:
-        unit["visual_state"] = "missing"
-        unit["visual_review"] = {}
-        unit["status"] = "awaiting_visual_review"
-        unit["stop_reason"] = "awaiting_visual_review"
-        unit["pending_action"] = None
-        unit["review_packet"] = None
-    result = {"label": unit.get("label"), "canonical_smiles": canonical, "product_smiles": canonical,
-              "reactant_smiles": canonical_reactants, "formula": product_ver.get("formula"),
-              "hrms_status": unit.get("hrms_status"), "hrms_result": unit.get("hrms_result"),
-              "compare_image": compare, "status": unit.get("status"),
-              "repair_count": unit.get("repair_count"), "round_id": unit.get("round_id"),
-              "warnings": warnings}
-    return result, warnings
 
 
-# ---- agent2_visual_review ----
 def _handle_visual_review(conn, meta, payload, task, units, state_dir, ws) -> tuple[dict[str, Any], list[str]]:
     warnings: list[str] = []
     label = str(payload.get("label") or task.get("label") or "").strip()
@@ -3934,7 +3226,7 @@ def _handle_reaction_graph(conn, meta, payload, task, units, state_dir, ws) -> t
         graphs = p6_graph.normalize_graph_batch({"graphs": prepared}, paper, default_doc_id=default_doc,
                                                  default_page=int(default_page) if default_page is not None else None,
                                                  default_image_paths=default_images,
-                                                 strict_via=bool(meta.get("p6c_mode")))
+                                                 strict_via=True)
     except p6_graph.GraphValidationError as exc:
         raise SkillError(exc.code, exc.message, exc.detail) from exc
     existing = {g["graph_id"] for g in _load_graphs(conn, paper)}
@@ -3970,7 +3262,7 @@ def _handle_reaction_graph(conn, meta, payload, task, units, state_dir, ws) -> t
             _save_graph(conn, paper, g)
             all_graph_summaries.append(p6_graph.graph_summary(g))
             continue
-        if bool(meta.get("p6c_mode")) and g.get("topology") != p6_graph.TOPOLOGY_NOT_APPLICABLE:
+        if True and g.get("topology") != p6_graph.TOPOLOGY_NOT_APPLICABLE:
             missing_outcome = [str(e.get("arrow_id")) for e in (g.get("edges") or []) if not e.get("reaction_outcome")]
             if missing_outcome:
                 raise SkillError("REACTION_OUTCOME_REQUIRED",
@@ -4035,7 +3327,7 @@ def _handle_reaction_graph(conn, meta, payload, task, units, state_dir, ws) -> t
             unit["provenance_hint"] = edge.get("provenance_hint") or (p6_graph.TIER_VERIFIED if unit["drawn_product"] else p6_graph.TIER_SINGLE)
             unit["provenance_tier"] = p6_graph.TIER_UNRESOLVED
             unit["reaction_outcome"] = edge.get("reaction_outcome")
-            unit["step_verify_required"] = bool(meta.get("p6c_mode"))
+            unit["step_verify_required"] = True
             unit["legacy_cache"] = False
             unit["conditions"] = dict(edge.get("conditions") or {})
             unit["yield_raw"] = edge.get("yield_raw")
@@ -4073,17 +3365,16 @@ def _handle_reaction_graph(conn, meta, payload, task, units, state_dir, ws) -> t
               "units_created": len(created_labels), "excluded_graphs": sorted(g["graph_id"] for g in graphs if not g.get("applicable")),
               "deduplicated_graphs": sorted(g["graph_id"] for g in graphs if g.get("deduplicated")),
               "topologies": {t: sum(1 for g in graphs if g["topology"] == t) for t in p6_graph.TOPOLOGIES}}
-    if meta.get("p6c_mode"):
-        try:
-            from . import p6c_si_index
-            idx = p6c_si_index.load_hrms_index(state_dir) or p6c_si_index.save_hrms_index(meta, state_dir)
-            bind = p6c_si_index.bind_hrms_targets_to_units(meta, units, state_dir, force=False)
-            counts["si_hrms_binding"] = {k: bind.get(k) for k in ("bound", "ambiguous", "unbound")}
-        except Exception as exc:
-            warnings.append(f"SI_HRMS_BIND_WARNING:{type(exc).__name__}:{exc}")
+
+    try:
+        from . import p6c_si_index
+        idx = p6c_si_index.load_hrms_index(state_dir) or p6c_si_index.save_hrms_index(meta, state_dir)
+        bind = p6c_si_index.bind_hrms_targets_to_units(meta, units, state_dir, force=False)
+        counts["si_hrms_binding"] = {k: bind.get(k) for k in ("bound", "ambiguous", "unbound")}
+    except Exception as exc:
+        warnings.append(f"SI_HRMS_BIND_WARNING:{type(exc).__name__}:{exc}")
     result = {"graphs": counts, "units_created": created_labels, "warnings": warnings}
     return result, warnings
-
 
 
 # ---- audit ----
