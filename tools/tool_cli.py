@@ -590,7 +590,9 @@ def _hrms_cache_formula(value):
     return text
 def hrms_cache_key(smiles, observed_mz, adduct_text="[M+H]+", observed_formula=None, ppm_tol=5.0,
                    electron_correction=True, *, electron_correction_version=None,
-                   adduct_rule_version=None, normalization_version=None) -> str:
+                   adduct_rule_version=None, normalization_version=None,
+                   calcd_mz=None, match_isotopes=True, include_isotope_extensions=False,
+                   marginal_ppm=10.0) -> str:
     """Public deterministic cache key for one check-hrms calculation.
 
     Normalises: SMILES -> RDKit canonical isomeric SMILES (raw fallback when
@@ -609,7 +611,11 @@ def hrms_cache_key(smiles, observed_mz, adduct_text="[M+H]+", observed_formula=N
                "observed_mz": _hrms_cache_num(observed_mz),
                "adduct": _hrms_cache_adduct(adduct_text),
                "observed_formula": _hrms_cache_formula(observed_formula),
+               "calcd_mz": _hrms_cache_num(calcd_mz) if calcd_mz is not None else None,
                "ppm_tol": _hrms_cache_num(ppm_tol),
+               "marginal_ppm": _hrms_cache_num(marginal_ppm) if marginal_ppm is not None else None,
+               "match_isotopes": bool(match_isotopes),
+               "include_isotope_extensions": bool(include_isotope_extensions),
                "electron_correction": bool(electron_correction),
                "versions": versions}
     return _sha_text(json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True))
@@ -627,73 +633,152 @@ def _hrms_tol(raw):
     return value
 def _check_hrms_one(smiles, observed_mz, adduct_text, observed_formula, ppm_tol, electron_correction, *,
                     electron_correction_version=None, adduct_rule_version=None,
-                    normalization_version=None, cache_key=None, cache_hit=False):
+                    normalization_version=None, cache_key=None, cache_hit=False,
+                    calcd_mz=None, match_isotopes=True, include_isotope_extensions=False,
+                    marginal_ppm=10.0, detect_author_typo=True):
     observed_mz = _hrms_mz(observed_mz); ppm_tol = _hrms_tol(ppm_tol)
     if not isinstance(smiles, str) or not smiles.strip(): raise CliError("INVALID_SMILES", "smiles must be a non-empty string", {"valid": False})
     try: info = hrms.formula_and_exact_mass(smiles)
     except (ValueError, TypeError) as exc: raise CliError("INVALID_SMILES", str(exc), {"valid": False})
     adduct = hrms.parse_adduct(adduct_text)
     if not adduct or not adduct.get("adduct_known") or adduct.get("adduct_formula_shift") is None: raise CliError("INVALID_ADDUCT", f"unsupported adduct: {adduct_text}")
-    counts = Counter(info["atom_counts"])
+    mult = int(adduct.get("adduct_mult") or 1)
+    counts = Counter({el: int(n) * mult for el, n in info["atom_counts"].items()})
     for el, n in adduct["adduct_formula_shift"].items(): counts[el] += int(n)
     if any(n < 0 for n in counts.values()): raise CliError("ADDUCT_NOT_APPLICABLE", f"adduct {adduct_text} removes atoms not in neutral formula")
     counts = {el: int(n) for el, n in counts.items() if n}; calc_formula = hrms._hill_formula(counts)
     charge = int(adduct.get("adduct_charge") or 1); z = abs(charge) or 1
-    ion_mass = float(info["neutral_exact_mass"]) + float(adduct.get("adduct_mass_shift") or 0.0)
+    ion_mass = float(info["neutral_exact_mass"]) * mult + float(adduct.get("adduct_mass_shift") or 0.0)
     calc_mz_uncorrected = ion_mass / z
     calc_mz = (ion_mass - charge * ELECTRON_MASS) / z if electron_correction else calc_mz_uncorrected
-    delta_da = observed_mz - calc_mz; delta_ppm = delta_da / calc_mz * 1e6; mass_match = abs(delta_ppm) <= ppm_tol; formula_match = None; formula_relation = None
+    monoisotopic_calc_mz = calc_mz
+    delta_da = observed_mz - calc_mz; delta_ppm = delta_da / calc_mz * 1e6; mass_match = abs(delta_ppm) <= ppm_tol
+    isotope_peak = None; isotope_shift_da = None; isotope_expected_mz = None
+    if not mass_match and match_isotopes:
+        iso_hits = []
+        for peak in hrms.candidate_isotope_peaks(counts, monoisotopic_calc_mz, charge, include_extensions=include_isotope_extensions):
+            pmz = float(peak["mz"])
+            dd = observed_mz - pmz
+            dp = dd / pmz * 1e6
+            if abs(dp) <= ppm_tol:
+                iso_hits.append((abs(dp), peak, pmz, dd, dp))
+        if iso_hits:
+            _, peak, pmz, dd, dp = min(iso_hits, key=lambda x: x[0])
+            isotope_peak = peak["isotope_peak"]
+            isotope_shift_da = float(peak["mass_shift_da"])
+            isotope_expected_mz = pmz
+            calc_mz = pmz
+            delta_da = dd
+            delta_ppm = dp
+            mass_match = True
+    formula_match = None; formula_relation = None; obs = None
     if observed_formula:
         obs = hrms.parse_formula(observed_formula)
         if obs is None: raise CliError("INVALID_FORMULA", f"cannot parse --observed-formula: {observed_formula}")
         if obs == counts: formula_match, formula_relation = True, "ion"
         elif obs == info["atom_counts"]: formula_match, formula_relation = True, "neutral"
         else: formula_match, formula_relation = False, "mismatch"
-    status = "MATCH" if mass_match and formula_match is not False else "MISMATCH"
+    calcd_val = None
+    if calcd_mz not in (None, ""):
+        try:
+            v = float(calcd_mz)
+            if math.isfinite(v) and v > 0:
+                calcd_val = v
+        except (TypeError, ValueError):
+            calcd_val = None
+    calcd_delta_ppm = None; obs_formula_expected_mz = None; obs_formula_calcd_ppm = None
+    marginal_mass = False; author_si_formula_typo = False
+    if mass_match and formula_match is not False:
+        status = "MATCH"
+    elif (
+        mass_match
+        and formula_match is False
+        and detect_author_typo
+        and obs is not None
+        and calcd_val is not None
+    ):
+        calcd_delta_ppm = (calcd_val - calc_mz) / calc_mz * 1e6
+        if abs(calcd_delta_ppm) <= ppm_tol:
+            consistent, obs_formula_expected_mz, obs_formula_calcd_ppm = hrms._check_formula_self_consistent(
+                obs, adduct.get("adduct_formula_shift"), charge, calcd_val, ppm_tol, bool(electron_correction)
+            )
+            if not consistent:
+                status = "AUTHOR_SI_FORMULA_TYPO"
+                author_si_formula_typo = True
+            else:
+                status = "MISMATCH"
+        else:
+            status = "MISMATCH"
+    elif (
+        not mass_match
+        and formula_match is not False
+        and marginal_ppm is not None
+        and float(marginal_ppm) > float(ppm_tol)
+        and float(ppm_tol) >= 5.0
+        and abs(delta_ppm) <= float(marginal_ppm)
+    ):
+        status = "MARGINAL_MASS"
+        marginal_mass = True
+    else:
+        status = "MISMATCH"
     versions = hrms_cache_versions(electron_correction_version=electron_correction_version,
                                   adduct_rule_version=adduct_rule_version,
                                   normalization_version=normalization_version)
-    result = {"status": status, "calc_formula": calc_formula, "calc_mz": round(calc_mz, 6), "calc_mz_uncorrected": round(calc_mz_uncorrected, 6), "charge": charge, "electron_correction": bool(electron_correction), "delta_da": round(delta_da, 6), "delta_ppm": round(delta_ppm, 3), "observed_mz": observed_mz, "observed_formula": observed_formula, "formula_match": formula_match, "formula_relation": formula_relation, "mass_match": mass_match, "ppm_tol": ppm_tol, "adduct": adduct_text, "neutral_formula": info["neutral_formula"], "neutral_exact_mass": info["neutral_exact_mass"]}
+    result = {
+        "status": status, "calc_formula": calc_formula, "calc_mz": round(calc_mz, 6),
+        "calc_mz_uncorrected": round(calc_mz_uncorrected, 6),
+        "monoisotopic_calc_mz": round(monoisotopic_calc_mz, 6),
+        "charge": charge, "adduct_mult": mult, "electron_correction": bool(electron_correction),
+        "delta_da": round(delta_da, 6), "delta_ppm": round(delta_ppm, 3),
+        "observed_mz": observed_mz, "observed_formula": observed_formula,
+        "calcd_mz": calcd_val, "calcd_delta_ppm": round(calcd_delta_ppm, 3) if calcd_delta_ppm is not None else None,
+        "formula_match": formula_match, "formula_relation": formula_relation,
+        "mass_match": mass_match, "ppm_tol": ppm_tol, "adduct": adduct_text,
+        "isotope_peak": isotope_peak,
+        "isotope_shift_da": round(isotope_shift_da, 6) if isotope_shift_da is not None else None,
+        "isotope_expected_mz": round(isotope_expected_mz, 6) if isotope_expected_mz is not None else None,
+        "marginal_mass": marginal_mass, "author_si_formula_typo": author_si_formula_typo,
+        "observed_formula_expected_mz": round(obs_formula_expected_mz, 6) if obs_formula_expected_mz is not None else None,
+        "observed_formula_calcd_delta_ppm": round(obs_formula_calcd_ppm, 3) if obs_formula_calcd_ppm is not None else None,
+        "neutral_formula": info["neutral_formula"], "neutral_exact_mass": info["neutral_exact_mass"],
+    }
     key = cache_key or hrms_cache_key(smiles, observed_mz, adduct_text, observed_formula, ppm_tol, electron_correction,
                                       electron_correction_version=electron_correction_version,
                                       adduct_rule_version=adduct_rule_version,
-                                      normalization_version=normalization_version)
+                                      normalization_version=normalization_version,
+                                      calcd_mz=calcd_val, match_isotopes=match_isotopes,
+                                      include_isotope_extensions=include_isotope_extensions,
+                                      marginal_ppm=marginal_ppm)
     result.update({"cache_hit": bool(cache_hit), "cache_key": key,
                    "cache_versions": versions, "versions": dict(versions),
                    "electron_correction_version": versions["electron_correction"],
                    "adduct_rule_version": versions["adduct_rules"]})
-    # P6: on any MISMATCH with comparable formulas attach the exact element
-    # difference + chemistry hints.  The MATCH rule and all existing fields
-    # are unchanged; the cache key does not depend on this derived field.
-    if status == "MISMATCH":
+    # P6: on any MISMATCH/typo with comparable formulas attach the exact element
+    # difference + chemistry hints.
+    if status in ("MISMATCH", "AUTHOR_SI_FORMULA_TYPO"):
         formula_delta = p6_tools.formula_delta_for_hrms(result)
         if formula_delta is not None:
             result["formula_delta"] = formula_delta
     return result
 def check_hrms_cached(store, smiles, observed_mz, adduct_text="[M+H]+", observed_formula=None, ppm_tol=5.0,
                       electron_correction=True, *, electron_correction_version=None,
-                      adduct_rule_version=None, normalization_version=None):
-    """Compute one check-hrms result through an optional ToolCache (namespace check_hrms).
-
-    The key is hrms_cache_key(...): canonical inputs plus BOTH algorithm
-    versions.  A cached row is reused only when its stored cache_key equals the
-    current key (defensive against a corrupted/wrong payload).  On a hit the
-    stored payload is returned with cache_hit=True and identical status/deltas.
-    ``store=None`` disables caching; explicit version args let tests prove old
-    entries are not reused after an algorithm bump without monkeypatching globals.
-    """
+                      adduct_rule_version=None, normalization_version=None,
+                      calcd_mz=None, match_isotopes=True, include_isotope_extensions=False,
+                      marginal_ppm=10.0):
+    """Compute one check-hrms result through an optional ToolCache (namespace check_hrms)."""
     key = hrms_cache_key(smiles, observed_mz, adduct_text, observed_formula, ppm_tol, electron_correction,
                          electron_correction_version=electron_correction_version,
                          adduct_rule_version=adduct_rule_version,
-                         normalization_version=normalization_version)
+                         normalization_version=normalization_version,
+                         calcd_mz=calcd_mz, match_isotopes=match_isotopes,
+                         include_isotope_extensions=include_isotope_extensions,
+                         marginal_ppm=marginal_ppm)
     if store is not None:
         cached = store.get_json(HRMS_CACHE_NAMESPACE, key)
         if isinstance(cached, dict) and cached.get("cache_key") == key:
             out = dict(cached)
             out["cache_hit"] = True
             out["cache_key"] = key
-            # Older cached payloads predate P6: re-derive formula_delta on the
-            # fly without changing the cache key or the cached status fields.
             if "formula_delta" not in out:
                 formula_delta = p6_tools.formula_delta_for_hrms(out)
                 if formula_delta is not None:
@@ -703,7 +788,10 @@ def check_hrms_cached(store, smiles, observed_mz, adduct_text="[M+H]+", observed
                            electron_correction_version=electron_correction_version,
                            adduct_rule_version=adduct_rule_version,
                            normalization_version=normalization_version,
-                           cache_key=key, cache_hit=False)
+                           cache_key=key, cache_hit=False,
+                           calcd_mz=calcd_mz, match_isotopes=match_isotopes,
+                           include_isotope_extensions=include_isotope_extensions,
+                           marginal_ppm=marginal_ppm)
     if store is not None:
         store.put_json(HRMS_CACHE_NAMESPACE, key, data)
     return data
@@ -717,13 +805,25 @@ def _cmd_hrms(args):
             def one(i, item):
                 adduct = item["adduct"] if "adduct" in item else args.adduct
                 formula = item.get("observed_formula", args.observed_formula)
+                calcd = item.get("calcd_mz", item.get("calcd-mz", args.calcd_mz))
                 tol_raw = item.get("ppm_tol", item.get("ppm-tol", args.ppm_tol))
                 if tol_raw is None: tol_raw = args.ppm_tol
+                marg_raw = item.get("marginal_ppm", item.get("marginal-ppm", args.marginal_ppm))
                 mz_raw = item.get("observed_mz", item.get("observed-mz"))
                 if mz_raw is None: raise CliError("BAD_ARGS", "observed_mz is required")
-                return check_hrms_cached(store, item.get("smiles"), mz_raw, adduct, formula, tol_raw, args.electron_correction)
+                return check_hrms_cached(
+                    store, item.get("smiles"), mz_raw, adduct, formula, tol_raw, args.electron_correction,
+                    calcd_mz=calcd,
+                    match_isotopes=bool(item.get("match_isotopes", args.match_isotopes)),
+                    include_isotope_extensions=bool(item.get("include_isotope_extensions", args.include_isotope_extensions)),
+                    marginal_ppm=marg_raw,
+                )
             return _run_batch(items, one)
         if args.smiles is None or args.observed_mz is None: raise CliError("BAD_ARGS", "--smiles and --observed-mz are required")
-        return check_hrms_cached(store, args.smiles, args.observed_mz, args.adduct, args.observed_formula, args.ppm_tol, args.electron_correction)
+        return check_hrms_cached(
+            store, args.smiles, args.observed_mz, args.adduct, args.observed_formula, args.ppm_tol, args.electron_correction,
+            calcd_mz=args.calcd_mz, match_isotopes=args.match_isotopes,
+            include_isotope_extensions=args.include_isotope_extensions, marginal_ppm=args.marginal_ppm,
+        )
     finally:
         store.close()

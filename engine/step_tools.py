@@ -15,7 +15,7 @@ from rdkit.Chem import rdFMCS, rdMolDescriptors
 
 from chemex.tools import formula as p6_tools
 
-FORMULA_DELTA_VERSION = "p6c-formula-delta-v1"
+FORMULA_DELTA_VERSION = "p6c-formula-delta-v2"
 
 _SMARTS = {
     "hydroxyl": "[OX2H]",
@@ -87,7 +87,54 @@ _TRANSFORM_RULES: dict[str, list[dict[str, Any]]] = {
     "oxime_formation": [
         {"delta": {"N": 1, "H": 1, "O": 1}, "hint": "肟形成（+N +H +O）"},
     ],
-    "cycloaddition": [],
+    "cycloaddition": [
+        {"delta": {}, "subtag": "addition", "hint": "环加成（主规则 Δ=0）"},
+        {"delta": {"N": -2}, "subtag": "-N2", "hint": "环加成脱氮（−N2）"},
+        {"delta": {"C": -1, "O": -2}, "subtag": "-CO2", "hint": "环加成脱羧（−CO2）"},
+        {"delta": {"H": -2, "O": -1}, "subtag": "-H2O", "hint": "环加成脱水（−H2O）"},
+        {"delta": {"H": -2}, "subtag": "-H2", "hint": "氧化环加成/脱氢（−H2）"},
+    ],
+    "[3+2]": [
+        {"delta": {}, "subtag": "addition", "hint": "[3+2] 环加成（主规则 Δ=0）"},
+        {"delta": {"N": -2}, "subtag": "-N2", "hint": "[3+2] 环加成脱氮（−N2）"},
+        {"delta": {"C": -1, "O": -2}, "subtag": "-CO2", "hint": "[3+2] 环加成脱羧（−CO2）"},
+        {"delta": {"H": -2, "O": -1}, "subtag": "-H2O", "hint": "[3+2] 环加成脱水（−H2O）"},
+        {"delta": {"H": -2}, "subtag": "-H2", "hint": "氧化 [3+2] 环加成（−H2）"},
+    ],
+    "intramolecular_cycloaddition": [
+        {"delta": {}, "subtag": "addition", "hint": "分子内环加成（Δ=0）"},
+        {"delta": {"N": -2}, "subtag": "-N2", "hint": "分子内环加成脱氮（−N2）"},
+        {"delta": {"C": -1, "O": -2}, "subtag": "-CO2", "hint": "分子内环加成脱羧（−CO2）"},
+        {"delta": {"H": -2, "O": -1}, "subtag": "-H2O", "hint": "分子内环加成脱水（−H2O）"},
+        {"delta": {"H": -2}, "subtag": "-H2", "hint": "分子内氧化环加成（−H2）"},
+    ],
+    "inoc": [
+        {"delta": {"H": -2}, "subtag": "-H2", "hint": "分子内腈氧化物环加成（肟原位氧化 −H2）"},
+        {"delta": {}, "subtag": "addition", "hint": "腈氧化物直接环加成（Δ=0）"},
+        {"delta": {"H": -2, "O": -1}, "subtag": "-H2O", "hint": "脱水型 INOC（−H2O）"},
+    ],
+    "intramolecular_nitrile_oxide_cycloaddition": [
+        {"delta": {"H": -2}, "subtag": "-H2", "hint": "分子内腈氧化物环加成（肟原位氧化 −H2）"},
+        {"delta": {}, "subtag": "addition", "hint": "腈氧化物直接环加成（Δ=0）"},
+        {"delta": {"H": -2, "O": -1}, "subtag": "-H2O", "hint": "脱水型 INOC（−H2O）"},
+    ],
+    "n_o_reduction": [
+        {"delta": {"H": 2}, "subtag": "+H2", "hint": "N–O 键还原开环（+H2）"},
+        {"delta": {"N": -1, "O": 1, "H": 1}, "subtag": "cleavage", "hint": "N–O 还原断裂水解"},
+    ],
+    "sonogashira": [
+        {"delta": {"H": -1, "I": -1}, "subtag": "-HI", "hint": "Sonogashira 偶联（芳碘 −HI）"},
+        {"delta": {"H": -1, "Br": -1}, "subtag": "-HBr", "hint": "Sonogashira 偶联（芳溴 −HBr）"},
+        {"delta": {"H": -1, "Cl": -1}, "subtag": "-HCl", "hint": "Sonogashira 偶联（芳氯 −HCl）"},
+        {"delta": {"C": -1, "H": -1, "F": -3, "O": -3, "S": -1}, "subtag": "-HOTf", "hint": "Sonogashira 偶联（−HOTf）"},
+    ],
+    "sonogashira_coupling": [
+        {"delta": {"H": -1, "I": -1}, "subtag": "-HI", "hint": "Sonogashira 偶联（芳碘 −HI）"},
+        {"delta": {"H": -1, "Br": -1}, "subtag": "-HBr", "hint": "Sonogashira 偶联（芳溴 −HBr）"},
+        {"delta": {"H": -1, "Cl": -1}, "subtag": "-HCl", "hint": "Sonogashira 偶联（芳氯 −HCl）"},
+        {"delta": {"C": -1, "H": -1, "F": -3, "O": -3, "S": -1}, "subtag": "-HOTf", "hint": "Sonogashira 偶联（−HOTf）"},
+    ],
+    "composite_step": [],
     "coupling": [],
     "rearrangement": [],
     "unknown": [],
@@ -241,8 +288,29 @@ def stereo_audit(smiles: str, text: str | None = None) -> dict[str, Any]:
             "risk_hints": risks, "warnings": []}
 
 
+def _normalize_reaction_type(reaction_type: str | None) -> str:
+    s = str(reaction_type or "").strip().casefold()
+    for dash in ("\u2010", "\u2011", "\u2012", "\u2013", "\u2014", "\u2015", "\u2212", "-"):
+        s = s.replace(dash, "_")
+    s = re.sub(r"\s+", "_", s)
+    s = re.sub(r"_+", "_", s).strip("_")
+    return s
+
+
+def _is_composite_reaction_type(reaction_type: str | None) -> bool:
+    raw = str(reaction_type or "").strip().casefold()
+    if not raw:
+        return False
+    norm = _normalize_reaction_type(raw)
+    if norm == "composite_step":
+        return True
+    return bool(re.search(r"\bthen\b", raw))
+
+
 def _infer_reaction_rule(reaction_type: str | None, reagents: Sequence[str] | None, delta: Mapping[str, int]) -> tuple[str | None, list[dict[str, Any]]]:
-    rtext = str(reaction_type or "").strip().casefold().replace("-", "_").replace(" ", "_")
+    if _is_composite_reaction_type(reaction_type):
+        return "composite_step", []
+    rtext = _normalize_reaction_type(reaction_type)
     keys = list(_TRANSFORM_RULES)
     rule_key = None
     # Exact matches win: "protection_tbs" must not be routed to
@@ -360,17 +428,93 @@ def step_verify(item: Mapping[str, Any], *, infer_rule: bool = True) -> dict[str
         rule_key, rules = _infer_reaction_rule(reaction_type, reagents, delta)
     else:
         # Drafts may name a sequence or an unfamiliar transformation.
-        # Only an exact rule name requests its diagnostic here.
-        name = str(reaction_type or "").strip().casefold().replace("-", "_").replace(" ", "_")
-        rule_key = name if name in _TRANSFORM_RULES else None
-        rules = _TRANSFORM_RULES.get(name, [])
-    if rules:
-        ok_rule = any(_delta_allows(r, delta) for r in rules)
-        reason = "matched" if ok_rule else "formula_delta does not match any rule for reaction_type"
-        layers["formula_rule"] = {"passed": ok_rule, "status": "pass" if ok_rule else "fail", "reaction_type": rule_key,
-                                  "delta": delta, "delta_formula": d.get("delta_formula"), "allowed": rules, "detail": reason}
-        if not ok_rule:
-            failures.append("FORMULA_RULE_MISMATCH")
+        # Only an exact rule name (or explicit composite "A then B") is routed.
+        if _is_composite_reaction_type(reaction_type):
+            rule_key, rules = "composite_step", []
+        else:
+            name = _normalize_reaction_type(reaction_type)
+            if name in _TRANSFORM_RULES:
+                rule_key = name
+            elif name == "[3+2]_cycloaddition":
+                rule_key = "[3+2]"
+            else:
+                rule_key = None
+            rules = _TRANSFORM_RULES.get(rule_key or "", [])
+    multi_product = bool(item.get("multi_product"))
+    if rule_key == "composite_step":
+        layers["formula_rule"] = {
+            "passed": True,
+            "status": "pass_with_warning",
+            "reaction_type": "composite_step",
+            "composite_reaction_type": reaction_type,
+            "delta": delta,
+            "delta_formula": d.get("delta_formula"),
+            "allowed_unchecked": True,
+            "detail": "composite step (e.g. 'A then B'); formula delta recorded, split steps to hard-gate stoichiometry",
+            "warnings": ["COMPOSITE_STEP"],
+        }
+    elif rules:
+        def _match_rule(dl: Mapping[str, int]) -> dict[str, Any] | None:
+            for r in rules:
+                if _delta_allows(r, dl):
+                    return r
+            return None
+
+        prod_parts = [s.strip() for s in str(next_s or "").split(".") if s.strip()] if multi_product else []
+        if multi_product and len(prod_parts) > 1:
+            per_product = []
+            for idx, ps in enumerate(prod_parts):
+                pm = Chem.MolFromSmiles(ps)
+                if pm is None:
+                    per_product.append({"index": idx, "matched": False, "delta": None, "subtag": None})
+                    continue
+                pd = p6_tools.formula_delta(observed_formula=_formula(pm), candidate_formula=_formula(m1))
+                pdl = {k: int(v) for k, v in (pd.get("delta") or {}).items() if int(v) != 0}
+                hit = _match_rule(pdl)
+                per_product.append({
+                    "index": idx,
+                    "matched": hit is not None,
+                    "delta": pdl,
+                    "subtag": hit.get("subtag") if hit else None,
+                })
+            n_ok = sum(1 for x in per_product if x["matched"])
+            subtags = sorted({x["subtag"] for x in per_product if x.get("subtag")})
+            if n_ok == len(per_product):
+                layers["formula_rule"] = {
+                    "passed": True, "status": "pass", "reaction_type": rule_key,
+                    "matched_subtag": subtags[0] if len(subtags) == 1 else subtags,
+                    "delta": delta, "delta_formula": d.get("delta_formula"), "allowed": rules,
+                    "multi_product": True, "per_product": per_product,
+                    "detail": "all products individually matched reaction_type rule",
+                }
+            elif n_ok > 0:
+                layers["formula_rule"] = {
+                    "passed": True, "status": "pass_with_warning", "reaction_type": rule_key,
+                    "matched_subtag": subtags[0] if len(subtags) == 1 else subtags,
+                    "delta": delta, "delta_formula": d.get("delta_formula"), "allowed": rules,
+                    "multi_product": True, "per_product": per_product,
+                    "detail": f"{n_ok}/{len(per_product)} products individually matched reaction_type rule",
+                    "warnings": ["PARTIAL_PRODUCT_RULE_MATCH"],
+                }
+            else:
+                layers["formula_rule"] = {
+                    "passed": False, "status": "fail", "reaction_type": rule_key,
+                    "delta": delta, "delta_formula": d.get("delta_formula"), "allowed": rules,
+                    "multi_product": True, "per_product": per_product,
+                    "detail": "no product in multi-product entry matched any rule for reaction_type",
+                }
+                failures.append("FORMULA_RULE_MISMATCH")
+        else:
+            hit = _match_rule(delta)
+            ok_rule = hit is not None
+            reason = "matched" if ok_rule else "formula_delta does not match any rule for reaction_type"
+            layers["formula_rule"] = {
+                "passed": ok_rule, "status": "pass" if ok_rule else "fail", "reaction_type": rule_key,
+                "matched_subtag": hit.get("subtag") if hit else None,
+                "delta": delta, "delta_formula": d.get("delta_formula"), "allowed": rules, "detail": reason,
+            }
+            if not ok_rule:
+                failures.append("FORMULA_RULE_MISMATCH")
     else:
         layers["formula_rule"] = {"passed": True, "status": "pass_with_warning", "reaction_type": rule_key or reaction_type or "unknown",
                                   "delta": delta, "delta_formula": d.get("delta_formula"), "allowed_unchecked": True,

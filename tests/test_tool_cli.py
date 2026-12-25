@@ -117,7 +117,7 @@ def test_check_hrms_w2023_electron_correction_and_legacy_switch(capsys):
     assert abs(out["delta_ppm"] - (-4.027)) < 0.05 and abs(out["delta_da"] - (-0.001241)) < 1e-6
 
     rc, legacy = _run(capsys, *argv, "--no-electron-correction")
-    assert rc == 0 and legacy["status"] == "MISMATCH" and legacy["electron_correction"] is False
+    assert rc == 0 and legacy["status"] == "MARGINAL_MASS" and legacy["marginal_mass"] is True and legacy["mass_match"] is False and legacy["electron_correction"] is False
     assert legacy["charge"] == 1 and abs(legacy["calc_mz"] - 308.16579) < 1e-5
     assert abs(legacy["delta_ppm"] - (-5.807)) < 0.05 and abs(legacy["delta_da"] - (-0.00179)) < 1e-6
     assert legacy["calc_mz"] == legacy["calc_mz_uncorrected"]
@@ -163,7 +163,7 @@ def test_batch_verify_and_hrms_isolate_failures(capsys, tmp_path):
     assert blank_adduct["ok"] is False and blank_adduct["error_code"] == "INVALID_ADDUCT"
 
     rc, legacy = _run(capsys, "check-hrms", "--batch", hrms_file, "--no-electron-correction")
-    assert rc == 0 and legacy["results"][0]["data"]["status"] == "MISMATCH" and legacy["results"][0]["data"]["electron_correction"] is False
+    assert rc == 0 and legacy["results"][0]["data"]["status"] == "MARGINAL_MASS" and legacy["results"][0]["data"]["marginal_mass"] is True and legacy["results"][0]["data"]["electron_correction"] is False
     assert abs(legacy["results"][0]["data"]["calc_mz"] - 308.16579) < 1e-5
 
 

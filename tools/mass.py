@@ -7,14 +7,20 @@ from typing import Any, Iterable, Mapping, Sequence
 __all__ = [
     "STATUS_HRMS_MATCH",
     "STATUS_HRMS_MISMATCH",
+    "STATUS_MARGINAL_MASS",
+    "STATUS_AUTHOR_SI_FORMULA_TYPO",
     "STATUS_LOW_RES_MS_ONLY",
     "STATUS_MS_MISSING",
     "STATUSES",
     "DEFAULT_TOLERANCE_DA",
     "DEFAULT_TOLERANCE_PPM",
+    "DEFAULT_MARGINAL_PPM",
     "DEFAULT_TOLERANCE_MODE",
     "ELECTRON_MASS",
     "ELEMENT_MASSES",
+    "ISOTOPE_PEAK_TABLE",
+    "ISOTOPE_EXTENSION_TABLE",
+    "candidate_isotope_peaks",
     "HRMS_ELECTRON_CORRECTION_VERSION",
     "HRMS_ADDUCT_RULE_VERSION",
     "parse_hrms_records",
@@ -29,12 +35,22 @@ __all__ = [
 
 STATUS_HRMS_MATCH = "HRMS_MATCH"
 STATUS_HRMS_MISMATCH = "HRMS_MISMATCH"
+STATUS_MARGINAL_MASS = "MARGINAL_MASS"
+STATUS_AUTHOR_SI_FORMULA_TYPO = "AUTHOR_SI_FORMULA_TYPO"
 STATUS_LOW_RES_MS_ONLY = "LOW_RES_MS_ONLY"
 STATUS_MS_MISSING = "MS_MISSING"
-STATUSES = (STATUS_HRMS_MATCH, STATUS_HRMS_MISMATCH, STATUS_LOW_RES_MS_ONLY, STATUS_MS_MISSING)
+STATUSES = (
+    STATUS_HRMS_MATCH,
+    STATUS_HRMS_MISMATCH,
+    STATUS_MARGINAL_MASS,
+    STATUS_AUTHOR_SI_FORMULA_TYPO,
+    STATUS_LOW_RES_MS_ONLY,
+    STATUS_MS_MISSING,
+)
 
 DEFAULT_TOLERANCE_DA = 0.005
 DEFAULT_TOLERANCE_PPM = 5.0
+DEFAULT_MARGINAL_PPM = 10.0
 DEFAULT_TOLERANCE_MODE = "any"
 
 #: Electron mass in Da (for the optional electron-corrected ion-mass convention).
@@ -48,9 +64,10 @@ ELECTRON_MASS = 0.000548579909065
 #:     rounding of the electron-mass correction applied to a calculated ion m/z
 #:     (see ``electron_corrected`` / ``check-hrms --no-electron-correction``).
 #:   * HRMS_ADDUCT_RULE_VERSION -- the ligand formula table, numeric aliases,
-#:     charge rules and atom-shift semantics implemented by parse_adduct().
+#:     charge rules, dimer/desolvation adducts, isotope table and atom-shift
+#:     semantics implemented by parse_adduct() / candidate_isotope_peaks().
 HRMS_ELECTRON_CORRECTION_VERSION = "electron-correction-v1"
-HRMS_ADDUCT_RULE_VERSION = "adduct-rule-v1"
+HRMS_ADDUCT_RULE_VERSION = "adduct-rule-v2"
 
 #: Neutral-atom monoisotopic masses (Da), CIAAW/NIST values.
 ELEMENT_MASSES: dict[str, float] = {
@@ -110,6 +127,289 @@ ELEMENT_MASSES: dict[str, float] = {
     "Pb": 207.9766525,
     "Bi": 208.9803991,
 }
+
+#: High-abundance heavy/light isotope peak shifts (relative to the element's
+#: primary monoisotopic mass in ``ELEMENT_MASSES``).  NIST/CIAAW values (Da).
+#: Active table covers 81Br / 37Cl (M+2 / M+4) and 10B (M-1).
+ISOTOPE_PEAK_TABLE: dict[str, tuple[dict[str, Any], ...]] = {
+    "Br": (
+        {
+            "symbol": "81Br",
+            "mass_number": 81,
+            "delta_da": 80.9162897 - 78.9183376,  # +1.9979521 Da
+            "nominal_shift": 2,
+            "abundance": 0.4931,
+            "max_count": 2,
+        },
+    ),
+    "Cl": (
+        {
+            "symbol": "37Cl",
+            "mass_number": 37,
+            "delta_da": 36.965902602 - 34.968852682,  # +1.99704992 Da
+            "nominal_shift": 2,
+            "abundance": 0.2424,
+            "max_count": 2,
+        },
+    ),
+    "B": (
+        {
+            "symbol": "10B",
+            "mass_number": 10,
+            "delta_da": 10.01293695 - 11.00930536,  # -0.99636841 Da
+            "nominal_shift": -1,
+            "abundance": 0.1990,
+            "max_count": 1,
+        },
+    ),
+}
+
+#: Reserved extension table for lower-frequency or metal isotope envelopes.
+#: Opt in via ``include_extensions=True`` in ``candidate_isotope_peaks``.
+ISOTOPE_EXTENSION_TABLE: dict[str, tuple[dict[str, Any], ...]] = {
+    "Si": (
+        {
+            "symbol": "29Si",
+            "mass_number": 29,
+            "delta_da": 28.976494665 - 27.97692653465,  # +0.99956813 Da
+            "nominal_shift": 1,
+            "abundance": 0.0468,
+            "max_count": 1,
+        },
+        {
+            "symbol": "30Si",
+            "mass_number": 30,
+            "delta_da": 29.973770136 - 27.97692653465,  # +1.99684360 Da
+            "nominal_shift": 2,
+            "abundance": 0.0309,
+            "max_count": 1,
+        },
+    ),
+    "Cu": (
+        {
+            "symbol": "65Cu",
+            "mass_number": 65,
+            "delta_da": 64.927789485 - 62.92959772,  # +1.99819177 Da
+            "nominal_shift": 2,
+            "abundance": 0.3085,
+            "max_count": 2,
+        },
+    ),
+    "Pd": (
+        {
+            "symbol": "105Pd",
+            "mass_number": 105,
+            "delta_da": 104.9050794 - 105.9034804,  # -0.9984010 Da
+            "nominal_shift": -1,
+            "abundance": 0.2233,
+            "max_count": 1,
+        },
+        {
+            "symbol": "108Pd",
+            "mass_number": 108,
+            "delta_da": 107.9038916 - 105.9034804,  # +2.0004112 Da
+            "nominal_shift": 2,
+            "abundance": 0.2646,
+            "max_count": 1,
+        },
+    ),
+}
+
+
+def _format_isotope_label(parts: Sequence[tuple[str, int]], nominal: int) -> str:
+    prefix = "_".join(sym if k == 1 else f"{k}x{sym}" for sym, k in parts)
+    tag = f"M+{nominal}" if nominal > 0 else f"M{nominal}"
+    return f"{prefix}_{tag}"
+
+
+def candidate_isotope_peaks(
+    counts: Mapping[str, int],
+    base_mz: float,
+    charge: int = 1,
+    *,
+    include_extensions: bool = False,
+) -> list[dict[str, Any]]:
+    """Generate non-monoisotopic exact-mass peaks for elements in ``counts``.
+
+    Active elements: 81Br / 37Cl (M+2 / M+4, including mixed 81Br+37Cl M+4)
+    and 10B (M-1).  Pass ``include_extensions=True`` to include Si/Cu/Pd.
+    """
+    z = abs(int(charge)) or 1
+    table: dict[str, tuple[dict[str, Any], ...]] = dict(ISOTOPE_PEAK_TABLE)
+    if include_extensions:
+        for el, defs in ISOTOPE_EXTENSION_TABLE.items():
+            table[el] = tuple(table.get(el, ())) + defs
+    peaks: list[dict[str, Any]] = []
+    # Single-isotope substitutions (and M+4 double substitutions for Br/Cl/Cu).
+    single_options: list[tuple[str, int, float, int]] = []
+    for el, defs in table.items():
+        n_el = int(counts.get(el, 0) or 0)
+        if n_el <= 0:
+            continue
+        for spec in defs:
+            limit = min(n_el, int(spec.get("max_count", 1)))
+            for k in range(1, limit + 1):
+                delta = float(spec["delta_da"]) * k
+                nom = int(spec["nominal_shift"]) * k
+                label = _format_isotope_label([(spec["symbol"], k)], nom)
+                peaks.append({
+                    "isotope_peak": label,
+                    "isotopes": {spec["symbol"]: k},
+                    "nominal_shift": nom,
+                    "mass_shift_da": delta,
+                    "mz": float(base_mz) + delta / z,
+                    "source_table": "extension" if el in ISOTOPE_EXTENSION_TABLE and el not in ISOTOPE_PEAK_TABLE else "primary",
+                })
+            if int(spec.get("nominal_shift", 0)) == 2:
+                single_options.append((spec["symbol"], 1, float(spec["delta_da"]), 2))
+    # Mixed M+4 pairs (e.g. 81Br + 37Cl when both elements are present).
+    for i in range(len(single_options)):
+        s1, k1, d1, n1 = single_options[i]
+        for j in range(i + 1, len(single_options)):
+            s2, k2, d2, n2 = single_options[j]
+            delta = d1 + d2
+            nom = n1 + n2
+            label = _format_isotope_label([(s1, k1), (s2, k2)], nom)
+            peaks.append({
+                "isotope_peak": label,
+                "isotopes": {s1: k1, s2: k2},
+                "nominal_shift": nom,
+                "mass_shift_da": delta,
+                "mz": float(base_mz) + delta / z,
+                "source_table": "primary" if (s1 in ("81Br", "37Cl") and s2 in ("81Br", "37Cl")) else "extension",
+            })
+    return peaks
+
+
+def _check_formula_self_consistent(
+    rep_counts: Mapping[str, int],
+    adduct_shift: Mapping[str, int] | None,
+    charge: int,
+    calcd: float,
+    ppm_tol: float,
+    electron_corrected: bool,
+) -> tuple[bool, float | None, float | None]:
+    """Check whether reported ``observed_formula`` agrees with reported ``calcd``.
+
+    Tests both the formula as the ion itself and as a neutral molecule plus
+    the adduct shift.  Returns ``(consistent, ion_mz, min_delta_ppm)``.
+    """
+    z = abs(int(charge)) or 1
+    try:
+        m = _formula_mass(rep_counts)
+        if electron_corrected:
+            m -= int(charge) * ELECTRON_MASS
+        ion_mz = m / z
+    except ValueError:
+        return False, None, None
+    ion_ppm = (float(calcd) - ion_mz) / ion_mz * 1e6 if ion_mz else None
+    best_ppm = ion_ppm
+    if ion_ppm is not None and abs(ion_ppm) <= ppm_tol:
+        return True, ion_mz, ion_ppm
+    if adduct_shift:
+        shifted = Counter(rep_counts)
+        for el, n in adduct_shift.items():
+            shifted[el] += int(n)
+        if all(n >= 0 for n in shifted.values()):
+            try:
+                ms = _formula_mass({el: n for el, n in shifted.items() if n > 0})
+                if electron_corrected:
+                    ms -= int(charge) * ELECTRON_MASS
+                neutral_ion_mz = ms / z
+                n_ppm = (float(calcd) - neutral_ion_mz) / neutral_ion_mz * 1e6 if neutral_ion_mz else None
+                if n_ppm is not None and (best_ppm is None or abs(n_ppm) < abs(best_ppm)):
+                    best_ppm = n_ppm
+                if n_ppm is not None and abs(n_ppm) <= ppm_tol:
+                    return True, ion_mz, n_ppm
+            except ValueError:
+                pass
+    return False, ion_mz, best_ppm
+
+
+def _match_isotope_peak(
+    expected_counts: Mapping[str, int],
+    base_mz: float,
+    charge: int,
+    *,
+    found: float | None,
+    calcd: float | None,
+    tolerance_da: float,
+    tolerance_ppm: float,
+    tolerance_mode: str,
+    include_extensions: bool = False,
+) -> tuple[dict[str, Any], float | None, float | None, bool | None, float | None, float | None, bool | None] | None:
+    """Find the closest matching heavy/light isotope peak within tolerance."""
+    def _pass(d_da: float, ref: float) -> bool:
+        ppm = (d_da / ref * 1e6) if ref else float("inf")
+        da_ok = abs(d_da) <= tolerance_da
+        ppm_ok = abs(ppm) <= tolerance_ppm
+        return (da_ok and ppm_ok) if tolerance_mode == "all" else (da_ok or ppm_ok)
+
+    hits = []
+    for peak in candidate_isotope_peaks(expected_counts, base_mz, charge, include_extensions=include_extensions):
+        pmz = float(peak["mz"])
+        f_da = f_ppm = c_da = c_ppm = None
+        f_ok = c_ok = None
+        if found is not None:
+            f_da = float(found) - pmz
+            f_ppm = f_da / pmz * 1e6
+            f_ok = _pass(f_da, pmz)
+        if calcd is not None:
+            c_da = float(calcd) - pmz
+            c_ppm = c_da / pmz * 1e6
+            c_ok = _pass(c_da, pmz)
+        if (f_ok is not False) and (c_ok is not False):
+            score = abs(f_ppm) if f_ppm is not None else abs(c_ppm or 0.0)
+            hits.append((score, peak, f_da, f_ppm, f_ok, c_da, c_ppm, c_ok))
+    if not hits:
+        return None
+    _, peak, f_da, f_ppm, f_ok, c_da, c_ppm, c_ok = min(hits, key=lambda x: x[0])
+    return peak, f_da, f_ppm, f_ok, c_da, c_ppm, c_ok
+
+
+def _adduct_for_record(rec: Mapping[str, Any]) -> dict[str, Any]:
+    """Resolve adduct metadata from a parsed record (recompute if absent)."""
+    ion_type = rec.get("ion_type")
+    shift = rec.get("adduct_formula_shift")
+    charge = rec.get("adduct_charge")
+    mass_shift = rec.get("adduct_mass_shift")
+    known = rec.get("adduct_known")
+    mult = rec.get("adduct_mult")
+    if shift is not None and charge:
+        return {"ion_type": ion_type, "adduct_formula_shift": shift,
+                "adduct_charge": int(charge),
+                "adduct_mult": int(mult) if mult else 1,
+                "adduct_mass_shift": mass_shift,
+                "adduct_known": True if known is None else bool(known)}
+    if ion_type:
+        parsed = _parse_adduct_token(ion_type)
+        if parsed is not None:
+            return parsed
+    return {"ion_type": None, "adduct_formula_shift": None,
+            "adduct_charge": None, "adduct_mult": 1,
+            "adduct_mass_shift": None, "adduct_known": None}
+
+
+def _apply_shift(neutral: Mapping[str, int], shift: Mapping[str, int] | None,
+                 mult: int = 1) -> dict[str, int] | None:
+    if shift is None:
+        return None
+    factor = int(mult) if mult else 1
+    out = Counter({el: int(n) * factor for el, n in neutral.items()})
+    for el, n in shift.items():
+        out[el] += int(n)
+    out = {el: n for el, n in out.items() if n > 0}
+    if any(n < 0 for n in out.values()):
+        return None
+    return out
+
+
+def _ion_mz_from_counts(counts: Mapping[str, int], charge: int, electron_corrected: bool) -> float:
+    z = abs(int(charge)) or 1
+    m = _formula_mass(counts)
+    if electron_corrected:
+        m -= int(charge) * ELECTRON_MASS
+    return m / z
 
 # ---------------------------------------------------------------------------
 # Small text-normalisation helpers
@@ -268,10 +568,24 @@ _LIGAND_FORMULAS: dict[str, dict[str, int]] = {
     "h2o": {"H": 2, "O": 1},
     "meoh": {"C": 1, "H": 4, "O": 1},
     "ch3oh": {"C": 1, "H": 4, "O": 1},
+    "etoh": {"C": 2, "H": 6, "O": 1},
+    "c2h5oh": {"C": 2, "H": 6, "O": 1},
+    "iproh": {"C": 3, "H": 8, "O": 1},
     "acn": {"C": 2, "H": 3, "N": 1},
     "ch3cn": {"C": 2, "H": 3, "N": 1},
     "dmso": {"C": 2, "H": 6, "O": 1, "S": 1},
+    "dmf": {"C": 3, "H": 7, "N": 1, "O": 1},
     "thf": {"C": 4, "H": 8, "O": 1},
+    "acoh": {"C": 2, "H": 4, "O": 2},
+    "hoac": {"C": 2, "H": 4, "O": 2},
+    "cf3cooh": {"C": 2, "H": 1, "F": 3, "O": 2},
+    "n2": {"N": 2},
+    "co2": {"C": 1, "O": 2},
+    "co": {"C": 1, "O": 1},
+    "so2": {"S": 1, "O": 2},
+    "nh3": {"N": 1, "H": 3},
+    "hcl": {"H": 1, "Cl": 1},
+    "hbr": {"H": 1, "Br": 1},
     "tbu": {"C": 4, "H": 9},
     "tertbu": {"C": 4, "H": 9},
     "me": {"C": 1, "H": 3},
@@ -300,16 +614,20 @@ _LIGAND_DISPLAY = {
     "oac": "OAc", "aco": "AcO", "ch3coo": "CH3COO", "tfa": "TFA",
     "cf3coo": "CF3COO", "hco3": "HCO3", "no3": "NO3", "hso4": "HSO4",
     "so4": "SO4", "h2o": "H2O", "meoh": "MeOH", "ch3oh": "CH3OH",
-    "acn": "ACN", "ch3cn": "CH3CN", "dmso": "DMSO", "thf": "THF",
+    "etoh": "EtOH", "c2h5oh": "C2H5OH", "iproh": "iPrOH",
+    "acn": "ACN", "ch3cn": "CH3CN", "dmso": "DMSO", "dmf": "DMF", "thf": "THF",
+    "acoh": "AcOH", "hoac": "HOAc", "cf3cooh": "CF3COOH",
+    "n2": "N2", "co2": "CO2", "co": "CO", "so2": "SO2",
+    "nh3": "NH3", "hcl": "HCl", "hbr": "HBr",
     "tbu": "tBu", "tertbu": "tBu", "me": "Me", "ch3": "CH3", "et": "Et",
     "ph": "Ph", "bn": "Bn", "boc": "Boc", "tbs": "TBS", "tms": "TMS",
     "h2": "H2",
 }
 
-# Match a square-bracket adduct token; the optional trailing group carries the
-# charge (e.g. "+", "-", "2+").
+# Match a square-bracket adduct token; supports monomer/dimer/oligomer M
+# (e.g. [M+H]+, [2M+Na]+, [2M-H]-) and optional trailing charge (e.g. "+", "2+").
 _ADDUCT_TOKEN_RE = re.compile(
-    r"\[\s*M(?P<inner>[^\]]{0,40})\](?P<charge>\s*\d{0,2}\s*[+\-])?"
+    r"\[\s*(?P<mult>\d*)M(?P<inner>[^\]]{0,40})\](?P<charge>\s*\d{0,2}\s*[+\-])?"
 )
 
 
@@ -366,20 +684,22 @@ def _charge_suffix(z: int) -> str:
     return f"{z}+" if z > 0 else f"{abs(z)}-"
 
 
-def _adduct_from_parts(terms: list[tuple[str, int, str]], z: int, raw: str) -> dict[str, Any]:
+def _adduct_from_parts(terms: list[tuple[str, int, str]], z: int, raw: str, mult: int = 1) -> dict[str, Any]:
     shift: Counter[str] = Counter()
     display: list[str] = []
     for sign, coef, lig in terms:
-        mult = coef if sign == "+" else -coef
+        factor = coef if sign == "+" else -coef
         for el, n in _LIGAND_FORMULAS[lig].items():
-            shift[el] += n * mult
+            shift[el] += n * factor
         display.append(sign + (str(coef) if coef > 1 else "") + _LIGAND_DISPLAY.get(lig, lig))
     shift_d = {el: n for el, n in shift.items() if n}
     shift_mass = sum(ELEMENT_MASSES[el] * n for el, n in shift_d.items())
-    ion_type = "[" + "M" + "".join(display) + "]" + _charge_suffix(z)
+    m_prefix = f"{mult}M" if mult > 1 else "M"
+    ion_type = "[" + m_prefix + "".join(display) + "]" + _charge_suffix(z)
     return {
         "ion_type": ion_type,
         "ion_type_raw": raw,
+        "adduct_mult": int(mult),
         "adduct_charge": z,
         "adduct_formula_shift": shift_d,
         "adduct_mass_shift": shift_mass,
@@ -388,9 +708,13 @@ def _adduct_from_parts(terms: list[tuple[str, int, str]], z: int, raw: str) -> d
 
 
 def _parse_adduct_token(token: str) -> dict[str, Any] | None:
-    """Parse one bracket adduct token such as [M + H]+ or [M-H]-."""
+    """Parse one bracket adduct token such as [M + H]+, [M-H]-, or [2M+Na]+."""
     m = _ADDUCT_TOKEN_RE.fullmatch(token.strip())
     if not m:
+        return None
+    mult_txt = m.group("mult") or ""
+    mult = int(mult_txt) if mult_txt else 1
+    if mult < 1:
         return None
     inner = m.group("inner")
     charge_txt = re.sub(r"\s+", "", m.group("charge") or "")
@@ -422,6 +746,7 @@ def _parse_adduct_token(token: str) -> dict[str, Any] | None:
         return {
             "ion_type": ion_type,
             "ion_type_raw": raw,
+            "adduct_mult": int(mult),
             "adduct_charge": z,
             "adduct_formula_shift": None,
             "adduct_mass_shift": None,
@@ -431,7 +756,7 @@ def _parse_adduct_token(token: str) -> dict[str, Any] | None:
         z = 1
         if terms and terms[-1][0] == "-":
             z = -1
-    return _adduct_from_parts(terms, z, raw)
+    return _adduct_from_parts(terms, z, raw, mult=mult)
 
 
 def parse_adduct(ion_type: str) -> dict[str, Any] | None:

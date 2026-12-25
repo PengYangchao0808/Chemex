@@ -6,19 +6,27 @@ from collections import Counter
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
 from chemex.tools.mass import (
+    DEFAULT_MARGINAL_PPM,
     DEFAULT_TOLERANCE_DA,
     DEFAULT_TOLERANCE_MODE,
     DEFAULT_TOLERANCE_PPM,
     ELECTRON_MASS,
+    STATUS_AUTHOR_SI_FORMULA_TYPO,
     STATUS_HRMS_MATCH,
     STATUS_HRMS_MISMATCH,
     STATUS_LOW_RES_MS_ONLY,
+    STATUS_MARGINAL_MASS,
     STATUS_MS_MISSING,
     _formula_key,
     _formula_mass,
     _hill_formula,
     _normalise_with_origin,
     _parse_adduct_token,
+    _adduct_for_record,
+    _apply_shift,
+    _ion_mz_from_counts,
+    _check_formula_self_consistent,
+    _match_isotope_peak,
     parse_formula,
 )
 from chemex.tools.spectra import (
@@ -301,49 +309,13 @@ def extract_hrms_blocks(text: str, *, page: Any = None, bbox: Any = None,
 # Candidate verification
 # ---------------------------------------------------------------------------
 
-def _adduct_for_record(rec: Mapping[str, Any]) -> dict[str, Any]:
-    """Resolve adduct metadata from a parsed record (recompute if absent)."""
-    ion_type = rec.get("ion_type")
-    shift = rec.get("adduct_formula_shift")
-    charge = rec.get("adduct_charge")
-    mass_shift = rec.get("adduct_mass_shift")
-    known = rec.get("adduct_known")
-    if shift is not None and charge:
-        return {"ion_type": ion_type, "adduct_formula_shift": shift,
-                "adduct_charge": int(charge),
-                "adduct_mass_shift": mass_shift,
-                "adduct_known": True if known is None else bool(known)}
-    if ion_type:
-        parsed = _parse_adduct_token(ion_type)
-        if parsed is not None:
-            return parsed
-    return {"ion_type": None, "adduct_formula_shift": None,
-            "adduct_charge": None, "adduct_mass_shift": None, "adduct_known": None}
-
-
-def _apply_shift(neutral: Mapping[str, int], shift: Mapping[str, int] | None) -> dict[str, int] | None:
-    if shift is None:
-        return None
-    out = Counter(neutral)
-    for el, n in shift.items():
-        out[el] += int(n)
-    out = {el: n for el, n in out.items() if n > 0}
-    if any(n < 0 for n in out.values()):
-        return None
-    return out
-
-
-def _ion_mz_from_counts(counts: Mapping[str, int], charge: int, electron_corrected: bool) -> float:
-    z = abs(int(charge)) or 1
-    m = _formula_mass(counts)
-    if electron_corrected:
-        m -= int(charge) * ELECTRON_MASS
-    return m / z
-
-
 def _evaluate_hrms_record(rec: Mapping[str, Any], mol: Mapping[str, Any], *,
                           tolerance_da: float, tolerance_ppm: float,
-                          tolerance_mode: str, electron_corrected: bool) -> dict[str, Any]:
+                          tolerance_mode: str, electron_corrected: bool,
+                          match_isotopes: bool = True,
+                          include_isotope_extensions: bool = False,
+                          marginal_ppm: float | None = DEFAULT_MARGINAL_PPM,
+                          detect_author_typo: bool = False) -> dict[str, Any]:
     out = dict(rec)
     flags: list[str] = list(out.get("flags") or [])
     neutral_counts = dict(mol["atom_counts"])
@@ -351,6 +323,7 @@ def _evaluate_hrms_record(rec: Mapping[str, Any], mol: Mapping[str, Any], *,
     adduct = _adduct_for_record(rec)
     ion_type = adduct.get("ion_type") or out.get("ion_type")
     charge = adduct.get("adduct_charge") or out.get("adduct_charge") or 1
+    mult = int(adduct.get("adduct_mult") or out.get("adduct_mult") or 1)
     shift = adduct.get("adduct_formula_shift")
     if shift is None:
         shift = out.get("adduct_formula_shift")
@@ -358,9 +331,10 @@ def _evaluate_hrms_record(rec: Mapping[str, Any], mol: Mapping[str, Any], *,
         # No adduct annotation: assume the neutral/radical ion [M]+ and flag it.
         ion_type = "[M]+"
         charge = 1
+        mult = 1
         shift = {}
         flags.append("ADDUCT_INFERRED")
-    expected_counts = _apply_shift(neutral_counts, shift)
+    expected_counts = _apply_shift(neutral_counts, shift, mult=mult)
     expected_formula: str | None = None
     expected_mz: float | None = None
     expected_source: str | None = "smiles+adduct"
@@ -388,6 +362,10 @@ def _evaluate_hrms_record(rec: Mapping[str, Any], mol: Mapping[str, Any], *,
     calcd = out.get("calcd")
     delta_da = delta_ppm = calcd_delta_da = calcd_delta_ppm = None
     found_ok = calcd_ok = None
+    isotope_peak: str | None = None
+    isotope_shift_da: float | None = None
+    isotope_expected_mz: float | None = None
+    monoisotopic_expected_mz = expected_mz
     if expected_mz is not None and expected_mz > 0:
         if found is not None:
             delta_da = float(found) - expected_mz
@@ -399,6 +377,29 @@ def _evaluate_hrms_record(rec: Mapping[str, Any], mol: Mapping[str, Any], *,
             calcd_delta_ppm = calcd_delta_da / expected_mz * 1e6
             calcd_ok = _tolerance_pass(calcd_delta_da, expected_mz, tolerance_da,
                                        tolerance_ppm, tolerance_mode)
+        # If monoisotopic fails, check heavy/light isotope peaks (81Br/37Cl M+2/M+4, 10B M-1).
+        if (
+            match_isotopes
+            and expected_source == "smiles+adduct"
+            and expected_counts is not None
+            and (found_ok is False or calcd_ok is False)
+        ):
+            iso_hit = _match_isotope_peak(
+                expected_counts, expected_mz, int(charge),
+                found=found, calcd=calcd,
+                tolerance_da=tolerance_da, tolerance_ppm=tolerance_ppm,
+                tolerance_mode=tolerance_mode,
+                include_extensions=include_isotope_extensions,
+            )
+            if iso_hit is not None:
+                peak, f_da, f_ppm, f_ok, c_da, c_ppm, c_ok = iso_hit
+                isotope_peak = peak["isotope_peak"]
+                isotope_shift_da = float(peak["mass_shift_da"])
+                isotope_expected_mz = float(peak["mz"])
+                expected_mz = isotope_expected_mz
+                delta_da, delta_ppm, found_ok = f_da, f_ppm, f_ok
+                calcd_delta_da, calcd_delta_ppm, calcd_ok = c_da, c_ppm, c_ok
+                flags.append(f"ISOTOPE_PEAK_MATCH:{isotope_peak}")
 
     formula_relation = None
     formula_ok = None
@@ -440,6 +441,11 @@ def _evaluate_hrms_record(rec: Mapping[str, Any], mol: Mapping[str, Any], *,
         out["reported_delta_da"] = None
         out["reported_delta_ppm"] = None
 
+    marginal_mass = False
+    author_si_formula_typo = False
+    obs_formula_expected_mz: float | None = None
+    obs_formula_calcd_ppm: float | None = None
+
     if not has_number:
         status, reason = STATUS_HRMS_MISMATCH, "no_mass_value"
     elif expected_mz is None:
@@ -447,17 +453,47 @@ def _evaluate_hrms_record(rec: Mapping[str, Any], mol: Mapping[str, Any], *,
     elif "ADDUCT_UNSUPPORTED" in flags:
         status, reason = STATUS_HRMS_MISMATCH, "adduct_unsupported"
     elif not mass_ok:
-        if found_ok is False:
+        use_marginal = (
+            marginal_ppm is not None
+            and float(marginal_ppm) > float(tolerance_ppm)
+            and float(tolerance_ppm) >= 5.0
+        )
+        ppm_vals = [abs(v) for v in (delta_ppm, calcd_delta_ppm) if v is not None]
+        if use_marginal and ppm_vals and max(ppm_vals) <= float(marginal_ppm) and formula_ok is not False:
+            status, reason = STATUS_MARGINAL_MASS, "mass_in_marginal_5_to_10_ppm_window"
+            marginal_mass = True
+            flags.append("MARGINAL_MASS")
+        elif found_ok is False:
             status, reason = STATUS_HRMS_MISMATCH, "found_mass_out_of_tolerance"
         elif calcd_ok is False:
             status, reason = STATUS_HRMS_MISMATCH, "calcd_mass_out_of_tolerance"
         else:
             status, reason = STATUS_HRMS_MISMATCH, "mass_mismatch"
     elif formula_ok is False:
-        status, reason = STATUS_HRMS_MISMATCH, "formula_mismatch"
+        if (
+            detect_author_typo
+            and rep_counts is not None
+            and calcd is not None
+            and found is not None
+            and found_ok is True
+            and calcd_ok is True
+        ):
+            consistent, obs_formula_expected_mz, obs_formula_calcd_ppm = _check_formula_self_consistent(
+                rep_counts, shift, int(charge), float(calcd), float(tolerance_ppm), electron_corrected
+            )
+            if not consistent:
+                author_si_formula_typo = True
+                status, reason = STATUS_AUTHOR_SI_FORMULA_TYPO, "author_reported_formula_inconsistent_with_calcd"
+                flags.append("AUTHOR_SI_FORMULA_TYPO")
+            else:
+                status, reason = STATUS_HRMS_MISMATCH, "formula_mismatch"
+        else:
+            status, reason = STATUS_HRMS_MISMATCH, "formula_mismatch"
     else:
         status = STATUS_HRMS_MATCH
-        if found is not None and calcd is not None:
+        if isotope_peak:
+            reason = f"exact_mass_isotope_match:{isotope_peak}"
+        elif found is not None and calcd is not None:
             reason = "exact_mass_calcd_and_found_match"
         elif found is not None:
             reason = "exact_mass_found_match"
@@ -472,11 +508,20 @@ def _evaluate_hrms_record(rec: Mapping[str, Any], mol: Mapping[str, Any], *,
         "status_basis": "candidate_smiles_verification",
         "is_high_res": True,
         "ion_type": ion_type,
+        "adduct_mult": mult,
         "expected_formula": expected_formula,
         "expected_mz": round(expected_mz, 8) if expected_mz is not None else None,
+        "monoisotopic_expected_mz": round(monoisotopic_expected_mz, 8) if monoisotopic_expected_mz is not None else None,
         "expected_mz_source": expected_source,
         "expected_formula_matches_reported": formula_ok,
         "formula_relation": formula_relation,
+        "isotope_peak": isotope_peak,
+        "isotope_shift_da": round(isotope_shift_da, 8) if isotope_shift_da is not None else None,
+        "isotope_expected_mz": round(isotope_expected_mz, 8) if isotope_expected_mz is not None else None,
+        "marginal_mass": marginal_mass,
+        "author_si_formula_typo": author_si_formula_typo,
+        "observed_formula_expected_mz": round(obs_formula_expected_mz, 8) if obs_formula_expected_mz is not None else None,
+        "observed_formula_calcd_delta_ppm": round(obs_formula_calcd_ppm, 3) if obs_formula_calcd_ppm is not None else None,
         "delta_da": delta_da,
         "delta_ppm": delta_ppm,
         "calcd_delta_da": calcd_delta_da,
@@ -535,12 +580,16 @@ def _evaluate_low_res_record(rec: Mapping[str, Any], mol: Mapping[str, Any] | No
 
 
 def summarize_hrms_status(records: Iterable[Mapping[str, Any]]) -> str:
-    """Aggregate the four-value status class from already parsed records."""
+    """Aggregate the status class from already parsed/evaluated records."""
     recs = list(records or [])
     hrms = [r for r in recs if r.get("is_high_res") or r.get("record_type") == "HRMS"]
     if hrms:
         if any(r.get("status") == STATUS_HRMS_MATCH for r in hrms):
             return STATUS_HRMS_MATCH
+        if any(r.get("status") == STATUS_AUTHOR_SI_FORMULA_TYPO for r in hrms):
+            return STATUS_AUTHOR_SI_FORMULA_TYPO
+        if any(r.get("status") == STATUS_MARGINAL_MASS for r in hrms):
+            return STATUS_MARGINAL_MASS
         return STATUS_HRMS_MISMATCH
     if any(r.get("record_type") == "LOW_RES_MS" or r.get("status") == STATUS_LOW_RES_MS_ONLY for r in recs):
         return STATUS_LOW_RES_MS_ONLY
@@ -581,6 +630,10 @@ def verify_hrms(smiles: str, records_or_text: Any, *,
                 tolerance_ppm: float = DEFAULT_TOLERANCE_PPM,
                 tolerance_mode: str = DEFAULT_TOLERANCE_MODE,
                 electron_corrected: bool = False,
+                match_isotopes: bool = True,
+                include_isotope_extensions: bool = False,
+                marginal_ppm: float | None = DEFAULT_MARGINAL_PPM,
+                detect_author_typo: bool = False,
                 page: Any = None, bbox: Any = None,
                 doc_id: Any = None, paper_id: Any = None,
                 source_locator: Any = None) -> dict[str, Any]:
@@ -641,7 +694,11 @@ def verify_hrms(smiles: str, records_or_text: Any, *,
             ev = _evaluate_hrms_record(r, mol, tolerance_da=tolerance_da,
                                        tolerance_ppm=tolerance_ppm,
                                        tolerance_mode=tolerance_mode,
-                                       electron_corrected=electron_corrected)
+                                       electron_corrected=electron_corrected,
+                                       match_isotopes=match_isotopes,
+                                       include_isotope_extensions=include_isotope_extensions,
+                                       marginal_ppm=marginal_ppm,
+                                       detect_author_typo=detect_author_typo)
         else:
             ev = _evaluate_low_res_record(r, mol, electron_corrected=electron_corrected)
         evaluated.append(ev)
@@ -654,9 +711,17 @@ def verify_hrms(smiles: str, records_or_text: Any, *,
     flags: list[str] = []
     if hrms_evals:
         matches = [r for r in hrms_evals if r.get("status") == STATUS_HRMS_MATCH]
+        typos = [r for r in hrms_evals if r.get("status") == STATUS_AUTHOR_SI_FORMULA_TYPO]
+        marginals = [r for r in hrms_evals if r.get("status") == STATUS_MARGINAL_MASS]
         if matches:
             status = STATUS_HRMS_MATCH
             selected = matches[0]
+        elif typos:
+            status = STATUS_AUTHOR_SI_FORMULA_TYPO
+            selected = typos[0]
+        elif marginals:
+            status = STATUS_MARGINAL_MASS
+            selected = marginals[0]
         else:
             status = STATUS_HRMS_MISMATCH
             def _score(r: Mapping[str, Any]) -> float:
@@ -745,6 +810,13 @@ def verify_hrms(smiles: str, records_or_text: Any, *,
             "nominal_match": selected.get("nominal_match"),
             "mass_within_tolerance": selected.get("mass_within_tolerance"),
             "within_tolerance": selected.get("within_tolerance"),
+            "isotope_peak": selected.get("isotope_peak"),
+            "isotope_shift_da": selected.get("isotope_shift_da"),
+            "isotope_expected_mz": selected.get("isotope_expected_mz"),
+            "marginal_mass": selected.get("marginal_mass"),
+            "author_si_formula_typo": selected.get("author_si_formula_typo"),
+            "observed_formula_expected_mz": selected.get("observed_formula_expected_mz"),
+            "observed_formula_calcd_delta_ppm": selected.get("observed_formula_calcd_delta_ppm"),
         })
     else:
         base.update({

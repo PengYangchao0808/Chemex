@@ -221,6 +221,10 @@ def _check_hrms(smiles: str, target: Mapping[str, Any]) -> dict[str, Any]:
         return tool_cli._check_hrms_one(
             smiles, target.get("observed_mz"), adduct,
             target.get("observed_formula"), target.get("ppm_tol", 5.0), True,
+            calcd_mz=target.get("calcd_mz"),
+            match_isotopes=bool(target.get("match_isotopes", True)),
+            include_isotope_extensions=bool(target.get("include_isotope_extensions", False)),
+            marginal_ppm=target.get("marginal_ppm", 10.0),
         )
     except tool_cli.CliError as exc:
         raise SkillError(exc.code or "HRMS_CHECK_FAILED", str(exc), dict(exc.extra or {})) from exc

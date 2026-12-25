@@ -258,6 +258,7 @@ def _unit(row, docs, opened, stack):
                 next_smiles=".".join(b),
                 reaction_type=row.get("reaction_type"),
                 text=" ".join(str(row.get(k) or "") for k in ("notes", "selectivity")),
+                multi_product=len(b) > 1,
                 mcs_timeout=2,
             ),
             infer_rule=False,
@@ -274,7 +275,7 @@ def _unit(row, docs, opened, stack):
         target = row["hrms"]
         require(
             isinstance(target, dict)
-            and set(target) <= {"observed_mz", "adduct", "observed_formula", "ref"}
+            and set(target) <= {"observed_mz", "adduct", "observed_formula", "calcd_mz", "ref"}
             and len(rhs) == len(b) == 1,
             "INVALID_HRMS",
         )
@@ -290,7 +291,18 @@ def _unit(row, docs, opened, stack):
         )
         if target.get("observed_formula"):
             require(target["observed_formula"] in "".join(quote.split()), "UNBOUND_FORMULA")
+        calcd_mz = target.get("calcd_mz")
+        if calcd_mz is None:
+            q_norm = re.sub(r"\s+", " ", quote)
+            cm = re.search(
+                r"(?i)\b(?:calcd|calculated|calc\.?)\s+(?:for\s+[A-Za-z0-9+\-\[\]]+\s*[:,=]?\s*)?(\d{2,4}\.\d{3,6})",
+                q_norm,
+            )
+            if cm:
+                calcd_mz = float(cm.group(1))
         target = dict(target, **ev[index])
+        if calcd_mz is not None:
+            target["calcd_mz"] = calcd_mz
         result = db._check_hrms(b[0], target)
         unit.update(
             hrms_target=target,
@@ -300,8 +312,12 @@ def _unit(row, docs, opened, stack):
                 "HRMS_" + result["status"] if docs[ev[index]["doc_id"]]["doc_type"] == "si" else None
             ),
         )
-        if result["status"] != "MATCH":
+        if result["status"] == "MISMATCH":
             unit["gap_codes"].append("HRMS_MISMATCH")
+        elif result["status"] == "MARGINAL_MASS":
+            unit["gap_codes"].append("MARGINAL_MASS")
+        elif result["status"] == "AUTHOR_SI_FORMULA_TYPO":
+            unit["gap_codes"].append("AUTHOR_SI_FORMULA_TYPO")
     return unit
 
 

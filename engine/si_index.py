@@ -230,6 +230,10 @@ def reporting_status(unit, *, verdict=None, has_target=False):
     if not isinstance(result, Mapping):
         result = {}
     flags = {str(v).upper() for v in (unit.get("hrms_status"), result.get("status"), verdict)}
+    if flags & {"AUTHOR_SI_FORMULA_TYPO", "HRMS_AUTHOR_SI_FORMULA_TYPO"}:
+        return "AUTHOR_SI_FORMULA_TYPO"
+    if flags & {"MARGINAL_MASS", "HRMS_MARGINAL_MASS"}:
+        return "MARGINAL_MASS"
     if (flags & {"MISMATCH", HRMS_MISMATCH, "CONFLICT"} or result.get("formula_match") is False
             or result.get("mass_match") is False):
         return HRMS_MISMATCH
@@ -260,7 +264,12 @@ def _binding_status(unit, target):
                                  target.get("ppm_tol", 5.0), True)
     except (CliError, ValueError, TypeError, RuntimeError):
         return HRMS_UNBOUND
-    return {"MATCH": HRMS_MATCH, "MISMATCH": HRMS_MISMATCH}.get(result.get("status"), HRMS_UNBOUND)
+    return {
+        "MATCH": HRMS_MATCH,
+        "MISMATCH": HRMS_MISMATCH,
+        "MARGINAL_MASS": "MARGINAL_MASS",
+        "AUTHOR_SI_FORMULA_TYPO": "AUTHOR_SI_FORMULA_TYPO",
+    }.get(result.get("status"), HRMS_UNBOUND)
 
 
 def match_unit_hrms(index: Mapping[str, Any], unit: Mapping[str, Any]) -> dict[str, Any]:

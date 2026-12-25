@@ -153,8 +153,20 @@ agent2_structure_plan 返回 kind=agent2_structure_result。
 
 step-verify 五层依次检查 valence、stereo_lock、formula_rule、stereo_audit、closure。
 需要闭合时传 is_terminal 和 target_smiles。
+已内置规则覆盖 `[3+2]` / `cycloaddition`（主 Δ=0，显式兼容 `-N2` / `-CO2` / `-H2O` / `-H2` 子标签）、`INOC`、`N-O reduction`、`Sonogashira` 与 `COMPOSITE_STEP`（`"A then B"` 复合步骤不再误报 `REACTION_TYPE_RULE_NOT_FOUND`）。
 逐项保留 status、失败项与 warnings，not_requested 不表示已闭合。
 未知转化类型如有警告必须留给审核人。
+
+## HRMS 质谱解析与分级规则
+
+- 默认开启电子质量校正（`electron_correction=True`）。
+- 自动覆盖常见正负离子加合与脱溶剂峰（`[M+H]+`、`[M+Na]+`、`[M+K]+`、`[M+NH4]+`、`[M]+`、`[M-H]-`、`[M+Cl]-`、`[M+HCOO]-`、`[2M+H]+`、`[2M+Na]+`、`[M+H-H2O]+` 等）。
+- 支持高丰度同位素峰族匹配：首期覆盖 `81Br` / `37Cl`（M+2 / M+4，含混合 `81Br+37Cl`）与 `10B`（M-1），预留 `29Si`/`30Si`、`65Cu`、`105Pd`/`108Pd` 扩展表；命中时显式写入 `isotope_peak`。
+- 误差三级分流：
+  - `|delta_ppm| <= 5` → `MATCH`（含同位素峰命中标注）；
+  - `5 < |delta_ppm| <= 10` → `MARGINAL_MASS`（标黄待核查，不混同骨架错误）；
+  - 候选同时与原文 `calcd` 与 `found` 误差 ≤ 5 ppm，但原文 `observed_formula` 自身与 `calcd` 不自洽 → `AUTHOR_SI_FORMULA_TYPO`（自动归因作者 SI 笔误，保留双方原文证据）；
+  - 其余偏差或公式矛盾 → `MISMATCH`（强制 RED）。
 
 ## SI-HRMS 门禁
 

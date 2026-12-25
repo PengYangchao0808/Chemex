@@ -97,3 +97,45 @@ def test_step_verify_thf_solvent_is_not_hf_deprotection():
     assert res["layers"]["formula_rule"]["reaction_type"] == "custom_redox"
     assert res["layers"]["formula_rule"].get("allowed_unchecked") is True
 
+
+def test_step_verify_new_stage1_reaction_rules():
+    # [3+2] / cycloaddition main Δ=0
+    c0 = p6c_tools.step_verify({"prev_smiles": "C=CC=C.C=C", "next_smiles": "C1=CCCCC1", "reaction_type": "[3+2]"}, infer_rule=False)
+    assert c0["passed"] is True and c0["layers"]["formula_rule"]["matched_subtag"] == "addition"
+
+    # cycloaddition with -H2 subtag
+    ch2 = p6c_tools.step_verify({"prev_smiles": "CC=NO.C=C", "next_smiles": "CC1=NOCC1", "reaction_type": "cycloaddition"}, infer_rule=False)
+    assert ch2["passed"] is True and ch2["layers"]["formula_rule"]["matched_subtag"] == "-H2"
+
+    # cycloaddition with -N2 subtag (azide + alkyne + N2 extrusion dummy check)
+    cn2 = p6c_tools.step_verify({"prev_smiles": "CC#CC.C=[N+]=[N-]", "next_smiles": "CC1=C(C)C1", "reaction_type": "cycloaddition"}, infer_rule=False)
+    assert cn2["passed"] is True and cn2["layers"]["formula_rule"]["matched_subtag"] == "-N2"
+
+    # INOC (-H2): C5H9NO -> C5H7NO
+    inoc = p6c_tools.step_verify({"prev_smiles": "C=CCCC=NO", "next_smiles": "C1=NOC2CCC12", "reaction_type": "INOC"}, infer_rule=False)
+    assert inoc["passed"] is True and inoc["layers"]["formula_rule"]["matched_subtag"] == "-H2"
+
+    # N–O reduction with Unicode en-dash (+H2)
+    nor = p6c_tools.step_verify({"prev_smiles": "C1=NOCC1", "next_smiles": "CC(N)CCO", "reaction_type": "N\u2013O reduction"}, infer_rule=False)
+    assert nor["layers"]["formula_rule"]["reaction_type"] == "n_o_reduction"
+    # Note: imine + N-O reduction is +H4; test clean +H2 N-O single bond cleavage:
+    nor2 = p6c_tools.step_verify({"prev_smiles": "C1ONCC1", "next_smiles": "NCCCO", "reaction_type": "N\u2013O reduction"}, infer_rule=False)
+    assert nor2["passed"] is True and nor2["layers"]["formula_rule"]["matched_subtag"] == "+H2"
+
+    # Sonogashira coupling (-HI)
+    sg = p6c_tools.step_verify({"prev_smiles": "Ic1ccccc1.C#CC", "next_smiles": "CC#Cc1ccccc1", "reaction_type": "Sonogashira coupling"}, infer_rule=False)
+    assert sg["passed"] is True and sg["layers"]["formula_rule"]["matched_subtag"] == "-HI"
+
+    # COMPOSITE_STEP ("A then B")
+    comp = p6c_tools.step_verify({"prev_smiles": "CCO", "next_smiles": "CC=NO", "reaction_type": "Swern oxidation then oximation"}, infer_rule=False)
+    assert comp["passed"] is True and comp["reaction_type_recognized"] == "composite_step"
+    assert "COMPOSITE_STEP" in comp["warnings"]
+    assert "REACTION_TYPE_RULE_NOT_FOUND" not in comp["warnings"]
+
+    # multi_product isomer list checked individually instead of summed
+    mp = p6c_tools.step_verify(
+        {"prev_smiles": "C=CC=C.C=C", "next_smiles": "C1=CCCCC1.C1=CCCCC1", "reaction_type": "cycloaddition", "multi_product": True},
+        infer_rule=False,
+    )
+    assert mp["passed"] is True and mp["layers"]["formula_rule"]["status"] == "pass"
+

@@ -803,3 +803,108 @@ def test_real_w217_si_is_low_res_only():
     assert all(r["is_high_res"] is False for r in recs)
     # nominal ESI-MS values are integers, not 4-decimal HRMS masses
     assert all(float(r["found"]).is_integer() for r in recs)
+
+
+# ---------------------------------------------------------------------------
+# Stage 1 upgrades: isotopes, dimers/desolvation, marginal, author SI typo
+# ---------------------------------------------------------------------------
+
+def test_isotope_peak_matching_br_cl_b_and_extensions():
+    from chemex.tools.mass import candidate_isotope_peaks
+    from chemex.tools.tool_cli import _check_hrms_one
+
+    # 81Br (M+2): bromobenzene C6H5Br, [M]+
+    br_smiles = "Brc1ccccc1"
+    br_info = hrms.formula_and_exact_mass(br_smiles)
+    br_mono = br_info["neutral_exact_mass"] - hrms.ELECTRON_MASS
+    br_m2 = br_mono + (80.9162897 - 78.9183376)
+    res_br = _check_hrms_one(br_smiles, round(br_m2, 4), "[M]+", None, 5.0, True)
+    assert res_br["status"] == "MATCH"
+    assert res_br["isotope_peak"] == "81Br_M+2"
+    assert abs(res_br["delta_ppm"]) < 5.0
+
+    # 37Cl (M+2) & M+4: 1,4-dichlorobenzene
+    dcl_smiles = "Clc1ccc(Cl)cc1"
+    dcl_info = hrms.formula_and_exact_mass(dcl_smiles)
+    dcl_mono = dcl_info["neutral_exact_mass"] - hrms.ELECTRON_MASS
+    dcl_m4 = dcl_mono + 2 * (36.965902602 - 34.968852682)
+    res_cl4 = _check_hrms_one(dcl_smiles, round(dcl_m4, 4), "[M]+", None, 5.0, True)
+    assert res_cl4["status"] == "MATCH"
+    assert res_cl4["isotope_peak"] == "2x37Cl_M+4"
+
+    # Mixed 81Br + 37Cl M+4
+    brcl_smiles = "Brc1ccc(Cl)cc1"
+    brcl_info = hrms.formula_and_exact_mass(brcl_smiles)
+    brcl_mono = brcl_info["neutral_exact_mass"] - hrms.ELECTRON_MASS
+    brcl_m4 = brcl_mono + (80.9162897 - 78.9183376) + (36.965902602 - 34.968852682)
+    res_brcl = _check_hrms_one(brcl_smiles, round(brcl_m4, 4), "[M]+", None, 5.0, True)
+    assert res_brcl["status"] == "MATCH"
+    assert res_brcl["isotope_peak"] == "81Br_37Cl_M+4"
+
+    # 10B (M-1): phenylboronic acid
+    b_smiles = "OB(O)c1ccccc1"
+    b_info = hrms.formula_and_exact_mass(b_smiles)
+    b_mono = b_info["neutral_exact_mass"] - hrms.ELECTRON_MASS
+    b_m1 = b_mono + (10.01293695 - 11.00930536)
+    res_b = _check_hrms_one(b_smiles, round(b_m1, 4), "[M]+", None, 5.0, True)
+    assert res_b["status"] == "MATCH"
+    assert res_b["isotope_peak"] == "10B_M-1"
+
+    # Reserved extension table exposes Si, Cu, Pd when opted in
+    ext_peaks = candidate_isotope_peaks({"Si": 1, "Cu": 1, "Pd": 1}, 200.0, 1, include_extensions=False)
+    assert ext_peaks == []
+    ext_peaks_on = candidate_isotope_peaks({"Si": 1, "Cu": 1, "Pd": 1}, 200.0, 1, include_extensions=True)
+    labels = {p["isotope_peak"] for p in ext_peaks_on}
+    assert {"29Si_M+1", "30Si_M+2", "65Cu_M+2", "105Pd_M-1", "108Pd_M+2"} <= labels
+
+
+def test_dimer_adducts_and_desolvation_peaks():
+    from chemex.tools.tool_cli import _check_hrms_one
+
+    a = parse_adduct("[2M+Na]+")
+    assert a["ion_type"] == "[2M+Na]+" and a["adduct_mult"] == 2 and a["adduct_known"] is True
+    # Benzene dimer [2M+Na]+: 2*78.046950 + 22.989769 - 0.000549 = 179.083121
+    r = _check_hrms_one(BENZENE, 179.0831, "[2M+Na]+", "C12H12Na", 5.0, True)
+    assert r["status"] == "MATCH" and r["adduct_mult"] == 2 and r["calc_formula"] == "C12H12Na"
+
+    a2 = parse_adduct("[2M-H]-")
+    assert a2["ion_type"] == "[2M-H]-" and a2["adduct_mult"] == 2 and a2["adduct_charge"] == -1
+    a3 = parse_adduct("[M+HCOO]-")
+    assert a3["ion_type"] == "[M+HCOO]-" and a3["adduct_known"] is True
+    a4 = parse_adduct("[M+H-H2O]+")
+    assert a4["ion_type"] == "[M+H-H2O]+" and a4["adduct_known"] is True
+
+
+def test_marginal_mass_and_author_si_formula_typo():
+    from chemex.tools.mass import STATUS_AUTHOR_SI_FORMULA_TYPO, STATUS_MARGINAL_MASS
+    from chemex.tools.tool_cli import _check_hrms_one
+
+    # 5-10 ppm -> MARGINAL_MASS (W2115112702 T1-7 style: -5.852 ppm)
+    boron_smiles = "CC1(C)OB(c2ccccc2)OC1(C)C"
+    info = hrms.formula_and_exact_mass(boron_smiles)
+    mz_exact = info["neutral_exact_mass"] - hrms.ELECTRON_MASS
+    mz_6ppm = mz_exact * (1.0 - 6.0e-6)
+    res_m = _check_hrms_one(boron_smiles, mz_6ppm, "[M]+", None, 5.0, True)
+    assert res_m["status"] == "MARGINAL_MASS" and res_m["marginal_mass"] is True
+
+    # >10 ppm -> MISMATCH
+    mz_15ppm = mz_exact * (1.0 - 15.0e-6)
+    res_bad = _check_hrms_one(boron_smiles, mz_15ppm, "[M]+", None, 5.0, True)
+    assert res_bad["status"] == "MISMATCH" and res_bad["marginal_mass"] is False
+
+    # AUTHOR_SI_FORMULA_TYPO: candidate matches both calcd & found (<5 ppm), author formula contradicts calcd
+    res_t = _check_hrms_one(
+        W440_SMILES, 365.1495, "[M+H]+", "C20H21O4N2", 5.0, True, calcd_mz=365.1496
+    )
+    assert res_t["status"] == "AUTHOR_SI_FORMULA_TYPO"
+    assert res_t["author_si_formula_typo"] is True and res_t["formula_match"] is False
+
+    # Same cases via verify_hrms with detect_author_typo=True
+    txt = "HRMS (ESI) m/z: [M+H]+ calcd for C20H21O4N2 365.1496; found: 365.1495."
+    vres = verify_hrms(W440_SMILES, txt, electron_corrected=True, detect_author_typo=True)
+    assert vres["status"] == STATUS_AUTHOR_SI_FORMULA_TYPO
+    assert "AUTHOR_SI_FORMULA_TYPO" in vres["flags"]
+
+    txt_marg = f"HRMS (EI) m/z: [M]+ calcd for {info['neutral_formula']} {mz_exact:.4f}; found: {mz_6ppm:.4f}."
+    vmarg = verify_hrms(boron_smiles, txt_marg, tolerance_da=1e-4, tolerance_ppm=5.0, electron_corrected=True)
+    assert vmarg["status"] == STATUS_MARGINAL_MASS and vmarg["marginal_mass"] is True

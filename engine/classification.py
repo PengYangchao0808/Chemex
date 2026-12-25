@@ -79,6 +79,10 @@ def classify_unit(unit: Mapping[str, Any], meta: Mapping[str, Any] | None = None
     if hrms["mismatch"]:
         red.append("hrms_formula_mismatch" if hrms["formula_mismatch"] else "hrms_mismatch")
         red.extend("hrms:" + r for r in hrms["reasons"])
+    elif hrms.get("author_si_formula_typo"):
+        yellow.append("hrms_author_si_formula_typo")
+    elif hrms.get("marginal_mass"):
+        yellow.append("hrms_marginal_mass")
 
     if stereo["stereo_flag"]:
         yellow.append("stereo_flag")

@@ -359,6 +359,8 @@ def _hrms_info(unit: Mapping[str, Any], meta: Mapping[str, Any] | None = None) -
 
     mismatch = False
     formula_mismatch = False
+    marginal_mass = status in {"MARGINAL_MASS", "HRMS_MARGINAL_MASS"} or result_status in {"MARGINAL_MASS", "HRMS_MARGINAL_MASS"}
+    author_si_typo = status in {"AUTHOR_SI_FORMULA_TYPO", "HRMS_AUTHOR_SI_FORMULA_TYPO"} or result_status in {"AUTHOR_SI_FORMULA_TYPO", "HRMS_AUTHOR_SI_FORMULA_TYPO"}
     if state in {"conflict", "mismatch", "failed", "fail", "error", "invalid"}:
         mismatch = True
         reasons.append("hrms_state:" + state)
@@ -375,7 +377,7 @@ def _hrms_info(unit: Mapping[str, Any], meta: Mapping[str, Any] | None = None) -
                 formula_mismatch = True
                 reasons.append(f"{label}.{key}")
         for key in ("formula_match", "formula_consistent", "formula_ok"):
-            if container.get(key) is False:
+            if container.get(key) is False and not author_si_typo:
                 mismatch = True
                 formula_mismatch = True
                 reasons.append(f"{label}.{key}=false")
@@ -384,13 +386,13 @@ def _hrms_info(unit: Mapping[str, Any], meta: Mapping[str, Any] | None = None) -
                 if container.get(key) is False:
                     mismatch = True
                     reasons.append(f"hrms_result.{key}=false")
-            if container.get("mass_match") is False:
+            if container.get("mass_match") is False and not marginal_mass:
                 mismatch = True
                 reasons.append("hrms_result.mass_match=false")
-            if container.get("within_ppm") is False:
+            if container.get("within_ppm") is False and not marginal_mass:
                 mismatch = True
                 reasons.append("hrms_result.within_ppm=false")
-        if container.get("formula_relation") == "mismatch":
+        if container.get("formula_relation") == "mismatch" and not author_si_typo:
             mismatch = True
             formula_mismatch = True
             reasons.append(f"{label}.formula_relation=mismatch")
@@ -403,7 +405,7 @@ def _hrms_info(unit: Mapping[str, Any], meta: Mapping[str, Any] | None = None) -
     backing = _evidence_verdict(unit.get("intermediate_hrms_backing"))
 
     match = False
-    if not mismatch:
+    if not mismatch and not marginal_mass and not author_si_typo:
         if state == "verified" or status in {"MATCH", "HRMS_MATCH", "MATCHED", "PASS", "PASSED", "OK", "VERIFIED"}:
             match = True
         elif result_status in {"MATCH", "HRMS_MATCH", "MATCHED", "PASS", "PASSED", "OK", "VERIFIED"}:
@@ -422,6 +424,12 @@ def _hrms_info(unit: Mapping[str, Any], meta: Mapping[str, Any] | None = None) -
     pending_status = status in {"PENDING", "AWAITING", "AWAITING_HRMS", "QUEUED", "RUNNING", "UNVERIFIED"}
     if mismatch:
         verdict = "mismatch"
+    elif author_si_typo:
+        verdict = "author_si_formula_typo"
+        reasons.append("hrms_author_si_formula_typo")
+    elif marginal_mass:
+        verdict = "marginal_mass"
+        reasons.append("hrms_marginal_mass")
     elif match:
         verdict = "match"
     elif target or pending_state or pending_status or (result and not result_status):
@@ -432,6 +440,8 @@ def _hrms_info(unit: Mapping[str, Any], meta: Mapping[str, Any] | None = None) -
         "verdict": verdict,
         "match": bool(match),
         "mismatch": bool(mismatch),
+        "marginal_mass": bool(marginal_mass),
+        "author_si_formula_typo": bool(author_si_typo),
         "formula_mismatch": bool(formula_mismatch),
         "target": bool(target),
         "state": state,
