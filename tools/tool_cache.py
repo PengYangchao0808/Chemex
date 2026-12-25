@@ -80,13 +80,21 @@ def _sha256_file(path: str | Path) -> str:
 _OPSIN_JAR_SHA_CACHE: dict[str, str] = {}
 
 
+def opsin_jar() -> Path:
+    from chemex import paths
+    configured = os.environ.get("CHEMEX_OPSIN_JAR")
+    if configured:
+        return Path(configured).expanduser().resolve()
+    for rel in (".cache/chemex/opsin", "data/assets/opsin"):
+        jar = paths.ROOT / rel / "opsin-cli.jar"
+        if jar.is_file():
+            return jar.resolve()
+    from chemex.tools import legacy
+    return (legacy.root() / "_data" / "v015" / "opsin" / "opsin-cli.jar").resolve()
+
+
 def _opsin_runtime() -> tuple[str, Path, str]:
-    jar_env = os.environ.get("CHEMEX_OPSIN_JAR")
-    jar = Path(jar_env) if jar_env else None
-    if jar is None or not jar.is_file():
-        from chemex.tools import legacy
-        jar = legacy.root() / "_data" / "v015" / "opsin" / "opsin-cli.jar"
-    jar = jar.resolve()
+    jar = opsin_jar()
     java = shutil.which("java")
     if not java:
         raise FileNotFoundError("java executable not found on PATH")

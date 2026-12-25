@@ -63,8 +63,11 @@ def _has_object(con: sqlite3.Connection, kind: str, name: str) -> bool:
     return con.execute("SELECT 1 FROM sqlite_master WHERE type=? AND name=? LIMIT 1", (kind, name)).fetchone() is not None
 
 
-def _eligibility_inputs(con: sqlite3.Connection) -> list[tuple[dict[str, Any], list[dict[str, Any]], Any]]:
-    """Read reactions, evidence and latest review rows from one read snapshot."""
+def _eligibility_inputs(con: sqlite3.Connection) -> list[tuple[dict[str, Any], list[dict[str, Any]], Any, Any]]:
+    """Read reactions, evidence, latest review and full reaction rows from one snapshot."""
+    raw_rows: dict[str, dict[str, Any]] = {}
+    if _has_object(con, "table", "reactions"):
+        raw_rows = {str(row["reaction_id"]): dict(row) for row in con.execute("SELECT * FROM reactions") if "reaction_id" in row.keys()}
     if _has_object(con, "view", "v_reactions_v1"):
         recs = [dict(row) for row in con.execute("SELECT * FROM v_reactions_v1 ORDER BY reaction_id")]
     else:
@@ -93,8 +96,8 @@ def _eligibility_inputs(con: sqlite3.Connection) -> list[tuple[dict[str, Any], l
             for row in con.execute("SELECT * FROM reviews ORDER BY " + order):
                 item = dict(row)
                 latest[str(item.get("reaction_id"))] = item
-    return [(rec, evidence_by.get(str(rec.get("reaction_id")), []), latest.get(str(rec.get("reaction_id"))))
-            for rec in recs]
+    return [(rec, evidence_by.get(str(rec.get("reaction_id")), []), latest.get(str(rec.get("reaction_id"))),
+             raw_rows.get(str(rec.get("reaction_id")))) for rec in recs]
 
 
 def export_eligibility_view(db_path: str | Path, target: str | Path | None = None, *, root: str | Path | None = None,
@@ -118,8 +121,8 @@ def export_eligibility_view(db_path: str | Path, target: str | Path | None = Non
             inputs = _eligibility_inputs(con)
         finally:
             con.rollback()
-    records = [eligibility.eligibility_view_record(rec, evidence, latest_review=review, source_role=source_role)
-               for rec, evidence, review in inputs]
+    records = [eligibility.eligibility_view_record(rec, evidence, latest_review=review, source_row=raw_row, source_role=source_role)
+               for rec, evidence, review, raw_row in inputs]
     payload, manifest = eligibility.build_eligibility_view_package(
         records, source_role=source_role, generated_at=generated_at, generator="chemex",
         source={"kind": "chemex-sqlite", "role": source_role, "db_name": Path(db_path).name})

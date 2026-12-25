@@ -24,18 +24,37 @@ def build_parser() -> argparse.ArgumentParser:
     si.add_argument("--paper", required=True); si.add_argument("--no-legacy-structure-cache", action="store_true", dest="no_legacy_structure_cache")
     si.add_argument("--force", action="store_true"); si.add_argument("--state-root", default=None, help=argparse.SUPPRESS)
     si.add_argument("--p6c", action="store_true", help="P6-C strict mode: require reaction_outcome, step-verify, crop/visual provenance, forbid via/skipped shortcuts")
-    sn = sub.add_parser("skill-next", help="emit the deterministic next batch of DSH native subagent tasks")
+    sn = sub.add_parser("skill-next", help="emit the deterministic next batch of agent tasks")
     sn.add_argument("--paper", required=True); sn.add_argument("--state-root", default=None, help=argparse.SUPPRESS)
-    sc = sub.add_parser("skill-commit", help="validate + apply a structured native-subagent payload; prints result + next")
+    sc = sub.add_parser("skill-commit", help="validate + apply a structured agent payload; prints result + next")
     sc.add_argument("--paper", required=True); sc.add_argument("--payload", required=True); sc.add_argument("--state-root", default=None, help=argparse.SUPPRESS)
     sa = sub.add_parser("skill-audit-view", help="concise incremental audit summary + review-workbench artifacts")
     sa.add_argument("--paper", required=True); sa.add_argument("--state-root", default=None, help=argparse.SUPPRESS)
+    for command in (si, sn, sc, sa):
+        command.add_argument("--mode", choices=("legacy","recursive"), default="legacy")
+    for command in (sn, sa):
+        command.add_argument("--cursor", type=int, default=0)
+        command.add_argument("--limit", type=int, default=20)
+        command.add_argument("--since", type=int, default=-1)
+        command.add_argument("--focus", help="experiment, group or node ID")
     return p
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     if args.command.startswith("skill-"):
         from . import skill_state
         try:
+            if args.mode == "recursive":
+                from .engine.recursive import run
+                if getattr(args, "force", False):
+                    raise skill_state.SkillError("FORCE_FORBIDDEN", "Choose a fresh isolated root")
+                body = None
+                if args.command == "skill-commit":
+                    raw = sys.stdin.read() if args.payload == "-" else Path(args.payload).read_text("utf-8-sig")
+                    body = json.loads(raw)
+                options = {k: vars(args)[k] for k in ("cursor","limit","since","focus") if k in vars(args)}
+                result = run(args.command, args.paper, state_root=args.state_root, body=body, **options)
+                print(json.dumps(result, ensure_ascii=False, separators=(",", ":")))
+                return 0 if result["ok"] else 1
             if args.command == "skill-init":
                 result = skill_state.skill_init(args.paper, no_legacy_structure_cache=True, force=bool(args.force), state_root=args.state_root)
             elif args.command == "skill-next":

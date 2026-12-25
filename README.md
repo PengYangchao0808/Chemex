@@ -11,6 +11,37 @@
 工具层不依赖上层，状态层不依赖规则层，规则层不依赖工作台。
 共享路径在 paths.py。兼容入口仍支持 python -m chemex.tool_cli。
 
+## Agent 自主草稿（可选）
+
+使用 `--mode recursive` 可绕过固定角色和反应类别要求。默认仍走原流程。草稿独立存放于 `.cache/chemex/recursive/skills/<paper_id>/state.sqlite3`。不使用生产目录，不能强制重置。需要 LitScout 实验清单、原始 PDF、PyMuPDF 和 RDKit。在仓库根目录使用已安装 ChemEx 的环境或把 `code` 加入 PYTHONPATH。
+
+```powershell
+$py = ".\.venv\Scripts\python.exe"
+$draft = @("--paper", "W2968626954", "--mode", "recursive")
+& $py -m chemex skill-init @draft
+& $py -m chemex skill-commit @draft --payload draft.json
+& $py -m chemex skill-next @draft --since 0 --limit 10
+& $py -m chemex skill-next @draft --focus T3-16
+& $py -m chemex skill-audit-view @draft
+& $py -m chemex.tool_cli analyze-reaction --reaction "C=CC=C.C=C>>C1=CCCCC1"
+```
+
+从初始化结果取 `revision` 和文件 ID。以下示例在空草稿提交一条负例。文件 ID 占位符应替换为返回的主文 ID。
+
+```json
+{"paper_id":"W2968626954","revision":0,"items":[
+  {"id":"T3-16","group":"T3","reactants":["1a","2q"],"products":[],
+   "outcome":"not_formed","yield_raw":"N.R.","notes":"target 3aq",
+   "evidence":[{"doc_id":"<main doc_id>","page":4,"quote":"3aq, N.R."}]}
+]}
+```
+
+- 可用 `--payload -` 从标准输入读取。顶层可用 `item` 或 `items`。每个元素独立入账，一组关联修改可作为嵌套数组原子提交。每篇一个写入者。同一版本同内容重试会返回 `replayed`。混合结果退出码 1，请查看 `results` 并只修订失败项。已有项按 ID 顶层合并，列表和对象整体替换。组 ID 不可改，过期版本被拒绝。
+- `evidence` 至少一条。页码按 PDF 物理页从 1 开始，`bbox` 是左上原点 PDF points 的 [x0,y0,x1,y1]，`quote` 按规范化文本定位。区域合法性不代表引文语义正确。可附 `field_path`。物种可以写标签字符串或含 `label` 的对象，另可给 `smiles`、`node`、`role`、`amount`、`drawn`。同组显式共享节点时必须一致。保留多产物顺序与参与次数，`step` 从 1 开始。无实际产物的 `not_formed` 使用空数组，目标写在备注里。其余结果支持 `formed`、`trace`、`complex_mixture` 或 null。
+- `conditions` 可含原文 `conditions_raw` 和有序阶段。保留 `yield_raw`、`yield_scope`、`selectivity`、`notes`。反应名 `reaction_type` 可省略。推断另写 `inference`，疑点放入字符串列表 `issues`。可选 `hrms` 仅用于单一产物，含从 0 起的证据索引 `ref`、`adduct`、`observed_mz` 和可选 `observed_formula`，须有实测 found 引文。冲突保留待查。两个端点都有完整候选时本地执行 step-verify。经验规则只做诊断。
+- `skill-next` 支持 `--cursor`、`--limit`、`--since` 和 `--focus`。审计返回未引用的页码，不能据此判断实验是否齐全。草稿不自动取得来源等级、人工裁决或 M4 权限。原有审核与发布要求不变。
+- `analyze-reaction` 对照实际端点，支持 `--full`、可选 `--template` 和批量 `--batch`。批量记录用 `reaction` 或 `reactants` 与 `products`。OPSIN 优先使用 `CHEMEX_OPSIN_JAR`，其次查找工作区 `.cache/chemex/opsin/opsin-cli.jar` 和 `data/assets/opsin/opsin-cli.jar`，最后兼容原有路径。
+
 ## 单篇提取与预检
 
 ```powershell

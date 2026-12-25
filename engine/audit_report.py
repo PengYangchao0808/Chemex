@@ -168,6 +168,8 @@ def skill_audit_view(paper: str, *, workspace: str | Path | None = None, state_r
     conn = _connect(db_path)
     try:
         meta = _load_meta(conn, paper)
+        if meta and meta.get("mode") == "recursive":
+            raise SkillError("MODE_CONFLICT", "Use --mode recursive")
         if meta is None:
             raise SkillError("PAPER_NOT_INITIALIZED", f"state database has no ledger for {paper}")
         units = _load_units(conn, paper)

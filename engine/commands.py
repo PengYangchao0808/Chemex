@@ -67,6 +67,28 @@ def _cmd_step_verify(args):
     return p6c_tools.step_verify(item)
 
 
+def _cmd_analyze(args):
+    from chemex.tools.chem import analyze_reaction_general
+
+    def one(_, item):
+        if not isinstance(item, dict):
+            raise CliError("BAD_ARGS", "Expected reaction object")
+        left = item.get("reaction") or item.get("reactants")
+        result = analyze_reaction_general(left, item.get("products"),
+                                          allow_retro_template=bool(args.template))
+        if not result["ok"]:
+            raise CliError(result["status"], result["error"])
+        if args.full:
+            return result
+        keys = ("ok", "status", "mapping_source", "mapping_coverage", "formed_bonds",
+                "broken_bonds", "formed_ring_sizes", "bond_order_changes", "flags", "warnings")
+        return {key: result.get(key) for key in keys}
+
+    if args.batch is not None:
+        return _run_batch(_load_batch(args.batch), one)
+    return one(0, {"reaction": args.reaction})
+
+
 def _build_parser():
     p = _Parser(prog="python -m chemex.tool_cli", description="Stateless deterministic ChemEx tools; each command prints one JSON object.")
     sp = p.add_subparsers(dest="command", required=True, parser_class=_Parser)
@@ -91,6 +113,13 @@ def _build_parser():
     s = sp.add_parser("step-verify", help="RDKit step-wise verification: valence, stereo lock, transformation rule, stereo audit, endpoint closure")
     s.add_argument("--prev-smiles"); s.add_argument("--next-smiles"); s.add_argument("--reaction-type"); s.add_argument("--reagents", nargs="*")
     s.add_argument("--site-hint", nargs="*"); s.add_argument("--text"); s.add_argument("--target-smiles"); s.add_argument("--is-terminal", action="store_true"); s.add_argument("--batch"); s.set_defaults(func=_cmd_step_verify)
+    s = sp.add_parser("analyze-reaction", help="RDKit graph differences on supplied endpoints")
+    source = s.add_mutually_exclusive_group(required=True)
+    source.add_argument("--reaction")
+    source.add_argument("--batch")
+    s.add_argument("--full", action="store_true")
+    s.add_argument("--template", action="store_true", help="try a matching retro template first")
+    s.set_defaults(func=_cmd_analyze)
     return p
 
 def main(argv=None):

@@ -1,0 +1,560 @@
+"""Opt-in, evidence-first drafts. No task planner, model calls or review authority."""
+
+from __future__ import annotations
+
+import json
+import math
+import re
+import sqlite3
+from contextlib import closing, ExitStack
+from pathlib import Path
+
+from chemex import paths
+from chemex.engine.graph_model import graph_summary
+from chemex.engine.step_tools import step_verify
+from chemex.state import db
+from chemex.state.graph import _new_unit
+from chemex.tools.util import sha256_file
+
+MODE = "recursive"
+FIELDS = {
+    "id",
+    "label",
+    "outcome",
+    "yield_raw",
+    "conditions",
+    "evidence",
+    "reactants",
+    "products",
+    "notes",
+    "inference",
+    "reaction_type",
+    "hrms",
+    "group",
+    "step",
+    "issues",
+    "selectivity",
+    "yield_scope",
+    "role",
+}
+RESERVED = {
+    "human_confirmed",
+    "review_status",
+    "confirmed",
+    "approve",
+    "reviewer",
+    "human_reviews",
+    "step_verify",
+    "visual_review",
+    "passed",
+    "provenance_tier",
+    "m4_state",
+    "decision",
+    "write_production",
+    "target_db",
+    "db",
+    "status",
+}
+
+
+def require(valid, code):
+    if not valid:
+        raise db.SkillError(code, code)
+
+
+def _safe(value):
+    if isinstance(value, dict):
+        require(not RESERVED.intersection(value), "PROTECTED_FIELD")
+        for child in value.values():
+            _safe(child)
+    elif isinstance(value, list):
+        for child in value:
+            _safe(child)
+    elif isinstance(value, float):
+        require(math.isfinite(value), "INVALID_NUMBER")
+
+
+def _pdf():
+    try:
+        import pymupdf
+    except ImportError:
+        import fitz as pymupdf
+    return pymupdf
+
+
+def _documents(ws, paper):
+    source = ws / "data/literature/export/document_manifest.jsonl"
+    entries = [json.loads(s) for s in source.read_text("utf-8-sig").splitlines() if s.strip()]
+    rows = [x for x in entries if x["paper_id"] == paper]
+    require(len(rows) == 1, "MANIFEST_NOT_UNIQUE")
+    rec = rows[0]
+    require(
+        rec.get("v") == 1 and not rec.get("test_data") and rec.get("scope") == "experimental",
+        "NOT_EXPERIMENTAL",
+    )
+    cohort = ws / "data/literature/registry/cohorts/cohort73.jsonl"
+    if cohort.exists():
+        for line in cohort.read_text("utf-8-sig").splitlines():
+            if line.strip() and (row := json.loads(line))["paper_id"] == paper:
+                require(
+                    row.get("extraction_eligible") is True and row["documents"] == rec["documents"],
+                    "COHORT_CONFLICT",
+                )
+    docs = []
+    seen = set()
+    for item in rec["documents"]:
+        path = (ws / item["path"]).resolve()
+        kind = item["role"]
+        require(
+            kind in ("main", "si")
+            and path.is_relative_to((ws / "data/literature").resolve())
+            and path.suffix.lower() == ".pdf"
+            and path.is_file(),
+            "INVALID_DOCUMENT",
+        )
+        digest = sha256_file(path)
+        require(digest == item["sha256"] and digest not in seen, "DOCUMENT_HASH_CONFLICT")
+        seen.add(digest)
+        with _pdf().open(path) as pdf:
+            docs.append(
+                dict(
+                    doc_id=f"{paper}-{kind}-{digest[:12]}",
+                    doc_type=kind,
+                    pdf_path=str(path),
+                    sha256=digest,
+                    page_count=len(pdf),
+                )
+            )
+    require(sum(d["doc_type"] == "main" for d in docs) == 1, "INVALID_MAIN")
+    require(
+        (len(docs) > 1 and rec["si_status"] == "available")
+        or (len(docs) == 1 and rec["si_status"] == "missing"),
+        "SI_CONFLICT",
+    )
+    return docs
+
+
+def _evidence(raw, docs, opened, stack):
+    require(
+        isinstance(raw, dict) and not raw.keys() - {"doc_id", "page", "quote", "bbox", "field_path"},
+        "INVALID_REFERENCE",
+    )
+    doc = docs.get(raw.get("doc_id"))
+    p = raw.get("page")
+    require(doc and type(p) is int and 1 <= p <= doc["page_count"], "REFERENCE_PAGE")
+    did = doc["doc_id"]
+    if did not in opened:
+        path = Path(doc["pdf_path"])
+        require(sha256_file(path) == doc["sha256"], "DOCUMENT_CHANGED")
+        opened[did] = stack.enter_context(_pdf().open(path))
+    page = opened[did][p - 1]
+    quote, box = raw.get("quote"), raw.get("bbox")
+    require(quote or box, "EVIDENCE_REQUIRED")
+    if quote:
+        require(
+            isinstance(quote, str)
+            and db._norm_quote(quote)
+            and db._norm_quote(quote) in db._norm_quote(page.get_text()),
+            "QUOTE_MISMATCH",
+        )
+    if box is not None:
+        require(
+            isinstance(box, list)
+            and len(box) == 4
+            and all(type(v) in (float, int) for v in box)
+            and 0 <= box[0] < box[2] <= page.rect.width + 0.01
+            and 0 <= box[1] < box[3] <= page.rect.height + 0.01,
+            "INVALID_BBOX",
+        )
+    return dict(raw, source="recursive", document_sha256=doc["sha256"])
+
+
+def _participants(raw):
+    require(isinstance(raw, list), "INVALID_PARTICIPANTS")
+    out = []
+    for item in raw:
+        if isinstance(item, str):
+            item = {"label": item}
+        require(
+            isinstance(item, dict)
+            and not item.keys() - {"label", "smiles", "node", "drawn", "role", "amount"}
+            and isinstance(item.get("label"), str)
+            and item["label"].strip(),
+            "INVALID_PARTICIPANT",
+        )
+        if item.get("smiles") is not None:
+            require(isinstance(item["smiles"], str), "BAD_SMILES")
+            checked = db._verify_chem(item["smiles"])
+            require(not checked["has_dummy"], "UNRESOLVED_ATOM")
+            item = dict(item, smiles=checked["canonical_smiles"])
+        out.append(item)
+    return out
+
+
+def _unit(row, docs, opened, stack):
+    uid = row["id"]
+    refs = row.get("evidence")
+    require(isinstance(refs, list) and refs, "EVIDENCE_REQUIRED")
+    ev = [_evidence(ref, docs, opened, stack) for ref in refs]
+    head = ev[0]
+    outcome = row.get("outcome")
+    require(outcome in ("formed", "not_formed", "trace", "complex_mixture", None), "INVALID_OUTCOME")
+    lhs = _participants(row.get("reactants", []))
+    rhs = _participants(row.get("products", []))
+    require(outcome != "not_formed" or not rhs, "NO_ACTUAL_PRODUCT")
+    require(
+        isinstance(row.get("conditions", {}), dict)
+        and isinstance(row.get("issues", []), list)
+        and all(isinstance(x, str) for x in row.get("issues", [])),
+        "BAD_FIELDS",
+    )
+    require(type(row.get("step", 1)) is int and row.get("step", 1) > 0, "BAD_STEP")
+    require(isinstance(row.get("label", uid), str), "INVALID_LABEL")
+    group = row.get("group", uid)
+    require(isinstance(group, str) and re.fullmatch(r"[\w.-]{1,100}", group), "BAD_GROUP")
+    unit = _new_unit(
+        unit_uid=uid,
+        label=row.get("label") or uid,
+        doc_id=head["doc_id"],
+        page=head["page"],
+        kind="reaction_edge",
+        status="needs_review",
+    )
+    unit.update(
+        record=row,
+        graph_id=group,
+        arrow_id=uid,
+        scheme_id=group,
+        step_index=row.get("step", 1),
+        evidence=ev,
+        reaction_outcome=outcome,
+        conditions=row.get("conditions", {}),
+        yield_raw=row.get("yield_raw"),
+        notes=row.get("notes"),
+        stop_reason="recursive_draft",
+        gap_codes=list(row.get("issues", [])),
+        derivation={"reaction_type": row.get("reaction_type"), "rationale": row.get("inference")},
+        reactant_labels=[x["label"] for x in lhs],
+        product_labels=[x["label"] for x in rhs],
+        product_label=rhs[0]["label"] if rhs else None,
+        participants={"from": lhs, "to": rhs},
+    )
+    for side, key, items in (("r", "reactant", lhs), ("p", "product", rhs)):
+        unit[key + "_node_ids"] = [x.get("node") or f"{uid}.{side}{i}" for i, x in enumerate(items)]
+    a = [x["smiles"] for x in lhs if x.get("smiles")]
+    b = [x["smiles"] for x in rhs if x.get("smiles")]
+    unit.update(
+        reactant_smiles=a,
+        product_smiles=b[0] if len(rhs) == len(b) == 1 else None,
+        product_smiles_list=b,
+        structure_state="candidate" if b else "missing",
+    )
+    if len(b) < len(rhs) and b:
+        unit["structure_state"] = "partial"
+    if a and b and len(a) == len(lhs) and len(b) == len(rhs):
+        sv = step_verify(
+            dict(
+                prev_smiles=".".join(a),
+                next_smiles=".".join(b),
+                reaction_type=row.get("reaction_type"),
+                text=" ".join(str(row.get(k) or "") for k in ("notes", "selectivity")),
+                mcs_timeout=2,
+            ),
+            infer_rule=False,
+        )
+        unit.update(
+            step_verify=sv,
+            stereo_flag=sv.get("stereo_flag", False),
+            stereo_audit=sv["layers"].get("stereo_audit", {}),
+        )
+        unit["gap_codes"].extend(sv["failures"] + sv["warnings"])
+    elif outcome == "formed":
+        unit["gap_codes"].append("INCOMPLETE_STRUCTURE")
+    if row.get("hrms") is not None:
+        target = row["hrms"]
+        require(
+            isinstance(target, dict)
+            and set(target) <= {"observed_mz", "adduct", "observed_formula", "ref"}
+            and len(rhs) == len(b) == 1,
+            "INVALID_HRMS",
+        )
+        index = target.get("ref")
+        require(type(index) is int and 0 <= index < len(ev), "HRMS_REFERENCE")
+        quote = ev[index].get("quote") or ""
+        mz = target.get("observed_mz")
+        require(
+            type(mz) in (int, float)
+            and mz > 0
+            and any(float(v) == mz for v in re.findall(r"(?i)\bfound\s*[:,=]?\s*(\d+\.\d+)", quote)),
+            "UNBOUND_MASS",
+        )
+        if target.get("observed_formula"):
+            require(target["observed_formula"] in "".join(quote.split()), "UNBOUND_FORMULA")
+        target = dict(target, **ev[index])
+        result = db._check_hrms(b[0], target)
+        unit.update(
+            hrms_target=target,
+            hrms_result=result,
+            hrms_status=result["status"],
+            si_hrms_status=(
+                "HRMS_" + result["status"] if docs[ev[index]["doc_id"]]["doc_type"] == "si" else None
+            ),
+        )
+        if result["status"] != "MATCH":
+            unit["gap_codes"].append("HRMS_MISMATCH")
+    return unit
+
+
+def _graph(units):
+    nodes, edges = {}, []
+    for u in units:
+        for side, key in (("from", "reactant"), ("to", "product")):
+            for nid, x in zip(u[key + "_node_ids"], u["participants"][side]):
+                require(isinstance(nid, str) and re.fullmatch(r"[\w.-]{1,120}", nid), "BAD_NODE")
+                n = nodes.setdefault(
+                    nid, dict(node_id=nid, label=x["label"], drawn=x.get("drawn", False), roles=[])
+                )
+                require(n["label"] == x["label"], "NODE_CONFLICT")
+                if x.get("smiles"):
+                    require(n.setdefault("smiles", x["smiles"]) == x["smiles"], "NODE_CONFLICT")
+                if key not in n["roles"]:
+                    n["roles"].append(key)
+        edges.append(
+            dict(
+                arrow_id=u["arrow_id"],
+                unit_uid=u["unit_uid"],
+                unit_label=u["label"],
+                from_node_ids=u["reactant_node_ids"],
+                to_node_ids=u["product_node_ids"],
+                step_index=u["step_index"],
+                reaction_outcome=u["reaction_outcome"],
+                conditions=u["conditions"],
+                yield_raw=u["yield_raw"],
+                evidence_refs=u["evidence"],
+            )
+        )
+    topology = (
+        "single_step"
+        if len(units) == 1
+        else ("multi_step_route" if any(x["step_index"] > 1 for x in units) else "scope_or_divergent")
+    )
+    first = units[0]
+    return dict(
+        graph_id=first["graph_id"],
+        topology=topology,
+        applicable=True,
+        doc_id=first["doc_id"],
+        page=first["page"],
+        unit_uids=[u["unit_uid"] for u in units],
+        unit_labels=[u["label"] for u in units],
+        nodes=list(nodes.values()),
+        edges=edges,
+    )
+
+
+def _commit(c, meta, body):
+    paper = meta["paper_id"]
+    docs = {d["doc_id"]: d for d in meta["documents"]}
+    require(isinstance(body, dict) and body.get("paper_id") == paper, "PAPER_MISMATCH")
+    require(
+        set(body) <= {"paper_id", "items", "item", "revision"} and (("items" in body) != ("item" in body)),
+        "INVALID_BATCH",
+    )
+    items = body.get("items", [body.get("item")])
+    require(isinstance(items, list) and items and type(body.get("revision")) is int, "INVALID_BATCH")
+    current = meta["revision"]
+    results, opened, touched = [], {}, set()
+    with ExitStack() as stack:
+        for entry in items:
+            c.execute("SAVEPOINT item")
+            try:
+                group = entry if isinstance(entry, list) else [entry]
+                require(group and all(isinstance(x, dict) for x in group), "INVALID_ITEM")
+                _safe(group)
+                key = db._sha_text(db._jdumps([body["revision"], group]))
+                old = c.execute("SELECT result_json FROM commits WHERE payload_sha256=?", (key,)).fetchone()
+                if old:
+                    results.append(dict(json.loads(old[0]), replayed=True))
+                    c.execute("RELEASE item")
+                    continue
+                require(body["revision"] == current, "STALE_REVISION")
+                changed, ids = set(), []
+                for patch in group:
+                    uid = patch.get("id")
+                    require(
+                        isinstance(uid, str)
+                        and re.fullmatch(r"[\w.-]{1,80}", uid)
+                        and uid not in ids
+                        and not patch.keys() - FIELDS,
+                        "INVALID_PATCH",
+                    )
+                    require(uid not in touched, "DUPLICATE_UPDATE")
+                    prev = c.execute("SELECT data_json FROM units WHERE unit_uid=?", (uid,)).fetchone()
+                    data = json.loads(prev[0])["record"] if prev else {}
+                    if prev:
+                        require(
+                            patch.get("group", data.get("group", uid)) == data.get("group", uid),
+                            "GROUP_CHANGED",
+                        )
+                    unit = _unit({**data, **patch}, docs, opened, stack)
+                    unit["revision"] = current + 1
+                    db._save_unit(c, paper, unit)
+                    changed.add(unit["graph_id"])
+                    ids.append(uid)
+                for gid in sorted(changed):
+                    members = [
+                        json.loads(r[0])
+                        for r in c.execute(
+                            "SELECT data_json FROM units WHERE json_extract(data_json,'$.graph_id')=? ORDER BY unit_uid",
+                            (gid,),
+                        )
+                    ]
+                    db._save_graph(c, paper, _graph(members))
+                result = dict(ok=True, ids=ids, revision=current + 1)
+                db._log_commit(
+                    c,
+                    paper,
+                    task_id=None,
+                    kind="recursive",
+                    accepted=True,
+                    error_code=None,
+                    payload_sha=key,
+                    payload=group,
+                    result=result,
+                )
+                results.append(result)
+                touched.update(ids)
+            except (
+                ValueError,
+                TypeError,
+                KeyError,
+                db.SkillError,
+                AttributeError,
+                OverflowError,
+                sqlite3.IntegrityError,
+            ) as exc:
+                c.execute("ROLLBACK TO item")
+                results.append(
+                    dict(ok=False, error_code=getattr(exc, "code", "INVALID_ITEM"), message=str(exc))
+                )
+            c.execute("RELEASE item")
+    if any(x["ok"] and not x.get("replayed") for x in results):
+        meta["revision"] += 1
+        meta["reaction_graphs"] = [graph_summary(g) for g in db._load_graphs(c, paper)]
+        db._save_meta(c, meta)
+    failed = sum(not x["ok"] for x in results)
+    return dict(ok=not failed, failed=failed, succeeded=len(results) - failed, results=results)
+
+
+def run(
+    command, paper, *, workspace=None, state_root=None, body=None, cursor=0, limit=20, since=-1, focus=None
+):
+    require(command in ("skill-init", "skill-commit", "skill-next", "skill-audit-view"), "INVALID_COMMAND")
+    ws = db._workspace_root(workspace).resolve()
+    paper = db._validate_paper(paper)
+    root = Path(state_root or ws / ".cache/chemex/recursive/skills").resolve()
+    folder, file = db._paper_paths(paper, ws, root)
+    require(
+        not any(
+            folder.resolve().is_relative_to((base / area).resolve())
+            for base in (ws, paths.ROOT)
+            for area in ("data/reactions", "dsh-plugin-chemdata")
+        )
+        and not file.is_symlink()
+        and not folder.is_symlink(),
+        "ISOLATED_ROOT_REQUIRED",
+    )
+    require(cursor >= 0 and 1 <= limit <= 100, "BAD_PAGE")
+    init = command == "skill-init"
+    require(init or file.is_file(), "PAPER_NOT_INITIALIZED")
+    docs = _documents(ws, paper) if init else None
+    write = init or command == "skill-commit"
+    if file.exists() and write:
+        require(file.stat().st_nlink == 1, "ISOLATED_ROOT_REQUIRED")
+        probe = db._connect_ro(file)
+        require(probe is not None, "STATE_UNREADABLE")
+        with closing(probe):
+            require((db._load_meta(probe, paper) or {}).get("mode") == MODE, "MODE_CONFLICT")
+    connection = db._connect(file) if write else db._connect_ro(file)
+    require(connection is not None, "STATE_UNREADABLE")
+    with closing(connection) as c:
+        c.execute("BEGIN IMMEDIATE" if write else "BEGIN")
+        meta = db._load_meta(c, paper)
+        if not meta and init:
+            meta = dict(
+                paper_id=paper,
+                mode=MODE,
+                documents=docs,
+                revision=0,
+                p6c_mode=True,
+                created_at=db._utc_now(),
+                engine_version=db.P6_ENGINE,
+                no_legacy_structure_cache=True,
+                phase="work",
+                p6_gate={"m4_frozen": True, "manual_review_unlocked": False},
+            )
+            db._save_meta(c, meta)
+        require(meta and meta.get("mode") == MODE, "MODE_CONFLICT")
+        if write:
+            require(
+                meta["p6_gate"].get("m4_frozen")
+                and not c.execute("SELECT 1 FROM sqlite_master WHERE name='human_reviews'").fetchone(),
+                "REVIEW_PROTECTED",
+            )
+        if init:
+            require(meta["documents"] == docs, "DOCUMENT_CHANGED")
+            result = dict(documents=docs, state_db=str(file), ok=True)
+        elif command == "skill-commit":
+            result = _commit(c, meta, body)
+        else:
+            rows = db._load_units(c, paper)
+            selected = [
+                u
+                for u in rows
+                if u["revision"] > since
+                and (
+                    not focus
+                    or focus in (u["graph_id"], u["unit_uid"])
+                    or focus in u["reactant_node_ids"] + u["product_node_ids"]
+                )
+            ]
+            subset = selected[cursor : cursor + limit]
+            result = dict(
+                ok=True,
+                total=len(selected),
+                next_cursor=cursor + limit if cursor + limit < len(selected) else None,
+                items=[
+                    dict(
+                        id=u["unit_uid"],
+                        group=u["graph_id"],
+                        page=u["page"],
+                        issues=u["gap_codes"],
+                        revision=u["revision"],
+                        **(
+                            {
+                                "record": u["record"],
+                                "hrms_result": u.get("hrms_result"),
+                                "step_verify": u.get("step_verify"),
+                            }
+                            if focus
+                            else {}
+                        ),
+                    )
+                    for u in subset
+                ],
+            )
+            if command == "skill-audit-view":
+                cited = {(e["doc_id"], e["page"]) for u in rows for e in u["evidence"]}
+                result.update(
+                    unverified=len(rows),
+                    uncited_pages={
+                        d["doc_id"]: [
+                            i for i in range(1, d["page_count"] + 1) if (d["doc_id"], i) not in cited
+                        ]
+                        for d in meta["documents"]
+                    },
+                )
+        c.commit()
+        return dict(
+            schema="chemex.draft.v1", paper_id=paper, revision=meta["revision"], m4_frozen=True, **result
+        )

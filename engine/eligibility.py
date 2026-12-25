@@ -83,6 +83,8 @@ __all__ = [
     "ELIGIBILITY_VIEW_RULE_VERSIONS", "ELIGIBILITY_VIEW_FILE", "ELIGIBILITY_VIEW_MANIFEST",
     "missing_criteria", "review_proof", "eligibility_view_record", "summarize_eligibility_records",
     "build_eligibility_view_package", "ELIGIBILITY_CRITERIA_KEYS",
+    "non_production_reasons", "evidence_refs", "evidence_sha256", "valid_evidence_rows",
+    "reaction_content", "reaction_content_sha256",
 ]
 
 # ---------------------------------------------------------------------------
@@ -600,21 +602,28 @@ def stats_metrics(recs: Any) -> dict[str, Any]:
 
 ELIGIBILITY_VIEW_CONTRACT = "chemex-eligibility-view-v1"
 ELIGIBILITY_SCHEMA_VERSION = 1
-ELIGIBILITY_RULE_VERSION = "chemex-eligibility-v2"
+ELIGIBILITY_RULE_VERSION = "chemex-eligibility-v3"
 ELIGIBILITY_VIEW_RULE_VERSIONS = frozenset((ELIGIBILITY_RULE_VERSION,))
 ELIGIBILITY_VIEW_FILE = "eligibility.jsonl"
 ELIGIBILITY_VIEW_MANIFEST = "manifest.json"
 ELIGIBILITY_CRITERIA_KEYS = ("outcome", "yield_value", "yield_scope", "structure_status")
 
 
+def _criterion_value(rec: Mapping[str, Any], key: str) -> Any:
+    return _structure_status(rec) if key == "structure_status" else _top_or_payload(rec, key)
+
+
 def _criteria_present(rec: Mapping[str, Any], key: str) -> bool:
-    if key == "structure_status":
-        return _structure_status(rec) is not None
-    return key in rec or key in _payload(rec)
+    value = _criterion_value(rec, key)
+    return value is not None and (not isinstance(value, str) or bool(value.strip()))
 
 
 def missing_criteria(rec: Any) -> list[str]:
-    """Criteria whose key is absent everywhere (unknown, not a failed value)."""
+    """Criteria with a None/empty value (or absent): unknown, not a failed value.
+
+    A SELECT * row exposes NULL/empty columns for legacy sources; those must
+    read as missing criteria instead of being treated as a decided failure.
+    """
     if not isinstance(rec, Mapping):
         return list(ELIGIBILITY_CRITERIA_KEYS)
     return [key for key in ELIGIBILITY_CRITERIA_KEYS if not _criteria_present(rec, key)]
@@ -654,16 +663,33 @@ def review_proof(rec: Any, review_row: Any) -> tuple[dict[str, Any] | None, list
             "revision": review_row["revision"], "source": "loopback-editor"}, []
 
 
-def _non_production_reasons(rec: Mapping[str, Any], source_role: str) -> list[str]:
+def _marker_sources(rec: Mapping[str, Any]) -> tuple[Any, ...]:
     payload = _payload(rec)
+    payload_tags = payload.get("tags") if isinstance(payload.get("tags"), Mapping) else {}
+    top_tags = rec.get("tags") if isinstance(rec.get("tags"), Mapping) else {}
+    return rec, payload, payload_tags, top_tags
+
+
+def _marker_truthy(rec: Mapping[str, Any], key: str) -> bool:
+    return any(_flag_truthy(source.get(key)) for source in _marker_sources(rec))
+
+
+def _non_production_reasons(rec: Mapping[str, Any], source_role: str) -> list[str]:
     reasons: list[str] = []
     if source_role != "production":
         reasons.append("SOURCE_NOT_PRODUCTION")
-    if _flag_truthy(rec.get("staging")) or _flag_truthy(payload.get("staging")):
+    if _marker_truthy(rec, "staging"):
         reasons.append("REHEARSAL_RECORD")
-    if rec.get("test_data") is True or payload.get("test_data") is True:
+    if _marker_truthy(rec, "test_data"):
         reasons.append("TEST_DATA_RECORD")
     return reasons
+
+
+non_production_reasons = _non_production_reasons
+
+
+def _canon(obj: Any) -> str:
+    return json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
 
 
 def _evidence_ref(row: Mapping[str, Any]) -> dict[str, Any]:
@@ -675,8 +701,57 @@ def _evidence_ref(row: Mapping[str, Any]) -> dict[str, Any]:
             "crop_path": row.get("crop_path")}
 
 
+def evidence_refs(rows: Any) -> list[dict[str, Any]]:
+    """Order-independent compact evidence references (content-bound digest input)."""
+    return sorted((_evidence_ref(row) for row in _evidence_rows(rows)), key=_canon)
+
+
+def evidence_sha256(rows: Any) -> str:
+    return hashlib.sha256(_canon(evidence_refs(rows)).encode("utf-8")).hexdigest()
+
+
+def valid_evidence_rows(rows: Any) -> int:
+    """Evidence rows usable as documentary support (not fabricated/empty/off-domain)."""
+    count = 0
+    for ev in _evidence_rows(rows):
+        if is_fabricated_evidence(ev) or not _evidence_quote(ev).strip():
+            continue
+        if not is_relevant_evidence_type(ev.get("evidence_type")):
+            continue
+        if field_path_domains(_evidence_field_path(ev)):
+            count += 1
+    return count
+
+
+def reaction_content(rec: Any) -> dict[str, Any]:
+    """Canonical source-reaction projection used for content binding.
+
+    Covers identity/revision, outcome/yield/scope, structure status, the full
+    payload (structure, conditions, tags, staging/test_data) and normalized
+    flags.  Any in-place source edit changes this even when revision is unchanged.
+    """
+    if not isinstance(rec, Mapping):
+        rec = {}
+    payload = dict(_payload(rec))
+    tags = payload.get("tags") if isinstance(payload.get("tags"), Mapping) else {}
+    return {
+        "reaction_id": rec.get("reaction_id"), "paper_id": rec.get("paper_id"),
+        "revision": rec.get("revision"), "review_status": rec.get("review_status"),
+        "outcome": _top_or_payload(rec, "outcome"), "yield_value": _top_or_payload(rec, "yield_value"),
+        "yield_raw": _top_or_payload(rec, "yield_raw"), "yield_type": _top_or_payload(rec, "yield_type"),
+        "yield_scope": _top_or_payload(rec, "yield_scope"), "flags": sorted(_flags(rec)),
+        "structure_status": _structure_status(rec), "payload": payload,
+        "staging": any(_flag_truthy(src.get("staging")) for src in (rec, payload, tags)),
+        "test_data": any(_flag_truthy(src.get("test_data")) for src in (rec, payload, tags)),
+    }
+
+
+def reaction_content_sha256(rec: Any) -> str:
+    return hashlib.sha256(_canon(reaction_content(rec)).encode("utf-8")).hexdigest()
+
+
 def eligibility_view_record(rec: Any, evidence: Any = None, *, latest_review: Any = None,
-                            source_role: str = "production") -> dict[str, Any]:
+                            source_row: Any = None, source_role: str = "production") -> dict[str, Any]:
     """Build one `chemex-eligibility-view-v1` line from a reaction record.
 
     `rec` is the historical v_reactions_v1-shaped mapping (payload/flags may be
@@ -686,8 +761,11 @@ def eligibility_view_record(rec: Any, evidence: Any = None, *, latest_review: An
         raise TypeError("eligibility view requires a mapping record")
     raw_rows = evidence if evidence is not None else rec.get("evidence")
     rows = [dict(r) for r in _evidence_rows(raw_rows)]
+    refs = evidence_refs(rows)
+    valid_rows = valid_evidence_rows(rows)
     details = gate_details(rec, rows)
     missing = missing_criteria(rec)
+    missing_reasons = ["MISSING_" + key.upper() for key in missing]
     override_present = "computable" in rec
     override_value = rec.get("computable") if override_present else None
     if missing:
@@ -705,19 +783,21 @@ def eligibility_view_record(rec: Any, evidence: Any = None, *, latest_review: An
     unknown = effective_s is None
     state = "unknown" if unknown else ("eligible" if effective_s else "blocked")
     if unknown:
-        reasons = ["MISSING_" + key.upper() for key in missing]
+        reasons = list(missing_reasons)
     elif effective_s:
-        reasons = []
+        reasons = list(missing_reasons)  # an override never hides missing-criteria exposure
     else:
-        reasons = list(details["failures"])
-        if override_present and details["derived_structure_yield_ready"]:
+        reasons = list(missing_reasons) + ([] if missing else list(details["failures"]))
+        if override_present:
             reasons.append("COMPUTABLE_OVERRIDE_FALSE")
         if not reasons:
             reasons.append("STRUCTURE_YIELD_NOT_READY")
+    source_row_sha = hashlib.sha256(_canon(dict(source_row)).encode("utf-8")).hexdigest() if isinstance(source_row, Mapping) else None
     proof, review_issues = review_proof(rec, latest_review)
     non_production = _non_production_reasons(rec, source_role)
     human_confirmed = proof is not None and not non_production
-    trusted = human_confirmed and bool(rows)
+    trusted = human_confirmed and valid_rows > 0
+    missing_evidence = ([] if valid_rows else (["MISSING_EVIDENCE"] if not rows else ["NO_VALID_EVIDENCE"]))
     return {
         "contract": ELIGIBILITY_VIEW_CONTRACT, "schema_version": ELIGIBILITY_SCHEMA_VERSION,
         "rule_version": ELIGIBILITY_RULE_VERSION, "reaction_uid": "chemex:" + str(rec.get("reaction_id")),
@@ -728,16 +808,20 @@ def eligibility_view_record(rec: Any, evidence: Any = None, *, latest_review: An
         "evidence_verified_computable": effective_e,
         "derived_structure_yield_ready": derived_s, "derived_evidence_verified_computable": derived_e,
         "computable_override": override_value if override_present else None, "override_used": override_present,
-        "blocking_reasons": reasons, "blocking_flags": details["blocking_flags"],
+        "missing_criteria": missing, "blocking_reasons": reasons, "blocking_flags": details["blocking_flags"],
         "structure_evidence": details["structure_evidence"], "conditions_evidence": details["conditions_evidence"],
         "structure_evidence_rows": details["structure_evidence_rows"],
         "conditions_evidence_rows": details["conditions_evidence_rows"],
-        "evidence_rows": details["evidence_rows"], "reaction_role": details["reaction_role"],
+        "evidence_rows": details["evidence_rows"], "valid_evidence_rows": valid_rows,
+        "reaction_role": details["reaction_role"],
+        "reaction_content_sha256": reaction_content_sha256(rec),
+        "evidence_sha256": evidence_sha256(rows),
+        "source_row_sha256": source_row_sha,
         "human_confirmed": human_confirmed, "review_proof_valid": proof is not None,
         "trusted": trusted, "review": proof if human_confirmed else None,
         "review_reasons": review_issues + non_production,
-        "trust_reasons": ([] if trusted else review_issues + non_production + ([] if rows else ["MISSING_EVIDENCE"])),
-        "evidence": rows, "evidence_refs": [_evidence_ref(row) for row in rows],
+        "trust_reasons": ([] if trusted else review_issues + non_production + missing_evidence),
+        "evidence": rows, "evidence_refs": refs,
     }
 
 
@@ -768,7 +852,8 @@ def build_eligibility_view_package(records: Any, *, source_role: str = "producti
         "records": [{"reaction_id": r["reaction_id"], "reaction_uid": r["reaction_uid"], "revision": r["revision"],
                      "record_sha256": hashlib.sha256(line.encode("utf-8")).hexdigest(),
                      "eligibility_state": r["eligibility_state"], "human_confirmed": r["human_confirmed"],
-                     "trusted": r["trusted"]} for r, line in zip(rows, lines)],
+                     "trusted": r["trusted"], "reaction_content_sha256": r["reaction_content_sha256"],
+                     "evidence_sha256": r["evidence_sha256"], "source_row_sha256": r.get("source_row_sha256")} for r, line in zip(rows, lines)],
     }
     return payload, manifest
 

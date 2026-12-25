@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 import threading
 import urllib.error
 import urllib.request
@@ -279,5 +280,8 @@ def test_chem_retro_template_legacy_clipboard_fixture_and_autostart_command():
     assert len(structure["reactants"]) == 2 and ">>" in structure["reaction_smiles"]
     assert len(completed["analysis"]["formed_bonds"]) == 2 and len(completed["analysis"]["broken_bonds"]) == 2
     assert completed["analysis"]["formed_ring_sizes"] == [5] and "RING_ASSIGNMENT_AUTO_DERIVED" in completed["flags"]
-    probe = legacy.clipboard_probe(); assert probe["platform"] == "win32"
-    command = autostart.registration_command(); assert "pythonw.exe" in command.lower() and "--no-browser" in command and "chemex editor" in command
+    assert legacy.clipboard_probe()["platform"] == sys.platform
+    command = autostart.registration_command()
+    exe = Path(sys.executable).resolve()
+    expected = exe.with_name("pythonw.exe") if sys.platform == "win32" else exe
+    assert command.startswith(f'"{expected}" -m chemex editor ') and "--no-browser" in command

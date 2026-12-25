@@ -197,12 +197,17 @@ def parse_formula(formula: str) -> dict[str, int] | None:
     s = _CHAR_MAP.get(s[-1], s[-1]) + s[:-1] if s[-1] in _CHAR_MAP else s
     # Strip charge annotations such as trailing '+', '-', '2+' or '[+]'.
     s = re.sub(r"\s*(?:\[\s*[+\-]\s*\]|[+\-]\s*$|\d*[+\-]\s*$)", "", s).strip()
+    return element_counts(s, require_mass=True)
+
+
+def element_counts(s: str, *, require_mass: bool) -> dict[str, int] | None:
+    """Count atoms after the caller has stripped its own charge notation."""
     if not s or not re.fullmatch(r"(?:[A-Z][a-z]?\d*)+", s):
         return None
     counts: Counter[str] = Counter()
     for m in re.finditer(r"([A-Z][a-z]?)(\d*)", s):
         sym, num = m.group(1), m.group(2)
-        if sym not in ELEMENT_MASSES:
+        if require_mass and sym not in ELEMENT_MASSES:
             return None
         counts[sym] += int(num) if num else 1
     return dict(counts) or None

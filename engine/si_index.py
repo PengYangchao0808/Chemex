@@ -19,13 +19,13 @@ def _utc_now() -> str:
 
 _HRMS_TRIGGER = re.compile(r"HRMS", re.I)
 _ADDUCT_RE = re.compile(r"\[\s*(M[^\]]{0,24}?)\s*\]\s*([+-])")
-_FOUND_RE = re.compile(r"found\s*[:\s]*(\d+\.\d+)", re.I)
+_FOUND_RE = re.compile(r"\bfound\s*[:,=\s]*(\d+\.\d+)", re.I)
 _FORMULA_RES = [
     re.compile(r"(?:calcd|calculated)(?:\s+for)?\s+([A-Z][A-Za-z0-9]{1,30})", re.I),
     re.compile(r"exact mass\s+calculated\s+for\s+([A-Z][A-Za-z0-9]{1,30})", re.I),
     re.compile(r"for\s+([A-Z][A-Za-z0-9]{1,30})\s*(?:\[|\[?M)", re.I),
 ]
-_TABLE_ENTRY_RE = re.compile(r"Table\s+([12])\s*,\s*entry\s*(\d+[a-z]?)", re.I)
+_TABLE_ENTRY_RE = re.compile(r"Table\s+(\d+)\s*,\s*entry\s*(\d+[a-z]?)", re.I)
 _HEADING_RE = re.compile(r"\(([A-Za-z0-9][A-Za-z0-9\-]{0,14})\)")
 
 
@@ -74,12 +74,13 @@ def _heading_events(flat: str, doc_type: str) -> list[tuple[int, str]]:
     for m in _TABLE_ENTRY_RE.finditer(flat):
         try:
             tno = int(m.group(1)); ent = int(re.match(r"\d+", m.group(2)).group(0))
+            suffix = m.group(2).lstrip("0123456789")
         except Exception:
             continue
-        ev.append((m.start(), f"T{tno}-{ent:02d}"))
+        ev.append((m.start(), f"T{tno}-{ent:02d}{suffix}"))
     for m in _HEADING_RE.finditer(flat):
         cand = m.group(1)
-        if re.fullmatch(r"S?\d+[a-z]?|trans-\d+|cis-\d+|T[12]-\d{2}", cand):
+        if re.fullmatch(r"S?\d+[a-z]{0,3}|trans-\d+|cis-\d+|T[12]-\d{2}", cand):
             ev.append((m.start(), cand))
     ev.sort()
     return ev
@@ -113,11 +114,6 @@ def _parse_hrms_window(window: str) -> dict[str, Any] | None:
             break
     fm2 = _FOUND_RE.search(window)
     found = float(fm2.group(1)) if fm2 else None
-    # m/z fallback: last decimal number after formula; never use calcd if found absent for a target
-    if found is None:
-        nums = re.findall(r"\d+\.\d+", window)
-        if len(nums) >= 2:
-            found = float(nums[-1])
     loss = bool(adduct and re.search(r"[-\u2212–](?:CH3|tBu|t-Bu|C4H9|Me|Bn|OMe|MOM|CO2|H2O)", adduct, re.I))
     return {"adduct": adduct, "adduct_raw": adduct_raw, "observed_formula": formula,
             "observed_mz": found, "loss_adduct": loss, "normalized_window": window.strip()[:900]}
@@ -131,7 +127,10 @@ def build_hrms_index(meta: Mapping[str, Any], state_dir: str | Path) -> dict[str
     current_label: str | None = None
     current_heading: str = ""
     records: list[dict[str, Any]] = []
+    last_doc = None
     for pg in pages:
+        if pg["doc_id"] != last_doc:
+            current_label, current_heading, last_doc = None, "", pg["doc_id"]
         text = pg["text"]
         flat = re.sub(r"\s+", " ", text)
         heads = _heading_events(flat, pg["doc_type"])

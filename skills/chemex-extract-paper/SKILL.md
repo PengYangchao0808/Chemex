@@ -5,6 +5,28 @@ description: 从单篇论文和 SI 提取 P6-C 逐步反应图，生成可供 87
 
 # 单篇 P6-C 提取
 
+## Agent 主导的隔离草稿
+
+用户指定 `--mode recursive`、自主提取或低上下文开销时，执行本节即可。后文的角色、轮次和任务规划仅适用于旧模式。两种模式不共用台账。
+
+从论文和 SI 还原实际实验，保留失败、负例、总收率、脚注和缺口。可从任何线索开始，正向或逆向推理，自行选择 RDKit、OPSIN、查图或其他工具。索引、标签和模板仅供参考。区分原文、计算和推断。不要把推断路线写成已实施实验。不要代签、解冻、写生产库或自动修补无 HRMS 的结构。
+
+保持主会话开头和工具定义稳定，按需追加原文片段、裁图或计算摘要。同图表可以批量提交。只提交变化，成功后按需查询，压缩上下文后可从草稿恢复。宿主报告真实 usage 时才计算 KV 命中率。
+
+```powershell
+$py = ".\.venv\Scripts\python.exe"
+$draft = @("--paper", "W2968626954", "--mode", "recursive")
+& $py -m chemex skill-init @draft
+& $py -m chemex.tool_cli analyze-reaction --reaction "C=CC=C.C=C>>C1=CCCCC1"
+& $py -m chemex skill-commit @draft --payload draft.json
+& $py -m chemex skill-next @draft --since 0 --limit 10
+& $py -m chemex skill-audit-view @draft
+```
+
+把示例 ID 换成目标论文。默认草稿在 `.cache/chemex/recursive/skills`。有自定义 `--state-root` 时，四个命令都指定同一目录。提交 JSON 使用 `paper_id`、当前 `revision` 和 `items`。每条给局部唯一 `id`、实验内容及 `evidence`。证据用初始化返回的 `doc_id`、PDF 物理页 `page`（从 1 开始）和 `quote` 或 `bbox`。用 `--focus` 指定实验、组或节点取详情。结束时列明覆盖范围、冲突与未核实项。完整字段和示例见 `code/chemex/README.md`。草稿只供核查，不能升为正式 P6-C 结论。
+
+## 旧模式
+
 只在 Phobol 根目录使用现有解释器。
 从 LitScout 取得 paper_id、原文与 SI，核对文献身份。
 下面用 W2023729038 示范续跑。新论文须改为对应 ID。

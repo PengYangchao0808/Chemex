@@ -2,7 +2,7 @@ from __future__ import annotations
 
 
 
-from chemex import table_conditions as tc
+from chemex.tools import table_conditions as tc
 
 
 def _cell(row, col, text, header=False):

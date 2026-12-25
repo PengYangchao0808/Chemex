@@ -9,7 +9,7 @@ import sqlite3
 from chemex import paths, skill_state
 from chemex.p6_gate import evaluate_gates, gate_from_state_dirs, metrics_from_state_summary
 from chemex.p6c_triage import precheck
-from chemex.scripts import p6c_blind_review as blind
+from chemex.workbench import blind_review as blind
 
 
 def checked_exports(manifest, answers, units):
@@ -21,7 +21,9 @@ def checked_exports(manifest, answers, units):
     if Counter(a["reaction_id"] for a in answers) != Counter(by_id.keys()):
         raise ValueError(f"Blind review incomplete or duplicate answers ({len(answers)}/37)")
     for answer in answers:
-        blind._validate_answer_item(answer, by_id, answer.get("ts"))
+        if answer.get("packet_id", manifest.get("packet_id")) != manifest.get("packet_id"):
+            raise ValueError("Stale blind-review answer")
+        blind.validate_answer_item(answer, by_id, answer.get("ts"))
         card = by_id[answer["reaction_id"]]
         unit = units.get((card["paper_id"], card["unit_uid"]))
         if unit is None or any(card.get(k) != unit.get(k) for k in
@@ -36,8 +38,8 @@ def checked_exports(manifest, answers, units):
 def finalize():
     root = paths.state_root()
     out = paths.p6c_state_dir() / "blind_review_all10"
-    manifest = blind._load_manifest(out)
-    answers = blind._load_answers_file(out)
+    manifest = blind.load_manifest(out)
+    answers = blind.load_answers_file(out)
     papers = sorted(root.glob("*/state.sqlite3"))
     if {str(p.parent.resolve()) for p in papers} != set(manifest["state_dirs"]):
         raise ValueError("Review and state directories differ")
@@ -61,7 +63,7 @@ def finalize():
                           gold=exports["gold"], state_legacy_cache_used=summary["legacy"]["legacy_cache_used"])
     if not gate["manual_review_unlocked"] or gate["sample_size"] != 25:
         raise ValueError(f"Blind review did not pass: {gate['failures']}")
-    if answers != blind._load_answers_file(out) or manifest != blind._load_manifest(out):
+    if answers != blind.load_answers_file(out) or manifest != blind.load_manifest(out):
         raise ValueError("Review changed during evaluation")
     gate["blind_review"] = {"packet_id": manifest["packet_id"], "random": 25, "highrisk": 12,
                             "precheck_passed": True}

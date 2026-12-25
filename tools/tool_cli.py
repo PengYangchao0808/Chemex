@@ -406,9 +406,8 @@ def _opsin_cache_conn(cache_path):
     from chemex.tools import tool_cache as agent_tools
     return agent_tools._opsin_cache_conn(cache_path)
 def _opsin_cache_identity():
-    from chemex.tools import legacy
-    jar_env = os.environ.get("CHEMEX_OPSIN_JAR")
-    jar = (Path(jar_env).expanduser() if jar_env else legacy.root() / "_data" / "v015" / "opsin" / "opsin-cli.jar").resolve()
+    from chemex.tools.tool_cache import opsin_jar
+    jar = opsin_jar()
     if not jar.is_file(): raise FileNotFoundError(f"OPSIN jar not found: {jar}")
     return jar, sha256_file(jar)
 def _opsin_batch_java(java, jar, jar_sha, names, timeout_s):

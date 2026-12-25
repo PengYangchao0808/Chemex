@@ -251,7 +251,7 @@ def _infer_reaction_rule(reaction_type: str | None, reagents: Sequence[str] | No
         rule_key = rtext
     if rule_key is None:
         for k in keys:
-            if k in rtext or rtext in k:
+            if rtext and (k in rtext or rtext in k):
                 rule_key = k
                 break
     if rule_key is None:
@@ -285,7 +285,7 @@ def _bond_stereo_map(m: Chem.Mol, mapping: Mapping[int, int]) -> dict[tuple[int,
     return out
 
 
-def step_verify(item: Mapping[str, Any]) -> dict[str, Any]:
+def step_verify(item: Mapping[str, Any], *, infer_rule: bool = True) -> dict[str, Any]:
     prev_s = item.get("prev_smiles") or item.get("prev") or item.get("start_smiles")
     next_s = item.get("next_smiles") or item.get("next") or item.get("end_smiles")
     reaction_type = item.get("reaction_type") or item.get("type")
@@ -356,7 +356,14 @@ def step_verify(item: Mapping[str, Any]) -> dict[str, Any]:
     # 3. formula delta vs reaction type rules
     d = p6_tools.formula_delta(observed_formula=_formula(m2), candidate_formula=_formula(m1))
     delta = {k: int(v) for k, v in (d.get("delta") or {}).items() if int(v) != 0}
-    rule_key, rules = _infer_reaction_rule(reaction_type, reagents, delta)
+    if infer_rule:
+        rule_key, rules = _infer_reaction_rule(reaction_type, reagents, delta)
+    else:
+        # Drafts may name a sequence or an unfamiliar transformation.
+        # Only an exact rule name requests its diagnostic here.
+        name = str(reaction_type or "").strip().casefold().replace("-", "_").replace(" ", "_")
+        rule_key = name if name in _TRANSFORM_RULES else None
+        rules = _TRANSFORM_RULES.get(name, [])
     if rules:
         ok_rule = any(_delta_allows(r, delta) for r in rules)
         reason = "matched" if ok_rule else "formula_delta does not match any rule for reaction_type"

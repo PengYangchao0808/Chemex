@@ -564,7 +564,7 @@ __BLIND_CSS__</style>
     return fetch("/api/save", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
+      body: JSON.stringify({ ...payload, packet_id: PACKET.packet_id })
     }).then(function (resp) {
       return resp.json().catch(function () { return {}; }).then(function (data) {
         if (!resp.ok) { throw new Error(data.error || ("HTTP " + resp.status)); }

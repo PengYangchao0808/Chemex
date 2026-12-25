@@ -7,8 +7,23 @@ from contextlib import closing
 from pathlib import Path
 
 from chemex import paths
+from chemex.engine.eligibility import field_path_domains, valid_evidence_rows
 from chemex.workbench import store
 from chemex.workbench import p6c_review_adapter as adapter
+
+
+def _documentary_rows(unit):
+    """Only promote explicitly attributed quotes from this document."""
+    for item in unit.get("evidence") or []:
+        if not isinstance(item, dict) or item.get("doc_id") != unit["doc_id"]:
+            continue
+        page, quote = item.get("page"), item.get("quote")
+        if type(page) is not int or page < 1 or not isinstance(quote, str) or not quote.strip():
+            continue
+        if not valid_evidence_rows([item]):
+            continue
+        for domain in sorted(field_path_domains(item.get("field_path") or "")):
+            yield page, quote, domain, hashlib.sha256(quote.encode()).hexdigest()
 
 
 def promote(root, target, *, staging=False, project="phorbol"):
@@ -32,6 +47,7 @@ def promote(root, target, *, staging=False, project="phorbol"):
     if not rows:
         return 0
     count = 0
+    digests = {}
     with closing(store.connect(target.parent)) as conn, conn:
         conn.execute("BEGIN IMMEDIATE")
         conn.execute("""CREATE UNIQUE INDEX IF NOT EXISTS p6c_edge ON reactions(
@@ -45,7 +61,9 @@ def promote(root, target, *, staging=False, project="phorbol"):
             ts, rev = rv["reviewed_at"], rv["revision"]
             doc = next(d for d in m["documents"] if d["doc_id"]==u["doc_id"])
             path = Path(doc["pdf_path"])
-            digest = hashlib.sha256(path.read_bytes()).hexdigest()
+            if path not in digests:
+                digests[path] = hashlib.sha256(path.read_bytes()).hexdigest()
+            digest = digests[path]
             conn.execute("""INSERT OR IGNORE INTO documents(doc_id,paper_id,doc_type,source_path,document_sha256,created_at)
                             VALUES(?,?,?,?,?,?)""",(doc["doc_id"],pid,doc["doc_type"],str(path),digest,ts))
             data = json.loads(rv["payload"])
@@ -64,10 +82,14 @@ def promote(root, target, *, staging=False, project="phorbol"):
                       reporting=u.get("hrms_reporting_evidence"), crop_path=str(img) if img else u.get("crop_path"),
                       evidence=u.get("evidence"),graph_edge_id=eid)
             source = json.dumps(ev,ensure_ascii=False)
-            conn.execute("DELETE FROM evidence WHERE reaction_id=? AND evidence_type='p6c'",(rid,))
+            conn.execute("DELETE FROM evidence WHERE reaction_id=? AND evidence_type IN ('p6c','p6c_quote')",(rid,))
             conn.execute("""INSERT INTO evidence(reaction_id,doc_id,physical_page,evidence_type,source_text,crop_path,
                 field_path,quote_hash,created_at) VALUES(?,?,?,'p6c',?,?,'structure',?,?)""",
                 (rid,u["doc_id"],u.get("page"),source,ev["crop_path"],hashlib.sha256(source.encode()).hexdigest(),ts))
+            conn.executemany("""INSERT OR IGNORE INTO evidence(reaction_id,doc_id,physical_page,evidence_type,
+                source_text,field_path,quote_hash,created_at) VALUES(?,?,?,'p6c_quote',?,?,?,?)""",
+                ((rid, u["doc_id"], page, quote, field, digest, ts)
+                 for page, quote, field, digest in _documentary_rows(u)))
             conn.execute("""INSERT INTO reviews(reaction_id,base_revision,revision,decision,changes,reviewer,
                 reviewed_at,source,request_id) VALUES(?,?,?,'confirm',?,?,?,'loopback-editor',?)""",
                 (rid,rev-1,rev,rv["changes"],rv["reviewer"],ts,rv["request_id"]))

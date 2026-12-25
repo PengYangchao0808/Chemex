@@ -360,32 +360,29 @@ def _evaluate_hrms_record(rec: Mapping[str, Any], mol: Mapping[str, Any], *,
         charge = 1
         shift = {}
         flags.append("ADDUCT_INFERRED")
-    expected_counts = _apply_shift(neutral_counts, shift) if shift is not None else None
+    expected_counts = _apply_shift(neutral_counts, shift)
     expected_formula: str | None = None
     expected_mz: float | None = None
     expected_source: str | None = "smiles+adduct"
     if expected_counts is not None:
         try:
-            expected_formula = _hill_formula(expected_counts)
             expected_mz = _ion_mz_from_counts(expected_counts, int(charge), electron_corrected)
+            expected_formula = _hill_formula(expected_counts)
         except ValueError:
             expected_counts = None
+    rep = out.get("formula")
+    rep_counts = parse_formula(rep) if rep else None
     if expected_counts is None:
         # Unsupported adduct: can only test the reported formula's mass, not the
         # SMILES-to-ion relationship.  Never claim HRMS_MATCH this way.
-        rep = out.get("formula")
-        rep_counts = parse_formula(rep) if rep else None
+        flags.append("ADDUCT_UNSUPPORTED")
         if rep_counts:
             expected_counts = rep_counts
             expected_formula = _hill_formula(rep_counts)
             expected_mz = _ion_mz_from_counts(rep_counts, int(charge), electron_corrected)
             expected_source = "reported_formula"
-            flags.append("ADDUCT_UNSUPPORTED")
         else:
-            expected_formula = None
-            expected_mz = None
             expected_source = None
-            flags.append("ADDUCT_UNSUPPORTED")
 
     found = out.get("found")
     calcd = out.get("calcd")
@@ -405,9 +402,7 @@ def _evaluate_hrms_record(rec: Mapping[str, Any], mol: Mapping[str, Any], *,
 
     formula_relation = None
     formula_ok = None
-    rep = out.get("formula")
     if rep:
-        rep_counts = parse_formula(rep)
         if rep_counts is None:
             formula_ok = False
             formula_relation = "unparseable"
@@ -423,8 +418,8 @@ def _evaluate_hrms_record(rec: Mapping[str, Any], mol: Mapping[str, Any], *,
             elif key_rep == _formula_key(neutral_counts):
                 formula_ok = True
                 formula_relation = "neutral"
-                if _formula_key(expected_counts or {}) != _formula_key(neutral_counts):
-                    flags.append("FORMULA_AS_NEUTRAL")
+                # The ion equality case was handled above.
+                flags.append("FORMULA_AS_NEUTRAL")
             else:
                 formula_ok = False
                 formula_relation = "mismatch"

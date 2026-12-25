@@ -29,7 +29,9 @@ def _apply_changes(payload: dict[str, Any], changes: dict[str, Any]) -> tuple[di
         merged.setdefault("structure", {})["reaction_smiles"] = smiles_change if smiles_change not in {"", None} else None; struct_changed = True
     if isinstance(merged.get("structure"), dict) and not merged["structure"].get("formed_bonds"):
         from chemex.tools import chem
-        auto = chem.analyse_reaction(merged["structure"].get("reaction_smiles"))
+        auto = chem.analyze_reaction_general(merged["structure"].get("reaction_smiles"), allow_retro_template=False)
+        if not auto["ok"]:
+            auto = None
         if auto:
             merged["structure"].update({k: auto[k] for k in ("formed_bonds", "broken_bonds", "formed_ring_sizes", "target_carbocycle_sizes", "ring_assignment")})
             analysis_flags = sorted(set((analysis_flags or []) + auto["flags"]))

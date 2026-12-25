@@ -9,6 +9,7 @@ from chemex.state.db import (
     SkillError,
     _connect,
     _load_meta,
+    _connect_ro,
     _load_tasks,
     _load_units,
     _log_commit,
@@ -88,10 +89,21 @@ def skill_init(paper: str, *, workspace: str | Path | None = None, state_root: s
 
 
     pdir, db_path = _paper_paths(paper, ws, state_root_path)
+    if db_path.exists() and force:
+        probe = _connect_ro(db_path)
+        if probe is None:
+            raise SkillError("STATE_UNREADABLE", "Cannot verify mode")
+        try:
+            if (_load_meta(probe, paper) or {}).get("mode") == "recursive":
+                raise SkillError("MODE_CONFLICT", "Use --mode recursive")
+        finally:
+            probe.close()
     if pdir.exists() and db_path.exists() and not force:
         conn = _connect(db_path)
         try:
             meta = _load_meta(conn, paper)
+            if meta and meta.get("mode") == "recursive":
+                raise SkillError("MODE_CONFLICT", "Use --mode recursive")
             if meta is not None:
                 if not meta.get("p6c_mode"):
                     raise SkillError("P6C_REQUIRED", "Legacy ledger cannot be resumed")
@@ -266,6 +278,8 @@ def skill_next(paper: str, *, workspace: str | Path | None = None, state_root: s
     conn = _connect(db_path)
     try:
         meta = _load_meta(conn, paper)
+        if meta and meta.get("mode") == "recursive":
+            raise SkillError("MODE_CONFLICT", "Use --mode recursive")
         if meta is None:
             raise SkillError("PAPER_NOT_INITIALIZED", f"state database has no ledger for {paper}")
         units = _load_units(conn, paper)
@@ -308,6 +322,8 @@ def skill_commit(paper: str, payload_path: str | Path, *, workspace: str | Path 
     kind_for_log: str = "unknown"
     try:
         meta0 = _load_meta(conn, paper)
+        if meta0 and meta0.get("mode") == "recursive":
+            raise SkillError("MODE_CONFLICT", "Use --mode recursive")
         if meta0 is None:
             raise SkillError("PAPER_NOT_INITIALIZED", f"state database has no ledger for {paper}")
         _guard_payload(payload, ws)

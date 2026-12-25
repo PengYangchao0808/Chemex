@@ -11,6 +11,7 @@ from threading import Lock
 from chemex.workbench import p6c_review_adapter as adapter
 from chemex.workbench import review
 from chemex.workbench import store
+from chemex.workbench import blind_review as blind
 from chemex.workbench import workbench_api as wb
 PACKAGE_DIR = Path(__file__).resolve().parent; STATIC_DIR = PACKAGE_DIR / "static"
 SHARED_KETCHER = Path("data") / "assets" / "chemex" / "legacy_ketcher"
@@ -42,7 +43,6 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
     active = (root/"skills").is_dir()
     blind_dir = Path(blind_dir) if blind_dir else root/"blind_review_all10"
     blind_lock = Lock()
-    from chemex.scripts import p6c_blind_review as blind
     class Handler(BaseHTTPRequestHandler):
         server_version = "ChemExReview/2.0"
         def log_message(self, fmt: str, *args: Any) -> None: return
@@ -371,7 +371,7 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
                     self._json(200, result); return
                 self._json(404, {"error": "not found"})
             except PermissionError as exc: self._json(403, {"error":str(exc)})
-            except blind.SaveError as exc: self._json(400, {"error":str(exc)})
+            except blind.SaveError as exc: self._json(exc.status, {"error":str(exc)})
             except review.ReviewConflict as exc: self._json(409, {"error": str(exc)})
             except (KeyError, ValueError, TypeError, json.JSONDecodeError) as exc: self._json(400, {"error": f"{type(exc).__name__}: {exc}"})
             except Exception as exc: self._json(500, {"error": f"{type(exc).__name__}: {exc}"})

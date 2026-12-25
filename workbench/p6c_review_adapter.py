@@ -396,13 +396,17 @@ atexit.register(clear_queue_cache)
 
 def payload(u):
     rs = u.get("reactant_smiles") or []
-    ps = [u["product_smiles"]] if u.get("product_smiles") else []
-    return dict(entry_label=u["label"], reaction_title=u.get("product_label"),
+    ps = u.get("product_smiles_list") or ([u["product_smiles"]] if u.get("product_smiles") else [])
+    draft = u.get("record") if u.get("stop_reason") == "recursive_draft" else None
+    extra = dict(selectivity_raw=draft.get("selectivity"), yield_scope=draft.get("yield_scope"),
+                 inference=draft.get("inference"), participants=u["participants"],
+                 draft_issues=u["gap_codes"]) if draft else {}
+    return dict(entry_label=u["label"], reaction_title=u.get("product_label"), **extra,
                 conditions=u.get("conditions") or {}, notes=u.get("notes") or "",
                 yield_value=u.get("yield_percent"), yield_raw=u.get("yield_raw"),
                 outcome={"formed":"product","not_formed":"no_reaction","trace":"trace"}.get(u.get("reaction_outcome"),"not_reported"),
                 structure=dict(reactants=rs, products=ps, reaction_smiles=".".join(rs)+">>"+".".join(ps),
-                               structure_status="valid" if ps else "unresolved"))
+                               structure_status="unresolved" if u.get("stop_reason") == "recursive_draft" else ("valid" if ps else "unresolved")))
 
 
 def image_paths(root, db, u):
@@ -475,7 +479,7 @@ def recheck(u, smiles):
     parts = str(smiles or "").split(">")
     lhs, rhs = (parts[0],parts[2]) if len(parts)==3 else (".".join(u.get("reactant_smiles") or []),parts[0])
     sv = p6c_tools.step_verify(dict(prev_smiles=lhs,next_smiles=rhs,reagents=(u.get("conditions") or {}).get("reagents"),
-                                  reaction_type=(u.get("derivation") or {}).get("reaction_type")))
+                                  reaction_type=(u.get("derivation") or {}).get("reaction_type")), infer_rule=u.get("stop_reason") != "recursive_draft")
     valid = sv["layers"]["valence"]["passed"]
     hrms = (_binding_status({"product_smiles":rhs},u["hrms_target"]) if u.get("hrms_target")
             else u.get("si_hrms_status","HRMS_UNBOUND"))

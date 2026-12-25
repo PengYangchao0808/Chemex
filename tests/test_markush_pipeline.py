@@ -1,4 +1,4 @@
-"""Tests for chemex.markush_pipeline (Stage 2 Markush assembly).
+"""Tests for chemex.tools.markush_pipeline (Stage 2 Markush assembly).
 
 Covers:
   * Docling tables[] -> R1/R2 column extraction, inline R-label definitions,
@@ -18,7 +18,8 @@ from pathlib import Path
 
 import pytest
 
-from chemex import candidate_store as candidates, markush_pipeline as mp, store
+from chemex import candidate_store as candidates, store
+from chemex.tools import markush_pipeline as mp
 from chemex.hrms import (
     STATUS_HRMS_MATCH,
     STATUS_HRMS_MISMATCH,

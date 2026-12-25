@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from chemex import cross_doc
+from chemex.tools import cross_doc
 
 
 ROOT = Path(__file__).resolve().parents[3]

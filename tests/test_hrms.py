@@ -552,13 +552,21 @@ def test_invalid_smiles_and_invalid_arguments():
         parse_hrms_records(123)
 
 
-def test_unknown_adduct_is_mismatch_not_match():
+def test_unknown_adduct_is_mismatch_not_match(monkeypatch):
+    from chemex.tools import hrms_verify
+    calls = []
+    def counted(formula):
+        calls.append(formula)
+        return parse_formula(formula)
+
+    monkeypatch.setattr(hrms_verify, "parse_formula", counted)
     text = "HRMS (ESI) m/z: [M+XYZ]+ calcd for C6H6 78.0469; found: 78.0470."
     recs = parse_hrms_records(text)
     assert recs[0]["ion_type"] == "[M+XYZ]+"
     assert recs[0]["adduct_known"] is False
     res = verify_hrms(BENZENE, recs)
     assert res["status"] == STATUS_HRMS_MISMATCH
+    assert calls == ["C6H6"]
     assert res["status_reason"] == "adduct_unsupported"
     assert "ADDUCT_UNSUPPORTED" in res["flags"]
 

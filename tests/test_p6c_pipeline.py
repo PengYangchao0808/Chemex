@@ -88,8 +88,12 @@ def test_staging(tmp_path):
     assert run("litrxn","stats","--root",tmp_path,"--json")["reactions_human_confirmed"]==2
     run("litrxn","vault","refresh","--root",tmp_path)
     assert len(list((tmp_path/"vault/30_Reactions").glob("*.md")))==2
-    run("litrxn","freeze","--root",tmp_path,"--project","phorbol","--version","smoke")
-    assert len(next((tmp_path/"data/exports/verified_only").rglob("verified_reactions.jsonl")).read_text(encoding="utf8").splitlines())==2
+    res = run("litrxn","freeze","--root",tmp_path,"--project","phorbol","--version","smoke")
+    # B2/D1: staging/rehearsal rows stay out of the verified and computation-ready sets.
+    assert res["counts"] == {"input": 2, "verified": 0, "computation_ready": 0, "excluded": 2}
+    assert len(next((tmp_path/"data/exports/verified_only").rglob("verified_reactions.jsonl")).read_text(encoding="utf8").splitlines())==0
+    excl = [json.loads(line) for line in next((tmp_path/"data/exports/verified_only").rglob("excluded.jsonl")).read_text(encoding="utf8").splitlines() if line.strip()]
+    assert all("REHEARSAL_RECORD" in r["reasons"] for r in excl), excl
 
 
 def test_progress_reads_both_sources():
@@ -107,3 +111,13 @@ def test_existing_editor_rejects_stale_service(monkeypatch):
                         lambda *a, **kw: BytesIO(b'{"service":"chemex-editor","version":"2.1"}'))
     with pytest.raises(RuntimeError, match="Older ChemEx"):
         editor._existing(8765)
+
+
+def test_documentary_quotes_require_explicit_source_page_and_domain():
+    from chemex.workbench.p6c_promote import _documentary_rows
+    quote = dict(page=2, doc_id="doc", field_path="conditions.solvent", quote="in dry THF")
+    unit = dict(doc_id="doc", evidence=[quote, dict(quote, field_path=""), dict(quote, page=0),
+                                        dict(quote, doc_id="other"), dict(quote, synthetic=True)])
+    rows = list(_documentary_rows(unit))
+    assert len(rows) == 1
+    assert rows[0][:3] == (2, "in dry THF", "conditions")

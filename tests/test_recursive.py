@@ -1,0 +1,194 @@
+"""Round trips use only generated, isolated PDFs and draft ledgers."""
+
+import hashlib
+import json
+import sqlite3
+
+import pytest
+
+from chemex.engine import recursive as draft, si_index
+from chemex.engine.step_tools import step_verify
+from chemex.state import db
+from chemex.workbench.p6c_review_adapter import payload
+
+
+@pytest.fixture
+def paper(tmp_path):
+    pdf = draft._pdf()
+    folder = tmp_path / "data/literature/export"
+    folder.mkdir(parents=True)
+    path = folder / "paper.pdf"
+    with pdf.open() as doc:
+        doc.new_page().insert_text((50, 50), "Table 1. NR, trace. HRMS [M+H]+ found 47.0491")
+        doc.new_page()
+        doc.save(str(path))
+    entry = dict(
+        paper_id="W123",
+        scope="experimental",
+        v=1,
+        si_status="missing",
+        documents=[
+            dict(
+                path=path.relative_to(tmp_path).as_posix(),
+                role="main",
+                sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
+            )
+        ],
+    )
+    (folder / "document_manifest.jsonl").write_text(json.dumps(entry))
+
+    def invoke(command, **kwargs):
+        return draft.run("skill-" + command, "W123", workspace=tmp_path, **kwargs)
+
+    init = invoke("init")
+    evidence = [dict(doc_id=init["documents"][0]["doc_id"], page=1, quote="Table 1. NR")]
+    row = dict(id="a", reactants=["test"], outcome="not_formed", evidence=evidence)
+
+    def submit(*items, revision=0):
+        return invoke("commit", body=dict(paper_id="W123", revision=revision, items=list(items)))
+
+    return invoke, submit, row, init, path
+
+
+def test_mixed_replay_restart_and_protection(paper):
+    invoke, submit, a, init, path = paper
+    failed = dict(a, id="b", conditions={"step_verify": {"passed": True}})
+    result = submit(a, failed)
+    assert result["revision"] == 1 and result["failed"] == result["succeeded"] == 1
+    assert result["results"][1]["error_code"] == "PROTECTED_FIELD"
+    assert submit(a)["results"][0]["replayed"]
+    assert invoke("init")["revision"] == 1
+    assert submit(dict(a, notes="x"))["results"][0]["error_code"] == "STALE_REVISION"
+    assert submit(dict(id="a", notes="new"), revision=1)["revision"] == 2
+    assert invoke("next", since=2)["total"] == 0
+    result = invoke("audit-view", focus="a")
+    assert result["items"][0]["record"]["notes"] == "new"
+    assert result["unverified"] == 1 and list(result["uncited_pages"].values()) == [[2]]
+    assert result["m4_frozen"]
+
+
+def test_evidence_and_paper_identity(paper):
+    invoke, submit, a, init, path = paper
+    ref = a["evidence"][0]
+    errors = submit(
+        *[
+            dict(a, evidence=[dict(ref, **changes)])
+            for changes in (
+                dict(quote="missing"),
+                dict(page=2),
+                dict(doc_id="another"),
+                dict(bbox=[0, 0, 2000, 400]),
+                dict(quote=None),
+            )
+        ]
+    )
+    assert errors["failed"] == 5 and errors["revision"] == 0
+    assert not submit(dict(a, products=["fake"]))["ok"]
+    path.write_bytes(path.read_bytes() + b" ")
+    assert submit(a)["results"][0]["error_code"] == "DOCUMENT_CHANGED"
+    with pytest.raises(db.SkillError, match="DOCUMENT_HASH_CONFLICT"):
+        invoke("init")
+
+
+def test_multiple_participants_atomic_group_and_focus(paper):
+    invoke, submit, a, init, path = paper
+    x = dict(label="EtOH", smiles="CCO", node="x")
+    b = dict(a, id="b", group="g", reactants=[x, x], products=[x, "unknown"], outcome="formed")
+    c = dict(b, id="c", products=[dict(x, smiles="CC")])
+    assert submit([b, c])["failed"] == 1
+    assert invoke("next")["total"] == 0
+    assert submit([a, b])["ok"]
+    assert invoke("next", focus="x")["total"] == 1
+    assert invoke("next", limit=1)["next_cursor"] == 1
+    assert len(invoke("next", cursor=1)["items"]) == 1
+    with sqlite3.connect(init["state_db"]) as conn:
+        u = json.loads(conn.execute("SELECT data_json FROM units WHERE unit_uid='b'").fetchone()[0])
+    assert u["reactant_smiles"] == ["CCO", "CCO"]
+    assert u["structure_state"] == "partial"
+    assert payload(u)["structure"]["structure_status"] == "unresolved"
+    assert u["status"] == "needs_review"
+
+
+def test_local_checks_and_unbound_mass(paper):
+    invoke, submit, a, init, path = paper
+    ref = dict(a["evidence"][0], quote="HRMS [M+H]+ found 47.0491")
+    mol = dict(label="ethanol", smiles="CCO")
+    b = dict(
+        a,
+        outcome="formed",
+        products=[mol],
+        reactants=[mol],
+        evidence=[ref],
+        hrms=dict(ref=0, observed_mz=47.0491, adduct="[M+H]+"),
+    )
+    assert not submit(dict(b, hrms=dict(b["hrms"], observed_mz=49.0)))["ok"]
+    assert not submit(dict(b, products=[dict(mol, smiles="*")]))["ok"]
+    assert submit(b)["ok"]
+    result = invoke("next", focus="a")["items"][0]
+    assert result["hrms_result"]["status"] == "MATCH"
+    assert result["step_verify"]["reaction_type_recognized"] is None
+
+
+def test_production_root_block(paper, tmp_path):
+    invoke, *_ = paper
+    with pytest.raises(db.SkillError):
+        invoke("init", state_root=tmp_path / "data/reactions/p6c_state/skills")
+
+
+def test_si_headings_and_no_guess():
+    found = si_index._heading_events("Table 3, entry 14c and (3aq)", "si")
+    assert [x[1] for x in found] == ["T3-14c", "3aq"]
+    result = si_index._parse_hrms_window("HRMS calcd 123.456; 1H NMR 1.29")
+    assert result["observed_mz"] is None
+
+
+@pytest.mark.parametrize("kind", [None, "", "   ", "unlisted"])
+def test_unknown_reaction(kind):
+    result = step_verify(dict(prev_smiles="C=CC=C.C=C", next_smiles="C1=CCCCC1", reaction_type=kind))
+    assert result["reaction_type_recognized"] is None
+    assert "FORMULA_RULE_MISMATCH" not in result["failures"]
+
+
+def test_repeat_update_and_cli(paper, monkeypatch, tmp_path, capsys):
+    from chemex.cli import main
+
+    invoke, submit, a, init, path = paper
+    outcome = submit(a, dict(a, notes="second change"))
+    assert outcome["results"][1]["error_code"] == "DUPLICATE_UPDATE"
+    monkeypatch.setenv("CHEMEX_SKILL_WORKSPACE", str(tmp_path))
+    assert main(["skill-next", "--paper", "W123", "--mode", "recursive"]) == 0
+    assert json.loads(capsys.readouterr().out)["total"] == 1
+    assert main(["skill-init", "--paper", "W123", "--mode", "recursive", "--force"]) == 1
+    assert json.loads(capsys.readouterr().out)["error_code"] == "FORCE_FORBIDDEN"
+
+
+def test_jar_priority(tmp_path, monkeypatch):
+    from chemex import paths
+    from chemex.tools.tool_cache import opsin_jar
+    from chemex.tools.tool_cli import _opsin_cache_identity
+
+    monkeypatch.setattr(paths, "ROOT", tmp_path)
+    monkeypatch.delenv("CHEMEX_OPSIN_JAR", raising=False)
+    for rel in ("data/assets/opsin", ".cache/chemex/opsin"):
+        jar = tmp_path / rel / "opsin-cli.jar"
+        jar.parent.mkdir(parents=True)
+        jar.write_bytes(b"fixture")
+        assert _opsin_cache_identity()[0] == opsin_jar() == jar
+    monkeypatch.setenv("CHEMEX_OPSIN_JAR", str(tmp_path / "custom.jar"))
+    assert opsin_jar() == tmp_path / "custom.jar"
+
+
+def test_wrong_mode_and_frozen_directory(paper, tmp_path):
+    from chemex.engine import ledger
+
+    invoke, submit, a, init, path = paper
+    with pytest.raises(db.SkillError, match="ISOLATED_ROOT_REQUIRED"):
+        invoke("init", state_root=tmp_path / "dsh-plugin-chemdata")
+    with pytest.raises(db.SkillError) as exc:
+        ledger.skill_next("W123", workspace=tmp_path, state_root=tmp_path / ".cache/chemex/recursive/skills")
+    assert exc.value.code == "MODE_CONFLICT"
+
+
+def test_unknown_name_does_not_trigger_substring_rule():
+    check = step_verify(dict(prev_smiles="CC", next_smiles="CC", reaction_type="red"), infer_rule=False)
+    assert check["reaction_type_recognized"] is None

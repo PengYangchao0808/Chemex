@@ -76,7 +76,7 @@ def test_export_is_versioned_hashed_readonly_and_roundtrips(tmp_path):
     assert sorted(p.name for p in out.iterdir()) == ["eligibility.jsonl", "manifest.json"]
     assert manifest == json.loads((out / "manifest.json").read_text(encoding="utf-8"))
     assert manifest["contract"] == "chemex-eligibility-view-v1"
-    assert manifest["schema_version"] == 1 and manifest["rule_version"] == "chemex-eligibility-v2"
+    assert manifest["schema_version"] == 1 and manifest["rule_version"] == "chemex-eligibility-v3"
     assert manifest["generated_at"] == "2026-12-24T00:00:00Z"
     assert manifest["generator"].startswith("chemex") and manifest["source"]["role"] == "production"
     assert manifest["source"]["db_name"] == "chemex.sqlite3"
@@ -100,8 +100,11 @@ def test_export_is_versioned_hashed_readonly_and_roundtrips(tmp_path):
         assert rec["reaction_uid"] == "chemex:" + rec["reaction_id"]
         for key in ("eligibility_state", "computable", "structure_yield_ready", "evidence_verified_computable",
                     "derived_structure_yield_ready", "derived_evidence_verified_computable", "computable_override",
-                    "override_used", "blocking_reasons", "human_confirmed", "trusted", "review", "evidence_refs"):
+                    "override_used", "missing_criteria", "valid_evidence_rows", "blocking_reasons", "human_confirmed",
+                    "trusted", "review", "evidence_refs", "reaction_content_sha256", "evidence_sha256"):
             assert key in rec
+        assert item["reaction_content_sha256"] == rec["reaction_content_sha256"]
+        assert item["evidence_sha256"] == rec["evidence_sha256"]
 
     ok = records["R-ELIGIBLE"]
     assert ok["eligibility_state"] == "eligible" and ok["computable"] is True
@@ -161,8 +164,8 @@ def test_rehearsal_source_role_never_produces_trusted_records(tmp_path):
 
 
 def test_override_and_derived_are_separate_fields(tmp_path):
-    ready = {"reaction_id": "R-OVERRIDE", "paper_id": "P1", "revision": 1, "outcome": "trace", "yield_value": None,
-             "yield_scope": None, "structure_status": "invalid", "flags": ["STRUCTURE_INVALID"], "computable": True,
+    ready = {"reaction_id": "R-OVERRIDE", "paper_id": "P1", "revision": 1, "outcome": "trace", "yield_value": 80.0,
+             "yield_scope": "single_step", "structure_status": "invalid", "flags": ["STRUCTURE_INVALID"], "computable": True,
              "evidence": [{"evidence_type": "legacy_docindex_named_block", "field_path": "structure", "source_text": "block"},
                           {"evidence_type": "general_procedure", "field_path": "conditions", "source_text": "stirred 2 h"}]}
     rec = eligibility.eligibility_view_record(ready)
@@ -195,10 +198,13 @@ def test_missing_criteria_is_unknown_and_never_computable():
     assert rec["derived_structure_yield_ready"] is None and rec["derived_evidence_verified_computable"] is None
     assert rec["blocking_reasons"] == ["MISSING_OUTCOME", "MISSING_YIELD_VALUE", "MISSING_YIELD_SCOPE"]
     assert rec["human_confirmed"] is False and rec["trusted"] is False
-    # An explicit V1 override remains an override even when the derived rule is unknown.
+    # An explicit V1 override remains an override even when the derived rule is unknown,
+    # but the missing criteria are still exposed (never hidden by the override).
     rec = eligibility.eligibility_view_record(dict(sparse, computable=True))
     assert rec["eligibility_state"] == "eligible" and rec["override_used"] is True
     assert rec["derived_structure_yield_ready"] is None and rec["computable"] is True
+    assert rec["missing_criteria"] == ["outcome", "yield_value", "yield_scope"]
+    assert rec["blocking_reasons"] == ["MISSING_OUTCOME", "MISSING_YIELD_VALUE", "MISSING_YIELD_SCOPE"]
 
 
 def test_builder_rejects_duplicate_ids_and_keeps_canonical_bytes():
@@ -209,6 +215,46 @@ def test_builder_rejects_duplicate_ids_and_keeps_canonical_bytes():
     payload, manifest = eligibility.build_eligibility_view_package([rec], generated_at="2026-12-24T00:00:00Z")
     assert payload.endswith(b"\n") and manifest["counts"]["records"] == 1
     assert manifest["records"][0]["record_sha256"] == hashlib.sha256(payload.rstrip(b"\n")).hexdigest()
+
+
+def test_content_and_evidence_fingerprints_change_on_in_place_edits():
+    base = {"reaction_id": "R-FP", "paper_id": "P1", "revision": 2, "review_status": "draft", "outcome": "product",
+            "yield_value": 80.0, "yield_scope": "single_step", "structure_status": "valid", "flags": [],
+            "payload": {"structure": {"structure_status": "valid", "reactants": ["CC"], "products": ["CCC"]},
+                        "yield_raw": "80%", "yield_type": "isolated", "yield_scope": "single_step"}}
+    a = eligibility.reaction_content_sha256(base)
+    assert a == eligibility.reaction_content_sha256(dict(base))
+    assert a != eligibility.reaction_content_sha256(dict(base, yield_value=81.0))
+    assert a != eligibility.reaction_content_sha256(dict(base, payload={**base["payload"], "yield_raw": "81%"}))
+    assert a != eligibility.reaction_content_sha256(dict(base, flags=["HRMS_MISMATCH"]))
+    ev = [{"evidence_id": 1, "doc_id": "D1", "physical_page": 1, "evidence_type": "general_procedure",
+           "field_path": "conditions", "source_text": "stirred 2 h", "quote_hash": "q1", "crop_path": "c1"}]
+    e = eligibility.evidence_sha256(ev)
+    assert e == eligibility.evidence_sha256([dict(ev[0])])
+    assert e != eligibility.evidence_sha256([dict(ev[0], source_text="stirred 3 h")])
+    assert e != eligibility.evidence_sha256([dict(ev[0], field_path="structure")])
+    assert e != eligibility.evidence_sha256([dict(ev[0], quote_hash="q2")])
+    assert e != eligibility.evidence_sha256([dict(ev[0], physical_page=2)])
+    assert e != eligibility.evidence_sha256([dict(ev[0], evidence_id=2)])
+    # order-independent set binding
+    assert eligibility.evidence_sha256(ev + [dict(ev[0], evidence_id=9)]) == eligibility.evidence_sha256([dict(ev[0], evidence_id=9)] + ev)
+
+
+def test_trusted_requires_usable_documentary_evidence_not_just_any_row():
+    rec = {"reaction_id": "R-BADEV", "paper_id": "P1", "revision": 2, "review_status": "human_confirmed",
+           "outcome": "product", "yield_value": 80.0, "yield_scope": "single_step", "structure_status": "valid", "flags": []}
+    review = {"reviewer": "human-a", "decision": "confirm", "source": "loopback-editor", "revision": 2,
+              "request_id": "evt-1", "reviewed_at": "2026-01-02T00:00:00Z"}
+    fabricated = [{"evidence_type": "general_procedure", "field_path": "conditions", "source_text": "[synthetic] 2 h"}]
+    rec_view = eligibility.eligibility_view_record(rec, evidence=fabricated, latest_review=review)
+    assert rec_view["human_confirmed"] is True and rec_view["valid_evidence_rows"] == 0
+    assert rec_view["trusted"] is False and "NO_VALID_EVIDENCE" in rec_view["trust_reasons"]
+    off_domain = [{"evidence_type": "text", "field_path": "yield_raw", "source_text": "80%"}]
+    rec_view = eligibility.eligibility_view_record(rec, evidence=off_domain, latest_review=review)
+    assert rec_view["valid_evidence_rows"] == 0 and rec_view["trusted"] is False
+    good = [{"evidence_type": "general_procedure", "field_path": "conditions", "source_text": "stirred 2 h"}]
+    rec_view = eligibility.eligibility_view_record(rec, evidence=good, latest_review=review)
+    assert rec_view["valid_evidence_rows"] == 1 and rec_view["trusted"] is True
 
 
 def test_export_without_evidence_table_is_graceful(tmp_path):

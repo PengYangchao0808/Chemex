@@ -932,12 +932,12 @@ def test_render_mol_real_ketcher_batch_uses_single_browser(capsys, monkeypatch, 
         assert d["sha256"] == sha256_file(d["out_path"])
 
 
-def test_all_14_batch_contracts(tmp_path, capsys, monkeypatch):
+def test_all_batch_contracts(tmp_path, capsys, monkeypatch):
     import argparse
     from chemex.engine import commands
 
     dispatch = next(a for a in commands._build_parser()._actions if isinstance(a, argparse._SubParsersAction))
-    assert len(dispatch.choices) == 14
+    assert len(dispatch.choices) == 15 and "analyze-reaction" in dispatch.choices
     for parser in dispatch.choices.values():
         assert "--batch" in parser._option_string_actions
     batch = _write_json(tmp_path, "batch.json", {"items": [{"query": "Boc"}]})
@@ -947,3 +947,13 @@ def test_all_14_batch_contracts(tmp_path, capsys, monkeypatch):
     batch = _write_json(tmp_path, "pdfs.json", [{"pdf": "paper.pdf"}])
     rc, result = _run(capsys, "inspect-pdf", "--batch", batch)
     assert rc == 0 and result["results"][0]["data"]["file"] == "paper.pdf"
+
+    batch = _write_json(tmp_path, "rxns.json", [
+        {"reaction": "C=CC=C.C=C>>C1=CCCCC1"},
+        {"reactants": ["CC"], "products": ["C=C"]},
+        {"reaction": "invalid"},
+    ])
+    rc, result = _run(capsys, "analyze-reaction", "--batch", batch)
+    assert rc == 0 and result["succeeded"] == 2 and result["failed"] == 1
+    data = result["results"][0]["data"]
+    assert data["mapping_source"] == "rdkit_mcs" and data["formed_ring_sizes"] == [6]
