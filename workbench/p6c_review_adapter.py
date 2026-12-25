@@ -1,9 +1,12 @@
 """Read paper ledgers directly. Only explicit decisions append to human_reviews."""
 import base64
+import atexit
 import hashlib
 import json
+import os
 import re
 import sqlite3
+import threading
 import uuid
 from contextlib import closing
 from datetime import datetime, timezone
@@ -44,7 +47,303 @@ def get(root, rid):
     return rec
 
 
-def queue(root, paper="", light="", tier="", status="all"):
+QUEUE_CACHE_ENV = "CHEMEX_REVIEW_QUEUE_CACHE"
+QUEUE_CACHE_RULES_VERSION = "p6c-review-queue-20261224-r1"
+QUEUE_CACHE_MAX_ROOTS = 8
+_QUEUE_CACHE_LOCK = threading.RLock()
+_QUEUE_READERS: dict[tuple[str, str], "_QueueReader"] = {}
+_QUEUE_ENTRIES: dict[tuple[str, str], "_QueueEntry"] = {}
+_QUEUE_ROOT_ORDER: dict[str, None] = {}
+_QUEUE_GENERATION = 0
+
+
+class _QueueCacheRetry(Exception):
+    """A ledger changed while a projection was being assembled; retry or read directly."""
+
+
+class _QueueReader:
+    __slots__ = ("root_key", "db_key", "db", "identity", "conn", "generation")
+
+    def __init__(self, root_key, db_key, db, identity, conn, generation):
+        self.root_key = root_key
+        self.db_key = db_key
+        self.db = db
+        self.identity = identity
+        self.conn = conn
+        self.generation = generation
+
+
+class _QueueEntry:
+    __slots__ = ("root_key", "db_key", "paper", "identity", "generation", "rules",
+                 "data_version", "rows", "stats")
+
+    def __init__(self, root_key, db_key, paper, identity, generation, rules, data_version, rows, stats):
+        self.root_key = root_key
+        self.db_key = db_key
+        self.paper = paper
+        self.identity = identity
+        self.generation = generation
+        self.rules = rules
+        self.data_version = data_version
+        self.rows = rows
+        self.stats = stats
+
+    def usable(self, root_key, db_key, paper, identity, generation, rules, data_version):
+        return (self.root_key == root_key and self.db_key == db_key and self.paper == paper
+                and self.identity == identity and self.generation == generation
+                and self.rules == rules and self.data_version == data_version)
+
+
+def _path_key(path):
+    return os.path.normcase(str(Path(path).resolve()))
+
+
+def _db_key(db):
+    # databases() already returns resolved absolute paths; avoid a costly
+    # Windows realpath lookup on every cache lookup.
+    return os.path.normcase(str(db))
+
+
+def _queue_cache_enabled():
+    raw = os.environ.get(QUEUE_CACHE_ENV, "1").strip().lower()
+    return raw not in {"0", "false", "no", "off", "disable", "disabled"}
+
+
+def _callable_token(fn):
+    code = getattr(fn, "__code__", None)
+    return (id(fn), getattr(code, "co_filename", None), getattr(code, "co_firstlineno", None))
+
+
+def _queue_rules_version():
+    """Rules identity: explicit version plus the live rule entry points.
+
+    Changing classify_unit(), unlocked() or the status/order mapping requires a
+    new QUEUE_CACHE_RULES_VERSION.  The entry-point tokens also make in-process
+    monkeypatches/replacements fail safe instead of serving a mixed projection.
+    """
+    return (QUEUE_CACHE_RULES_VERSION,
+            _callable_token(getattr(p6c_triage, "classify_unit", None)),
+            _callable_token(unlocked))
+
+
+def _ledger_identity(db):
+    """Cheap identity for a ledger path: inode, metadata and SQLite header digest.
+
+    PRAGMA data_version remains the primary commit signal; size/mtime are only
+    auxiliary.  The header digest catches a same-size/same-mtime in-place
+    replacement that an already-open SQLite pager would not notice on Windows.
+    """
+    stat = db.stat()
+    try:
+        with db.open("rb") as stream:
+            header = hashlib.sha256(stream.read(100)).hexdigest()
+    except OSError:
+        header = None
+    return (getattr(stat, "st_dev", 0), getattr(stat, "st_ino", 0), stat.st_size,
+            stat.st_mtime_ns, getattr(stat, "st_ctime_ns", 0), header)
+
+
+def _read_version(conn):
+    return int(conn.execute("PRAGMA data_version").fetchone()[0])
+
+
+def _read_snapshot(conn, paper):
+    """Read meta, latest reviews and raw units from one consistent read transaction."""
+    conn.execute("BEGIN")
+    try:
+        meta = metadata(conn, paper)
+        reviews = latest(conn)
+        raw_units = [row[0] for row in conn.execute(
+            "SELECT data_json FROM units WHERE paper_id=?", (paper,))]
+    finally:
+        try:
+            conn.execute("ROLLBACK")
+        except sqlite3.Error:
+            pass
+    return meta, reviews, [json.loads(raw) for raw in raw_units]
+
+
+def _build_queue_entry(root_key, db_key, db, identity, generation, rules, data_version,
+                       meta, reviews, units):
+    pid = db.parent.name
+    rows = []
+    stats = None
+    m4_frozen = None
+    for u in units:
+        rv = reviews.get(edge(u), {})
+        if rv and rv["unit_hash"] != fingerprint(u):
+            rv = {"revision": rv["revision"]}
+        info = p6c_triage.classify_unit(u, meta)
+        color, provenance = info["light"], u["provenance_tier"]
+        verdict = rv.get("verdict")
+        cs = ("rejected" if verdict == "REJECTED" else "verified" if verdict else
+              "candidate" if color == "GREEN" else "needs_review")
+        if stats is None:
+            stats = dict(paper_id=pid, short=pid[:5], count=0, candidate=0,
+                         needs_review=0, verified=0, rejected=0, hrms_conflict=0)
+        stats["count"] += 1
+        stats[cs] += 1
+        stats["hrms_conflict"] += int(info["hrms_mismatch"])
+        if m4_frozen is None:
+            m4_frozen = not unlocked(meta)
+        rows.append(dict(
+            reaction_id=pid + ":" + edge(u), paper_id=pid, paper_short=pid[:5],
+            revision=rv.get("revision", 0), entry_label=u["label"],
+            reaction_title=u.get("product_label"), yield_raw=u.get("yield_raw"),
+            review_status=verdict or "needs_review", candidate_status=cs, light=color,
+            provenance_tier=provenance, hrms_status=info["hrms_status"],
+            hrms_conflict=info["hrms_mismatch"], flags=tuple(info["reasons"]),
+            state_label=color, state_kind=cs, structure_missing=not u.get("product_smiles"),
+            m4_frozen=m4_frozen, evidence_count=len(u.get("evidence") or [])))
+    return _QueueEntry(root_key, db_key, pid, identity, generation, rules, data_version,
+                        tuple(rows), stats)
+
+
+def _materialize_row(row):
+    out = dict(row)
+    out["flags"] = list(row["flags"])
+    return out
+
+
+def _close_reader_locked(reader):
+    try:
+        reader.conn.close()
+    except sqlite3.Error:
+        pass
+
+
+def _close_root_locked(root_key):
+    for key in [k for k in _QUEUE_READERS if k[0] == root_key]:
+        _close_reader_locked(_QUEUE_READERS.pop(key))
+    for key in [k for k in _QUEUE_ENTRIES if k[0] == root_key]:
+        _QUEUE_ENTRIES.pop(key, None)
+    _QUEUE_ROOT_ORDER.pop(root_key, None)
+
+
+def _clear_all_locked():
+    for key in list(_QUEUE_READERS):
+        _close_reader_locked(_QUEUE_READERS.pop(key))
+    _QUEUE_ENTRIES.clear()
+    _QUEUE_ROOT_ORDER.clear()
+
+
+def clear_queue_cache(root=None):
+    """Close cached readers and drop queue projections (all roots by default)."""
+    with _QUEUE_CACHE_LOCK:
+        if root is None:
+            _clear_all_locked()
+        else:
+            _close_root_locked(_path_key(root))
+
+
+def queue_cache_info(root=None):
+    """Small read-only counter snapshot used by tests and operators."""
+    with _QUEUE_CACHE_LOCK:
+        if root is None:
+            reader_keys, entry_keys = list(_QUEUE_READERS), list(_QUEUE_ENTRIES)
+        else:
+            root_key = _path_key(root)
+            reader_keys = [k for k in _QUEUE_READERS if k[0] == root_key]
+            entry_keys = [k for k in _QUEUE_ENTRIES if k[0] == root_key]
+        return {"enabled": _queue_cache_enabled(), "rules_version": QUEUE_CACHE_RULES_VERSION,
+                "roots": len({k[0] for k in reader_keys}), "readers": len(reader_keys),
+                "papers": len(entry_keys)}
+
+
+def _touch_root_locked(root_key):
+    _QUEUE_ROOT_ORDER.pop(root_key, None)
+    _QUEUE_ROOT_ORDER[root_key] = None
+    while len(_QUEUE_ROOT_ORDER) > QUEUE_CACHE_MAX_ROOTS:
+        _close_root_locked(next(iter(_QUEUE_ROOT_ORDER)))
+
+
+def _prune_root_locked(root_key, current_db_keys, rules):
+    for key in [k for k in _QUEUE_READERS if k[0] == root_key and k[1] not in current_db_keys]:
+        _close_reader_locked(_QUEUE_READERS.pop(key))
+    for key, entry in list(_QUEUE_ENTRIES.items()):
+        if key[0] == root_key and (key[1] not in current_db_keys or entry.rules != rules):
+            _QUEUE_ENTRIES.pop(key, None)
+
+
+def _entry_locked(root_path, root_key, db, rules):
+    global _QUEUE_GENERATION
+    db_key = _db_key(db)
+    key = (root_key, db_key)
+    identity = _ledger_identity(db)
+    reader = _QUEUE_READERS.get(key)
+    if reader is not None and reader.identity != identity:
+        _close_reader_locked(_QUEUE_READERS.pop(key))
+        _QUEUE_ENTRIES.pop(key, None)
+        reader = None
+    if reader is None:
+        conn = connect(db, check_same_thread=False)
+        try:
+            conn.isolation_level = None
+            conn.execute("PRAGMA query_only=ON")
+        except Exception:
+            conn.close()
+            raise
+        _QUEUE_GENERATION += 1
+        reader = _QueueReader(root_key, db_key, db, identity, conn, _QUEUE_GENERATION)
+        _QUEUE_READERS[key] = reader
+    conn = reader.conn
+    version = _read_version(conn)
+    entry = _QUEUE_ENTRIES.get(key)
+    if entry is not None and entry.usable(root_key, db_key, db.parent.name, identity,
+                                           reader.generation, rules, version):
+        return entry
+    for _attempt in range(2):
+        meta, reviews, units = _read_snapshot(conn, db.parent.name)
+        after = _read_version(conn)
+        if after != version:
+            version = after
+            continue
+        entry = _build_queue_entry(root_key, db_key, db, identity, reader.generation, rules,
+                                    after, meta, reviews, units)
+        _QUEUE_ENTRIES[key] = entry
+        return entry
+    raise _QueueCacheRetry("ledger kept changing during snapshot")
+
+
+def _queue_cached(root, paper, light, tier, status):
+    root_path = Path(root).resolve()
+    root_key = _db_key(root_path)
+    dbs = databases(root_path)
+    rules = _queue_rules_version()
+    _touch_root_locked(root_key)
+    _prune_root_locked(root_key, {_db_key(db) for db in dbs}, rules)
+    entries = []
+    for attempt in range(2):
+        entries = []
+        try:
+            for db in dbs:
+                entries.append(_entry_locked(root_path, root_key, db, rules))
+            for db, entry in zip(dbs, entries):
+                reader = _QUEUE_READERS.get((root_key, _db_key(db)))
+                if (reader is None or reader.generation != entry.generation
+                        or _read_version(reader.conn) != entry.data_version):
+                    raise _QueueCacheRetry("ledger changed while assembling queue")
+        except _QueueCacheRetry:
+            if attempt == 1:
+                raise
+            continue
+        break
+    rows, papers = [], []
+    for entry in entries:
+        if entry.stats is None:
+            continue
+        papers.append(dict(entry.stats))
+        for row in entry.rows:
+            if ((paper and row["paper_id"] != paper) or (light and row["light"] != light)
+                    or (tier and row["provenance_tier"] != tier)
+                    or status not in ("all", "", row["candidate_status"])):
+                continue
+            rows.append(_materialize_row(row))
+    rows.sort(key=lambda r: ("YELLOW", "RED", "GREEN").index(r["light"]))
+    return dict(count=len(rows), total=len(rows), reactions=rows, papers=papers)
+
+
+def _queue_direct(root, paper="", light="", tier="", status="all"):
     rows, papers = [], {}
     for rid, db, meta, u, rv in records(root):
         pid = db.parent.name
@@ -69,6 +368,26 @@ def queue(root, paper="", light="", tier="", status="all"):
                          m4_frozen=not unlocked(meta), evidence_count=len(u.get("evidence") or [])))
     rows.sort(key=lambda r: ("YELLOW","RED","GREEN").index(r["light"]))
     return dict(count=len(rows), total=len(rows), reactions=rows, papers=list(papers.values()))
+
+
+def queue(root, paper="", light="", tier="", status="all"):
+    """Return the review queue projection, cached per paper when safe.
+
+    Set CHEMEX_REVIEW_QUEUE_CACHE=0 to force the original direct read path.
+    Writes (verdict/promote/detail) never read this cache; verdict explicitly
+    clears its root and append_verdict uses a separate writable connection.
+    """
+    if not _queue_cache_enabled():
+        return _queue_direct(root, paper, light, tier, status)
+    with _QUEUE_CACHE_LOCK:
+        try:
+            return _queue_cached(root, paper, light, tier, status)
+        except Exception:
+            _clear_all_locked()
+            return _queue_direct(root, paper, light, tier, status)
+
+
+atexit.register(clear_queue_cache)
 
 
 def payload(u):
@@ -184,4 +503,9 @@ def verdict(root, body, reviewer, *, staging=False):
             raise ValueError("Invalid reaction SMILES")
     if action!="REJECTED" and diagnostics.get("hrms_status",u.get("si_hrms_status"))=="HRMS_MISMATCH":
         raise ValueError("HRMS mismatch")
-    return append_verdict(db, u, rv, body, action, reviewer, data, diagnostics, changes, staging)
+    try:
+        return append_verdict(db, u, rv, body, action, reviewer, data, diagnostics, changes, staging)
+    finally:
+        # The write path is never cached; any cached projection for this root
+        # is discarded immediately (append_verdict also commits on its own conn).
+        clear_queue_cache(root)

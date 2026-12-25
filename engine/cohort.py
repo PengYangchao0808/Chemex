@@ -24,7 +24,9 @@ from chemex.engine.coverage import (
 
 
 def _read_state_sqlite(db_path: Path) -> list[dict[str, Any]]:
-    con = sqlite3.connect("file:" + str(db_path) + "?mode=ro", uri=True)
+    # Build a real file: URI.  Hand-built paths break on '#', '?', '%' and
+    # non-ASCII directories; Path.as_uri() percent-encodes them for SQLite.
+    con = sqlite3.connect(Path(db_path).resolve().as_uri() + "?mode=ro", uri=True)
     con.row_factory = sqlite3.Row
     try:
         con.execute("PRAGMA query_only=ON")

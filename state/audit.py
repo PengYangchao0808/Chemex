@@ -65,8 +65,9 @@ def databases(root):
     return dbs
 
 
-def connect(db, write=False):
-    conn = sqlite3.connect(db.resolve().as_uri() + ("?mode=rw" if write else "?mode=ro"), uri=True)
+def connect(db, write=False, *, check_same_thread=True):
+    conn = sqlite3.connect(db.resolve().as_uri() + ("?mode=rw" if write else "?mode=ro"), uri=True,
+                          check_same_thread=check_same_thread)
     conn.row_factory = sqlite3.Row
     return conn
 
