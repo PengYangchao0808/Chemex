@@ -22,7 +22,13 @@ from chemex.engine.run_metrics import (
     list_run_metrics,
     record_run_metric,
 )
-from chemex.engine.visual_verify import build_stereo_checklist, record_visual_review
+from chemex.engine.visual_verify import (
+    assert_scaffold_verified,
+    build_stereo_checklist,
+    expand_group_c_table,
+    record_visual_review,
+    stereo_matches,
+)
 from chemex.paths import prod_db
 
 
@@ -147,3 +153,42 @@ def test_run_metrics_isolated_nullable_cost_and_prod_guard(tmp_path):
     # Refuses production DB directory
     with pytest.raises(ValueError, match="Refusing"):
         ensure_run_metrics_table(prod_db())
+
+
+def test_stereo_scope_scaffold_gate_and_chiral_anchor_parity(tmp_path):
+    # Relative vs absolute stereochemistry matching
+    en_a = "CN1O[C@@H](S(=O)(=O)c2ccccc2)[C@H](S(=O)(=O)c2ccccc2)[C@H]1c1ccccc1"
+    en_b = "CN1O[C@H](S(=O)(=O)c2ccccc2)[C@@H](S(=O)(=O)c2ccccc2)[C@@H]1c1ccccc1"
+    diast = "CN1O[C@H](S(=O)(=O)c2ccccc2)[C@@H](S(=O)(=O)c2ccccc2)[C@H]1c1ccccc1"
+    assert stereo_matches(en_a, en_b, "relative")["matched"] is True
+    assert stereo_matches(en_a, en_b, "relative")["relation"] == "enantiomer_allowed_relative"
+    assert stereo_matches(en_a, en_b, "absolute")["matched"] is False
+    assert stereo_matches(en_a, diast, "relative")["matched"] is False
+    assert stereo_matches(en_a, diast, "relative")["relation"] == "diastereomer_mismatch"
+
+    # Chiral-center-attached R-group substitution must preserve exact full InChIKey!
+    scaf_3aa = "c1ccc2c(c1)[C@H]1O[C@@H]2[C@@H]2ON([1*])[C@@H]([2*])[C@@H]21"
+    gold_3aa = "c1ccc([C@H]2[C@H]3[C@@H](ON2c2ccccc2)[C@H]2O[C@@H]3c3ccccc32)cc1"
+    rebuilt = compile_group_c({"scaffold_smiles": scaf_3aa, "r_groups": {"1": "Ph", "2": "Ph"}})
+    assert canonicalize(rebuilt)[1] == canonicalize(gold_3aa)[1]
+
+    # Group C hard gate blocks unverified scaffolds
+    crop = tmp_path / "c.png"; comp = tmp_path / "m.png"
+    Image.new("RGB", (20, 20), (255, 255, 255)).save(crop)
+    Image.new("RGB", (40, 20), (255, 255, 255)).save(comp)
+    bad_rev = record_visual_review(
+        crop_path=crop, compare_image=comp,
+        checks={"scaffold_rings": True, "substituent_positions": True, "double_bond_ez": True, "wedge_dash_stereo": False},
+        status="UNRESOLVED", stereo_scope="relative", repair_rounds=2, unresolved_reason="blurred",
+    )
+    with pytest.raises(ValueError, match="not verified"):
+        expand_group_c_table(scaf_3aa, bad_rev, [{"id": "1", "label": "3aa", "r_groups": {"1": "Ph", "2": "Ph"}}])
+
+    ok_rev = record_visual_review(
+        crop_path=crop, compare_image=comp,
+        checks={"scaffold_rings": True, "substituent_positions": True, "double_bond_ez": True, "wedge_dash_stereo": True},
+        status="REPAIRED", stereo_scope="relative", repair_rounds=2,
+    )
+    assert_scaffold_verified(ok_rev)
+    expanded = expand_group_c_table(scaf_3aa, ok_rev, [{"id": "1", "label": "3aa", "r_groups": {"1": "Ph", "2": "Ph"}}])
+    assert len(expanded) == 1 and expanded[0]["inchikey"] == canonicalize(gold_3aa)[1]

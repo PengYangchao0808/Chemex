@@ -273,6 +273,7 @@ def _assemble_groups(mol, groups):
             rw.AddBond(old_to_new[i], old_to_new[j], b.GetBondType())
             try: rw.GetBondBetweenAtoms(old_to_new[i], old_to_new[j]).SetBondDir(b.GetBondDir())
             except Exception: pass
+    fmap_all = {}
     for g in groups:
         frag = g["frag"]; fdum = set(g.get("dummies") or []); anchors = []
         for tid, fid in g["ends"]:
@@ -285,6 +286,7 @@ def _assemble_groups(mol, groups):
         fmap = {}
         for a in frag.GetAtoms():
             if a.GetIdx() not in fdum: fmap[a.GetIdx()] = rw.AddAtom(Chem.Atom(a))
+        fmap_all.update((tid, fmap[fid]) for tid, fid in g["ends"] if fid in fmap)
         for b in frag.GetBonds():
             i, j = b.GetBeginAtomIdx(), b.GetEndAtomIdx()
             if i in fmap and j in fmap:
@@ -297,6 +299,20 @@ def _assemble_groups(mol, groups):
             if bdir != Chem.BondDir.NONE:
                 try: rw.GetBondWithIdx(nb_idx).SetBondDir(bdir)
                 except Exception: pass
+    # Preserve tetrahedral chirality when dummy removal changes bond order around a chiral anchor.
+    for old_idx, new_idx in old_to_new.items():
+        orig_at = mol.GetAtomWithIdx(old_idx)
+        ct = orig_at.GetChiralTag()
+        if ct not in (Chem.ChiralType.CHI_TETRAHEDRAL_CW, Chem.ChiralType.CHI_TETRAHEDRAL_CCW):
+            continue
+        old_nbrs = [fmap_all.get(nb.GetIdx(), old_to_new.get(nb.GetIdx())) for nb in orig_at.GetNeighbors()]
+        new_nbrs = [nb.GetIdx() for nb in rw.GetAtomWithIdx(new_idx).GetNeighbors()]
+        if len(old_nbrs) == len(new_nbrs) and set(old_nbrs) == set(new_nbrs) and old_nbrs != new_nbrs:
+            pos = {v: k for k, v in enumerate(old_nbrs)}
+            perm = [pos[v] for v in new_nbrs]
+            inversions = sum(1 for i in range(len(perm)) for j in range(i + 1, len(perm)) if perm[i] > perm[j])
+            if inversions % 2 == 1:
+                rw.GetAtomWithIdx(new_idx).InvertChirality()
     return rw.GetMol()
 
 def _expand_abbrev(raw, defs):
