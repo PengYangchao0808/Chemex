@@ -374,10 +374,14 @@ def queue(root, paper="", light="", tier="", status="all"):
     """Return the review queue projection, cached per paper when safe.
 
     Set CHEMEX_REVIEW_QUEUE_CACHE=0 to force the original direct read path.
+    The direct path also releases cached readers/entries, so it is safe as a
+    rollback switch (and frees Windows ledger handles).
     Writes (verdict/promote/detail) never read this cache; verdict explicitly
     clears its root and append_verdict uses a separate writable connection.
     """
     if not _queue_cache_enabled():
+        with _QUEUE_CACHE_LOCK:
+            _clear_all_locked()
         return _queue_direct(root, paper, light, tier, status)
     with _QUEUE_CACHE_LOCK:
         try:

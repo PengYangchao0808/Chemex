@@ -140,10 +140,13 @@ def test_warm_cache_reuses_readers_and_direct_switch(root, monkeypatch):
         assert adapter.queue(root, light="GREEN") == expected_green
     assert len(calls) == 20
     assert all(write is False and flag is None for _, write, flag in calls)
+    assert adapter.queue_cache_info(root)["readers"] == 0
     monkeypatch.setenv(adapter.QUEUE_CACHE_ENV, "1")
     calls.clear()
     assert adapter.queue(root, light="GREEN") == expected_green
-    assert calls == []
+    assert len(calls) == 10 and all(write is False and flag is False for _, write, flag in calls)
+    assert adapter.queue(root, light="GREEN") == expected_green
+    assert len(calls) == 10
     info = adapter.queue_cache_info()
     assert info["roots"] == 1 and info["readers"] == 10 and info["papers"] == 10
 
