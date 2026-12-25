@@ -76,10 +76,11 @@
           <label class="cx-page-label" for="pdfPageInput">p. <input id="pdfPageInput" class="cx-page-input" type="number" min="1" value="1" inputmode="numeric" aria-label="当前 PDF 页码" disabled> <span class="cx-page-total">/ <span id="pdfPageTotal">–</span></span></label>
           <button type="button" id="pdfNextPage" class="cx-tool-icon" aria-label="下一页" title="下一页">›</button>
         </div>
-        <div class="cx-pdf-zoom" role="group" aria-label="PDF 缩放">
-          <button type="button" id="pdfZoomOut" class="cx-tool-icon" aria-label="缩小 PDF" title="缩小 (75%–200%)">−</button>
-          <button type="button" id="pdfZoomLabel" class="cx-zoom-label" title="恢复自适应宽度" aria-label="当前缩放，点击恢复自适应宽度">100%</button>
-          <button type="button" id="pdfZoomIn" class="cx-tool-icon" aria-label="放大 PDF" title="放大 (75%–200%)">+</button>
+        <div class="cx-pdf-zoom" role="group" aria-label="PDF 缩放与拖动">
+          <button type="button" id="pdfPanToggle" class="cx-pan-toggle is-active" aria-pressed="true" title="抓手拖动平移（默认开启）；关闭后可框选文字 · Ctrl+滚轮在鼠标处缩放 · 双击放大">抓手</button>
+          <button type="button" id="pdfZoomOut" class="cx-tool-icon" aria-label="缩小 PDF" title="缩小 (50%–500%)">−</button>
+          <button type="button" id="pdfZoomLabel" class="cx-zoom-label" title="点击恢复自适应宽度 · Ctrl+滚轮以鼠标为中心缩放" aria-label="当前缩放，点击恢复自适应宽度">100%</button>
+          <button type="button" id="pdfZoomIn" class="cx-tool-icon" aria-label="放大 PDF" title="放大 (50%–500%)">+</button>
         </div>
       </header>
 

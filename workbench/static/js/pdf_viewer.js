@@ -7,9 +7,9 @@ if (PDFJS) {
   PDFJS.GlobalWorkerOptions.workerSrc = '/static/vendor/pdfjs/build/pdf.worker.min.js';
 }
 
-const MIN_ZOOM = 0.75;
-const MAX_ZOOM = 2.0;
-const ZOOM_STEP = 0.1;
+const MIN_ZOOM = 0.5;
+const MAX_ZOOM = 5.0;
+const ZOOM_STEP = 0.15;
 const RENDER_DPI = Math.min(Math.max(globalThis.devicePixelRatio || 1, 1), 2.5);
 
 export function fieldCategoryList(fieldPath = '') {
@@ -93,6 +93,7 @@ class PdfPaneBase {
       zoomIn: root.querySelector('#pdfZoomIn'),
       zoomOut: root.querySelector('#pdfZoomOut'),
       zoomLabel: root.querySelector('#pdfZoomLabel'),
+      panToggle: root.querySelector('#pdfPanToggle'),
       docLabel: root.querySelector('#pdfDocumentLabel'),
     };
 
@@ -130,6 +131,10 @@ class PdfPaneBase {
     this._hoverEid = null;
     this._flashTimer = null;
     this._scrollRaf = 0;
+    this._panMode = true;
+    this._panning = false;
+    this._spaceDown = false;
+    this._panStart = null;
     this._state = {
       reactionId: null, docId: null, docType: null, page: 1, totalPages: 0,
       selectedEvidenceId: null,

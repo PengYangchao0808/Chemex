@@ -321,15 +321,132 @@ def _machine_payload_for_record(rec: dict[str, Any]) -> tuple[dict[str, Any], li
     return payload, evidence, docs
 
 
+def _render_vertical_reaction_svg(structure: dict[str, Any]) -> str | None:
+    """Render reactants on top row, downward arrow, and large product(s) below."""
+    from rdkit import Chem
+    reactant_smis = [s for s in (structure.get("reactants") or []) if s]
+    product_smis = [s for s in (structure.get("products") or []) if s]
+    if not reactant_smis and not product_smis:
+        return None
+    r_mols = [Chem.MolFromSmiles(s) for s in reactant_smis]
+    p_mols = [Chem.MolFromSmiles(s) for s in product_smis]
+    if any(m is None for m in r_mols) or any(m is None for m in p_mols):
+        return validate.render_structure_svg(structure)
+
+    # Compute crisp tight-cropped molecule panels (products slightly larger for stereo clarity)
+    def _mol_box(mol: Any, w: int, h: int, bl: float) -> dict[str, Any] | None:
+        from rdkit.Chem import rdDepictor
+        from rdkit.Chem.Draw import rdMolDraw2D
+        if mol.GetNumConformers() == 0:
+            rdDepictor.Compute2DCoords(mol)
+        drawer = rdMolDraw2D.MolDraw2DSVG(w, h)
+        opts = drawer.drawOptions()
+        opts.padding = 0.05
+        opts.fixedBondLength = bl
+        opts.bondLineWidth = 2.0
+        opts.clearBackground = False
+        drawer.DrawMolecule(mol)
+        drawer.FinishDrawing()
+        svg = drawer.GetDrawingText()
+        s_idx = svg.find(">", svg.find("<svg"))
+        e_idx = svg.rfind("</svg>")
+        if s_idx < 0 or e_idx < 0:
+            return None
+        body = svg[s_idx + 1:e_idx]
+        body = re.sub(r"<rect\b[^>]*fill:#FFFFFF[^>]*/>\s*", "", body)
+        # Estimate tight ink bounds from SVG path/text coordinates
+        xs: list[float] = []
+        ys: list[float] = []
+        for xm, ym in re.findall(r"[ML]\s*(-?\d+(?:\.\d+)?)[,\s]+(-?\d+(?:\.\d+)?)", body):
+            xs.append(float(xm)); ys.append(float(ym))
+        for xm, ym in re.findall(r"x='(-?\d+(?:\.\d+)?)'\s+y='(-?\d+(?:\.\d+)?)'", body):
+            xs.append(float(xm)); ys.append(float(ym))
+        if xs and ys:
+            pad = 20.0
+            min_x = max(0.0, min(xs) - pad)
+            min_y = max(0.0, min(ys) - pad)
+            max_x = min(float(w), max(xs) + pad)
+            max_y = min(float(h), max(ys) + pad)
+        else:
+            min_x, min_y, max_x, max_y = 0.0, 0.0, float(w), float(h)
+        cw = max(80.0, max_x - min_x)
+        ch = max(70.0, max_y - min_y)
+        return {"body": body, "min_x": min_x, "min_y": min_y, "w": cw, "h": ch}
+
+    # If only one side is present (e.g. product-only), render it big and tight!
+    r_boxes = [b for m in r_mols if (b := _mol_box(m, 520, 320, 30.0))]
+    p_boxes = [b for m in p_mols if (b := _mol_box(m, 760, 420, 36.0))]
+    if not r_boxes and not p_boxes:
+        return None
+
+    plus_gap = 44.0
+    arrow_h = 54.0
+    pad_x = 22.0
+    pad_y = 14.0
+
+    def _row_size(boxes: list[dict[str, Any]]) -> tuple[float, float]:
+        if not boxes:
+            return 0.0, 0.0
+        rw = sum(b["w"] for b in boxes) + plus_gap * (len(boxes) - 1)
+        rh = max(b["h"] for b in boxes)
+        return rw, rh
+
+    top_w, top_h = _row_size(r_boxes)
+    bot_w, bot_h = _row_size(p_boxes)
+    canvas_w = max(top_w, bot_w, 320.0) + pad_x * 2
+    canvas_h = (top_h if r_boxes else 0.0) + (arrow_h if (r_boxes and p_boxes) else 0.0) + (bot_h if p_boxes else 0.0) + pad_y * 2
+
+    parts = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {canvas_w:.1f} {canvas_h:.1f}" '
+        f'width="{canvas_w:.0f}" height="{canvas_h:.0f}" style="background:#ffffff">',
+        f'<rect width="{canvas_w:.1f}" height="{canvas_h:.1f}" fill="#ffffff"/>',
+    ]
+
+    def _draw_row(boxes: list[dict[str, Any]], row_w: float, row_h: float, y_top: float) -> None:
+        cur_x = (canvas_w - row_w) / 2.0
+        for i, b in enumerate(boxes):
+            if i > 0:
+                px = cur_x - plus_gap / 2.0
+                py = y_top + row_h / 2.0
+                parts.append(
+                    f'<text x="{px:.1f}" y="{py + 8:.1f}" text-anchor="middle" '
+                    f'font-family="sans-serif" font-size="26" font-weight="600" fill="#475569">+</text>'
+                )
+            ox = cur_x - b["min_x"]
+            oy = y_top + (row_h - b["h"]) / 2.0 - b["min_y"]
+            parts.append(f'<g transform="translate({ox:.1f},{oy:.1f})">{b["body"]}</g>')
+            cur_x += b["w"] + plus_gap
+
+    y_cur = pad_y
+    if r_boxes:
+        _draw_row(r_boxes, top_w, top_h, y_cur)
+        y_cur += top_h
+    if r_boxes and p_boxes:
+        cx = canvas_w / 2.0
+        y1 = y_cur + 8.0
+        y2 = y_cur + arrow_h - 10.0
+        parts.append(
+            f'<g stroke="#0f172a" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">'
+            f'<line x1="{cx:.1f}" y1="{y1:.1f}" x2="{cx:.1f}" y2="{y2:.1f}"/>'
+            f'<polyline points="{cx - 7:.1f},{y2 - 8:.1f} {cx:.1f},{y2:.1f} {cx + 7:.1f},{y2 - 8:.1f}"/>'
+            f'</g>'
+        )
+        y_cur += arrow_h
+    if p_boxes:
+        _draw_row(p_boxes, bot_w, bot_h, y_cur)
+    parts.append("</svg>")
+    return "\n".join(parts)
+
+
 def _render_svg_b64(v23_dir: Path, structure: dict[str, Any]) -> str | None:
     if structure.get("structure_status") not in {"valid", "needs_review", "partial"}:
         return None
-    svg_dir = v23_dir / "svgs"
+    svg_dir = v23_dir / "svgs_v2"
     svg_dir.mkdir(parents=True, exist_ok=True)
     digest = str(structure.get("structure_hash") or sha256_json(structure))[:16]
     svg_path = svg_dir / f"{digest}.svg"
     if not svg_path.is_file():
-        svg_text = validate.render_structure_svg(structure)
+        svg_text = _render_vertical_reaction_svg(structure) or validate.render_structure_svg(structure)
         if not svg_text:
             return None
         svg_path.write_text(svg_text, encoding="utf-8")

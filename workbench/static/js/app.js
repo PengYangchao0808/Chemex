@@ -41,8 +41,8 @@ function reactionDetailPath(id) {
   const encoded = encodeURIComponent(id);
   return (REVIEW_MODE ? '/api/review/reaction?rxn=' : '/api/reaction?rxn=') + encoded;
 }
-const ZOOM_MIN = 0.75;
-const ZOOM_MAX = 2.0;
+const ZOOM_MIN = 0.5;
+const ZOOM_MAX = 5.0;
 // ?embed=panel renders ChemEx as a pure reaction panel inside the host workbench.
 // The html class is added by an inline head script before first paint.
 const EMBED_PANEL = (() => {

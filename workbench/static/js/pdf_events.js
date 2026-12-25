@@ -6,9 +6,75 @@ export class PdfReviewPane extends PdfPaneBase {
     this.el.siSelect.addEventListener('change', () => { void this.switchToDoc(this.el.siSelect.value); });
     this.el.prevPage.addEventListener('click', () => { this.scrollToPage(this._state.page - 1, { center: false }); });
     this.el.nextPage.addEventListener('click', () => { this.scrollToPage(this._state.page + 1, { center: false }); });
-    this.el.zoomIn.addEventListener('click', () => this.setZoom(this._zoomLevel + ZOOM_STEP));
-    this.el.zoomOut.addEventListener('click', () => this.setZoom(this._zoomLevel - ZOOM_STEP));
+    this.el.zoomIn.addEventListener('click', () => this.setZoom(this._zoomLevel + (this._zoomLevel >= 2 ? 0.35 : ZOOM_STEP)));
+    this.el.zoomOut.addEventListener('click', () => this.setZoom(this._zoomLevel - (this._zoomLevel >= 2 ? 0.35 : ZOOM_STEP)));
     this.el.zoomLabel.addEventListener('click', () => this.setZoom(1));
+    if (this.el.panToggle) {
+      this.el.panToggle.addEventListener('click', () => this._setPanMode(!this._panMode));
+    }
+    this._syncPanCursor();
+    // Cursor-anchored zoom (Ctrl/Meta/Alt + wheel, and laptop trackpad pinch)
+    this.el.stage.addEventListener('wheel', (event) => {
+      if (!this._currentDoc) return;
+      if (!(event.ctrlKey || event.metaKey || event.altKey)) return;
+      event.preventDefault();
+      const factor = event.deltaY < 0 ? 1.18 : (1 / 1.18);
+      this.setZoom(this._zoomLevel * factor, { x: event.clientX, y: event.clientY });
+    }, { passive: false });
+    // Double-click toggles 100% <-> 250% anchored right at the clicked spot
+    this.el.stage.addEventListener('dblclick', (event) => {
+      if (!this._currentDoc) return;
+      if (event.target.closest('button, input, select, a')) return;
+      const targetZoom = this._zoomLevel < 1.8 ? 2.5 : 1.0;
+      this.setZoom(targetZoom, { x: event.clientX, y: event.clientY });
+    });
+    // Hand drag-to-pan (left drag when pan mode is ON, middle drag always, or Space + drag)
+    this.el.stage.addEventListener('pointerdown', (event) => {
+      if (!this._currentDoc) return;
+      const allow = (event.button === 1) || (event.button === 0 && (this._panMode || this._spaceDown));
+      if (!allow) return;
+      if (event.target.closest('button, input, select, a, .cx-pdf-placeholder')) return;
+      this._panning = true;
+      this._panStart = {
+        id: event.pointerId,
+        x: event.clientX,
+        y: event.clientY,
+        scrollLeft: this.el.stage.scrollLeft,
+        scrollTop: this.el.stage.scrollTop,
+      };
+      this.el.stage.classList.add('is-panning');
+      try { this.el.stage.setPointerCapture(event.pointerId); } catch { /* ignore */ }
+      event.preventDefault();
+    });
+    this.el.stage.addEventListener('pointermove', (event) => {
+      if (!this._panning || !this._panStart) return;
+      const dx = event.clientX - this._panStart.x;
+      const dy = event.clientY - this._panStart.y;
+      this.el.stage.scrollLeft = this._panStart.scrollLeft - dx;
+      this.el.stage.scrollTop = this._panStart.scrollTop - dy;
+    });
+    const endPan = (event) => {
+      if (!this._panning) return;
+      this._panning = false;
+      this._panStart = null;
+      this.el.stage.classList.remove('is-panning');
+      try { if (event && event.pointerId !== undefined) this.el.stage.releasePointerCapture(event.pointerId); } catch { /* ignore */ }
+    };
+    this.el.stage.addEventListener('pointerup', endPan);
+    this.el.stage.addEventListener('pointercancel', endPan);
+    this.el.stage.addEventListener('lostpointercapture', endPan);
+    this.el.stage.addEventListener('keydown', (event) => {
+      if (event.code === 'Space' && !event.repeat && document.activeElement === this.el.stage) {
+        this._spaceDown = true;
+        this._syncPanCursor();
+      }
+    });
+    this.el.stage.addEventListener('keyup', (event) => {
+      if (event.code === 'Space') {
+        this._spaceDown = false;
+        this._syncPanCursor();
+      }
+    });
     this.el.pageInput.addEventListener('keydown', (event) => {
       if (event.key === 'Enter') { event.preventDefault(); this.goToPageInput(); }
       if (event.key === 'Escape') { this.el.pageInput.value = String(this._state.page); this.el.pageInput.blur(); }
@@ -296,14 +362,58 @@ export class PdfReviewPane extends PdfPaneBase {
     this.scrollToPage(clamp(n, 1, this._totalPages || 1), { center: false });
   }
 
-  setZoom(value) {
+  _setPanMode(enabled) {
+    this._panMode = !!enabled;
+    if (this.el.panToggle) {
+      this.el.panToggle.classList.toggle('is-active', this._panMode);
+      this.el.panToggle.setAttribute('aria-pressed', String(this._panMode));
+      this.el.panToggle.textContent = this._panMode ? '抓手' : '选词';
+    }
+    this._syncPanCursor();
+  }
+
+  _syncPanCursor() {
+    this.el.stage?.classList.toggle('is-pan-mode', !!(this._panMode || this._spaceDown));
+  }
+
+  setZoom(value, anchorClient = null) {
     const z = clamp(Math.round(Number(value) * 100) / 100, MIN_ZOOM, MAX_ZOOM);
     if (!Number.isFinite(z) || Math.abs(z - this._zoomLevel) < 0.0001) return;
+    const prevAnchor = this._captureCursorAnchor(anchorClient);
     this._zoomLevel = z;
     this._updateZoomLabel();
     if (!this._currentDoc || !this._pageProxies.size) return;
-    const anchor = this._captureAnchor();
-    this._rebuildLayout(anchor);
+    this._rebuildLayout(prevAnchor);
+  }
+
+  _captureCursorAnchor(anchorClient = null) {
+    const stage = this.el.stage;
+    const sr = stage.getBoundingClientRect();
+    const cx = anchorClient && Number.isFinite(anchorClient.x) ? anchorClient.x : (sr.left + sr.width / 2);
+    const cy = anchorClient && Number.isFinite(anchorClient.y) ? anchorClient.y : (sr.top + sr.height / 2);
+    const relX = cx - sr.left;
+    const relY = cy - sr.top;
+    // Pick the page shell currently containing or nearest to cy
+    let bestPage = this._state.page || 1;
+    let bestDist = Infinity;
+    for (const [n, sh] of this._shells.entries()) {
+      const r = sh.getBoundingClientRect();
+      const d = cy < r.top ? r.top - cy : (cy > r.bottom ? cy - r.bottom : 0);
+      if (d < bestDist) { bestDist = d; bestPage = n; }
+    }
+    const shell = this._shells.get(bestPage);
+    if (!shell) return { page: bestPage, ratio: 0, leftRatio: 0 };
+    const r = shell.getBoundingClientRect();
+    return {
+      page: bestPage,
+      cursor: true,
+      fx: (cx - r.left) / Math.max(1, r.width),
+      fy: (cy - r.top) / Math.max(1, r.height),
+      relX,
+      relY,
+      ratio: clamp((stage.scrollTop - (r.top - sr.top + stage.scrollTop)) / Math.max(1, r.height), 0, 1),
+      leftRatio: clamp(stage.scrollLeft / Math.max(1, stage.scrollWidth - stage.clientWidth), 0, 1),
+    };
   }
 
   setTheme() { /* PDF pages are always white; nothing theme-specific to redraw. */ }
@@ -758,7 +868,7 @@ export class PdfReviewPane extends PdfPaneBase {
     const viewport = proxy.getViewport({ scale: this._scale });
     shell.classList.add('is-rendering');
     const ctx = canvas.getContext('2d', { alpha: false });
-    const dpr = RENDER_DPI;
+    const dpr = Math.min(RENDER_DPI, 4096 / Math.max(1, viewport.width, viewport.height));
     canvas.width = Math.max(1, Math.floor(viewport.width * dpr));
     canvas.height = Math.max(1, Math.floor(viewport.height * dpr));
     if (ctx) ctx.fillStyle = '#ffffff';
@@ -872,15 +982,25 @@ export class PdfReviewPane extends PdfPaneBase {
     this._observePages();
     const target = anchor || { page: 1, ratio: 0, leftRatio: 0 };
     // Build under the scroll container while its top remains zero after replaceChildren.
-    this.el.stage.scrollTop = 0;
-    const shell = this._shells.get(target.page) || this._shells.get(1);
     const stage = this.el.stage;
+    stage.scrollTop = 0;
+    stage.scrollLeft = 0;
+    const shell = this._shells.get(target.page) || this._shells.get(1);
     const stageRect = stage.getBoundingClientRect();
     const shellRect = shell.getBoundingClientRect();
-    const pageTop = shellRect.top - stageRect.top + stage.scrollTop;
-    stage.scrollTop = Math.max(0, pageTop + target.ratio * shell.offsetHeight - 10 * target.ratio);
-    const maxLeft = Math.max(0, stage.scrollWidth - stage.clientWidth);
-    if (maxLeft > 0) stage.scrollLeft = target.leftRatio * maxLeft;
+    if (target.cursor) {
+      const pageLeft = shellRect.left - stageRect.left;
+      const pageTop = shellRect.top - stageRect.top;
+      const nextLeft = pageLeft + target.fx * shell.offsetWidth - target.relX;
+      const nextTop = pageTop + target.fy * shell.offsetHeight - target.relY;
+      stage.scrollLeft = Math.max(0, nextLeft);
+      stage.scrollTop = Math.max(0, nextTop);
+    } else {
+      const pageTop = shellRect.top - stageRect.top + stage.scrollTop;
+      stage.scrollTop = Math.max(0, pageTop + target.ratio * shell.offsetHeight - 10 * target.ratio);
+      const maxLeft = Math.max(0, stage.scrollWidth - stage.clientWidth);
+      if (maxLeft > 0) stage.scrollLeft = target.leftRatio * maxLeft;
+    }
     this._state.page = target.page;
     this._updatePager();
     this._queueAround(target.page);

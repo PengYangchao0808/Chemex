@@ -974,17 +974,96 @@ html.cx-review-mode .cx-dock-reject { background: var(--red-soft); color: var(--
   html.cx-review-mode #pdfPanel { min-height: 72vh; }
 }
 
-/* Unified Figure-3 v2.3 Bento enhancements (no screenshots, larger SVG, error-set analysis) */
-html.cx-v23-bento #schemeCanvas.cx-scheme-canvas { min-height: 290px; }
-html.cx-v23-bento.cx-embed-panel #schemeCanvas.cx-scheme-canvas { min-height: 235px; }
+/* Unified Figure-3 v2.3 Bento enhancements (vertical tight SVG, enlarged conditions, cursor zoom/pan) */
+html.cx-v23-bento #reviewBody.cx-review-body { justify-content: flex-start; gap: 11px; padding-bottom: 12px; overflow-y: auto; }
+html.cx-v23-bento #reviewBody > #schemeArea.cx-scheme-area:not(.is-unresolved) {
+  flex: 1 1 54%;
+  min-height: 315px;
+  max-height: 58vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+html.cx-v23-bento #schemeArea .cx-scheme-meta {
+  position: static;
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 12px 6px;
+  background: var(--panel);
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+  z-index: 2;
+}
+html.cx-v23-bento #schemeCanvas.cx-scheme-canvas {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+  background: #ffffff;
+}
+html.cx-v23-bento #schemeCanvas .cx-scheme-stage {
+  padding: 8px 10px;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+html.cx-v23-bento #schemeStage img,
+html.cx-v23-bento #schemeStage svg {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: 100%;
+  object-fit: contain;
+}
+html.cx-v23-bento.cx-embed-panel #reviewBody > #schemeArea.cx-scheme-area:not(.is-unresolved) { min-height: 290px; max-height: 56vh; }
+html.cx-v23-bento.cx-embed-panel #schemeCanvas.cx-scheme-canvas { min-height: 0; }
+html.cx-v23-bento #fieldsForm input.cx-scalar-input::placeholder { font-size: 13.5px; }
+
+/* Enlarged, crisp reaction details & conditions for fast verification */
+html.cx-v23-bento #fieldsArea.cx-fields-area { flex: 0 0 auto; }
+html.cx-v23-bento #fieldsForm.cx-fields-form { gap: 11px; }
+html.cx-v23-bento #metricsGrid.cx-metric-grid { gap: 10px; }
+html.cx-v23-bento #fieldsForm .cx-metric { padding: 10px 14px 9px; }
+html.cx-v23-bento #fieldsForm .cx-metric-yield,
+html.cx-v23-bento #fieldsForm .cx-metric-selectivity { min-height: 118px; }
+html.cx-v23-bento #fieldsForm .cx-metric-scalar { min-height: 92px; }
+html.cx-v23-bento .cx-metric-label { font-size: 12.5px; line-height: 17px; }
+html.cx-v23-bento #fieldsForm input.cx-metric-number { height: 34px; line-height: 34px; font-size: 30px; }
+html.cx-v23-bento #fieldsForm .cx-inline-input,
+html.cx-v23-bento .cx-yield-raw-display { font-size: 13px; }
+html.cx-v23-bento .cx-sel-display,
+html.cx-v23-bento #fieldsForm .cx-sel-field input { font-size: 22px; }
+html.cx-v23-bento .cx-conditions-card { padding: 12px 15px 13px; }
+html.cx-v23-bento .cx-card-title { font-size: 13.5px; }
+html.cx-v23-bento .cx-cond-row { gap: 10px; min-height: 34px; }
+html.cx-v23-bento .cx-cond-role { font-size: 13px; font-weight: 600; min-width: 66px; }
+html.cx-v23-bento .cx-cond-pill { font-size: 13.5px; line-height: 1.35; padding: 5px 11px; }
+html.cx-v23-bento .cx-cond-empty { font-size: 12.5px; }
+html.cx-v23-bento .cx-ev-chip { font-size: 12.5px; height: 29px; padding: 0 11px; }
+
+/* PDF hand pan & cursor zoom controls */
+.cx-pdf-stage.is-pan-mode { cursor: grab; }
+.cx-pdf-stage.is-panning { cursor: grabbing !important; user-select: none; }
+.cx-pdf-stage.is-panning .cx-text-layer { pointer-events: none; }
+.cx-pan-toggle {
+  height: 24px; padding: 0 8px; margin-right: 3px;
+  border: 1px solid var(--border); border-radius: 7px;
+  background: var(--panel); color: var(--ink-2);
+  font: 600 11.5px var(--font); cursor: pointer;
+}
+.cx-pan-toggle.is-active { background: var(--accent-soft); color: var(--link); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+
 .cx-v23-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-left: auto; }
-.cx-v23-pill { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 999px; font-size: 10.5px; font-weight: 550; background: var(--bg); color: var(--ink-2); border: 1px solid var(--border); white-space: nowrap; }
+.cx-v23-pill { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 999px; font-size: 11.5px; font-weight: 550; background: var(--bg); color: var(--ink-2); border: 1px solid var(--border); white-space: nowrap; }
 .cx-v23-pill.is-ok { background: color-mix(in srgb, #16a34a 14%, transparent); color: #15803d; border-color: color-mix(in srgb, #16a34a 35%, transparent); }
 .cx-v23-pill.is-warn { background: var(--amber-soft); color: var(--amber); border-color: color-mix(in srgb, var(--amber) 35%, transparent); }
 .cx-v23-pill.is-bad { background: var(--red-soft); color: var(--red); border-color: color-mix(in srgb, var(--red) 35%, transparent); }
 [data-theme="dark"] .cx-v23-pill.is-ok { color: #86efac; }
-.cx-cond-raw-line { display: flex; align-items: baseline; gap: 7px; margin-top: 8px; padding-top: 7px; border-top: 1px dashed var(--border); font-size: 11px; line-height: 1.45; color: var(--v4-secondary); }
-.cx-cond-raw-key { flex: 0 0 auto; font-weight: 600; color: var(--ink-2); padding: 1px 5px; border-radius: 5px; background: var(--bg); font-size: 10px; }
+.cx-cond-raw-line { display: flex; align-items: baseline; gap: 8px; margin-top: 9px; padding-top: 8px; border-top: 1px dashed var(--border); font-size: 13px; line-height: 1.5; color: var(--ink-2); }
+.cx-cond-raw-key { flex: 0 0 auto; font-weight: 600; color: var(--ink); padding: 1px 6px; border-radius: 5px; background: var(--bg); font-size: 11.5px; }
 .cx-cond-raw-val { overflow-wrap: anywhere; }
 .cx-v23-errbtn { height: 28px; padding: 0 10px; font-size: 12px; }
 .cx-v23-embed-errbtn { height: 24px; padding: 0 8px; border: 1px solid var(--border); border-radius: 7px; background: var(--panel); color: var(--ink); font: 550 11px var(--font); cursor: pointer; }
