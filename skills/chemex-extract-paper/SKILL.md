@@ -11,6 +11,12 @@ description: 从单篇论文和 SI 提取 P6-C 逐步反应图，生成可供 87
 
 从论文和 SI 还原实际实验，保留失败、负例、总收率、脚注和缺口。可从任何线索开始，正向或逆向推理，自行选择 RDKit、OPSIN、查图或其他工具。索引、标签和模板仅供参考。区分原文、计算和推断。不要把推断路线写成已实施实验。不要代签、解冻、写生产库或自动修补无 HRMS 的结构。
 
+多步与全合成反应硬约束（避免把多步合并进单条 `step: 1`）：
+- 凡出现 `then`、`1) ... 2) ...`、`i) ... ii) ...`、`over two steps` / `2 steps` 的序列转化，必须拆成多条反应或填写 `substeps[]`（每步含 `step_index`、`reaction_type`、`intermediate_label` / `intermediate_smiles` / `intermediate_drawn`、`conditions`、`yield_raw`、`yield_scope`）。
+- 中间体未画出但正文明确提到时，记 `intermediate_drawn: false`；总收率必须显式标 `yield_scope: "sequence"`，严禁把多步总收率标成 `single_step`。
+- 确属单釜串联（one-pot tandem）且不可拆步时，显式置 `is_one_pot_tandem: true`，否则校验器会报 `MULTISTEP_COLLAPSED`。
+- 低温负号统一使用 ASCII `-` 或交由后端归一化；`E:Z` / `Z:E` 选择性须原样保留在 `selectivity` 中。
+
 保持主会话开头和工具定义稳定，按需追加原文片段、裁图或计算摘要。同图表可以批量提交。只提交变化，成功后按需查询，压缩上下文后可从草稿恢复。宿主报告真实 usage 时才计算 KV 命中率。
 
 ```powershell

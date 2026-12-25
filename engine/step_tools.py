@@ -307,6 +307,35 @@ def _is_composite_reaction_type(reaction_type: str | None) -> bool:
     return bool(re.search(r"\bthen\b", raw))
 
 
+def detect_collapsed_multistep(
+    *,
+    conditions_raw: str | None = None,
+    reaction_type: str | None = None,
+    notes: str | None = None,
+    substeps: Sequence[Any] | None = None,
+    is_one_pot_tandem: bool = False,
+) -> list[str]:
+    """Flag collapsed multi-step sequences lacking explicit ``substeps[]``.
+
+    Used by ``recursive.py`` so total-synthesis drafts containing ``then``,
+    ``1) ... 2) ...`` / ``i) ... ii) ...``, or ``N steps`` are warned instead
+    of silently stored as a single step.
+    """
+    if is_one_pot_tandem or (isinstance(substeps, Sequence) and not isinstance(substeps, (str, bytes)) and len(substeps) > 1):
+        return []
+    trans = str.maketrans({"\u2212": "-", "\u2013": "-", "\u2014": "-", "\uff0d": "-"})
+    raw = str(conditions_raw or "").translate(trans)
+    rt = str(reaction_type or "").translate(trans)
+    nt = str(notes or "").translate(trans)
+    has_cue = bool(
+        re.search(r"\s*,?\s*\bthen\b\s+", raw, re.I)
+        or re.search(r"(?:^|[\s;,]+)(?:[1-9]\)|\b(?:i{1,3}|iv|v)\))\s+", raw, re.I)
+        or re.search(r"\bthen\b", rt, re.I)
+        or re.search(r"\b\d+\s*steps?\b|over\s+(?:two|three|four|\d+)\s+steps?", nt, re.I)
+    )
+    return ["MULTISTEP_COLLAPSED"] if has_cue else []
+
+
 def _infer_reaction_rule(reaction_type: str | None, reagents: Sequence[str] | None, delta: Mapping[str, int]) -> tuple[str | None, list[dict[str, Any]]]:
     if _is_composite_reaction_type(reaction_type):
         return "composite_step", []

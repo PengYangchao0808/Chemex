@@ -576,6 +576,48 @@ function renderConditionPills() {
       meta.append(value, tag); meta.hidden = false; meta.title = '原文条件：气氛 ' + atmo;
     } else meta.hidden = true;
   }
+  const subEl = byId('condSubsteps');
+  if (subEl) {
+    const meta = state.detail && state.detail.v23_meta ? state.detail.v23_meta : null;
+    const subs = meta && Array.isArray(meta.substeps) ? meta.substeps : [];
+    if (subs.length > 1) {
+      subEl.replaceChildren();
+      const hdr = document.createElement('div'); hdr.className = 'cx-substeps-head';
+      hdr.textContent = '分步条件（检测到 ' + (meta.step_count || subs.length) + ' 步序列转化 · 总收率不可当单步）';
+      subEl.appendChild(hdr);
+      for (const st of subs) {
+        const sc = st.conditions || {};
+        const row = document.createElement('div'); row.className = 'cx-substep-row';
+        const idx = document.createElement('span'); idx.className = 'cx-substep-idx';
+        idx.textContent = 'Step ' + st.step_index + (st.reaction_type ? ' · ' + st.reaction_type : '');
+        const chips = document.createElement('div'); chips.className = 'cx-substep-chips';
+        const addChip = (label, cls = '') => {
+          const ch = document.createElement('span');
+          ch.className = 'cx-substep-chip' + (cls ? ' ' + cls : '');
+          ch.textContent = label;
+          chips.appendChild(ch);
+        };
+        for (const r of (sc.reagents || [])) addChip(r, 'is-reagent');
+        if (sc.solvent) addChip(sc.solvent, 'is-solvent');
+        if (sc.temperature_c !== null && sc.temperature_c !== undefined && sc.temperature_c !== '') {
+          const tText = typeof sc.temperature_c === 'number' ? sc.temperature_c + ' °C' : String(sc.temperature_c);
+          addChip(tText, 'is-temp');
+        }
+        if (sc.time_h !== null && sc.time_h !== undefined && sc.time_h !== '') {
+          const hText = typeof sc.time_h === 'number' ? sc.time_h + ' h' : String(sc.time_h);
+          addChip(hText, 'is-time');
+        }
+        if (!chips.children.length && sc.conditions_raw) addChip(sc.conditions_raw);
+        if (st.yield_raw) addChip('收率 ' + st.yield_raw, 'is-yield');
+        row.append(idx, chips);
+        subEl.appendChild(row);
+      }
+      subEl.hidden = false;
+    } else {
+      subEl.replaceChildren();
+      subEl.hidden = true;
+    }
+  }
   const rawLine = byId('condRawLine');
   if (rawLine) {
     const rawText = String(c.conditions_raw || '').trim();

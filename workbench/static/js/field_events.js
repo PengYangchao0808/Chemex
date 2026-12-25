@@ -827,6 +827,18 @@ function renderV23Strip() {
     if (title) p.title = title;
     strip.appendChild(p);
   };
+  if (meta.is_multistep) {
+    add('多步 · ' + (meta.step_count || 2) + ' 步 (' + (meta.yield_scope_label || '总收率') + ')', 'is-warn', '该条目含多步转化，请按 Step 1 / Step 2 核对');
+  }
+  if (meta.collapsed_warning) {
+    add('MULTISTEP_COLLAPSED', 'is-bad', '提取阶段将多步合并成单条，建议拆分或建 substeps[]');
+  }
+  if (meta.selectivity_ez) {
+    add('E:Z ' + meta.selectivity_ez.replace(/\s*(?:E:Z|Z:E)$/i, '') + (meta.selectivity_ez.match(/Z:E/i) ? ' (Z:E)' : ''), 'is-ok', '双键几何选择性：' + (meta.selectivity_raw || meta.selectivity_ez));
+  }
+  if (meta.si_available === false) {
+    add('SI 缺失(待下载)', 'is-warn', '本地尚无该文献 SI PDF，因此无法补全 SI 条件或 HRMS');
+  }
   if (meta.record_tier) add(meta.record_tier, '', '记录分层');
   add(meta.stereo_scope === 'absolute' ? '绝对构型' : '相对构型', meta.stereo_scope === 'absolute' ? 'is-warn' : '', '立体核验口径');
   if (meta.hrms_status) {

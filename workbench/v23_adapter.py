@@ -18,25 +18,13 @@ from urllib.parse import quote
 from chemex import paths
 from chemex.tools import validate
 from chemex.tools.util import now_iso, sha256_json
+from chemex.workbench import condition_parser as cparse
 from chemex.workbench import review as rev_mod
 from chemex.workbench import v23_review as v23
 from chemex.workbench import workbench_api as wb
 
 _PILOT_DIR = paths.ROOT / "docs" / "reports" / "chemex_pilot22"
 _VAULT_LIT_DIR = paths.ROOT / "vault" / "90_Assets" / "Literature"
-
-_TEMP_RE = re.compile(r"(-?\d+(?:\.\d+)?)\s*°\s*C|\b(rt|r\.t\.|room\s*temp(?:erature)?|reflux)\b", re.I)
-_TIME_RE = re.compile(r"\b(\d+(?:\.\d+)?)\s*(h|hr|hrs|hour|hours|min|mins|d|day|days)\b|\b(overnight)\b", re.I)
-_SCALE_RE = re.compile(r"(\d+(?:\.\d+)?)\s*(mmol|mol)\b", re.I)
-_EE_RE = re.compile(r"(\d+(?:\.\d+)?)\s*%\s*ee\b|\bee\s*[:=]?\s*(\d+(?:\.\d+)?)\s*%?", re.I)
-_DR_RE = re.compile(r"(>?\s*\d+(?:\.\d+)?\s*:\s*\d+(?:\.\d+)?)\s*dr\b|\bdr\s*[:=]?\s*(>?\s*\d+(?:\.\d+)?\s*:\s*\d+(?:\.\d+)?)", re.I)
-_SOLVENTS = (
-    "CH2Cl2", "DCM", "toluene", "PhMe", "THF", "MeCN", "CH3CN", "DMF", "DMSO",
-    "MeOH", "EtOH", "i-PrOH", "iPrOH", "DCE", "1,2-DCE", "CHCl3", "Et2O", "dioxane",
-    "1,4-dioxane", "EtOAc", "hexane", "benzene", "PhH", "PhCl", "xylene", "H2O",
-    "water", "AcOH", "acetone", "MTBE", "CCl4", "CF3CH2OH", "TFE", "HFIP", "NMP",
-)
-_ATMO_RE = re.compile(r"\b(N2|Ar|argon|nitrogen|O2|oxygen|air|H2|CO)\b", re.I)
 
 _DIFF_FIELDS = (
     "reaction_smiles", "yield_raw", "yield_value", "outcome",
@@ -116,86 +104,6 @@ def resolve_v23_document(doc_id: str) -> Path | None:
     return target
 
 
-def _parse_conditions(raw: str) -> dict[str, Any]:
-    text = str(raw or "").strip()
-    out: dict[str, Any] = {
-        "conditions_raw": text,
-        "solvent": None,
-        "temperature_c": None,
-        "time_h": None,
-        "scale_mmol": None,
-        "atmosphere": None,
-        "reagents": [],
-    }
-    if not text:
-        return out
-    low_tokens = [t.strip() for t in re.split(r"[;,]\s*", text) if t.strip()]
-    reagents: list[str] = []
-    for tok in low_tokens:
-        matched_any = False
-        # Solvent detection
-        if out["solvent"] is None:
-            for solv in _SOLVENTS:
-                if re.search(rf"(?<![A-Za-z0-9]){re.escape(solv)}(?![A-Za-z0-9])", tok, re.I):
-                    out["solvent"] = solv
-                    matched_any = True
-                    break
-        # Temperature
-        tm = _TEMP_RE.search(tok)
-        if tm and out["temperature_c"] is None:
-            out["temperature_c"] = float(tm.group(1)) if tm.group(1) is not None else tm.group(2).lower().replace("room temperature", "r.t.").replace("room temp", "r.t.").replace("rt", "r.t.")
-            matched_any = True
-        # Time
-        ti = _TIME_RE.search(tok)
-        if ti and out["time_h"] is None:
-            if ti.group(3):
-                out["time_h"] = "overnight"
-            else:
-                val = float(ti.group(1))
-                unit = ti.group(2).lower()
-                if unit.startswith("min"):
-                    val = round(val / 60.0, 2)
-                elif unit.startswith("d"):
-                    val = round(val * 24.0, 2)
-                out["time_h"] = int(val) if float(val).is_integer() else val
-            matched_any = True
-        # Scale (prefer first non-reagent scale or small mmol)
-        sc = _SCALE_RE.search(tok)
-        if sc and out["scale_mmol"] is None:
-            sval = float(sc.group(1))
-            if sc.group(2).lower() == "mol":
-                sval *= 1000.0
-            if 0 < sval <= 10000:
-                out["scale_mmol"] = int(sval) if float(sval).is_integer() else sval
-        # Atmosphere
-        at = _ATMO_RE.search(tok)
-        if at and out["atmosphere"] is None:
-            out["atmosphere"] = at.group(1)
-            matched_any = True
-        if not matched_any and not re.match(r"^(?:none|no\s+catalyst)$", tok, re.I):
-            if len(tok) <= 280:
-                reagents.append(tok)
-        elif matched_any and re.search(r"(?:mol%|equiv|eq\.?|cat\.?|mg\b)", tok, re.I):
-            if len(tok) <= 280:
-                reagents.append(tok)
-    out["reagents"] = reagents[:40]
-    return out
-
-
-def _parse_selectivity(raw: Any) -> dict[str, Any]:
-    text = str(raw or "").strip()
-    ee = None
-    dr = None
-    if text:
-        m_ee = _EE_RE.search(text)
-        if m_ee:
-            ee = m_ee.group(1) or m_ee.group(2)
-        m_dr = _DR_RE.search(text)
-        if m_dr:
-            dr = (m_dr.group(1) or m_dr.group(2)).strip()
-    return {"ee": ee, "dr": dr}
-
-
 def _match_doc(paper_id: str, raw_doc_id: str | None) -> dict[str, Any] | None:
     docs = paper_documents(paper_id)
     if not docs:
@@ -230,8 +138,16 @@ def _machine_payload_for_record(rec: dict[str, Any]) -> tuple[dict[str, Any], li
     structure, s_flags, _st = validate.validate_structure(struct_in)
 
     cond_raw = str(rec.get("conditions_raw") or (pilot_item.get("conditions") or {}).get("conditions_raw") or "").strip()
-    conds = _parse_conditions(cond_raw)
-    sel = _parse_selectivity(rec.get("selectivity_raw"))
+    parsed_steps = cparse.parse_reaction_steps(
+        cond_raw,
+        reaction_type=rec.get("reaction_type") or pilot_item.get("reaction_type"),
+        notes=pilot_item.get("notes"),
+        explicit_substeps=pilot_item.get("substeps"),
+    )
+    conds = parsed_steps["conditions"]
+    sel_raw = rec.get("selectivity_raw") or pilot_item.get("selectivity")
+    sel_parsed = cparse.parse_selectivity(sel_raw)
+    sel = {"ee": sel_parsed["ee"], "dr": sel_parsed["dr"]}
 
     y_raw = rec.get("yield_raw")
     y_std = validate.standardize_yield(y_raw)
@@ -240,6 +156,10 @@ def _machine_payload_for_record(rec: dict[str, Any]) -> tuple[dict[str, Any], li
         outcome = "single_step_product" if y_std.get("yield_value") is not None else "not_reported"
     if outcome not in validate.YIELD_OUTCOMES:
         outcome = "not_reported"
+    is_multistep = bool(parsed_steps["is_multistep"])
+    step_count = int(parsed_steps["step_count"])
+    yield_scope = "sequence" if is_multistep else (y_std.get("yield_scope") or "single_step")
+    yield_scope_label = f"{step_count} 步总收率" if is_multistep else "单步"
 
     tier = str(rec.get("record_tier") or "scope")
     role_map = {
@@ -248,7 +168,13 @@ def _machine_payload_for_record(rec: dict[str, Any]) -> tuple[dict[str, Any], li
         "scale_up": "core_step",
         "negative_outcome": "scope",
     }
-    flags = sorted(set(s_flags + list(rec.get("gap_codes") or [])))
+    collapsed_flags = cparse.detect_collapsed_multistep(
+        conditions_raw=cond_raw,
+        reaction_type=rec.get("reaction_type") or pilot_item.get("reaction_type"),
+        notes=pilot_item.get("notes"),
+        substeps=pilot_item.get("substeps"),
+    )
+    flags = sorted(set(s_flags + list(rec.get("gap_codes") or []) + collapsed_flags))
     notes_parts = []
     if pilot_item.get("notes"):
         notes_parts.append(str(pilot_item["notes"]))
@@ -265,7 +191,7 @@ def _machine_payload_for_record(rec: dict[str, Any]) -> tuple[dict[str, Any], li
         "yield_lower": y_std.get("yield_lower"),
         "yield_upper": y_std.get("yield_upper"),
         "yield_type": y_std.get("yield_type") or "isolated",
-        "yield_scope": y_std.get("yield_scope") or "single_step",
+        "yield_scope": yield_scope,
         "outcome": outcome,
         "selectivity": sel,
         "conditions": conds,
@@ -273,6 +199,15 @@ def _machine_payload_for_record(rec: dict[str, Any]) -> tuple[dict[str, Any], li
         "structure": structure,
         "flags": flags,
         "notes": " | ".join(notes_parts),
+        "_v23_parsed_steps": {
+            "is_multistep": is_multistep,
+            "step_count": step_count,
+            "substeps": parsed_steps["substeps"],
+            "yield_scope_label": yield_scope_label,
+            "selectivity_raw": sel_parsed["raw"],
+            "selectivity_ez": sel_parsed["ez"],
+            "collapsed_warning": bool(collapsed_flags),
+        },
     }
 
     docs = [{k: v for k, v in d.items() if k != "abs_path"} for d in paper_documents(pid)]
@@ -654,6 +589,9 @@ def build_v23_reaction_detail(v23_dir: str | Path, record_key: str) -> dict[str,
             "base_revision": int(entry.get("base_revision") or 0),
             "revision": rev,
         }
+    step_meta = machine.pop("_v23_parsed_steps", {})
+    active_payload.pop("_v23_parsed_steps", None)
+    si_available = any(d.get("doc_type") == "si" for d in docs)
     return {
         "reaction_id": record_key,
         "paper_id": rec.get("paper_id"),
@@ -695,6 +633,14 @@ def build_v23_reaction_detail(v23_dir: str | Path, record_key: str) -> dict[str,
             "previous_product_smiles": rec.get("previous_product_smiles") or "",
             "edited_fields": list((entry or {}).get("edited_fields") or []),
             "error_tags": list((entry or {}).get("error_tags") or []),
+            "is_multistep": bool(step_meta.get("is_multistep")),
+            "step_count": int(step_meta.get("step_count") or 1),
+            "substeps": list(step_meta.get("substeps") or []),
+            "yield_scope_label": step_meta.get("yield_scope_label") or "单步",
+            "selectivity_raw": step_meta.get("selectivity_raw"),
+            "selectivity_ez": step_meta.get("selectivity_ez"),
+            "collapsed_warning": bool(step_meta.get("collapsed_warning")),
+            "si_available": si_available,
         },
     }
 

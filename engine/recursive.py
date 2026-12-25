@@ -11,7 +11,7 @@ from pathlib import Path
 
 from chemex import paths
 from chemex.engine.graph_model import graph_summary
-from chemex.engine.step_tools import step_verify
+from chemex.engine.step_tools import detect_collapsed_multistep, step_verify
 from chemex.state import db
 from chemex.state.graph import _new_unit
 from chemex.tools.util import sha256_file
@@ -36,6 +36,8 @@ FIELDS = {
     "selectivity",
     "yield_scope",
     "role",
+    "substeps",
+    "is_one_pot_tandem",
 }
 RESERVED = {
     "human_confirmed",
@@ -209,6 +211,19 @@ def _unit(row, docs, opened, stack):
         "BAD_FIELDS",
     )
     require(type(row.get("step", 1)) is int and row.get("step", 1) > 0, "BAD_STEP")
+    substeps = row.get("substeps")
+    if substeps is not None:
+        require(isinstance(substeps, list), "BAD_SUBSTEPS")
+        allowed_sub = {"step_index", "reaction_type", "intermediate_label", "intermediate_smiles", "intermediate_drawn", "conditions", "yield_raw", "yield_scope", "notes"}
+        for sub in substeps:
+            require(isinstance(sub, dict) and not (set(sub) - allowed_sub), "BAD_SUBSTEPS")
+    collapsed_warnings = detect_collapsed_multistep(
+        conditions_raw=(row.get("conditions") or {}).get("conditions_raw") if isinstance(row.get("conditions"), dict) else None,
+        reaction_type=row.get("reaction_type"),
+        notes=row.get("notes"),
+        substeps=substeps,
+        is_one_pot_tandem=bool(row.get("is_one_pot_tandem")),
+    )
     require(isinstance(row.get("label", uid), str), "INVALID_LABEL")
     group = row.get("group", uid)
     require(isinstance(group, str) and re.fullmatch(r"[\w.-]{1,100}", group), "BAD_GROUP")
@@ -232,7 +247,8 @@ def _unit(row, docs, opened, stack):
         yield_raw=row.get("yield_raw"),
         notes=row.get("notes"),
         stop_reason="recursive_draft",
-        gap_codes=list(row.get("issues", [])),
+        gap_codes=list(row.get("issues", [])) + collapsed_warnings,
+        substeps=substeps if substeps is not None else [],
         derivation={"reaction_type": row.get("reaction_type"), "rationale": row.get("inference")},
         reactant_labels=[x["label"] for x in lhs],
         product_labels=[x["label"] for x in rhs],
