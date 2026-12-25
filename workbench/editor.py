@@ -13,6 +13,7 @@ from chemex.workbench import review
 from chemex.workbench import store
 from chemex.workbench import blind_review as blind
 from chemex.workbench import v23_adapter
+from chemex.workbench import v23_groups
 from chemex.workbench import v23_review as v23
 from chemex.workbench import workbench_api as wb
 PACKAGE_DIR = Path(__file__).resolve().parent; STATIC_DIR = PACKAGE_DIR / "static"
@@ -258,6 +259,13 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
                     if path == "/api/v23/error-set":
                         with v23_lock:
                             self._json(200, v23_adapter.build_v23_error_set(v23_root)); return
+                    if path == "/api/v23/groups":
+                        with v23_lock:
+                            self._json(200, v23_groups.build_v23_groups(
+                                v23_root,
+                                subset=q.get("subset", "all"),
+                                paper=q.get("paper", ""),
+                            )); return
                     if path == "/api/v23/image":
                         img = v23.resolve_v23_image(v23_root, q.get("key", ""), q.get("kind", "compare"))
                         if img is None:
@@ -351,6 +359,32 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
                     body = self._read_json(2_000_000)
                     with v23_lock:
                         result = v23.save_v23_verdict(v23_root, body)
+                    self._json(200, result);return
+                if path=="/api/v23/batch-confirm":
+                    if v23_root is None:
+                        self._json(404, {"error": "v2.3 isolated store not mounted; launch with --v23-store"}); return
+                    body = self._read_json(2_000_000)
+                    ids = body.get("reaction_ids")
+                    if not isinstance(ids, list):
+                        raise ValueError("reaction_ids must be a list")
+                    with v23_lock:
+                        result = v23_groups.batch_confirm_v23(
+                            v23_root,
+                            [str(x) for x in ids],
+                            reviewer=str(body.get("reviewer") or "local-human"),
+                            skip_errors=bool(body.get("skip_errors", True)),
+                        )
+                    self._json(200, result);return
+                if path=="/api/v23/undo":
+                    if v23_root is None:
+                        self._json(404, {"error": "v2.3 isolated store not mounted; launch with --v23-store"}); return
+                    body = self._read_json(2_000_000)
+                    with v23_lock:
+                        result = v23_groups.undo_v23_verdict(
+                            v23_root,
+                            str(body.get("reaction_id") or ""),
+                            body.get("previous_entry"),
+                        )
                     self._json(200, result);return
                 if path=="/api/p6c/verdict":
                     self._json(200,adapter.verdict(root,self._read_json(2_000_000),getpass.getuser()));return

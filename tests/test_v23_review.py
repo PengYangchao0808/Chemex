@@ -237,3 +237,119 @@ def test_http_endpoints_on_ephemeral_port(tmp_path: Path):
         server.shutdown()
         server.server_close()
         t.join(timeout=2)
+
+
+def test_v23_groups_batch_confirm_undo_and_ez(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    store = tmp_path / "v23_grp"
+    store.mkdir()
+    records = [
+        {
+            "record_key": "PX:S1-1", "paper_id": "PX", "unit_id": "S1-1", "group": "S1",
+            "label": "S1-1 -> 2", "record_tier": "primary_scope", "light": "GREEN",
+            "product_smiles": "CCO", "conditions_raw": "DIBALH, toluene, -78 °C then Wittig, 0 °C",
+            "selectivity_raw": "6:94 E:Z", "yield_raw": "79%", "outcome": "formed",
+            "visual_review": {"status": "PASS", "stereo_scope": "relative"},
+        },
+        {
+            "record_key": "PX:S1-2", "paper_id": "PX", "unit_id": "S1-2", "group": "S1",
+            "label": "S1-2 -> 3", "record_tier": "primary_scope", "light": "GREEN",
+            "product_smiles": "CC=O", "conditions_raw": "Swern, -78 °C", "yield_raw": "85%", "outcome": "formed",
+            "visual_review": {"status": "PASS", "stereo_scope": "relative"},
+        },
+        {
+            "record_key": "PX:T1-1", "paper_id": "PX", "unit_id": "T1-1", "group": "T1",
+            "label": "T1-1", "record_tier": "condition_screening", "light": "GREEN",
+            "product_smiles": "CCC", "conditions_raw": "Pd(OAc)2, THF, 60 °C, 12 h", "yield_raw": "55%", "outcome": "formed",
+            "visual_review": {"status": "PASS", "stereo_scope": "relative"},
+        },
+        {
+            "record_key": "PX:T1-2", "paper_id": "PX", "unit_id": "T1-2", "group": "T1",
+            "label": "T1-2", "record_tier": "condition_screening", "light": "YELLOW",
+            "product_smiles": "CCC", "conditions_raw": "PdCl2, dioxane, 80 °C, 6 h", "yield_raw": "91%", "outcome": "formed",
+            "visual_review": {"status": "PASS", "stereo_scope": "relative"},
+        },
+        {
+            "record_key": "PX:T2-1", "paper_id": "PX", "unit_id": "T2-1", "group": "T2",
+            "label": "T2-1", "record_tier": "primary_scope", "light": "GREEN",
+            "product_smiles": "CCCC", "conditions_raw": "toluene, 60 °C, 6 h", "yield_raw": "88%", "outcome": "formed",
+            "visual_review": {"status": "PASS", "stereo_scope": "relative"},
+        },
+    ]
+    (store / v23_review.RECORDS_FILENAME).write_text(json.dumps(records), encoding="utf-8")
+    (store / v23_review.BLIND_FILENAME).write_text(json.dumps({"record_keys": ["PX:S1-1"]}), encoding="utf-8")
+    (store / v23_review.VERDICTS_FILENAME).write_text("{}\n", encoding="utf-8")
+
+    # Provide synthetic pilot items so S1-1 (step 1) & S1-2 (step 2) form a route_chain
+    # and T1-1/T1-2 share identical reactants & product to form a screening_group.
+    from chemex.workbench import v23_adapter
+    pilot_map = {
+        "S1-1": {"id": "S1-1", "step": 1, "reactants": [{"smiles": "CC=O"}]},
+        "S1-2": {"id": "S1-2", "step": 2, "reactants": [{"smiles": "CCO"}]},
+        "T1-1": {"id": "T1-1", "step": 1, "reactants": [{"smiles": "CC=C"}]},
+        "T1-2": {"id": "T1-2", "step": 1, "reactants": [{"smiles": "CC=C"}]},
+        "T2-1": {"id": "T2-1", "step": 1, "reactants": [{"smiles": "CCC=C"}]},
+    }
+    monkeypatch.setattr(v23_adapter, "_load_pilot_items", lambda _pid: pilot_map)
+
+    server, info = editor.make_server(paths.ROOT / "data" / "reactions", port=0, v23_dir=store)
+    port = info["port"]
+    t = threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True)
+    t.start()
+    try:
+        base = f"http://127.0.0.1:{port}"
+        grp = json.loads(urllib.request.urlopen(f"{base}/api/v23/groups?subset=all", timeout=5).read())
+        assert grp["total_records"] == 5
+        assert grp["total_cards"] == 3
+        assert grp["saved_cards"] == 2
+        assert grp["kind_counts"] == {"route_chain": 1, "screening_group": 1, "single": 1}
+
+        detail = json.loads(urllib.request.urlopen(f"{base}/api/reaction?rxn=PX%3AS1-1", timeout=5).read())
+        assert detail["payload"]["selectivity"]["ez"] == "6:94 E:Z"
+
+        # Confirm PX:T2-1 via apply-review-patch with ez edit -> returns previous_entry=None
+        patch_req = urllib.request.Request(
+            f"{base}/api/apply-review-patch",
+            data=json.dumps({
+                "reaction_id": "PX:T2-1",
+                "expected_revision": 0,
+                "decision": "confirm",
+                "changes": {"ez": "95:5 E:Z"},
+                "reviewer": "test-human",
+            }).encode("utf-8"),
+            headers={"Content-Type": "application/json", "Origin": base},
+            method="POST",
+        )
+        patched = json.loads(urllib.request.urlopen(patch_req, timeout=5).read())
+        assert patched["ok"] is True and patched["previous_entry"] is None
+        assert "ez" in patched["edited_fields"] and "selectivity" in patched["error_tags"]
+
+        # Undo removes PX:T2-1 cleanly
+        undo_req = urllib.request.Request(
+            f"{base}/api/v23/undo",
+            data=json.dumps({"reaction_id": "PX:T2-1", "previous_entry": None}).encode("utf-8"),
+            headers={"Content-Type": "application/json", "Origin": base},
+            method="POST",
+        )
+        undone = json.loads(urllib.request.urlopen(undo_req, timeout=5).read())
+        assert undone["ok"] is True and undone["restored"] is False
+        assert json.loads((store / v23_review.VERDICTS_FILENAME).read_text(encoding="utf-8")) == {}
+
+        # Mark PX:T1-2 as needs_fix, then batch-confirm screening group with skip_errors=True
+        v23_review.save_v23_verdict(store, {"record_key": "PX:T1-2", "error_code": 2, "note": "bad"})
+        bc_req = urllib.request.Request(
+            f"{base}/api/v23/batch-confirm",
+            data=json.dumps({"reaction_ids": ["PX:T1-1", "PX:T1-2"], "skip_errors": True}).encode("utf-8"),
+            headers={"Content-Type": "application/json", "Origin": base},
+            method="POST",
+        )
+        bc = json.loads(urllib.request.urlopen(bc_req, timeout=5).read())
+        assert bc["ok"] is True
+        assert bc["confirmed_ids"] == ["PX:T1-1"]
+        assert bc["skipped_ids"] == ["PX:T1-2"]
+        persisted = json.loads((store / v23_review.VERDICTS_FILENAME).read_text(encoding="utf-8"))
+        assert persisted["PX:T1-1"]["decision"] == "confirm"
+        assert persisted["PX:T1-2"]["error_code"] == 2
+    finally:
+        server.shutdown()
+        server.server_close()
+        t.join(timeout=2)

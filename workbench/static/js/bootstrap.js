@@ -701,24 +701,6 @@ function bindReviewEvents() {
   on('rvEditConfirm', 'click', onReviewEditConfirm);
   on('rvRequeue', 'click', () => openReextractDialog());
   on('rvReject', 'click', () => openRejectDialog());
-  on('errorSetBtn', 'click', () => { void openErrorSetDialog(); });
-  on('embedErrorSetBtn', 'click', () => { void openErrorSetDialog(); });
-  on('errorSetCopyBtn', 'click', () => {
-    if (!state.lastErrorSet) return;
-    navigator.clipboard?.writeText(JSON.stringify(state.lastErrorSet, null, 2))
-      .then(() => showToast('已复制错误集合 JSON', 'ok', 2000))
-      .catch(() => showToast('复制失败', 'warn', 2000));
-  });
-  on('errorSetDownloadBtn', 'click', () => {
-    if (!state.lastErrorSet) return;
-    const blob = new Blob([JSON.stringify(state.lastErrorSet, null, 2)], { type: 'application/json;charset=utf-8' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'v23_error_set.json'; a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
-  });
-  on('v23SubsetRow', 'click', (e) => {
-    const btn = e.target.closest('[data-v23-subset]'); if (!btn) return;
-    void switchV23Subset(btn.dataset.v23Subset);
-  });
   on('currentId', 'click', () => { void locateField('entry'); });
   on('statusPill', 'click', () => { void locateField('entry'); });
   const form = byId('fieldsForm');
@@ -739,7 +721,9 @@ async function switchV23Subset(subset) {
   try {
     const wb = await api(workbenchListPath(), { timeoutMs: 20000 });
     state.paperFilter = ''; state.statusFilter = 'all';
-    assignWorkbench(wb); recomputeFiltered(); renderFilters(); renderQueueList();
+    assignWorkbench(wb);
+    if (state.v23Active && typeof fetchV23Groups === 'function') await fetchV23Groups();
+    recomputeFiltered(); renderFilters(); renderQueueList();
     if (state.filtered.length) await selectReaction(state.filtered[0].reaction_id, { force: true, push: true });
     else showEmptyState({ title: '当前切片为空', detail: '该切片下暂无记录，请切换切片。', allowClear: true });
   } catch (err) {
@@ -833,6 +817,7 @@ async function boot() {
   try {
     const wb = await api(workbenchListPath(), { timeoutMs: 20000 });
     assignWorkbench(wb);
+    if (state.v23Active && typeof fetchV23Groups === 'function') await fetchV23Groups();
     await applyRouteFromUrl({ initial: true });
     state.ready = true;
     if (EMBED_PANEL && state.pendingEmbedPaper) {

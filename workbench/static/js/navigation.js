@@ -117,6 +117,41 @@ function renderTracePopover() {
   }
   flagSec.appendChild(flagList); body.appendChild(flagSec);
 
+  const v23Meta = d.v23_meta || null;
+  if (v23Meta) {
+    const metaSec = document.createElement('section'); metaSec.className = 'cx-trace-section';
+    const metaTitle = document.createElement('h3'); metaTitle.className = 'cx-trace-section-title'; metaTitle.textContent = '记录元数据与机器诊断';
+    const dl = document.createElement('dl'); dl.className = 'cx-trace-kv';
+    const addKv = (k, v) => {
+      if (v === null || v === undefined || v === '') return;
+      const dt = document.createElement('dt'); dt.textContent = k;
+      const dd = document.createElement('dd'); dd.textContent = String(v);
+      dl.append(dt, dd);
+    };
+    addKv('分层', v23Meta.record_tier);
+    addKv('构型口径', v23Meta.stereo_scope === 'absolute' ? '绝对构型 (absolute)' : '相对构型 (relative)');
+    addKv('视觉状态', v23Meta.visual_status + (v23Meta.repair_rounds ? ' · 修复 ' + v23Meta.repair_rounds + ' 轮' : ''));
+    addKv('待修原因', v23Meta.unresolved_reason);
+    addKv('多步告警', v23Meta.collapsed_warning ? 'MULTISTEP_COLLAPSED（建议拆分为独立步骤或 substeps）' : '');
+    addKv('SI 文档', v23Meta.si_available === false ? '缺失（待下载）' : '已挂载');
+    if (v23Meta.hrms_status) {
+      const ppm = typeof v23Meta.hrms_delta_ppm === 'number' ? ' (' + (v23Meta.hrms_delta_ppm >= 0 ? '+' : '') + v23Meta.hrms_delta_ppm.toFixed(2) + ' ppm)' : '';
+      addKv('HRMS', v23Meta.hrms_status + (v23Meta.hrms_isotope_peak ? ' [' + v23Meta.hrms_isotope_peak + ']' : '') + ppm);
+      addKv('HRMS 分子式', [v23Meta.hrms_observed_formula, v23Meta.hrms_calc_formula].filter(Boolean).join(' vs '));
+    }
+    if (v23Meta.formula_mismatch_attribution && v23Meta.formula_mismatch_attribution.category) {
+      addKv('分子式归因', v23Meta.formula_mismatch_attribution.category);
+    }
+    if (v23Meta.unlisted_rule_attribution && v23Meta.unlisted_rule_attribution.category) {
+      addKv('未命中规则', v23Meta.unlisted_rule_attribution.category);
+    }
+    if (Array.isArray(v23Meta.conflicts) && v23Meta.conflicts.length) {
+      addKv('主文/SI 冲突', v23Meta.conflicts.length + ' 项');
+    }
+    metaSec.append(metaTitle, dl);
+    body.appendChild(metaSec);
+  }
+
   const machineSec = document.createElement('section'); machineSec.className = 'cx-trace-section';
   const machineTitle = document.createElement('h3'); machineTitle.className = 'cx-trace-section-title'; machineTitle.textContent = '机器提取备注';
   const machineP = document.createElement('p'); machineP.id = 'traceMachineNotes'; machineP.className = 'cx-trace-note' + (machine ? '' : ' is-empty');
@@ -280,7 +315,7 @@ async function onRejectGo() {
 async function refreshAfterWrite(previousIndex) {
   let wb = null;
   try { wb = await api(workbenchListPath(), { timeoutMs: 20000 }); } catch (err) { console.warn('[chemex] list refresh failed', err); }
-  if (wb) { assignWorkbench(wb); recomputeFiltered(); renderFilters(); }
+  if (wb) { assignWorkbench(wb); recomputeFiltered(); if (state.v23Active && typeof fetchV23Groups === 'function') await fetchV23Groups(); renderFilters(); }
   if (!state.filtered.some((r) => r.reaction_id === state.currentId)) {
     if (!state.filtered.length) { state.statusFilter = 'all'; recomputeFiltered(); renderFilters(); }
     if (state.filtered.length) {
@@ -319,7 +354,11 @@ async function submitReview(decision) {
     state.writing = false; updateActionButtons();
     state.touched = new Set(); state.dirty = false; if (state.structure) state.structure.dirty = false;
     const labels = { confirm: '已确认通过', draft_edit: '草稿已保存', needs_fix: '已标记需修', reject: '已排除', reextract: '已请求重跑提取' };
-    showToast((labels[decision] || '已提交') + ' · ' + state.currentId + ' · rev ' + (result.revision ?? '?'), 'ok', 3300);
+    const isV23Confirm = wasConfirm && (state.v23Active || !!(state.detail && state.detail.v23_meta));
+    const undoAction = isV23Confirm && typeof undoLastV23Verdict === 'function'
+      ? { label: '撤销', onClick: () => undoLastV23Verdict(confirmedId, result.previous_entry ?? null) }
+      : null;
+    showToast((labels[decision] || '已提交') + ' · ' + state.currentId + (isV23Confirm ? '' : (' · rev ' + (result.revision ?? '?'))), 'ok', isV23Confirm ? 4200 : 3300, undoAction);
     await refreshAfterWrite(previousIndex);
     if (wasConfirm && state.currentId === confirmedId) {
       const idx = state.filtered.findIndex((r) => r.reaction_id === confirmedId);
@@ -666,6 +705,15 @@ function isEditableTarget(target) {
   return ['INPUT', 'TEXTAREA', 'SELECT', 'OPTION'].includes(target.tagName);
 }
 
+function triggerConfirmAction() {
+  if (!state.detail || state.writing) return;
+  if (state.v23Active || (state.detail && state.detail.v23_meta)) {
+    void submitReview('confirm');
+    return;
+  }
+  openConfirmDialog();
+}
+
 function handleGlobalKeydown(event) {
   if (event.defaultPrevented) return;
   const mod = event.ctrlKey || event.metaKey;
@@ -682,7 +730,7 @@ function handleGlobalKeydown(event) {
     return;
   }
   if (mod) {
-    if (low === 'enter') { event.preventDefault(); if (!dialogOpen && state.detail && !state.writing) openConfirmDialog(); return; }
+    if (low === 'enter') { event.preventDefault(); if (!dialogOpen && state.detail && !state.writing) triggerConfirmAction(); return; }
     if (low === 's') { event.preventDefault(); if (!dialogOpen && state.detail && !state.writing) void submitReview('draft_edit'); return; }
     return;
   }
@@ -696,7 +744,7 @@ function handleGlobalKeydown(event) {
   if (low === 'm') { event.preventDefault(); if (byId('mainTab').disabled) showToast('该论文没有登记的 Main PDF', 'warn', 2200); else void (pane && pane.switchDocumentType('main')); return; }
   if (low === 'i') { event.preventDefault(); if (byId('siTab').disabled) showToast('该论文没有登记的 SI PDF', 'warn', 2200); else void (pane && pane.switchDocumentType('si')); return; }
   if (low === 'b') { event.preventDefault(); openQueueDialog(); return; }
-  if (low === 'a') { event.preventDefault(); openConfirmDialog(); return; }
+  if (low === 'a') { event.preventDefault(); triggerConfirmAction(); return; }
   if (low === 'f') { event.preventDefault(); if (!state.detail || state.writing) return; void submitReview('needs_fix'); return; }
   if (low === 'r') { event.preventDefault(); openRejectDialog(); return; }
   if (low === 's') { event.preventDefault(); skipCurrentReaction(); return; }
@@ -742,7 +790,7 @@ function bindEvents() {
   byId('reextractGo').addEventListener('click', () => { void requestReextract(); });
   byId('resetGo').addEventListener('click', resetLocalEdits);
   byId('btnSkip').addEventListener('click', skipCurrentReaction);
-  byId('btnConfirm').addEventListener('click', () => openConfirmDialog());
+  byId('btnConfirm').addEventListener('click', () => triggerConfirmAction());
 
   byId('confirmCheck').addEventListener('change', (e) => { byId('confirmGo').disabled = !e.target.checked || state.writing; });
   byId('confirmGo').addEventListener('click', () => {
@@ -885,6 +933,32 @@ function bindEvents() {
     byId('embedNext').addEventListener('click', () => navigateReaction(1));
     window.addEventListener('message', (event) => { void onEmbedMessage(event); });
   }
+  // Bind v2.3 controls in Figure-3 mode too (REVIEW_MODE is false under ?review=0&v23=1).
+  const onEl = (id, ev, fn) => { const n = byId(id); if (n) n.addEventListener(ev, fn); };
+  onEl('errorSetBtn', 'click', () => { void openErrorSetDialog(); });
+  onEl('embedErrorSetBtn', 'click', () => { void openErrorSetDialog(); });
+  onEl('errorSetCopyBtn', 'click', () => {
+    if (!state.lastErrorSet) return;
+    navigator.clipboard?.writeText(JSON.stringify(state.lastErrorSet, null, 2))
+      .then(() => showToast('已复制错误集合 JSON', 'ok', 2000))
+      .catch(() => showToast('复制失败', 'warn', 2000));
+  });
+  onEl('errorSetDownloadBtn', 'click', () => {
+    if (!state.lastErrorSet) return;
+    const blob = new Blob([JSON.stringify(state.lastErrorSet, null, 2)], { type: 'application/json;charset=utf-8' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'v23_error_set.json'; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+  });
+  onEl('v23SubsetRow', 'click', (e) => {
+    const btn = e.target.closest('[data-v23-subset]'); if (!btn) return;
+    void switchV23Subset(btn.dataset.v23Subset);
+  });
+  onEl('v23ViewModeRow', 'click', (e) => {
+    const btn = e.target.closest('[data-view-mode]'); if (!btn) return;
+    state.v23ViewMode = btn.dataset.viewMode === 'flat' ? 'flat' : 'aggregated';
+    updateV23ViewModeLabels();
+    renderQueueList();
+  });
   if (REVIEW_MODE) bindReviewEvents();
 }
 

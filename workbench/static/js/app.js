@@ -12,12 +12,12 @@ const byId = (id) => document.getElementById(id);
 const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
 const qs = (selector, root = document) => root.querySelector(selector);
 
-const FORM_KEYS = ['yield_raw', 'yield_value', 'yield_type', 'yield_scope', 'outcome', 'ee', 'dr', 'solvent', 'temperature_c', 'time_h', 'scale_mmol', 'reaction_role', 'notes', 'reagents'];
+const FORM_KEYS = ['yield_raw', 'yield_value', 'yield_type', 'yield_scope', 'outcome', 'ee', 'dr', 'ez', 'solvent', 'temperature_c', 'time_h', 'scale_mmol', 'reaction_role', 'notes', 'reagents'];
 const SCALAR_FIELDS = ['temperature_c', 'time_h', 'scale_mmol'];
-const CLICK_EDIT_FIELDS = new Set(['yield_raw', 'yield_value', 'ee', 'dr', 'temperature_c', 'time_h', 'scale_mmol']);
+const CLICK_EDIT_FIELDS = new Set(['yield_raw', 'yield_value', 'ee', 'dr', 'ez', 'temperature_c', 'time_h', 'scale_mmol']);
 const FIELD_INPUT_ID = {
   yield_raw: 'yieldRawInput', yield_value: 'yieldValueInput', yield_type: 'yieldTypeSelect', yield_scope: 'yieldScopeSelect',
-  outcome: 'outcomeSelect', ee: 'eeInput', dr: 'drInput', solvent: 'condInlineInput', temperature_c: 'temperatureInput',
+  outcome: 'outcomeSelect', ee: 'eeInput', dr: 'drInput', ez: 'ezInput', solvent: 'condInlineInput', temperature_c: 'temperatureInput',
   time_h: 'timeInput', scale_mmol: 'scaleInput', reaction_role: 'roleInput', notes: 'notesInput',
 };
 const V23_MODE = (() => {
@@ -101,6 +101,10 @@ const state = {
   review: null, reviewLiveCheck: null, reviewLiveSeq: 0, reviewRightTab: 'evidence',
   v23Subset: (() => { try { return new URLSearchParams(location.search).get('mode') === 'blind60' ? 'blind60' : 'all'; } catch { return 'all'; } })(),
   v23Active: V23_MODE,
+  v23Groups: null,
+  v23ViewMode: 'aggregated',
+  v23ScreenFilter: 'all',
+  revealedFields: new Set(),
   lastErrorSet: null,
 };
 let pane = null;
@@ -114,7 +118,7 @@ function shortPaper(paperId) {
   return m ? m[1] : text.slice(0, 4);
 }
 
-function showToast(message, kind = 'ok', duration = 3600) {
+function showToast(message, kind = 'ok', duration = 3600, action = null) {
   const region = byId('toastRegion');
   if (!region) return;
   const toast = document.createElement('div');
@@ -122,10 +126,22 @@ function showToast(message, kind = 'ok', duration = 3600) {
   toast.setAttribute('role', kind === 'error' ? 'alert' : 'status');
   const text = document.createElement('span');
   text.textContent = String(message);
+  toast.appendChild(text);
+  if (action && action.label && typeof action.onClick === 'function') {
+    const actBtn = document.createElement('button');
+    actBtn.type = 'button';
+    actBtn.className = 'cx-toast-undo';
+    actBtn.textContent = String(action.label);
+    actBtn.addEventListener('click', () => {
+      toast.remove();
+      void action.onClick();
+    });
+    toast.appendChild(actBtn);
+  }
   const close = document.createElement('button');
   close.type = 'button'; close.className = 'cx-toast-close'; close.setAttribute('aria-label', '关闭通知'); close.textContent = '×';
   close.addEventListener('click', () => toast.remove());
-  toast.append(text, close);
+  toast.appendChild(close);
   region.appendChild(toast);
   if (duration > 0) setTimeout(() => toast.remove(), duration);
 }
@@ -191,9 +207,10 @@ function flagSeverity(code) {
 function formFromPayload(payload) {
   const d = draftFromPayload(payload || {});
   const str = (v) => (v === null || v === undefined ? '' : String(v));
+  const rawEz = str((payload && payload.selectivity && payload.selectivity.ez) || (payload && payload._ez) || '');
   return {
     yield_raw: str(d.yield_raw), yield_value: str(d.yield_value), yield_type: str(d.yield_type), yield_scope: str(d.yield_scope),
-    outcome: d.outcome || 'not_reported', ee: str(d.ee), dr: str(d.dr), solvent: str(d.solvent),
+    outcome: d.outcome || 'not_reported', ee: str(d.ee), dr: str(d.dr), ez: rawEz, solvent: str(d.solvent),
     temperature_c: str(d.temperature_c), time_h: str(d.time_h), scale_mmol: str(d.scale_mmol), reaction_role: str((payload || {}).reaction_role), notes: d.notes || '',
     reagents: Array.isArray(d.reagents) ? d.reagents.slice() : [],
   };
@@ -203,7 +220,7 @@ function typedBaseline(payload) {
   const d = draftFromPayload(payload || {});
   return {
     yield_raw: d.yield_raw ?? null, yield_value: d.yield_value ?? null, yield_type: d.yield_type ?? null, yield_scope: d.yield_scope ?? null,
-    outcome: d.outcome || 'not_reported', ee: d.ee ?? null, dr: d.dr ?? null, solvent: d.solvent ?? null,
+    outcome: d.outcome || 'not_reported', ee: d.ee ?? null, dr: d.dr ?? null, ez: (payload && payload.selectivity && payload.selectivity.ez) ?? null, solvent: d.solvent ?? null,
     temperature_c: d.temperature_c ?? null, time_h: d.time_h ?? null, scale_mmol: d.scale_mmol ?? null, reaction_role: (payload || {}).reaction_role ?? null,
     notes: d.notes ?? '', reagents: Array.isArray(d.reagents) ? d.reagents.slice() : [],
   };
@@ -247,6 +264,7 @@ function readFieldValue(key, form) {
     case 'yield_type':
     case 'yield_scope':
     case 'dr':
+    case 'ez':
     case 'solvent':
       if (text === '') return { ok: true, value: null };
       if (text.length > 200) return { ok: false, error: '内容过长（上限 200 字符）' };
@@ -382,6 +400,7 @@ function renderFields() {
   byId('yieldValueInput').value = form.yield_value;
   byId('eeInput').value = form.ee;
   byId('drInput').value = form.dr;
+  if (byId('ezInput')) byId('ezInput').value = form.ez || '';
   byId('temperatureInput').value = form.temperature_c;
   byId('timeInput').value = form.time_h;
   byId('scaleInput').value = form.scale_mmol;
@@ -544,27 +563,46 @@ function renderConditionPills() {
   });
   const ce = state.conditionEdit;
   const solvent = String(state.form.solvent || '').trim();
+  const v23Meta = state.detail && state.detail.v23_meta ? state.detail.v23_meta : null;
+  const substeps = v23Meta && Array.isArray(v23Meta.substeps) ? v23Meta.substeps : [];
+  const isMulti = !!(v23Meta && substeps.length > 1);
+  const topAddBtn = byId('btnAddCondition');
+  if (topAddBtn) topAddBtn.hidden = isMulti;
   holder.replaceChildren();
-  for (const group of CONDITION_GROUPS) {
-    const row = document.createElement('div'); row.className = 'cx-cond-row'; row.dataset.condGroup = group.key;
-    const label = document.createElement('span'); label.className = 'cx-cond-role'; label.textContent = group.label;
-    const pills = document.createElement('div'); pills.className = 'cx-cond-row-pills'; pills.dataset.condPills = group.key;
-    if (group.key === 'solvent') {
-      if (ce && ce.kind === 'solvent') pills.appendChild(buildCondInline());
-      else if (solvent) pills.appendChild(buildSolventPill(solvent));
-    } else {
-      for (const item of groups[group.key]) {
-        if (ce && ce.kind === 'reagent' && ce.mode === 'edit' && ce.index === item.index) pills.appendChild(buildCondInline());
-        else pills.appendChild(buildReagentPill(item));
+  holder.hidden = isMulti;
+  if (!isMulti) {
+    let renderedRows = 0;
+    for (const group of CONDITION_GROUPS) {
+      const hasItems = group.key === 'solvent' ? !!solvent : groups[group.key].length > 0;
+      const editingHere = !!(ce && ((ce.kind === 'solvent' && group.key === 'solvent') || (ce.kind === 'reagent' && ce.group === group.key)));
+      if (v23Meta && !hasItems && !editingHere) continue;
+      renderedRows += 1;
+      const row = document.createElement('div'); row.className = 'cx-cond-row'; row.dataset.condGroup = group.key;
+      const label = document.createElement('span'); label.className = 'cx-cond-role'; label.textContent = group.label;
+      const pills = document.createElement('div'); pills.className = 'cx-cond-row-pills'; pills.dataset.condPills = group.key;
+      if (group.key === 'solvent') {
+        if (ce && ce.kind === 'solvent') pills.appendChild(buildCondInline());
+        else if (solvent) pills.appendChild(buildSolventPill(solvent));
+      } else {
+        for (const item of groups[group.key]) {
+          if (ce && ce.kind === 'reagent' && ce.mode === 'edit' && ce.index === item.index) pills.appendChild(buildCondInline());
+          else pills.appendChild(buildReagentPill(item));
+        }
       }
+      if (ce && ce.kind === 'reagent' && ce.mode === 'add' && ce.group === group.key) pills.appendChild(buildCondInline());
+      if (!pills.children.length) { const empty = document.createElement('span'); empty.className = 'cx-cond-empty'; empty.textContent = '未填写'; pills.appendChild(empty); }
+      const add = document.createElement('button'); add.type = 'button'; add.className = 'cx-cond-add'; add.dataset.addGroup = group.key;
+      add.textContent = '+';
+      add.title = group.key === 'solvent' ? '编辑或添加溶剂' : (group.key === 'additive' ? '在「添加/当量」行新增条目' : '添加催化条件');
+      add.setAttribute('aria-label', add.title);
+      row.append(label, pills, add); holder.appendChild(row);
     }
-    if (ce && ce.kind === 'reagent' && ce.mode === 'add' && ce.group === group.key) pills.appendChild(buildCondInline());
-    if (!pills.children.length) { const empty = document.createElement('span'); empty.className = 'cx-cond-empty'; empty.textContent = '未填写'; pills.appendChild(empty); }
-    const add = document.createElement('button'); add.type = 'button'; add.className = 'cx-cond-add'; add.dataset.addGroup = group.key;
-    add.textContent = '+';
-    add.title = group.key === 'solvent' ? '编辑或添加溶剂' : (group.key === 'additive' ? '在「添加/当量」行新增条目' : '添加催化条件');
-    add.setAttribute('aria-label', add.title);
-    row.append(label, pills, add); holder.appendChild(row);
+    if (v23Meta && renderedRows === 0) {
+      const emptyNote = document.createElement('span');
+      emptyNote.className = 'cx-cond-empty';
+      emptyNote.textContent = '未提取到结构化条件（点击右上角 + 添加）';
+      holder.appendChild(emptyNote);
+    }
   }
   const meta = byId('atmosphereMeta');
   if (meta) {
@@ -732,21 +770,24 @@ function buildFieldMarks(key) {
   const errKeys = key === 'yield_raw' ? ['yield_raw', 'yield_value', 'yield_type', 'yield_scope'] : [key];
   const errKey = errKeys.find((k) => errors[k]);
   if (errKey) marks.push({ text: '格式', cls: 'red', title: errors[errKey] });
-  if (!errKey) {
+  const isV23 = !!(state.detail && state.detail.v23_meta);
+  if (!errKey && !isV23) {
     if (key === 'solvent' && text('solvent') === '') marks.push({ text: '缺失', cls: 'amber', title: '条件字段“溶剂”为空：请核对原文，或记录为未报告。' });
     if (key === 'temperature_c') {
       if (text('temperature_c') === '') marks.push({ text: '缺失', cls: 'amber', title: '条件字段“温度”为空：请核对原文，或记录为未报告。' });
       else { const n = Number(text('temperature_c')); if (Number.isFinite(n) && n < 0) marks.push({ text: '负温', cls: 'amber', title: '负温度（' + n + ' °C）：请核对低温条件与原文。' }); }
     }
     if (key === 'time_h' && text('time_h') === '') marks.push({ text: '缺失', cls: 'amber', title: '条件字段“时间”为空：请核对原文，或记录为未报告。' });
+  } else if (!errKey && key === 'temperature_c' && text('temperature_c') !== '') {
+    const n = Number(text('temperature_c')); if (Number.isFinite(n) && n < 0) marks.push({ text: '负温', cls: 'amber', title: '负温度（' + n + ' °C）：请核对低温条件与原文。' });
   }
   let present = false; let anchored = true;
   if (key === 'yield_raw') { present = !!(text('yield_raw') || text('yield_value')); anchored = state.anchors.yield; }
-  else if (key === 'ee' || key === 'dr') { present = !!text(key); anchored = state.anchors.selectivity; }
+  else if (key === 'ee' || key === 'dr' || key === 'ez') { present = !!text(key); anchored = state.anchors.selectivity; }
   else if (key === 'outcome') { present = state.form.outcome !== 'not_reported'; anchored = state.anchors.yield; }
   else if (key === 'solvent' || key === 'temperature_c' || key === 'time_h') { present = !!text(key); anchored = state.anchors.conditions; }
   else if (key === 'reaction_role') { present = !!text('reaction_role'); anchored = state.anchors.role; }
-  if (present && !anchored) marks.push({ text: '无锚点', cls: 'amber', title: '该字段当前没有 evidence.field_path 原文锚点，请人工对照原文。' });
+  if (!isV23 && present && !anchored) marks.push({ text: '无锚点', cls: 'amber', title: '该字段当前没有 evidence.field_path 原文锚点，请人工对照原文。' });
   return marks;
 }
 
@@ -842,6 +883,7 @@ function refreshFormState() {
   updateMeters();
   updateMetricDisplays();
   updateYieldSummary();
+  updateMissingAddBar();
   updateDirtyUI();
 }
 
@@ -956,11 +998,19 @@ function updateMetricDisplays() {
   }
   updateScalarPresetState();
   const ee = selectivityDisplay(f.ee, '%'); const dr = selectivityDisplay(f.dr, '');
+  const ez = selectivityDisplay(f.ez, '');
   byId('eeDisplay').textContent = ee.text; byId('eeUnit').hidden = !ee.unit; byId('eeInput').title = String(f.ee || '');
   const drEl = byId('drDisplay'); drEl.textContent = dr.text;
   drEl.classList.toggle('is-long', dr.text.length > 7); drEl.classList.toggle('is-missing', dr.text === '—');
   byId('drInput').title = dr.text === '—' ? '未报告 dr' : String(f.dr || '');
   byId('eeDisplay').title = ee.text === '—' ? '未报告 ee' : String(f.ee || '');
+  const ezEl = byId('ezDisplay');
+  if (ezEl) {
+    ezEl.textContent = ez.text.replace(/\s*(?:E:Z|Z:E)$/i, '') || '—';
+    ezEl.classList.toggle('is-missing', ez.text === '—');
+    ezEl.classList.toggle('is-long', ezEl.textContent.length > 7);
+    if (byId('ezInput')) byId('ezInput').title = ez.text === '—' ? '未报告 E:Z' : String(f.ez || '');
+  }
   const selCard = drEl.closest('.cx-metric-selectivity');
   if (selCard) selCard.classList.toggle('has-long-dr', dr.text.length > 7);
 }

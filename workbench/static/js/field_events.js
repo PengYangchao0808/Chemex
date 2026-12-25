@@ -364,8 +364,14 @@ async function onEmbedMessage(event) {
 
 function renderQueueList() {
   const box = byId('queueList'); if (!box) return;
-  box.replaceChildren();
   const meta = byId('queueMeta');
+  if (state.v23Active && state.v23ViewMode !== 'flat' && typeof renderAggregatedQueueList === 'function') {
+    if (renderAggregatedQueueList(box, meta)) {
+      updateV23ViewModeLabels();
+      return;
+    }
+  }
+  box.replaceChildren();
   if (meta) meta.textContent = state.filtered.length + ' 条反应' + (state.filtered.length !== state.list.length ? ' · 共 ' + state.list.length + ' 条' : '');
   if (!state.filtered.length) {
     const empty = document.createElement('div'); empty.className = 'cx-queue-empty';
@@ -766,6 +772,7 @@ function hydrateDetail(detail, { preserveEvidenceId = null } = {}) {
   state.review = REVIEW_MODE ? (detail.review_p6c || null) : null;
   state.reviewLiveCheck = null; state.reviewLiveSeq += 1;
   state.loading = false; state.loadError = null;
+  if (preserveEvidenceId === null) state.revealedFields = new Set();
   const payload = detail.payload || {};
   state.form = formFromPayload(payload); state.baselineForm = { ...state.form }; state.baseline = typedBaseline(payload);
   state.touched = new Set();
@@ -817,50 +824,42 @@ function renderV23Strip() {
   const errBtn = byId('errorSetBtn'); if (errBtn) errBtn.hidden = !meta && !state.v23Active;
   const embErr = byId('embedErrorSetBtn'); if (embErr) embErr.hidden = !meta && !state.v23Active;
   const subRow = byId('v23SubsetRow'); if (subRow) subRow.hidden = !meta && !state.v23Active;
+  const vmRow = byId('v23ViewModeRow'); if (vmRow) vmRow.hidden = !meta && !state.v23Active;
+  const siTab = byId('siTab');
+  if (siTab && meta) siTab.textContent = meta.si_available === false ? 'SI (缺)' : 'SI';
+  const confirmBtn = byId('btnConfirm');
+  if (confirmBtn) confirmBtn.title = (meta || state.v23Active) ? '一键确认通过并跳下一条（可撤销）' : '打开两步确认';
   if (!strip) return;
   if (!meta) { strip.replaceChildren(); strip.hidden = true; return; }
   strip.replaceChildren();
-  const add = (text, cls = '', title = '') => {
-    const p = document.createElement('span');
-    p.className = 'cx-v23-pill' + (cls ? ' ' + cls : '');
-    p.textContent = text;
-    if (title) p.title = title;
-    strip.appendChild(p);
-  };
+  const pills = [];
   if (meta.is_multistep) {
-    add('多步 · ' + (meta.step_count || 2) + ' 步 (' + (meta.yield_scope_label || '总收率') + ')', 'is-warn', '该条目含多步转化，请按 Step 1 / Step 2 核对');
+    const title = (meta.yield_scope_label || '多步总收率') + (meta.collapsed_warning ? ' · 提取已合并多步，详见溯源' : '');
+    pills.push({ text: (meta.step_count || 2) + ' 步序列', cls: 'is-warn', title });
   }
-  if (meta.collapsed_warning) {
-    add('MULTISTEP_COLLAPSED', 'is-bad', '提取阶段将多步合并成单条，建议拆分或建 substeps[]');
-  }
-  if (meta.selectivity_ez) {
-    add('E:Z ' + meta.selectivity_ez.replace(/\s*(?:E:Z|Z:E)$/i, '') + (meta.selectivity_ez.match(/Z:E/i) ? ' (Z:E)' : ''), 'is-ok', '双键几何选择性：' + (meta.selectivity_raw || meta.selectivity_ez));
-  }
-  if (meta.si_available === false) {
-    add('SI 缺失(待下载)', 'is-warn', '本地尚无该文献 SI PDF，因此无法补全 SI 条件或 HRMS');
-  }
-  if (meta.record_tier) add(meta.record_tier, '', '记录分层');
-  add(meta.stereo_scope === 'absolute' ? '绝对构型' : '相对构型', meta.stereo_scope === 'absolute' ? 'is-warn' : '', '立体核验口径');
   if (meta.hrms_status) {
-    const ppm = typeof meta.hrms_delta_ppm === 'number' ? ' ' + (meta.hrms_delta_ppm >= 0 ? '+' : '') + meta.hrms_delta_ppm.toFixed(2) + ' ppm' : '';
-    const iso = meta.hrms_isotope_peak ? ' [' + meta.hrms_isotope_peak + ']' : '';
+    const ppm = typeof meta.hrms_delta_ppm === 'number' ? ' ' + (meta.hrms_delta_ppm >= 0 ? '+' : '') + meta.hrms_delta_ppm.toFixed(2) : '';
+    const icon = meta.hrms_status === 'MATCH' ? '✓' : (meta.hrms_status === 'MISMATCH' ? '✗' : '?');
     const cls = meta.hrms_status === 'MATCH' ? 'is-ok' : (meta.hrms_status === 'MISMATCH' ? 'is-bad' : 'is-warn');
-    add('HRMS ' + meta.hrms_status + iso + ppm, cls, '质谱核验');
+    const iso = meta.hrms_isotope_peak ? ' [' + meta.hrms_isotope_peak + ']' : '';
+    pills.push({ text: 'HRMS ' + icon + ppm, cls, title: 'HRMS ' + meta.hrms_status + iso + (ppm ? ppm + ' ppm' : '') });
   }
-  const vs = meta.visual_status || '';
-  if (vs && vs !== 'PASS') add('视觉 ' + vs, vs === 'UNRESOLVED' ? 'is-bad' : 'is-warn', meta.unresolved_reason || '');
-  if (meta.multi_product) {
+  if (meta.stereo_scope === 'absolute') {
+    pills.push({ text: '绝对构型', cls: 'is-warn', title: '严查绝对构型（手性纯）' });
+  } else if (Array.isArray(meta.conflicts) && meta.conflicts.length) {
+    pills.push({ text: '冲突 ×' + meta.conflicts.length, cls: 'is-bad', title: '主文与 SI 存在差异，详见溯源' });
+  } else if (meta.multi_product) {
     const r = meta.isomer_split && meta.isomer_split.ratio_raw ? ' ' + meta.isomer_split.ratio_raw : '';
-    add('多产物' + r, 'is-warn', '包含多个产物/异构体');
+    pills.push({ text: '多产物' + r, cls: 'is-warn', title: '包含多个产物/异构体' });
+  } else if (Array.isArray(meta.edited_fields) && meta.edited_fields.length) {
+    pills.push({ text: '已修 ' + meta.edited_fields.length + ' 项', cls: 'is-ok', title: meta.edited_fields.join(', ') });
   }
-  if (Array.isArray(meta.conflicts) && meta.conflicts.length) add('冲突 ×' + meta.conflicts.length, 'is-bad', '主文与 SI 存在差异');
-  if (meta.formula_mismatch_attribution && meta.formula_mismatch_attribution.category) {
-    add(meta.formula_mismatch_attribution.category, 'is-warn', '分子式差异归因');
-  } else if (meta.unlisted_rule_attribution && meta.unlisted_rule_attribution.category) {
-    add(meta.unlisted_rule_attribution.category, '', '未命中规则归因');
-  }
-  if (Array.isArray(meta.edited_fields) && meta.edited_fields.length) {
-    add('已修: ' + meta.edited_fields.join(','), 'is-ok', '人工已修正并记入错误集合');
+  for (const item of pills.slice(0, 3)) {
+    const p = document.createElement('span');
+    p.className = 'cx-v23-pill' + (item.cls ? ' ' + item.cls : '');
+    p.textContent = item.text;
+    if (item.title) p.title = item.title;
+    strip.appendChild(p);
   }
   strip.hidden = !strip.children.length;
 }
@@ -871,6 +870,8 @@ function renderCurrent() {
   renderFields();
   renderFlags();
   renderV23Strip();
+  if (typeof renderV23GroupCard === 'function') renderV23GroupCard();
+  if (typeof updateMissingAddBar === 'function') updateMissingAddBar();
   refreshFormState();
   if (REVIEW_MODE) renderReviewPanels();
 }
@@ -896,6 +897,7 @@ async function selectReaction(id, { push = true, force = false, initial = false,
   state.currentId = targetId; state.detail = null; state.currentList = state.list.find((r) => r.reaction_id === targetId) || null;
   state.form = null; state.baseline = null; state.baselineForm = null; state.touched = new Set(); state.structure = null; state.flags = []; state.evidenceActiveId = null;
   state.fieldEditSnapshot = null; state.conditionEdit = null; state.tracePinned = false;
+  state.revealedFields = new Set(); state.v23ScreenFilter = 'all';
   state.dirty = false; state.loading = true; state.loadError = null;
   renderLoadingState(targetId);
   if (pane) pane.prepareReaction(targetId);

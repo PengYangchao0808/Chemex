@@ -28,7 +28,7 @@ _VAULT_LIT_DIR = paths.ROOT / "vault" / "90_Assets" / "Literature"
 
 _DIFF_FIELDS = (
     "reaction_smiles", "yield_raw", "yield_value", "outcome",
-    "ee", "dr", "temperature_c", "time_h", "scale_mmol",
+    "ee", "dr", "ez", "temperature_c", "time_h", "scale_mmol",
     "solvent", "reagents", "reaction_role", "notes",
 )
 
@@ -147,7 +147,7 @@ def _machine_payload_for_record(rec: dict[str, Any]) -> tuple[dict[str, Any], li
     conds = parsed_steps["conditions"]
     sel_raw = rec.get("selectivity_raw") or pilot_item.get("selectivity")
     sel_parsed = cparse.parse_selectivity(sel_raw)
-    sel = {"ee": sel_parsed["ee"], "dr": sel_parsed["dr"]}
+    sel = {"ee": sel_parsed["ee"], "dr": sel_parsed["dr"], "ez": sel_parsed["ez"]}
 
     y_raw = rec.get("yield_raw")
     y_std = validate.standardize_yield(y_raw)
@@ -399,6 +399,7 @@ def _extract_comparable(payload: dict[str, Any]) -> dict[str, Any]:
         "outcome": str(payload.get("outcome") or "").strip(),
         "ee": str(sel.get("ee") or "").strip(),
         "dr": str(sel.get("dr") or "").strip(),
+        "ez": str(sel.get("ez") or "").strip(),
         "temperature_c": cond.get("temperature_c"),
         "time_h": cond.get("time_h"),
         "scale_mmol": cond.get("scale_mmol") if cond.get("scale_mmol") is not None else payload.get("scale_mmol"),
@@ -421,7 +422,7 @@ def _derive_error_tags(edited: list[str], explicit_tags: list[str] | None, decis
         tags.add("structure_smiles")
     if any(k in edited for k in ("yield_raw", "yield_value", "outcome")):
         tags.add("yield_outcome")
-    if any(k in edited for k in ("ee", "dr")):
+    if any(k in edited for k in ("ee", "dr", "ez")):
         tags.add("selectivity")
     if any(k in edited for k in ("temperature_c", "time_h", "scale_mmol")):
         tags.add("conditions_params")
@@ -666,10 +667,16 @@ def apply_v23_patch(v23_dir: str | Path, body: dict[str, Any]) -> dict[str, Any]
     current = copy.deepcopy(prev["reviewed_payload"]) if (prev and isinstance(prev.get("reviewed_payload"), dict)) else copy.deepcopy(machine)
     changes = dict(body.get("changes") or {})
     explicit_tags = changes.pop("error_tags", None)
+    ez_change = changes.pop("ez", "__absent__")
     if decision == "reject" and not str(changes.get("notes") or current.get("notes") or "").strip():
         raise ValueError("rejection reason is required in changes.notes")
 
     merged, _struct, struct_changed = rev_mod._apply_changes(current, changes)
+    if ez_change != "__absent__":
+        ez_val = str(ez_change).strip() if ez_change not in (None, "") else None
+        if ez_val and len(ez_val) > 200:
+            raise ValueError("ez value is too long")
+        merged.setdefault("selectivity", {})["ez"] = ez_val
     edited = _diff_fields(machine, merged)
     error_tags = _derive_error_tags(edited, explicit_tags, decision)
     new_rev = cur_rev + 1
@@ -719,6 +726,7 @@ def apply_v23_patch(v23_dir: str | Path, body: dict[str, Any]) -> dict[str, Any]
         "edited_fields": edited,
         "error_tags": error_tags,
         "review_status": _review_status_for_entry(entry)[0],
+        "previous_entry": copy.deepcopy(prev),
     }
 
 

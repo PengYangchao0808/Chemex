@@ -161,6 +161,8 @@
           <div id="reviewSchemePath" class="cx-rs-path"></div>
           <div id="reviewSchemeConditions" class="cx-rs-conditions"></div>
         </section>
+        <section id="v23GroupPanel" class="cx-group-card" aria-label="聚合视图（路线序列或条件筛选）" hidden></section>
+
         <section id="schemeArea" class="cx-scheme-area" aria-label="反应结构画布">
           <div class="cx-scheme-meta">
             <span id="structureBadge" class="cx-structure-badge" hidden></span>
@@ -230,6 +232,10 @@
                     <div class="cx-sel-head"><label class="cx-sel-badge" for="drInput">dr</label><span class="cx-field-marks" data-marks="dr"></span></div>
                     <div class="cx-sel-figure"><span class="cx-sel-edit-wrap"><input id="drInput" name="dr" type="text" placeholder="—" spellcheck="false" aria-label="非对映体比例 dr"><span id="drDisplay" class="cx-sel-display" aria-hidden="true">—</span></span></div>
                   </div>
+                  <div class="cx-field cx-sel-field" data-field="ez" hidden>
+                    <div class="cx-sel-head"><label class="cx-sel-badge" for="ezInput">E:Z</label><span class="cx-field-marks" data-marks="ez"></span></div>
+                    <div class="cx-sel-figure"><span class="cx-sel-edit-wrap"><input id="ezInput" name="ez" type="text" placeholder="—" spellcheck="false" aria-label="双键几何选择性 E:Z"><span id="ezDisplay" class="cx-sel-display" aria-hidden="true">—</span></span></div>
+                  </div>
                 </div>
               </div>
 
@@ -260,6 +266,8 @@
                 <div class="cx-scalar-figure"><input id="scaleInput" class="cx-metric-number cx-scalar-input" name="scale_mmol" type="text" inputmode="decimal" autocomplete="off" placeholder="点击填写 mmol" aria-label="反应规模（mmol）" spellcheck="false"><span id="scaleUnit" class="cx-metric-unit" hidden>mmol</span></div>
               </div>
             </div>
+
+            <div id="missingAddBar" class="cx-missing-bar" role="group" aria-label="补录缺失字段" hidden></div>
 
             <section class="cx-conditions-card" aria-labelledby="conditionsTitle">
               <div class="cx-card-head">
@@ -427,6 +435,11 @@
         <button type="button" class="cx-filter-chip" data-v23-subset="primary">主范围</button>
         <button type="button" class="cx-filter-chip" data-v23-subset="unresolved">待修立体</button>
         <button type="button" class="cx-filter-chip" data-v23-subset="error_set">错误集合</button>
+      </div>
+      <div id="v23ViewModeRow" class="cx-v23-viewmode-row" role="group" aria-label="队列视图模式" hidden>
+        <span class="cx-queue-filter-label">视图</span>
+        <button type="button" class="cx-filter-chip is-active" data-view-mode="aggregated" aria-pressed="true">聚合视图</button>
+        <button type="button" class="cx-filter-chip" data-view-mode="flat" aria-pressed="false">平铺视图</button>
       </div>
       <button type="button" id="queueReset" class="cx-queue-reset">重置筛选</button>
     </div>
