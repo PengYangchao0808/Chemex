@@ -278,7 +278,10 @@ def _assemble_groups(mol, groups):
         for tid, fid in g["ends"]:
             bonds = list(mol.GetAtomWithIdx(tid).GetBonds())
             if len(bonds) != 1: raise CliError("UNSUPPORTED_DUMMY", f"dummy atom {tid} must have exactly one bond")
-            anchors.append((bonds[0].GetOtherAtomIdx(tid), bonds[0].GetBondType(), fid))
+            b0 = bonds[0]; anchor = b0.GetOtherAtomIdx(tid); bdir = b0.GetBondDir()
+            if bdir in (Chem.BondDir.ENDUPRIGHT, Chem.BondDir.ENDDOWNRIGHT) and b0.GetBeginAtomIdx() != anchor:
+                bdir = Chem.BondDir.ENDDOWNRIGHT if bdir == Chem.BondDir.ENDUPRIGHT else Chem.BondDir.ENDUPRIGHT
+            anchors.append((anchor, b0.GetBondType(), bdir, fid))
         fmap = {}
         for a in frag.GetAtoms():
             if a.GetIdx() not in fdum: fmap[a.GetIdx()] = rw.AddAtom(Chem.Atom(a))
@@ -288,9 +291,12 @@ def _assemble_groups(mol, groups):
                 rw.AddBond(fmap[i], fmap[j], b.GetBondType())
                 try: rw.GetBondBetweenAtoms(fmap[i], fmap[j]).SetBondDir(b.GetBondDir())
                 except Exception: pass
-        for anchor, order, fid in anchors:
+        for anchor, order, bdir, fid in anchors:
             if anchor not in old_to_new or fid not in fmap: raise CliError("BAD_ABBREV", "fragment attachment atom is invalid")
-            rw.AddBond(old_to_new[anchor], fmap[fid], order)
+            nb_idx = rw.AddBond(old_to_new[anchor], fmap[fid], order) - 1
+            if bdir != Chem.BondDir.NONE:
+                try: rw.GetBondWithIdx(nb_idx).SetBondDir(bdir)
+                except Exception: pass
     return rw.GetMol()
 
 def _expand_abbrev(raw, defs):
