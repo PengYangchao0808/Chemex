@@ -12,6 +12,7 @@ from chemex.workbench import p6c_review_adapter as adapter
 from chemex.workbench import review
 from chemex.workbench import store
 from chemex.workbench import blind_review as blind
+from chemex.workbench import v23_review as v23
 from chemex.workbench import workbench_api as wb
 PACKAGE_DIR = Path(__file__).resolve().parent; STATIC_DIR = PACKAGE_DIR / "static"
 SHARED_KETCHER = Path("data") / "assets" / "chemex" / "legacy_ketcher"
@@ -34,7 +35,7 @@ class ReviewHTTPServer(ThreadingHTTPServer):
     daemon_threads = True
     allow_reuse_address = False
 def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, port: int = 8765,
-                legacy_dir: str | Path | None = None, blind_dir=None) -> tuple[ReviewHTTPServer, dict[str, Any]]:
+                legacy_dir: str | Path | None = None, blind_dir=None, v23_dir: str | Path | None = None) -> tuple[ReviewHTTPServer, dict[str, Any]]:
     data_dir = Path(data_dir).resolve()
     ws_root = data_dir.parent.parent if data_dir.parts[-2:] == ("data", "reactions") else data_dir.parent
     vault_dir = Path(vault_dir).resolve() if vault_dir else ws_root / "vault"
@@ -43,6 +44,8 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
     active = (root/"skills").is_dir()
     blind_dir = Path(blind_dir) if blind_dir else root/"blind_review_all10"
     blind_lock = Lock()
+    v23_root = v23.guard_v23_dir(v23_dir) if v23_dir else None
+    v23_lock = Lock()
     class Handler(BaseHTTPRequestHandler):
         server_version = "ChemExReview/2.0"
         def log_message(self, fmt: str, *args: Any) -> None: return
@@ -224,6 +227,30 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
                     self._send(200,asset_text("p6c_blind_review.html").encode(),"text/html; charset=utf-8");return
                 if path=="/api/packet":
                     self._json(200,blind.packet_for_client(blind_dir));return
+                if path.startswith("/api/v23/"):
+                    if v23_root is None:
+                        self._json(404, {"error": "v2.3 isolated store not mounted; launch with --v23-store"}); return
+                    q = {k: v[0] for k, v in parse_qs(parsed.query).items()}
+                    if path == "/api/v23/data":
+                        with v23_lock:
+                            payload = v23.query_v23_data(
+                                v23_root,
+                                mode=q.get("mode", "blind60"),
+                                paper=q.get("paper", ""),
+                                tier=q.get("tier", ""),
+                                light=q.get("light", ""),
+                                status=q.get("status", ""),
+                            )
+                        self._json(200, payload); return
+                    if path == "/api/v23/stats":
+                        with v23_lock:
+                            self._json(200, v23.compute_v23_stats(v23_root)); return
+                    if path == "/api/v23/image":
+                        img = v23.resolve_v23_image(v23_root, q.get("key", ""), q.get("kind", "compare"))
+                        if img is None:
+                            self._send(404, b"missing", "text/plain"); return
+                        self._send(200, img.read_bytes(), "image/png"); return
+                    self._json(404, {"error": "not found"}); return
                 if path.startswith(("/images/","/blind/images/")):
                     image=(blind_dir/"images"/unquote(path.split("/images/",1)[1])).resolve()
                     if image.parent!=(blind_dir/"images") or image.suffix!=".png" or not image.is_file():
@@ -290,6 +317,13 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
                     body = self._read_json(2_000_000)
                     with blind_lock:
                         result = blind.save_answer(blind_dir, body)
+                    self._json(200, result);return
+                if path=="/api/v23/save":
+                    if v23_root is None:
+                        self._json(404, {"error": "v2.3 isolated store not mounted; launch with --v23-store"}); return
+                    body = self._read_json(2_000_000)
+                    with v23_lock:
+                        result = v23.save_v23_verdict(v23_root, body)
                     self._json(200, result);return
                 if path=="/api/p6c/verdict":
                     self._json(200,adapter.verdict(root,self._read_json(2_000_000),getpass.getuser()));return
@@ -371,6 +405,7 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
                     self._json(200, result); return
                 self._json(404, {"error": "not found"})
             except PermissionError as exc: self._json(403, {"error":str(exc)})
+            except v23.V23StoreError as exc: self._json(exc.status, {"error":str(exc)})
             except blind.SaveError as exc: self._json(exc.status, {"error":str(exc)})
             except review.ReviewConflict as exc: self._json(409, {"error": str(exc)})
             except (KeyError, ValueError, TypeError, json.JSONDecodeError) as exc: self._json(400, {"error": f"{type(exc).__name__}: {exc}"})

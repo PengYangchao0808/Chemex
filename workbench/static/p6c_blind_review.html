@@ -5,7 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ChemEx P6-C 单页盲检</title>
 <style>
-__BLIND_CSS__</style>
+__BLIND_CSS__
+.v23-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; padding: 10px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+.v23-bar .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; }
+.v23-bar .seg button { border: 0; background: #fff; padding: 6px 12px; font-size: 13px; }
+.v23-bar .seg button.active { background: var(--accent); color: #fff; font-weight: 600; }
+.v23-bar select { border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; font-size: 13px; background: #fff; color: var(--ink); }
+.v23-bar .v23-iso { margin-left: auto; font-size: 12px; color: var(--ok); background: var(--ok-soft); border: 1px solid #b7e2c7; padding: 3px 8px; border-radius: 99px; }
+.v23-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.v23-table { width: 100%; border-collapse: collapse; margin: 10px 0 14px; font-size: 13px; }
+.v23-table th, .v23-table td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; }
+.v23-table th { background: #f8fafc; font-weight: 600; }
+.v23-table td.num, .v23-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.v23-smiles { word-break: break-all; font-size: 11.5px; color: #334155; background: #f8fafc; padding: 5px 7px; border-radius: 6px; border: 1px solid var(--line); margin-top: 4px; }
+</style>
 </head>
 <body>
 <header class="topbar">
@@ -28,6 +41,24 @@ __BLIND_CSS__</style>
 </header>
 
 <main>
+  <div id="v23Bar" class="v23-bar" hidden>
+    <div class="seg" role="group" aria-label="队列切换">
+      <button type="button" id="v23ModeBlind" class="active">60 条盲检队列</button>
+      <button type="button" id="v23ModeAll">373 条全量/筛选队列</button>
+    </div>
+    <select id="v23FilterPaper" title="按论文筛选"><option value="all">全部论文</option></select>
+    <select id="v23FilterTier" title="按记录分层筛选"><option value="all">全部分层</option></select>
+    <select id="v23FilterLight" title="按灯号筛选">
+      <option value="ALL">全部灯号</option>
+    </select>
+    <select id="v23FilterStatus" title="按视觉状态筛选">
+      <option value="ALL">全部视觉状态</option>
+      <option value="UNRESOLVED">UNRESOLVED 待修</option>
+      <option value="REPAIRED">REPAIRED 已修</option>
+      <option value="PASS">PASS 通过</option>
+    </select>
+    <span class="v23-iso" id="v23IsoBadge">隔离模式 · 仅写入 v23_human_verdicts.json</span>
+  </div>
   <div id="loading" class="panel">正在加载盲检卡…</div>
   <div id="loadError" class="panel" hidden></div>
 
@@ -69,6 +100,11 @@ __BLIND_CSS__</style>
       </div>
 
       <div class="col-info">
+        <section class="panel" id="v23BadgePanel" hidden>
+          <h2>v2.3 质谱 / 立体 / 冲突徽章</h2>
+          <div id="v23Badges" class="v23-badges"></div>
+          <div id="v23Extra" class="small muted"></div>
+        </section>
         <section class="panel">
           <h2>反应路径</h2>
           <dl class="kv" id="pathList"></dl>
@@ -131,6 +167,10 @@ __BLIND_CSS__</style>
       </div>
     </div>
     <div id="doneStats" class="done-stats"></div>
+    <div id="v23StatsWrap" hidden>
+      <h3 style="margin:14px 0 6px;font-size:14px">2D 与立体化学准确率汇总（实时）</h3>
+      <div id="v23StatsTables"></div>
+    </div>
     <div id="doneWarning"></div>
     <div class="small muted">完成后运行下面的只读验收命令（不会解锁或写 state，human_confirmed 始终为 false）：</div>
     <pre class="cmd-box" id="acceptanceCmd"></pre>
@@ -199,6 +239,10 @@ __BLIND_CSS__</style>
     closure: "端点闭合"
   };
 
+  var V23_MODE = false;
+  try { V23_MODE = new URLSearchParams(window.location.search).get("v23") === "1"; } catch (e) { V23_MODE = false; }
+  var V23_QUEUE = "blind60";
+  var V23_STATS = null;
   var PACKET = null;
   var CARDS = [];
   var ANSWERS = {};
@@ -410,23 +454,90 @@ __BLIND_CSS__</style>
     clearNode(dl);
     var h = card.hrms || {};
     addKv(dl, "status", h.status || "未记录");
+    if (h.isotope_peak) { addKv(dl, "isotope_peak", String(h.isotope_peak)); }
     addKv(dl, "delta_ppm", fmtDeltaPpm(h.delta_ppm));
-    addKv(dl, "formula_delta", fmtFormulaDelta(h.formula_delta));
+    if (!V23_MODE) { addKv(dl, "formula_delta", fmtFormulaDelta(h.formula_delta)); }
     if (h.delta_da !== null && h.delta_da !== undefined) { addKv(dl, "delta_da", String(h.delta_da)); }
     if (h.observed_mz !== null && h.observed_mz !== undefined) { addKv(dl, "observed_mz", String(h.observed_mz)); }
+    if (h.calcd_mz !== null && h.calcd_mz !== undefined) { addKv(dl, "calcd_mz", String(h.calcd_mz)); }
+    if (h.found_mz !== null && h.found_mz !== undefined) { addKv(dl, "found_mz", String(h.found_mz)); }
     if (h.calc_mz !== null && h.calc_mz !== undefined) { addKv(dl, "calc_mz", String(h.calc_mz)); }
     if (h.observed_formula || h.calc_formula) {
-      addKv(dl, "分子式", (h.observed_formula || "—") + "  vs  " + (h.calc_formula || "—"));
+      addKv(dl, "分子式", (h.observed_formula || "—") + (h.calc_formula ? "  vs  " + h.calc_formula : ""));
     }
     if (h.adduct) { addKv(dl, "加合物", h.adduct); }
     if (h.formula_match !== null && h.formula_match !== undefined) { addKv(dl, "formula_match", fmtValue(h.formula_match)); }
     if (h.mass_match !== null && h.mass_match !== undefined) { addKv(dl, "mass_match", fmtValue(h.mass_match)); }
   }
 
+  function renderV23Badges(card) {
+    var panel = $("v23BadgePanel");
+    if (!V23_MODE) { panel.hidden = true; return; }
+    panel.hidden = false;
+    var box = $("v23Badges");
+    var extra = $("v23Extra");
+    clearNode(box); clearNode(extra);
+    function pill(cls, text) { box.appendChild(el("span", "pill " + cls, text)); }
+    var lt = String(card.light || "").toLowerCase();
+    var ltCls = lt === "green" ? "ok" : (lt === "red" ? "bad" : "warn");
+    pill(ltCls, "灯号 " + (card.light || "—"));
+    var vs = card.visual_status || "UNRESOLVED";
+    pill(vs === "PASS" ? "ok" : (vs === "REPAIRED" ? "neutral" : "bad"), "视觉 " + vs + (card.repair_rounds ? " (修" + card.repair_rounds + "轮)" : ""));
+    var sc = card.stereo_scope || "relative";
+    pill(sc === "absolute" ? "warn" : "neutral", sc === "absolute" ? "绝对构型 (absolute)" : "相对构型 (relative)");
+    pill("neutral", "分层 " + (card.record_tier || "unknown"));
+    var h = card.hrms || {};
+    if (h.status) {
+      var hc = h.status === "MATCH" ? "ok" : (h.status === "MISMATCH" ? "bad" : "warn");
+      pill(hc, "HRMS " + h.status + (h.isotope_peak ? " [" + h.isotope_peak + "]" : ""));
+    } else {
+      pill("neutral", "HRMS 未报告");
+    }
+    if (card.conflicts && card.conflicts.length) {
+      pill("bad", "主文/SI 冲突 ×" + card.conflicts.length);
+    }
+    if (card.multi_product) {
+      pill("warn", "多产物/异构体对");
+    }
+    if (card.in_blind_60) {
+      pill("ok", "60盲检样本");
+    }
+    if (card.unresolved_reason) {
+      extra.appendChild(el("div", null, "待修原因：" + card.unresolved_reason));
+    }
+    if (card.upgrade_source) {
+      extra.appendChild(el("div", null, "修复来源：" + card.upgrade_source));
+    }
+    if (card.visual_note) {
+      extra.appendChild(el("div", null, "视觉备注：" + card.visual_note));
+    }
+    if (card.formula_mismatch_attribution) {
+      var fa = card.formula_mismatch_attribution;
+      extra.appendChild(el("div", null, "分子式差异归因：" + (fa.category || "—") + " — " + (fa.note || "")));
+    }
+    if (card.unlisted_rule_attribution) {
+      var ua = card.unlisted_rule_attribution;
+      extra.appendChild(el("div", null, "未命中规则归因：" + (ua.category || "—") + " — " + (ua.note || "")));
+    }
+    if (card.isomer_split && Array.isArray(card.isomer_split.components)) {
+      var parts = card.isomer_split.components.map(function (c) { return (c.role || "") + ":" + (c.label || "?"); }).join(" / ");
+      extra.appendChild(el("div", null, "异构体拆分：" + parts + (card.isomer_split.ratio_raw ? " (" + card.isomer_split.ratio_raw + ")" : "")));
+    }
+    if (card.conflicts && card.conflicts.length) {
+      extra.appendChild(el("div", null, "冲突详情：" + card.conflicts.map(function (c) { return typeof c === "string" ? c : JSON.stringify(c); }).join("；")));
+    }
+    if (card.product_smiles) {
+      extra.appendChild(el("div", "v23-smiles mono", "SMILES: " + card.product_smiles));
+    }
+    if (card.previous_product_smiles) {
+      extra.appendChild(el("div", "v23-smiles mono", "原草稿 SMILES: " + card.previous_product_smiles));
+    }
+  }
+
   function renderTier(card) {
     var box = $("tierBox");
     clearNode(box);
-    var tier = card.provenance_tier;
+    var tier = V23_MODE ? card.record_tier : card.provenance_tier;
     var badge = el("span", "tag", tier || "未标注");
     if (tier === "INFERRED_BRIDGED" || tier === "INFERRED_SINGLE" || tier === "UNRESOLVED_GAP") {
       badge.style.background = "var(--warn-soft)";
@@ -434,8 +545,10 @@ __BLIND_CSS__</style>
       badge.style.color = "var(--warn)";
     }
     box.appendChild(badge);
-    var desc = TIER_LABELS[tier] || "未标注的结构溯源层级";
-    box.appendChild(el("div", "small muted", desc + "。仅表示结构来源层级，不代表本次盲检结论。"));
+    var desc = V23_MODE
+      ? ("v2.3 记录分层：" + (tier || "unknown"))
+      : (TIER_LABELS[tier] || "未标注的结构溯源层级");
+    box.appendChild(el("div", "small muted", desc + "。仅表示记录层级，不代表人工判定结论。"));
   }
 
   function renderNav() {
@@ -513,6 +626,7 @@ __BLIND_CSS__</style>
       $("cropLink").removeAttribute("href");
       cropPanel.hidden = true;
     }
+    renderV23Badges(card);
     renderPath(card);
     renderStepVerify(card);
     renderHrms(card);
@@ -561,6 +675,19 @@ __BLIND_CSS__</style>
   }
 
   function postSave(payload) {
+    if (V23_MODE) {
+      return fetch("/api/v23/save", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ record_key: payload.reaction_id, error_code: payload.error_code, note: payload.note || "" })
+      }).then(function (resp) {
+        return resp.json().catch(function () { return {}; }).then(function (data) {
+          if (!resp.ok) { throw new Error(data.error || ("HTTP " + resp.status)); }
+          if (data.stats) { V23_STATS = data.stats; }
+          return data;
+        });
+      });
+    }
     return fetch("/api/save", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -594,7 +721,7 @@ __BLIND_CSS__</style>
     postSave({ reaction_id: card.reaction_id, verdict: meta.verdict, error_code: code, note: note }).then(function (res) {
       applySaved(res.answer || { reaction_id: card.reaction_id, verdict: meta.verdict, error_code: code, note: note, ts: "" }, res.progress);
       renderCurrent();
-      setSaveState("已保存到本地（answers.json）", false);
+      setSaveState(V23_MODE ? "已保存到隔离文件（v23_human_verdicts.json）" : "已保存到本地（answers.json）", false);
       var allDone = answeredCount() >= CARDS.length;
       if (allDone) {
         BUSY = false;
@@ -673,8 +800,64 @@ __BLIND_CSS__</style>
     move(1);
   }
 
+  function renderV23StatsTables() {
+    var wrap = $("v23StatsWrap");
+    var host = $("v23StatsTables");
+    if (!V23_MODE || !V23_STATS) { wrap.hidden = true; return; }
+    wrap.hidden = false;
+    clearNode(host);
+    function addTable(title, rowsObj) {
+      host.appendChild(el("div", "small muted", title));
+      var tbl = el("table", "v23-table");
+      var thead = el("thead");
+      var hr = el("tr");
+      ["分组", "已答 / 总数", "2D 正确", "2D 准确率", "立体正确", "立体准确率", "错误码分布(1/2/3/4/5)"].forEach(function (h, idx) {
+        hr.appendChild(el("th", idx >= 1 && idx <= 5 ? "num" : null, h));
+      });
+      thead.appendChild(hr); tbl.appendChild(thead);
+      var tb = el("tbody");
+      Object.keys(rowsObj).forEach(function (k) {
+        var b = rowsObj[k] || {};
+        var tr = el("tr");
+        tr.appendChild(el("td", null, k));
+        tr.appendChild(el("td", "num", (b.answered || 0) + " / " + (b.total || 0)));
+        tr.appendChild(el("td", "num", String(b.correct_2d || 0)));
+        tr.appendChild(el("td", "num", b.accuracy_2d_pct === null || b.accuracy_2d_pct === undefined ? "—" : b.accuracy_2d_pct.toFixed(1) + "%"));
+        tr.appendChild(el("td", "num", String(b.correct_stereo || 0)));
+        tr.appendChild(el("td", "num", b.accuracy_stereo_pct === null || b.accuracy_stereo_pct === undefined ? "—" : b.accuracy_stereo_pct.toFixed(1) + "%"));
+        var cc = b.error_code_counts || {};
+        tr.appendChild(el("td", "mono", [1, 2, 3, 4, 5].map(function (c) { return c + ":" + (cc[String(c)] || 0); }).join(" ")));
+        tb.appendChild(tr);
+      });
+      tbl.appendChild(tb); host.appendChild(tbl);
+    }
+    addTable("总览（blind60 vs all373）", { "60 条盲检队列": V23_STATS.blind60 || {}, "373 条全量": V23_STATS.all373 || {} });
+    addTable("按记录分层（record_tier）", V23_STATS.by_tier || {});
+    addTable("按灯号（light）", V23_STATS.by_light || {});
+    addTable("按机器视觉状态（visual_status）", V23_STATS.by_visual_status || {});
+  }
+
   function updateDoneView() {
     if (!$("doneStats")) { return; }
+    if (V23_MODE) {
+      var st = V23_STATS || {};
+      var b60 = st.blind60 || {};
+      var all = st.all373 || {};
+      var stats = $("doneStats");
+      clearNode(stats);
+      function s(k, v) { var box = el("div", "stat"); box.appendChild(el("div", "k", k)); box.appendChild(el("div", "v", String(v))); stats.appendChild(box); }
+      s("60 条盲检已答", (b60.answered || 0) + " / " + (b60.total || 0));
+      s("60 盲检 2D 准确率", b60.accuracy_2d_pct === null || b60.accuracy_2d_pct === undefined ? "—" : b60.accuracy_2d_pct.toFixed(1) + "%");
+      s("60 盲检 立体准确率", b60.accuracy_stereo_pct === null || b60.accuracy_stereo_pct === undefined ? "—" : b60.accuracy_stereo_pct.toFixed(1) + "%");
+      s("373 全量已答", (all.answered || 0) + " / " + (all.total || 0));
+      clearNode($("doneWarning"));
+      renderV23StatsTables();
+      $("acceptanceCmd").textContent = JSON.stringify(V23_STATS || {}, null, 2);
+      $("copyCmdBtn").textContent = "复制统计 JSON";
+      $("donePaths").textContent = "隔离判定文件：" + (st.verdicts_file || "—") + " ｜ 生产库与旧 answers.json 均未写入";
+      clearNode($("doneNotes"));
+      return;
+    }
     var total = CARDS.length;
     var done = answeredCount();
     var p = PROGRESS || {};
@@ -715,7 +898,14 @@ __BLIND_CSS__</style>
   }
 
   function showDone() {
-    updateDoneView();
+    if (V23_MODE) {
+      fetch("/api/v23/stats", { cache: "no-store" })
+        .then(function (r) { return r.json(); })
+        .then(function (s) { V23_STATS = s; updateDoneView(); })
+        .catch(function () { updateDoneView(); });
+    } else {
+      updateDoneView();
+    }
     $("cardView").hidden = true;
     $("doneView").hidden = false;
     window.scrollTo(0, 0);
@@ -841,8 +1031,81 @@ __BLIND_CSS__</style>
     document.addEventListener("keydown", onKeyDown);
   }
 
+  function populateV23Select(id, values, allLabel) {
+    var sel = $(id);
+    if (!sel || sel.options.length > 1) { return; }
+    sel.options[0].textContent = allLabel;
+    (values || []).forEach(function (v) {
+      var opt = document.createElement("option");
+      opt.value = v; opt.textContent = v;
+      sel.appendChild(opt);
+    });
+  }
+
+  function loadV23(keepDone) {
+    var qs = new URLSearchParams({
+      mode: V23_QUEUE,
+      paper: $("v23FilterPaper").value || "all",
+      tier: $("v23FilterTier").value || "all",
+      light: $("v23FilterLight").value || "ALL",
+      status: $("v23FilterStatus").value || "ALL"
+    });
+    fetch("/api/v23/data?" + qs.toString(), { cache: "no-store" })
+      .then(function (resp) {
+        if (!resp.ok) { return resp.json().catch(function () { return {}; }).then(function (d) { throw new Error(d.error || ("HTTP " + resp.status)); }); }
+        return resp.json();
+      })
+      .then(function (data) {
+        PACKET = data || {};
+        V23_STATS = data.stats || null;
+        CARDS = Array.isArray(data.cards) ? data.cards : [];
+        ANSWERS = data.verdicts && typeof data.verdicts === "object" ? data.verdicts : {};
+        $("loading").hidden = true;
+        $("loadError").hidden = true;
+        if (data.facets) {
+          populateV23Select("v23FilterPaper", data.facets.papers, "全部论文");
+          populateV23Select("v23FilterTier", data.facets.tiers, "全部分层");
+          populateV23Select("v23FilterLight", data.facets.lights, "全部灯号");
+        }
+        $("v23ModeBlind").classList.toggle("active", V23_QUEUE === "blind60");
+        $("v23ModeAll").classList.toggle("active", V23_QUEUE === "all373");
+        if (!CARDS.length) {
+          $("cardView").hidden = true;
+          var box = $("loadError");
+          box.hidden = false;
+          clearNode(box);
+          box.appendChild(el("div", null, "当前筛选条件下没有记录，请切换队列或放宽筛选条件。"));
+          return;
+        }
+        IDX = 0;
+        for (var i = 0; i < CARDS.length; i++) {
+          if (!ANSWERS[CARDS[i].reaction_id]) { IDX = i; break; }
+        }
+        if (!TIMER) { startTimer(); }
+        updateDoneView();
+        if (keepDone) { showDone(); } else { showCards(); }
+      })
+      .catch(showLoadError);
+  }
+
   function boot() {
     bindEvents();
+    if (V23_MODE) {
+      document.title = "ChemEx v2.3 隔离审核工作台";
+      var h1 = document.querySelector(".brand h1");
+      if (h1) { h1.textContent = "ChemEx v2.3 隔离审核工作台"; }
+      var sub = document.querySelector(".brand .sub");
+      if (sub) { sub.textContent = "原图裁框 + Ketcher 同视角回画 + HRMS/立体/冲突徽章 · 仅写入 v23_human_verdicts.json"; }
+      $("finishBtn").textContent = "2D / 立体准确率统计";
+      $("v23Bar").hidden = false;
+      $("v23ModeBlind").addEventListener("click", function () { V23_QUEUE = "blind60"; loadV23(false); });
+      $("v23ModeAll").addEventListener("click", function () { V23_QUEUE = "all373"; loadV23(false); });
+      ["v23FilterPaper", "v23FilterTier", "v23FilterLight", "v23FilterStatus"].forEach(function (id) {
+        $(id).addEventListener("change", function () { loadV23(false); });
+      });
+      loadV23(false);
+      return;
+    }
     fetch("/api/packet", { cache: "no-store" })
       .then(function (resp) {
         if (!resp.ok) { return resp.json().catch(function () { return {}; }).then(function (d) { throw new Error(d.error || ("HTTP " + resp.status)); }); }

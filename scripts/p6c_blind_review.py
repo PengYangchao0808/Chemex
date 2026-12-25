@@ -146,29 +146,38 @@ def _origin_allowed(origin: str | None) -> bool:
         return False
     return parsed.scheme in {"http", "https"} and _hostname_is_loopback(parsed.hostname)
 
-def make_server(out_dir: str | Path, host: str = DEFAULT_HOST, port: int = DEFAULT_PORT, *, quiet: bool = True):
+def make_server(out_dir: str | Path, host: str = DEFAULT_HOST, port: int = DEFAULT_PORT, *, quiet: bool = True, v23_store: str | Path | None = None):
     """Create a loopback-only blind-review HTTP server (not yet serving)."""
     host_norm = validate_loopback_host(host)
-    out = Path(out_dir).expanduser().resolve()
-    if not (out / "blind_packet.json").is_file() or not (out / "index.html").is_file():
-        raise FileNotFoundError(f"blind review not built in {out}; run --build first")
     port_i = int(port)
     if port_i < 0 or port_i > 65535:
         raise ValueError("--port must be between 0 and 65535")
     from chemex.workbench.editor import make_server as workbench
+    if v23_store is not None:
+        v23_path = Path(v23_store).expanduser().resolve()
+        return workbench(ROOT / "data" / "reactions", port=port_i, v23_dir=v23_path)[0]
+    out = Path(out_dir).expanduser().resolve()
+    if not (out / "blind_packet.json").is_file() or not (out / "index.html").is_file():
+        raise FileNotFoundError(f"blind review not built in {out}; run --build first")
     return workbench(ROOT / "data" / "reactions", port=port_i, blind_dir=out)[0]
 
 
-def run_server(out_dir: str | Path, host: str = DEFAULT_HOST, port: int = DEFAULT_PORT, *, quiet: bool = False) -> int:
-    server = make_server(out_dir, host, port, quiet=quiet)
+def run_server(out_dir: str | Path, host: str = DEFAULT_HOST, port: int = DEFAULT_PORT, *, quiet: bool = False, v23_store: str | Path | None = None) -> int:
+    server = make_server(out_dir, host, port, quiet=quiet, v23_store=v23_store)
     addr = server.server_address
     bind_host = str(addr[0])
     bind_port = int(addr[1])
     url_host = f"[{bind_host}]" if ":" in bind_host else bind_host
-    url = f"http://{url_host}:{bind_port}/blind"
-    print(f"ChemEx P6-C blind review: {url}")
-    print(f"output dir: {Path(out_dir).expanduser().resolve()}")
-    print("loopback only; answers persist via /api/save into the output dir; Ctrl+C to stop.")
+    if v23_store is not None:
+        url = f"http://{url_host}:{bind_port}/blind?v23=1"
+        print(f"ChemEx v2.3 isolated review workbench: {url}")
+        print(f"v2.3 store: {Path(v23_store).expanduser().resolve()}")
+        print("loopback only; verdicts persist ONLY to v23_human_verdicts.json (production DB & legacy answers.json untouched); Ctrl+C to stop.")
+    else:
+        url = f"http://{url_host}:{bind_port}/blind"
+        print(f"ChemEx P6-C blind review: {url}")
+        print(f"output dir: {Path(out_dir).expanduser().resolve()}")
+        print("loopback only; answers persist via /api/save into the output dir; Ctrl+C to stop.")
     try:
         server.serve_forever(poll_interval=0.2)
     except KeyboardInterrupt:
@@ -224,6 +233,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--state-root", "--state-dir", dest="state_root", action="append", default=None,
                         help="P6-C state root or paper state dir (repeatable; default: data/reactions/p6c_state/skills)")
     parser.add_argument("--out", default=None, help="blind review output directory (default: data/reactions/p6c_state/blind_review_all10)")
+    parser.add_argument("--v23-store", default=None, help="mount an isolated v2.3 review store (e.g. .cache/chemex/v23_review); writes only v23_human_verdicts.json")
     parser.add_argument("--host", default=DEFAULT_HOST, help="loopback bind host only: 127.0.0.1 (default), localhost or ::1")
     parser.add_argument("--port", type=int, default=DEFAULT_PORT, help="loopback port (default 8765; 0 picks a free port)")
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED, help=f"random seed for sampling (default {DEFAULT_SEED})")
@@ -263,6 +273,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(f"        验收命令: {summary['acceptance_command']}")
         if args.serve:
             assert host is not None
+            if args.v23_store:
+                run_server(out_dir, host, args.port, v23_store=args.v23_store)
+                return 0
             resolved_out = Path(out_dir).expanduser().resolve()
             if not (resolved_out / "blind_packet.json").is_file() or not (resolved_out / "index.html").is_file():
                 summary = build_review(state_roots, out_dir, seed=args.seed, random_n=args.random_n, highrisk_n=args.highrisk_n)
@@ -275,3 +288,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     except (FileNotFoundError, ValueError, SaveError, OSError) as exc:
         print(f"p6c_blind_review: error: {exc}", file=sys.stderr)
         return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
