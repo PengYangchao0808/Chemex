@@ -156,8 +156,24 @@ def test_http_endpoints_on_ephemeral_port(tmp_path: Path):
     t.start()
     try:
         base = f"http://127.0.0.1:{port}"
-        html = urllib.request.urlopen(f"{base}/blind?v23=1", timeout=5).read().decode("utf-8")
-        assert "v23Bar" in html and "/api/v23/save" in html
+        html = urllib.request.urlopen(f"{base}/?review=1&v23=1&mode=blind60", timeout=5).read().decode("utf-8")
+        assert "v23_panel.js" in html and "cx-v23-active" in html
+
+        # /blind redirects cleanly to unified workbench.html when v23_dir is mounted
+        class _NoRedir(urllib.request.HTTPRedirectHandler):
+            def redirect_request(self, req, fp, code, msg, headers, newurl):
+                return None
+
+        opener = urllib.request.build_opener(_NoRedir)
+        with pytest.raises(urllib.error.HTTPError) as redir_exc:
+            opener.open(f"{base}/blind", timeout=5)
+        assert redir_exc.value.code == 302
+        assert redir_exc.value.headers["Location"] == "/?review=1&v23=1&mode=blind60"
+
+        js = urllib.request.urlopen(f"{base}/static/js/v23_panel.js", timeout=5).read().decode("utf-8")
+        assert "/api/v23/save" in js
+        css = urllib.request.urlopen(f"{base}/static/v23_overlay.css", timeout=5).read().decode("utf-8")
+        assert "#cxV23Root" in css
 
         data = json.loads(urllib.request.urlopen(f"{base}/api/v23/data?mode=all373&status=UNRESOLVED", timeout=5).read())
         assert len(data["cards"]) == 1

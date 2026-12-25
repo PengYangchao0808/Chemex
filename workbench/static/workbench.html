@@ -12,6 +12,9 @@
         document.documentElement.classList.add('cx-embed-panel');
         document.documentElement.setAttribute('data-embed', 'panel');
       }
+      if (new URLSearchParams(location.search).get('v23') === '1') {
+        document.documentElement.classList.add('cx-v23-active');
+      }
     } catch (e) { /* keep standalone layout if URLSearchParams is unavailable */ }
   })();
 </script>
@@ -457,6 +460,7 @@
 </dialog>
 
 <div id="toastRegion" class="cx-toast-region" aria-live="polite" aria-atomic="false"></div>
+<script src="/static/js/v23_panel.js"></script>
 <script type="module" src="/static/js/app.js"></script>
 </body>
 </html>

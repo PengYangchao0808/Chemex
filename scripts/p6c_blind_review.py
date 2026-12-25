@@ -169,8 +169,8 @@ def run_server(out_dir: str | Path, host: str = DEFAULT_HOST, port: int = DEFAUL
     bind_port = int(addr[1])
     url_host = f"[{bind_host}]" if ":" in bind_host else bind_host
     if v23_store is not None:
-        url = f"http://{url_host}:{bind_port}/blind?v23=1"
-        print(f"ChemEx v2.3 isolated review workbench: {url}")
+        url = f"http://{url_host}:{bind_port}/?review=1&v23=1&mode=blind60"
+        print(f"ChemEx v2.3 unified review workbench: {url}")
         print(f"v2.3 store: {Path(v23_store).expanduser().resolve()}")
         print("loopback only; verdicts persist ONLY to v23_human_verdicts.json (production DB & legacy answers.json untouched); Ctrl+C to stop.")
     else:

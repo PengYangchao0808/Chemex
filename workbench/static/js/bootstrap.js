@@ -715,6 +715,7 @@ function bindReviewEvents() {
 
 // ------------------------------------------------------- boot
 async function boot() {
+  if (document.documentElement.classList.contains('cx-v23-active')) return;
   if (REVIEW_MODE) document.documentElement.classList.add('cx-review-mode');
   initTheme();
   initSplit();

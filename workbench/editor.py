@@ -224,6 +224,12 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
                 if path in {"/health","/api/health"}: self._json(200, {"ok": True, "service": "chemex-editor", "version": "P6-C", "auth": "loopback-only",
                     "features": ["structure-preview", "structure-save", "generic-ocsr", "document-range", "workbench-v2", "evidence-crop", "smiles-validate", "structure-candidates", "p6c-review"]}); return
                 if path in ("/blind","/blind/"):
+                    if v23_root is not None:
+                        self.send_response(302)
+                        self.send_header("Location", "/?review=1&v23=1&mode=blind60")
+                        self.send_header("Cache-Control", "no-store")
+                        self.end_headers()
+                        return
                     self._send(200,asset_text("p6c_blind_review.html").encode(),"text/html; charset=utf-8");return
                 if path=="/api/packet":
                     self._json(200,blind.packet_for_client(blind_dir));return
