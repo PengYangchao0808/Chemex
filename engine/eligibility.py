@@ -1,4 +1,9 @@
-"""Canonical computability gates shared by ChemEx and LitRxn (stdlib only).
+"""Canonical computability gates owned by ChemEx (stdlib only).
+
+LitRxn never imports this module: it reads the versioned read-only view made by
+`eligibility_view_record` / `build_eligibility_view_package` below.  The writer
+records the effective (`computable`) and override-free (`derived_*`) values
+separately; a reader without a known rule version must answer `unknown`.
 
 Two explicit metrics are exposed:
 
@@ -49,7 +54,7 @@ is valid for one of the two domains when:
    sentence containing the word "synthetic" is not rejected by itself.
 
 A missing or empty evidence table is not an error: both evidence booleans are
-simply false.  LitRxn checks for the evidence table before querying it.
+simply false.  The ChemEx store exporter tolerates an absent evidence table.
 
 Role taxonomy
 -------------
@@ -59,9 +64,11 @@ taxonomies remain visible instead of being silently renamed.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from collections.abc import Mapping
+from datetime import datetime, timezone
 from typing import Any
 
 __all__ = [
@@ -72,6 +79,10 @@ __all__ = [
     "derived_structure_yield_ready", "structure_yield_ready",
     "evidence_verified_computable", "gate_details", "computable",
     "annotate_records", "attach_evidence", "row_fields", "stats_metrics",
+    "ELIGIBILITY_VIEW_CONTRACT", "ELIGIBILITY_SCHEMA_VERSION", "ELIGIBILITY_RULE_VERSION",
+    "ELIGIBILITY_VIEW_RULE_VERSIONS", "ELIGIBILITY_VIEW_FILE", "ELIGIBILITY_VIEW_MANIFEST",
+    "missing_criteria", "review_proof", "eligibility_view_record", "summarize_eligibility_records",
+    "build_eligibility_view_package", "ELIGIBILITY_CRITERIA_KEYS",
 ]
 
 # ---------------------------------------------------------------------------
@@ -575,3 +586,199 @@ def stats_metrics(recs: Any) -> dict[str, Any]:
         "reactions_structure_yield_ready_by_role": by_role(ready),
         "reactions_evidence_verified_computable_by_role": by_role(verified),
     }
+
+
+# ---------------------------------------------------------------------------
+# Versioned read-only eligibility view (chemex-eligibility-view-v1)
+#
+# The view is the ONLY eligibility input for standalone LitRxn.  The writer
+# records both the effective value (historical `computable`: an explicit override
+# wins over the derived rule) and the override-free `derived_*` values, plus
+# blocking reasons, evidence references and review provenance.  A reader that
+# does not know the rule version, or sees a stale revision, must answer
+# `unknown` and must not turn that into a positive eligibility.
+
+ELIGIBILITY_VIEW_CONTRACT = "chemex-eligibility-view-v1"
+ELIGIBILITY_SCHEMA_VERSION = 1
+ELIGIBILITY_RULE_VERSION = "chemex-eligibility-v2"
+ELIGIBILITY_VIEW_RULE_VERSIONS = frozenset((ELIGIBILITY_RULE_VERSION,))
+ELIGIBILITY_VIEW_FILE = "eligibility.jsonl"
+ELIGIBILITY_VIEW_MANIFEST = "manifest.json"
+ELIGIBILITY_CRITERIA_KEYS = ("outcome", "yield_value", "yield_scope", "structure_status")
+
+
+def _criteria_present(rec: Mapping[str, Any], key: str) -> bool:
+    if key == "structure_status":
+        return _structure_status(rec) is not None
+    return key in rec or key in _payload(rec)
+
+
+def missing_criteria(rec: Any) -> list[str]:
+    """Criteria whose key is absent everywhere (unknown, not a failed value)."""
+    if not isinstance(rec, Mapping):
+        return list(ELIGIBILITY_CRITERIA_KEYS)
+    return [key for key in ELIGIBILITY_CRITERIA_KEYS if not _criteria_present(rec, key)]
+
+
+def review_proof(rec: Any, review_row: Any) -> tuple[dict[str, Any] | None, list[str]]:
+    """Validate the latest ChemEx `reviews` row against the current revision.
+
+    This is ChemEx's review-provenance judgement: only a loopback-editor
+    confirm for the current revision with reviewer/event/time fields is proof.
+    The returned shape matches the historical LitRxn `review` proof object.
+    """
+    issues: list[str] = []
+    if not isinstance(rec, Mapping):
+        return None, ["NOT_HUMAN_VERIFIED"]
+    if rec.get("review_status") != "human_confirmed":
+        issues.append("NOT_HUMAN_VERIFIED")
+    if not isinstance(review_row, Mapping):
+        issues.append("MISSING_REVIEW_PROOF")
+    else:
+        if review_row.get("decision") != "confirm":
+            issues.append("REVIEW_DECISION_MISMATCH")
+        if review_row.get("source") != "loopback-editor":
+            issues.append("REVIEW_SOURCE_UNTRUSTED")
+        if review_row.get("revision") != rec.get("revision"):
+            issues.append("REVIEW_REVISION_MISMATCH")
+        for src, code in (("reviewer", "MISSING_REVIEWER_ID"), ("request_id", "MISSING_REVIEW_EVENT_ID"), ("reviewed_at", "MISSING_REVIEWED_AT")):
+            if not review_row.get(src):
+                issues.append(code)
+    revision = rec.get("revision")
+    if isinstance(revision, bool) or not isinstance(revision, int) or revision < 1:
+        issues.append("BAD_REVISION")
+    if issues:
+        return None, issues
+    return {"reviewer_kind": "human", "reviewer_id": review_row["reviewer"], "decision": "confirm",
+            "reviewed_at": review_row["reviewed_at"], "review_event_id": review_row["request_id"],
+            "revision": review_row["revision"], "source": "loopback-editor"}, []
+
+
+def _non_production_reasons(rec: Mapping[str, Any], source_role: str) -> list[str]:
+    payload = _payload(rec)
+    reasons: list[str] = []
+    if source_role != "production":
+        reasons.append("SOURCE_NOT_PRODUCTION")
+    if _flag_truthy(rec.get("staging")) or _flag_truthy(payload.get("staging")):
+        reasons.append("REHEARSAL_RECORD")
+    if rec.get("test_data") is True or payload.get("test_data") is True:
+        reasons.append("TEST_DATA_RECORD")
+    return reasons
+
+
+def _evidence_ref(row: Mapping[str, Any]) -> dict[str, Any]:
+    text = row.get("source_text")
+    return {"evidence_id": row.get("evidence_id"), "doc_id": row.get("doc_id"),
+            "physical_page": row.get("physical_page"), "evidence_type": row.get("evidence_type"),
+            "field_path": row.get("field_path"), "quote_hash": row.get("quote_hash"),
+            "source_text_sha256": hashlib.sha256(str(text or "").encode("utf-8")).hexdigest(),
+            "crop_path": row.get("crop_path")}
+
+
+def eligibility_view_record(rec: Any, evidence: Any = None, *, latest_review: Any = None,
+                            source_role: str = "production") -> dict[str, Any]:
+    """Build one `chemex-eligibility-view-v1` line from a reaction record.
+
+    `rec` is the historical v_reactions_v1-shaped mapping (payload/flags may be
+    strings or decoded JSON).  `latest_review` is the newest ChemEx `reviews`
+    row for this reaction or None.  The function is pure and stdlib-only."""
+    if not isinstance(rec, Mapping):
+        raise TypeError("eligibility view requires a mapping record")
+    raw_rows = evidence if evidence is not None else rec.get("evidence")
+    rows = [dict(r) for r in _evidence_rows(raw_rows)]
+    details = gate_details(rec, rows)
+    missing = missing_criteria(rec)
+    override_present = "computable" in rec
+    override_value = rec.get("computable") if override_present else None
+    if missing:
+        derived_s = derived_e = None
+    else:
+        derived_s = details["derived_structure_yield_ready"]
+        derived_e = details["derived_evidence_verified_computable"]
+    evidence_ok = details["structure_evidence"] and details["conditions_evidence"]
+    if override_present:
+        effective_s: bool | None = override_value is True
+        effective_e: bool | None = bool(effective_s and evidence_ok)
+    else:
+        effective_s = derived_s
+        effective_e = derived_e
+    unknown = effective_s is None
+    state = "unknown" if unknown else ("eligible" if effective_s else "blocked")
+    if unknown:
+        reasons = ["MISSING_" + key.upper() for key in missing]
+    elif effective_s:
+        reasons = []
+    else:
+        reasons = list(details["failures"])
+        if override_present and details["derived_structure_yield_ready"]:
+            reasons.append("COMPUTABLE_OVERRIDE_FALSE")
+        if not reasons:
+            reasons.append("STRUCTURE_YIELD_NOT_READY")
+    proof, review_issues = review_proof(rec, latest_review)
+    non_production = _non_production_reasons(rec, source_role)
+    human_confirmed = proof is not None and not non_production
+    trusted = human_confirmed and bool(rows)
+    return {
+        "contract": ELIGIBILITY_VIEW_CONTRACT, "schema_version": ELIGIBILITY_SCHEMA_VERSION,
+        "rule_version": ELIGIBILITY_RULE_VERSION, "reaction_uid": "chemex:" + str(rec.get("reaction_id")),
+        "reaction_id": rec.get("reaction_id"), "paper_id": rec.get("paper_id"),
+        "revision": rec.get("revision"), "evaluated_revision": rec.get("revision"),
+        "review_status": rec.get("review_status"), "eligibility_state": state,
+        "computable": effective_s, "structure_yield_ready": effective_s,
+        "evidence_verified_computable": effective_e,
+        "derived_structure_yield_ready": derived_s, "derived_evidence_verified_computable": derived_e,
+        "computable_override": override_value if override_present else None, "override_used": override_present,
+        "blocking_reasons": reasons, "blocking_flags": details["blocking_flags"],
+        "structure_evidence": details["structure_evidence"], "conditions_evidence": details["conditions_evidence"],
+        "structure_evidence_rows": details["structure_evidence_rows"],
+        "conditions_evidence_rows": details["conditions_evidence_rows"],
+        "evidence_rows": details["evidence_rows"], "reaction_role": details["reaction_role"],
+        "human_confirmed": human_confirmed, "review_proof_valid": proof is not None,
+        "trusted": trusted, "review": proof if human_confirmed else None,
+        "review_reasons": review_issues + non_production,
+        "trust_reasons": ([] if trusted else review_issues + non_production + ([] if rows else ["MISSING_EVIDENCE"])),
+        "evidence": rows, "evidence_refs": [_evidence_ref(row) for row in rows],
+    }
+
+
+def build_eligibility_view_package(records: Any, *, source_role: str = "production", source: Any = None,
+                                    generated_at: str | None = None, generator: str = "chemex") -> tuple[bytes, dict[str, Any]]:
+    """Serialise view records into the canonical (eligibility.jsonl, manifest.json) pair.
+
+    Both the ChemEx exporter and contract tests call this function so the file
+    contract has one implementation.  Duplicate/empty reaction ids are rejected.
+    """
+    if source_role not in ("production", "rehearsal"):
+        raise ValueError("source_role must be 'production' or 'rehearsal'")
+    rows = sorted((dict(r) for r in records), key=lambda r: str(r.get("reaction_id", "")))
+    ids = [r.get("reaction_id") for r in rows]
+    if any(not isinstance(x, str) or not x for x in ids) or len(set(ids)) != len(ids):
+        raise ValueError("eligibility view requires unique non-empty reaction_id values")
+    canon = lambda obj: json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    lines = [canon(r) for r in rows]
+    payload = ("\n".join(lines) + ("\n" if lines else "")).encode("utf-8")
+    manifest = {
+        "contract": ELIGIBILITY_VIEW_CONTRACT, "schema_version": ELIGIBILITY_SCHEMA_VERSION,
+        "rule_version": ELIGIBILITY_RULE_VERSION,
+        "generated_at": generated_at or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "generator": generator,
+        "source": source if source is not None else {"kind": "unknown", "role": source_role},
+        "counts": summarize_eligibility_records(rows),
+        "files": [{"path": ELIGIBILITY_VIEW_FILE, "bytes": len(payload), "sha256": hashlib.sha256(payload).hexdigest()}],
+        "records": [{"reaction_id": r["reaction_id"], "reaction_uid": r["reaction_uid"], "revision": r["revision"],
+                     "record_sha256": hashlib.sha256(line.encode("utf-8")).hexdigest(),
+                     "eligibility_state": r["eligibility_state"], "human_confirmed": r["human_confirmed"],
+                     "trusted": r["trusted"]} for r, line in zip(rows, lines)],
+    }
+    return payload, manifest
+
+
+def summarize_eligibility_records(records: Any) -> dict[str, int]:
+    """Counts recorded in the manifest and checked by readers."""
+    rows = list(records)
+    return {"records": len(rows),
+            "eligible": sum(r.get("eligibility_state") == "eligible" for r in rows),
+            "blocked": sum(r.get("eligibility_state") == "blocked" for r in rows),
+            "unknown": sum(r.get("eligibility_state") == "unknown" for r in rows),
+            "human_confirmed": sum(r.get("human_confirmed") is True for r in rows),
+            "trusted": sum(r.get("trusted") is True for r in rows)}
