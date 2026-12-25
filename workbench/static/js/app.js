@@ -20,15 +20,23 @@ const FIELD_INPUT_ID = {
   outcome: 'outcomeSelect', ee: 'eeInput', dr: 'drInput', solvent: 'condInlineInput', temperature_c: 'temperatureInput',
   time_h: 'timeInput', scale_mmol: 'scaleInput', reaction_role: 'roleInput', notes: 'notesInput',
 };
+const V23_MODE = (() => {
+  try { return new URLSearchParams(location.search).get('v23') === '1'; } catch { return false; }
+})();
 const REVIEW_MODE = (() => {
   try {
     const sp = new URLSearchParams(location.search);
+    if (sp.get('v23') === '1' || sp.get('review') === '0') return false;
     return sp.get('review') !== '0' || sp.get('view') === 'review';
   } catch { return false; }
 })();
 const VALID_STATUS_FILTERS = new Set(['all', 'pending', 'flagged', 'missing', 'confirmed', 'candidate', 'needs_review', 'verified', 'rejected']);
 const CANDIDATE_STATUS_LABELS = { candidate: '候选待审', needs_review: '需复核', verified: '已确认通过', rejected: '已作废' };
-function workbenchListPath() { return REVIEW_MODE ? '/api/review/workbench?status=all' : '/api/workbench'; }
+function workbenchListPath() {
+  if (REVIEW_MODE) return '/api/review/workbench?status=all';
+  if (V23_MODE) return '/api/workbench?subset=' + encodeURIComponent(state.v23Subset || 'all');
+  return '/api/workbench';
+}
 function reactionDetailPath(id) {
   const encoded = encodeURIComponent(id);
   return (REVIEW_MODE ? '/api/review/reaction?rxn=' : '/api/reaction?rxn=') + encoded;
@@ -91,6 +99,9 @@ const state = {
   initialized: false, ready: false,
   embed: EMBED_PANEL, embedPaperId: null, embedPaperTitle: '', pendingEmbedPaper: null, lastJumpPdf: null,
   review: null, reviewLiveCheck: null, reviewLiveSeq: 0, reviewRightTab: 'evidence',
+  v23Subset: (() => { try { return new URLSearchParams(location.search).get('mode') === 'blind60' ? 'blind60' : 'all'; } catch { return 'all'; } })(),
+  v23Active: V23_MODE,
+  lastErrorSet: null,
 };
 let pane = null;
 let traceOpenTimer = null;
@@ -564,6 +575,18 @@ function renderConditionPills() {
       const tag = document.createElement('span'); tag.className = 'cx-atmo-tag'; tag.textContent = '气氛';
       meta.append(value, tag); meta.hidden = false; meta.title = '原文条件：气氛 ' + atmo;
     } else meta.hidden = true;
+  }
+  const rawLine = byId('condRawLine');
+  if (rawLine) {
+    const rawText = String(c.conditions_raw || '').trim();
+    if (rawText) {
+      rawLine.replaceChildren();
+      const k = document.createElement('span'); k.className = 'cx-cond-raw-key'; k.textContent = '原文';
+      const v = document.createElement('span'); v.className = 'cx-cond-raw-val'; v.textContent = rawText;
+      rawLine.append(k, v); rawLine.hidden = false;
+    } else {
+      rawLine.hidden = true;
+    }
   }
 }
 function focusCondInline(selectAll = true) {

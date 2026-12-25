@@ -701,6 +701,24 @@ function bindReviewEvents() {
   on('rvEditConfirm', 'click', onReviewEditConfirm);
   on('rvRequeue', 'click', () => openReextractDialog());
   on('rvReject', 'click', () => openRejectDialog());
+  on('errorSetBtn', 'click', () => { void openErrorSetDialog(); });
+  on('embedErrorSetBtn', 'click', () => { void openErrorSetDialog(); });
+  on('errorSetCopyBtn', 'click', () => {
+    if (!state.lastErrorSet) return;
+    navigator.clipboard?.writeText(JSON.stringify(state.lastErrorSet, null, 2))
+      .then(() => showToast('已复制错误集合 JSON', 'ok', 2000))
+      .catch(() => showToast('复制失败', 'warn', 2000));
+  });
+  on('errorSetDownloadBtn', 'click', () => {
+    if (!state.lastErrorSet) return;
+    const blob = new Blob([JSON.stringify(state.lastErrorSet, null, 2)], { type: 'application/json;charset=utf-8' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'v23_error_set.json'; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+  });
+  on('v23SubsetRow', 'click', (e) => {
+    const btn = e.target.closest('[data-v23-subset]'); if (!btn) return;
+    void switchV23Subset(btn.dataset.v23Subset);
+  });
   on('currentId', 'click', () => { void locateField('entry'); });
   on('statusPill', 'click', () => { void locateField('entry'); });
   const form = byId('fieldsForm');
@@ -713,9 +731,90 @@ function bindReviewEvents() {
   });
 }
 
+async function switchV23Subset(subset) {
+  state.v23Subset = subset || 'all';
+  for (const b of $$('#v23SubsetRow [data-v23-subset]')) {
+    b.classList.toggle('is-active', b.dataset.v23Subset === state.v23Subset);
+  }
+  try {
+    const wb = await api(workbenchListPath(), { timeoutMs: 20000 });
+    state.paperFilter = ''; state.statusFilter = 'all';
+    assignWorkbench(wb); recomputeFiltered(); renderFilters(); renderQueueList();
+    if (state.filtered.length) await selectReaction(state.filtered[0].reaction_id, { force: true, push: true });
+    else showEmptyState({ title: '当前切片为空', detail: '该切片下暂无记录，请切换切片。', allowClear: true });
+  } catch (err) {
+    showToast('切换切片失败：' + (err.message || err), 'error', 4000);
+  }
+}
+
+async function openErrorSetDialog() {
+  const dlg = byId('errorSetDialog'); const body = byId('errorSetBody');
+  if (!dlg || !body) return;
+  body.textContent = '正在汇总人工修正与错误集合…';
+  if (!dlg.open) dlg.showModal();
+  try {
+    const data = await api('/api/v23/error-set', { timeoutMs: 15000 });
+    state.lastErrorSet = data;
+    body.replaceChildren();
+    const s = data.summary || {};
+    const kpis = document.createElement('div'); kpis.className = 'cx-errset-kpis';
+    const kpi = (k, v) => {
+      const box = document.createElement('div'); box.className = 'cx-errset-kpi';
+      const kk = document.createElement('span'); kk.textContent = k;
+      const vv = document.createElement('strong'); vv.textContent = String(v);
+      box.append(kk, vv); kpis.appendChild(box);
+    };
+    kpi('已审 / 总数', (s.reviewed || 0) + ' / ' + (s.total_records || 0));
+    kpi('无修改直接确认', s.confirmed_clean || 0);
+    kpi('人工修正后确认', s.edited_and_confirmed || 0);
+    kpi('需修 / 排除', (s.needs_fix || 0) + ' / ' + (s.rejected || 0));
+    body.appendChild(kpis);
+    const tbl = (title, obj) => {
+      const keys = Object.keys(obj || {});
+      if (!keys.length) return;
+      const h = document.createElement('h3'); h.className = 'cx-errset-h3'; h.textContent = title;
+      body.appendChild(h);
+      const t = document.createElement('table'); t.className = 'cx-errset-table';
+      const head = document.createElement('tr');
+      ['项目', '次数 / 详情'].forEach((x) => { const th = document.createElement('th'); th.textContent = x; head.appendChild(th); });
+      t.appendChild(head);
+      keys.forEach((k) => {
+        const tr = document.createElement('tr');
+        const td1 = document.createElement('td'); td1.textContent = k;
+        const td2 = document.createElement('td'); td2.textContent = typeof obj[k] === 'object' ? JSON.stringify(obj[k]) : String(obj[k]);
+        tr.append(td1, td2); t.appendChild(tr);
+      });
+      body.appendChild(t);
+    };
+    tbl('高频修正字段 (field_error_counts)', data.field_error_counts);
+    tbl('错误标签分布 (error_tag_counts)', data.error_tag_counts);
+    tbl('按论文统计 (by_paper)', data.by_paper);
+    tbl('按分层统计 (by_tier)', data.by_tier);
+    tbl('分子式差异归因 (by_formula_attr)', data.by_formula_attr);
+    tbl('未命中规则归因 (by_unlisted_rule)', data.by_unlisted_rule);
+    if (!(data.items || []).length) {
+      const p = document.createElement('p'); p.className = 'cx-reset-copy';
+      p.textContent = '暂无人工修正或标记错误。当你直接修改 SMILES / 产率 / 条件并保存，或点击「标记需修 / 排除」后，系统会自动计算机器与人工的字段差异并汇总到这里。';
+      body.appendChild(p);
+    } else {
+      const h = document.createElement('h3'); h.className = 'cx-errset-h3'; h.textContent = '错误条目明细 (' + data.items.length + ')';
+      body.appendChild(h);
+      const list = document.createElement('div'); list.className = 'cx-errset-items';
+      data.items.slice(0, 60).forEach((it) => {
+        const row = document.createElement('div'); row.className = 'cx-errset-item';
+        const top = document.createElement('strong'); top.textContent = it.record_key + ' · ' + (it.label || '') + ' [' + it.decision + ']';
+        const sub = document.createElement('div'); sub.textContent = '字段: ' + ((it.edited_fields || []).join(', ') || '—') + ' | 标签: ' + ((it.error_tags || []).join(', ') || '—') + (it.note ? ' | 备注: ' + it.note : '');
+        row.append(top, sub); list.appendChild(row);
+      });
+      body.appendChild(list);
+    }
+  } catch (err) {
+    body.textContent = '加载错误集合失败：' + (err.message || err);
+  }
+}
+
 // ------------------------------------------------------- boot
 async function boot() {
-  if (document.documentElement.classList.contains('cx-v23-active')) return;
   if (REVIEW_MODE) document.documentElement.classList.add('cx-review-mode');
   initTheme();
   initSplit();

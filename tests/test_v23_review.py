@@ -156,10 +156,11 @@ def test_http_endpoints_on_ephemeral_port(tmp_path: Path):
     t.start()
     try:
         base = f"http://127.0.0.1:{port}"
-        html = urllib.request.urlopen(f"{base}/?review=1&v23=1&mode=blind60", timeout=5).read().decode("utf-8")
-        assert "v23_panel.js" in html and "cx-v23-active" in html
+        html = urllib.request.urlopen(f"{base}/?review=0&v23=1", timeout=5).read().decode("utf-8")
+        assert "cxApp" in html and "v23MetaStrip" in html and "errorSetDialog" in html
+        assert "v23_panel.js" not in html
 
-        # /blind redirects cleanly to unified workbench.html when v23_dir is mounted
+        # /blind redirects cleanly to pure Figure-3 workbench.html when v23_dir is mounted
         class _NoRedir(urllib.request.HTTPRedirectHandler):
             def redirect_request(self, req, fp, code, msg, headers, newurl):
                 return None
@@ -168,12 +169,42 @@ def test_http_endpoints_on_ephemeral_port(tmp_path: Path):
         with pytest.raises(urllib.error.HTTPError) as redir_exc:
             opener.open(f"{base}/blind", timeout=5)
         assert redir_exc.value.code == 302
-        assert redir_exc.value.headers["Location"] == "/?review=1&v23=1&mode=blind60"
+        assert redir_exc.value.headers["Location"] == "/?review=0&v23=1&mode=blind60"
 
-        js = urllib.request.urlopen(f"{base}/static/js/v23_panel.js", timeout=5).read().decode("utf-8")
-        assert "/api/v23/save" in js
-        css = urllib.request.urlopen(f"{base}/static/v23_overlay.css", timeout=5).read().decode("utf-8")
-        assert "#cxV23Root" in css
+        # Original Figure-3 API routes served from isolated v2.3 adapter
+        wb_data = json.loads(urllib.request.urlopen(f"{base}/api/workbench?subset=all", timeout=5).read())
+        assert wb_data["mode"] == "v23" and wb_data["total"] == 3
+        wb_blind = json.loads(urllib.request.urlopen(f"{base}/api/workbench?subset=blind60", timeout=5).read())
+        assert wb_blind["total"] == 2
+
+        detail = json.loads(urllib.request.urlopen(f"{base}/api/reaction?rxn=P1%3AS1-1", timeout=5).read())
+        assert detail["reaction_id"] == "P1:S1-1"
+        assert detail["v23_meta"]["record_tier"] == "primary_scope"
+        assert detail["structure_image"].startswith("data:image/svg+xml;base64,")
+
+        # Inline edit via /api/apply-review-patch logs exact field diff to error set
+        patch_req = urllib.request.Request(
+            f"{base}/api/apply-review-patch",
+            data=json.dumps({
+                "reaction_id": "P1:T1-1",
+                "expected_revision": 0,
+                "decision": "confirm",
+                "changes": {"yield_raw": "88%", "solvent": "THF"},
+                "reviewer": "test-human",
+            }).encode("utf-8"),
+            headers={"Content-Type": "application/json", "Origin": base},
+            method="POST",
+        )
+        patched = json.loads(urllib.request.urlopen(patch_req, timeout=5).read())
+        assert patched["ok"] is True
+        assert "yield_raw" in patched["edited_fields"]
+        assert "solvent" in patched["edited_fields"]
+
+        err_set = json.loads(urllib.request.urlopen(f"{base}/api/v23/error-set", timeout=5).read())
+        assert err_set["summary"]["edited_and_confirmed"] == 1
+        assert err_set["field_error_counts"]["solvent"] == 1
+        assert len(err_set["items"]) == 1
+        assert err_set["items"][0]["diffs"]["solvent"]["human"] == "THF"
 
         data = json.loads(urllib.request.urlopen(f"{base}/api/v23/data?mode=all373&status=UNRESOLVED", timeout=5).read())
         assert len(data["cards"]) == 1

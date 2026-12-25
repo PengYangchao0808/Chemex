@@ -12,6 +12,7 @@ from chemex.workbench import p6c_review_adapter as adapter
 from chemex.workbench import review
 from chemex.workbench import store
 from chemex.workbench import blind_review as blind
+from chemex.workbench import v23_adapter
 from chemex.workbench import v23_review as v23
 from chemex.workbench import workbench_api as wb
 PACKAGE_DIR = Path(__file__).resolve().parent; STATIC_DIR = PACKAGE_DIR / "static"
@@ -164,7 +165,9 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
             doc_id = unquote(raw_doc_id)
             if not doc_id or doc_id in {".", ".."} or any(ch in doc_id for ch in ("/", "\\", "\x00")):
                 self._send(404, b"document not found", "text/plain", head=head); return
-            if active:
+            if v23_root is not None:
+                pdf_path = v23_adapter.resolve_v23_document(doc_id)
+            elif active:
                 from contextlib import closing
                 doc = None
                 for db in adapter.databases(root):
@@ -172,11 +175,12 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
                         m = adapter.metadata(conn, db.parent.name)
                     doc = next(({"source_path":d["pdf_path"]} for d in m["documents"] if d["doc_id"]==doc_id),None)
                     if doc: break
+                pdf_path = wb.resolve_inside(data_dir.parent.parent if data_dir.parts[-2:] == ("data", "reactions") else data_dir.parent, doc["source_path"], suffix=".pdf") if doc is not None else None
             else:
                 conn = store.connect(data_dir)
                 try: doc = conn.execute("SELECT source_path FROM documents WHERE doc_id=?", (doc_id,)).fetchone()
                 finally: conn.close()
-            pdf_path = wb.resolve_inside(data_dir.parent.parent if data_dir.parts[-2:] == ("data", "reactions") else data_dir.parent, doc["source_path"], suffix=".pdf") if doc is not None else None
+                pdf_path = wb.resolve_inside(data_dir.parent.parent if data_dir.parts[-2:] == ("data", "reactions") else data_dir.parent, doc["source_path"], suffix=".pdf") if doc is not None else None
             if pdf_path is None or not pdf_path.is_file(): self._send(404, b"document not found", "text/plain", head=head); return
             try: size = pdf_path.stat().st_size
             except OSError: self._send(404, b"document not found", "text/plain", head=head); return
@@ -226,7 +230,7 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
                 if path in ("/blind","/blind/"):
                     if v23_root is not None:
                         self.send_response(302)
-                        self.send_header("Location", "/?review=1&v23=1&mode=blind60")
+                        self.send_header("Location", "/?review=0&v23=1&mode=blind60")
                         self.send_header("Cache-Control", "no-store")
                         self.end_headers()
                         return
@@ -251,6 +255,9 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
                     if path == "/api/v23/stats":
                         with v23_lock:
                             self._json(200, v23.compute_v23_stats(v23_root)); return
+                    if path == "/api/v23/error-set":
+                        with v23_lock:
+                            self._json(200, v23_adapter.build_v23_error_set(v23_root)); return
                     if path == "/api/v23/image":
                         img = v23.resolve_v23_image(v23_root, q.get("key", ""), q.get("kind", "compare"))
                         if img is None:
@@ -283,6 +290,20 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
                         asset=adapter.image_paths(root,db,u)[0].get(q.get("kind"))
                         if not asset: self._send(404,b"missing");return
                         self._send(200,asset.read_bytes(),"image/png");return
+                if v23_root is not None and path in {"/api/reaction", "/api/workbench"}:
+                    query = parse_qs(parsed.query)
+                    if path == "/api/workbench":
+                        with v23_lock:
+                            self._json(200, v23_adapter.build_v23_workbench(
+                                v23_root,
+                                paper=(query.get("paper") or [""])[0],
+                                status=(query.get("status") or ["all"])[0],
+                                subset=(query.get("subset") or ["all"])[0],
+                            )); return
+                    with v23_lock:
+                        result = v23_adapter.build_v23_reaction_detail(v23_root, (query.get("rxn") or [""])[0])
+                    if result is None: self._json(404, {"error": "reaction not found"}); return
+                    self._json(200, result); return
                 if active and path.endswith("/candidates"):
                     self._json(200,{"candidates":[]});return
                 if active:
@@ -333,7 +354,7 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
                     self._json(200, result);return
                 if path=="/api/p6c/verdict":
                     self._json(200,adapter.verdict(root,self._read_json(2_000_000),getpass.getuser()));return
-                if active and path in {"/api/apply-review-patch","/api/reaction-structure","/api/ocsr"}:
+                if v23_root is None and active and path in {"/api/apply-review-patch","/api/reaction-structure","/api/ocsr"}:
                     self._json(403,{"error":"Use P6-C verdict"});return
                 if path in {"/api/chemdraw/paste", "/api/ocsr", "/api/ocsr/image", "/api/apply-review-patch",
                             "/api/structure/preview", "/api/reaction-structure", "/api/smiles/validate", "/api/review/recheck"}:
@@ -381,6 +402,12 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
                                          "note": "MolParser 进程内单分子 OCSR；Markush/E-SMILES 会原样返回，需人工确认后才能采用。"}}); return
                     if path == "/api/structure/preview":
                         rid = str(body.get("reaction_id") or "")
+                        if v23_root is not None:
+                            d = v23_adapter.build_v23_reaction_detail(v23_root, rid)
+                            if d is None: self._json(404, {"error": "reaction not found"}); return
+                            merged, st, changed = review._apply_changes(d["payload"], {"reaction_smiles": body.get("reaction_smiles")})
+                            svg_url = v23_adapter._render_svg_b64(v23_root, st)
+                            self._json(200, {"ok": True, "structure": st, "structure_changed": changed, "flags": merged.get("flags", []), "preview": svg_url, "reaction_id": rid}); return
                         if active:
                             p = adapter.detail(root,rid)["payload"]
                             merged,st,changed=review._apply_changes(p,{"reaction_smiles":body["reaction_smiles"]})
@@ -394,6 +421,13 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
                     if path == "/api/reaction-structure":
                         rid = str(body.get("reaction_id") or "")
                         reviewer = str(body.get("reviewer") or getpass.getuser() or "local-human")
+                        if v23_root is not None:
+                            with v23_lock:
+                                result = v23_adapter.apply_v23_structure(v23_root, body)
+                                fresh = v23_adapter.build_v23_reaction_detail(v23_root, rid)
+                            result["reaction"] = fresh
+                            result["preview_failed"] = bool(fresh is not None and fresh.get("structure_status") in {"valid", "needs_review", "partial"} and not fresh.get("structure_image"))
+                            self._json(200, result); return
                         result = review.apply_structure_patch(data_dir, rid, int(body.get("expected_revision")),
                             body.get("reaction_smiles"), reviewer=reviewer, request_id=str(body.get("request_id") or uuid.uuid4().hex),
                             vault_dir=vault_dir)
@@ -406,6 +440,10 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
                     changes = body.get("changes") if isinstance(body.get("changes"), dict) else {}
                     reviewer = str(body.get("reviewer") or getpass.getuser() or "local-human")
                     if decision == "reject" and not str(changes.get("notes") or "").strip(): self._json(400, {"error": "rejection reason is required in changes.notes"}); return
+                    if v23_root is not None:
+                        with v23_lock:
+                            result = v23_adapter.apply_v23_patch(v23_root, body)
+                        self._json(200, result); return
                     result = review.apply_review_patch(data_dir, rid, int(body.get("expected_revision")), decision, changes=changes, reviewer=reviewer,
                         trusted=(decision == "confirm"), source="loopback-editor", request_id=str(body.get("request_id") or uuid.uuid4().hex), vault_dir=vault_dir)
                     self._json(200, result); return

@@ -12,9 +12,6 @@
         document.documentElement.classList.add('cx-embed-panel');
         document.documentElement.setAttribute('data-embed', 'panel');
       }
-      if (new URLSearchParams(location.search).get('v23') === '1') {
-        document.documentElement.classList.add('cx-v23-active');
-      }
     } catch (e) { /* keep standalone layout if URLSearchParams is unavailable */ }
   })();
 </script>
@@ -41,6 +38,7 @@
     </div>
     <div class="cx-global-right">
       <span id="listSummary" class="cx-list-summary" aria-live="polite">正在读取反应…</span>
+      <button type="button" id="errorSetBtn" class="cx-top-link cx-v23-errbtn" title="查看人工修正错误集合与准确率统计" hidden>错误集合</button>
       <button type="button" id="themeBtn" class="cx-icon-btn" aria-label="切换亮暗主题" title="切换亮 / 暗主题"><span id="themeIcon" aria-hidden="true">☾</span></button>
       <button type="button" id="helpBtn" class="cx-icon-btn cx-help-btn" aria-label="快捷键帮助" title="快捷键帮助 (?)">?</button>
     </div>
@@ -113,6 +111,7 @@
         <div class="cx-embed-nav" role="group" aria-label="当前文献反应翻页">
           <button type="button" id="embedPrev" class="cx-embed-nav-btn" data-testid="embed-prev" aria-label="上一条反应" title="上一条反应 (K)">‹</button>
           <span id="embedProgress" class="cx-embed-progress" data-testid="embed-progress" aria-live="polite">– / –</span>
+          <button type="button" id="embedErrorSetBtn" class="cx-v23-embed-errbtn" title="查看错误集合与准确率" hidden>统计</button>
           <button type="button" id="embedNext" class="cx-embed-nav-btn" data-testid="embed-next" aria-label="下一条反应" title="下一条反应 (J)">›</button>
         </div>
       </div>
@@ -165,6 +164,7 @@
           <div class="cx-scheme-meta">
             <span id="structureBadge" class="cx-structure-badge" hidden></span>
             <span id="schemePreviewFlag" class="cx-scheme-preview-flag" hidden>预览未保存</span>
+            <div id="v23MetaStrip" class="cx-v23-strip" hidden></div>
           </div>
           <div id="schemeCanvas" class="cx-scheme-canvas" tabindex="0" aria-label="反应结构图画布，滚轮缩放，点击放大">
             <div id="schemeStage" class="cx-scheme-stage"></div>
@@ -269,6 +269,7 @@
                 </div>
               </div>
               <div id="conditionPills" class="cx-cond-groups" aria-label="条件与试剂，按化学角色分行"></div>
+              <div id="condRawLine" class="cx-cond-raw-line" hidden></div>
             </section>
 
             <section id="unresolvedHelper" class="cx-unresolved-helper" aria-labelledby="unresolvedHelperTitle" hidden>
@@ -417,6 +418,14 @@
           <button type="button" class="cx-filter-chip" data-status="confirmed" aria-pressed="false">已确认 <span class="cx-count" data-count="confirmed">0</span></button>
         </div>
       </div>
+      <div id="v23SubsetRow" class="cx-v23-subset-row" hidden>
+        <span class="cx-queue-filter-label">切片</span>
+        <button type="button" class="cx-filter-chip is-active" data-v23-subset="all">全部 373</button>
+        <button type="button" class="cx-filter-chip" data-v23-subset="blind60">盲检 60</button>
+        <button type="button" class="cx-filter-chip" data-v23-subset="primary">主范围</button>
+        <button type="button" class="cx-filter-chip" data-v23-subset="unresolved">待修立体</button>
+        <button type="button" class="cx-filter-chip" data-v23-subset="error_set">错误集合</button>
+      </div>
       <button type="button" id="queueReset" class="cx-queue-reset">重置筛选</button>
     </div>
     <div class="cx-queue-subhead"><span id="queueMeta" aria-live="polite"></span><span class="cx-queue-legend">点击任意行打开审核</span></div>
@@ -459,8 +468,14 @@
   </div>
 </dialog>
 
+<dialog id="errorSetDialog" class="cx-modal cx-errset-dialog" aria-labelledby="errorSetDialogTitle">
+  <div class="cx-modal-inner">
+    <header class="cx-modal-head"><div><span class="cx-modal-kicker">ERROR SET · AGENT OPTIMIZATION</span><h2 id="errorSetDialogTitle">错误集合分析与准确率</h2></div><div class="cx-lightbox-head-actions"><button type="button" id="errorSetCopyBtn" class="cx-btn cx-btn-quiet cx-btn-small">复制 JSON</button><button type="button" id="errorSetDownloadBtn" class="cx-btn cx-btn-primary cx-btn-small">导出错误集合</button><button type="button" class="cx-modal-close" data-close-dialog="errorSetDialog" aria-label="关闭错误集合">×</button></div></header>
+    <div id="errorSetBody" class="cx-errset-body"><p class="cx-reset-copy">正在汇总人工修正与标记错误…</p></div>
+  </div>
+</dialog>
+
 <div id="toastRegion" class="cx-toast-region" aria-live="polite" aria-atomic="false"></div>
-<script src="/static/js/v23_panel.js"></script>
 <script type="module" src="/static/js/app.js"></script>
 </body>
 </html>

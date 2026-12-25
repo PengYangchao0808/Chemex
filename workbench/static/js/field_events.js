@@ -810,11 +810,55 @@ function computeAnchors(evidence) {
   return a;
 }
 
+function renderV23Strip() {
+  const strip = byId('v23MetaStrip');
+  const meta = state.detail && state.detail.v23_meta ? state.detail.v23_meta : null;
+  document.documentElement.classList.toggle('cx-v23-bento', !!meta);
+  const errBtn = byId('errorSetBtn'); if (errBtn) errBtn.hidden = !meta && !state.v23Active;
+  const embErr = byId('embedErrorSetBtn'); if (embErr) embErr.hidden = !meta && !state.v23Active;
+  const subRow = byId('v23SubsetRow'); if (subRow) subRow.hidden = !meta && !state.v23Active;
+  if (!strip) return;
+  if (!meta) { strip.replaceChildren(); strip.hidden = true; return; }
+  strip.replaceChildren();
+  const add = (text, cls = '', title = '') => {
+    const p = document.createElement('span');
+    p.className = 'cx-v23-pill' + (cls ? ' ' + cls : '');
+    p.textContent = text;
+    if (title) p.title = title;
+    strip.appendChild(p);
+  };
+  if (meta.record_tier) add(meta.record_tier, '', '记录分层');
+  add(meta.stereo_scope === 'absolute' ? '绝对构型' : '相对构型', meta.stereo_scope === 'absolute' ? 'is-warn' : '', '立体核验口径');
+  if (meta.hrms_status) {
+    const ppm = typeof meta.hrms_delta_ppm === 'number' ? ' ' + (meta.hrms_delta_ppm >= 0 ? '+' : '') + meta.hrms_delta_ppm.toFixed(2) + ' ppm' : '';
+    const iso = meta.hrms_isotope_peak ? ' [' + meta.hrms_isotope_peak + ']' : '';
+    const cls = meta.hrms_status === 'MATCH' ? 'is-ok' : (meta.hrms_status === 'MISMATCH' ? 'is-bad' : 'is-warn');
+    add('HRMS ' + meta.hrms_status + iso + ppm, cls, '质谱核验');
+  }
+  const vs = meta.visual_status || '';
+  if (vs && vs !== 'PASS') add('视觉 ' + vs, vs === 'UNRESOLVED' ? 'is-bad' : 'is-warn', meta.unresolved_reason || '');
+  if (meta.multi_product) {
+    const r = meta.isomer_split && meta.isomer_split.ratio_raw ? ' ' + meta.isomer_split.ratio_raw : '';
+    add('多产物' + r, 'is-warn', '包含多个产物/异构体');
+  }
+  if (Array.isArray(meta.conflicts) && meta.conflicts.length) add('冲突 ×' + meta.conflicts.length, 'is-bad', '主文与 SI 存在差异');
+  if (meta.formula_mismatch_attribution && meta.formula_mismatch_attribution.category) {
+    add(meta.formula_mismatch_attribution.category, 'is-warn', '分子式差异归因');
+  } else if (meta.unlisted_rule_attribution && meta.unlisted_rule_attribution.category) {
+    add(meta.unlisted_rule_attribution.category, '', '未命中规则归因');
+  }
+  if (Array.isArray(meta.edited_fields) && meta.edited_fields.length) {
+    add('已修: ' + meta.edited_fields.join(','), 'is-ok', '人工已修正并记入错误集合');
+  }
+  strip.hidden = !strip.children.length;
+}
+
 function renderCurrent() {
   renderHeader();
   renderScheme();
   renderFields();
   renderFlags();
+  renderV23Strip();
   refreshFormState();
   if (REVIEW_MODE) renderReviewPanels();
 }
