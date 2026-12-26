@@ -3,9 +3,7 @@
 from __future__ import annotations
 import re, json
 from collections import Counter, defaultdict
-from functools import lru_cache
-from rdkit import Chem
-from rdkit.Chem import rdMolDescriptors
+from chemex.engine.compound_core import describe, put, node_for
 from chemex.engine.step_tools import detect_collapsed_multistep
 from chemex.tools.util import sha256_json, read_json
 from chemex.tools.corpus_index import lookup
@@ -77,42 +75,6 @@ def key_for(pid, p, rid, side, i):
     ):
         base = "occ-" + sha256_json([rid, side, i, tag])[:16]
     return pid + ":" + base, pieces[1] if len(pieces) > 1 else None
-
-
-@lru_cache(maxsize=16000)
-def describe(sm):
-    mol = Chem.MolFromSmiles(sm)
-    sites = Chem.FindPotentialStereo(mol, cleanIt=True, flagPossible=True)
-    flags = [dict(type=str(x.type), index=x.centeredOn, state=str(x.specified)) for x in sites]
-    return dict(
-        smiles=sm,
-        constitution=plain(sm),
-        inchikey=Chem.MolToInchiKey(mol),
-        formula=rdMolDescriptors.CalcMolFormula(mol),
-        sites=flags,
-        unspecified=sum(v["state"] != "Specified" for v in flags),
-    )
-
-
-def put(node, sm, kind, source):
-    if not sm:
-        return None
-    v = sha256_json([node["cid"], sm])[:24]
-    desc = node["versions"].setdefault(v, dict(describe(sm), version=v, sources=[]))
-    require(desc["smiles"] == sm, "version collision")
-    val = [kind, source]
-    if val not in desc["sources"]:
-        desc["sources"].append(val)
-    return v
-
-
-def node_for(nodes, cid, lbl):
-    n = nodes.setdefault(
-        cid, dict(cid=cid, aliases=[], versions={}, names=[], images=[], issues=[])
-    )
-    if lbl and lbl not in n["aliases"]:
-        n["aliases"].append(lbl)
-    return n
 
 
 def integrate_readings(paper, rows, book):

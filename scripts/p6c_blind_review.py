@@ -146,13 +146,17 @@ def _origin_allowed(origin: str | None) -> bool:
         return False
     return parsed.scheme in {"http", "https"} and _hostname_is_loopback(parsed.hostname)
 
-def make_server(out_dir: str | Path, host: str = DEFAULT_HOST, port: int = DEFAULT_PORT, *, quiet: bool = True, v23_store: str | Path | None = None):
+def make_server(out_dir: str | Path, host: str = DEFAULT_HOST, port: int = DEFAULT_PORT, *, quiet: bool = True, v23_store: str | Path | None = None, snapshot=None, catalog=None, windows=None, host_root=None):
     """Create a loopback-only blind-review HTTP server (not yet serving)."""
     host_norm = validate_loopback_host(host)
     port_i = int(port)
     if port_i < 0 or port_i > 65535:
         raise ValueError("--port must be between 0 and 65535")
     from chemex.workbench.editor import make_server as workbench
+    if snapshot:
+        return workbench(ROOT / "data" / "reactions", port=port_i, blind_dir=out_dir,
+                         v23_dir=v23_store, snapshot=snapshot, catalog=catalog,
+                         windows=windows, host_root=host_root)[0]
     if v23_store is not None:
         v23_path = Path(v23_store).expanduser().resolve()
         return workbench(ROOT / "data" / "reactions", port=port_i, v23_dir=v23_path)[0]
@@ -162,13 +166,15 @@ def make_server(out_dir: str | Path, host: str = DEFAULT_HOST, port: int = DEFAU
     return workbench(ROOT / "data" / "reactions", port=port_i, blind_dir=out)[0]
 
 
-def run_server(out_dir: str | Path, host: str = DEFAULT_HOST, port: int = DEFAULT_PORT, *, quiet: bool = False, v23_store: str | Path | None = None) -> int:
-    server = make_server(out_dir, host, port, quiet=quiet, v23_store=v23_store)
+def run_server(out_dir: str | Path, host: str = DEFAULT_HOST, port: int = DEFAULT_PORT, *, quiet: bool = False, v23_store: str | Path | None = None, **mount) -> int:
+    server = make_server(out_dir, host, port, quiet=quiet, v23_store=v23_store, **mount)
     addr = server.server_address
     bind_host = str(addr[0])
     bind_port = int(addr[1])
     url_host = f"[{bind_host}]" if ":" in bind_host else bind_host
-    if v23_store is not None:
+    if mount.get("snapshot"):
+        print(f"ChemEx snapshot workbench: http://{url_host}:{bind_port}/snapshot", flush=True)
+    elif v23_store is not None:
         url = f"http://{url_host}:{bind_port}/?review=0&v23=1"
         print(f"ChemEx v2.3 unified review workbench: {url}")
         print(f"v2.3 store: {Path(v23_store).expanduser().resolve()}")
@@ -234,6 +240,10 @@ def build_parser() -> argparse.ArgumentParser:
                         help="P6-C state root or paper state dir (repeatable; default: data/reactions/p6c_state/skills)")
     parser.add_argument("--out", default=None, help="blind review output directory (default: data/reactions/p6c_state/blind_review_all10)")
     parser.add_argument("--v23-store", default=None, help="mount an isolated v2.3 review store (e.g. .cache/chemex/v23_review); writes only v23_human_verdicts.json")
+    parser.add_argument("--snapshot", help="mount a verified snapshot folder or directory containing current.json")
+    parser.add_argument("--catalog", help="registered local PDF catalog for snapshot evidence")
+    parser.add_argument("--windows", help="navigation windows bound to this snapshot ID")
+    parser.add_argument("--host-root", help="isolated host paper ledgers under .cache/chemex")
     parser.add_argument("--host", default=DEFAULT_HOST, help="loopback bind host only: 127.0.0.1 (default), localhost or ::1")
     parser.add_argument("--port", type=int, default=DEFAULT_PORT, help="loopback port (default 8765; 0 picks a free port)")
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED, help=f"random seed for sampling (default {DEFAULT_SEED})")
@@ -273,6 +283,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(f"        验收命令: {summary['acceptance_command']}")
         if args.serve:
             assert host is not None
+            if args.snapshot:
+                return run_server(out_dir, host, args.port, v23_store=args.v23_store,
+                                  snapshot=args.snapshot, catalog=args.catalog,
+                                  windows=args.windows, host_root=args.host_root)
             if args.v23_store:
                 run_server(out_dir, host, args.port, v23_store=args.v23_store)
                 return 0

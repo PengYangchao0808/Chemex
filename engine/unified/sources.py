@@ -8,6 +8,7 @@ from pathlib import Path, PureWindowsPath
 import re, sqlite3, json
 from rdkit import Chem
 from chemex import paths
+from chemex.engine.compound_core import plain
 from chemex.tools.util import read_json, sha256_file, sha256_json
 from chemex.engine.cyclo_sources import plan_paper
 from chemex.state.db import _norm_quote
@@ -29,15 +30,6 @@ def structure(sm):
         return None
     for a in mol.GetAtoms():
         a.SetAtomMapNum(0)
-    return Chem.MolToSmiles(mol)
-
-
-@lru_cache(maxsize=30000)
-def plain(sm):
-    if not sm:
-        return None
-    mol = Chem.MolFromSmiles(sm)
-    Chem.RemoveStereochemistry(mol)
     return Chem.MolToSmiles(mol)
 
 

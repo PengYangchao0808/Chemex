@@ -1,6 +1,6 @@
 import json
 import pytest
-from chemex.tools import corpus_index as idx, corpus_llm as ll
+from chemex.tools import corpus_index as idx, corpus_evidence as ll
 from chemex.tools.util import sha256_file
 
 
@@ -59,30 +59,6 @@ def test_not_a_yield(value):
     )
 
 
-def test_llm_cache_content_and_hash(tmp_path):
-    paper = dict(title="Published", paper_id="W123")
-    packet = example()
-
-    def fake(payload):
-        return dict(
-            model=payload["model"],
-            choices=[dict(finish_reason="stop", message=dict(content='{"rows":[]}'))],
-        )
-
-    assert not ll.infer(tmp_path, paper, packet, online=True, send=fake)[1]
-    assert ll.infer(tmp_path, paper, packet)[1]
-    for f in (tmp_path / "llm").glob("*.json"):
-        d = json.loads(f.read_text())
-        d["rows"] = [[23]]
-        f.write_text(json.dumps(d))
-    with pytest.raises(LookupError):
-        ll.infer(tmp_path, paper, packet)
-    ll.infer(tmp_path, paper, packet, online=True, send=fake)
-    packet[0]["digest"] = "changed"
-    with pytest.raises(LookupError):
-        ll.infer(tmp_path, paper, packet)
-
-
 def test_cache_rejects_changed_input_and_separates_si(tmp_path):
     f = idx._pdf()
     path = tmp_path / "test.pdf"
@@ -97,31 +73,6 @@ def test_cache_rejects_changed_input_and_separates_si(tmp_path):
     path.write_bytes(b"changed")
     with pytest.raises(ValueError, match="DOCUMENT_CHANGED"):
         idx._page_cache(args)
-
-
-def test_audit_duplicate_decisions_require_review(tmp_path):
-    paper = dict(paper_id="W2", docs=[dict(sha256="12")], family="nitrone")
-    row = ll.validate([0, "1a", "3b", "81%", "", "", "formed", "nitrone"], example())
-
-    def fake(payload):
-        return dict(
-            usage=dict(total_tokens=100),
-            choices=[
-                dict(
-                    finish_reason="stop",
-                    message=dict(
-                        content='{"audit":[[0,"keep",true,true,true],[0,"reject",false,false,false]]}'
-                    ),
-                )
-            ],
-        )
-
-    result, _, hit = ll.audit(tmp_path, paper, [row], online=True, send=fake)
-    assert result[0] == ["review", False, False, False] and not hit
-    assert ll.audit(tmp_path, paper, [row])[2]
-    paper["docs"][0]["sha256"] = "changed"
-    with pytest.raises(LookupError):
-        ll.audit(tmp_path, paper, [row])
 
 
 def test_characterization_boundaries_and_missing_adduct(tmp_path):
@@ -148,51 +99,18 @@ def test_characterization_boundaries_and_missing_adduct(tmp_path):
         ci.parse_names(tmp_path, ["A\nB"], jar)
 
 
-def test_truncated_packet_replays_all_parts_offline(tmp_path, monkeypatch):
-    from chemex.engine import cyclo_batch as b
-
-    paper = dict(paper_id="W123", title="source", family="nitrone", docs=[])
-    entries = example() * 7
-    monkeypatch.setattr(b, "evidence", lambda *args: entries)
-
-    def fake(root, paper, part, online):
-        if len(part) > 6:
-            raise LookupError
-        return dict(
-            rows=[[0, "1a", "3b", "81%", "", "", "formed", "nitrone"]],
-            model="mock",
-            usage=dict(total_tokens=10),
-            key=str(len(part)),
-        ), True
-
-    monkeypatch.setattr(ll, "infer", fake)
-    result = b.run_one(tmp_path, paper, 1, False)
-    assert result["cache_hit"] and result["usage"]["total_tokens"] == 20
-    assert result["rejected"] == dict(duplicate=1)
-
-
-def test_plan_rejects_self_reaction_stale_audit_and_stale_inputs(tmp_path, monkeypatch):
-    from chemex.engine import cyclo_batch as b
+def test_offline_plan_rejects_self_reaction_stale_audit_and_stale_inputs(tmp_path):
+    from chemex.engine import cyclo_sources as b
 
     paper = dict(paper_id="W123", title="source", family="nitrone", docs=[dict(doc_id="d", sha256="1")])
-    monkeypatch.setattr(b, "evidence", lambda *args: example())
-    monkeypatch.setattr(
-        ll,
-        "infer",
-        lambda *a, **kw: (
-            dict(
-                rows=[[0, "3b", "3b", "81%", "", "", "formed", "nitrone"]],
-                model="fake",
-                key="k",
-                usage={},
-            ),
-            True,
-        ),
-    )
-    monkeypatch.setattr(ll, "audit", lambda *a, **kw: ({0: ["keep", True, True, True]}, {}, True))
-    for pass_no in (1, 2):
-        b.run_one(tmp_path, paper, pass_no, False)
-    b.audit_paper(tmp_path, paper)
+    (tmp_path / "proposals").mkdir()
+    (tmp_path / "decisions").mkdir()
+    rows = [dict(id="bad",reactants=["3b"],products=["3b"])]
+    for i in [1, 2]:
+        packet = dict(paper="W123",pass_no=i,source_hash=b._source(paper),rows=rows)
+        (tmp_path / "proposals" / f"W123.{i}.json").write_text(json.dumps(packet))
+    audit = dict(paper="W123",decisions=[dict(id="bad")],checksums=[idx._digest(rows)]*2)
+    (tmp_path / "decisions/W123.json").write_text(json.dumps(audit))
     plan, held = b.plan_paper(tmp_path, paper)
     assert not plan["items"] and held[0][1] == "reactant_equals_product"
     p = tmp_path / "proposals" / "W123.1.json"
@@ -203,11 +121,11 @@ def test_plan_rejects_self_reaction_stale_audit_and_stale_inputs(tmp_path, monke
         b.plan_paper(tmp_path, paper)
     paper["docs"][0]["sha256"] = "2"
     with pytest.raises(ValueError, match="packet mismatch"):
-        b.audit_paper(tmp_path, paper)
+        b._pack(tmp_path, paper, 1)
 
 
 def test_source_corrections_bind_to_unchanged_plan():
-    from chemex.engine.cyclo_batch import _apply_corrections
+    from chemex.engine.cyclo_sources import _apply_corrections
 
     plan = dict(items=[dict(id="r1", label="a")], sha256=["abc"])
     patch = dict(before=idx._digest(plan), items={"r1": {"label": "b"}})

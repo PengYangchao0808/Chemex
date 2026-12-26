@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 from concurrent.futures import ProcessPoolExecutor
-from contextlib import closing
+from contextlib import closing, nullcontext
 from hashlib import sha256
 import json
 import multiprocessing
@@ -84,9 +84,9 @@ def build(root, documents, workers=6, tessdata=None):
     with (
         closing(sqlite3.connect(root / "pages.sqlite3")) as conn,
         conn,
-        ProcessPoolExecutor(
+        (ProcessPoolExecutor(
             max_workers=workers, mp_context=multiprocessing.get_context("spawn")
-        ) as pool,
+        ) if workers > 1 else nullcontext()) as pool,
     ):
         conn.execute(
             "CREATE VIRTUAL TABLE IF NOT EXISTS pages USING fts5(paper UNINDEXED,doc UNINDEXED,digest UNINDEXED,page UNINDEXED,mode UNINDEXED,box UNINDEXED,body)"
@@ -96,7 +96,8 @@ def build(root, documents, workers=6, tessdata=None):
             "CREATE TABLE IF NOT EXISTS locations(paper TEXT PRIMARY KEY,lo INTEGER,hi INTEGER)"
         )
         conn.execute("DELETE FROM locations")
-        for (paper, doc), (rows, hit) in zip(documents, pool.map(_page_cache, jobs), strict=True):
+        results = (pool.map if pool else map)(_page_cache, jobs)
+        for (paper, doc), (rows, hit) in zip(documents, results, strict=True):
             stats["hits"] += hit
             stats["pages"] += len(rows)
             stats["thin"] += sum(len(r[2]) < 120 for r in rows)

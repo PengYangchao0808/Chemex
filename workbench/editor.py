@@ -38,7 +38,8 @@ class ReviewHTTPServer(ThreadingHTTPServer):
     daemon_threads = True
     allow_reuse_address = False
 def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, port: int = 8765,
-                legacy_dir: str | Path | None = None, blind_dir=None, v23_dir: str | Path | None = None) -> tuple[ReviewHTTPServer, dict[str, Any]]:
+                legacy_dir: str | Path | None = None, blind_dir=None, v23_dir: str | Path | None = None,
+                snapshot=None, catalog=None, windows=None, host_root=None) -> tuple[ReviewHTTPServer, dict[str, Any]]:
     data_dir = Path(data_dir).resolve()
     ws_root = data_dir.parent.parent if data_dir.parts[-2:] == ("data", "reactions") else data_dir.parent
     vault_dir = Path(vault_dir).resolve() if vault_dir else ws_root / "vault"
@@ -49,6 +50,10 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
     blind_lock = Lock()
     v23_root = v23.guard_v23_dir(v23_dir) if v23_dir else None
     v23_lock = Lock()
+    corpus = None
+    if snapshot:
+        from .snapshot import Snapshot
+        corpus = Snapshot(snapshot, ws_root, catalog=catalog, windows=windows, host_root=host_root)
     class Handler(BaseHTTPRequestHandler):
         server_version = "ChemExReview/2.0"
         def log_message(self, fmt: str, *args: Any) -> None: return
@@ -167,7 +172,9 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
             doc_id = unquote(raw_doc_id)
             if not doc_id or doc_id in {".", ".."} or any(ch in doc_id for ch in ("/", "\\", "\x00")):
                 self._send(404, b"document not found", "text/plain", head=head); return
-            if v23_root is not None:
+            if corpus and doc_id in corpus.documents:
+                pdf_path = corpus.document(doc_id)
+            elif v23_root is not None:
                 pdf_path = v23_adapter.resolve_v23_document(doc_id)
             elif active:
                 from contextlib import closing
@@ -228,7 +235,26 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
                 if not self._loopback_client() or not self._host_ok(): self._send(403, b"loopback host required", "text/plain"); return
                 parsed = urlsplit(self.path); path = parsed.path
                 if path in {"/health","/api/health"}: self._json(200, {"ok": True, "service": "chemex-editor", "version": "P6-C", "auth": "loopback-only",
+                    "snapshot": corpus.id if corpus else None, "v23": v23_root is not None,
                     "features": ["structure-preview", "structure-save", "generic-ocsr", "document-range", "workbench-v2", "evidence-crop", "smiles-validate", "structure-candidates", "p6c-review"]}); return
+                if path == "/snapshot" or path.startswith("/api/snapshot/"):
+                    if not corpus:
+                        self._json(404, {"error":"Snapshot not mounted"}); return
+                    q = {k:v[0] for k,v in parse_qs(parsed.query).items()}
+                    try:
+                        if path == "/snapshot":
+                            self._static_workbench("snapshot.html")
+                        elif path == "/api/snapshot/queue":
+                            self._json(200, corpus.queue(q))
+                        elif path == "/api/snapshot/detail":
+                            self._json(200, corpus.detail(q["id"]))
+                        elif path == "/api/snapshot/crop":
+                            self._send(200, corpus.crop(q["id"],int(q["index"]),q.get("full")=="1"), "image/png")
+                        else:
+                            self._json(404, {"error":"Unknown snapshot action"})
+                    except (ValueError, KeyError, TypeError) as exc:
+                        self._json(400, {"error":str(exc)})
+                    return
                 if path in ("/blind","/blind/"):
                     if v23_root is not None:
                         self.send_response(302)
@@ -372,6 +398,10 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
                 if not self._loopback_client() or not self._host_ok(): self._json(403, {"error": "loopback host required"}); return
                 if not self._origin_ok(): self._json(403, {"error": "same-origin required"}); return
                 path = self.path.split("?", 1)[0]
+                if path == "/api/snapshot/verdict":
+                    if not corpus:
+                        self._json(404, {"error":"Snapshot not mounted"}); return
+                    self._json(200, corpus.verdict(self._read_json(500_000))); return
                 if path=="/api/save":
                     body = self._read_json(2_000_000)
                     with blind_lock:

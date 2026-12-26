@@ -58,7 +58,7 @@ def stable_inputs(src, dest, review, papers):
     return {f.relative_to(paths.ROOT).as_posix(): sha256_file(f) for f in files if f.is_file()}
 
 
-def prepare(src, dest, papers, workers, tessdata, online, device):
+def prepare(src, dest, papers, workers, tessdata, device):
     if not (dest / "optical.json").exists():
         from .visual import scan
 
@@ -69,9 +69,7 @@ def prepare(src, dest, papers, workers, tessdata, online, device):
         require(tessdata, "missing label OCR assets; supply --tessdata")
         ocr(papers, dest, tessdata, workers)
     if not (dest / "context.json").exists():
-        from .retrieve import collect
-
-        collect(src, dest, min(5, workers), online)
+        raise ValueError("historical importer requires a frozen context.json")
     context = read_json(dest / "context.json")
     require(
         context["scope"] == sha256_json(papers)
@@ -81,12 +79,13 @@ def prepare(src, dest, papers, workers, tessdata, online, device):
     return context
 
 
-def run(src, dest, *, workers=8, tessdata=None, online=False, device="cuda", review=None, jar=None):
+def run(src, dest, *, workers=8, tessdata=None, device="cuda", review=None, jar=None):
     src, dest = Path(src).resolve(), Path(dest).resolve()
     base = paths.ROOT / ".cache/chemex"
     require(
         dest.parent == base.resolve()
         and src.parent == dest.parent
+        and dest.name not in {"v23_review", "unified-104"}
         and src != dest
         and not (dest / "plans.json").exists(),
         "choose an isolated output run",
@@ -105,7 +104,7 @@ def run(src, dest, *, workers=8, tessdata=None, online=False, device="cuda", rev
         papers = _scope(src)
         require(papers, "empty scope")
         had_context = (dest / "context.json").exists()
-        ctx = prepare(src, dest, papers, workers, tessdata, online, device)
+        ctx = prepare(src, dest, papers, workers, tessdata, device)
         before = stable_inputs(src, dest, review, papers)
         plans = read_json(src / "plans.json")
         held = read_json(src / "held.json")

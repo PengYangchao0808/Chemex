@@ -37,9 +37,15 @@ def build_parser() -> argparse.ArgumentParser:
         command.add_argument("--limit", type=int, default=20)
         command.add_argument("--since", type=int, default=-1)
         command.add_argument("--focus", help="experiment, group or node ID")
+    tl = sub.add_parser("tool", help="run offline parallel deterministic tools for the host agent")
+    tl.add_argument("tool_args", nargs=argparse.REMAINDER)
     return p
 def main(argv: list[str] | None = None) -> int:
-    args = build_parser().parse_args(argv)
+    raw = list(sys.argv[1:] if argv is None else argv)
+    if raw and raw[0] == "tool":
+        from .engine.host_cli import main as tool_main
+        return tool_main(raw[1:])
+    args = build_parser().parse_args(raw)
     if args.command.startswith("skill-"):
         from . import skill_state
         try:

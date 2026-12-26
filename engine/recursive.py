@@ -10,7 +10,11 @@ from contextlib import closing, ExitStack
 from pathlib import Path
 from time import perf_counter
 
+from copy import deepcopy
 from chemex.engine import mcs_batch
+from chemex.engine.compound_core import (
+    add_version, participant, STEREO_SCOPES, REQUIRED_FIELDS, COMPOUND_REQUIRED,
+)
 
 from chemex import paths
 from chemex.engine.graph_model import graph_summary
@@ -27,6 +31,8 @@ from chemex.tools.util import sha256_file
 
 MODE = "recursive"
 FIELDS = {
+    "compounds", "reactant_cids", "product_cids", "salt_form", "product_group",
+    "ratio", "evidence_ids", "pass2_round",
     "id",
     "label",
     "outcome",
@@ -224,7 +230,7 @@ def _unit(row, docs, opened, stack):
     )
     require(type(row.get("step", 1)) is int and row.get("step", 1) > 0, "BAD_STEP")
     stereo_scope = row.get("stereo_scope")
-    require(stereo_scope in ("absolute", "relative", "racemic", None), "INVALID_STEREO_SCOPE")
+    require(stereo_scope in STEREO_SCOPES, "INVALID_STEREO_SCOPE")
     substeps = row.get("substeps")
     if substeps is not None:
         require(isinstance(substeps, list), "BAD_SUBSTEPS")
@@ -367,7 +373,13 @@ def _finish_unit(unit, check, patterns):
     unit["stereo_completeness"] = (
         stereo_completeness_check(b[0], stereo_scope=stereo_scope) if len(b) == 1 else None
     )
-    unit["requires_stereo_pass2"] = p2["requires_stereo_pass2"]
+    for code in ("RECONCILE_COMPOUND", "UNRESOLVED"):
+        if code in unit["gap_codes"] and code not in p2["pass2_triggers"]:
+            p2["pass2_triggers"].append(code)
+    exhausted = unit["record"].get("pass2_round", 0) >= 2
+    if exhausted and p2["pass2_triggers"] and "UNRESOLVED" not in unit["gap_codes"]:
+        unit["gap_codes"].append("UNRESOLVED")
+    unit["requires_stereo_pass2"] = bool(p2["pass2_triggers"]) and not exhausted
     unit["pass2_triggers"] = p2["pass2_triggers"]
     return unit
 
@@ -437,16 +449,77 @@ def _stamp(path):
     return stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns
 
 
+def _register(raw, nodes, docs, opened, stack):
+    allowed = set(COMPOUND_REQUIRED) | {"smiles", "salt_form", "stereo_scope", "evidence_ids"}
+    require(isinstance(raw, dict) and not raw.keys() - allowed
+            and all(raw.get(k) for k in COMPOUND_REQUIRED), "INVALID_COMPOUND")
+    require(isinstance(raw["cid"], str) and re.fullmatch(r"[\w.-]{1,120}", raw["cid"])
+            and isinstance(raw["label"], str) and raw["label"].strip()
+            and isinstance(raw.get("salt_form", ""), str), "INVALID_COMPOUND")
+    require(raw.get("stereo_scope") in STEREO_SCOPES, "INVALID_STEREO_SCOPE")
+    require(isinstance(raw["evidence"], list) and isinstance(raw.get("evidence_ids",[]), list),
+            "INVALID_REFERENCE")
+    proofs = [_evidence(ref, docs, opened, stack) for ref in raw["evidence"]]
+    info = _participants([dict(label=raw["label"], smiles=raw.get("smiles"))])[0]
+    return add_version(nodes, dict(raw, smiles=info.get("smiles"), evidence=proofs))
+
+
+def _assemble(row, prior, nodes, docs, opened, stack):
+    data = dict(row)
+    data.pop("compounds", None)
+    rnd = data.get("pass2_round", 0)
+    require(type(rnd) is int and (prior or {}).get("pass2_round",0) <= rnd <= 2, "PASS2_LIMIT")
+    using_ids = any(k in data for k in ("reactant_cids","product_cids"))
+    if using_ids:
+        require(all(k in data for k in REQUIRED_FIELDS) and not {"reactants","products"} & data.keys(),
+                "REFERENCE_ONLY")
+    projected = dict(data)
+    pins, conflicts = {}, []
+    for side in ("reactant", "product"):
+        key = side + "_cids"
+        if using_ids:
+            ids = data[key]
+            require(isinstance(ids, list) and all(isinstance(v,str) and v in nodes for v in ids),
+                    "UNKNOWN_CID")
+            projected[side+"s"] = [participant(nodes[cid]) for cid in ids]
+        else:
+            # Legacy projection. Preserve explicit graph node identity, including conflicts.
+            ids = []
+            for i, part in enumerate(_participants(data.get(side+"s", []))):
+                cid = part.get("node") or f'{data["id"]}.{side[0]}{i}'
+                add_version(nodes, dict(cid=cid, label=part["label"], smiles=part.get("smiles"),
+                                        evidence=data.get("evidence", [])))
+                ids.append(cid)
+        pins[key] = [nodes[cid]["preferred"] for cid in ids]
+        if any(nodes[cid]["issues"] for cid in ids):
+            conflicts.append("RECONCILE_COMPOUND")
+        if prior and key in prior and ids != prior[key]:
+            conflicts.append("RECONCILE_COMPOUND")
+    unit, check = _unit(projected, docs, opened, stack)
+    unit["record"] = data
+    unit["compound_versions"] = pins
+    products = unit["product_smiles_list"]
+    if len(products) != len(set(products)):
+        conflicts.extend(["RECONCILE_COMPOUND","MULTI_PRODUCT_UNSPLIT"])
+    unit["gap_codes"] = list(dict.fromkeys(unit["gap_codes"] + conflicts))
+    return unit, check
+
+
 def _prepare(c, meta, body, workspace):
     """Snapshot patch inputs in a read transaction, then release it for all costly work."""
     paper = meta["paper_id"]
     docs = {d["doc_id"]: d for d in meta["documents"]}
     require(isinstance(body, dict) and body.get("paper_id") == paper, "PAPER_MISMATCH")
     require(
-        set(body) <= {"paper_id", "items", "item", "revision"} and (("items" in body) != ("item" in body)),
+        set(body) <= {"paper_id", "items", "item", "revision", "compounds"}
+        and not ("items" in body and "item" in body),
         "INVALID_BATCH",
     )
-    items = body.get("items", [body.get("item")])
+    declarations = body.get("compounds", [])
+    require(isinstance(declarations, list), "INVALID_COMPOUND")
+    items = body.get("items", [body["item"]] if "item" in body else [])
+    if declarations and isinstance(items, list):
+        items = [[part for entry in items for part in (entry if isinstance(entry,list) else [entry])]]
     require(isinstance(items, list) and items and type(body.get("revision")) is int, "INVALID_BATCH")
     plans = []
     for entry in items:
@@ -454,9 +527,12 @@ def _prepare(c, meta, body, workspace):
         plan = dict(group=group, previous={}, rows=[], units=[], key=None)
         plans.append(plan)
         try:
-            require(group and all(isinstance(x, dict) for x in group), "INVALID_ITEM")
+            require((group or declarations) and all(isinstance(x, dict) for x in group), "INVALID_ITEM")
             _safe(group)
-            key = db._sha_text(db._jdumps([body["revision"], group]))
+            plan["compounds"] = declarations + [n for p in group for n in p.get("compounds", [])]
+            _safe(plan["compounds"])
+            plan["source"] = dict(compounds=declarations, items=group) if declarations else group
+            key = db._sha_text(db._jdumps([body["revision"], plan["source"]]))
             plan["key"] = key
             if _replay(c, key):
                 plan["replay"] = True
@@ -470,7 +546,11 @@ def _prepare(c, meta, body, workspace):
                 plan["previous"][uid] = data
                 if data is not None:
                     require(patch.get("group", data.get("group", uid)) == data.get("group", uid), "GROUP_CHANGED")
-                plan["rows"].append({**(data or {}), **patch})
+                prior = dict(data or {})
+                if "reactant_cids" in patch and "product_cids" in patch:
+                    prior.pop("reactants", None)
+                    prior.pop("products", None)
+                plan["rows"].append({**prior, **patch})
         except _ITEM_ERRORS as exc:
             plan["error"] = exc
     c.commit()
@@ -480,7 +560,15 @@ def _prepare(c, meta, body, workspace):
             if "error" in plan:
                 continue
             try:
-                plan["units"] = [_unit(row, docs, opened, stack) for row in plan["rows"]]
+                nodes = deepcopy(meta.get("compounds", {}))
+                for declaration in plan["compounds"]:
+                    _register(declaration, nodes, docs, opened, stack)
+                plan["units"] = [
+                    _assemble(row, plan["previous"][row["id"]], nodes, docs, opened, stack)
+                    for row in plan["rows"]
+                ]
+                plan["nodes"] = {k:v for k,v in nodes.items()
+                                 if v != meta.get("compounds", {}).get(k)}
                 requests.extend(step_request(check) for _, check in plan["units"] if check)
             except _ITEM_ERRORS as exc:
                 plan["error"] = exc
@@ -537,7 +625,15 @@ def _commit(c, meta, body, plans):
                     )
                 ]
                 db._save_graph(c, paper, _graph(members))
-            result = dict(ok=True, ids=ids, revision=current + 1)
+            merged = deepcopy(meta.get("compounds", {}))
+            for cid, node in plan["nodes"].items():
+                if cid in merged:
+                    for rec in node["versions"].values():
+                        add_version(merged, dict(rec, cid=cid))
+                else:
+                    merged[cid] = node
+            result = dict(ok=True, ids=ids, revision=current + 1,
+                          reconcile=[v["cid"] for v in merged.values() if v["issues"]])
             db._log_commit(
                 c,
                 paper,
@@ -546,9 +642,10 @@ def _commit(c, meta, body, plans):
                 accepted=True,
                 error_code=None,
                 payload_sha=key,
-                payload=group,
+                payload=plan["source"],
                 result=result,
             )
+            meta["compounds"] = merged
             results.append(result)
             touched.update(ids)
         except _ITEM_ERRORS as exc:
@@ -576,7 +673,7 @@ def run(
         not any(
             folder.resolve().is_relative_to((base / area).resolve())
             for base in (ws, paths.ROOT)
-            for area in ("data/reactions", "dsh-plugin-chemdata")
+            for area in ("data/reactions", "dsh-plugin-chemdata", ".cache/chemex/v23_review", ".cache/chemex/unified-104")
         )
         and not file.is_symlink()
         and not folder.is_symlink(),
@@ -675,6 +772,11 @@ def run(
                     for u in subset
                 ],
             )
+            registry = meta.get("compounds", {})
+            result["compound_count"] = len(registry)
+            result["reconcile"] = [k for k,v in registry.items() if v["issues"]]
+            if focus in registry:
+                result["compound"] = registry[focus]
             if command == "skill-audit-view":
                 cited = {(e["doc_id"], e["page"]) for u in rows for e in u["evidence"]}
                 result.update(

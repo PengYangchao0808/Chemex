@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import Any
 
 from chemex import paths
+from chemex.engine.compound_core import normalize_compound_label, extract_stereo_prefix
 from chemex.workbench import v23_review as v23
 from chemex.workbench.compound_identity import (
     _is_stereo_superset, _split_parent_and_counterions, analyze_smiles, collapsed_isomers,
@@ -40,17 +41,6 @@ _TIER_RANK = {
     "draft_full_stereo": 2,
     "draft_flat": 1,
 }
-
-# Match trailing salt / hydrate / solvate suffixes (NOT stereochemical prefixes).
-_SALT_SUFFIX_RE = re.compile(
-    r"(?:[\s·•.]*(?:HCl|HBr|HI|TFA|AcOH|HOAc|TfOH|MsOH|TsOH|H2O|MeOH|EtOH|2HCl|2TFA|1/2H2O|"
-    r"hydrochloride|hydrobromide|trifluoroacetate|acetate|tosylate|mesylate|hydrate))+\s*$",
-    re.I,
-)
-_STEREO_PREFIX_RE = re.compile(
-    r"^(?:(?:\(\+\)|\(\-\)|\(±\)|\(\+/-\)|ent|rac|cis|trans|exo|endo|syn|anti|alpha|beta|α|β)[\-\s]*)+",
-    re.I,
-)
 
 # In-process caches
 _REGISTRY_MEM: dict[str, tuple[tuple[Any, ...], dict[str, Any]]] = {}
@@ -88,50 +78,6 @@ def _load_global_catalog(base: Path) -> dict[str, Any]:
     data.setdefault("schema", "chemex.global-compounds.v1")
     data.setdefault("by_ik14", {})
     return data
-
-
-def normalize_compound_label(raw: Any) -> tuple[str, str]:
-    """Return ``(norm_base_label, salt_form)``.
-
-    Strips salt/hydrate suffixes (e.g. ``18b.HCl`` -> ``("18b", "HCl")``) while
-    STRICTLY preserving stereochemical prefixes (``cis-``, ``trans-``, ``exo-``,
-    ``endo-``, ``(+)-``, ``(-)-``, ``ent-``, ``rac-``).
-    """
-    text = str(raw or "").strip()
-    if not text:
-        return "", ""
-    if "→" in text:
-        text = text.split("→")[-1].strip()
-    elif "->" in text:
-        text = text.split("->")[-1].strip()
-    text = re.sub(r"\s*\([^)]*\)\s*$", "", text).strip()
-    if " / " in text:
-        return "", ""
-    salt_parts: list[str] = []
-    m_salt = _SALT_SUFFIX_RE.search(text)
-    if m_salt:
-        raw_salt = m_salt.group(0).strip(" ·•.")
-        if raw_salt:
-            salt_parts.append(raw_salt)
-        text = text[:m_salt.start()].strip(" ·•.")
-    text = text.replace("\u2013", "-").replace("\u2014", "-").replace("\u2212", "-")
-    text = re.sub(r"\s+", " ", text).strip()
-    if not text or text.lower() in {
-        "nr", "nd", "n.r.", "n.d.", "none", "product", "products", "aldehyde",
-        "ketone", "alkene", "alkyne", "nitrone", "rcho", "substrate",
-    }:
-        return "", ".".join(salt_parts)
-    if re.fullmatch(r"[TS]\d+-\d+[a-z]?", text, re.I) or re.fullmatch(r"route-\d+", text, re.I):
-        return "", ".".join(salt_parts)
-    return text.lower(), ".".join(salt_parts)
-
-
-def extract_stereo_prefix(norm_label: str) -> str:
-    """Extract normalized stereochemical prefix (e.g. ``cis``, ``trans``, ``exo``)."""
-    m = _STEREO_PREFIX_RE.match(str(norm_label or "").strip())
-    if not m:
-        return ""
-    return re.sub(r"[\-\s]+", "-", m.group(0).strip("- ").lower())
 
 
 def _reattach_counterions(parent_smiles: str, counterions: list[str]) -> str:

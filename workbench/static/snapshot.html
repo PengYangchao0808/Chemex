@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ChemEx · 逐篇审核</title>
+<link rel="stylesheet" href="/static/snapshot.css">
+<header><b>ChemEx　/　逐篇审核</b><span id="batch">正在核验快照…</span><a href="/blind">盲检</a><a href="/?review=1">P6-C</a></header>
+<div id="error" role="alert" hidden></div>
+<main>
+  <aside>
+    <h2>反应队列</h2>
+    <select id="paper" aria-label="选择文献"><option value="">全部论文</option></select>
+    <select id="origin" aria-label="选择来源"><option value="">全部来源</option><option value="draft">有宿主草稿</option><option value="pilot">原十篇</option><option value="p6c">P6-C</option><option value="table">图表候选</option><option value="source_reading">早期读图</option><option value="text">正文提及</option></select>
+    <select id="flag" aria-label="选择疑点"><option value="">全部疑点</option></select>
+    <input id="search" type="search" placeholder="实验号、文献名或 DOI">
+    <p id="count"></p>
+    <div id="queue"></div>
+    <button id="more" hidden>继续加载</button>
+  </aside>
+  <section>
+    <h2 id="title">原文与结构</h2>
+    <div id="refs"></div>
+    <div class="row"><button id="full">整页 / 裁片</button><button id="zoom">放大 / 适应</button><a id="pdf" rel="noopener" target="_blank">打开 PDF ↗</a></div>
+    <div id="preview"><img id="crop" alt="文献原图"></div>
+    <p id="quote"></p>
+    <div id="draw"><h2>Ketcher 结构对照</h2>
+      <iframe id="editor" title="Ketcher 结构对照" src="/ketcher_frame"></iframe>
+      <p id="message">点击右侧结构载入。画布修改仅用于比对。</p>
+    </div>
+  </section>
+  <section>
+    <h2 id="key">候选版本</h2>
+    <p id="gate"></p>
+    <div id="details"></div>
+    <h2>另存待核补丁</h2>
+    <p>核实原文后，选择证据或图窗。核对下载的 JSON，再通过 skill-commit 提交。此操作不会写入台账。</p>
+    <label>条件原文<textarea id="conditions"></textarea></label>
+    <label>收率原文<input id="yield"></label>
+    <label>核查笔记<textarea id="notes"></textarea></label>
+    <button id="save">下载当前证据与草稿 JSON</button>
+    <h2>人工裁决</h2>
+    <p>仅适用于已提交且已解锁的宿主草稿。上方待核补丁不随裁决写入。</p>
+    <fieldset id="review" disabled>
+      <label>审核人<input id="reviewer"></label>
+      <label>反应 SMILES<textarea id="smiles"></textarea></label>
+      <label>拒收原因<input id="reason"></label>
+      <button id="accept">确认当前结构</button> <button id="reject">拒收</button>
+    </fieldset>
+  </section>
+</main>
+<script type="module" src="/static/js/snapshot.js"></script>
+</html>

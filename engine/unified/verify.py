@@ -1,12 +1,10 @@
 """Deduplicate CPU work across papers, split mixtures by product and verify before publishing a snapshot."""
 
 from __future__ import annotations
-from collections import Counter
-import json
 from time import perf_counter
 from pathlib import Path
 from rdkit import rdBase
-from chemex.tools.util import sha256_json, sha256_file, read_json, write_json_atomic
+from chemex.tools.util import sha256_json, sha256_file, write_json_atomic
 from chemex.engine import mcs_batch, step_tools as st, reaction_center as rc
 from .graph import resolve, require
 from .visual import verified
@@ -48,53 +46,22 @@ def endpoint_jobs(graphs):
     return jobs
 
 
-def valence_witness(m):
-    from rdkit import Chem
-
-    if m["status"] != "exact":
-        return
-    a, b = [Chem.MolFromSmiles(v) for v in m["representative_smiles"].split(">>")]
-
-    def atoms(mol):
-        d = {x.GetAtomMapNum(): (x.GetAtomicNum(), x.GetIsotope()) for x in mol.GetAtoms()}
-        require(len(d) == mol.GetNumAtoms() and 0 not in d, "atom mapping not bijective")
-        return d
-
-    require(atoms(a) == atoms(b), "element mismatch")
-
-    def pairs(mol):
-        return {
-            tuple(sorted((x.GetBeginAtom().GetAtomMapNum(), x.GetEndAtom().GetAtomMapNum())))
-            for x in mol.GetBonds()
-        }
-
-    require(not pairs(a) - pairs(b) and len(pairs(b) - pairs(a)) == 2, "unexpected bond changes")
+valence_witness = st.valence_witness
 
 
-def run_jobs(jobs, dest, workers, cache=True):
+def run_jobs(jobs, dest, workers, cache=True, *, diff=False, isolate=False):
     start = perf_counter()
-    deps = [Path(x.__file__) for x in (st, rc, st.stereo_mapping, st.mcs_solver)] + [Path(__file__)]
-    version = sha256_json(["unified-checks-1", rdBase.rdkitVersion, [sha256_file(f) for f in deps]])
+    deps = [Path(x.__file__) for x in (st, rc, st.stereo_mapping, st.mcs_solver, st.p6_tools, mcs_batch)] + [Path(__file__)]
+    version = sha256_json(["unified-checks-2", diff, rdBase.rdkitVersion, [sha256_file(f) for f in deps]])
     path = dest / "verification" / f"{version}.json"
     saved = (verified(path, version) or {}) if cache else {}
     todo = {k: v for k, v in jobs.items() if k not in saved}
-    requests = {k: st.step_request(v) for k, v in todo.items()}
-    patterns, cost = mcs_batch.resolve(requests.values(), workers=workers, cache=cache)
-    done = {}
-    for k, request in requests.items():
-        v = todo[k]
-        step = st.step_verify(v, patterns=patterns)
-        m = rc.map_reaction(v["prev_smiles"], v["next_smiles"])
-        valence_witness(m)
-        result = dict(
-            step=step,
-            center=m,
-            solver=patterns[request].status if request is not None else "not_requested",
-        )
+    done, cost = st.verify_jobs(todo, workers=workers, workspace=dest, cache=cache,
+                                diff=diff, isolate=isolate)
+    for k, result in done.items():
         # A cancellation is a retryable pending check. Never cache as a successful calculation.
         if result["solver"] in {"completed", "not_requested"}:
             saved[k] = result
-        done[k] = result
     if cache and todo:
         write_json_atomic(path, dict(key=version, rows=saved, checksum=sha256_json([version, saved])))
     answers = {k: done.get(k) or saved[k] for k in jobs}

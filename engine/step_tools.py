@@ -610,10 +610,74 @@ def step_verify(item: Mapping[str, Any], *, infer_rule: bool = True, patterns=No
     else:
         layers["closure"] = {"passed": True, "status": "not_requested", "detail": "endpoint closure not requested on this step"}
     passed = all(isinstance(v, Mapping) and v.get("passed") is True for v in layers.values())
-    return {"ok": True, "schema": "chemex.p6c.step-verify.v1", "passed": passed, "layers": layers, "failures": sorted(set(failures)),
+    report = center.report() if item.get("multi_product") else reaction_center.map_reaction(prev_s, next_s)
+    valence_witness(report)
+    result = {"ok": True, "schema": "chemex.p6c.step-verify.v1", "passed": passed, "layers": layers, "failures": sorted(set(failures)),
             "stereo_flag": bool(unassigned or lock_warnings or sa["stereo_flag"] or sa["text_stereo_hint"]), "formula_delta": d.get("delta"),
-            "delta_formula": d.get("delta_formula"), "reaction_type_recognized": rule_key, "reaction_center":center.report(),
+            "delta_formula": d.get("delta_formula"), "reaction_type_recognized": rule_key, "reaction_center": report,
             "warnings": lock_warnings + list(layers["formula_rule"].get("warnings") or [])}
+    result.update(evaluate_pass2_triggers(
+        product_smiles_list=next_s.split(".") if multi_product else [next_s],
+        stereo_scope=item.get("stereo_scope"), step_verify_result=result,
+        gap_codes=item.get("gap_codes", ()), hrms_status=item.get("hrms_status"),
+        outcome=item.get("outcome"),
+    ))
+    return result
+
+
+def valence_witness(report):
+    """Recheck the representative embedding without treating it as unique stereo evidence."""
+    if report["status"] != "exact" or report.get("export_warning") == "INPUT_ALREADY_NUMBERED":
+        return
+    a, b = [Chem.MolFromSmiles(v) for v in report["representative_smiles"].split(">>")]
+
+    def atoms(mol):
+        d = {x.GetAtomMapNum(): (x.GetAtomicNum(), x.GetIsotope()) for x in mol.GetAtoms()}
+        if len(d) != mol.GetNumAtoms() or 0 in d:
+            raise ValueError("atom mapping not bijective")
+        return d
+
+    def pairs(mol):
+        return {
+            tuple(sorted((x.GetBeginAtom().GetAtomMapNum(), x.GetEndAtom().GetAtomMapNum())))
+            for x in mol.GetBonds()
+        }
+
+    if atoms(a) != atoms(b):
+        raise ValueError("element mismatch")
+    if pairs(a) - pairs(b) or len(pairs(b) - pairs(a)) != 2:
+        raise ValueError("unexpected bond changes")
+
+
+def verify_jobs(jobs, *, workers, workspace, cache=True, diff=False, isolate=False):
+    """One ordered endpoint -> one RDKit check. Resolve costly MCS requests only once."""
+    from . import mcs_batch
+
+    requests = {
+        k: diff_request(*_endpoints(v), v.get("mcs_timeout", 2)) if diff else step_request(v)
+        for k, v in jobs.items()
+    }
+    patterns, cost = mcs_batch.resolve(
+        requests.values(), workers=workers, workspace=workspace, cache=cache
+    )
+    done = {}
+    for k, request in requests.items():
+        item = jobs[k]
+        status = patterns[request].status if request is not None else "not_requested"
+        try:
+            if diff:
+                value = diff_endpoints(*_endpoints(item), timeout=item.get("mcs_timeout", 2),
+                                       patterns=patterns)
+                done[k] = dict(diff=value, solver=status)
+            else:
+                step = step_verify(item, patterns=patterns)
+                done[k] = dict(step=step, solver=status,
+                               center=step.get("reaction_center", {"status": "invalid"}))
+        except Exception as exc:
+            if not isolate:
+                raise
+            done[k] = {"solver": "error", "error": str(exc)}
+    return done, cost
 
 
 def stereo_completeness_check(smiles: Any, *, stereo_scope: str | None = None) -> dict[str, Any]:
@@ -680,15 +744,15 @@ def evaluate_pass2_triggers(
             triggers.append("UNASSIGNED_SUBSTRATE_STEREO")
         if "FORMULA_RULE_MISMATCH" in (step_verify_result.get("failures") or ()):
             triggers.append("FORMULA_RULE_MISMATCH")
-    if "MULTISTEP_COLLAPSED" in codes:
-        triggers.append("MULTISTEP_COLLAPSED")
-    if "FORMULA_RULE_MISMATCH" in codes:
-        triggers.append("FORMULA_RULE_MISMATCH")
+    triggers.extend(codes.intersection({
+        "MULTISTEP_COLLAPSED", "FORMULA_RULE_MISMATCH", "MULTI_PRODUCT_UNSPLIT",
+        "STEREO_FLIP", "UNSPECIFIED_STEREO", "HRMS_MISMATCH", "RECONCILE_COMPOUND",
+    }))
     if hrms_status == "MISMATCH":
         triggers.append("HRMS_MISMATCH")
     if len(product_smiles_list) > 1:
         uniq = {Chem.MolToInchiKey(Chem.MolFromSmiles(s)) if Chem.MolFromSmiles(s) else s for s in product_smiles_list}
-        if len(uniq) <= 1:
+        if len(uniq) != len(product_smiles_list):
             triggers.append("MULTI_PRODUCT_UNSPLIT")
     dedup = sorted(set(triggers))
     return {"requires_stereo_pass2": bool(dedup), "pass2_triggers": dedup}

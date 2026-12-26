@@ -1,0 +1,24 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5f4;color:#133c38;font:14px/1.55 system-ui,sans-serif;--line:#cfdbd7;--g:#076953}
+header,.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header{background:#0a3d38;color:white;padding:0 20px;height:52px}
+header b{font-size:17px}header span{flex:1;color:#c2dbd6}header a{color:white}
+main{display:grid;grid-template-columns:clamp(225px,19vw,330px) minmax(0,1.25fr) minmax(325px,1fr);gap:1px;height:calc(100vh - 52px);background:var(--line)}
+aside,section{background:white;padding:15px;overflow:auto;overflow-wrap:anywhere}aside{background:#f7f9f8}
+h2{font-size:16px;margin:5px 0 11px}h3{font-size:14px;margin:12px 0 5px}
+p{color:#4b6562;margin:6px 0 11px}
+a{color:var(--g)}input,select,button,textarea{font:inherit;color:inherit;max-width:100%;border:1px solid var(--line);border-radius:5px;background:white;padding:6px 8px;margin:3px 0}
+label,input,select,textarea{display:block;width:100%}textarea{resize:vertical;min-height:70px}
+button{cursor:pointer;overflow-wrap:anywhere}button:hover{background:#e1f2ea}
+button.on,#save,#accept{background:var(--g);color:white}button:disabled{opacity:.5;cursor:default}
+#queue button{width:100%;text-align:left;margin:2px 0}
+#gate,#error{border-left:3px solid #ae683b;background:#fff3dc;padding:9px;color:#693411}
+#error{position:absolute;right:10px;top:40px;max-width:600px;z-index:5;cursor:pointer}
+#refs button{font-size:13px;margin-right:4px}
+#preview{margin:10px 0;max-height:52vh;overflow:auto;background:#f8f9f9}
+#crop{display:block;width:100%}#crop[hidden]{display:none}#preview.zoom #crop{width:auto}
+iframe{width:100%;height:355px;border:1px solid var(--line)}
+#details button{display:block;width:100%;text-align:left;font:13px/1.5 Consolas,monospace}
+details{background:#f4f8f6;margin:5px 0 10px;padding:8px;border-radius:5px}summary{cursor:pointer}
+fieldset{border:1px solid var(--line)}
+@media(max-width:890px){main{display:block;height:auto}header{height:auto;padding:10px;gap:8px}aside{max-height:42vh}section{border-top:1px solid var(--line)}}
