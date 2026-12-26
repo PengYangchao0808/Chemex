@@ -290,6 +290,9 @@ function readFieldValue(key, form) {
       if (text === '') return { ok: true, value: null };
       const qual = text.toLowerCase().replace(/\s+/g, ' ');
       if (/^(?:r\.?\s*t\.?|room temperature|reflux)$/.test(qual)) return { ok: true, value: qual === 'reflux' ? 'reflux' : 'r.t.' };
+      if (/^[+-]?\d+(?:\.\d+)?\s*(?:°\s*c|℃)?\s*(?:→|->|–|—|-|~|to)\s*(?:r\.?\s*t\.?|room temperature|reflux|[+-]?\d+(?:\.\d+)?\s*(?:°\s*c|℃)?)$/i.test(text)) {
+        return { ok: true, value: text };
+      }
       const r = numeric(true, text.replace(/\s*(?:°\s*c|℃)$/i, '').trim());
       if (!r.ok) return r;
       if (r.value !== null && (r.value < -273.15 || r.value > 1000)) return { ok: false, error: '温度超出合理范围（-273.15–1000 °C）' };
@@ -882,7 +885,8 @@ function updateDirtyUI() {
 function refreshFormState() {
   if (!state.detail || !state.form) return;
   state.evalResult = evaluateForm();
-  state.dirty = !!(state.structure && state.structure.dirty) || Object.keys(state.evalResult.changes).length > 0 || Object.keys(state.evalResult.errors).length > 0;
+  const hasTouchedError = Object.keys(state.evalResult.errors).some((k) => state.touched && state.touched.has(k));
+  state.dirty = !!(state.structure && state.structure.dirty) || Object.keys(state.evalResult.changes).length > 0 || hasTouchedError;
   renderFieldMarks();
   renderNotesMeta();
   updateMeters();

@@ -697,10 +697,8 @@ async function importChemDrawClipboard() {
 
 // ------------------------------------------------------- leave dialog / keyboard
 function askLeaveIfDirty() {
-  if (!state.dirty) return Promise.resolve(true);
-  if (state.leavePromise) return state.leavePromise;
-  state.leavePromise = new Promise((resolve) => { state.leaveResolve = resolve; openDialog('leaveDialog'); });
-  return state.leavePromise;
+  // Non-blocking UX: never trap navigation behind a modal; header #dirtyIndicator marks unsaved edits.
+  return Promise.resolve(true);
 }
 
 function finishLeave(ok) {
@@ -937,7 +935,6 @@ function bindEvents() {
     dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
   }
   document.addEventListener('keydown', handleGlobalKeydown);
-  window.addEventListener('beforeunload', (e) => { if (state.dirty) { e.preventDefault(); e.returnValue = ''; } });
   window.addEventListener('popstate', () => { void onPopState(); });
   if (EMBED_PANEL) {
     byId('embedPrev').addEventListener('click', () => navigateReaction(-1));
