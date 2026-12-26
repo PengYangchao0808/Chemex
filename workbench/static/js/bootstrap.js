@@ -720,7 +720,7 @@ async function switchV23Subset(subset) {
   }
   try {
     const wb = await api(workbenchListPath(), { timeoutMs: 20000 });
-    state.paperFilter = ''; state.statusFilter = 'all';
+    state.paperFilter = ''; state.statusFilter = state.v23Active ? 'pending' : 'all';
     assignWorkbench(wb);
     if (state.v23Active && typeof fetchV23Groups === 'function') await fetchV23Groups();
     recomputeFiltered(); renderFilters(); renderQueueList();

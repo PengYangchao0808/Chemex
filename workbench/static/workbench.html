@@ -37,6 +37,10 @@
       <button type="button" id="globalNext" class="cx-pager-btn" aria-label="下一条反应" title="下一条 (J)">›</button>
     </div>
     <div class="cx-global-right">
+      <div id="v23QueueTabs" class="cx-v23-tabs" role="tablist" aria-label="待审与已通过队列切换" hidden>
+        <button type="button" class="cx-v23-tab is-active" data-queue-tab="pending" role="tab" aria-selected="true">待审 <span id="tabPendingCount">0</span></button>
+        <button type="button" class="cx-v23-tab" data-queue-tab="confirmed" role="tab" aria-selected="false">已通过 <span id="tabConfirmedCount">0</span></button>
+      </div>
       <span id="listSummary" class="cx-list-summary" aria-live="polite">正在读取反应…</span>
       <button type="button" id="errorSetBtn" class="cx-top-link cx-v23-errbtn" title="查看人工修正错误集合与准确率统计" hidden>错误集合</button>
       <button type="button" id="themeBtn" class="cx-icon-btn" aria-label="切换亮暗主题" title="切换亮 / 暗主题"><span id="themeIcon" aria-hidden="true">☾</span></button>
@@ -138,6 +142,8 @@
         </div>
       </header>
 
+      <div id="reviewProgressBar" class="cx-progress-bar" aria-hidden="true" hidden></div>
+
       <div id="reviewLoading" class="cx-review-state" hidden>
         <div class="cx-spinner" aria-hidden="true"></div>
         <strong id="reviewLoadingTitle">正在载入反应…</strong>
@@ -183,6 +189,7 @@
             <div class="cx-unresolved-copy"><strong>结构待补充</strong><span>尚未解析出可用的反应结构</span></div>
             <button type="button" id="btnUnresolvedPaste" class="cx-unresolved-action" title="打开 SMILES 粘贴或 Ketcher 绘制">绘制 / 粘贴</button>
           </div>
+          <div id="v23CompoundRefs" class="cx-compound-refs" aria-label="化合物引用与立体继承来源" hidden></div>
         </section>
 
         <section id="reviewCompare" class="cx-review-compare" aria-label="原图与 Ketcher 并排核验" hidden>

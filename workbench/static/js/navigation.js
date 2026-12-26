@@ -313,11 +313,19 @@ async function onRejectGo() {
 
 // ------------------------------------------------------- write path
 async function refreshAfterWrite(previousIndex) {
+  if (typeof invalidateDetailCache === 'function') invalidateDetailCache(state.currentId);
   let wb = null;
   try { wb = await api(workbenchListPath(), { timeoutMs: 20000 }); } catch (err) { console.warn('[chemex] list refresh failed', err); }
   if (wb) { assignWorkbench(wb); recomputeFiltered(); if (state.v23Active && typeof fetchV23Groups === 'function') await fetchV23Groups(); renderFilters(); }
   if (!state.filtered.some((r) => r.reaction_id === state.currentId)) {
-    if (!state.filtered.length) { state.statusFilter = 'all'; recomputeFiltered(); renderFilters(); }
+    if (!state.filtered.length) {
+      if (state.v23Active && state.statusFilter === 'pending') {
+        if (typeof showAllDoneState === 'function') showAllDoneState();
+        else showEmptyState({ title: '当前筛选已全部审核通过 ✓', detail: '已通过条目在顶栏「已通过」列表查看。', allowClear: false });
+        return;
+      }
+      state.statusFilter = 'all'; recomputeFiltered(); renderFilters();
+    }
     if (state.filtered.length) {
       const idx = Math.min(Math.max(previousIndex, 0), state.filtered.length - 1);
       const next = state.filtered[idx] || state.filtered[0];
@@ -359,6 +367,9 @@ async function submitReview(decision) {
       ? { label: '撤销', onClick: () => undoLastV23Verdict(confirmedId, result.previous_entry ?? null) }
       : null;
     showToast((labels[decision] || '已提交') + ' · ' + state.currentId + (isV23Confirm ? '' : (' · rev ' + (result.revision ?? '?'))), 'ok', isV23Confirm ? 4200 : 3300, undoAction);
+    if (result && Array.isArray(result.affected_compound_refs) && result.affected_compound_refs.length && typeof maybeOfferCompoundSync === 'function') {
+      maybeOfferCompoundSync(confirmedId, result.affected_compound_refs);
+    }
     await refreshAfterWrite(previousIndex);
     if (wasConfirm && state.currentId === confirmedId) {
       const idx = state.filtered.findIndex((r) => r.reaction_id === confirmedId);
@@ -948,6 +959,10 @@ function bindEvents() {
     const blob = new Blob([JSON.stringify(state.lastErrorSet, null, 2)], { type: 'application/json;charset=utf-8' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'v23_error_set.json'; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+  });
+  onEl('v23QueueTabs', 'click', (e) => {
+    const btn = e.target.closest('[data-queue-tab]'); if (!btn) return;
+    void changeStatusFilter(btn.dataset.queueTab);
   });
   onEl('v23SubsetRow', 'click', (e) => {
     const btn = e.target.closest('[data-v23-subset]'); if (!btn) return;

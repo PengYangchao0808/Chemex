@@ -1,5 +1,5 @@
-// Smart-card aggregation views (multi-step route timeline & condition-screening table)
-// and Queue modal aggregated/flat toggle for isolated v2.3 review mode.
+// Smart-card aggregation views (multi-step route timeline & condition-screening table),
+// split pending/confirmed Queue modal, differential updates, and compound reference chips.
 // Bundled into /static/js/app.js via assets.py; shares module scope cleanly.
 
 function v23GroupMap() {
@@ -21,9 +21,9 @@ function groupKindLabel(kind) {
 
 function isRowAnomalyOrLowYield(row) {
   if (!row) return false;
-  if (row.has_error || row.light === 'RED' || row.outcome === 'no_reaction' || row.outcome === 'trace' || row.outcome === 'decomposition') return true;
+  if (row.has_error || row.light === 'RED' || row.outcome === 'no_reaction' || row.outcome === 'trace' || row.outcome === 'decomposition' || !row.has_product) return true;
   const m = /(\d+(?:\.\d+)?)\s*%/.exec(String(row.yield_raw || ''));
-  return m ? Number(m[1]) < 40 : (String(row.yield_raw || '').trim() === '—' || String(row.yield_raw || '').trim() === 'NR');
+  return m ? Number(m[1]) < 40 : (String(row.yield_raw || '').trim() === '—' || String(row.yield_raw || '').trim() === 'NR' || String(row.yield_raw || '').trim() === 'nd');
 }
 
 function formatGroupScalar(val, unit) {
@@ -85,6 +85,7 @@ async function batchConfirmGroup(group, ids) {
   if (!state.v23Active || state.writing) return;
   const targets = Array.isArray(ids) ? ids.filter(Boolean) : [];
   if (!targets.length) { showToast('没有可确认的条目', 'info', 2200); return; }
+  const prevIndex = state.filtered.findIndex((r) => r.reaction_id === state.currentId);
   state.writing = true;
   updateActionButtons();
   try {
@@ -95,20 +96,76 @@ async function batchConfirmGroup(group, ids) {
     });
     state.writing = false;
     updateActionButtons();
+    const confirmedSet = new Set(res.confirmed_ids || []);
+    for (const rid of confirmedSet) {
+      if (typeof invalidateDetailCache === 'function') invalidateDetailCache(rid);
+    }
     const skipped = (res.skipped_ids || []).length;
-    const msg = '已批量确认 ' + (res.count || 0) + ' 条' + (skipped ? '（跳过 ' + skipped + ' 条需修/异常项）' : '');
-    showToast(msg, 'ok', 3400);
-    const wb = await api(workbenchListPath(), { timeoutMs: 20000 });
-    assignWorkbench(wb);
+    const msg = '已确认 ' + (res.count || 0) + ' 条'
+      + (state.statusFilter === 'pending' && res.count ? '并移入「已通过」' : '')
+      + (skipped ? '（跳过 ' + skipped + ' 条需修/异常项）' : '');
+    const undoAction = confirmedSet.size === 1
+      ? { label: '撤销', onClick: () => undoLastV23Verdict([...confirmedSet][0], null) }
+      : null;
+    showToast(msg, 'ok', 3600, undoAction);
+
+    // Optimistically update in-memory list & group state for instant visual feedback
+    for (const item of state.list) {
+      if (confirmedSet.has(item.reaction_id)) {
+        item.review_status = 'human_confirmed';
+        item.state_kind = 'human_confirmed';
+        item.state_label = '已人工确认';
+      }
+    }
+    if (group && Array.isArray(group.rows)) {
+      for (const r of group.rows) {
+        if (confirmedSet.has(r.reaction_id)) r.review_status = 'human_confirmed';
+      }
+      group.confirmed_count = group.rows.filter((r) => r.review_status === 'human_confirmed').length;
+      group.pending_count = group.rows.filter((r) => ['draft', 'needs_review', 'needs_fix'].includes(r.review_status)).length;
+      group.all_confirmed = group.confirmed_count === group.rows.length && group.rows.length > 0;
+    }
     recomputeFiltered();
-    await fetchV23Groups();
     renderFilters();
-    await refreshCurrentDetail();
-    renderV23GroupCard();
+    const currentStillInFilter = !!(state.currentId && state.filtered.some((r) => r.reaction_id === state.currentId));
+
+    // Reconcile groups in background then navigate cleanly if current moved to 已通过
+    await fetchV23Groups();
+    if (!currentStillInFilter && state.filtered.length) {
+      const next = state.filtered[Math.min(Math.max(prevIndex, 0), state.filtered.length - 1)] || state.filtered[0];
+      await selectReaction(next.reaction_id, { push: true });
+    } else if (!state.filtered.length) {
+      if (typeof showAllDoneState === 'function') showAllDoneState();
+      else showEmptyState({ title: '当前筛选已全部审核通过 ✓', detail: '所有通过条目已收容在顶栏「已通过」列表中。', allowClear: false });
+    } else {
+      await refreshCurrentDetail();
+      renderV23GroupCard({ forceRebuild: true });
+    }
   } catch (err) {
     state.writing = false;
     updateActionButtons();
     showToast('批量确认失败：' + (err.message || err), 'error', 4500);
+  }
+}
+
+function showAllDoneState() {
+  const confCount = state.list.filter((r) => r.review_status === 'human_confirmed').length;
+  showEmptyState({
+    title: '当前筛选已全部审核通过 ✓',
+    detail: '已通过 ' + confCount + ' 条已单独归入顶栏「已通过」列表，可随时切换查看或撤回。',
+    allowClear: false,
+  });
+}
+
+function updateGroupActiveOnly(panel, group) {
+  if (group.kind === 'route_chain') {
+    for (const btn of panel.querySelectorAll('.cx-route-step')) {
+      btn.classList.toggle('is-active', btn.dataset.reactionId === state.currentId);
+    }
+    return;
+  }
+  for (const tr of panel.querySelectorAll('tbody tr[data-reaction-id]')) {
+    tr.classList.toggle('is-current', tr.dataset.reactionId === state.currentId);
   }
 }
 
@@ -132,7 +189,7 @@ function renderRouteTimelineCard(panel, group) {
   btn.type = 'button';
   btn.className = 'cx-gp-batch-btn';
   btn.disabled = group.all_confirmed || state.writing;
-  btn.textContent = group.all_confirmed ? '整条已核对 ✓' : '整条路线已核对';
+  btn.textContent = group.all_confirmed ? '整条已通过 ✓' : '整条路线已核对';
   btn.title = '一键确认本路线中无错误的全部步骤（写入 v23_human_verdicts.json）';
   btn.addEventListener('click', () => { void batchConfirmGroup(group, group.member_ids); });
   head.append(left, btn);
@@ -191,6 +248,9 @@ function renderRouteTimelineCard(panel, group) {
 }
 
 function renderScreeningTableCard(panel, group) {
+  const prevWrap = panel.querySelector('.cx-screen-table-wrap');
+  const prevScroll = prevWrap ? prevWrap.scrollTop : 0;
+
   const head = document.createElement('div');
   head.className = 'cx-gp-head';
   const left = document.createElement('div');
@@ -214,18 +274,21 @@ function renderScreeningTableCard(panel, group) {
   const fMode = state.v23ScreenFilter || 'all';
   const allRows = group.rows || [];
   const counts = {
-    all: allRows.length,
-    anomaly: allRows.filter(isRowAnomalyOrLowYield).length,
     pending: allRows.filter((r) => r.review_status !== 'human_confirmed').length,
+    confirmed: allRows.filter((r) => r.review_status === 'human_confirmed').length,
+    anomaly: allRows.filter(isRowAnomalyOrLowYield).length,
+    all: allRows.length,
   };
-  [['all', '全部'], ['anomaly', '异常·低产率'], ['pending', '未审']].forEach(([key, label]) => {
+  const tabs = [['pending', '未审'], ['anomaly', '异常·低产率'], ['all', '全部']];
+  if (counts.confirmed > 0) tabs.splice(1, 0, ['confirmed', '已通过']);
+  tabs.forEach(([key, label]) => {
     const fb = document.createElement('button');
     fb.type = 'button';
     fb.className = 'cx-screen-filter' + (fMode === key ? ' is-active' : '');
     fb.textContent = label + ' ' + counts[key];
     fb.addEventListener('click', () => {
       state.v23ScreenFilter = key;
-      renderV23GroupCard();
+      renderV23GroupCard({ forceRebuild: true });
     });
     filterBar.appendChild(fb);
   });
@@ -234,11 +297,15 @@ function renderScreeningTableCard(panel, group) {
   btn.type = 'button';
   btn.className = 'cx-gp-batch-btn';
   btn.disabled = group.all_confirmed || state.writing;
-  btn.textContent = group.all_confirmed ? '整组已确认 ✓' : '整组确认';
+  btn.textContent = group.all_confirmed ? '整组已通过 ✓' : '整组确认';
   btn.title = '一键确认本组无错误的全部条件条目（跳过异常/需修）';
   btn.addEventListener('click', () => { void batchConfirmGroup(group, group.member_ids); });
   tools.append(filterBar, btn);
   head.append(left, tools);
+
+  const showSel = !!group.has_selectivity;
+  const selHeader = group.selectivity_header || '比例 / 选择性';
+  const colCount = showSel ? 9 : 8;
 
   const wrap = document.createElement('div');
   wrap.className = 'cx-screen-table-wrap';
@@ -246,7 +313,10 @@ function renderScreeningTableCard(panel, group) {
   table.className = 'cx-screen-table';
   const thead = document.createElement('thead');
   const hrow = document.createElement('tr');
-  ['#', 'Entry', '试剂 / 催化', '溶剂', '温度', '时间', '产率', '确认'].forEach((h) => {
+  const headers = ['#', 'Entry', '试剂 / 催化', '溶剂', '温度', '时间'];
+  if (showSel) headers.push(selHeader);
+  headers.push('产率', '确认');
+  headers.forEach((h) => {
     const th = document.createElement('th');
     th.textContent = h;
     hrow.appendChild(th);
@@ -258,12 +328,13 @@ function renderScreeningTableCard(panel, group) {
   const filteredRows = allRows.filter((r) => {
     if (fMode === 'anomaly') return isRowAnomalyOrLowYield(r);
     if (fMode === 'pending') return r.review_status !== 'human_confirmed';
+    if (fMode === 'confirmed') return r.review_status === 'human_confirmed';
     return true;
   });
   if (!filteredRows.length) {
     const tr = document.createElement('tr');
     const td = document.createElement('td');
-    td.colSpan = 8;
+    td.colSpan = colCount;
     td.className = 'cx-screen-empty';
     td.textContent = '当前筛选下无条件条目';
     tr.appendChild(td);
@@ -284,13 +355,38 @@ function renderScreeningTableCard(panel, group) {
         return td;
       };
       addTd(String(idx + 1), 'is-num');
-      const entryTd = addTd(String(row.unit_id || row.label || '—'), 'is-entry');
-      entryTd.title = row.reaction_id;
+      const entryTd = document.createElement('td');
+      entryTd.className = 'is-entry';
+      entryTd.title = row.reaction_id + (row.attach_reason ? ' · 同表归并' : '');
+      entryTd.textContent = String(row.unit_id || row.label || '—');
+      if (row.has_product === false) {
+        const neg = document.createElement('span');
+        neg.className = 'cx-neg-tag';
+        neg.textContent = '未检出';
+        entryTd.appendChild(neg);
+      }
+      tr.appendChild(entryTd);
+
       const rTd = addTd(row.reagents_short || '—', 'is-reagent');
       rTd.title = row.conditions_raw || '';
       addTd(row.solvent || '—');
       addTd(formatGroupScalar(row.temperature_c, ' °C'), 'is-num');
       addTd(formatGroupScalar(row.time_h, ' h'), 'is-num');
+
+      if (showSel) {
+        const selTd = document.createElement('td');
+        selTd.className = 'is-sel';
+        selTd.title = row.selectivity_raw || '';
+        selTd.textContent = row.selectivity_short || '—';
+        if (row.is_ratio_inverted) {
+          const inv = document.createElement('span');
+          inv.className = 'cx-ratio-inv';
+          inv.textContent = '反转';
+          selTd.appendChild(inv);
+        }
+        tr.appendChild(selTd);
+      }
+
       addTd(String(row.yield_raw || '—'), 'is-yield');
 
       const actTd = document.createElement('td');
@@ -298,12 +394,14 @@ function renderScreeningTableCard(panel, group) {
       const ck = document.createElement('button');
       ck.type = 'button';
       ck.className = 'cx-row-confirm-btn' + (row.review_status === 'human_confirmed' ? ' is-done' : '');
-      ck.textContent = row.review_status === 'human_confirmed' ? '✓' : '核对';
-      ck.title = row.review_status === 'human_confirmed' ? '已确认（点击仍可查看）' : '快速确认这一行';
+      ck.textContent = row.review_status === 'human_confirmed' ? '撤回' : '核对';
+      ck.title = row.review_status === 'human_confirmed' ? '撤回此行至待审' : '快速确认这一行';
       ck.addEventListener('click', (e) => {
         e.stopPropagation();
         if (row.review_status !== 'human_confirmed') {
           void batchConfirmGroup(group, [row.reaction_id]);
+        } else {
+          void undoLastV23Verdict(row.reaction_id, null);
         }
       });
       actTd.appendChild(ck);
@@ -321,41 +419,139 @@ function renderScreeningTableCard(panel, group) {
   wrap.appendChild(table);
 
   panel.replaceChildren(head, wrap);
+  wrap.scrollTop = prevScroll;
   panel.className = 'cx-group-card is-screening';
   panel.hidden = false;
 }
 
-function renderV23GroupCard() {
+function renderV23GroupCard({ forceRebuild = false } = {}) {
   const panel = byId('v23GroupPanel');
   if (!panel) return;
   const group = activeV23Group();
   if (!group || group.kind === 'single') {
     panel.hidden = true;
     panel.replaceChildren();
+    panel.dataset.groupId = '';
+    panel.dataset.filterMode = '';
+    panel.dataset.sig = '';
     document.documentElement.classList.remove('cx-has-screening-group', 'cx-has-route-group');
     return;
   }
+  const fMode = group.kind === 'screening_group' ? (state.v23ScreenFilter || 'all') : 'route';
+  const sig = group.group_id + '|' + fMode + '|' + group.confirmed_count + '|' + group.count + '|' + (state.writing ? 1 : 0);
   updateV23GroupPanelPlacement(group);
   document.documentElement.classList.toggle('cx-has-route-group', group.kind === 'route_chain');
   document.documentElement.classList.toggle('cx-has-screening-group', group.kind === 'screening_group');
+
+  // Differential fast path: zero DOM teardown when switching rows inside the same group!
+  if (!forceRebuild && panel.dataset.sig === sig && !panel.hidden && panel.firstElementChild) {
+    updateGroupActiveOnly(panel, group);
+    return;
+  }
+  panel.dataset.groupId = group.group_id;
+  panel.dataset.filterMode = fMode;
+  panel.dataset.sig = sig;
   if (group.kind === 'route_chain') renderRouteTimelineCard(panel, group);
   else renderScreeningTableCard(panel, group);
+}
+
+function renderV23CompoundRefs() {
+  const bar = byId('v23CompoundRefs');
+  if (!bar) return;
+  const meta = state.detail && state.detail.v23_meta ? state.detail.v23_meta : null;
+  const refs = meta && Array.isArray(meta.compound_refs) ? meta.compound_refs : [];
+  const interesting = refs.filter((r) => r.inherited_from || r.stereo_conflict || r.si_ref_count > 0 || (r.occurrence_count >= 2 && r.other_reactions && r.other_reactions.length));
+  if (!interesting.length) {
+    bar.replaceChildren();
+    bar.hidden = true;
+    return;
+  }
+  bar.replaceChildren();
+  const lbl = document.createElement('span');
+  lbl.className = 'cx-cref-label';
+  lbl.textContent = '化合物引用';
+  bar.appendChild(lbl);
+  for (const rf of interesting.slice(0, 6)) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    const cls = rf.stereo_conflict ? 'is-conflict' : (rf.inherited_from ? 'is-inherited' : '');
+    btn.className = 'cx-cref-chip' + (cls ? ' ' + cls : '');
+    const saltTxt = rf.salt_form ? '·' + rf.salt_form : '';
+    const srcKey = rf.inherited_from || (rf.other_reactions && rf.other_reactions[0]) || '';
+    const srcShort = srcKey ? srcKey.split(':').pop() : '';
+    if (rf.stereo_conflict) {
+      btn.textContent = '⚠ 立体冲突 ' + rf.label + saltTxt;
+      btn.title = '同一标签/骨架存在互不相容的满手性构型，点击查看关联条目：' + srcKey;
+    } else if (rf.inherited_from) {
+      btn.textContent = rf.label + saltTxt + ' ← ' + srcShort + ' (' + rf.resolved_centers + ')';
+      btn.title = '反应物原手性 ' + rf.original_centers + '，已安全继承自 ' + rf.inherited_from + '（点击跳转核对）';
+    } else if (rf.si_ref_count > 0) {
+      btn.textContent = rf.label + saltTxt + ' · SI×' + rf.si_ref_count + (rf.occurrence_count >= 2 ? ' · 引用' + rf.occurrence_count : '');
+      btn.title = '全文出现 ' + rf.occurrence_count + ' 次，SI 关联 ' + rf.si_ref_count + ' 处';
+    } else {
+      btn.textContent = rf.label + saltTxt + ' (' + rf.occurrence_count + ' 处)';
+      btn.title = '本文献引用处：' + (rf.other_reactions || []).join(', ');
+    }
+    if (srcKey) {
+      btn.addEventListener('click', () => {
+        if (srcKey !== state.currentId) void selectReaction(srcKey, { push: true });
+      });
+    }
+    bar.appendChild(btn);
+  }
+  bar.hidden = false;
+}
+
+function maybeOfferCompoundSync(sourceReactionId, affectedRefs) {
+  if (!Array.isArray(affectedRefs) || !affectedRefs.length) return;
+  const totalRefs = affectedRefs.reduce((acc, x) => acc + (x.other_reactions ? x.other_reactions.length : 0), 0);
+  if (!totalRefs) return;
+  const cids = affectedRefs.map((x) => x.canonical_cid);
+  const labels = affectedRefs.map((x) => x.label).slice(0, 3).join(', ');
+  showToast('检测到本文献另有 ' + totalRefs + ' 处引用 ' + labels + '，是否同步更新？', 'info', 7000, {
+    label: '同步引用',
+    onClick: async () => {
+      try {
+        const res = await api('/api/v23/sync-compound', {
+          method: 'POST',
+          timeoutMs: 20000,
+          body: { source_reaction_id: sourceReactionId, canonical_cids: cids },
+        });
+        if (typeof invalidateDetailCache === 'function') invalidateDetailCache();
+        await fetchV23Groups();
+        showToast('已同步更新 ' + (res.count || 0) + ' 条引用反应', 'ok', 3200);
+      } catch (err) {
+        showToast('同步失败：' + (err.message || err), 'error', 4000);
+      }
+    },
+  });
 }
 
 function renderAggregatedQueueList(box, meta) {
   const data = state.v23Groups;
   if (!data || !Array.isArray(data.groups)) return false;
   const allowedIds = new Set((state.filtered || []).map((r) => r.reaction_id));
-  const groups = data.groups.filter((g) => (g.member_ids || []).some((id) => allowedIds.has(id)));
+  const isPendingTab = state.statusFilter === 'pending';
+  const isConfirmedTab = state.statusFilter === 'confirmed';
+
+  const groups = data.groups.filter((g) => {
+    if (isPendingTab) return !g.all_confirmed && (g.member_ids || []).some((id) => allowedIds.has(id));
+    if (isConfirmedTab) return g.confirmed_count > 0 && (g.member_ids || []).some((id) => allowedIds.has(id));
+    return (g.member_ids || []).some((id) => allowedIds.has(id));
+  });
+
   box.replaceChildren();
   if (meta) {
-    meta.textContent = groups.length + ' 张聚合卡 · ' + state.filtered.length + ' 条记录'
-      + (data.saved_cards ? '（已折叠 ' + data.saved_cards + ' 条重复）' : '');
+    const label = isPendingTab ? '待审卡' : (isConfirmedTab ? '已通过卡' : '聚合卡');
+    meta.textContent = groups.length + ' 张' + label + ' · ' + state.filtered.length + ' 条记录'
+      + (!isPendingTab && !isConfirmedTab && data.saved_cards ? '（已折叠 ' + data.saved_cards + ' 条重复）' : '');
   }
   if (!groups.length) {
     const empty = document.createElement('div');
     empty.className = 'cx-queue-empty';
-    empty.textContent = '当前筛选下没有反应；试试重置筛选。';
+    empty.textContent = isPendingTab
+      ? '待审队列已清空！所有通过条目在「已通过」列表中。'
+      : (isConfirmedTab ? '尚无已通过条目。' : '当前筛选下没有反应；试试重置筛选。');
     box.appendChild(empty);
     return true;
   }
@@ -366,7 +562,7 @@ function renderAggregatedQueueList(box, meta) {
     btn.className = 'cx-queue-item cx-queue-group-item'
       + (isCurrent ? ' is-current' : '')
       + (g.kind !== 'single' ? ' is-kind-' + g.kind : '');
-    const targetRow = (g.rows || []).find((r) => allowedIds.has(r.reaction_id) && r.review_status !== 'human_confirmed')
+    const targetRow = (g.rows || []).find((r) => allowedIds.has(r.reaction_id) && (isConfirmedTab ? r.review_status === 'human_confirmed' : r.review_status !== 'human_confirmed'))
       || (g.rows || []).find((r) => allowedIds.has(r.reaction_id))
       || { reaction_id: g.lead_reaction_id };
     btn.dataset.reactionId = targetRow.reaction_id;
@@ -385,10 +581,24 @@ function renderAggregatedQueueList(box, meta) {
     tail.className = 'cx-queue-tail';
     const stat = document.createElement('span');
     stat.className = 'cx-queue-state' + (g.all_confirmed ? ' is-confirmed' : (g.error_count ? ' is-fix' : ''));
-    stat.textContent = g.kind === 'single'
-      ? (g.all_confirmed ? '已确认' : (g.error_count ? '需修' : '待审'))
-      : (g.confirmed_count + '/' + g.count + (g.error_count ? ' · 异常' + g.error_count : ''));
+    if (g.kind === 'single') {
+      stat.textContent = g.all_confirmed ? (g.edited_confirmed_count ? '修正后通过' : '已通过') : (g.error_count ? '需修' : '待审');
+    } else if (isConfirmedTab) {
+      stat.textContent = (g.all_confirmed ? '整组 ' : '部分 ') + g.confirmed_count + '/' + g.count + (g.edited_confirmed_count ? ' · 含修正' : '');
+    } else {
+      stat.textContent = '待审 ' + g.pending_count + '/' + g.count + (g.error_count ? ' · 异常' + g.error_count : '');
+    }
     tail.appendChild(stat);
+    if (isConfirmedTab && g.kind === 'single') {
+      const undoBtn = document.createElement('span');
+      undoBtn.className = 'cx-queue-undo-btn';
+      undoBtn.textContent = '撤回待审';
+      undoBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        void undoLastV23Verdict(targetRow.reaction_id, null);
+      });
+      tail.appendChild(undoBtn);
+    }
     btn.append(badge, paper, title, tail);
     box.appendChild(btn);
   }
@@ -403,13 +613,23 @@ async function undoLastV23Verdict(reactionId, previousEntry) {
       timeoutMs: 15000,
       body: { reaction_id: reactionId, previous_entry: previousEntry ?? null },
     });
+    if (typeof invalidateDetailCache === 'function') invalidateDetailCache(reactionId);
     const wb = await api(workbenchListPath(), { timeoutMs: 20000 });
     assignWorkbench(wb);
     recomputeFiltered();
     await fetchV23Groups();
     renderFilters();
-    await selectReaction(reactionId, { force: true, push: false });
-    showToast('已撤销 ' + reactionId + ' 的确认', 'ok', 2400);
+    if (state.currentId === reactionId) {
+      await selectReaction(reactionId, { force: true, push: false });
+    } else if (!state.filtered.length && state.statusFilter === 'confirmed') {
+      state.statusFilter = 'pending';
+      recomputeFiltered();
+      renderFilters();
+      if (state.filtered.length) await selectReaction(state.filtered[0].reaction_id, { force: true, push: false });
+    } else {
+      renderV23GroupCard({ forceRebuild: true });
+    }
+    showToast('已撤回 ' + reactionId + ' 至「待审」', 'ok', 2400);
   } catch (err) {
     showToast('撤销失败：' + (err.message || err), 'error', 4000);
   }
@@ -422,7 +642,6 @@ function updateMissingAddBar() {
   if (!meta || !state.form) {
     bar.hidden = true;
     bar.replaceChildren();
-    // Ensure all cards remain visible outside v2.3 mode
     for (const sel of ['.cx-metric-selectivity', '[data-field="ee"]', '[data-field="dr"]', '[data-field="ez"]', '[data-field="temperature_c"]', '[data-field="time_h"]', '[data-field="scale_mmol"]']) {
       const el = qs(sel);
       if (el) el.hidden = false;

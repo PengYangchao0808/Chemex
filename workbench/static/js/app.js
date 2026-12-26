@@ -85,7 +85,7 @@ function structureStatusText(status) { return STRUCTURE_STATUS_TEXT[status] || '
 
 const state = {
   theme: 'light',
-  list: [], papers: [], filtered: [], paperFilter: '', statusFilter: 'all',
+  list: [], papers: [], filtered: [], paperFilter: '', statusFilter: V23_MODE ? 'pending' : 'all',
   currentId: null, detail: null, revision: null, currentList: null,
   form: null, baselineForm: null, baseline: null, touched: new Set(),
   evalResult: { changes: {}, errors: {}, values: {} },
@@ -103,9 +103,14 @@ const state = {
   v23Active: V23_MODE,
   v23Groups: null,
   v23ViewMode: 'aggregated',
-  v23ScreenFilter: 'all',
+  v23ScreenFilter: 'pending',
   revealedFields: new Set(),
   lastErrorSet: null,
+  detailCache: new Map(),
+  prefetchInFlight: new Set(),
+  lastSchemeRawKey: null,
+  lastGroupId: null,
+  progressBarTimer: null,
 };
 let pane = null;
 let traceOpenTimer = null;

@@ -195,29 +195,32 @@ export class PdfReviewPane extends PdfPaneBase {
     });
     this._evidenceById = new Map(this._evidence.map((ev) => [ev._id, ev]));
 
+    const prevDocId = this._state.docId;
+    const hadLoadedDoc = !!(this._currentDoc && prevDocId);
+    const prevPaperId = this._paperId;
     const paperId = detail.paper_id || this._docs[0]?.paper_id || null;
     if (paperId !== this._docCachePaper) {
       this._clearDocCache();
       this._docCachePaper = paperId;
     }
     this._paperId = paperId;
-    this._preferredSiDocId = null;
-    this._lastEvidenceByDoc.clear();
     this._selectedEvidenceId = null;
     this._state.selectedEvidenceId = null;
-    this._state.docId = null;
-    this._state.docType = null;
-    this._state.page = 1;
-    this._state.totalPages = 0;
     this._zoomLevel = clamp(this._zoomLevel || 1, MIN_ZOOM, MAX_ZOOM);
     this._updateZoomLabel();
-    this._renderDocTabs();
-    this._renderChips();
-    this._resetToolbar();
 
     if (!this._docs.length) {
+      this._lastEvidenceByDoc.clear();
+      this._preferredSiDocId = null;
+      this._state.docId = null;
+      this._state.docType = null;
+      this._state.page = 1;
+      this._state.totalPages = 0;
+      this._renderDocTabs();
+      this._renderChips();
+      this._resetToolbar();
       this._clearViewer();
-      if (this.embed) { this._state.docId = null; this._state.docType = null; this._state.page = 1; return; }
+      if (this.embed) return;
       this._setPlaceholder('该反应没有已登记的原文 PDF（Main / SI 均缺失）', { spinner: false, error: true });
       this.el.docLabel.textContent = '原文缺失';
       return;
@@ -232,33 +235,65 @@ export class PdfReviewPane extends PdfPaneBase {
     else if (primary && primary._docType === 'si' && siDocs.some((d) => String(d.doc_id) === String(primary.doc_id))) this._preferredSiDocId = String(primary.doc_id);
     else if (siDocs.length) this._preferredSiDocId = String(siDocs[0].doc_id);
 
+    const targetDoc = (primary && this._docsById.get(String(primary.doc_id))) || doc;
+    const targetDocId = targetDoc ? String(targetDoc.doc_id) : '';
+    const targetPage = primary ? primary._page : 1;
+
     if (this.embed) {
-      // No PDF.js document is requested in embed mode. Keep the evidence
-      // selection + chip state in sync with the primary anchor so the dock and
-      // the host reader both know which page the active evidence points to.
-      const chosen = (primary && this._docsById.get(String(primary.doc_id))) || doc;
-      if (primary && chosen) {
+      this._lastEvidenceByDoc.clear();
+      if (primary && targetDoc) {
         this._lastEvidenceByDoc.set(String(primary.doc_id), primary._id);
         this._setSelectedEvidence(primary._id, { notify: false });
         this._state.docId = String(primary.doc_id);
-        this._state.docType = String(primary._docType || chosen.doc_type || '').toLowerCase();
+        this._state.docType = String(primary._docType || targetDoc.doc_type || '').toLowerCase();
         this._state.page = primary._page;
-      } else if (chosen) {
+      } else if (targetDoc) {
         this._setSelectedEvidence(null, { notify: false });
-        this._state.docId = String(chosen.doc_id);
-        this._state.docType = String(chosen.doc_type || '').toLowerCase();
+        this._state.docId = targetDocId;
+        this._state.docType = String(targetDoc.doc_type || '').toLowerCase();
         this._state.page = 1;
       }
       this._state.totalPages = 0;
+      this._renderChips();
       this._renderDocTabs();
       this._updatePager();
       return;
     }
 
+    // Fast path: staying in the exact same PDF doc -> NEVER tear down canvases or flash spinner!
+    if (hadLoadedDoc && paperId === prevPaperId && targetDocId && targetDocId === String(prevDocId) && this._currentDoc) {
+      this._lastEvidenceByDoc.clear();
+      if (primary) {
+        this._lastEvidenceByDoc.set(targetDocId, primary._id);
+        this._selectedEvidenceId = primary._id;
+        this._state.selectedEvidenceId = primary._id;
+      }
+      this._renderDocTabs();
+      this._renderChips();
+      this._clearHighlights();
+      this._applyAllHighlights();
+      if (!this._pageVisible(targetPage)) {
+        this._scrollToPage(targetPage, { center: false, smooth: false });
+      } else {
+        this._state.page = targetPage;
+        this._updatePager();
+      }
+      if (primary) this._flashHighlight(primary._id);
+      return;
+    }
+
+    this._lastEvidenceByDoc.clear();
+    this._state.docId = null;
+    this._state.docType = null;
+    this._state.page = 1;
+    this._state.totalPages = 0;
+    this._renderDocTabs();
+    this._renderChips();
+    this._resetToolbar();
     if (primary && this._docsById.has(String(primary.doc_id))) {
       this._lastEvidenceByDoc.set(String(primary.doc_id), primary._id);
       this._setSelectedEvidence(primary._id, { notify: false });
-      await this._loadDocument(String(primary.doc_id), primary._page, { center: false, flashEid: null });
+      await this._loadDocument(String(primary.doc_id), targetPage, { center: false, flashEid: primary._id });
     } else {
       await this._loadDocument(String(doc.doc_id), 1, { center: false, flashEid: null });
     }
@@ -642,6 +677,21 @@ export class PdfReviewPane extends PdfPaneBase {
     const reactionSeq = this._seq;
     const doc = this._docsById.get(String(docId));
     if (!doc) { this._setPlaceholder('未找到该反应关联的 PDF 文档', { spinner: false, error: true }); return; }
+    // Same-document guard inside _loadDocument as well
+    if (this._currentDoc && String(this._state.docId) === String(docId) && this._shells.size > 0) {
+      const targetP = clamp(Math.max(1, Number(page) || 1), 1, this._totalPages || 1);
+      this._renderDocTabs();
+      this._clearHighlights();
+      this._applyAllHighlights();
+      if (!this._pageVisible(targetP)) {
+        this._scrollToPage(targetP, { center });
+      } else {
+        this._state.page = targetP;
+        this._updatePager();
+      }
+      if (flashEid) this._flashHighlight(flashEid);
+      return;
+    }
     this._cancelRenders();
     this._disconnectObserver();
     this._clearViewer();
@@ -760,6 +810,12 @@ export class PdfReviewPane extends PdfPaneBase {
     this.el.viewer.replaceChildren(frag);
     this._shells = shells;
     this._applyAllHighlights();
+  }
+
+  _clearHighlights() {
+    for (const layer of this.el.viewer.querySelectorAll('.cx-pdf-hl-layer')) {
+      layer.replaceChildren();
+    }
   }
 
   _applyAllHighlights() {

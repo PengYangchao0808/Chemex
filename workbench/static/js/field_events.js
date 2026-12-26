@@ -253,7 +253,21 @@ function renderFilters() {
     const node = qs('[data-count="' + key + '"]', byId('statusFilters'));
     if (node) node.textContent = String(counts[key]);
   }
-  byId('listSummary').textContent = '筛选 ' + state.filtered.length + ' / ' + state.list.length + ' 条';
+  const qTabs = byId('v23QueueTabs');
+  if (qTabs) {
+    const pendEl = byId('tabPendingCount');
+    const confEl = byId('tabConfirmedCount');
+    if (pendEl) pendEl.textContent = String(counts.pending);
+    if (confEl) confEl.textContent = String(counts.confirmed);
+    for (const btn of qTabs.querySelectorAll('.cx-v23-tab')) {
+      const active = btn.dataset.queueTab === state.statusFilter;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-selected', String(active));
+    }
+  }
+  byId('listSummary').textContent = state.v23Active
+    ? ('当前 ' + state.filtered.length + ' 条')
+    : ('筛选 ' + state.filtered.length + ' / ' + state.list.length + ' 条');
   renderQueueList();
   updateActionButtons();
 }
@@ -603,15 +617,20 @@ function renderScheme() {
   if (!st) return;
   const area = byId('schemeArea');
   const badge = byId('structureBadge'); const flag = byId('schemePreviewFlag');
-  const badgeInfo = STRUCTURE_BADGES[st.status] || STRUCTURE_BADGES.unresolved;
+  const meta = state.detail && state.detail.v23_meta ? state.detail.v23_meta : null;
+  const isInheritedScheme = !!(meta && meta.inherited_group_scheme && !st.previewSvg);
+  const badgeInfo = isInheritedScheme
+    ? ['is-partial', '未检出产物 · 复用组图']
+    : (STRUCTURE_BADGES[st.status] || STRUCTURE_BADGES.unresolved);
   const badgeCls = badgeInfo[0]; const badgeText = badgeInfo[1];
   badge.className = 'cx-structure-badge ' + badgeCls; badge.textContent = badgeText;
   flag.hidden = !st.dirty;
   const raw = currentRawSvg();
   const unresolved = byId('unresolvedCard'); const empty = byId('schemeEmpty'); const canvas = byId('schemeCanvas'); const stage = byId('schemeStage');
   const unresolvedHelper = byId('unresolvedHelper');
-  state.currentSchemeSvg = null;
   if (!raw) {
+    state.currentSchemeSvg = null;
+    state.lastSchemeRawKey = null;
     area.classList.add('is-unresolved');
     if (unresolvedHelper) unresolvedHelper.hidden = false;
     badge.hidden = true; flag.hidden = true;
@@ -630,10 +649,19 @@ function renderScheme() {
   unresolved.hidden = true;
   empty.hidden = true;
   byId('schemeZoomHint').hidden = false;
-  badge.hidden = !(st.status && st.status !== 'valid' && !st.previewSvg);
+  badge.hidden = !(isInheritedScheme || (st.status && st.status !== 'valid' && !st.previewSvg));
+  // Fast path: identical SVG bytes (e.g. screening table rows sharing one reaction scheme)
+  // -> skip expensive cropSvgElement getBBox reflow and DOM replacement!
+  if (state.lastSchemeRawKey === raw && state.currentSchemeSvg && stage.firstElementChild) {
+    canvas.style.cursor = 'zoom-in';
+    applySchemeZoom();
+    return;
+  }
   let node = null;
   try { node = cropSvgElement(raw); } catch (err) { console.warn('[chemex] SVG crop failed', err); node = null; }
   if (!node) {
+    state.currentSchemeSvg = null;
+    state.lastSchemeRawKey = null;
     stage.replaceChildren();
     empty.hidden = false;
     empty.textContent = '当前结构 SVG 无法显示；请用 SMILES / Ketcher 重绘。';
@@ -644,6 +672,7 @@ function renderScheme() {
   const wrap = document.createElement('div'); wrap.className = 'cx-scheme-svg-wrap'; wrap.appendChild(node);
   stage.replaceChildren(wrap);
   state.currentSchemeSvg = node;
+  state.lastSchemeRawKey = raw;
   canvas.style.cursor = 'zoom-in';
   applySchemeZoom();
 }
@@ -673,6 +702,11 @@ function openSchemeLightbox() {
 function syncUrl({ push = false, replace = false } = {}) {
   const params = new URLSearchParams();
   if (REVIEW_MODE) params.set('review', '1');
+  if (V23_MODE) {
+    params.set('review', '0');
+    params.set('v23', '1');
+    if (state.v23Subset === 'blind60') params.set('mode', 'blind60');
+  }
   if (EMBED_PANEL) {
     // Preserve unrelated host parameters (e.g. theme) while keeping embed=panel pinned.
     try {
@@ -682,7 +716,8 @@ function syncUrl({ push = false, replace = false } = {}) {
     } catch { /* ignore */ }
   }
   if (state.paperFilter) params.set('pf', state.paperFilter);
-  if (state.statusFilter && state.statusFilter !== 'all') params.set('st', state.statusFilter);
+  const defaultSt = V23_MODE ? 'pending' : 'all';
+  if (state.statusFilter && state.statusFilter !== defaultSt) params.set('st', state.statusFilter);
   if (state.currentId) {
     const item = state.list.find((r) => r.reaction_id === state.currentId);
     const paper = (state.detail && state.detail.paper_id) || (item && item.paper_id) || state.paperFilter;
@@ -709,11 +744,12 @@ function parseRoute() {
   const rxn = sp.get('rxn') || '';
   const paperParam = sp.get('paper') || '';
   const pfRaw = sp.get('pf') || sp.get('paper_filter') || '';
-  const stRaw = sp.get('st') || sp.get('status') || 'all';
+  const stExplicit = sp.get('st') || sp.get('status') || '';
+  const stRaw = stExplicit || (V23_MODE ? 'pending' : 'all');
   let paperFilter = pfRaw ? findPaperId(pfRaw) : '';
   if (!pfRaw && paperParam && !rxn) paperFilter = findPaperId(paperParam) || '';
   const rawPaper = String(paperParam || pfRaw || '').trim();
-  return { rxn, paperFilter, statusFilter: VALID_STATUS_FILTERS.has(stRaw) ? stRaw : 'all', rawPaper };
+  return { rxn, paperFilter, statusFilter: VALID_STATUS_FILTERS.has(stRaw) ? stRaw : (V23_MODE ? 'pending' : 'all'), stExplicit: !!stExplicit, rawPaper };
 }
 
 async function applyRouteFromUrl({ initial = false } = {}) {
@@ -731,13 +767,21 @@ async function applyRouteFromUrl({ initial = false } = {}) {
     if (route.paperFilter) state.embedPaperId = route.paperFilter;
   }
   state.paperFilter = route.paperFilter; state.statusFilter = route.statusFilter;
-  recomputeFiltered(); renderFilters();
+  recomputeFiltered();
+  if (V23_MODE && !route.rxn && !route.stExplicit && !state.filtered.length && state.list.length) {
+    state.statusFilter = 'confirmed';
+    recomputeFiltered();
+  }
+  renderFilters();
   let target = route.rxn && state.list.some((r) => r.reaction_id === route.rxn) ? route.rxn : '';
   if (target && !state.filtered.some((r) => r.reaction_id === target)) {
+    const item = state.list.find((r) => r.reaction_id === target);
     if (EMBED_PANEL) {
-      const item = state.list.find((r) => r.reaction_id === target);
+      // Never widen the embed panel to the whole library: keep the target's own paper queue.
       if (item) { state.paperFilter = item.paper_id; state.embedPaperId = item.paper_id; }
       state.statusFilter = 'all'; recomputeFiltered(); renderFilters();
+    } else if (V23_MODE && item && item.review_status === 'human_confirmed' && state.statusFilter === 'pending') {
+      state.statusFilter = 'confirmed'; recomputeFiltered(); renderFilters();
     } else {
       state.paperFilter = ''; state.statusFilter = 'all'; recomputeFiltered(); renderFilters();
     }
@@ -767,7 +811,8 @@ async function refreshCurrentDetail() {
   syncUrl({ replace: true });
 }
 
-function hydrateDetail(detail, { preserveEvidenceId = null } = {}) {
+function hydrateDetail(detail, { preserveEvidenceId = null, sameGroup = false } = {}) {
+  const prevForm = state.form ? { ...state.form } : null;
   state.detail = detail; state.currentId = detail.reaction_id; state.revision = detail.revision;
   state.review = REVIEW_MODE ? (detail.review_p6c || null) : null;
   state.reviewLiveCheck = null; state.reviewLiveSeq += 1;
@@ -787,7 +832,10 @@ function hydrateDetail(detail, { preserveEvidenceId = null } = {}) {
     status: detail.structure_status || st.structure_status || 'unresolved',
     sourceSvg: detail.structure_image || null, previewSvg: null, dirty: false,
   };
-  state.schemeZoom = 1; state.currentSchemeSvg = null; state.lightboxZoom = 1;
+  if (!sameGroup) {
+    state.schemeZoom = 1;
+    state.lightboxZoom = 1;
+  }
   const evidence = detail.evidence || [];
   const keep = preserveEvidenceId !== null && evidence.some((ev) => String(ev.evidence_id) === String(preserveEvidenceId));
   state.evidenceActiveId = keep ? String(preserveEvidenceId) : primaryEvidenceId(detail);
@@ -795,6 +843,8 @@ function hydrateDetail(detail, { preserveEvidenceId = null } = {}) {
   state.dirty = false;
   closeTracePopover(); closeRolePopover(false);
   renderCurrent();
+  if (typeof renderV23CompoundRefs === 'function') renderV23CompoundRefs();
+  if (prevForm && typeof pulseChangedMetrics === 'function') pulseChangedMetrics(prevForm, state.form);
   byId('reviewLoading').hidden = true; byId('emptyReview').hidden = true; byId('reviewBody').hidden = false;
   updateActionButtons();
 }
@@ -825,6 +875,7 @@ function renderV23Strip() {
   const embErr = byId('embedErrorSetBtn'); if (embErr) embErr.hidden = !meta && !state.v23Active;
   const subRow = byId('v23SubsetRow'); if (subRow) subRow.hidden = !meta && !state.v23Active;
   const vmRow = byId('v23ViewModeRow'); if (vmRow) vmRow.hidden = !meta && !state.v23Active;
+  const qTabs = byId('v23QueueTabs'); if (qTabs) qTabs.hidden = !meta && !state.v23Active;
   const siTab = byId('siTab');
   if (siTab && meta) siTab.textContent = meta.si_available === false ? 'SI (缺)' : 'SI';
   const confirmBtn = byId('btnConfirm');
@@ -833,7 +884,7 @@ function renderV23Strip() {
   if (!meta) { strip.replaceChildren(); strip.hidden = true; return; }
   strip.replaceChildren();
   const pills = [];
-  if (meta.is_multistep) {
+  if (meta.is_multistep && !meta.inherited_group_scheme) {
     const title = (meta.yield_scope_label || '多步总收率') + (meta.collapsed_warning ? ' · 提取已合并多步，详见溯源' : '');
     pills.push({ text: (meta.step_count || 2) + ' 步序列', cls: 'is-warn', title });
   }
@@ -876,6 +927,101 @@ function renderCurrent() {
   if (REVIEW_MODE) renderReviewPanels();
 }
 
+const DETAIL_CACHE_MAX = 60;
+
+function cacheDetail(id, detail) {
+  if (!id || !detail) return;
+  const cache = state.detailCache;
+  if (!cache) return;
+  if (cache.has(id)) cache.delete(id);
+  cache.set(id, detail);
+  while (cache.size > DETAIL_CACHE_MAX) {
+    const oldest = cache.keys().next().value;
+    cache.delete(oldest);
+  }
+}
+
+function getCachedDetail(id) {
+  const cache = state.detailCache;
+  if (!cache || !cache.has(id)) return null;
+  const val = cache.get(id);
+  cache.delete(id);
+  cache.set(id, val);
+  return val;
+}
+
+function invalidateDetailCache(id = null) {
+  if (!state.detailCache) return;
+  if (id === null) state.detailCache.clear();
+  else state.detailCache.delete(String(id));
+}
+
+function setProgressBar(visible) {
+  const bar = byId('reviewProgressBar');
+  if (bar) bar.hidden = !visible;
+}
+
+function clearProgressBarTimer() {
+  if (state.progressBarTimer !== null) {
+    clearTimeout(state.progressBarTimer);
+    state.progressBarTimer = null;
+  }
+  setProgressBar(false);
+}
+
+function pulseChangedMetrics(prevForm, nextForm) {
+  const pairs = [
+    ['yield_raw', '.cx-metric-yield'],
+    ['yield_value', '.cx-metric-yield'],
+    ['ee', '.cx-metric-selectivity'],
+    ['dr', '.cx-metric-selectivity'],
+    ['ez', '.cx-metric-selectivity'],
+    ['temperature_c', '[data-field="temperature_c"]'],
+    ['time_h', '[data-field="time_h"]'],
+    ['scale_mmol', '[data-field="scale_mmol"]'],
+  ];
+  const flashed = new Set();
+  for (const [key, sel] of pairs) {
+    if (String(prevForm[key] ?? '') !== String(nextForm[key] ?? '') && !flashed.has(sel)) {
+      const el = qs(sel);
+      if (!el) continue;
+      flashed.add(sel);
+      el.classList.remove('is-flash-update');
+      void el.offsetWidth;
+      el.classList.add('is-flash-update');
+    }
+  }
+}
+
+function scheduleNeighborPrefetch() {
+  if (typeof api !== 'function' || !state.currentId) return;
+  const targets = new Set();
+  const idx = state.filtered.findIndex((r) => r.reaction_id === state.currentId);
+  if (idx >= 0) {
+    if (state.filtered[idx + 1]) targets.add(state.filtered[idx + 1].reaction_id);
+    if (state.filtered[idx - 1]) targets.add(state.filtered[idx - 1].reaction_id);
+  }
+  const grp = typeof activeV23Group === 'function' ? activeV23Group() : null;
+  if (grp && Array.isArray(grp.rows)) {
+    const rIdx = grp.rows.findIndex((r) => r.reaction_id === state.currentId);
+    for (let off = 1; off <= 3; off += 1) {
+      if (rIdx >= 0 && grp.rows[rIdx + off]) targets.add(grp.rows[rIdx + off].reaction_id);
+    }
+  }
+  const runner = () => {
+    for (const rid of targets) {
+      if (!rid || rid === state.currentId || state.detailCache.has(rid) || state.prefetchInFlight.has(rid)) continue;
+      state.prefetchInFlight.add(rid);
+      api(reactionDetailPath(rid), { timeoutMs: 12000 })
+        .then((d) => { if (d && d.reaction_id) cacheDetail(rid, d); })
+        .catch(() => { /* ignore background prefetch failures */ })
+        .finally(() => { state.prefetchInFlight.delete(rid); });
+    }
+  };
+  if (typeof requestIdleCallback === 'function') requestIdleCallback(runner, { timeout: 600 });
+  else setTimeout(runner, 120);
+}
+
 async function selectReaction(id, { push = true, force = false, initial = false, silentUrl = false } = {}) {
   if (state.writing) return false;
   const targetId = String(id || '');
@@ -884,36 +1030,88 @@ async function selectReaction(id, { push = true, force = false, initial = false,
   if (!force && state.currentId === targetId && state.detail) return true;
   if (!force && state.dirty) { const ok = await askLeaveIfDirty(); if (!ok) return false; }
   if (!state.filtered.some((r) => r.reaction_id === targetId)) {
+    const item = state.list.find((r) => r.reaction_id === targetId);
     if (EMBED_PANEL) {
       // Never widen the embed panel to the whole library: keep the target's own paper queue.
-      const item = state.list.find((r) => r.reaction_id === targetId);
       if (item) { state.paperFilter = item.paper_id; state.embedPaperId = item.paper_id; }
       state.statusFilter = 'all'; recomputeFiltered(); renderFilters();
+    } else if (state.v23Active && item && item.review_status === 'human_confirmed' && state.statusFilter === 'pending') {
+      state.statusFilter = 'confirmed'; recomputeFiltered(); renderFilters();
+    } else if (state.v23Active && item && item.review_status !== 'human_confirmed' && state.statusFilter === 'confirmed') {
+      state.statusFilter = 'pending'; recomputeFiltered(); renderFilters();
     } else {
       state.paperFilter = ''; state.statusFilter = 'all'; recomputeFiltered(); renderFilters();
     }
   }
+  const prevId = state.currentId;
+  const gMap = (state.v23Groups && state.v23Groups.reaction_to_group) || {};
+  const prevGroupId = prevId ? (gMap[prevId] || null) : null;
+  const nextGroupId = gMap[targetId] || null;
+  const sameGroup = !!(prevGroupId && prevGroupId === nextGroupId);
+  if (!sameGroup && nextGroupId && state.v23Groups && Array.isArray(state.v23Groups.groups)) {
+    const nextGrp = state.v23Groups.groups.find((g) => g.group_id === nextGroupId);
+    if (nextGrp && nextGrp.kind === 'screening_group') {
+      state.v23ScreenFilter = (state.statusFilter === 'pending' && nextGrp.confirmed_count > 0 && nextGrp.pending_count > 0)
+        ? 'pending'
+        : 'all';
+    }
+  }
+  state.lastGroupId = nextGroupId;
+
   const seq = ++state.loadSeq;
-  state.currentId = targetId; state.detail = null; state.currentList = state.list.find((r) => r.reaction_id === targetId) || null;
-  state.form = null; state.baseline = null; state.baselineForm = null; state.touched = new Set(); state.structure = null; state.flags = []; state.evidenceActiveId = null;
-  state.fieldEditSnapshot = null; state.conditionEdit = null; state.tracePinned = false;
-  state.revealedFields = new Set(); state.v23ScreenFilter = 'all';
-  state.dirty = false; state.loading = true; state.loadError = null;
-  renderLoadingState(targetId);
-  if (pane) pane.prepareReaction(targetId);
+  const hadDetail = !!state.detail;
+  state.currentId = targetId;
+  state.currentList = state.list.find((r) => r.reaction_id === targetId) || null;
+  state.dirty = false; state.loadError = null;
   if (push && !silentUrl) syncUrl({ push: true });
+
+  // Fast path: LRU cache hit -> 0ms synchronous render with zero flicker!
+  const cached = !force ? getCachedDetail(targetId) : null;
+  if (cached) {
+    clearProgressBarTimer();
+    hydrateDetail(cached, { sameGroup });
+    if (pane) void pane.setReaction(cached);
+    if (!silentUrl) syncUrl({ replace: true });
+    scheduleNeighborPrefetch();
+    return true;
+  }
+
+  // Only show full-panel loading overlay on very first cold boot (!hadDetail).
+  // Otherwise use stale-while-revalidate: keep old DOM + PDF intact until data arrives!
+  state.loading = !hadDetail;
+  if (!hadDetail) {
+    state.detail = null; state.form = null; state.baseline = null; state.baselineForm = null;
+    state.touched = new Set(); state.structure = null; state.flags = []; state.evidenceActiveId = null;
+    state.fieldEditSnapshot = null; state.conditionEdit = null; state.tracePinned = false;
+    state.revealedFields = new Set();
+    renderLoadingState(targetId);
+    if (pane) pane.prepareReaction(targetId);
+  } else {
+    renderHeader();
+    clearProgressBarTimer();
+    state.progressBarTimer = setTimeout(() => {
+      if (seq === state.loadSeq) setProgressBar(true);
+    }, 150);
+  }
+
   try {
     const detail = await api(reactionDetailPath(targetId));
     if (seq !== state.loadSeq) return false;
-    hydrateDetail(detail);
+    clearProgressBarTimer();
+    cacheDetail(targetId, detail);
+    hydrateDetail(detail, { sameGroup });
     if (pane) await pane.setReaction(detail);
     if (seq !== state.loadSeq) return false;
     if (!silentUrl) syncUrl({ replace: true });
+    scheduleNeighborPrefetch();
     return true;
   } catch (err) {
     if (seq !== state.loadSeq) return false;
+    clearProgressBarTimer();
     state.loading = false; state.lastError = err && err.message ? err.message : String(err);
-    showEmptyState({ title: '无法载入反应 ' + targetId, detail: '读取 /api/reaction 失败：' + (err && err.message ? err.message : err) + ' 请检查本机服务。', allowClear: true });
+    if (!hadDetail) {
+      showEmptyState({ title: '无法载入反应 ' + targetId, detail: '读取 /api/reaction 失败：' + (err && err.message ? err.message : err) + ' 请检查本机服务。', allowClear: true });
+    }
     showToast('载入失败：' + (err && err.message ? err.message : err), 'error', 5000);
     return false;
   }
