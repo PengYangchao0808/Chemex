@@ -70,30 +70,94 @@ def _ring_sizes(products: list[str]) -> tuple[list[int], list[int]]:
 #: Single source of truth for extract, the backfill and the UI label map (P1-3).
 UNRESOLVED_FLAGS = ("STRUCTURE_INCOMPLETE", "STRUCTURE_UNRESOLVED_NO_SMILES")
 
-def structure_sanity_flags(reactants: list[str], products: list[str]) -> list[str]:
-    """Flag gross topological/aromaticity errors missed by formula/HRMS checks.
+def molecule_sanity_flags(smiles: str) -> list[str]:
+    """Flag single-molecule topological anomalies typical of LLM SMILES errors.
 
+    - ``NONAROM_POLYENE_RING``: non-aromatic ring of size >= 7 with >= 2 endocyclic C=C bonds.
+    - ``SUSPICIOUS_6RING_NO``: non-aromatic, non-bridged (max shared atoms <= 2) 6-membered
+      ring containing an N-O bond (catches 5->6 ring-expansion errors without false-firing
+      on bridged azepane-isoxazolidine SSSR paths).
+    """
+    from rdkit import Chem
+    mol = Chem.MolFromSmiles(str(smiles or "").strip())
+    if mol is None:
+        return []
+    atom_rings = [set(r) for r in mol.GetRingInfo().AtomRings()]
+    out: list[str] = []
+    for idx, rset in enumerate(atom_rings):
+        n = len(rset)
+        if all(mol.GetAtomWithIdx(a).GetIsAromatic() for a in rset):
+            continue
+        if n >= 7:
+            db_cc = sum(
+                1 for b in mol.GetBonds()
+                if b.GetBeginAtomIdx() in rset and b.GetEndAtomIdx() in rset
+                and b.GetBondType() == Chem.BondType.DOUBLE
+                and b.GetBeginAtom().GetSymbol() == "C" and b.GetEndAtom().GetSymbol() == "C"
+            )
+            if db_cc >= 2:
+                out.append("NONAROM_POLYENE_RING")
+        elif n == 6:
+            has_no = any(
+                b.GetBeginAtomIdx() in rset and b.GetEndAtomIdx() in rset
+                and {b.GetBeginAtom().GetSymbol(), b.GetEndAtom().GetSymbol()} == {"N", "O"}
+                for b in mol.GetBonds()
+            )
+            if has_no:
+                max_shared = max(
+                    (len(rset & other) for j, other in enumerate(atom_rings) if j != idx),
+                    default=0,
+                )
+                if max_shared <= 2:
+                    out.append("SUSPICIOUS_6RING_NO")
+    return sorted(set(out))
+
+def structure_sanity_flags(reactants: list[str], products: list[str]) -> list[str]:
+    """Flag gross topological, aromaticity, and duplicate errors missed by formula/HRMS checks.
+
+    Scans BOTH reactants and products (single-side and reaction-level):
+    - ``NONAROM_POLYENE_RING``: broken-aryl polyene ring (size >= 7, >= 2 C=C) on either side.
+    - ``SUSPICIOUS_6RING_NO``: non-bridged 6-membered N-O ring on either side.
     - ``UNEXPECTED_MACROCYCLE``: product has a ring of size >= 8 absent in reactants.
     - ``AROMATIC_RING_LOST``: total aromatic rings drop by >= 2 from reactants to products.
+    - ``REACTANT_AROMATIC_MISMATCH``: aromatic count rises while a reactant has a polyene ring.
+    - ``DUPLICATE_PRODUCT_ISOMERS``: multi-product list contains identical full InChIKeys.
     """
-    if not reactants or not products:
-        return []
     from rdkit import Chem
     from rdkit.Chem import rdMolDescriptors
-    r_mols = [Chem.MolFromSmiles(x) for x in reactants]
-    p_mols = [Chem.MolFromSmiles(x) for x in products]
+    r_list = [x for x in (reactants or []) if str(x or "").strip()]
+    p_list = [x for x in (products or []) if str(x or "").strip()]
+    if not r_list and not p_list:
+        return []
+    r_mols = [Chem.MolFromSmiles(x) for x in r_list]
+    p_mols = [Chem.MolFromSmiles(x) for x in p_list]
     if any(m is None for m in r_mols) or any(m is None for m in p_mols):
         return []
-    out: list[str] = []
-    r_max_ring = max((len(ring) for m in r_mols for ring in m.GetRingInfo().AtomRings()), default=0)
-    p_max_ring = max((len(ring) for m in p_mols for ring in m.GetRingInfo().AtomRings()), default=0)
-    if p_max_ring >= 8 and r_max_ring < 8:
-        out.append("UNEXPECTED_MACROCYCLE")
-    r_arom = sum(rdMolDescriptors.CalcNumAromaticRings(m) for m in r_mols)
-    p_arom = sum(rdMolDescriptors.CalcNumAromaticRings(m) for m in p_mols)
-    if r_arom - p_arom >= 2:
-        out.append("AROMATIC_RING_LOST")
-    return out
+    out: set[str] = set()
+    r_polyene = False
+    for s in r_list:
+        mf = molecule_sanity_flags(s)
+        if "NONAROM_POLYENE_RING" in mf:
+            r_polyene = True
+        out.update(mf)
+    for s in p_list:
+        out.update(molecule_sanity_flags(s))
+    if r_mols and p_mols:
+        r_max_ring = max((len(ring) for m in r_mols for ring in m.GetRingInfo().AtomRings()), default=0)
+        p_max_ring = max((len(ring) for m in p_mols for ring in m.GetRingInfo().AtomRings()), default=0)
+        if p_max_ring >= 8 and r_max_ring < 8:
+            out.add("UNEXPECTED_MACROCYCLE")
+        r_arom = sum(rdMolDescriptors.CalcNumAromaticRings(m) for m in r_mols)
+        p_arom = sum(rdMolDescriptors.CalcNumAromaticRings(m) for m in p_mols)
+        if r_arom - p_arom >= 2:
+            out.add("AROMATIC_RING_LOST")
+        if r_polyene and r_arom < p_arom:
+            out.add("REACTANT_AROMATIC_MISMATCH")
+    if len(p_mols) > 1:
+        p_iks = [Chem.MolToInchiKey(m) for m in p_mols]
+        if len(set(p_iks)) < len(p_iks):
+            out.add("DUPLICATE_PRODUCT_ISOMERS")
+    return sorted(out)
 
 def validate_structure(structure: dict[str, Any] | None) -> tuple[dict[str, Any], list[str], str]:
     """Validate/canonicalize structures, retaining every V1.1 ring claim field."""

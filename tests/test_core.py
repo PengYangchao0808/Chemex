@@ -89,9 +89,23 @@ def test_structure_validation_preserves_ring_fields_and_flags_invalid_smiles():
     s4_true = "Cc1ccc(C2C=C(S(=O)(=O)c3ccccc3)ON2C)c(C)c1"
     _, bad_flags, bad_status = validate.validate_structure({**VALID_STRUCTURE, "reaction_smiles": f"{s3e}>>{s4_bad}"})
     assert bad_status == "needs_review"
-    assert {"UNEXPECTED_MACROCYCLE", "AROMATIC_RING_LOST", "STRUCTURE_NEEDS_REVIEW"} <= set(bad_flags)
+    assert {"NONAROM_POLYENE_RING", "UNEXPECTED_MACROCYCLE", "AROMATIC_RING_LOST", "STRUCTURE_NEEDS_REVIEW"} <= set(bad_flags)
     _, ok_flags, ok_status = validate.validate_structure({**VALID_STRUCTURE, "reaction_smiles": f"{s3e}>>{s4_true}"})
     assert ok_status == "valid" and ok_flags == []
+    # Global reactant fake 8-ring polyene + aromaticity jump (W2087617810:S5-1 regression guard).
+    r12h_bad = "CC1(CO)ON=C2CC=CC=CC=C21"
+    p13 = "C[C@@]1(C(=O)O)CC(c2ccccc2)=NO1"
+    sf_12h = validate.structure_sanity_flags([r12h_bad], [p13])
+    assert {"NONAROM_POLYENE_RING", "REACTANT_AROMATIC_MISMATCH"} <= set(sf_12h)
+    assert validate.structure_sanity_flags(["C[C@@]1(CO)CC(c2ccccc2)=NO1"], [p13]) == []
+    # Fused 6-membered N-O ring expansion (W2078036401:9/10) vs bridged azepane-isoxazolidine (W1963932473:19b).
+    assert "SUSPICIOUS_6RING_NO" in validate.molecule_sanity_flags("CC(=O)OC1CC(C)C2=NOCC3CCC(C)(C)C1C23C")
+    assert validate.molecule_sanity_flags("CCOC(=O)[C@@H]1[C@@H]2CCC[N@@](O2)[C@@H]1c1ccccc1") == []
+    # Duplicate isomer products (W2968626954:T1-1..10 regression guard).
+    s3aa = "c1ccc([C@H]2[C@H]3[C@@H](ON2c2ccccc2)[C@H]2O[C@@H]3c3ccccc32)cc1"
+    s3aa_p = "c1ccc([C@@H]2[C@H]3[C@@H](ON2c2ccccc2)[C@H]2O[C@@H]3c3ccccc32)cc1"
+    assert "DUPLICATE_PRODUCT_ISOMERS" in validate.structure_sanity_flags(["C=C"], [s3aa, s3aa])
+    assert "DUPLICATE_PRODUCT_ISOMERS" not in validate.structure_sanity_flags(["C=C"], [s3aa, s3aa_p])
 
 
 

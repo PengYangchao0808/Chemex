@@ -134,10 +134,20 @@ def test_step_verify_new_stage1_reaction_rules():
 
     # multi_product isomer list checked individually instead of summed
     mp = p6c_tools.step_verify(
-        {"prev_smiles": "C=CC=C.C=C", "next_smiles": "C1=CCCCC1.C1=CCCCC1", "reaction_type": "cycloaddition", "multi_product": True},
+        {"prev_smiles": "C=CC=C.C=C", "next_smiles": "C1=CCCCC1.CC1=CCCC1", "reaction_type": "cycloaddition", "multi_product": True},
         infer_rule=False,
     )
     assert mp["passed"] is True and mp["layers"]["formula_rule"]["status"] == "pass"
+
+    # Global FGI rules verified on W2078036401 (deprotection -C2H4O, saponification -C2H2O)
+    s9 = "CC(=O)OC1C[C@@H](C)C2=NO[C@H]3CCC(C)(C)[C@@H]1[C@@]23C"
+    s10 = "C[C@@H]1CC(O)[C@@H]2C(C)(C)CC[C@@H]3ON=C1[C@@]32C"
+    sap = p6c_tools.step_verify({"prev_smiles": s9, "next_smiles": s10, "reaction_type": "saponification"}, infer_rule=False)
+    assert sap["passed"] is True and sap["layers"]["formula_rule"]["matched_subtag"] == "-C2H2O"
+    s5 = "C[C@@H]1CC2(OCCO2)[C@H]2C(C)(C)CC[C@@H]3ON=C1[C@@]32C"
+    s6 = "C[C@@H]1CC(=O)[C@H]2C(C)(C)CC[C@@H]3ON=C1[C@@]32C"
+    dep = p6c_tools.step_verify({"prev_smiles": s5, "next_smiles": s6, "reaction_type": "deprotection"}, infer_rule=False)
+    assert dep["passed"] is True and dep["layers"]["formula_rule"]["matched_subtag"] == "-C2H4O"
 
     # elimination (-PhSO2H) + isomeric fake-macrocycle guard (W2622800981:S4-2 regression)
     s3e = "Cc1ccc(C2C(S(=O)(=O)c3ccccc3)C(S(=O)(=O)c3ccccc3)ON2C)c(C)c1"

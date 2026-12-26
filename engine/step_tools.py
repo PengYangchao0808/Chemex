@@ -77,6 +77,16 @@ _TRANSFORM_RULES: dict[str, list[dict[str, Any]]] = {
     "deprotection": [
         {"delta": {"C": -6, "H": -14, "Si": -1}, "hint": "TBS 脱保护"},
         {"delta": {"C": -5, "H": -8, "O": -1}, "hint": "Boc 脱保护"},
+        {"delta": {"C": -2, "H": -4, "O": -1}, "subtag": "-C2H4O", "hint": "乙二醇缩酮/缩醛脱保护（−C2H4O）"},
+    ],
+    "saponification": [
+        {"delta": {"C": -2, "H": -2, "O": -1}, "subtag": "-C2H2O", "hint": "乙酸酯皂化水解（−C2H2O）"},
+    ],
+    "acetylation": [
+        {"delta": {"C": 2, "H": 2, "O": 1}, "subtag": "+C2H2O", "hint": "乙酰化（+C2H2O）"},
+    ],
+    "acetalization": [
+        {"delta": {"C": 2, "H": 4, "O": 1}, "subtag": "+C2H4O", "hint": "乙二醇缩酮化（+C2H4O）"},
     ],
     "reductive_cleavage": [
         {"delta": {"N": -1, "O": 1, "H": 1}, "hint": "N–O 还原断裂（N 离去、O/H 来自水/硼烷）"},

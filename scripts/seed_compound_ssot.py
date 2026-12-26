@@ -16,6 +16,7 @@ from pathlib import Path
 from rdkit import Chem
 from rdkit.Chem import AllChem
 
+from chemex.tools import validate
 from chemex.workbench import compound_registry as creg
 from chemex.workbench import v23_review as v23
 
@@ -85,7 +86,7 @@ def _set_nitrone_z(flat_smi: str) -> str:
 
 
 def _set_enone_e(flat_smi: str) -> str:
-    """Set exocyclic C=C enone double bond in alpha-damascone to (E)."""
+    """Set exocyclic C=C enone double bond in alpha-damascone to CIP (E)."""
     mol = Chem.MolFromSmiles(flat_smi)
     if mol is None:
         return flat_smi
@@ -96,10 +97,61 @@ def _set_enone_e(flat_smi: str) -> str:
                 n1 = [nb.GetIdx() for nb in a1.GetNeighbors() if nb.GetIdx() != a2.GetIdx()]
                 n2 = [nb.GetIdx() for nb in a2.GetNeighbors() if nb.GetIdx() != a1.GetIdx()]
                 if n1 and n2:
-                    b.SetStereoAtoms(n1[0], n2[0])
-                    b.SetStereo(Chem.BondStereo.STEREOTRANS)
-    Chem.AssignStereochemistry(mol, cleanIt=True, force=True)
+                    for d1, d2 in (
+                        (Chem.BondDir.ENDUPRIGHT, Chem.BondDir.ENDUPRIGHT),
+                        (Chem.BondDir.ENDUPRIGHT, Chem.BondDir.ENDDOWNRIGHT),
+                    ):
+                        cand = Chem.Mol(mol)
+                        cand.GetBondBetweenAtoms(n1[0], a1.GetIdx()).SetBondDir(d1)
+                        cand.GetBondBetweenAtoms(a2.GetIdx(), n2[0]).SetBondDir(d2)
+                        Chem.AssignStereochemistry(cand, cleanIt=True, force=True)
+                        if cand.GetBondWithIdx(b.GetIdx()).GetStereo() == Chem.BondStereo.STEREOE:
+                            return Chem.MolToSmiles(cand, isomericSmiles=True, canonical=True)
+                    raise RuntimeError(f"Could not lock STEREOE on enone: {flat_smi}")
     return Chem.MolToSmiles(mol, isomericSmiles=True, canonical=True)
+
+
+def _derive_forskolin_c7(s4_smi: str, *, is_oac: bool) -> str:
+    """Derive W2078036401 9 (C-7 OAc) or 10 (C-7 OH) from verified 5-membered isoxazoline 4."""
+    mol = Chem.MolFromSmiles(s4_smi)
+    if mol is None:
+        raise ValueError(f"Invalid ketone 4 SMILES: {s4_smi}")
+    hit = mol.GetSubstructMatch(Chem.MolFromSmarts("[C;X3](=O)"))
+    if not hit:
+        raise RuntimeError(f"Ketone C=O not found in {s4_smi}")
+    rw = Chem.RWMol(mol)
+    c_idx, o_idx = hit[0], hit[1]
+    rw.GetBondBetweenAtoms(c_idx, o_idx).SetBondType(Chem.BondType.SINGLE)
+    if is_oac:
+        c_ac = rw.AddAtom(Chem.Atom(6))
+        o_ac = rw.AddAtom(Chem.Atom(8))
+        c_me = rw.AddAtom(Chem.Atom(6))
+        rw.AddBond(o_idx, c_ac, Chem.BondType.SINGLE)
+        rw.AddBond(c_ac, o_ac, Chem.BondType.DOUBLE)
+        rw.AddBond(c_ac, c_me, Chem.BondType.SINGLE)
+    out = rw.GetMol()
+    Chem.SanitizeMol(out)
+    Chem.AssignStereochemistry(out, cleanIt=True, force=True)
+    return Chem.MolToSmiles(out, isomericSmiles=True, canonical=True)
+
+
+def _invert_benzylic_cph(s3aa_smi: str) -> str:
+    """Derive W2968626954 minor epimer 3aa' from verified major 3aa by inverting C-Ph next to N-Ph."""
+    mol = Chem.MolFromSmiles(s3aa_smi)
+    if mol is None:
+        raise ValueError(f"Invalid 3aa SMILES: {s3aa_smi}")
+    hit = mol.GetSubstructMatch(Chem.MolFromSmarts("[C@H,@CH1](c1ccccc1)N(c2ccccc2)O"))
+    if not hit:
+        raise RuntimeError(f"Benzylic C-Ph center not found in {s3aa_smi}")
+    rw = Chem.Mol(mol)
+    at = rw.GetAtomWithIdx(hit[0])
+    at.SetChiralTag(
+        Chem.ChiralType.CHI_TETRAHEDRAL_CW
+        if at.GetChiralTag() == Chem.ChiralType.CHI_TETRAHEDRAL_CCW
+        else Chem.ChiralType.CHI_TETRAHEDRAL_CCW
+    )
+    Chem.AssignStereochemistry(rw, cleanIt=True, force=True)
+    return Chem.MolToSmiles(rw, isomericSmiles=True, canonical=True)
 
 
 def _derive_cis_3a_from_cis_3b(cis_3b_smi: str) -> str:
@@ -164,6 +216,9 @@ def main(v23_dir: str = ".cache/chemex/v23_review") -> None:
         info = creg.analyze_smiles(smi)
         if not info:
             raise RuntimeError(f"Invalid override SMILES for {cid}: {smi}")
+        anomalies = validate.molecule_sanity_flags(info["parent_smiles"])
+        if anomalies:
+            raise RuntimeError(f"Refusing to stamp anomalous SMILES as pdf_verified_ssot for {cid}: {anomalies} | {info['parent_smiles']}")
         if cid in paper_ov:
             return
         entry = {
@@ -277,14 +332,27 @@ def main(v23_dir: str = ".cache/chemex/v23_review") -> None:
         ("3", "racemic", "PDF p.1 Scheme: diastereomeric/racemic Michael adduct (no wedges)"),
         ("7", "epimeric_mixture", "PDF p.1 Scheme: explicit wavy bond ~~~OH at C-7"),
         ("8", "epimeric_mixture", "PDF p.1 Scheme: explicit wavy bond ~~~OAc at C-7"),
-        ("9", "epimeric_mixture", "PDF p.1 Scheme: explicit wavy bond ~~~OAc at C-7"),
-        ("10", "epimeric_mixture", "PDF p.1 Scheme: explicit wavy bond ~~~OH at C-7"),
         ("11", "relative", "PDF p.1 Scheme: 4/4 tetrahedral centers verified; C=NH imine tautomer unassigned"),
     ]:
         cid = f"W2078036401:{lbl}"
         if cid in reg_2078["nodes"]:
             n = reg_2078["nodes"][cid]
             put_paper(cid, n["canonical_smiles"], scope, note, auth_rxn=n["authoritative_reaction_id"])
+    # Derive 9 (C-7 ~OAc) and 10 (C-7 ~OH) from verified 5-membered isoxazoline 4 (replaces legacy 6-ring +C drafts!)
+    if "W2078036401:4" in reg_2078["nodes"]:
+        s4_ref = reg_2078["nodes"]["W2078036401:4"]["canonical_smiles"]
+        put_paper(
+            "W2078036401:9", _derive_forskolin_c7(s4_ref, is_oac=True), "epimeric_mixture",
+            "PDF p.1 Scheme (9): 5-membered isoxazoline [5,6,6] C16H25NO3 (derived from 4, wavy ~~~OAc at C-7); "
+            "replaces wrong 6-membered oxazine C17H27NO3",
+            auth_rxn="W2078036401:route-7",
+        )
+        put_paper(
+            "W2078036401:10", _derive_forskolin_c7(s4_ref, is_oac=False), "epimeric_mixture",
+            "PDF p.1 Scheme (10): 5-membered isoxazoline [5,6,6] C14H23NO2 (derived from 4, wavy ~~~OH at C-7); "
+            "replaces wrong 6-membered oxazine C15H25NO2",
+            auth_rxn="W2078036401:route-8",
+        )
 
     # 7. W2079852763: (S)-O-benzyl-lactaldehyde (z-4/e-4 -> S) & (R)-glyceraldehyde derivatives (z-5/e-5/z-6/e-6 -> note CIP swap: OCH2 > C=C => S!)
     reg_2079 = creg.build_paper_registry(base, "W2079852763", records=records, verdicts=verdicts, persist=False)
@@ -309,14 +377,30 @@ def main(v23_dir: str = ".cache/chemex/v23_review") -> None:
             put_paper(cid, node["canonical_smiles"], "racemic",
                       "PDF Table 1: achiral conditions / unspecified oxime geometry", auth_rxn=node["authoritative_reaction_id"])
 
-    # 9. W2087617810: mark 11a/12h racemic (no wedge drawn)
+    # 9. W2087617810: mark 11a racemic; fix 12h (Scheme 5 (S)-isoxazoline [5,6], replaces fake 8-ring triene [5,8]!)
     reg_208 = creg.build_paper_registry(base, "W2087617810", records=records, verdicts=verdicts, persist=False)
-    for lbl in ("11a", "12h"):
-        cid = f"W2087617810:{lbl}"
-        if cid in reg_208["nodes"]:
-            n = reg_208["nodes"][cid]
-            put_paper(cid, n["canonical_smiles"], "racemic",
-                      "No single-enantiomer wedge specified in scheme", auth_rxn=n["authoritative_reaction_id"])
+    if "W2087617810:11a" in reg_208["nodes"]:
+        n = reg_208["nodes"]["W2087617810:11a"]
+        put_paper("W2087617810:11a", n["canonical_smiles"], "racemic",
+                  "No single-enantiomer wedge specified in scheme", auth_rxn=n["authoritative_reaction_id"])
+    put_paper(
+        "W2087617810:12h", "C[C@@]1(CO)CC(c2ccccc2)=NO1", "absolute",
+        "PDF p.4 Scheme 5: (S)-isoxazoline [5,6] C11H13NO2 (60% ee, retention matching 13 (S)); "
+        "replaces legacy pilot22 fake 8-membered polyene ring [5,8]",
+        auth_rxn="W2087617810:S5-1",
+    )
+
+    # 10. W2968626954: differentiate minor epimer 3aa' (Table 1: C-Ph syn to O-bridge) from major 3aa (anti)
+    if "W2968626954:3aa" in reg_296["nodes"]:
+        s3aa_ref = reg_296["nodes"]["W2968626954:3aa"]["canonical_smiles"]
+        s3aa_prime = _invert_benzylic_cph(s3aa_ref)
+        i_maj, i_min = creg.analyze_smiles(s3aa_ref), creg.analyze_smiles(s3aa_prime)
+        assert i_maj and i_min and i_maj["ik14"] == i_min["ik14"] and i_maj["full_ik"] != i_min["full_ik"]
+        put_paper(
+            "W2968626954:3aa'", s3aa_prime, "relative",
+            "PDF p.3 Table 1: minor diastereomer 3aa' (C-Ph syn to O-bridge, epimer of 3aa at benzylic C-Ph)",
+            auth_rxn="W2968626954:T1-1",
+        )
 
     overrides_out = {
         "schema": "chemex.compound-overrides.v1",
