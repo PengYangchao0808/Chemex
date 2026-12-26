@@ -278,10 +278,18 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
                             "node_count": reg["node_count"],
                             "edge_count": reg["edge_count"],
                             "propagated_count": reg["propagated_count"],
+                            "superseded_count": reg.get("superseded_count", 0),
                             "conflict_count": reg["conflict_count"],
                             "nodes": reg["nodes"],
                             "edges": reg["edges"],
                         }); return
+                    if path == "/api/v23/compounds":
+                        with v23_lock:
+                            self._json(200, compound_registry.list_all_compounds(
+                                v23_root,
+                                paper=q.get("paper", "").strip(),
+                                filter_mode=q.get("filter", "missing").strip() or "missing",
+                            )); return
                     if path == "/api/v23/image":
                         img = v23.resolve_v23_image(v23_root, q.get("key", ""), q.get("kind", "compare"))
                         if img is None:
@@ -408,6 +416,13 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
                     body = self._read_json(2_000_000)
                     with v23_lock:
                         result = v23_adapter.sync_compound_v23(v23_root, body)
+                    self._json(200, result);return
+                if path=="/api/v23/compounds/override":
+                    if v23_root is None:
+                        self._json(404, {"error": "v2.3 isolated store not mounted; launch with --v23-store"}); return
+                    body = self._read_json(2_000_000)
+                    with v23_lock:
+                        result = compound_registry.update_compound_override(v23_root, body)
                     self._json(200, result);return
                 if path=="/api/p6c/verdict":
                     self._json(200,adapter.verdict(root,self._read_json(2_000_000),getpass.getuser()));return

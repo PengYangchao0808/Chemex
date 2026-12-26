@@ -460,7 +460,7 @@ function renderV23CompoundRefs() {
   if (!bar) return;
   const meta = state.detail && state.detail.v23_meta ? state.detail.v23_meta : null;
   const refs = meta && Array.isArray(meta.compound_refs) ? meta.compound_refs : [];
-  const interesting = refs.filter((r) => r.inherited_from || r.stereo_conflict || r.si_ref_count > 0 || (r.occurrence_count >= 2 && r.other_reactions && r.other_reactions.length));
+  const interesting = refs.filter((r) => r.upgrade_kind || r.inherited_from || r.stereo_conflict || r.si_ref_count > 0 || (r.occurrence_count >= 2 && r.other_reactions && r.other_reactions.length));
   if (!interesting.length) {
     bar.replaceChildren();
     bar.hidden = true;
@@ -474,17 +474,24 @@ function renderV23CompoundRefs() {
   for (const rf of interesting.slice(0, 6)) {
     const btn = document.createElement('button');
     btn.type = 'button';
-    const cls = rf.stereo_conflict ? 'is-conflict' : (rf.inherited_from ? 'is-inherited' : '');
+    const cls = rf.stereo_conflict ? 'is-conflict' : (rf.upgrade_kind === 'superseded_graph' ? 'is-superseded' : (rf.inherited_from || rf.upgrade_kind ? 'is-inherited' : ''));
     btn.className = 'cx-cref-chip' + (cls ? ' ' + cls : '');
     const saltTxt = rf.salt_form ? '·' + rf.salt_form : '';
     const srcKey = rf.inherited_from || (rf.other_reactions && rf.other_reactions[0]) || '';
     const srcShort = srcKey ? srcKey.split(':').pop() : '';
+    const stereoTag = (rf.resolved_centers && rf.resolved_centers !== '0/0')
+      ? rf.resolved_centers
+      : ((rf.resolved_db && rf.resolved_db !== '0/0') ? ('db ' + rf.resolved_db) : (rf.stereo_scope || ''));
+    const sameSelf = !!(rf.inherited_from && rf.inherited_from === state.currentId);
     if (rf.stereo_conflict) {
-      btn.textContent = '⚠ 立体冲突 ' + rf.label + saltTxt;
-      btn.title = '同一标签/骨架存在互不相容的满手性构型，点击查看关联条目：' + srcKey;
+      btn.textContent = '⚠ 冲突 ' + rf.label + saltTxt;
+      btn.title = '同一标签/骨架存在同证据等级矛盾，点击打开化合物库或跳转核对：' + srcKey;
+    } else if (rf.upgrade_kind === 'superseded_graph') {
+      btn.textContent = '↑ ' + rf.label + saltTxt + ' 已升级' + (sameSelf ? ' · SSoT' : ' ← ' + srcShort) + (stereoTag ? ' (' + stereoTag + ')' : '');
+      btn.title = '旧草稿骨架已被高证据权威节点覆盖（来源 ' + rf.inherited_from + '），点击跳转核对';
     } else if (rf.inherited_from) {
-      btn.textContent = rf.label + saltTxt + ' ← ' + srcShort + ' (' + rf.resolved_centers + ')';
-      btn.title = '反应物原手性 ' + rf.original_centers + '，已安全继承自 ' + rf.inherited_from + '（点击跳转核对）';
+      btn.textContent = '✓ ' + rf.label + saltTxt + (sameSelf ? ' · SSoT' : ' ← ' + srcShort) + (stereoTag ? ' (' + stereoTag + ')' : '');
+      btn.title = '原立体 ' + rf.original_centers + '，已从 SSoT 节点继承自 ' + rf.inherited_from + '（点击跳转）';
     } else if (rf.si_ref_count > 0) {
       btn.textContent = rf.label + saltTxt + ' · SI×' + rf.si_ref_count + (rf.occurrence_count >= 2 ? ' · 引用' + rf.occurrence_count : '');
       btn.title = '全文出现 ' + rf.occurrence_count + ' 次，SI 关联 ' + rf.si_ref_count + ' 处';
@@ -500,6 +507,159 @@ function renderV23CompoundRefs() {
     bar.appendChild(btn);
   }
   bar.hidden = false;
+}
+
+let _clibFilter = 'missing';
+let _clibPaper = '';
+
+async function openCompoundLibDialog(filterMode = null) {
+  const dlg = byId('compoundLibDialog');
+  if (!dlg) return;
+  if (filterMode) _clibFilter = filterMode;
+  const pSel = byId('clibPaperSelect');
+  if (pSel && pSel.options.length <= 1) {
+    for (const p of (state.papers || [])) {
+      const opt = document.createElement('option');
+      opt.value = p.paper_id;
+      opt.textContent = (p.short || p.paper_id) + ' (' + p.count + ')';
+      pSel.appendChild(opt);
+    }
+    pSel.onchange = () => { _clibPaper = pSel.value || ''; void loadCompoundLibrary(); };
+  }
+  const fBar = byId('clibFilterBar');
+  if (fBar && !fBar.dataset.bound) {
+    fBar.dataset.bound = '1';
+    fBar.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-clib-filter]');
+      if (!btn) return;
+      _clibFilter = btn.dataset.clibFilter;
+      void loadCompoundLibrary();
+    });
+  }
+  if (!dlg.open) dlg.showModal();
+  await loadCompoundLibrary();
+}
+
+async function loadCompoundLibrary() {
+  const body = byId('compoundLibBody');
+  const statsEl = byId('clibStatsText');
+  const fBar = byId('clibFilterBar');
+  if (!body) return;
+  if (fBar) {
+    for (const btn of fBar.querySelectorAll('[data-clib-filter]')) {
+      btn.classList.toggle('is-active', btn.dataset.clibFilter === _clibFilter);
+    }
+  }
+  body.textContent = '正在载入化合物图谱…';
+  try {
+    const qs = new URLSearchParams({ filter: _clibFilter });
+    if (_clibPaper) qs.set('paper', _clibPaper);
+    const data = await api('/api/v23/compounds?' + qs.toString(), { timeoutMs: 20000 });
+    const s = data.stats || {};
+    if (statsEl) {
+      statsEl.textContent = '总计 ' + (s.total || 0) + ' · 缺手性 ' + (s.missing_stereo || 0) + ' · 冲突 ' + (s.conflicts || 0) + ' · 已升级 ' + (s.superseded || 0) + ' · 已核 ' + (s.verified || 0);
+    }
+    const items = data.items || [];
+    if (!items.length) {
+      body.replaceChildren();
+      const p = document.createElement('p');
+      p.className = 'cx-reset-copy';
+      p.textContent = '当前筛选下无化合物节点。';
+      body.appendChild(p);
+      return;
+    }
+    const table = document.createElement('table');
+    table.className = 'cx-errset-table';
+    const thead = document.createElement('thead');
+    const hr = document.createElement('tr');
+    ['化合物 ID', '引用', '手性 / 双键', '口径 / 等级', '权威 SMILES', '操作'].forEach((h) => {
+      const th = document.createElement('th'); th.textContent = h; hr.appendChild(th);
+    });
+    thead.appendChild(hr); table.appendChild(thead);
+    const tbody = document.createElement('tbody');
+    items.slice(0, 120).forEach((it) => {
+      const tr = document.createElement('tr');
+      const addTd = (txt, cls = '') => {
+        const td = document.createElement('td');
+        if (cls) td.className = cls;
+        td.textContent = txt;
+        tr.appendChild(td);
+        return td;
+      };
+      const idTd = addTd(it.canonical_cid);
+      idTd.title = (it.aliases || []).join(', ');
+      addTd(it.occurrence_count + '×' + (it.superseded_count ? ' (↑' + it.superseded_count + ')' : ''));
+      addTd(it.centers + ' · db ' + it.db);
+      addTd(it.stereo_scope + ' / ' + (it.conflict_flag ? '⚠冲突' : it.evidence_tier));
+      const sTd = addTd(it.canonical_smiles, 'cx-clib-mono');
+      sTd.title = it.canonical_smiles;
+      const actTd = document.createElement('td');
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'cx-row-confirm-btn';
+      editBtn.textContent = '编辑';
+      editBtn.addEventListener('click', () => {
+        const existingEd = tbody.querySelector('.cx-clib-edit-row');
+        if (existingEd) existingEd.remove();
+        const edTr = document.createElement('tr');
+        edTr.className = 'cx-clib-edit-row';
+        const edTd = document.createElement('td');
+        edTd.colSpan = 6;
+        const wrap = document.createElement('div');
+        wrap.className = 'cx-clib-editor';
+        const smiIn = document.createElement('input');
+        smiIn.type = 'text'; smiIn.className = 'cx-clib-smi-input'; smiIn.value = it.canonical_smiles || '';
+        const scSel = document.createElement('select');
+        scSel.className = 'cx-select';
+        [['relative', '相对构型'], ['absolute', '绝对构型'], ['racemic', '外消旋'], ['meso', '内消旋 meso'], ['epimeric_mixture', '差向异构混合']].forEach(([v, l]) => {
+          const opt = document.createElement('option'); opt.value = v; opt.textContent = l;
+          if (v === it.stereo_scope) opt.selected = true;
+          scSel.appendChild(opt);
+        });
+        const gLbl = document.createElement('label');
+        gLbl.className = 'cx-clib-global-lbl';
+        const gChk = document.createElement('input'); gChk.type = 'checkbox';
+        gLbl.append(gChk, document.createTextNode('同步至全局库'));
+        const saveBtn = document.createElement('button');
+        saveBtn.type = 'button'; saveBtn.className = 'cx-gp-batch-btn'; saveBtn.textContent = '保存并全局生效';
+        saveBtn.addEventListener('click', async () => {
+          saveBtn.disabled = true;
+          try {
+            const res = await api('/api/v23/compounds/override', {
+              method: 'POST', timeoutMs: 20000,
+              body: {
+                canonical_cid: it.canonical_cid,
+                smiles: smiIn.value.trim(),
+                stereo_scope: scSel.value,
+                promote_global: gChk.checked,
+                note: 'Updated via Compound Library modal',
+              },
+            });
+            if (typeof invalidateDetailCache === 'function') invalidateDetailCache();
+            await fetchV23Groups();
+            if (state.currentId) await refreshCurrentDetail();
+            showToast('已更新 ' + it.canonical_cid + '，同步影响 ' + ((res.affected_reactions || []).length) + ' 条反应', 'ok', 3600);
+            await loadCompoundLibrary();
+          } catch (err) {
+            saveBtn.disabled = false;
+            showToast('保存失败：' + (err.message || err), 'error', 4000);
+          }
+        });
+        wrap.append(smiIn, scSel, gLbl, saveBtn);
+        edTd.appendChild(wrap);
+        edTr.appendChild(edTd);
+        tr.after(edTr);
+        smiIn.focus();
+      });
+      actTd.appendChild(editBtn);
+      tr.appendChild(actTd);
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    body.replaceChildren(table);
+  } catch (err) {
+    body.textContent = '加载化合物库失败：' + (err.message || err);
+  }
 }
 
 function maybeOfferCompoundSync(sourceReactionId, affectedRefs) {

@@ -42,6 +42,7 @@
         <button type="button" class="cx-v23-tab" data-queue-tab="confirmed" role="tab" aria-selected="false">已通过 <span id="tabConfirmedCount">0</span></button>
       </div>
       <span id="listSummary" class="cx-list-summary" aria-live="polite">正在读取反应…</span>
+      <button type="button" id="compoundLibBtn" class="cx-top-link cx-v23-errbtn" title="全局化合物库：一处修改，全文引用同步生效" hidden>化合物库</button>
       <button type="button" id="errorSetBtn" class="cx-top-link cx-v23-errbtn" title="查看人工修正错误集合与准确率统计" hidden>错误集合</button>
       <button type="button" id="themeBtn" class="cx-icon-btn" aria-label="切换亮暗主题" title="切换亮 / 暗主题"><span id="themeIcon" aria-hidden="true">☾</span></button>
       <button type="button" id="helpBtn" class="cx-icon-btn cx-help-btn" aria-label="快捷键帮助" title="快捷键帮助 (?)">?</button>
@@ -487,6 +488,26 @@
   <div class="cx-modal-inner">
     <header class="cx-modal-head"><div><span class="cx-modal-kicker">重置草稿</span><h2 id="resetDialogTitle">丢弃未保存的修改？</h2></div><button type="button" class="cx-modal-close" data-close-dialog="resetDialog" aria-label="关闭重置草稿">×</button></header>
     <div class="cx-confirm-body"><p class="cx-reset-copy">仅丢弃浏览器中尚未提交的字段与结构修改，并还原到最近一次保存的版本。服务器上的草稿与审核记录不受影响。</p><div class="cx-confirm-actions"><button type="button" class="cx-btn cx-btn-quiet" data-close-dialog="resetDialog">保留修改</button><button type="button" id="resetGo" class="cx-btn cx-btn-confirm-solid">丢弃并还原</button></div></div>
+  </div>
+</dialog>
+
+<dialog id="compoundLibDialog" class="cx-modal cx-clib-dialog" aria-labelledby="compoundLibDialogTitle">
+  <div class="cx-modal-inner">
+    <header class="cx-modal-head">
+      <div><span class="cx-modal-kicker">SINGLE SOURCE OF TRUTH · COMPOUND GRAPH</span><h2 id="compoundLibDialogTitle">全局化合物库</h2></div>
+      <div class="cx-lightbox-head-actions">
+        <select id="clibPaperSelect" class="cx-select" aria-label="按论文筛选化合物"><option value="">全部论文</option></select>
+        <button type="button" class="cx-modal-close" data-close-dialog="compoundLibDialog" aria-label="关闭化合物库">×</button>
+      </div>
+    </header>
+    <div id="clibFilterBar" class="cx-clib-filters" role="group" aria-label="化合物筛选">
+      <button type="button" class="cx-filter-chip is-active" data-clib-filter="missing">缺手性</button>
+      <button type="button" class="cx-filter-chip" data-clib-filter="conflict">冲突</button>
+      <button type="button" class="cx-filter-chip" data-clib-filter="high_freq">高频复用</button>
+      <button type="button" class="cx-filter-chip" data-clib-filter="all">全部</button>
+      <span id="clibStatsText" class="cx-clib-stats"></span>
+    </div>
+    <div id="compoundLibBody" class="cx-errset-body"><p class="cx-reset-copy">正在载入化合物图谱…</p></div>
   </div>
 </dialog>
 

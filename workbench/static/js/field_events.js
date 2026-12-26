@@ -872,6 +872,7 @@ function renderV23Strip() {
   const meta = state.detail && state.detail.v23_meta ? state.detail.v23_meta : null;
   document.documentElement.classList.toggle('cx-v23-bento', !!meta);
   const errBtn = byId('errorSetBtn'); if (errBtn) errBtn.hidden = !meta && !state.v23Active;
+  const clibBtn = byId('compoundLibBtn'); if (clibBtn) clibBtn.hidden = !meta && !state.v23Active;
   const embErr = byId('embedErrorSetBtn'); if (embErr) embErr.hidden = !meta && !state.v23Active;
   const subRow = byId('v23SubsetRow'); if (subRow) subRow.hidden = !meta && !state.v23Active;
   const vmRow = byId('v23ViewModeRow'); if (vmRow) vmRow.hidden = !meta && !state.v23Active;

@@ -206,3 +206,17 @@ audit 提交逐项 findings、dispatch 与理由。
 预检通过只表示可进入盲检。M4 保持冻结。
 人工盲检和正式审核都在 8765，交接给 chemex-review。
 不要代填盲检答案，不得自动签字。
+
+
+## Compound-First SSoT 抽取契约（v2.5）
+
+抽取任何新论文或 SI 时，**禁止**在每条反应里重复抄写扁平 `reactant_smiles` / `product_smiles` 副本，必须遵循两段式：
+
+1. **Step A · 先建本篇化合物主表（Compound First）**：
+   - 每个唯一化合物只定构型 **1 次**，主键 `canonical_cid = <paper_id>:<norm_label>`；
+   - 仅剥离成盐/水合物后缀（`•HCl`、`•TFA` 等存 `salt_form`），**严格保留** `cis-`/`trans-`/`exo-`/`endo-`/`(+)-`/`(-)-`/`ent-`/`rac-` 立体前缀；
+   - 使用 `Chem.FindPotentialStereo(mol, cleanIt=True, flagPossible=True)` 同时校验四面体手性中心与双键 `E/Z`（包含未指定 `STEREONONE` 烯烃/硝酮），并显式标注 `stereo_scope`（`absolute` / `relative` / `racemic` / `meso` / `epimeric_mixture`）。
+   - 商业通用原料与手性配体优先查 `global_compounds.json` 复用权威构型。
+2. **Step B · 反应只填引用 ID（Reaction Reference Only）**：
+   - 每个反应条目的底物与产物优先写 `reactant_cids` / `product_cids` 指向主表节点；
+   - 若后续 Scheme / Table / SI 出现同名化合物但 `InChIKey-14` 或手性与主表不一致，**严禁另画扁平副本**，必须触发 `RECONCILE_COMPOUND` 回看原图；高证据节点（`human_confirmed` / `pdf_verified_ssot` / `verified_hrms` / `stereo_pass2`）自动覆盖低证据旧草稿并记录 `superseded_candidates`。

@@ -184,3 +184,96 @@ def test_stereo_propagation_salt_preservation_and_diastereomer_guard(tmp_path: P
         server.shutdown()
         server.server_close()
         t.join(timeout=2)
+
+
+def test_ssot_superseding_findpotentialstereo_and_override_api(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    creg.invalidate_registry_cache()
+    store = tmp_path / "v23_ssot"
+    store.mkdir()
+
+    # Authoritative 5-ring product vs stale 6-ring reactant sharing label "4"
+    ring5_stereo = "C[C@@H]1CC(=O)[C@@H]2C(C)(C)CC[C@@H]3ON=C1[C@@]32C"
+    ring6_stale = "CC1CC(=O)C2C(C)(C)CCC3CON=C1C32C"
+    # Oxime with flat C=NO (0/1 db) vs assigned (E)-oxime (1/1 db) -> NO fake STEREO_CONFLICT!
+    oxime_flat = "CC=NO"
+    oxime_e = "C/C=N/O"
+
+    records = [
+        {
+            "record_key": "Q:r2", "paper_id": "Q", "unit_id": "r2", "group": "r",
+            "label": "r2 → 4", "record_tier": "primary_scope", "light": "GREEN",
+            "product_smiles": ring5_stereo, "yield_raw": "20%", "outcome": "formed",
+            "visual_review": {"status": "PASS", "stereo_scope": "relative"},
+        },
+        {
+            "record_key": "Q:r3", "paper_id": "Q", "unit_id": "r3", "group": "r",
+            "label": "r3 → 5", "record_tier": "primary_scope", "light": "GREEN",
+            "product_smiles": oxime_e, "yield_raw": "55%", "outcome": "formed",
+            "visual_review": {"status": "PASS", "stereo_scope": "relative"},
+        },
+        {
+            "record_key": "Q:r4", "paper_id": "Q", "unit_id": "r4", "group": "r",
+            "label": "r4 → 6", "record_tier": "primary_scope", "light": "GREEN",
+            "product_smiles": "CCC", "yield_raw": "90%", "outcome": "formed",
+            "visual_review": {"status": "PASS", "stereo_scope": "relative"},
+        },
+    ]
+    (store / v23_review.RECORDS_FILENAME).write_text(json.dumps(records), encoding="utf-8")
+    (store / v23_review.BLIND_FILENAME).write_text(json.dumps({"record_keys": []}), encoding="utf-8")
+    (store / v23_review.VERDICTS_FILENAME).write_text("{}\n", encoding="utf-8")
+
+    pilot_map = {
+        "r2": {"id": "r2", "step": 1, "reactants": [{"label": "sub", "smiles": "CC=O"}]},
+        "r3": {"id": "r3", "step": 2, "reactants": [{"label": "4", "smiles": ring6_stale}]},
+        "r4": {"id": "r4", "step": 3, "reactants": [{"label": "5", "smiles": oxime_flat}]},
+    }
+    monkeypatch.setattr(creg, "_load_pilot_items", lambda _pid: pilot_map)
+    monkeypatch.setattr(v23_adapter, "_load_pilot_items", lambda _pid: pilot_map)
+
+    reg = creg.build_paper_registry(store, "Q", persist=True)
+    assert reg["conflict_count"] == 0
+    assert reg["superseded_count"] == 1
+    assert "Q:4" in reg["nodes"]
+    assert reg["nodes"]["Q:4"]["superseded_candidates"]
+    d_r3 = v23_adapter.build_v23_reaction_detail(store, "Q:r3")
+    r4_smi = d_r3["payload"]["structure"]["reactants"][0]
+    assert creg.analyze_smiles(r4_smi)["ik14"] == creg.analyze_smiles(ring5_stereo)["ik14"]
+    assert creg.analyze_smiles(r4_smi)["assigned_centers"] == 4
+    ref4 = next(x for x in d_r3["v23_meta"]["compound_refs"] if x["label"] == "4")
+    assert ref4["upgrade_kind"] == "superseded_graph"
+
+    # Oxime 5 flat inherits E-oxime cleanly with zero fake conflict
+    d_r4 = v23_adapter.build_v23_reaction_detail(store, "Q:r4")
+    ox_info = creg.analyze_smiles(d_r4["payload"]["structure"]["reactants"][0])
+    assert ox_info["assigned_db"] == 1
+
+    # Compound Library HTTP API: list & override globally
+    server, info = editor.make_server(paths.ROOT / "data" / "reactions", port=0, v23_dir=store)
+    port = info["port"]
+    t = threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True)
+    t.start()
+    try:
+        base = f"http://127.0.0.1:{port}"
+        listed = json.loads(urllib.request.urlopen(f"{base}/api/v23/compounds?filter=all", timeout=5).read())
+        assert listed["stats"]["conflicts"] == 0
+        assert listed["stats"]["superseded"] == 1
+        ov_req = urllib.request.Request(
+            f"{base}/api/v23/compounds/override",
+            data=json.dumps({
+                "canonical_cid": "Q:4",
+                "smiles": ring5_stereo,
+                "stereo_scope": "relative",
+                "promote_global": True,
+                "note": "Verified from scheme",
+            }).encode("utf-8"),
+            headers={"Content-Type": "application/json", "Origin": base},
+            method="POST",
+        )
+        ov_res = json.loads(urllib.request.urlopen(ov_req, timeout=5).read())
+        assert ov_res["ok"] is True
+        assert "Q:r3" in ov_res["affected_reactions"]
+        assert (store / creg.GLOBAL_CATALOG_FILENAME).is_file()
+    finally:
+        server.shutdown()
+        server.server_close()
+        t.join(timeout=2)

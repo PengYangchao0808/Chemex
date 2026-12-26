@@ -947,6 +947,7 @@ function bindEvents() {
   // Bind v2.3 controls in Figure-3 mode too (REVIEW_MODE is false under ?review=0&v23=1).
   const onEl = (id, ev, fn) => { const n = byId(id); if (n) n.addEventListener(ev, fn); };
   onEl('errorSetBtn', 'click', () => { void openErrorSetDialog(); });
+  onEl('compoundLibBtn', 'click', () => { if (typeof openCompoundLibDialog === 'function') void openCompoundLibDialog(); });
   onEl('embedErrorSetBtn', 'click', () => { void openErrorSetDialog(); });
   onEl('errorSetCopyBtn', 'click', () => {
     if (!state.lastErrorSet) return;
