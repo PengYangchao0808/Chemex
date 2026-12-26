@@ -14,6 +14,7 @@ from rdkit import Chem
 from rdkit.Chem import rdFMCS, rdMolDescriptors
 
 from chemex.tools import formula as p6_tools
+from chemex.tools.validate import structure_sanity_flags
 
 FORMULA_DELTA_VERSION = "p6c-formula-delta-v2"
 
@@ -83,6 +84,18 @@ _TRANSFORM_RULES: dict[str, list[dict[str, Any]]] = {
     ],
     "dehydration": [
         {"delta": {"H": -2, "O": -1}, "hint": "脱水 (−H2O)"},
+    ],
+    "elimination": [
+        {"delta": {"C": -6, "H": -6, "O": -2, "S": -1}, "subtag": "-PhSO2H", "hint": "苯亚磺酸消除（−PhSO2H）"},
+        {"delta": {"H": -1, "Br": -1}, "subtag": "-HBr", "hint": "溴化氢消除（−HBr）"},
+        {"delta": {"H": -1, "Cl": -1}, "subtag": "-HCl", "hint": "氯化氢消除（−HCl）"},
+        {"delta": {"H": -1, "I": -1}, "subtag": "-HI", "hint": "碘化氢消除（−HI）"},
+        {"delta": {"H": -2, "O": -1}, "subtag": "-H2O", "hint": "脱水消除（−H2O）"},
+        {"delta": {"C": -1, "H": -1, "F": -3, "O": -3, "S": -1}, "subtag": "-HOTf", "hint": "三氟甲磺酸消除（−HOTf）"},
+        {"delta": {"C": -2, "H": -4, "O": -2}, "subtag": "-AcOH", "hint": "乙酸消除（−AcOH）"},
+        {"delta": {"C": -7, "H": -8, "O": -3, "S": -1}, "subtag": "-TsOH", "hint": "对甲苯磺酸消除（−TsOH）"},
+        {"delta": {"C": -1, "H": -4, "O": -3, "S": -1}, "subtag": "-MsOH", "hint": "甲磺酸消除（−MsOH）"},
+        {"delta": {"C": -6, "H": -6, "O": -1, "S": -1}, "subtag": "-PhSOH", "hint": "苯次磺酸消除（−PhSOH）"},
     ],
     "oxime_formation": [
         {"delta": {"N": 1, "H": 1, "O": 1}, "hint": "肟形成（+N +H +O）"},
@@ -392,7 +405,7 @@ def step_verify(item: Mapping[str, Any], *, infer_rule: bool = True) -> dict[str
     site_hint = item.get("site_hint")
     layers: dict[str, Any] = {}
     failures: list[str] = []
-    # 1. validity
+    # 1. validity + ring/aromaticity sanity guard
     try:
         m1 = _mol(prev_s, "prev_smiles"); m2 = _mol(next_s, "next_smiles")
         layers["valence"] = {"passed": True, "status": "pass", "detail": "SanitizeMol ok"}
@@ -400,6 +413,17 @@ def step_verify(item: Mapping[str, Any], *, infer_rule: bool = True) -> dict[str
         return {"ok": True, "schema": "chemex.p6c.step-verify.v1", "passed": False,
                 "layers": {"valence": {"passed": False, "status": "fail", "error_code": exc.code, "detail": exc.args[0]}},
                 "failures": ["VALENCE_INVALID"], "stereo_flag": False, "warnings": []}
+    sanity_flags = structure_sanity_flags(
+        [x.strip() for x in str(prev_s).split(".") if x.strip()],
+        [x.strip() for x in str(next_s).split(".") if x.strip()],
+    )
+    layers["structure_sanity"] = {
+        "passed": not sanity_flags,
+        "status": "pass" if not sanity_flags else "fail",
+        "flags": sanity_flags,
+        "detail": "no unexpected macrocycle or multi-aromatic-ring loss" if not sanity_flags else ", ".join(sanity_flags),
+    }
+    failures.extend(sanity_flags)
     # 2. MCS + non-reaction stereochemistry lock
     try:
         mcs_timeout = int(item.get("mcs_timeout") or 20)

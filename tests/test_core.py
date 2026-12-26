@@ -83,6 +83,15 @@ def test_structure_validation_preserves_ring_fields_and_flags_invalid_smiles():
     assert status == "unresolved"
     assert set(validate.UNRESOLVED_FLAGS) | {"STRUCTURE_NEEDS_REVIEW"} <= set(flags)
     assert "STRUCTURE_UNRESOLVED_NO_SMILES" in flags
+    # Isomeric fake-macrocycle ring-rewiring (W2622800981:S4-2 regression guard).
+    s3e = "Cc1ccc(C2C(S(=O)(=O)c3ccccc3)C(S(=O)(=O)c3ccccc3)ON2C)c(C)c1"
+    s4_bad = "Cc1ccc(C2C=CC=CC=C3N(C)OC(=C2)S3(=O)=O)c(C)c1"
+    s4_true = "Cc1ccc(C2C=C(S(=O)(=O)c3ccccc3)ON2C)c(C)c1"
+    _, bad_flags, bad_status = validate.validate_structure({**VALID_STRUCTURE, "reaction_smiles": f"{s3e}>>{s4_bad}"})
+    assert bad_status == "needs_review"
+    assert {"UNEXPECTED_MACROCYCLE", "AROMATIC_RING_LOST", "STRUCTURE_NEEDS_REVIEW"} <= set(bad_flags)
+    _, ok_flags, ok_status = validate.validate_structure({**VALID_STRUCTURE, "reaction_smiles": f"{s3e}>>{s4_true}"})
+    assert ok_status == "valid" and ok_flags == []
 
 
 

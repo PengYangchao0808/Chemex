@@ -205,7 +205,33 @@ def main(v23_dir: str = ".cache/chemex/v23_review") -> None:
             put_paper(cid, z_smi, "relative", "PDF Table 1/2: (Z)-aldonitrone (Ar and O- cis)", promote_global=True,
                       auth_rxn=node["authoritative_reaction_id"])
         elif lbl == "4":
-            put_paper(cid, node["canonical_smiles"], "racemic", "No wedge specified in scheme", auth_rxn=node["authoritative_reaction_id"])
+            # Main Scheme 4 + SI p.10 (4e): 3-(2,4-dimethylphenyl)-2-methyl-5-(phenylsulfonyl)-2,3-dihydroisoxazole
+            # Replaces legacy pilot22 fake 10-membered macrocycle (same formula C18H19NO3S, ring [5,6,10] -> [5,6,6]).
+            s4_true = "Cc1ccc(C2C=C(S(=O)(=O)c3ccccc3)ON2C)c(C)c1"
+            put_paper(
+                cid, s4_true, "racemic",
+                "PDF Main Scheme 4 + SI p.10 (4e): 2,3-dihydroisoxazole [5,6,6], no wedge (racemic); "
+                "HRMS [M+H]+ calcd 330.1158, found 330.1154 (-1.2 ppm)",
+                auth_rxn="W2622800981:S4-2",
+            )
+        elif lbl == "5":
+            # Main Scheme 4 draws R (2,4-Me2C6H3) cis to SO2Ph => CIP (Z) (S > C); SI p.10 text writes (E).
+            s5_z = "Cc1ccc(/C=C(/C=O)S(=O)(=O)c2ccccc2)c(C)c1"
+            m5 = Chem.MolFromSmiles(s5_z)
+            assert m5 is not None
+            Chem.AssignStereochemistry(m5, cleanIt=True, force=True)
+            assert any(
+                b.GetBondType() == Chem.BondType.DOUBLE and not b.IsInRing()
+                and b.GetBeginAtom().GetSymbol() == "C" and b.GetEndAtom().GetSymbol() == "C"
+                and b.GetStereo() == Chem.BondStereo.STEREOZ
+                for b in m5.GetBonds()
+            ), f"Compound 5 failed STEREOZ verification: {s5_z}"
+            put_paper(
+                cid, s5_z, "relative",
+                "PDF Main Scheme 4: drawn with Ar cis to SO2Ph -> CIP (Z) (S>C); SI p.10 text writes (E); "
+                "HRMS [M+Na]+ calcd 323.0712, found 323.0710 (-0.6 ppm)",
+                auth_rxn="W2622800981:S4-3",
+            )
 
     # 3. W2768560682: 1a is explicitly racemic N-benzyl-3,3-diphenyloxaziridine (Org. Lett. 2017, Table 1)
     reg_276 = creg.build_paper_registry(base, "W2768560682", records=records, verdicts=verdicts, persist=False)

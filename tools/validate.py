@@ -70,6 +70,31 @@ def _ring_sizes(products: list[str]) -> tuple[list[int], list[int]]:
 #: Single source of truth for extract, the backfill and the UI label map (P1-3).
 UNRESOLVED_FLAGS = ("STRUCTURE_INCOMPLETE", "STRUCTURE_UNRESOLVED_NO_SMILES")
 
+def structure_sanity_flags(reactants: list[str], products: list[str]) -> list[str]:
+    """Flag gross topological/aromaticity errors missed by formula/HRMS checks.
+
+    - ``UNEXPECTED_MACROCYCLE``: product has a ring of size >= 8 absent in reactants.
+    - ``AROMATIC_RING_LOST``: total aromatic rings drop by >= 2 from reactants to products.
+    """
+    if not reactants or not products:
+        return []
+    from rdkit import Chem
+    from rdkit.Chem import rdMolDescriptors
+    r_mols = [Chem.MolFromSmiles(x) for x in reactants]
+    p_mols = [Chem.MolFromSmiles(x) for x in products]
+    if any(m is None for m in r_mols) or any(m is None for m in p_mols):
+        return []
+    out: list[str] = []
+    r_max_ring = max((len(ring) for m in r_mols for ring in m.GetRingInfo().AtomRings()), default=0)
+    p_max_ring = max((len(ring) for m in p_mols for ring in m.GetRingInfo().AtomRings()), default=0)
+    if p_max_ring >= 8 and r_max_ring < 8:
+        out.append("UNEXPECTED_MACROCYCLE")
+    r_arom = sum(rdMolDescriptors.CalcNumAromaticRings(m) for m in r_mols)
+    p_arom = sum(rdMolDescriptors.CalcNumAromaticRings(m) for m in p_mols)
+    if r_arom - p_arom >= 2:
+        out.append("AROMATIC_RING_LOST")
+    return out
+
 def validate_structure(structure: dict[str, Any] | None) -> tuple[dict[str, Any], list[str], str]:
     """Validate/canonicalize structures, retaining every V1.1 ring claim field."""
     s = copy.deepcopy(structure or {}); flags: list[str] = []
@@ -94,6 +119,7 @@ def validate_structure(structure: dict[str, Any] | None) -> tuple[dict[str, Any]
             from rdkit.Chem import rdChemReactions
             rxn_smiles = f"{'.'.join(s['reactants'])}>>{'.'.join(s['products'])}"
             if rdChemReactions.ReactionFromSmarts(rxn_smiles, useSmiles=True) is None: raise ValueError("RDKit reaction could not be created")
+            flags.extend(structure_sanity_flags(s["reactants"], s["products"]))
             s["reaction_smiles"] = rxn_smiles; s["structure_status"] = "valid" if not flags else "needs_review"
         else:
             s["reaction_smiles"] = None

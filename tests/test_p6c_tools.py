@@ -139,3 +139,18 @@ def test_step_verify_new_stage1_reaction_rules():
     )
     assert mp["passed"] is True and mp["layers"]["formula_rule"]["status"] == "pass"
 
+    # elimination (-PhSO2H) + isomeric fake-macrocycle guard (W2622800981:S4-2 regression)
+    s3e = "Cc1ccc(C2C(S(=O)(=O)c3ccccc3)C(S(=O)(=O)c3ccccc3)ON2C)c(C)c1"
+    s4_true = "Cc1ccc(C2C=C(S(=O)(=O)c3ccccc3)ON2C)c(C)c1"
+    s4_bad = "Cc1ccc(C2C=CC=CC=C3N(C)OC(=C2)S3(=O)=O)c(C)c1"
+    elim_ok = p6c_tools.step_verify({"prev_smiles": s3e, "next_smiles": s4_true, "reaction_type": "elimination"}, infer_rule=False)
+    assert elim_ok["passed"] is True
+    assert elim_ok["layers"]["formula_rule"]["matched_subtag"] == "-PhSO2H"
+    assert elim_ok["layers"]["structure_sanity"]["passed"] is True
+
+    elim_bad = p6c_tools.step_verify({"prev_smiles": s3e, "next_smiles": s4_bad, "reaction_type": "elimination"}, infer_rule=False)
+    assert elim_bad["passed"] is False
+    assert elim_bad["layers"]["formula_rule"]["matched_subtag"] == "-PhSO2H"  # same formula slips past HRMS/delta!
+    assert "UNEXPECTED_MACROCYCLE" in elim_bad["failures"]
+    assert "AROMATIC_RING_LOST" in elim_bad["failures"]
+
