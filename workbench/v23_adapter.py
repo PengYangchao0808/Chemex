@@ -19,6 +19,7 @@ from chemex import paths
 from chemex.tools import validate
 from chemex.tools.util import now_iso, sha256_json
 from chemex.workbench import compound_registry as creg
+from chemex.workbench.compound_identity import fill_stereo, has_structure_conflict
 from chemex.workbench import condition_parser as cparse
 from chemex.workbench import review as rev_mod
 from chemex.workbench import v23_review as v23
@@ -511,6 +512,8 @@ def build_v23_workbench(
             smi = str(rec.get("product_smiles") or "")
             s_status = "partial" if smi else "unresolved"
         flags = list(rec.get("gap_codes") or [])
+        if creg.collapsed_isomers(rec, st):
+            flags.append("COLLAPSED_PRODUCT_ISOMERS")
         item = {
             "reaction_id": rk,
             "paper_id": pid,
@@ -592,6 +595,9 @@ def build_v23_reaction_detail(v23_dir: str | Path, record_key: str) -> dict[str,
     active_payload = copy.deepcopy(entry["reviewed_payload"]) if (entry and isinstance(entry.get("reviewed_payload"), dict)) else copy.deepcopy(machine)
     r_status, rev, kind, label = _review_status_for_entry(entry)
     structure = active_payload.get("structure") or {}
+    collapsed = creg.collapsed_isomers(rec, structure)
+    if collapsed:
+        active_payload["flags"] = sorted(set(active_payload.get("flags") or []) | {"COLLAPSED_PRODUCT_ISOMERS"})
     svg_url = _render_svg_b64(base, structure)
     vr = rec.get("visual_review") or {}
     last_review = None
@@ -641,6 +647,7 @@ def build_v23_reaction_detail(v23_dir: str | Path, record_key: str) -> dict[str,
             "hrms_calc_formula": rec.get("hrms_calc_formula"),
             "conflicts": list(rec.get("conflicts") or []),
             "multi_product": bool(rec.get("multi_product")),
+            "collapsed_isomers": collapsed,
             "isomer_split": rec.get("isomer_split"),
             "formula_mismatch_attribution": rec.get("formula_mismatch_attribution"),
             "unlisted_rule_attribution": rec.get("unlisted_rule_attribution"),
@@ -690,6 +697,8 @@ def apply_v23_patch(v23_dir: str | Path, body: dict[str, Any]) -> dict[str, Any]
         raise ValueError("rejection reason is required in changes.notes")
 
     merged, _struct, struct_changed = rev_mod._apply_changes(current, changes)
+    if decision == "confirm" and creg.collapsed_isomers(rec, _struct):
+        raise v23.V23StoreError("产物异构体重复或缺失，请对照原文修正结构后再确认。", status=409)
     if ez_change != "__absent__":
         ez_val = str(ez_change).strip() if ez_change not in (None, "") else None
         if ez_val and len(ez_val) > 200:
@@ -735,28 +744,14 @@ def apply_v23_patch(v23_dir: str | Path, body: dict[str, Any]) -> dict[str, Any]
         entry["stereo_correct"] = False
 
     verdicts[rid] = entry
-    v23._atomic_write_json(base / v23.VERDICTS_FILENAME, verdicts)
     pid = str(rec.get("paper_id") or "")
-    creg.invalidate_registry_cache(pid)
     auto_synced_ids: list[str] = []
-    if struct_changed or decision == "confirm":
-        reg = creg.build_paper_registry(base, pid, records=records, verdicts=verdicts, persist=True)
-        cids_to_sync = [
-            str(rf["canonical_cid"])
-            for rf in (reg["resolved_by_reaction"].get(rid) or {}).get("refs") or []
-            if rf.get("canonical_cid") and rf.get("other_reactions")
-        ]
-        if cids_to_sync:
-            sync_res = sync_compound_v23(
-                base,
-                {
-                    "source_reaction_id": rid,
-                    "canonical_cids": cids_to_sync,
-                    "reviewer": str(entry.get("reviewer") or "graph-auto-sync"),
-                    "skip_human_confirmed": True,
-                },
-            )
-            auto_synced_ids = list(sync_res.get("updated_ids") or [])
+    if decision == "confirm" or (decision == "draft_edit" and struct_changed):
+        auto_synced_ids = _sync_drafts(base, records, blind_set, verdicts, rec)
+    # Source and drafts must either all persist or all fail. Never cache a
+    # tentative registry against the previous verdict file's timestamp.
+    v23._atomic_write_json(base / v23.VERDICTS_FILENAME, verdicts)
+    creg.invalidate_registry_cache(pid)
     return {
         "ok": True,
         "reaction_id": rid,
@@ -772,87 +767,97 @@ def apply_v23_patch(v23_dir: str | Path, body: dict[str, Any]) -> dict[str, Any]
     }
 
 
+def _sync_drafts(
+    base: Path, records: list[dict[str, Any]], blind_set: set[str],
+    verdicts: dict[str, Any], source: dict[str, Any], *,
+    requested: set[str] | None = None, targets: set[str] | None = None,
+) -> list[str]:
+    """Fill missing stereo only at labelled occurrences. Stage each target once."""
+    source_id, pid = source["record_key"], source["paper_id"]
+    if has_structure_conflict(source):
+        return []
+    origin = verdicts.get(source_id) or {}
+    if _review_status_for_entry(origin)[0] not in ("draft", "human_confirmed"):
+        return []
+    src_struct = (origin.get("reviewed_payload") or {}).get("structure") or {}
+    if creg.collapsed_isomers(source, src_struct):
+        return []
+    reg = creg.build_paper_registry(
+        base, pid, records=records, verdicts=verdicts, persist=False, cache=False,
+    )
+    by_rxn = reg["resolved_by_reaction"]
+    allowed = set()
+    for ref in by_rxn.get(source_id, {}).get("refs", []):
+        cid = ref["canonical_cid"]
+        node = reg["nodes"].get(cid)
+        if (node and ref["match_mode"] == "label" and not ref["stereo_conflict"]
+                and ref["original_parent"] == node["canonical_smiles"]
+                and (requested is None or cid in requested)):
+            allowed.add(cid)
+    if not allowed:
+        return []
+
+    updated = []
+    for rec in records:
+        rid = rec["record_key"]
+        if rid == source_id or rec.get("paper_id") != pid or (targets and rid not in targets):
+            continue
+        if has_structure_conflict(rec):
+            continue
+        refs = [r for r in by_rxn.get(rid, {}).get("refs", [])
+                if r["canonical_cid"] in allowed and r["match_mode"] == "label"
+                and r["upgrade_kind"] and not r["stereo_conflict"]]
+        if not refs:
+            continue
+        prev = verdicts.get(rid)
+        # Manual sync uses exactly the same protections as auto-sync.
+        if prev and (_review_status_for_entry(prev)[0] != "draft"
+                     or "reaction_smiles" in (prev.get("edited_fields") or [])
+                     or prev.get("sync_origin")):
+            continue
+        machine = _machine_payload_for_record(rec)[0]
+        current = (prev or {}).get("reviewed_payload") or machine
+        structure = current.get("structure") or {}
+        rxn = str(structure.get("reaction_smiles") or "")
+        if creg.collapsed_isomers(rec, structure):
+            continue
+        new_smi, changes = fill_stereo(rxn, refs, reg["nodes"])
+        if not changes:
+            continue
+        merged, st, _ = rev_mod._apply_changes(current, {"reaction_smiles": new_smi})
+        if not st.get("reaction_smiles") or creg.collapsed_isomers(rec, st):
+            continue
+        rev = int((prev or {}).get("revision") or 0)
+        entry = copy.deepcopy(prev) if prev else {
+            "record_key": rid, "reaction_id": rid, "decision": "draft_edit",
+            "reviewer": "compound-sync", "in_blind_60": rid in blind_set,
+            "error_tags": ["compound_sync"], "note": f"Synced from {source_id}",
+        }
+        entry.update(base_revision=rev, revision=rev + 1, reviewed_payload=merged,
+                     edited_fields=_diff_fields(machine, merged), ts=now_iso())
+        entry["sync_origin"] = {
+            "source_id": source_id, "source_revision": int(origin.get("revision") or 0),
+            "positions": changes, "previous_entry": prev, "after_hash": sha256_json(entry),
+        }
+        verdicts[rid] = entry
+        updated.append(rid)
+    return updated
+
+
 def sync_compound_v23(v23_dir: str | Path, body: dict[str, Any]) -> dict[str, Any]:
-    """Propagate a canonical compound SMILES update to referencing reactions in ``v23_human_verdicts.json``."""
+    """Manually sync only the requested references actually present in the source."""
     base = v23.guard_v23_dir(v23_dir)
     records, blind_meta, verdicts = v23.load_v23_bundle(base)
-    rec_by_key = {str(r.get("record_key") or ""): r for r in records}
-    source_rid = str(body.get("source_reaction_id") or "").strip()
-    target_cids = [str(x).strip() for x in (body.get("canonical_cids") or []) if str(x).strip()]
-    target_rids = [str(x).strip() for x in (body.get("target_reaction_ids") or []) if str(x).strip()]
-    skip_confirmed = bool(body.get("skip_human_confirmed", False))
-    src_rec = rec_by_key.get(source_rid)
-    if src_rec is None:
-        raise v23.V23StoreError(f"Unknown source_reaction_id: {source_rid!r}", status=404)
-    pid = str(src_rec.get("paper_id") or "")
-    reg = creg.build_paper_registry(base, pid, records=records, verdicts=verdicts, persist=False)
-    nodes = reg["nodes"]
-    blind_set = set(blind_meta.get("record_keys") or [])
-    updated: list[str] = []
-
-    for cid in target_cids:
-        node = nodes.get(cid)
-        if not node or not node.get("canonical_smiles"):
-            continue
-        new_parent = node["canonical_smiles"]
-        target_ik14 = node["parent_ik14"]
-        for src in node.get("sources") or []:
-            trid = str(src.get("reaction_id") or "")
-            if not trid or trid == source_rid or trid not in rec_by_key:
-                continue
-            if target_rids and trid not in target_rids:
-                continue
-            trec = rec_by_key[trid]
-            prev = verdicts.get(trid) if isinstance(verdicts.get(trid), dict) else None
-            if skip_confirmed and prev and prev.get("decision") == "confirm":
-                continue
-            # Compare against raw un-propagated machine payload so explicit sync always persists auditable override
-            machine, _, _ = _machine_payload_for_record(trec, resolved_comp=None)
-            current = copy.deepcopy(prev["reviewed_payload"]) if (prev and isinstance(prev.get("reviewed_payload"), dict)) else copy.deepcopy(machine)
-            st = current.get("structure") or {}
-            rxn_smi = str(st.get("reaction_smiles") or "").strip()
-            if ">>" not in rxn_smi:
-                continue
-            lhs_s, rhs_s = rxn_smi.split(">>", 1)
-            changed = False
-
-            def _swap_side(side_str: str) -> str:
-                nonlocal changed
-                out_frags = []
-                for frag in [f for f in side_str.split(".") if f.strip()]:
-                    info = creg.analyze_smiles(frag)
-                    if info and info["ik14"] == target_ik14:
-                        rebuilt = creg._reattach_counterions(new_parent, info["counterions"])
-                        if rebuilt != frag:
-                            changed = True
-                        out_frags.append(rebuilt)
-                    else:
-                        out_frags.append(frag)
-                return ".".join(out_frags)
-
-            new_rxn_smi = f"{_swap_side(lhs_s)}>>{_swap_side(rhs_s)}"
-            if not changed:
-                continue
-            merged, _, _ = rev_mod._apply_changes(current, {"reaction_smiles": new_rxn_smi})
-            cur_rev = int((prev or {}).get("revision") or 0)
-            entry = copy.deepcopy(prev) if prev else {
-                "record_key": trid,
-                "reaction_id": trid,
-                "decision": "draft_edit",
-                "reviewer": str(body.get("reviewer") or "compound-sync"),
-                "base_revision": cur_rev,
-                "in_blind_60": trid in blind_set,
-                "error_tags": ["compound_sync"],
-                "note": f"Synced {node['display_label']} from {source_rid}",
-            }
-            entry["revision"] = cur_rev + 1
-            entry["reviewed_payload"] = merged
-            entry["edited_fields"] = _diff_fields(machine, merged)
-            entry["ts"] = now_iso()
-            verdicts[trid] = entry
-            if trid not in updated:
-                updated.append(trid)
-
+    source_id = str(body.get("source_reaction_id") or "").strip()
+    source = next((r for r in records if r.get("record_key") == source_id), None)
+    if source is None:
+        raise v23.V23StoreError(f"Unknown source_reaction_id: {source_id!r}", status=404)
+    updated = _sync_drafts(
+        base, records, set(blind_meta.get("record_keys") or []), verdicts, source,
+        requested={str(x).strip() for x in body.get("canonical_cids") or []},
+        targets={str(x).strip() for x in body.get("target_reaction_ids") or []},
+    )
+    pid = source["paper_id"]
     if updated:
         v23._atomic_write_json(base / v23.VERDICTS_FILENAME, verdicts)
         creg.invalidate_registry_cache(pid)

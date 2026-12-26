@@ -192,17 +192,20 @@ def _general_mapping(
         round_atoms = int(result.numAtoms)
         round_bonds = int(result.numBonds)
         canceled = bool(getattr(result, "canceled", False))
+        if canceled:
+            # Never seed bond changes or residual mapping with a partially searched graph.
+            base.update(status="mcs_timeout", mcs_canceled=True,
+                        error="Graph mapping canceled before completion.",
+                        warnings=warnings, flags=sorted(set(flags+["MCS_TIMEOUT"])))
+            return base
         smarts = result.smartsString or ""
         if first:
             mcs_smarts = smarts or None
             mcs_num_atoms = round_atoms
             mcs_num_bonds = round_bonds
             mcs_canceled = canceled
-            if canceled:
-                warnings.append("rdFMCS.FindMCS hit its timeout; the mapping uses the best MCS found before cancellation.")
-                flags.append("MCS_TIMEOUT")
             if round_atoms < min_mcs_atoms or round_bonds < min_mcs_bonds:
-                status = "mcs_timeout" if canceled else "no_common_scaffold"
+                status = "no_common_scaffold"
                 detail = (
                     f"No usable common scaffold: FindMCS returned {round_atoms} atom(s) and {round_bonds} bond(s) "
                     f"(minimum: {min_mcs_atoms} atoms, {min_mcs_bonds} bond(s); SMARTS={smarts or '<empty>'})."

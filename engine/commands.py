@@ -4,7 +4,7 @@ from chemex.tools import cache
 from chemex.tools import candidate_store as candidates
 from chemex.tools import hrms
 from chemex.tools import formula as p6_tools
-from chemex.engine import step_tools as p6c_tools
+from chemex.engine import step_tools as p6c_tools, mcs_batch
 from chemex.tools.tool_cli import (
     CliError,
     DEFAULT_KETCHER_DIR,
@@ -36,13 +36,22 @@ from chemex.tools.commands import (
 def _cmd_diff_endpoints(args):
     if args.batch is not None:
         items = _load_batch(args.batch)
+
+        def endpoints(item):
+            return (item.get("start_smiles") or item.get("start") or item.get("prev_smiles"),
+                    item.get("end_smiles") or item.get("end") or item.get("next_smiles"))
+
+        requests = [p6c_tools.diff_request(*endpoints(item)) if isinstance(item, dict) else None
+                    for item in items]
+        patterns, metrics = mcs_batch.resolve(requests)
+
         def one(i, item):
-            return p6c_tools.diff_endpoints(item.get("start_smiles") or item.get("start") or item.get("prev_smiles"),
-                                            item.get("end_smiles") or item.get("end") or item.get("next_smiles"))
-        return _run_batch(items, one)
+            return p6c_tools.diff_endpoints(*endpoints(item), patterns=patterns)
+        return dict(_run_batch(items, one), mcs_metrics=metrics)
     if not args.start_smiles or not args.end_smiles:
         raise CliError("BAD_ARGS", "--start-smiles and --end-smiles are required")
     return p6c_tools.diff_endpoints(args.start_smiles, args.end_smiles)
+
 
 def _cmd_stereo_audit(args):
     if args.batch is not None:
@@ -57,9 +66,10 @@ def _cmd_stereo_audit(args):
 def _cmd_step_verify(args):
     if args.batch is not None:
         items = _load_batch(args.batch)
+        patterns, metrics = mcs_batch.resolve(p6c_tools.step_request(item) for item in items)
         def one(i, item):
-            return p6c_tools.step_verify(item)
-        return _run_batch(items, one)
+            return p6c_tools.step_verify(item, patterns=patterns)
+        return dict(_run_batch(items, one), mcs_metrics=metrics)
     item = {"prev_smiles": args.prev_smiles, "next_smiles": args.next_smiles,
             "reaction_type": args.reaction_type, "reagents": args.reagents or [],
             "site_hint": args.site_hint, "text": args.text,

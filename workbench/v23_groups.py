@@ -11,7 +11,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
 
-from chemex.tools.util import now_iso
+from chemex.tools.util import now_iso, sha256_json
 from chemex.workbench import compound_registry as creg
 from chemex.workbench import condition_parser as cparse
 from chemex.workbench import v23_review as v23
@@ -127,6 +127,8 @@ def _build_row_summary(
     ratio_info = _parse_ratio_info(sel_raw)
     r_status, has_err, edited = _entry_flags(entry)
     rev_payload = entry.get("reviewed_payload") if isinstance(entry, dict) and isinstance(entry.get("reviewed_payload"), dict) else None
+    if rev_payload and creg.collapsed_isomers(rec, rev_payload.get("structure") or {}):
+        has_err = True
     y_raw = rev_payload.get("yield_raw") if rev_payload is not None else rec.get("yield_raw")
     sel_short = (
         ratio_info["display"]
@@ -476,6 +478,10 @@ def batch_confirm_v23(
             skipped.append(rid)
             continue
         prev = verdicts.get(rid) if isinstance(verdicts.get(rid), dict) else None
+        structure = ((prev or {}).get("reviewed_payload") or {}).get("structure") or {}
+        if creg.collapsed_isomers(rec_by_key[rid], structure):
+            skipped.append(rid)
+            continue
         if skip_errors and prev and (prev.get("decision") in ("needs_fix", "reject") or prev.get("error_code") in (2, 3, 4, 5)):
             skipped.append(rid)
             continue
@@ -510,16 +516,32 @@ def batch_confirm_v23(
 
 
 def undo_v23_verdict(v23_dir: str | Path, reaction_id: str, previous_entry: Any = None) -> dict[str, Any]:
-    """Restore or remove a single verdict entry in ``v23_human_verdicts.json``."""
+    """Undo the source and its still-untouched, attributable draft changes."""
     base = v23.guard_v23_dir(v23_dir)
     records, _, verdicts = v23.load_v23_bundle(base)
     rid = str(reaction_id or "").strip()
     if not any(str(r.get("record_key") or "") == rid for r in records):
         raise v23.V23StoreError(f"Unknown reaction_id: {rid!r}", status=404)
+    rolled_back = []
+    revision = int((verdicts.get(rid) or {}).get("revision") or 0)
+    for target, entry in list(verdicts.items()):
+        if not isinstance(entry, dict) or entry.get("decision") != "draft_edit":
+            continue
+        origin = entry.get("sync_origin") or {}
+        if origin.get("source_id") != rid or origin.get("source_revision") != revision:
+            continue
+        if origin.get("after_hash") != sha256_json({k: v for k, v in entry.items() if k != "sync_origin"}):
+            continue
+        if origin.get("previous_entry") is None:
+            del verdicts[target]
+        else:
+            verdicts[target] = origin["previous_entry"]
+        rolled_back.append(target)
     if isinstance(previous_entry, dict):
         verdicts[rid] = previous_entry
     else:
         verdicts.pop(rid, None)
     v23._atomic_write_json(base / v23.VERDICTS_FILENAME, verdicts)
     creg.invalidate_registry_cache()
-    return {"ok": True, "reaction_id": rid, "restored": isinstance(previous_entry, dict)}
+    return {"ok": True, "reaction_id": rid, "restored": isinstance(previous_entry, dict),
+            "rolled_back_ids": rolled_back}

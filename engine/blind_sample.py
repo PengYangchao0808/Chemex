@@ -446,8 +446,12 @@ def layer_detail(name: str, item: Mapping[str, Any], *, safe_text) -> str:
         changed = item.get("non_reaction_stereo_changed")
         if changed:
             add("changed", changed, 220)
-        else:
+        elif item.get("status") == "pass":
             parts.append("non-reaction stereo locked")
+        else:
+            add("stereo", item.get("status"))
+            add("search", item.get("search_status"))
+            add("review", item.get("reason_codes"), 160)
     else:
         raw_detail = item.get("detail") or item.get("message") or item.get("reason") or item.get("error")
         if raw_detail:

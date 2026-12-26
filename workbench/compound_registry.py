@@ -14,17 +14,17 @@ Core architecture:
 """
 from __future__ import annotations
 
-import hashlib
 import json
 import re
 from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
-from rdkit import Chem
-
 from chemex import paths
 from chemex.workbench import v23_review as v23
+from chemex.workbench.compound_identity import (
+    _is_stereo_superset, _split_parent_and_counterions, analyze_smiles, collapsed_isomers,
+)
 
 _PILOT_DIR = paths.ROOT / "docs" / "reports" / "chemex_pilot22"
 _P6C_STATE_DIR = paths.ROOT / "data" / "reactions" / "p6c_state"
@@ -55,7 +55,6 @@ _STEREO_PREFIX_RE = re.compile(
 # In-process caches
 _REGISTRY_MEM: dict[str, tuple[tuple[Any, ...], dict[str, Any]]] = {}
 _PILOT_MEM: dict[str, tuple[float, dict[str, dict[str, Any]]]] = {}
-_MOL_INFO_MEM: dict[str, dict[str, Any] | None] = {}
 _SI_REF_MEM: dict[str, tuple[int, dict[str, list[dict[str, Any]]]]] = {}
 
 
@@ -133,109 +132,6 @@ def extract_stereo_prefix(norm_label: str) -> str:
     if not m:
         return ""
     return re.sub(r"[\-\s]+", "-", m.group(0).strip("- ").lower())
-
-
-def _split_parent_and_counterions(smiles: str) -> tuple[str, list[str]]:
-    parts = [p.strip() for p in str(smiles or "").split(".") if p.strip()]
-    if len(parts) <= 1:
-        return (parts[0] if parts else ""), []
-    best_i = 0
-    best_n = -1
-    for i, part in enumerate(parts):
-        m = Chem.MolFromSmiles(part)
-        n = m.GetNumHeavyAtoms() if m is not None else -1
-        if n > best_n:
-            best_n = n
-            best_i = i
-    counterions = [p for i, p in enumerate(parts) if i != best_i]
-    return parts[best_i], counterions
-
-
-def analyze_smiles(smiles: str) -> dict[str, Any] | None:
-    """Compute cached RDKit InChIKey-14, full InChIKey, and ``FindPotentialStereo`` stats."""
-    raw = str(smiles or "").strip()
-    if not raw:
-        return None
-    if raw in _MOL_INFO_MEM:
-        return _MOL_INFO_MEM[raw]
-    parent_raw, counterions = _split_parent_and_counterions(raw)
-    if not parent_raw:
-        _MOL_INFO_MEM[raw] = None
-        return None
-    mol = Chem.MolFromSmiles(parent_raw)
-    if mol is None:
-        _MOL_INFO_MEM[raw] = None
-        return None
-    try:
-        Chem.AssignStereochemistry(mol, cleanIt=True, force=True)
-        can_smi = Chem.MolToSmiles(mol, isomericSmiles=True, canonical=True)
-        full_ik = Chem.MolToInchiKey(mol)
-        ik14 = full_ik[:14]
-        p_stereo = Chem.FindPotentialStereo(mol, cleanIt=True, flagPossible=True)
-        tet_all = [si for si in p_stereo if si.type == Chem.StereoType.Atom_Tetrahedral]
-        db_all = [si for si in p_stereo if si.type == Chem.StereoType.Bond_Double]
-        assigned_chiral = sum(1 for si in tet_all if si.specified == Chem.StereoSpecified.Specified)
-        assigned_db = sum(1 for si in db_all if si.specified == Chem.StereoSpecified.Specified)
-        total_chiral = len(tet_all)
-        total_db = len(db_all)
-        info = {
-            "parent_smiles": can_smi,
-            "counterions": counterions,
-            "ik14": ik14,
-            "full_ik": full_ik,
-            "assigned_centers": assigned_chiral,
-            "total_centers": total_chiral,
-            "assigned_db": assigned_db,
-            "total_db": total_db,
-            "is_flat": (total_chiral > 0 and assigned_chiral == 0) or (total_db > 0 and assigned_db == 0),
-            "is_full_stereo": assigned_chiral == total_chiral and assigned_db == total_db,
-            "svg_cache_key": hashlib.sha256(f"{can_smi}|{' .'.join(counterions)}".encode("utf-8")).hexdigest()[:16],
-        }
-    except Exception:
-        info = None
-    _MOL_INFO_MEM[raw] = info
-    return info
-
-
-def _stereo_signature(smiles: str) -> tuple[dict[str, str], dict[str, str]]:
-    mol = Chem.MolFromSmiles(smiles)
-    if mol is None:
-        return {}, {}
-    Chem.AssignStereochemistry(mol, cleanIt=True, force=True)
-    ranks = list(Chem.CanonicalRankAtoms(mol, breakTies=False))
-    chiral: dict[str, str] = {}
-    for idx, lbl in Chem.FindMolChiralCenters(mol, includeUnassigned=True):
-        if lbl in ("R", "S"):
-            chiral[f"{ranks[idx]}"] = lbl
-    db: dict[str, str] = {}
-    for b in mol.GetBonds():
-        st = b.GetStereo()
-        if st in (Chem.BondStereo.STEREOE, Chem.BondStereo.STEREOZ):
-            a1, a2 = sorted((ranks[b.GetBeginAtomIdx()], ranks[b.GetEndAtomIdx()]))
-            db[f"{a1}-{a2}"] = "E" if st == Chem.BondStereo.STEREOE else "Z"
-    return chiral, db
-
-
-def _is_stereo_superset(high_smi: str, low_smi: str) -> bool:
-    hi = analyze_smiles(high_smi)
-    lo = analyze_smiles(low_smi)
-    if not hi or not lo or hi["ik14"] != lo["ik14"]:
-        return False
-    if hi["assigned_centers"] < lo["assigned_centers"] or hi["assigned_db"] < lo["assigned_db"]:
-        return False
-    if hi["assigned_centers"] == lo["assigned_centers"] and hi["assigned_db"] == lo["assigned_db"]:
-        return False
-    if lo["assigned_centers"] == 0 and lo["assigned_db"] == 0:
-        return True
-    lo_c, lo_d = _stereo_signature(lo["parent_smiles"])
-    hi_c, hi_d = _stereo_signature(hi["parent_smiles"])
-    for k, v in lo_c.items():
-        if k in hi_c and hi_c[k] != v:
-            return False
-    for k, v in lo_d.items():
-        if k in hi_d and hi_d[k] != v:
-            return False
-    return True
 
 
 def _reattach_counterions(parent_smiles: str, counterions: list[str]) -> str:
@@ -317,8 +213,7 @@ def _product_label_entries(rec: dict[str, Any]) -> list[tuple[str, str]]:
                 and main_info
                 and p_info
                 and p.get("role") == "major"
-                and p_info["ik14"] == main_info["ik14"]
-                and (main_info["assigned_centers"] > p_info["assigned_centers"] or main_info["assigned_db"] > p_info["assigned_db"])
+                and _is_stereo_superset(main_smi, ps)
             ):
                 ps = main_smi
                 upgraded_major = True
@@ -333,6 +228,38 @@ def _product_label_entries(rec: dict[str, Any]) -> list[tuple[str, str]]:
         if not already:
             out.append((main_lbl, main_smi))
     return out
+
+
+def _reviewed_participants(side: str, original: list[tuple[str, str]]) -> list[tuple[str, str]]:
+    """Rejoin salt fragments before mapping labels. Ambiguous edits stay unlabelled."""
+    parts = [p for p in side.split(".") if p.strip()]
+    widths = [s.count(".") + 1 for _, s in original]
+    unlabelled = [("", p) for p in parts]
+    if len(parts) != sum(widths):
+        return unlabelled
+    result = []
+    offset = 0
+    for (label, old), width in zip(original, widths):
+        current = ".".join(parts[offset:offset + width])
+        offset += width
+        if width > 1:
+            def ions(smi: str) -> list[str]:
+                return sorted((analyze_smiles(ion) or {}).get("parent_smiles", ion)
+                              for ion in _split_parent_and_counterions(smi)[1])
+            if ions(old) != ions(current):
+                return unlabelled
+        result.append((label, current))
+    if len(result) > 1:
+        # The editor may reorder an intact pair. Never relabel A as B simply
+        # because B now occupies the first component of the reaction string.
+        old_keys = [(analyze_smiles(s) or {}).get("full_ik") for _, s in original]
+        new_keys = [(analyze_smiles(s) or {}).get("full_ik") for _, s in result]
+        if new_keys != old_keys and any(k and k in old_keys and k != old_keys[i]
+                                       for i, k in enumerate(new_keys)):
+            if len(set(old_keys)) != len(old_keys) or set(old_keys) != set(new_keys):
+                return unlabelled
+            result = [(original[old_keys.index(k)][0], s) for k, (_, s) in zip(new_keys, result)]
+    return result
 
 
 def _detect_true_conflict(occs: list[dict[str, Any]]) -> bool:
@@ -359,6 +286,7 @@ def build_paper_registry(
     records: list[dict[str, Any]] | None = None,
     verdicts: dict[str, Any] | None = None,
     persist: bool = True,
+    cache: bool = True,
 ) -> dict[str, Any]:
     """Build (or return cached) SSoT compound graph for one paper."""
     base = v23.guard_v23_dir(v23_dir)
@@ -384,7 +312,7 @@ def build_paper_registry(
     )
     mem_key = f"{base}|{paper_id}"
     cached = _REGISTRY_MEM.get(mem_key)
-    if cached and cached[0] == sig:
+    if cache and cached and cached[0] == sig:
         return cached[1]
 
     overrides = _load_overrides(base)
@@ -406,33 +334,36 @@ def build_paper_registry(
 
         reviewed_smi = ""
         if isinstance(entry, dict) and isinstance(entry.get("reviewed_payload"), dict):
-            reviewed_smi = str(((entry["reviewed_payload"].get("structure") or {}).get("reaction_smiles")) or "").strip()
+            structure = entry["reviewed_payload"].get("structure") or {}
+            if collapsed_isomers(rec, structure):
+                # Keep the human version visible, but never promote a duplicated
+                # pair (or rank the original draft as human-confirmed).
+                entry = None
+            else:
+                reviewed_smi = str(structure.get("reaction_smiles") or "").strip()
 
-        r_entries: list[tuple[str, str]] = []
-        p_entries: list[tuple[str, str]] = []
+        r_entries = [(str(r.get("label") or ""), str(r["smiles"]).strip())
+                     for r in (p_item.get("reactants") or [])
+                     if isinstance(r, dict) and str(r.get("smiles") or "").strip()]
+        p_entries = _product_label_entries(rec)
         if reviewed_smi and ">>" in reviewed_smi:
             lhs_s, rhs_s = reviewed_smi.split(">>", 1)
-            raw_rs = [x for x in lhs_s.split(".") if x.strip()]
-            raw_ps = [x for x in rhs_s.split(".") if x.strip()]
-            orig_rs = [r for r in (p_item.get("reactants") or []) if isinstance(r, dict)]
-            for idx, smi in enumerate(raw_rs):
-                lbl = str(orig_rs[idx].get("label") or "") if idx < len(orig_rs) else ""
-                r_entries.append((lbl, smi))
-            orig_ps = _product_label_entries(rec)
-            for idx, smi in enumerate(raw_ps):
-                lbl = orig_ps[idx][0] if idx < len(orig_ps) else str(rec.get("label") or "")
-                p_entries.append((lbl, smi))
-        else:
-            for r in (p_item.get("reactants") or []):
-                if isinstance(r, dict) and str(r.get("smiles") or "").strip():
-                    r_entries.append((str(r.get("label") or ""), str(r["smiles"]).strip()))
-            p_entries = _product_label_entries(rec)
+            r_entries = _reviewed_participants(lhs_s, r_entries)
+            p_entries = _reviewed_participants(rhs_s, p_entries)
 
         for role, items in (("reactant", r_entries), ("product", p_entries)):
+            offset = 0
             for idx, (raw_lbl, smi) in enumerate(items):
+                # A single labelled participant can include a disconnected salt.
+                fragments = [s.strip() for s in smi.split(".") if s.strip()]
+                start = offset
+                offset += len(fragments)
                 info = analyze_smiles(smi)
                 if not info:
                     continue
+                component = start
+                if len(fragments) > 1:
+                    component += fragments.index(_split_parent_and_counterions(smi)[0])
                 norm_lbl, salt_form = normalize_compound_label(raw_lbl)
                 tier = _evidence_tier_for_record(rec, entry, info)
                 if role == "reactant" and tier in ("verified_hrms", "stereo_pass2") and info["is_flat"]:
@@ -444,6 +375,7 @@ def build_paper_registry(
                     "page": page,
                     "role": role,
                     "index": idx,
+                    "component": component,
                     "raw_label": raw_lbl,
                     "norm_label": norm_lbl,
                     "stereo_prefix": extract_stereo_prefix(norm_lbl),
@@ -536,8 +468,12 @@ def build_paper_registry(
                         "evidence_tier": o["evidence_tier"],
                     })
 
-        # Conflict check: NEVER fire when overridden by explicit SSoT or when only stale lower-tier drafts differ
-        if override_source in ("paper_override", "global_override") or auth_tier in ("human_confirmed", "pdf_verified_ssot"):
+        # A higher rank must not silently erase contradictory assigned stereo
+        # for the same label. A stale draft on a different graph is separate.
+        full_keys = {o["full_ik"] for o in occs if o["ik14"] == auth_ik14 and o["is_full_stereo"]}
+        if len(full_keys) > 1:
+            conflict = "STEREO_CONFLICT"
+        elif override_source in ("paper_override", "global_override") or auth_tier in ("human_confirmed", "pdf_verified_ssot"):
             conflict = None
         else:
             conflict = "STEREO_CONFLICT" if _detect_true_conflict(occs) else None
@@ -643,6 +579,9 @@ def build_paper_registry(
     propagated_count = 0
     superseded_count = 0
     conflict_count = 0
+    side_keys = defaultdict(set)
+    for occ in occurrences:
+        side_keys[occ["reaction_id"], occ["role"]].add(occ["full_ik"])
 
     for occ in occurrences:
         rk = occ["reaction_id"]
@@ -682,7 +621,13 @@ def build_paper_registry(
         resolved_smi = occ["original_smiles"]
         conflict_flag = node["conflict_flag"] if node else None
 
-        if node and not node["conflict_flag"] and node["canonical_smiles"]:
+        # A replacement for a stale connection graph can also be listed as
+        # product_smiles alongside the older split. Only guard stereo here.
+        if (node and not conflict_flag and node["parent_ik14"] == ik14
+                and node["full_inchikey"] != occ["full_ik"]
+                and node["full_inchikey"] in side_keys[rk, role]):
+            conflict_flag = "DUPLICATE_COMPOUND"
+        if node and not conflict_flag and node["canonical_smiles"]:
             node_rank = _TIER_RANK.get(node["evidence_tier"], 0)
             occ_rank = _TIER_RANK.get(occ["evidence_tier"], 0)
             occ_pref = occ["stereo_prefix"]
@@ -712,8 +657,10 @@ def build_paper_registry(
                 inherited_page = node["authoritative_page"]
                 upgrade_kind = "stereo_inherit"
                 propagated_count += 1
-        elif node and node["conflict_flag"]:
+        elif conflict_flag:
             conflict_count += 1
+        if upgrade_kind:
+            side_keys[rk, role].add(node["full_inchikey"])
 
         cid = node["canonical_cid"] if node else f"{paper_id}:ik:{ik14}"
         if role == "product":
@@ -731,6 +678,9 @@ def build_paper_registry(
             res_info = analyze_smiles(resolved_smi) or {}
             resolved_by_rxn[rk]["refs"].append({
                 "canonical_cid": cid,
+                "index": idx,
+                "component": occ["component"],
+                "original_parent": occ["parent_smiles"],
                 "label": node["display_label"] if node else (occ["raw_label"] or ik14[:8]),
                 "role": role,
                 "salt_form": occ["salt_form"] or None,
@@ -771,7 +721,8 @@ def build_paper_registry(
         out_dir = base / "compound_registry"
         out_dir.mkdir(parents=True, exist_ok=True)
         v23._atomic_write_json(out_dir / f"{paper_id}.json", registry)
-    _REGISTRY_MEM[mem_key] = (sig, registry)
+    if cache:
+        _REGISTRY_MEM[mem_key] = (sig, registry)
     return registry
 
 

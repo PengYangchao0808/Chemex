@@ -1,0 +1,88 @@
+<!DOCTYPE html><html lang="zh-CN"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<title>ChemEx · [3+2] 反应证据核对</title>
+<style>
+:root{--ink:#143346;--teal:#006c62;--accent:#c5f1df;--faint:#f0f5f5;--rule:#d8e4e5;--muted:#58707c}
+*{box-sizing:border-box}body{background:var(--faint);font:14px/1.55 "Microsoft YaHei","PingFang SC",system-ui,sans-serif;color:var(--ink);margin:0}
+header{background:#0e3042;color:white;padding:22px max(3vw,18px) 24px;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+header small{color:#a2dacc;letter-spacing:1.1px}h1{font-size:23px;font-weight:600;line-height:1.45;margin:4px 0}h2{font-size:18px;line-height:1.4;margin:10px 0}h3{font-size:15px;margin:22px 0 9px}
+header b{display:block;font-size:24px;font-variant-numeric:tabular-nums;font-weight:550;color:#c9f6e7}
+#stats{display:flex;gap:2.4vw}#stats div{font-size:12px;color:#c8dbe0}main{margin:16px 3vw 28px}.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+input,select,button{font:inherit;border:1px solid #c5d6d9;border-radius:7px;color:var(--ink);background:white;padding:9px 12px;max-width:100%}
+button,select,summary{cursor:pointer}button:hover,button:focus-visible{border-color:#148271;color:#006252}#q{flex:1;min-width:min(100%,230px)}#paper{width:260px}#n{color:var(--teal);font-weight:600}
+.panel{display:grid;grid-template-columns:minmax(290px,26%) minmax(0,1fr);gap:16px}
+aside,article{background:white;border:1px solid var(--rule);border-radius:10px;overflow-wrap:anywhere;min-width:0;max-height:calc(100vh - 205px);overflow:auto;scrollbar-width:thin}
+article{padding:22px 26px 32px}aside button{display:block;width:100%;padding:14px 16px;text-align:left;border:none;border-bottom:1px solid var(--rule);border-radius:0;box-shadow:inset 4px 0 transparent}
+aside button:hover{background:#f6fbfa}aside button.current{background:#e4f3ee;color:var(--teal);box-shadow:inset 4px 0 var(--teal)}
+.fine,.meta,figcaption{color:var(--muted);font-size:12px}.line{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.line>b{font-size:15px}.meta{margin:4px 0}.pill{display:inline-block;font-size:12px;border-radius:5px;padding:3px 8px;background:#e9f1f5;color:#315968;margin:1px 4px 3px 0}
+.good{color:#056452;background:#dcf2e9}.bad{color:#943d11;background:#fff0de}.tag{color:var(--teal);font-size:13px;font-weight:650}.notice{background:#fff7e9;color:#81410b;border-left:3px solid #e6a456;padding:10px 14px;margin:12px 0}
+.chem{display:grid;grid-template-columns:1fr 48px 1fr;gap:8px}.chem>div{min-width:0}.arr{align-self:center;text-align:center;font-size:32px;color:var(--teal)}.mol{border:1px solid var(--rule);padding:11px 13px;border-radius:8px;margin-bottom:8px}
+.mol img{display:block;width:100%;height:146px;object-fit:contain;margin:7px 0}.mol b{font-size:16px}
+.no{padding:17px 8px;text-align:center;background:#f5f8fa;color:var(--muted);border-radius:5px;margin-top:8px}.desc{background:var(--faint);padding:12px 14px;border-radius:8px;margin:10px 0}.desc p{margin:4px 0}
+details{padding:8px 0;border-top:1px solid var(--rule);margin:5px 0}summary{font-weight:550;color:#076d62}summary:hover{text-decoration:underline}
+code,pre{font:12px/1.6 Consolas,monospace;overflow-wrap:anywhere;white-space:pre-wrap}pre{background:#f6f9fa;padding:10px;border-radius:6px}
+figure{margin:12px 0;text-align:left}figure img{display:block;max-width:100%;max-height:435px;object-fit:contain;margin:10px auto;border:1px solid var(--rule);cursor:zoom-in}
+figure img.zoom{max-height:none;width:100%;cursor:zoom-out}blockquote{margin:10px 0;padding:12px 16px;background:#f6f9fa;font-size:13px;border-left:2px solid #7da9b3}
+footer{margin-top:12px;color:var(--muted);font-size:12px}.jump{font-size:12px;padding:6px;margin:2px}p{margin:7px 0}
+@media(max-width:840px){.panel{grid-template-columns:1fr}aside{max-height:220px}article{max-height:none;padding:15px}#stats{gap:15px;flex-wrap:wrap}#stats div{font-size:11px}header b{font-size:20px}main{margin:12px}input,select,#paper{width:100%}.chem{grid-template-columns:1fr}.arr{transform:rotate(90deg);font-size:23px}header{padding:15px}.bar{gap:6px}.line>b{font-size:14px}}
+</style>
+<header><div><small>CHEMEX　/　文献精炼　 ·　只读草稿</small><h1>硝酮与氧化腈 [3+2] 反应核对</h1><span id="sub"></span></div><div id="stats"></div></header>
+<main><div class="bar"><select aria-label="记录范围" id="filter"></select><select aria-label="文献" id="paper"><option value="">全部文献</option></select><input type="search" id="q" placeholder="搜索旧 ID、化合物、名称、DOI、条件或缺口" aria-label="搜索"><button id="reset">重置</button><span id="n"></span></div>
+<div class="panel"><aside aria-label="命中记录" id="list"></aside><article id="detail"></article></div>
+<footer>本页可离线使用。结构图来自 Ketcher 回画，属于机器核查辅助。证据页码按 PDF 从 1 开始，原子索引从 0 开始。快照 <span id="snap"></span></footer></main>
+<script id="data" type="application/json">@@PAYLOAD@@</script>
+<script>
+'use strict';
+const $=s=>document.getElementById(s),{rows,papers,stats:s,imgs,clips,snap}=JSON.parse($('data').textContent);
+$('data').remove();
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f=x=>x==null||x===''?'—':esc(typeof x==='object'?JSON.stringify(x):x),pill=(x,c='')=>'<span class="pill '+c+'">'+esc(x)+'</span>';
+const origins={pilot:'原十篇',p6c:'历史 P6-C',table:'本轮表格',source_reading:'前批图表',text:'正文提及',candidate:'原批次'};
+const filters={target:['目标候选',r=>r.target],nav:['待查图表',r=>r.nav.length>0],pilot:['原十篇全部',r=>r.origin==='pilot'],restored:['恢复双产物',r=>r.restored],table:['本轮补表',r=>r.origin==='table'],exact:['全部产物中心吻合',r=>r.target&&r.all_centers_exact],conservative:['保守筛选',r=>r.conservative],complete:['全原子共识',r=>r.complete],mass:['目标 HRMS 吻合',r=>r.target&&r.mass==='MATCH'],mismatch:['目标 HRMS 冲突',r=>r.target&&r.mass==='MISMATCH'],missing:['生成但缺端点',r=>r.target&&r.outcome==='formed'&&!r.endpoints_complete],check:['仅编号暂关联',r=>r.issues.includes('CHECK_MENTION')],conflict:['目标冲突',r=>r.target&&r.review==='conflict'],stereo:['目标二查',r=>r.target&&r.stereo_pass2.length],context:['上下游与背景',r=>!r.target],all:['全部记录',r=>true]};
+const group=$('filter'),paper=$('paper'),q=$('q'),list=$('list'),detail=$('detail');
+$('snap').textContent=snap;$('stats').innerHTML=[['文献',s.papers],['目标候选',s.target],['中心吻合',s.exact],['待补端点',s.no_endpoint]].map(([k,v])=>'<div><b>'+v.toLocaleString()+'</b>'+k+'</div>').join('');
+$('sub').textContent='原十篇 '+s.pilot+' 条均可追溯　·　'+s.context+' 条背景步骤单列';
+for(const [v,[t,fn]] of Object.entries(filters)) group.add(new Option(t+' · '+rows.filter(fn).length,v));
+for(const [k,p] of Object.entries(papers))paper.add(new Option(k+'  '+p.title,k));
+const byKey=new Map(rows.map((r,i)=>[r.id_key,i]));
+function parts(a){return a.map(p=>p.label).join(' + ')||'∅'}
+function searchText(r){return [r.pid,papers[r.pid].doi,papers[r.pid].title,r.id,r.label,r.mass,r.issues.join(' '),r.notes,r.yield_raw,...r.old.map(c=>c.old_id),...r.ev.map(e=>e.excerpt),JSON.stringify(r.conditions),...[...r.reactants,...r.products,...r.mapping].map(p=>[p.label,p.cid,p.sm,p.key,p.formula,...p.names.map(n=>n.name)].join(' '))].join(' ').toLowerCase()}
+const index=rows.map(searchText);
+function molecule(p){
+let n=p.names.map(a=>'<p>'+pill(a.same?'OPSIN 同结构':'同编号线索',a.same?'good':'')+esc(a.name)+'<br><span class="fine">'+esc(a.doc)+' · p. '+a.page+'</span></p>').join('');
+let assays=(p.assays||[]).map(a=>'<p>'+pill(a.status,a.status==='MATCH'?'good':'bad')+f(a.adduct)+'　实测 '+f(a.observed_mz)+'　计算 '+f(a.calc_mz)+'　'+f(a.delta_ppm)+' ppm</p><details><summary>查看质谱原文 · p. '+a.evidence.page+'</summary>'+esc(a.evidence.doc_id)+'<blockquote>'+esc(a.evidence.quote)+'</blockquote></details>').join('');
+return '<div class="mol"><div class="line"><b>'+f(p.label)+'</b><span class="fine">'+f(p.formula)+'</span></div>'+(p.im==null?'<div class="no">结构待核</div>':'<img alt="Ketcher 结构回画" src="data:image/png;base64,'+imgs[p.im]+'">')+'<div class="meta">'+esc(p.cid)+'　'+esc(p.scope)+'</div>'+assays+'<details><summary>版本、SMILES 及名称 ('+p.names.length+')</summary><code>'+f(p.version)+'<br>'+f(p.sm)+'<br>'+f(p.key)+'</code>'+n+p.flags.map(x=>pill(x,'bad')).join('')+'</details></div>'}
+function side(ls){return ls.map(molecule).join('')||'<div class="no">无结构槽位</div>'}
+function old(c){return '<div class="desc">'+pill(origins[c.source])+' <b>'+esc(c.old_id)+'</b>　'+f(c.reason)+'<p>'+esc(c.old_center)+'　'+esc(c.old_mass)+'</p><pre>'+esc((c.original.reactants||[]).join(' + '))+'\n→ '+esc((c.original.products||[]).join(' + '))+'</pre></div>'}
+function evidence(e){return '<figure><figcaption>'+esc(e.doc)+'　p. '+e.page+'　'+esc(e.anchor)+' '+esc(e.box?.join(', '))+'</figcaption>'+(e.clip==null?'':'<img class="crop" alt="原文局部证据" src="data:image/jpeg;base64,'+clips[e.clip]+'">')+(e.excerpt?'<blockquote>'+esc(e.excerpt)+'</blockquote>':'')+'</figure>'}
+function choose(i){
+let r=rows[i],p=papers[r.pid];
+for(const b of list.children)b.classList.toggle('current',+b.dataset.i===i);
+let all=r.all_centers_exact,co=r.conditions||{};
+detail.innerHTML='<div class="line"><span class="tag">'+esc(r.id_key)+'</span><span>'+pill(origins[r.origin])+pill(r.target?'目标':'背景')+(r.restored?pill('双产物已恢复','good'):'')+'</span></div><h2>'+esc(p.title)+'</h2><div class="meta">'+f(p.doi)+'　·　'+(p.family==='nitrone'?'硝酮':'氧化腈')+'　·　'+(p.si==='available'?'有 SI':'本地缺 SI')+'　·　'+f(r.group)+'　'+esc(r.label)+'</div>'+
+'<div style="margin:12px 0">'+pill(all?'中心吻合':r.endpoints_complete?'端点齐 · 中心未全吻合':'未核齐端点',all?'good':'')+pill('HRMS '+r.mass,r.mass==='MATCH'?'good':r.mass==='MISMATCH'?'bad':'')+pill(r.review,r.review==='conflict'?'bad':'')+pill(r.outcome||'结果未定')+(r.complete?pill('全原子共识','good'):'')+(r.conservative?pill('保守筛选'):'')+'</div>'+
+(r.issues.includes('CHECK_MENTION')?'<div class="notice">旧提及缺少收率，仅通过同篇唯一产物编号及结果暂关联。</div>':'')+
+(r.issues.includes('NEW_STRUCTURE_PROPOSAL')?'<div class="notice">此处展示新结构提议。原十篇的历史结构可在下方对照，仍须确认。</div>':'')+
+'<div class="desc"><p><b>收率　</b>'+f(r.yield_raw)+'　'+esc(r.yield_scope)+'　　 <b>选择性　</b>'+f(r.selectivity)+'</p><p><b>条件　</b>'+f(co.conditions_raw||co)+'</p>'+(r.notes?'<p>'+esc(r.notes)+'</p>':'')+'</div>'+
+'<div class="chem"><div><h3>投料</h3>'+side(r.reactants)+'</div><div class="arr">→</div><div><h3>产物</h3>'+side(r.products)+'</div></div>'+
+(r.mapping.length?'<h3>仅供中心核验的替代输入</h3><p>映射使用以下中间体。实际投料见上栏。</p>'+side(r.mapping):'')+
+'<h3>待核事项</h3>'+r.issues.map(x=>pill(x,'bad')).join('')+'<p class="fine">'+esc(r.inference)+'</p>'+
+'<details><summary>原记录与历史结构 · '+r.old.length+' 条</summary>'+r.old.map(old).join('')+'</details>'+
+'<details><summary>中心与映射 · '+r.checks.length+' 个产物槽</summary><p>代表映射可能有多个等价解。只有 complete_atom_map 为真时，共识才覆盖全部原子。</p>'+r.checks.map(v=>'<pre>'+esc(JSON.stringify(v,null,2))+'</pre>').join('')+'</details>'+
+(r.links.length?'<details><summary>同一结构版本的候选路线 · '+r.links.length+'</summary>仅表示共用物种，先后顺序待核。<br>'+r.links.map(([k,c,t])=>'<button class="jump" data-j="'+byKey.get(k)+'">'+esc(t+' · '+k+' · '+c)+'</button>').join('')+'</details>':'')+
+'<h3>原文证据 · '+r.ev.length+' 处</h3>'+r.ev.map(evidence).join('')+(r.nav.length?'<h3>同篇补图导航 · 待核</h3><div class="notice">按相同编号、页码及附近结构检索。下图可能属于其他条目，不能直接作为本反应的证据。</div>'+r.nav.map(evidence).join(''):'');
+detail.scrollTop=0;
+}
+function render(prefer){
+let terms=q.value.toLowerCase().trim().split(/\s+/),arr=[];
+rows.forEach((r,i)=>{if((!paper.value||r.pid===paper.value)&&filters[group.value][1](r)&&terms.every(t=>index[i].includes(t)))arr.push(i)});
+$('n').textContent=arr.length+' 条';list.innerHTML=arr.map(i=>{let r=rows[i];return '<button data-i="'+i+'"><div class="line"><b>'+esc(r.id)+'</b><span>'+esc(r.yield_raw)+'</span></div><div class="meta">'+esc(r.pid)+' · '+origins[r.origin]+'</div>'+esc(parts(r.reactants)+' → '+parts(r.products))+'<div>'+ (r.all_centers_exact?pill('中心吻合','good'):'')+(r.restored?pill('双产物','good'):'')+(r.mass==='MATCH'?pill('HRMS','good'):'')+(r.review==='conflict'?pill('冲突','bad'):'')+'</div></button>'}).join('');
+list.scrollTop=0;
+if(arr.length)choose(arr.includes(prefer)?prefer:arr[0]);else detail.innerHTML='<h2>当前筛选下无记录</h2><p>可重置条件或切到全部记录。</p>';
+}
+list.onclick=e=>{let b=e.target.closest('button');if(b)choose(+b.dataset.i)};
+detail.onclick=e=>{if(e.target.classList.contains('crop'))e.target.classList.toggle('zoom');if(e.target.dataset.j){let i=+e.target.dataset.j;group.value='all';q.value=rows[i].id_key;paper.value=rows[i].pid;render(i)}};
+$('reset').onclick=()=>{paper.value='';group.value='target';q.value='';render()};
+group.onchange=paper.onchange=q.oninput=()=>render();
+render()
+</script></html>

@@ -8,10 +8,14 @@ from __future__ import annotations
 
 import re
 from collections import Counter
+from functools import lru_cache
 from typing import Any, Mapping, Sequence
 
 from rdkit import Chem
-from rdkit.Chem import rdFMCS, rdMolDescriptors
+from rdkit.Chem import rdMolDescriptors
+
+from chemex.engine import stereo_mapping, reaction_center
+from chemex.tools import mcs_solver
 
 from chemex.tools import formula as p6_tools
 from chemex.tools.validate import structure_sanity_flags
@@ -185,14 +189,10 @@ def _err(code: str, message: str, extra: dict[str, Any] | None = None):
 def _mol(smiles: Any, field: str):
     if not isinstance(smiles, str) or not smiles.strip():
         _err("BAD_SMILES", f"{field} must be a non-empty SMILES", {"field": field})
-    m = Chem.MolFromSmiles(smiles)
-    if m is None:
-        _err("INVALID_SMILES", f"RDKit rejected {field}: {smiles!r}", {"field": field, "smiles": smiles})
     try:
-        Chem.SanitizeMol(m)
-    except Exception as exc:
-        _err("SANITIZE_FAILED", f"{field} failed SanitizeMol: {exc}", {"field": field})
-    return m
+        return mcs_solver.molecule(smiles)
+    except (ValueError, RuntimeError) as exc:
+        _err("INVALID_SMILES", f"RDKit rejected {field}: {exc}", {"field": field, "smiles": smiles})
 
 
 def _formula(m: Chem.Mol) -> str:
@@ -209,61 +209,97 @@ def _functional_groups(m: Chem.Mol) -> dict[str, int]:
     return out
 
 
-def _mcs(m1: Chem.Mol, m2: Chem.Mol, timeout: int = 20):
-    if m1.GetNumAtoms() == 0 or m2.GetNumAtoms() == 0:
-        return None, [], []
-    params = rdFMCS.MCSParameters()
-    params.AtomTyper = rdFMCS.AtomCompare.CompareElements
-    params.BondTyper = rdFMCS.BondCompare.CompareOrder
+def _timeout(value):
     try:
-        params.AtomCompareParameters.RingMatchesRingOnly = True
-        params.AtomCompareParameters.CompleteRingsOnly = True
-        params.BondCompareParameters.RingMatchesRingOnly = True
-        params.BondCompareParameters.CompleteRingsOnly = True
-    except Exception:
-        pass
-    params.Timeout = int(timeout)
-    res = rdFMCS.FindMCS([m1, m2], params)
-    if not res or not res.smartsString or res.numAtoms <= 0:
-        return None, [], []
-    q = Chem.MolFromSmarts(res.smartsString)
-    if q is None:
-        return None, [], []
-    p1 = list(m1.GetSubstructMatch(q))
-    p2 = list(m2.GetSubstructMatch(q))
-    return q, p1, p2
+        seconds = int(value)
+    except (TypeError, ValueError, OverflowError):
+        return 20
+    return seconds if 0 < seconds <= 2**32-1 else 20
 
 
-def _stereo_features(m: Chem.Mol) -> list[dict[str, Any]]:
-    feats = []
-    for info in Chem.FindPotentialStereo(m):
-        feats.append({"type": str(info.type), "centeredOn": int(info.centeredOn),
-                      "specified": str(info.specified), "descriptor": str(info.descriptor)})
-    centers = Chem.FindMolChiralCenters(m, includeUnassigned=True, useLegacyImplementation=False)
-    return [{"type": "Atom_Tetrahedral", "centeredOn": int(i), "specified": "Specified" if c in ("R", "S") else "Unspecified",
-             "descriptor": f"CIP:{c}"} for i, c in centers] + [f for f in feats if f["type"] != "Atom_Tetrahedral"]
+def _endpoints(item):
+    return (item.get("prev_smiles") or item.get("prev") or item.get("start_smiles"),
+            item.get("next_smiles") or item.get("next") or item.get("end_smiles"))
 
 
-def diff_endpoints(start_smiles: str, end_smiles: str, *, timeout: int = 20) -> dict[str, Any]:
+def step_request(item):
+    if not isinstance(item, Mapping):
+        return None
+    left, right = _endpoints(item)
+    if not all(isinstance(x, str) and x.strip() for x in (left, right)):
+        return None
+    try:
+        if not any(s.specified for s in stereo_mapping.sites(left)):
+            return None
+        if not item.get("multi_product") and reaction_center.identify(left,right).status=="exact":
+            return None
+        mcs_solver.molecule(right)
+    except (ValueError, RuntimeError):
+        return None  # valence layer reports invalid input
+    boundaries = ()
+    parts = item.get("_participant_smiles")
+    if isinstance(parts, tuple) and len(parts)==2:
+        boundaries = tuple(tuple(map(len, side)) for side in parts)
+    return mcs_solver.Request(left, right, _timeout(item.get("mcs_timeout")), boundaries=boundaries)
+
+
+def diff_request(left, right, timeout=20):
+    if all(isinstance(x, str) and x.strip() for x in (left, right)):
+        return mcs_solver.Request(left, right, _timeout(timeout), "diff_endpoints")
+    return None
+
+
+def _mapping(request, m1, m2, patterns):
+    if request is None:
+        result = mcs_solver.Result("not_requested")
+    elif patterns is None:
+        result = mcs_solver.solve(request)
+    else:
+        result = patterns.get(request, mcs_solver.Result("missing_result"))
+    q, a, b = mcs_solver.matches(result, m1, m2)
+    if not q and result.status == "completed":
+        result = mcs_solver.Result("invalid")
+    return result, q, a, b
+
+
+@lru_cache(maxsize=2048)
+def _centers(smiles):
+    return tuple(Chem.FindMolChiralCenters(mcs_solver.molecule(smiles), includeUnassigned=True,
+                                           useLegacyImplementation=False))
+
+
+def _features(smiles):
+    # Return fresh containers for every audit, never a reference to shared mutable state.
+    return [{"type": "Atom_Tetrahedral", "centeredOn": int(i),
+             "specified": "Specified" if c in ("R", "S") else "Unspecified",
+             "descriptor": f"CIP:{c}"} for i, c in _centers(smiles)] + [
+        {"type": f.kind, "centeredOn": f.index, "specified": "Specified" if f.specified else "Unspecified",
+         "descriptor": f.descriptor} for f in stereo_mapping.sites(smiles) if f.kind != stereo_mapping.TETRA
+    ]
+
+
+def diff_endpoints(start_smiles: str, end_smiles: str, *, timeout: int = 20, patterns=None) -> dict[str, Any]:
     """RDKit MCS endpoint differ: locked core + net change + stereo flips."""
     m1 = _mol(start_smiles, "start_smiles")
     m2 = _mol(end_smiles, "end_smiles")
-    q, p1, p2 = _mcs(m1, m2, timeout=timeout)
+    result, q, p1, p2 = _mapping(diff_request(start_smiles, end_smiles, timeout), m1, m2, patterns)
+    lock = stereo_mapping.evaluate(m1, m2, stereo_mapping.sites(start_smiles),
+                                   stereo_mapping.sites(end_smiles), result, q)
+    warnings = list(lock["reason_codes"])
+    if q is None:
+        warnings.append("NO_MCS_FOUND" if result.status == "no_match" else "MCS_" + result.status.upper())
+    elif any(len(m.GetSubstructMatches(q, uniquify=False, maxMatches=2)) > 1 for m in (m1, m2)):
+        warnings.append("MCS_MULTIPLE_EMBEDDINGS")
+    certain = q is not None and not warnings
     delta = p6_tools.formula_delta(observed_formula=_formula(m2), candidate_formula=_formula(m1))
     fg1, fg2 = _functional_groups(m1), _functional_groups(m2)
     fg_added = sorted(k for k in fg2 if fg2[k] > fg1.get(k, 0))
     fg_removed = sorted(k for k in fg1 if fg1[k] > fg2.get(k, 0))
     pair_map = dict(zip(p1, p2)) if q is not None else {}
-    sf1, sf2 = _stereo_features(m1), _stereo_features(m2)
+    sf1, sf2 = _features(start_smiles), _features(end_smiles)
     sf2_by_atom = {f["centeredOn"]: f for f in sf2 if f["type"] == "Atom_Tetrahedral"}
     sf1_by_atom = {f["centeredOn"]: f for f in sf1 if f["type"] == "Atom_Tetrahedral"}
-    flips = []
-    for a1, a2 in pair_map.items():
-        x, y = sf1_by_atom.get(a1), sf2_by_atom.get(a2)
-        if x and y and x["specified"] == "Specified" and y["specified"] == "Specified" and x["descriptor"] != y["descriptor"]:
-            flips.append({"kind": "tetrahedral", "start_atom": a1, "end_atom": a2,
-                          "start": x["descriptor"], "end": y["descriptor"]})
-    unchanged_matched = [a for a, b in pair_map.items() if a in sf1_by_atom and b in sf2_by_atom and sf1_by_atom[a]["descriptor"] == sf2_by_atom[b]["descriptor"]]
+    flips = lock["non_reaction_stereo_changed"]
     mcs_smiles = Chem.MolToSmiles(q) if q is not None else None
     return {
         "ok": True, "schema": "chemex.p6c.diff-endpoints.v1",
@@ -271,26 +307,31 @@ def diff_endpoints(start_smiles: str, end_smiles: str, *, timeout: int = 20) -> 
         "formula_start": _formula(m1), "formula_end": _formula(m2),
         "mcs_smarts": Chem.MolToSmarts(q) if q is not None else None,
         "mcs_smiles": mcs_smiles, "mcs_num_atoms": len(p1),
-        "start_locked_atoms": sorted(p1), "end_locked_atoms": sorted(p2), "mcs_atom_map": [{"start": a, "end": b} for a, b in zip(p1, p2)],
-        "locked_core_note": "atoms in start_locked_atoms/end_locked_atoms are MCS core atoms; agents must not change their element/connectivity/stereo unless listed in flips",
-        "locked_chiral_centers": [{"start_atom": a, "end_atom": pair_map.get(a), "descriptor": sf1_by_atom[a]["descriptor"]} for a in pair_map if a in sf1_by_atom and pair_map[a] in sf2_by_atom],
+        "start_locked_atoms": sorted(p1) if certain else [], "end_locked_atoms": sorted(p2) if certain else [], "mcs_atom_map": [{"start": a, "end": b} for a, b in zip(p1, p2)],
+        "mcs_status": result.status, "mcs_canceled": result.status == "canceled",
+        "stereo_lock": lock,
+        "locked_core_note": "Candidate core from original input indices. Check stereo changes separately." if certain else None,
+        "locked_chiral_centers": [{"start_atom": a, "end_atom": pair_map[a], "descriptor": sf1_by_atom[a]["descriptor"]}
+                                  for a in pair_map if certain and a in sf1_by_atom and pair_map[a] in sf2_by_atom
+                                  and sf1_by_atom[a]["specified"] == "Specified"
+                                  and not any(f.get("start_atom") == a for f in flips)],
         "formula_delta": delta.get("delta"), "delta_formula": delta.get("delta_formula"),
         "formula_delta_full": delta,
         "functional_groups_start": fg1, "functional_groups_end": fg2,
         "functional_groups_added": fg_added, "functional_groups_removed": fg_removed,
         "stereo_flips": flips,
-        "stereo_centers_unchanged": len(unchanged_matched),
+        "stereo_centers_unchanged": lock["locked_tetrahedral_centers"],
         "stereo_unspecified_start": [f for f in sf1 if f["specified"] != "Specified"],
         "stereo_unspecified_end": [f for f in sf2 if f["specified"] != "Specified"],
-        "warnings": [] if q is not None else ["NO_MCS_FOUND"],
+        "warnings": sorted(set(warnings)),
     }
 
 
 def stereo_audit(smiles: str, text: str | None = None) -> dict[str, Any]:
     m = _mol(smiles, "smiles")
-    feats = _stereo_features(m)
-    centers = Chem.FindMolChiralCenters(m, includeUnassigned=True, useLegacyImplementation=False)
-    center_objs = [{"atom_index": int(i), "cip": c, "specified": c in ("R", "S")} for i, c in centers]
+    feats = _features(smiles)
+    center_objs = [{"atom_index": f["centeredOn"], "cip": f["descriptor"].removeprefix("CIP:"),
+                    "specified": f["specified"] == "Specified"} for f in feats if f["type"] == "Atom_Tetrahedral"]
     unspec_c = [x for x in center_objs if not x["specified"]]
     unspec_b = [f for f in feats if f["type"] == "Bond_Double" and f["specified"] != "Specified"]
     unspec_other = [f for f in feats if f["type"] not in ("Atom_Tetrahedral", "Bond_Double") and f["specified"] != "Specified"]
@@ -317,6 +358,8 @@ def _normalize_reaction_type(reaction_type: str | None) -> str:
         s = s.replace(dash, "_")
     s = re.sub(r"\s+", "_", s)
     s = re.sub(r"_+", "_", s).strip("_")
+    if s in ("nitrone_[3+2]_cycloaddition", "nitrile_oxide_[3+2]_cycloaddition"):
+        return "[3+2]"
     return s
 
 
@@ -393,26 +436,12 @@ def _delta_allows(rule: Mapping[str, Any], delta: Mapping[str, int]) -> bool:
     return {k: int(v) for k, v in delta.items() if int(v) != 0} == exp
 
 
-def _bond_stereo_map(m: Chem.Mol, mapping: Mapping[int, int]) -> dict[tuple[int, int], str]:
-    out = {}
-    for f in _stereo_features(m):
-        if f["type"] != "Bond_Double":
-            continue
-        b = m.GetBondWithIdx(f["centeredOn"])
-        a, c = b.GetBeginAtomIdx(), b.GetEndAtomIdx()
-        if a in mapping and c in mapping:
-            out[tuple(sorted((mapping[a], mapping[c])))] = f["descriptor"] if f["specified"] == "Specified" else "Unspecified"
-    return out
-
-
-def step_verify(item: Mapping[str, Any], *, infer_rule: bool = True) -> dict[str, Any]:
-    prev_s = item.get("prev_smiles") or item.get("prev") or item.get("start_smiles")
-    next_s = item.get("next_smiles") or item.get("next") or item.get("end_smiles")
+def step_verify(item: Mapping[str, Any], *, infer_rule: bool = True, patterns=None) -> dict[str, Any]:
+    prev_s, next_s = _endpoints(item)
     reaction_type = item.get("reaction_type") or item.get("type")
     reagents = item.get("reagents") or []
     if isinstance(reagents, str):
         reagents = [reagents]
-    site_hint = item.get("site_hint")
     layers: dict[str, Any] = {}
     failures: list[str] = []
     # 1. validity + ring/aromaticity sanity guard
@@ -434,56 +463,29 @@ def step_verify(item: Mapping[str, Any], *, infer_rule: bool = True) -> dict[str
         "detail": "no unexpected macrocycle or multi-aromatic-ring loss" if not sanity_flags else ", ".join(sanity_flags),
     }
     failures.extend(sanity_flags)
-    # 2. MCS + non-reaction stereochemistry lock
-    try:
-        mcs_timeout = int(item.get("mcs_timeout") or 20)
-    except (TypeError, ValueError):
-        mcs_timeout = 20
-    q, p1, p2 = _mcs(m1, m2, timeout=mcs_timeout)
-    pair_start = dict(zip(p1, p2)); pair_end = dict(zip(p2, p1))
-    sf1 = {f["centeredOn"]: f for f in _stereo_features(m1) if f["type"] == "Atom_Tetrahedral"}
-    sf2 = {f["centeredOn"]: f for f in _stereo_features(m2) if f["type"] == "Atom_Tetrahedral"}
+    # 2. Only an assigned substrate site can be checked for preservation.
+    # Missing assignments remain visible even when the preservation layer is N/A.
+    sites = stereo_mapping.sites(prev_s)
+    unassigned = any(not site.specified for site in sites)
+    request = step_request(item)
+    result, q, _, _ = _mapping(request, m1, m2, patterns)
+    center = (reaction_center.Center("multiple_products") if item.get("multi_product")
+              else reaction_center.identify(prev_s,next_s))
+    lock = stereo_mapping.evaluate(m1, m2, sites, stereo_mapping.sites(next_s), result, q, center)
+    if center.status in ("truncated","ambiguous","invalid_edit") and any(s.specified for s in sites):
+        lock.update(status="pending",passed=None,reason_codes=["CENTER_"+center.status.upper()],
+                    mapping_status=center.status, locked_tetrahedral_centers=0,
+                    non_reaction_stereo_changed=[],changed_tetrahedral=[],changed_double_bonds=[])
 
-    def _zone(mol, matched):
-        changed = set(range(mol.GetNumAtoms())) - set(matched)
-        dm = Chem.GetDistanceMatrix(mol)
-        zone = set()
-        for c in changed:
-            for i in range(mol.GetNumAtoms()):
-                if dm[c][i] <= 1:
-                    zone.add(i)
-        return zone
-
-    zone1 = _zone(m1, p1); zone2 = _zone(m2, p2)
-    site_atoms: set[int] = set()
-    if isinstance(site_hint, (list, tuple)):
-        site_atoms = {int(x) for x in site_hint if isinstance(x, int) or str(x).isdigit()}
-    changed_pairs = []
-    for a, b in pair_start.items():
-        if a in zone1 or b in zone2:
-            continue  # stereocentre adjacent to a changed atom can legitimately change CIP priority
-        x, y = sf1.get(a), sf2.get(b)
-        if x and y and x["specified"] == "Specified" and y["specified"] == "Specified" and x["descriptor"] != y["descriptor"]:
-            changed_pairs.append({"start_atom": a, "end_atom": b, "start": x["descriptor"], "end": y["descriptor"]})
-    lost = [{"start_atom": a, "end_atom": b, "start": sf1[a]["descriptor"]}
-            for a, b in pair_start.items() if a not in zone1 and b not in zone2 and a in sf1 and sf1[a]["specified"] == "Specified" and (b not in sf2 or sf2[b]["specified"] != "Specified")]
-    lock_bad = changed_pairs + lost
-    bs1 = _bond_stereo_map(m1, pair_start); bs2 = _bond_stereo_map(m2, pair_end)
-    bond_bad = []
-    for bkey, desc in bs1.items():
-        if desc == "Unspecified":
-            continue
-        if bkey in bs2 and bs2[bkey] != desc and not (set(bkey) & zone2):
-            bond_bad.append({"start_bond": bkey, "start": desc, "end": bs2[bkey]})
-        # if the double bond disappeared it is a reaction site (not a remote stereo flip)
-    stereo_lock_passed = not lock_bad and not bond_bad
-    layers["stereo_lock"] = {"passed": stereo_lock_passed, "status": "pass" if stereo_lock_passed else "fail",
-                             "mcs_atoms": len(p1), "locked_tetrahedral_centers": len([a for a in pair_start if a in sf1 and a in sf2 and sf1[a]["specified"] == "Specified"]),
-                             "non_reaction_stereo_changed": lock_bad + bond_bad,
-                             "changed_tetrahedral": changed_pairs, "changed_double_bonds": bond_bad,
-                             "note": "MCS-matched remote stereocentres must retain specified R/S; changed double-bond descriptors are flagged for site-level review"}
-    if not stereo_lock_passed:
+    if item.get("multi_product") and request is not None and lock["status"] == "pass":
+        lock.update(status="pending", passed=None, mapping_status="partial",
+                    reason_codes=["MCS_MULTI_PRODUCT_COVERAGE"])
+    layers["stereo_lock"] = lock
+    if lock["status"] == "fail":
         failures.append("STEREO_LOCK_FAILED")
+    lock_warnings = list(lock["reason_codes"])
+    if unassigned:
+        lock_warnings.append("UNASSIGNED_SUBSTRATE_STEREO")
     # 3. formula delta vs reaction type rules
     d = p6_tools.formula_delta(observed_formula=_formula(m2), candidate_formula=_formula(m1))
     delta = {k: int(v) for k, v in (d.get("delta") or {}).items() if int(v) != 0}
@@ -609,9 +611,9 @@ def step_verify(item: Mapping[str, Any], *, infer_rule: bool = True) -> dict[str
         layers["closure"] = {"passed": True, "status": "not_requested", "detail": "endpoint closure not requested on this step"}
     passed = all(isinstance(v, Mapping) and v.get("passed") is True for v in layers.values())
     return {"ok": True, "schema": "chemex.p6c.step-verify.v1", "passed": passed, "layers": layers, "failures": sorted(set(failures)),
-            "stereo_flag": bool(sa["stereo_flag"] or sa["text_stereo_hint"]), "formula_delta": d.get("delta"),
-            "delta_formula": d.get("delta_formula"), "reaction_type_recognized": rule_key,
-            "warnings": list(layers["formula_rule"].get("warnings") or [])}
+            "stereo_flag": bool(unassigned or lock_warnings or sa["stereo_flag"] or sa["text_stereo_hint"]), "formula_delta": d.get("delta"),
+            "delta_formula": d.get("delta_formula"), "reaction_type_recognized": rule_key, "reaction_center":center.report(),
+            "warnings": lock_warnings + list(layers["formula_rule"].get("warnings") or [])}
 
 
 def stereo_completeness_check(smiles: Any, *, stereo_scope: str | None = None) -> dict[str, Any]:
@@ -619,16 +621,16 @@ def stereo_completeness_check(smiles: Any, *, stereo_scope: str | None = None) -
     if not isinstance(smiles, str) or not smiles.strip():
         return {"ok": False, "is_complete": False, "needs_repair": True, "reason": "missing_smiles",
                 "n_chiral_total": 0, "n_ez_total": 0, "n_unassigned_chiral": 0, "n_unassigned_ez": 0}
-    m = Chem.MolFromSmiles(smiles)
-    if m is None:
+    try:
+        ch = _centers(smiles)
+        pot_ez = [f for f in stereo_mapping.sites(smiles) if f.kind == "Bond_Double"]
+    except (ValueError, RuntimeError):
         return {"ok": False, "is_complete": False, "needs_repair": True, "reason": "invalid_smiles",
                 "n_chiral_total": 0, "n_ez_total": 0, "n_unassigned_chiral": 0, "n_unassigned_ez": 0}
-    ch = Chem.FindMolChiralCenters(m, includeUnassigned=True, useLegacyImplementation=False)
-    pot_ez = [f for f in Chem.FindPotentialStereo(m) if str(f.type) == "Bond_Double"]
     n_ch = len(ch)
     n_ez = len(pot_ez)
     un_ch = sum(1 for _, c in ch if c not in ("R", "S"))
-    un_ez = sum(1 for f in pot_ez if str(f.specified) != "Specified")
+    un_ez = sum(1 for f in pot_ez if not f.specified)
     scope = str(stereo_scope or "").strip().lower() or None
     # Single-center explicit racemates do not require a single wedge/dash assignment.
     single_racemate_ok = (scope == "racemic" and n_ch <= 1 and un_ez == 0)
@@ -671,6 +673,11 @@ def evaluate_pass2_triggers(
         layers = step_verify_result.get("layers") or {}
         if (layers.get("stereo_lock") or {}).get("status") == "fail":
             triggers.append("STEREO_FLIP")
+        lock = layers.get("stereo_lock") or {}
+        if lock.get("status") == "pending" or lock.get("reason_codes"):
+            triggers.extend(lock.get("reason_codes") or ["MCS_PENDING"])
+        if "UNASSIGNED_SUBSTRATE_STEREO" in (step_verify_result.get("warnings") or ()):
+            triggers.append("UNASSIGNED_SUBSTRATE_STEREO")
         if "FORMULA_RULE_MISMATCH" in (step_verify_result.get("failures") or ()):
             triggers.append("FORMULA_RULE_MISMATCH")
     if "MULTISTEP_COLLAPSED" in codes:

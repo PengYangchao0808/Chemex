@@ -8,6 +8,9 @@ import re
 import sqlite3
 from contextlib import closing, ExitStack
 from pathlib import Path
+from time import perf_counter
+
+from chemex.engine import mcs_batch
 
 from chemex import paths
 from chemex.engine.graph_model import graph_summary
@@ -15,6 +18,7 @@ from chemex.engine.step_tools import (
     detect_collapsed_multistep,
     evaluate_pass2_triggers,
     step_verify,
+    step_request,
     stereo_completeness_check,
 )
 from chemex.state import db
@@ -159,10 +163,12 @@ def _evidence(raw, docs, opened, stack):
     quote, box = raw.get("quote"), raw.get("bbox")
     require(quote or box, "EVIDENCE_REQUIRED")
     if quote:
+        if (did, p) not in opened:
+            opened[did, p] = db._norm_quote(page.get_text())
         require(
             isinstance(quote, str)
             and db._norm_quote(quote)
-            and db._norm_quote(quote) in db._norm_quote(page.get_text()),
+            and db._norm_quote(quote) in opened[did, p],
             "QUOTE_MISMATCH",
         )
     if box is not None:
@@ -275,24 +281,13 @@ def _unit(row, docs, opened, stack):
     )
     if len(b) < len(rhs) and b:
         unit["structure_state"] = "partial"
+    check = None
     if a and b and len(a) == len(lhs) and len(b) == len(rhs):
-        sv = step_verify(
-            dict(
-                prev_smiles=".".join(a),
-                next_smiles=".".join(b),
-                reaction_type=row.get("reaction_type"),
-                text=" ".join(str(row.get(k) or "") for k in ("notes", "selectivity")),
-                multi_product=len(b) > 1,
-                mcs_timeout=2,
-            ),
-            infer_rule=False,
-        )
-        unit.update(
-            step_verify=sv,
-            stereo_flag=sv.get("stereo_flag", False),
-            stereo_audit=sv["layers"].get("stereo_audit", {}),
-        )
-        unit["gap_codes"].extend(sv["failures"] + sv["warnings"])
+        check = dict(prev_smiles=".".join(a), next_smiles=".".join(b),
+                     reaction_type=row.get("reaction_type"),
+                     text=" ".join(str(row.get(k) or "") for k in ("notes", "selectivity")),
+                     multi_product=len(b) > 1, mcs_timeout=2,
+                     _participant_smiles=(a, b))
     elif outcome == "formed":
         unit["gap_codes"].append("INCOMPLETE_STRUCTURE")
     if row.get("hrms") is not None:
@@ -332,6 +327,8 @@ def _unit(row, docs, opened, stack):
             hrms_target=target,
             hrms_result=result,
             hrms_status=result["status"],
+            # Match the state used by summaries. This concerns the mass check alone.
+            hrms_state="verified" if result["status"] == "MATCH" else "conflict",
             si_hrms_status=(
                 "HRMS_" + result["status"] if docs[ev[index]["doc_id"]]["doc_type"] == "si" else None
             ),
@@ -342,6 +339,22 @@ def _unit(row, docs, opened, stack):
             unit["gap_codes"].append("MARGINAL_MASS")
         elif result["status"] == "AUTHOR_SI_FORMULA_TYPO":
             unit["gap_codes"].append("AUTHOR_SI_FORMULA_TYPO")
+    unit["stereo_scope"] = stereo_scope
+    return unit, check
+
+
+def _finish_unit(unit, check, patterns):
+    b = unit["product_smiles_list"]
+    stereo_scope = unit["stereo_scope"]
+    outcome = unit["reaction_outcome"]
+    if check is not None:
+        sv = step_verify(check, infer_rule=False, patterns=patterns)
+        unit.update(
+            step_verify=sv,
+            stereo_flag=sv.get("stereo_flag", False),
+            stereo_audit=sv["layers"].get("stereo_audit", {}),
+        )
+        unit["gap_codes"].extend(sv["failures"] + sv["warnings"])
     # Deterministic Pass-2 stereo/visual trigger gate (never calls a model here).
     p2 = evaluate_pass2_triggers(
         product_smiles_list=b,
@@ -351,7 +364,6 @@ def _unit(row, docs, opened, stack):
         hrms_status=unit.get("hrms_status"),
         outcome=outcome,
     )
-    unit["stereo_scope"] = stereo_scope
     unit["stereo_completeness"] = (
         stereo_completeness_check(b[0], stereo_scope=stereo_scope) if len(b) == 1 else None
     )
@@ -407,7 +419,26 @@ def _graph(units):
     )
 
 
-def _commit(c, meta, body):
+_ITEM_ERRORS = (ValueError, TypeError, KeyError, db.SkillError, AttributeError,
+                OverflowError, sqlite3.IntegrityError)
+
+
+def _replay(c, key):
+    return c.execute("SELECT result_json FROM commits WHERE payload_sha256=?", (key,)).fetchone()
+
+
+def _previous(c, uid):
+    row = c.execute("SELECT data_json FROM units WHERE unit_uid=?", (uid,)).fetchone()
+    return json.loads(row[0])["record"] if row else None
+
+
+def _stamp(path):
+    stat = Path(path).stat()
+    return stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns
+
+
+def _prepare(c, meta, body, workspace):
+    """Snapshot patch inputs in a read transaction, then release it for all costly work."""
     paper = meta["paper_id"]
     docs = {d["doc_id"]: d for d in meta["documents"]}
     require(isinstance(body, dict) and body.get("paper_id") == paper, "PAPER_MISMATCH")
@@ -417,81 +448,113 @@ def _commit(c, meta, body):
     )
     items = body.get("items", [body.get("item")])
     require(isinstance(items, list) and items and type(body.get("revision")) is int, "INVALID_BATCH")
-    current = meta["revision"]
-    results, opened, touched = [], {}, set()
+    plans = []
+    for entry in items:
+        group = entry if isinstance(entry, list) else [entry]
+        plan = dict(group=group, previous={}, rows=[], units=[], key=None)
+        plans.append(plan)
+        try:
+            require(group and all(isinstance(x, dict) for x in group), "INVALID_ITEM")
+            _safe(group)
+            key = db._sha_text(db._jdumps([body["revision"], group]))
+            plan["key"] = key
+            if _replay(c, key):
+                plan["replay"] = True
+                continue
+            require(body["revision"] == meta["revision"], "STALE_REVISION")
+            for patch in group:
+                uid = patch.get("id")
+                require(isinstance(uid, str) and re.fullmatch(r"[\w.-]{1,80}", uid)
+                        and uid not in plan["previous"] and not patch.keys() - FIELDS, "INVALID_PATCH")
+                data = _previous(c, uid)
+                plan["previous"][uid] = data
+                if data is not None:
+                    require(patch.get("group", data.get("group", uid)) == data.get("group", uid), "GROUP_CHANGED")
+                plan["rows"].append({**(data or {}), **patch})
+        except _ITEM_ERRORS as exc:
+            plan["error"] = exc
+    c.commit()
+    requests, opened = [], {}
     with ExitStack() as stack:
-        for entry in items:
-            c.execute("SAVEPOINT item")
+        for plan in plans:
+            if "error" in plan:
+                continue
             try:
-                group = entry if isinstance(entry, list) else [entry]
-                require(group and all(isinstance(x, dict) for x in group), "INVALID_ITEM")
-                _safe(group)
-                key = db._sha_text(db._jdumps([body["revision"], group]))
-                old = c.execute("SELECT result_json FROM commits WHERE payload_sha256=?", (key,)).fetchone()
-                if old:
-                    results.append(dict(json.loads(old[0]), replayed=True))
-                    c.execute("RELEASE item")
-                    continue
-                require(body["revision"] == current, "STALE_REVISION")
-                changed, ids = set(), []
-                for patch in group:
-                    uid = patch.get("id")
-                    require(
-                        isinstance(uid, str)
-                        and re.fullmatch(r"[\w.-]{1,80}", uid)
-                        and uid not in ids
-                        and not patch.keys() - FIELDS,
-                        "INVALID_PATCH",
+                plan["units"] = [_unit(row, docs, opened, stack) for row in plan["rows"]]
+                requests.extend(step_request(check) for _, check in plan["units"] if check)
+            except _ITEM_ERRORS as exc:
+                plan["error"] = exc
+    patterns, metrics = mcs_batch.resolve(requests, workspace=workspace)
+    for plan in plans:
+        if "error" in plan:
+            continue
+        try:
+            for unit, check in plan["units"]:
+                _finish_unit(unit, check, patterns)
+        except _ITEM_ERRORS as exc:
+            plan["error"] = exc
+    # Recheck bytes after compute, then compare only cheap file stamps under the write lock.
+    stamps = {}
+    for did, doc in docs.items():
+        if did in opened:
+            path = doc["pdf_path"]
+            stamp = _stamp(path)
+            require(sha256_file(path) == doc["sha256"] and _stamp(path) == stamp, "DOCUMENT_CHANGED")
+            stamps[path] = stamp
+    return plans, metrics, stamps
+
+
+def _commit(c, meta, body, plans):
+    paper = meta["paper_id"]
+    current = meta["revision"]
+    results, touched = [], set()
+    for plan in plans:
+        c.execute("SAVEPOINT item")
+        try:
+            key, group = plan["key"], plan["group"]
+            old = _replay(c, key) if key else None
+            if old:
+                results.append(dict(json.loads(old[0]), replayed=True))
+                continue
+            if "error" in plan:
+                raise plan["error"]
+            require(not plan.get("replay") and body["revision"] == current, "STALE_REVISION")
+            changed, ids = set(), []
+            for unit, _ in plan["units"]:
+                uid = unit["unit_uid"]
+                require(uid not in touched, "DUPLICATE_UPDATE")
+                require(plan["previous"][uid] == _previous(c,uid), "STALE_REVISION")
+                unit["revision"] = current + 1
+                db._save_unit(c, paper, unit)
+                changed.add(unit["graph_id"])
+                ids.append(uid)
+            for gid in sorted(changed):
+                members = [
+                    json.loads(r[0])
+                    for r in c.execute(
+                        "SELECT data_json FROM units WHERE json_extract(data_json,'$.graph_id')=? ORDER BY unit_uid",
+                        (gid,),
                     )
-                    require(uid not in touched, "DUPLICATE_UPDATE")
-                    prev = c.execute("SELECT data_json FROM units WHERE unit_uid=?", (uid,)).fetchone()
-                    data = json.loads(prev[0])["record"] if prev else {}
-                    if prev:
-                        require(
-                            patch.get("group", data.get("group", uid)) == data.get("group", uid),
-                            "GROUP_CHANGED",
-                        )
-                    unit = _unit({**data, **patch}, docs, opened, stack)
-                    unit["revision"] = current + 1
-                    db._save_unit(c, paper, unit)
-                    changed.add(unit["graph_id"])
-                    ids.append(uid)
-                for gid in sorted(changed):
-                    members = [
-                        json.loads(r[0])
-                        for r in c.execute(
-                            "SELECT data_json FROM units WHERE json_extract(data_json,'$.graph_id')=? ORDER BY unit_uid",
-                            (gid,),
-                        )
-                    ]
-                    db._save_graph(c, paper, _graph(members))
-                result = dict(ok=True, ids=ids, revision=current + 1)
-                db._log_commit(
-                    c,
-                    paper,
-                    task_id=None,
-                    kind="recursive",
-                    accepted=True,
-                    error_code=None,
-                    payload_sha=key,
-                    payload=group,
-                    result=result,
-                )
-                results.append(result)
-                touched.update(ids)
-            except (
-                ValueError,
-                TypeError,
-                KeyError,
-                db.SkillError,
-                AttributeError,
-                OverflowError,
-                sqlite3.IntegrityError,
-            ) as exc:
-                c.execute("ROLLBACK TO item")
-                results.append(
-                    dict(ok=False, error_code=getattr(exc, "code", "INVALID_ITEM"), message=str(exc))
-                )
+                ]
+                db._save_graph(c, paper, _graph(members))
+            result = dict(ok=True, ids=ids, revision=current + 1)
+            db._log_commit(
+                c,
+                paper,
+                task_id=None,
+                kind="recursive",
+                accepted=True,
+                error_code=None,
+                payload_sha=key,
+                payload=group,
+                result=result,
+            )
+            results.append(result)
+            touched.update(ids)
+        except _ITEM_ERRORS as exc:
+            c.execute("ROLLBACK TO item")
+            results.append(dict(ok=False, error_code=getattr(exc,"code","INVALID_ITEM"),message=str(exc)))
+        finally:
             c.execute("RELEASE item")
     if any(x["ok"] and not x.get("replayed") for x in results):
         meta["revision"] += 1
@@ -533,7 +596,7 @@ def run(
     connection = db._connect(file) if write else db._connect_ro(file)
     require(connection is not None, "STATE_UNREADABLE")
     with closing(connection) as c:
-        c.execute("BEGIN IMMEDIATE" if write else "BEGIN")
+        c.execute("BEGIN IMMEDIATE" if init else "BEGIN")
         meta = db._load_meta(c, paper)
         if not meta and init:
             meta = dict(
@@ -560,7 +623,19 @@ def run(
             require(meta["documents"] == docs, "DOCUMENT_CHANGED")
             result = dict(documents=docs, state_db=str(file), ok=True)
         elif command == "skill-commit":
-            result = _commit(c, meta, body)
+            plans, metrics, stamps = _prepare(c, meta, body, ws)
+            snapshot = meta
+            c.execute("BEGIN IMMEDIATE")
+            acquired = perf_counter()
+            meta = db._load_meta(c, paper)
+            require(meta and meta.get("mode") == MODE, "MODE_CONFLICT")
+            require(meta["p6_gate"].get("m4_frozen")
+                    and not c.execute("SELECT 1 FROM sqlite_master WHERE name='human_reviews'").fetchone(),
+                    "REVIEW_PROTECTED")
+            require(meta["documents"] == snapshot["documents"]
+                    and all(_stamp(p)==stamp for p,stamp in stamps.items()), "DOCUMENT_CHANGED")
+            result = _commit(c, meta, body, plans)
+            result["mcs_metrics"] = metrics
         else:
             rows = db._load_units(c, paper)
             selected = [
@@ -614,6 +689,8 @@ def run(
                     },
                 )
         c.commit()
+        if command == "skill-commit":
+            result["write_lock_ms"] = round(1000*(perf_counter()-acquired),3)
         return dict(
             schema="chemex.draft.v1", paper_id=paper, revision=meta["revision"], m4_frozen=True, **result
         )

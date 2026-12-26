@@ -14,7 +14,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 from chemex import paths
-from chemex.engine import step_tools as p6c_tools
+from chemex.engine import step_tools as p6c_tools, mcs_batch
 from chemex.engine import triage as p6c_triage
 from chemex.tools import validate
 from chemex.engine.si_index import _binding_status
@@ -478,8 +478,10 @@ def detail(root, rid):
 def recheck(u, smiles):
     parts = str(smiles or "").split(">")
     lhs, rhs = (parts[0],parts[2]) if len(parts)==3 else (".".join(u.get("reactant_smiles") or []),parts[0])
-    sv = p6c_tools.step_verify(dict(prev_smiles=lhs,next_smiles=rhs,reagents=(u.get("conditions") or {}).get("reagents"),
-                                  reaction_type=(u.get("derivation") or {}).get("reaction_type")), infer_rule=u.get("stop_reason") != "recursive_draft")
+    item = dict(prev_smiles=lhs, next_smiles=rhs, reagents=(u.get("conditions") or {}).get("reagents"),
+                reaction_type=(u.get("derivation") or {}).get("reaction_type"))
+    patterns, _ = mcs_batch.resolve([p6c_tools.step_request(item)])
+    sv = p6c_tools.step_verify(item, patterns=patterns, infer_rule=u.get("stop_reason") != "recursive_draft")
     valid = sv["layers"]["valence"]["passed"]
     hrms = (_binding_status({"product_smiles":rhs},u["hrms_target"]) if u.get("hrms_target")
             else u.get("si_hrms_status","HRMS_UNBOUND"))

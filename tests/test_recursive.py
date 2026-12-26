@@ -126,6 +126,15 @@ def test_local_checks_and_unbound_mass(paper):
     assert submit(b)["ok"]
     result = invoke("next", focus="a")["items"][0]
     assert result["hrms_result"]["status"] == "MATCH"
+    with sqlite3.connect(init["state_db"]) as c:
+        def stored():
+            return json.loads(c.execute("SELECT data_json FROM units WHERE unit_uid='a'").fetchone()[0])
+        assert stored()["hrms_state"] == "verified"
+        assert stored()["status"] == "needs_review"
+        assert submit(dict(b, products=[dict(mol, smiles="CC")]), revision=1)["ok"]
+        assert stored()["hrms_state"] == "conflict"
+        assert submit(dict(b, hrms=None), revision=2)["ok"]
+        assert stored()["hrms_state"] == "missing"
     assert result["step_verify"]["reaction_type_recognized"] is None
 
 
@@ -192,3 +201,98 @@ def test_wrong_mode_and_frozen_directory(paper, tmp_path):
 def test_unknown_name_does_not_trigger_substring_rule():
     check = step_verify(dict(prev_smiles="CC", next_smiles="CC", reaction_type="red"), infer_rule=False)
     assert check["reaction_type_recognized"] is None
+
+
+def _stereo_record(row):
+    return dict(
+        row,
+        outcome="formed",
+        reactants=[dict(label="x", smiles="C[C@H](O)CC")],
+        products=[dict(label="y", smiles="C[C@H](O)CC")],
+    )
+
+
+def test_computation_releases_write_lock_and_loses_stale_race(paper, monkeypatch):
+    invoke, submit, a, init, _ = paper
+    old = draft.mcs_batch.resolve
+
+    def racing(*args, **kwargs):
+        with sqlite3.connect(init["state_db"], timeout=0.1) as probe:
+            probe.execute("BEGIN IMMEDIATE")
+            probe.rollback()
+        monkeypatch.setattr(draft.mcs_batch, "resolve", old)
+        assert submit(dict(a, notes="other writer"))["revision"] == 1
+        return old(*args, **kwargs)
+
+    monkeypatch.setattr(draft.mcs_batch, "resolve", racing)
+    outcome = submit(_stereo_record(a))
+    assert outcome["results"][0]["error_code"] == "STALE_REVISION"
+    assert invoke("next", focus="a")["items"][0]["record"]["notes"] == "other writer"
+
+
+def test_cas_preserves_replay_when_another_writer_wins_with_same_group(paper, monkeypatch):
+    invoke, submit, a, init, _ = paper
+    old = draft.mcs_batch.resolve
+
+    def racing(*args, **kwargs):
+        monkeypatch.setattr(draft.mcs_batch, "resolve", old)
+        assert submit(a)["revision"] == 1
+        return old(*args, **kwargs)
+
+    monkeypatch.setattr(draft.mcs_batch, "resolve", racing)
+    result = submit(a)
+    assert result["results"][0]["replayed"] and result["revision"] == 1
+
+
+def test_commit_rechecks_protection_after_compute(paper, monkeypatch):
+    invoke, submit, a, init, _ = paper
+    old = draft.mcs_batch.resolve
+
+    def protect(*args, **kwargs):
+        with sqlite3.connect(init["state_db"]) as c:
+            c.execute("CREATE TABLE human_reviews (id TEXT)")
+        return old(*args, **kwargs)
+
+    monkeypatch.setattr(draft.mcs_batch, "resolve", protect)
+    with pytest.raises(db.SkillError, match="REVIEW_PROTECTED"):
+        submit(_stereo_record(a))
+    assert invoke("next")["total"] == 0
+
+
+def test_changed_pdf_during_compute_prevents_stale_evidence(paper, monkeypatch):
+    invoke, submit, a, _, path = paper
+    old = draft.mcs_batch.resolve
+
+    def change(*args, **kwargs):
+        path.write_bytes(path.read_bytes() + b" ")
+        return old(*args, **kwargs)
+
+    monkeypatch.setattr(draft.mcs_batch, "resolve", change)
+    with pytest.raises(db.SkillError, match="DOCUMENT_CHANGED"):
+        submit(_stereo_record(a))
+    assert invoke("next")["total"] == 0
+
+
+def test_yield_patch_reuses_pattern_and_replay_skips_compute(paper, monkeypatch):
+    invoke, submit, a, _, _ = paper
+    monkeypatch.delenv("CHEMEX_MCS_CACHE", raising=False)
+    first = submit(_stereo_record(a))
+    assert first["mcs_metrics"]["submitted"] == 1
+    patch = dict(id="a", yield_raw="68%")
+    again = submit(patch, revision=1)
+    assert again["mcs_metrics"]["hits"] == 1 and not again["mcs_metrics"]["submitted"]
+    replay = submit(patch, revision=1)
+    assert replay["results"][0]["replayed"] and replay["mcs_metrics"]["requests"] == 0
+    assert invoke("next", focus="a")["items"][0]["record"]["yield_raw"] == "68%"
+
+
+def test_cancellation_retains_pending_status_and_pass2(paper, monkeypatch):
+    invoke, submit, a, _, _ = paper
+    from chemex.tools import mcs_solver
+
+    monkeypatch.setattr(mcs_solver, "solve", lambda *_: mcs_solver.Result("canceled"))
+    monkeypatch.setenv("CHEMEX_MCS_BACKEND", "inline")
+    assert submit(_stereo_record(a))["ok"]
+    check = invoke("next", focus="a")["items"][0]
+    assert check["requires_stereo_pass2"] and "MCS_CANCELED" in check["pass2_triggers"]
+    assert not check["step_verify"]["passed"]

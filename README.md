@@ -1,5 +1,15 @@
 # ChemEx · P6-C
 
+[104 篇统一精炼、原十篇逐条对照及离线查询](docs/unified_104.md)
+
+[硝酮与氧化腈 [3+2] 实测、反应中心映射和批量复现](docs/cyclo32_results.md)
+
+[面向 1,000+ 篇的 Agent 提取设计与离线查询原型](docs/agent_extraction.md)涵盖缓存、查表、篇内检索和两批样本回放。第 8 节提供试用命令。
+
+[MCS 批量运行、CPU 与 GPU 实测及自研路线](docs/mcs_runtime.md)说明当前可用的缓存、并行核验、待复核状态和回退方式。
+
+[MCS 加速与立体核验修改方案](docs/mcs_infrastructure.md)提供 625 对反应的并发实测、环约束剪枝实验和分批上线步骤。
+
 | 目录 | 职责 |
 |---|---|
 | tools/ | PDF、MolParser、OPSIN、结构处理、HRMS 与缓存 |

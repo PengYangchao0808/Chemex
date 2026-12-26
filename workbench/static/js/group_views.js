@@ -743,19 +743,22 @@ function renderAggregatedQueueList(box, meta) {
 async function undoLastV23Verdict(reactionId, previousEntry) {
   if (!state.v23Active || !reactionId) return;
   try {
-    await api('/api/v23/undo', {
+    const result = await api('/api/v23/undo', {
       method: 'POST',
       timeoutMs: 15000,
       body: { reaction_id: reactionId, previous_entry: previousEntry ?? null },
     });
-    if (typeof invalidateDetailCache === 'function') invalidateDetailCache(reactionId);
+    if (typeof invalidateDetailCache === 'function') {
+      invalidateDetailCache(reactionId);
+      for (const id of result.rolled_back_ids || []) invalidateDetailCache(id);
+    }
     const wb = await api(workbenchListPath(), { timeoutMs: 20000 });
     assignWorkbench(wb);
     recomputeFiltered();
     await fetchV23Groups();
     renderFilters();
-    if (state.currentId === reactionId) {
-      await selectReaction(reactionId, { force: true, push: false });
+    if (state.currentId === reactionId || (result.rolled_back_ids || []).includes(state.currentId)) {
+      await selectReaction(state.currentId, { force: true, push: false });
     } else if (!state.filtered.length && state.statusFilter === 'confirmed') {
       state.statusFilter = 'pending';
       recomputeFiltered();

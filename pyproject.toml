@@ -10,16 +10,18 @@ requires-python = ">=3.11"
 dependencies = ["pymupdf>=1.24", "rdkit>=2023.9", "pillow>=10"]
 
 [project.optional-dependencies]
+unified-report = ["xlsxwriter>=3.1"]
 docling = ["docling==2.159.1"]
 
 [project.scripts]
 chemex = "chemex.cli:main"
 
 [tool.setuptools]
-packages = ["chemex", "chemex.parsers", "chemex.tools", "chemex.tools.parsers", "chemex.engine", "chemex.state", "chemex.workbench", "chemex.scripts"]
+packages = ["chemex", "chemex.parsers", "chemex.tools", "chemex.tools.parsers", "chemex.engine", "chemex.engine.unified", "chemex.state", "chemex.workbench", "chemex.scripts"]
 package-dir = {"chemex" = "."}
 
 [tool.setuptools.package-data]
+"chemex.scripts" = ["unified_viewer.html"]
 "chemex.workbench" = [
   "static/*.html", "static/*.css", "static/js/*.js", "static/js/*.mjs",
   "static/vendor/pdfjs/*", "static/vendor/pdfjs/build/*", "static/vendor/pdfjs/cmaps/*",

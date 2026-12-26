@@ -489,7 +489,12 @@ def _step_verify_info(unit: Mapping[str, Any]) -> dict[str, Any]:
             stereo_flag = True
     effective = passed_bool
     inconsistent = False
-    if passed_bool is True and failed_layers:
+    lock = layers.get("stereo_lock")
+    pending = isinstance(lock, Mapping) and (
+        lock.get("status") == "pending" or bool(lock.get("reason_codes"))
+        or lock.get("search_status") in {"canceled", "invalid", "no_match", "worker_error", "error"}
+    )
+    if passed_bool is True and (failed_layers or pending):
         effective = False
         inconsistent = True
     return {

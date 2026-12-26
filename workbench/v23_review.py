@@ -367,11 +367,10 @@ def save_v23_verdict(v23_dir: str | Path, body: dict[str, Any]) -> dict[str, Any
     """Validate and atomically persist one human verdict to ``v23_human_verdicts.json``."""
     base = guard_v23_dir(v23_dir)
     records, blind_meta, verdicts = load_v23_bundle(base)
-    valid_keys = {str(r.get("record_key") or "") for r in records}
     blind_set = set(blind_meta.get("record_keys") or [])
-
     rk = str(body.get("record_key") or body.get("reaction_id") or "").strip()
-    if not rk or rk not in valid_keys:
+    rec = next((r for r in records if r.get("record_key") == rk), None)
+    if not rk or rec is None:
         raise V23StoreError(f"Unknown record_key: {rk!r}", status=404)
 
     try:
@@ -380,6 +379,11 @@ def save_v23_verdict(v23_dir: str | Path, body: dict[str, Any]) -> dict[str, Any
         raise V23StoreError("error_code must be an integer 1..5", status=400) from exc
     if code not in ERROR_CODE_META:
         raise V23StoreError(f"error_code must be 1..5, got {code}", status=400)
+    if code == 1 and rk in verdicts:
+        from chemex.workbench.compound_identity import collapsed_isomers
+        structure = ((verdicts[rk] or {}).get("reviewed_payload") or {}).get("structure") or {}
+        if collapsed_isomers(rec, structure):
+            raise V23StoreError("产物异构体重复或缺失，请对照原文修正结构后再确认。", status=409)
 
     label, verdict_str = ERROR_CODE_META[code]
     note = str(body.get("note") or "")[:2000]

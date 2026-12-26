@@ -885,6 +885,9 @@ function renderV23Strip() {
   if (!meta) { strip.replaceChildren(); strip.hidden = true; return; }
   strip.replaceChildren();
   const pills = [];
+  if (meta.collapsed_isomers) {
+    pills.push({ text: '异构体重复或缺失', cls: 'is-bad', title: '对照原文核查产物结构和比例顺序。修正前无法确认。' });
+  }
   if (meta.is_multistep && !meta.inherited_group_scheme) {
     const title = (meta.yield_scope_label || '多步总收率') + (meta.collapsed_warning ? ' · 提取已合并多步，详见溯源' : '');
     pills.push({ text: (meta.step_count || 2) + ' 步序列', cls: 'is-warn', title });
