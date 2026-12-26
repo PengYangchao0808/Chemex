@@ -101,13 +101,9 @@ async function batchConfirmGroup(group, ids) {
       if (typeof invalidateDetailCache === 'function') invalidateDetailCache(rid);
     }
     const skipped = (res.skipped_ids || []).length;
-    const msg = '已确认 ' + (res.count || 0) + ' 条'
-      + (state.statusFilter === 'pending' && res.count ? '并移入「已通过」' : '')
-      + (skipped ? '（跳过 ' + skipped + ' 条需修/异常项）' : '');
-    const undoAction = confirmedSet.size === 1
-      ? { label: '撤销', onClick: () => undoLastV23Verdict([...confirmedSet][0], null) }
-      : null;
-    showToast(msg, 'ok', 3600, undoAction);
+    if (skipped) {
+      showToast('已确认 ' + (res.count || 0) + ' 条（跳过 ' + skipped + ' 条需修/异常项）', 'ok', 2800);
+    }
 
     // Optimistically update in-memory list & group state for instant visual feedback
     for (const item of state.list) {
@@ -662,29 +658,8 @@ async function loadCompoundLibrary() {
   }
 }
 
-function maybeOfferCompoundSync(sourceReactionId, affectedRefs) {
-  if (!Array.isArray(affectedRefs) || !affectedRefs.length) return;
-  const totalRefs = affectedRefs.reduce((acc, x) => acc + (x.other_reactions ? x.other_reactions.length : 0), 0);
-  if (!totalRefs) return;
-  const cids = affectedRefs.map((x) => x.canonical_cid);
-  const labels = affectedRefs.map((x) => x.label).slice(0, 3).join(', ');
-  showToast('检测到本文献另有 ' + totalRefs + ' 处引用 ' + labels + '，是否同步更新？', 'info', 7000, {
-    label: '同步引用',
-    onClick: async () => {
-      try {
-        const res = await api('/api/v23/sync-compound', {
-          method: 'POST',
-          timeoutMs: 20000,
-          body: { source_reaction_id: sourceReactionId, canonical_cids: cids },
-        });
-        if (typeof invalidateDetailCache === 'function') invalidateDetailCache();
-        await fetchV23Groups();
-        showToast('已同步更新 ' + (res.count || 0) + ' 条引用反应', 'ok', 3200);
-      } catch (err) {
-        showToast('同步失败：' + (err.message || err), 'error', 4000);
-      }
-    },
-  });
+function maybeOfferCompoundSync() {
+  // Deprecated: compound graph propagation now executes automatically on the server.
 }
 
 function renderAggregatedQueueList(box, meta) {

@@ -363,12 +363,12 @@ async function submitReview(decision) {
     state.touched = new Set(); state.dirty = false; if (state.structure) state.structure.dirty = false;
     const labels = { confirm: '已确认通过', draft_edit: '草稿已保存', needs_fix: '已标记需修', reject: '已排除', reextract: '已请求重跑提取' };
     const isV23Confirm = wasConfirm && (state.v23Active || !!(state.detail && state.detail.v23_meta));
-    const undoAction = isV23Confirm && typeof undoLastV23Verdict === 'function'
-      ? { label: '撤销', onClick: () => undoLastV23Verdict(confirmedId, result.previous_entry ?? null) }
-      : null;
-    showToast((labels[decision] || '已提交') + ' · ' + state.currentId + (isV23Confirm ? '' : (' · rev ' + (result.revision ?? '?'))), 'ok', isV23Confirm ? 4200 : 3300, undoAction);
-    if (result && Array.isArray(result.affected_compound_refs) && result.affected_compound_refs.length && typeof maybeOfferCompoundSync === 'function') {
-      maybeOfferCompoundSync(confirmedId, result.affected_compound_refs);
+    // Compound graph references now propagate automatically server-side; revert lives in 「已通过」.
+    if (!isV23Confirm) {
+      showToast((labels[decision] || '已提交') + ' · ' + state.currentId + ' · rev ' + (result.revision ?? '?'), 'ok', 3300);
+    }
+    if (result && result.auto_synced_count > 0 && typeof invalidateDetailCache === 'function') {
+      invalidateDetailCache();
     }
     await refreshAfterWrite(previousIndex);
     if (wasConfirm && state.currentId === confirmedId) {

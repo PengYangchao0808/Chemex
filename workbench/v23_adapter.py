@@ -736,18 +736,27 @@ def apply_v23_patch(v23_dir: str | Path, body: dict[str, Any]) -> dict[str, Any]
 
     verdicts[rid] = entry
     v23._atomic_write_json(base / v23.VERDICTS_FILENAME, verdicts)
-    creg.invalidate_registry_cache(str(rec.get("paper_id") or ""))
-    affected_refs: list[dict[str, Any]] = []
-    if struct_changed:
-        pid = str(rec.get("paper_id") or "")
+    pid = str(rec.get("paper_id") or "")
+    creg.invalidate_registry_cache(pid)
+    auto_synced_ids: list[str] = []
+    if struct_changed or decision == "confirm":
         reg = creg.build_paper_registry(base, pid, records=records, verdicts=verdicts, persist=True)
-        for rf in (reg["resolved_by_reaction"].get(rid) or {}).get("refs") or []:
-            if rf.get("other_reactions"):
-                affected_refs.append({
-                    "canonical_cid": rf["canonical_cid"],
-                    "label": rf["label"],
-                    "other_reactions": rf["other_reactions"],
-                })
+        cids_to_sync = [
+            str(rf["canonical_cid"])
+            for rf in (reg["resolved_by_reaction"].get(rid) or {}).get("refs") or []
+            if rf.get("canonical_cid") and rf.get("other_reactions")
+        ]
+        if cids_to_sync:
+            sync_res = sync_compound_v23(
+                base,
+                {
+                    "source_reaction_id": rid,
+                    "canonical_cids": cids_to_sync,
+                    "reviewer": str(entry.get("reviewer") or "graph-auto-sync"),
+                    "skip_human_confirmed": True,
+                },
+            )
+            auto_synced_ids = list(sync_res.get("updated_ids") or [])
     return {
         "ok": True,
         "reaction_id": rid,
@@ -757,7 +766,9 @@ def apply_v23_patch(v23_dir: str | Path, body: dict[str, Any]) -> dict[str, Any]
         "error_tags": error_tags,
         "review_status": _review_status_for_entry(entry)[0],
         "previous_entry": copy.deepcopy(prev),
-        "affected_compound_refs": affected_refs,
+        "auto_synced_ids": auto_synced_ids,
+        "auto_synced_count": len(auto_synced_ids),
+        "affected_compound_refs": [],
     }
 
 
@@ -769,6 +780,7 @@ def sync_compound_v23(v23_dir: str | Path, body: dict[str, Any]) -> dict[str, An
     source_rid = str(body.get("source_reaction_id") or "").strip()
     target_cids = [str(x).strip() for x in (body.get("canonical_cids") or []) if str(x).strip()]
     target_rids = [str(x).strip() for x in (body.get("target_reaction_ids") or []) if str(x).strip()]
+    skip_confirmed = bool(body.get("skip_human_confirmed", False))
     src_rec = rec_by_key.get(source_rid)
     if src_rec is None:
         raise v23.V23StoreError(f"Unknown source_reaction_id: {source_rid!r}", status=404)
@@ -792,6 +804,8 @@ def sync_compound_v23(v23_dir: str | Path, body: dict[str, Any]) -> dict[str, An
                 continue
             trec = rec_by_key[trid]
             prev = verdicts.get(trid) if isinstance(verdicts.get(trid), dict) else None
+            if skip_confirmed and prev and prev.get("decision") == "confirm":
+                continue
             # Compare against raw un-propagated machine payload so explicit sync always persists auditable override
             machine, _, _ = _machine_payload_for_record(trec, resolved_comp=None)
             current = copy.deepcopy(prev["reviewed_payload"]) if (prev and isinstance(prev.get("reviewed_payload"), dict)) else copy.deepcopy(machine)

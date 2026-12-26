@@ -152,7 +152,7 @@ def test_stereo_propagation_salt_preservation_and_diastereomer_guard(tmp_path: P
         base = f"http://127.0.0.1:{port}"
         reg_json = json.loads(urllib.request.urlopen(f"{base}/api/v23/compound-registry?paper=P", timeout=5).read())
         assert reg_json["propagated_count"] >= 1
-        # Edit T1-1 to cis_smi, then sync P:trans-3a -> T5-1
+        # Edit T1-1 to cis_smi -> auto-propagates P:trans-3a to T5-1 on the server!
         p_req = urllib.request.Request(
             f"{base}/api/apply-review-patch",
             data=json.dumps({
@@ -166,6 +166,9 @@ def test_stereo_propagation_salt_preservation_and_diastereomer_guard(tmp_path: P
         )
         p_res = json.loads(urllib.request.urlopen(p_req, timeout=5).read())
         assert p_res["ok"] is True
+        assert p_res["auto_synced_ids"] == ["P:T5-1"]
+        assert p_res["auto_synced_count"] == 1
+        # Calling manual sync-compound afterwards is cleanly idempotent (0 redundant writes)
         s_req = urllib.request.Request(
             f"{base}/api/v23/sync-compound",
             data=json.dumps({
@@ -177,7 +180,7 @@ def test_stereo_propagation_salt_preservation_and_diastereomer_guard(tmp_path: P
             method="POST",
         )
         s_res = json.loads(urllib.request.urlopen(s_req, timeout=5).read())
-        assert s_res["ok"] is True and s_res["updated_ids"] == ["P:T5-1"]
+        assert s_res["ok"] is True and s_res["updated_ids"] == []
         persisted = json.loads((store / v23_review.VERDICTS_FILENAME).read_text(encoding="utf-8"))
         assert "Cl" in persisted["P:T5-1"]["reviewed_payload"]["structure"]["reactants"] or ".Cl" in persisted["P:T5-1"]["reviewed_payload"]["structure"]["reaction_smiles"]
     finally:
