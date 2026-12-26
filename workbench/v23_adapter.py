@@ -18,6 +18,7 @@ from urllib.parse import quote
 from chemex import paths
 from chemex.tools import validate
 from chemex.tools.util import now_iso, sha256_json
+from chemex.workbench import compound_registry as creg
 from chemex.workbench import condition_parser as cparse
 from chemex.workbench import review as rev_mod
 from chemex.workbench import v23_review as v23
@@ -116,24 +117,43 @@ def _match_doc(paper_id: str, raw_doc_id: str | None) -> dict[str, Any] | None:
     return next((d for d in docs if d["doc_type"] == "main"), docs[0])
 
 
-def _machine_payload_for_record(rec: dict[str, Any]) -> tuple[dict[str, Any], list[dict[str, Any]], list[dict[str, Any]]]:
+def _machine_payload_for_record(
+    rec: dict[str, Any],
+    *,
+    resolved_comp: dict[str, Any] | None = None,
+    group_scheme: dict[str, list[str]] | None = None,
+) -> tuple[dict[str, Any], list[dict[str, Any]], list[dict[str, Any]]]:
     pid = str(rec.get("paper_id") or "")
     uid = str(rec.get("unit_id") or "")
     pilot_item = _load_pilot_items(pid).get(uid) or {}
+    r_ov = (resolved_comp or {}).get("reactants") or {}
+    p_ov = (resolved_comp or {}).get("products") or {}
 
-    reactant_smiles = [
-        str(r.get("smiles") or "").strip()
-        for r in (pilot_item.get("reactants") or [])
-        if isinstance(r, dict) and str(r.get("smiles") or "").strip()
-    ]
+    reactant_smiles: list[str] = []
+    for idx, r in enumerate(pilot_item.get("reactants") or []):
+        if isinstance(r, dict):
+            s = str(r_ov.get(str(idx)) or r.get("smiles") or "").strip()
+            if s:
+                reactant_smiles.append(s)
+
     prod_smi = str(rec.get("product_smiles") or "").strip()
     prod_list = [p for p in prod_smi.split(".") if p.strip()] if prod_smi else []
     # For multi-product reactions (e.g., 18a / 19a), display all distinct isomer_split products on canvas.
     iso_split = rec.get("isomer_split")
     if isinstance(iso_split, dict) and isinstance(iso_split.get("products"), list):
-        iso_smis = [str(p.get("smiles") or "").strip() for p in iso_split["products"] if isinstance(p, dict) and str(p.get("smiles") or "").strip()]
+        iso_smis = [str(p_ov.get(str(i)) or p.get("smiles") or "").strip() for i, p in enumerate(iso_split["products"]) if isinstance(p, dict) and str(p.get("smiles") or "").strip()]
         if len(iso_smis) > 1:
             prod_list = iso_smis
+    elif prod_list and "0" in p_ov and p_ov["0"]:
+        prod_list = [str(p_ov["0"]).strip()] + prod_list[1:]
+
+    inherited_group_scheme = False
+    if not prod_list and group_scheme and group_scheme.get("products"):
+        prod_list = list(group_scheme["products"])
+        inherited_group_scheme = True
+        if not reactant_smiles and group_scheme.get("reactants"):
+            reactant_smiles = list(group_scheme["reactants"])
+
     rxn_smiles = (
         f"{'.'.join(reactant_smiles)}>>{'.'.join(prod_list)}"
         if reactant_smiles and prod_list
@@ -213,6 +233,7 @@ def _machine_payload_for_record(rec: dict[str, Any]) -> tuple[dict[str, Any], li
             "selectivity_raw": sel_parsed["raw"],
             "selectivity_ez": sel_parsed["ez"],
             "collapsed_warning": bool(collapsed_flags),
+            "inherited_group_scheme": inherited_group_scheme,
         },
     }
 
@@ -441,33 +462,7 @@ def _derive_error_tags(edited: list[str], explicit_tags: list[str] | None, decis
     return sorted(tags)
 
 
-def _review_status_for_entry(entry: dict[str, Any] | None) -> tuple[str, int, str, str]:
-    if not isinstance(entry, dict):
-        return "draft", 0, "machine_draft", "机器草稿"
-    rev = int(entry.get("revision") or (1 if entry.get("reviewed_payload") or entry.get("decision") else 0))
-    dec = str(entry.get("decision") or "")
-    code = entry.get("error_code")
-    if dec == "confirm" or code == 1:
-        status = "human_confirmed"
-    elif dec == "needs_fix" or code in (2, 3, 4, 5):
-        status = "needs_fix"
-    elif dec == "reject":
-        status = "rejected"
-    elif dec == "reextract":
-        status = "needs_review"
-    else:
-        status = "draft"
-    if status == "human_confirmed":
-        return status, rev, "human_confirmed", "已人工确认"
-    if status == "needs_fix":
-        return status, rev, "needs_fix", "需修正"
-    if status == "rejected":
-        return status, rev, "rejected", "已排除"
-    if status == "needs_review":
-        return status, rev, "needs_review", "待复核"
-    if entry.get("reviewed_payload") is not None:
-        return status, rev, "human_draft", f"人工草稿 rev{rev} (未人审)"
-    return status, rev, "machine_draft", "机器草稿"
+_review_status_for_entry = v23.review_status_for_entry
 
 
 def build_v23_workbench(
@@ -578,8 +573,21 @@ def build_v23_reaction_detail(v23_dir: str | Path, record_key: str) -> dict[str,
     rec = next((r for r in records if r.get("record_key") == record_key), None)
     if rec is None:
         return None
+    pid = str(rec.get("paper_id") or "")
     blind_set = set(blind_meta.get("record_keys") or [])
-    machine, evidence, docs = _machine_payload_for_record(rec)
+    resolved_comp = creg.resolve_reaction_compounds(base, pid, record_key)
+    group_scheme = None
+    group_info: dict[str, Any] = {}
+    if not str(rec.get("product_smiles") or "").strip():
+        from chemex.workbench import v23_groups as vg
+        gdata = vg.build_v23_groups(base, subset="all", paper=pid)
+        gid = gdata["reaction_to_group"].get(record_key)
+        grp = next((g for g in gdata["groups"] if g["group_id"] == gid), None) if gid else None
+        if grp and grp.get("group_structure"):
+            group_scheme = grp["group_structure"]
+            group_info = {"group_id": gid, "group_kind": grp["kind"], "selectivity_header": grp.get("selectivity_header") or ""}
+
+    machine, evidence, docs = _machine_payload_for_record(rec, resolved_comp=resolved_comp, group_scheme=group_scheme)
     entry = verdicts.get(record_key) if isinstance(verdicts.get(record_key), dict) else None
     active_payload = copy.deepcopy(entry["reviewed_payload"]) if (entry and isinstance(entry.get("reviewed_payload"), dict)) else copy.deepcopy(machine)
     r_status, rev, kind, label = _review_status_for_entry(entry)
@@ -601,7 +609,7 @@ def build_v23_reaction_detail(v23_dir: str | Path, record_key: str) -> dict[str,
     si_available = any(d.get("doc_type") == "si" for d in docs)
     return {
         "reaction_id": record_key,
-        "paper_id": rec.get("paper_id"),
+        "paper_id": pid,
         "revision": rev,
         "review_status": r_status,
         "reviewed": bool(entry and isinstance(entry.get("reviewed_payload"), dict)),
@@ -614,7 +622,7 @@ def build_v23_reaction_detail(v23_dir: str | Path, record_key: str) -> dict[str,
         "flags": list(active_payload.get("flags") or []),
         "flag_count": len(active_payload.get("flags") or []),
         "structure_status": structure.get("structure_status") or "unresolved",
-        "paper_short": wb.paper_short(rec.get("paper_id")),
+        "paper_short": wb.paper_short(pid),
         "state_kind": kind,
         "state_label": label,
         "documents": docs,
@@ -647,7 +655,11 @@ def build_v23_reaction_detail(v23_dir: str | Path, record_key: str) -> dict[str,
             "selectivity_raw": step_meta.get("selectivity_raw"),
             "selectivity_ez": step_meta.get("selectivity_ez"),
             "collapsed_warning": bool(step_meta.get("collapsed_warning")),
+            "inherited_group_scheme": bool(step_meta.get("inherited_group_scheme")),
+            "has_own_product": bool(str(rec.get("product_smiles") or "").strip()),
+            "compound_refs": list(resolved_comp.get("refs") or []),
             "si_available": si_available,
+            **group_info,
         },
     }
 
@@ -724,6 +736,18 @@ def apply_v23_patch(v23_dir: str | Path, body: dict[str, Any]) -> dict[str, Any]
 
     verdicts[rid] = entry
     v23._atomic_write_json(base / v23.VERDICTS_FILENAME, verdicts)
+    creg.invalidate_registry_cache(str(rec.get("paper_id") or ""))
+    affected_refs: list[dict[str, Any]] = []
+    if struct_changed:
+        pid = str(rec.get("paper_id") or "")
+        reg = creg.build_paper_registry(base, pid, records=records, verdicts=verdicts, persist=True)
+        for rf in (reg["resolved_by_reaction"].get(rid) or {}).get("refs") or []:
+            if rf.get("other_reactions"):
+                affected_refs.append({
+                    "canonical_cid": rf["canonical_cid"],
+                    "label": rf["label"],
+                    "other_reactions": rf["other_reactions"],
+                })
     return {
         "ok": True,
         "reaction_id": rid,
@@ -733,7 +757,92 @@ def apply_v23_patch(v23_dir: str | Path, body: dict[str, Any]) -> dict[str, Any]
         "error_tags": error_tags,
         "review_status": _review_status_for_entry(entry)[0],
         "previous_entry": copy.deepcopy(prev),
+        "affected_compound_refs": affected_refs,
     }
+
+
+def sync_compound_v23(v23_dir: str | Path, body: dict[str, Any]) -> dict[str, Any]:
+    """Propagate a canonical compound SMILES update to referencing reactions in ``v23_human_verdicts.json``."""
+    base = v23.guard_v23_dir(v23_dir)
+    records, blind_meta, verdicts = v23.load_v23_bundle(base)
+    rec_by_key = {str(r.get("record_key") or ""): r for r in records}
+    source_rid = str(body.get("source_reaction_id") or "").strip()
+    target_cids = [str(x).strip() for x in (body.get("canonical_cids") or []) if str(x).strip()]
+    target_rids = [str(x).strip() for x in (body.get("target_reaction_ids") or []) if str(x).strip()]
+    src_rec = rec_by_key.get(source_rid)
+    if src_rec is None:
+        raise v23.V23StoreError(f"Unknown source_reaction_id: {source_rid!r}", status=404)
+    pid = str(src_rec.get("paper_id") or "")
+    reg = creg.build_paper_registry(base, pid, records=records, verdicts=verdicts, persist=False)
+    nodes = reg["nodes"]
+    blind_set = set(blind_meta.get("record_keys") or [])
+    updated: list[str] = []
+
+    for cid in target_cids:
+        node = nodes.get(cid)
+        if not node or not node.get("canonical_smiles"):
+            continue
+        new_parent = node["canonical_smiles"]
+        target_ik14 = node["parent_ik14"]
+        for src in node.get("sources") or []:
+            trid = str(src.get("reaction_id") or "")
+            if not trid or trid == source_rid or trid not in rec_by_key:
+                continue
+            if target_rids and trid not in target_rids:
+                continue
+            trec = rec_by_key[trid]
+            prev = verdicts.get(trid) if isinstance(verdicts.get(trid), dict) else None
+            # Compare against raw un-propagated machine payload so explicit sync always persists auditable override
+            machine, _, _ = _machine_payload_for_record(trec, resolved_comp=None)
+            current = copy.deepcopy(prev["reviewed_payload"]) if (prev and isinstance(prev.get("reviewed_payload"), dict)) else copy.deepcopy(machine)
+            st = current.get("structure") or {}
+            rxn_smi = str(st.get("reaction_smiles") or "").strip()
+            if ">>" not in rxn_smi:
+                continue
+            lhs_s, rhs_s = rxn_smi.split(">>", 1)
+            changed = False
+
+            def _swap_side(side_str: str) -> str:
+                nonlocal changed
+                out_frags = []
+                for frag in [f for f in side_str.split(".") if f.strip()]:
+                    info = creg.analyze_smiles(frag)
+                    if info and info["ik14"] == target_ik14:
+                        rebuilt = creg._reattach_counterions(new_parent, info["counterions"])
+                        if rebuilt != frag:
+                            changed = True
+                        out_frags.append(rebuilt)
+                    else:
+                        out_frags.append(frag)
+                return ".".join(out_frags)
+
+            new_rxn_smi = f"{_swap_side(lhs_s)}>>{_swap_side(rhs_s)}"
+            if not changed:
+                continue
+            merged, _, _ = rev_mod._apply_changes(current, {"reaction_smiles": new_rxn_smi})
+            cur_rev = int((prev or {}).get("revision") or 0)
+            entry = copy.deepcopy(prev) if prev else {
+                "record_key": trid,
+                "reaction_id": trid,
+                "decision": "draft_edit",
+                "reviewer": str(body.get("reviewer") or "compound-sync"),
+                "base_revision": cur_rev,
+                "in_blind_60": trid in blind_set,
+                "error_tags": ["compound_sync"],
+                "note": f"Synced {node['display_label']} from {source_rid}",
+            }
+            entry["revision"] = cur_rev + 1
+            entry["reviewed_payload"] = merged
+            entry["edited_fields"] = _diff_fields(machine, merged)
+            entry["ts"] = now_iso()
+            verdicts[trid] = entry
+            if trid not in updated:
+                updated.append(trid)
+
+    if updated:
+        v23._atomic_write_json(base / v23.VERDICTS_FILENAME, verdicts)
+        creg.invalidate_registry_cache(pid)
+    return {"ok": True, "paper_id": pid, "updated_ids": updated, "count": len(updated)}
 
 
 def apply_v23_structure(v23_dir: str | Path, body: dict[str, Any]) -> dict[str, Any]:

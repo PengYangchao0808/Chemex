@@ -185,6 +185,36 @@ def _card_from_record(rec: dict[str, Any], *, in_blind: bool) -> dict[str, Any]:
     }
 
 
+def review_status_for_entry(entry: dict[str, Any] | None) -> tuple[str, int, str, str]:
+    """Return ``(review_status, revision, state_kind, state_label)`` for a verdict entry."""
+    if not isinstance(entry, dict):
+        return "draft", 0, "machine_draft", "机器草稿"
+    rev = int(entry.get("revision") or (1 if entry.get("reviewed_payload") or entry.get("decision") else 0))
+    dec = str(entry.get("decision") or "")
+    code = entry.get("error_code")
+    if dec == "confirm" or code == 1:
+        status = "human_confirmed"
+    elif dec == "needs_fix" or code in (2, 3, 4, 5):
+        status = "needs_fix"
+    elif dec == "reject":
+        status = "rejected"
+    elif dec == "reextract":
+        status = "needs_review"
+    else:
+        status = "draft"
+    if status == "human_confirmed":
+        return status, rev, "human_confirmed", "已人工确认"
+    if status == "needs_fix":
+        return status, rev, "needs_fix", "需修正"
+    if status == "rejected":
+        return status, rev, "rejected", "已排除"
+    if status == "needs_review":
+        return status, rev, "needs_review", "待复核"
+    if entry.get("reviewed_payload") is not None:
+        return status, rev, "human_draft", f"人工草稿 rev{rev} (未人审)"
+    return status, rev, "machine_draft", "机器草稿"
+
+
 def _rate(num: int, den: int) -> float | None:
     if den <= 0:
         return None

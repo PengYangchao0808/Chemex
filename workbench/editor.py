@@ -12,6 +12,7 @@ from chemex.workbench import p6c_review_adapter as adapter
 from chemex.workbench import review
 from chemex.workbench import store
 from chemex.workbench import blind_review as blind
+from chemex.workbench import compound_registry
 from chemex.workbench import v23_adapter
 from chemex.workbench import v23_groups
 from chemex.workbench import v23_review as v23
@@ -266,6 +267,21 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
                                 subset=q.get("subset", "all"),
                                 paper=q.get("paper", ""),
                             )); return
+                    if path == "/api/v23/compound-registry":
+                        pid = q.get("paper", "").strip()
+                        if not pid:
+                            self._json(400, {"error": "paper query param required"}); return
+                        with v23_lock:
+                            reg = compound_registry.build_paper_registry(v23_root, pid, persist=True)
+                        self._json(200, {
+                            "paper_id": reg["paper_id"],
+                            "node_count": reg["node_count"],
+                            "edge_count": reg["edge_count"],
+                            "propagated_count": reg["propagated_count"],
+                            "conflict_count": reg["conflict_count"],
+                            "nodes": reg["nodes"],
+                            "edges": reg["edges"],
+                        }); return
                     if path == "/api/v23/image":
                         img = v23.resolve_v23_image(v23_root, q.get("key", ""), q.get("kind", "compare"))
                         if img is None:
@@ -385,6 +401,13 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
                             str(body.get("reaction_id") or ""),
                             body.get("previous_entry"),
                         )
+                    self._json(200, result);return
+                if path=="/api/v23/sync-compound":
+                    if v23_root is None:
+                        self._json(404, {"error": "v2.3 isolated store not mounted; launch with --v23-store"}); return
+                    body = self._read_json(2_000_000)
+                    with v23_lock:
+                        result = v23_adapter.sync_compound_v23(v23_root, body)
                     self._json(200, result);return
                 if path=="/api/p6c/verdict":
                     self._json(200,adapter.verdict(root,self._read_json(2_000_000),getpass.getuser()));return

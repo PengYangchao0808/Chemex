@@ -46,11 +46,13 @@ _THEN_SPLIT_RE = re.compile(r"\s*,?\s*\bthen\b\s+", re.I)
 _WORD_NUM = {"two": 2, "three": 3, "four": 4, "five": 5}
 
 _SOLVENTS = (
-    "CH2Cl2", "DCM", "toluene", "PhMe", "THF", "MeCN", "CH3CN", "ACN/H2O", "THF/H2O",
-    "MeOH-H2O", "DMF", "DMSO", "MeOH", "EtOH", "i-PrOH", "iPrOH", "DCE", "1,2-DCE",
-    "CHCl3", "Et2O", "1,4-dioxane", "dioxane", "EtOAc", "hexane", "o-DCB", "benzene",
-    "PhH", "PhCl", "xylene", "H2O", "water", "AcOH", "HOAc", "acetone", "MTBE",
-    "CCl4", "CF3CH2OH", "TFE", "HFIP", "NMP", "tBuOH", "t-BuOH",
+    "t-BuOH-H2O", "t-BuOH/H2O", "tBuOH/H2O", "tBuOH-H2O", "ACN/H2O", "THF/H2O",
+    "MeOH-H2O", "EtOAc/hexane", "1,2-DCE", "1,2-DCB", "1,4-dioxane", "CH2Cl2",
+    "pyridine", "toluene", "dioxane", "acetone", "benzene", "CH3CN", "CHCl3",
+    "EtOAc", "hexane", "xylene", "water", "t-BuOH", "tBuOH", "i-PrOH", "iPrOH",
+    "o-DCB", "MeCN", "MeOH", "EtOH", "DMSO", "Et2O", "PhMe", "PhCl", "HOAc",
+    "AcOH", "HFIP", "MTBE", "CCl4", "CF3CH2OH", "DCM", "THF", "DMF", "DCE",
+    "DCB", "PhH", "H2O", "TFE", "NMP",
 )
 
 
@@ -69,19 +71,39 @@ def _format_temp(match_num: str | None, match_word: str | None) -> Any:
     return low or None
 
 
+def _is_locant_comma(text: str, idx: int) -> bool:
+    """Return True when comma at ``idx`` is inside a chemical locant like ``2,6-lutidine`` or ``N,N-DMF``."""
+    if idx <= 0 or idx >= len(text) - 1:
+        return False
+    prev_ch = text[idx - 1]
+    next_ch = text[idx + 1]
+    if next_ch.isspace():
+        return False
+    # e.g. 2,6-lutidine / 1,4-dioxane / 2,2'-bipyridine / 1,2-DCB
+    if prev_ch.isdigit() and next_ch.isdigit():
+        return True
+    # e.g. N,N-dimethylformamide / O,O'-diethyl / N,N'-...
+    if prev_ch in "NOSPnosp" and next_ch in "NOSPnosp":
+        before = text[idx - 2] if idx >= 2 else " "
+        after = text[idx + 2] if idx + 2 < len(text) else " "
+        if not before.isalnum() and (after in "-'" or not after.isalnum()):
+            return True
+    return False
+
+
 def _split_top_level(text: str) -> list[str]:
-    """Split on ``,`` or ``;`` only when outside balanced parentheses."""
+    """Split on ``,`` or ``;`` outside parentheses, preserving chemical locant commas."""
     parts: list[str] = []
     buf: list[str] = []
     depth = 0
-    for ch in text:
+    for i, ch in enumerate(text):
         if ch == "(":
             depth += 1
             buf.append(ch)
         elif ch == ")":
             depth = max(0, depth - 1)
             buf.append(ch)
-        elif ch in ",;" and depth == 0:
+        elif ch in ",;" and depth == 0 and not (ch == "," and _is_locant_comma(text, i)):
             seg = "".join(buf).strip()
             if seg:
                 parts.append(seg)
@@ -111,16 +133,43 @@ def _parse_single_step_conditions(raw_segment: str) -> dict[str, Any]:
 
     tokens = _split_top_level(text)
     reagents: list[str] = []
+    _HAS_QTY_RE = re.compile(r"\(\s*(?:eq|equiv|mol\s*%|wt\s*%|M\b)|\b\d+(?:\.\d+)?\s*(?:eq|equiv|mol\s*%)", re.I)
+    _TIME_RANGE_SERIES_RE = re.compile(
+        r"(?<![A-Za-z0-9])(\d+(?:\.\d+)?)\s*(h|hr|hrs|min|d|day|days)\s*-\s*(\d+(?:\.\d+)?)\s*(h|hr|hrs|min|d|day|days)(?:\s*\(\s*series\s*\))?",
+        re.I,
+    )
     for tok in tokens:
-        rem = tok
-        # Solvent (match whole word, prefer longest multi-solvent tokens like THF/H2O)
+        rem = re.sub(r"\(\s*series\s*\)", " ", tok, flags=re.I)
+        # Mixed solvent pairs written with spaces like "t-BuOH H2O"
+        rem = re.sub(r"\b(t-BuOH|tBuOH|THF|MeOH|EtOH|MeCN|CH3CN|ACN)\s+H2O\b", r"\1-H2O", rem, flags=re.I)
+        # Solvent (match whole word, prefer longest multi-solvent tokens like t-BuOH-H2O).
+        # If the token carries a reagent quantity (e.g. "pyridine (eq)"), preserve it as a reagent too.
+        tok_has_qty = bool(_HAS_QTY_RE.search(rem))
+        matched_solv = None
         for solv in _SOLVENTS:
             pat = re.compile(rf"(?<![A-Za-z0-9/]){re.escape(solv)}(?![A-Za-z0-9/])", re.I)
             if pat.search(rem):
-                if out["solvent"] is None:
-                    out["solvent"] = solv
-                rem = pat.sub(" ", rem)
-                break
+                if not tok_has_qty:
+                    if out["solvent"] is None:
+                        out["solvent"] = solv
+                    rem = pat.sub(" ", rem)
+                    matched_solv = solv
+                    break
+                else:
+                    matched_solv = solv
+                    break
+        # Time range like "1 h-2 d (series)" — keep first bound cleanly without leaking "2 d (series)"
+        trs = _TIME_RANGE_SERIES_RE.search(rem)
+        if trs:
+            if out["time_h"] is None:
+                val = float(trs.group(1))
+                u = trs.group(2).lower()
+                if u.startswith("min"):
+                    val = round(val / 60.0, 2)
+                elif u.startswith("d"):
+                    val = round(val * 24.0, 2)
+                out["time_h"] = int(val) if float(val).is_integer() else val
+            rem = rem[:trs.start()] + " " + rem[trs.end():]
         # Temperature range (e.g. 0 °C -> rt)
         tr = _TEMP_RANGE_RE.search(rem)
         if tr:
@@ -171,6 +220,8 @@ def _parse_single_step_conditions(raw_segment: str) -> dict[str, Any]:
             continue
         if len(cleaned) <= 280 and cleaned not in reagents:
             reagents.append(cleaned)
+        # If no separate solvent token existed but a solvent word with (eq) was used, leave solvent intact only if duplicated elsewhere
+        _ = matched_solv
 
     out["reagents"] = reagents[:40]
     return out

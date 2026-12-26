@@ -281,7 +281,7 @@ def test_v23_groups_batch_confirm_undo_and_ez(tmp_path: Path, monkeypatch: pytes
 
     # Provide synthetic pilot items so S1-1 (step 1) & S1-2 (step 2) form a route_chain
     # and T1-1/T1-2 share identical reactants & product to form a screening_group.
-    from chemex.workbench import v23_adapter
+    from chemex.workbench import compound_registry, v23_adapter
     pilot_map = {
         "S1-1": {"id": "S1-1", "step": 1, "reactants": [{"smiles": "CC=O"}]},
         "S1-2": {"id": "S1-2", "step": 2, "reactants": [{"smiles": "CCO"}]},
@@ -289,6 +289,7 @@ def test_v23_groups_batch_confirm_undo_and_ez(tmp_path: Path, monkeypatch: pytes
         "T1-2": {"id": "T1-2", "step": 1, "reactants": [{"smiles": "CC=C"}]},
         "T2-1": {"id": "T2-1", "step": 1, "reactants": [{"smiles": "CCC=C"}]},
     }
+    monkeypatch.setattr(compound_registry, "_load_pilot_items", lambda _pid: pilot_map)
     monkeypatch.setattr(v23_adapter, "_load_pilot_items", lambda _pid: pilot_map)
 
     server, info = editor.make_server(paths.ROOT / "data" / "reactions", port=0, v23_dir=store)
