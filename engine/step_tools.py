@@ -580,4 +580,83 @@ def step_verify(item: Mapping[str, Any], *, infer_rule: bool = True) -> dict[str
             "warnings": list(layers["formula_rule"].get("warnings") or [])}
 
 
-__all__ = ["diff_endpoints", "stereo_audit", "step_verify"]
+def stereo_completeness_check(smiles: Any, *, stereo_scope: str | None = None) -> dict[str, Any]:
+    """Deterministic check for unassigned tetrahedral centers and E/Z double bonds."""
+    if not isinstance(smiles, str) or not smiles.strip():
+        return {"ok": False, "is_complete": False, "needs_repair": True, "reason": "missing_smiles",
+                "n_chiral_total": 0, "n_ez_total": 0, "n_unassigned_chiral": 0, "n_unassigned_ez": 0}
+    m = Chem.MolFromSmiles(smiles)
+    if m is None:
+        return {"ok": False, "is_complete": False, "needs_repair": True, "reason": "invalid_smiles",
+                "n_chiral_total": 0, "n_ez_total": 0, "n_unassigned_chiral": 0, "n_unassigned_ez": 0}
+    ch = Chem.FindMolChiralCenters(m, includeUnassigned=True, useLegacyImplementation=False)
+    pot_ez = [f for f in Chem.FindPotentialStereo(m) if str(f.type) == "Bond_Double"]
+    n_ch = len(ch)
+    n_ez = len(pot_ez)
+    un_ch = sum(1 for _, c in ch if c not in ("R", "S"))
+    un_ez = sum(1 for f in pot_ez if str(f.specified) != "Specified")
+    scope = str(stereo_scope or "").strip().lower() or None
+    # Single-center explicit racemates do not require a single wedge/dash assignment.
+    single_racemate_ok = (scope == "racemic" and n_ch <= 1 and un_ez == 0)
+    is_complete = (un_ch == 0 and un_ez == 0)
+    needs_repair = (not is_complete) and (not single_racemate_ok)
+    reason = "complete" if is_complete else ("single_center_racemic_allowed" if single_racemate_ok else f"unspecified_{un_ch}_chiral_{un_ez}_ez")
+    return {
+        "ok": True,
+        "stereo_scope": scope,
+        "is_complete": is_complete,
+        "needs_repair": needs_repair,
+        "reason": reason,
+        "n_chiral_total": n_ch,
+        "n_ez_total": n_ez,
+        "n_unassigned_chiral": un_ch,
+        "n_unassigned_ez": un_ez,
+    }
+
+
+def evaluate_pass2_triggers(
+    *,
+    product_smiles_list: Sequence[str],
+    stereo_scope: str | None = None,
+    step_verify_result: Mapping[str, Any] | None = None,
+    gap_codes: Sequence[str] = (),
+    hrms_status: str | None = None,
+    outcome: str | None = None,
+) -> dict[str, Any]:
+    """Return deterministic Pass-2 visual/stereo repair triggers for one extracted unit."""
+    triggers: list[str] = []
+    codes = set(gap_codes or ())
+    if outcome == "formed" and not product_smiles_list:
+        triggers.append("INCOMPLETE_STRUCTURE")
+    for smi in product_smiles_list:
+        sc = stereo_completeness_check(smi, stereo_scope=stereo_scope)
+        if sc["needs_repair"]:
+            triggers.append("UNSPECIFIED_STEREO")
+            break
+    if step_verify_result:
+        layers = step_verify_result.get("layers") or {}
+        if (layers.get("stereo_lock") or {}).get("status") == "fail":
+            triggers.append("STEREO_FLIP")
+        if "FORMULA_RULE_MISMATCH" in (step_verify_result.get("failures") or ()):
+            triggers.append("FORMULA_RULE_MISMATCH")
+    if "MULTISTEP_COLLAPSED" in codes:
+        triggers.append("MULTISTEP_COLLAPSED")
+    if "FORMULA_RULE_MISMATCH" in codes:
+        triggers.append("FORMULA_RULE_MISMATCH")
+    if hrms_status == "MISMATCH":
+        triggers.append("HRMS_MISMATCH")
+    if len(product_smiles_list) > 1:
+        uniq = {Chem.MolToInchiKey(Chem.MolFromSmiles(s)) if Chem.MolFromSmiles(s) else s for s in product_smiles_list}
+        if len(uniq) <= 1:
+            triggers.append("MULTI_PRODUCT_UNSPLIT")
+    dedup = sorted(set(triggers))
+    return {"requires_stereo_pass2": bool(dedup), "pass2_triggers": dedup}
+
+
+__all__ = [
+    "diff_endpoints",
+    "evaluate_pass2_triggers",
+    "stereo_audit",
+    "stereo_completeness_check",
+    "step_verify",
+]

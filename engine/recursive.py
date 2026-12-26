@@ -11,7 +11,12 @@ from pathlib import Path
 
 from chemex import paths
 from chemex.engine.graph_model import graph_summary
-from chemex.engine.step_tools import detect_collapsed_multistep, step_verify
+from chemex.engine.step_tools import (
+    detect_collapsed_multistep,
+    evaluate_pass2_triggers,
+    step_verify,
+    stereo_completeness_check,
+)
 from chemex.state import db
 from chemex.state.graph import _new_unit
 from chemex.tools.util import sha256_file
@@ -38,6 +43,7 @@ FIELDS = {
     "role",
     "substeps",
     "is_one_pot_tandem",
+    "stereo_scope",
 }
 RESERVED = {
     "human_confirmed",
@@ -211,6 +217,8 @@ def _unit(row, docs, opened, stack):
         "BAD_FIELDS",
     )
     require(type(row.get("step", 1)) is int and row.get("step", 1) > 0, "BAD_STEP")
+    stereo_scope = row.get("stereo_scope")
+    require(stereo_scope in ("absolute", "relative", "racemic", None), "INVALID_STEREO_SCOPE")
     substeps = row.get("substeps")
     if substeps is not None:
         require(isinstance(substeps, list), "BAD_SUBSTEPS")
@@ -334,6 +342,21 @@ def _unit(row, docs, opened, stack):
             unit["gap_codes"].append("MARGINAL_MASS")
         elif result["status"] == "AUTHOR_SI_FORMULA_TYPO":
             unit["gap_codes"].append("AUTHOR_SI_FORMULA_TYPO")
+    # Deterministic Pass-2 stereo/visual trigger gate (never calls a model here).
+    p2 = evaluate_pass2_triggers(
+        product_smiles_list=b,
+        stereo_scope=stereo_scope,
+        step_verify_result=unit.get("step_verify"),
+        gap_codes=unit["gap_codes"],
+        hrms_status=unit.get("hrms_status"),
+        outcome=outcome,
+    )
+    unit["stereo_scope"] = stereo_scope
+    unit["stereo_completeness"] = (
+        stereo_completeness_check(b[0], stereo_scope=stereo_scope) if len(b) == 1 else None
+    )
+    unit["requires_stereo_pass2"] = p2["requires_stereo_pass2"]
+    unit["pass2_triggers"] = p2["pass2_triggers"]
     return unit
 
 
@@ -562,6 +585,8 @@ def run(
                         page=u["page"],
                         issues=u["gap_codes"],
                         revision=u["revision"],
+                        requires_stereo_pass2=bool(u.get("requires_stereo_pass2")),
+                        pass2_triggers=list(u.get("pass2_triggers") or []),
                         **(
                             {
                                 "record": u["record"],
@@ -579,6 +604,8 @@ def run(
                 cited = {(e["doc_id"], e["page"]) for u in rows for e in u["evidence"]}
                 result.update(
                     unverified=len(rows),
+                    pass2_queue_count=sum(1 for u in rows if u.get("requires_stereo_pass2")),
+                    pass2_queue_ids=[u["unit_uid"] for u in rows if u.get("requires_stereo_pass2")],
                     uncited_pages={
                         d["doc_id"]: [
                             i for i in range(1, d["page_count"] + 1) if (d["doc_id"], i) not in cited

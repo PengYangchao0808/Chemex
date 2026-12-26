@@ -17,6 +17,11 @@ description: 从单篇论文和 SI 提取 P6-C 逐步反应图，生成可供 87
 - 确属单釜串联（one-pot tandem）且不可拆步时，显式置 `is_one_pot_tandem: true`，否则校验器会报 `MULTISTEP_COLLAPSED`。
 - 低温负号统一使用 ASCII `-` 或交由后端归一化；`E:Z` / `Z:E` 选择性须原样保留在 `selectivity` 中。
 
+首抽立体化学与条件式 Pass-2 递归门禁（严禁把画有楔/虚线的手性产物默写为平面 SMILES）：
+- Pass 1 必须同时输出带 `@`/`@@`/`E/Z` 的产物 SMILES 与 `stereo_scope`（`absolute` / `relative` / `racemic`）。
+- 每次提交后由确定性门禁自动检查 `stereo_completeness_check` 与 `pass2_triggers`；存在 `UNSPECIFIED_STEREO`（且非单中心外消旋）、`STEREO_FLIP`、`MULTI_PRODUCT_UNSPLIT`、`MULTISTEP_COLLAPSED`、`FORMULA_RULE_MISMATCH` 或 `HRMS_MISMATCH` 时，**自动进入 Pass-2 队列**（`requires_stereo_pass2: true`）。
+- Scope 表（Group C）仅对母核做局部裁图 + Ketcher 并排复查，通过后再由 RDKit 扩表；单个条目最多返工 2 轮，仍未通过则诚实保持 `UNRESOLVED`。
+
 保持主会话开头和工具定义稳定，按需追加原文片段、裁图或计算摘要。同图表可以批量提交。只提交变化，成功后按需查询，压缩上下文后可从草稿恢复。宿主报告真实 usage 时才计算 KV 命中率。
 
 ```powershell

@@ -128,6 +128,12 @@ def _machine_payload_for_record(rec: dict[str, Any]) -> tuple[dict[str, Any], li
     ]
     prod_smi = str(rec.get("product_smiles") or "").strip()
     prod_list = [p for p in prod_smi.split(".") if p.strip()] if prod_smi else []
+    # For multi-product reactions (e.g., 18a / 19a), display all distinct isomer_split products on canvas.
+    iso_split = rec.get("isomer_split")
+    if isinstance(iso_split, dict) and isinstance(iso_split.get("products"), list):
+        iso_smis = [str(p.get("smiles") or "").strip() for p in iso_split["products"] if isinstance(p, dict) and str(p.get("smiles") or "").strip()]
+        if len(iso_smis) > 1:
+            prod_list = iso_smis
     rxn_smiles = (
         f"{'.'.join(reactant_smiles)}>>{'.'.join(prod_list)}"
         if reactant_smiles and prod_list

@@ -988,13 +988,17 @@ html.cx-v23-bento #schemeArea .cx-scheme-meta {
   position: static;
   flex: 0 0 auto;
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 5px;
   padding: 8px 12px 6px;
   background: var(--panel);
   border-bottom: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
   z-index: 2;
+}
+html.cx-v23-bento #schemeArea .cx-scheme-tools {
+  top: 44px;
+  right: 12px;
 }
 html.cx-v23-bento #schemeCanvas.cx-scheme-canvas {
   flex: 1 1 auto;
