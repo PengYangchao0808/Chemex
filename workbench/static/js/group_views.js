@@ -777,7 +777,7 @@ function updateMissingAddBar() {
   const bar = byId('missingAddBar');
   if (!bar) return;
   const meta = state.detail && state.detail.v23_meta ? state.detail.v23_meta : null;
-  if ((!meta && !state.dualPane) || !state.form) {
+  if ((!meta && !(REVIEW_MODE && !EMBED_PANEL)) || !state.form) {
     bar.hidden = true;
     bar.replaceChildren();
     for (const sel of ['.cx-metric-selectivity', '[data-field="ee"]', '[data-field="dr"]', '[data-field="ez"]', '[data-field="temperature_c"]', '[data-field="time_h"]', '[data-field="scale_mmol"]']) {

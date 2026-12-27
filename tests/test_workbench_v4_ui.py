@@ -21,11 +21,15 @@ def test_versioned_review_layout_keeps_the_queue_and_blind_source_separate():
     html, app = _read("workbench.html"), _read("js/app.js")
     assert re.search(r'data-ui-version="\d+\.\d+\.\d+"', html)
     assert 'href="/static/p6c_blind_review.html"' in html
-    for name in ("workspaceVersion", "layoutToggle", "p6Light", "p6Tier", "compareToggle", "schemeArea"):
+    for name in ("workspaceVersion", "p6Light", "p6Tier", "compareToggle", "schemeArea", "reviewSourceTabs"):
         assert html.count(f'id="{name}"') == 1
+    queue = html.split('<dialog id="queueDialog"', 1)[1].split('</dialog>', 1)[0]
+    assert all(f'id="{name}"' in queue for name in ("p6Light", "p6Tier", "paperFilter", "statusFilters"))
+    assets = html + app + _read("workbench.css")
+    for retired in ("layoutToggle", "reviewQueue", "cx-rq-", "reviewSchemeCanvas", "setReviewLayout", "三栏审核"):
+        assert retired not in assets
+    assert not re.search(r"""\.(?:get|set)\(['"]layout['"]""", app)
     assert "params.get('v23') === '1' && params.get('review') !== '1'" in app
-    assert "params.set('layout', state.dualPane ? 'figure3' : 'classic')" in app
-    assert "get('layout') !== 'classic'" in app
     assert "if (REVIEW_MODE) return '/api/review/workbench?status=all'" in app
     assert "typeof r.m4_frozen !== 'boolean'" in app
 

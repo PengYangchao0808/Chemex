@@ -57,28 +57,9 @@ function reviewText(tag, className, text) {
   return node;
 }
 
-function candidateStatusOf(item) {
-  if (item && item.candidate_status) return item.candidate_status;
-  const s = item && item.review_status;
-  if (s === 'human_confirmed') return 'verified';
-  if (s === 'rejected') return 'rejected';
-  if (s === 'needs_review' || s === 'needs_fix') return 'needs_review';
-  return 'candidate';
-}
-
 function formatDeltaMap(delta) {
   if (!delta || typeof delta !== 'object') return '';
   return Object.entries(delta).map(([el, n]) => el + Math.abs(Number(n) || 0)).join(' · ');
-}
-
-function sourceShort(source) {
-  const s = String(source || '');
-  if (s.indexOf('P3 cache') >= 0) return 'P3 缓存';
-  if (s.indexOf('P2') >= 0 || s.toLowerCase().indexOf('production') >= 0) return 'P2 快照';
-  if (s.indexOf('opsin') >= 0) return 'OPSIN';
-  if (s.indexOf('template') >= 0) return '模板嫁接';
-  if (s.indexOf('ocsr') >= 0) return 'OCSR';
-  return s || '—';
 }
 
 function reviewImageSlot(container, url, alt, emptyText) {
@@ -87,96 +68,10 @@ function reviewImageSlot(container, url, alt, emptyText) {
   if (url) {
     const img = document.createElement('img');
     img.src = url; img.alt = alt || ''; img.loading = 'lazy';
-    img.addEventListener('error', () => { container.replaceChildren(reviewText('div', 'cx-rc-empty', '图片载入失败；请切换到右栏 PDF 原文。')); });
+    img.addEventListener('error', () => { container.replaceChildren(reviewText('div', 'cx-rc-empty', '图片载入失败，请切换到 PDF 原文。')); });
     container.appendChild(img);
   } else {
     container.appendChild(reviewText('div', 'cx-rc-empty', emptyText));
-  }
-}
-
-function renderReviewQueue() {
-  if (!REVIEW_MODE) return;
-  const sidebar = byId('reviewQueue'); if (!sidebar) return;
-  sidebar.hidden = false;
-  const all = (state.list || []).filter(r=>(!byId("p6Light").value || r.light===byId("p6Light").value)&&(!byId("p6Tier").value || r.provenance_tier===byId("p6Tier").value));
-  const counts = { all: all.length, candidate: 0, needs_review: 0, verified: 0, rejected: 0, conflicts: 0 };
-  for (const item of all) {
-    const cs = candidateStatusOf(item);
-    counts[cs] = (counts[cs] || 0) + 1;
-    if (item.hrms_conflict) counts.conflicts += 1;
-  }
-  const stats = byId('reviewQueueStats');
-  if (stats) {
-    stats.replaceChildren();
-    const defs = [
-      ['候选待审', counts.candidate, ''], ['需复核', counts.needs_review, 'is-alert'],
-      ['已确认通过', counts.verified, ''], ['HRMS 冲突', counts.conflicts, counts.conflicts ? 'is-alert' : ''],
-    ];
-    for (const [label, value, cls] of defs) {
-      const card = reviewText('div', 'cx-rq-stat' + (cls ? ' ' + cls : ''));
-      card.appendChild(reviewText('span', '', label));
-      card.appendChild(reviewText('b', '', value));
-      stats.appendChild(card);
-    }
-  }
-  const chips = byId('reviewStatusChips');
-  if (chips) {
-    chips.replaceChildren();
-    const defs = [['all', '全部'], ['candidate', '候选'], ['needs_review', '需复核'], ['verified', '已确认'], ['rejected', '已作废']];
-    for (const [key, label] of defs) {
-      const btn = reviewText('button', 'cx-rq-chip' + (state.statusFilter === key ? ' is-active' : ''), label);
-      btn.type = 'button'; btn.dataset.reviewStatus = key;
-      btn.setAttribute('aria-pressed', String(state.statusFilter === key));
-      btn.appendChild(reviewText('span', '', counts[key] || 0));
-      chips.appendChild(btn);
-    }
-  }
-  const meta = byId('reviewQueueMeta');
-  if (meta) meta.textContent = '当前筛选 ' + state.filtered.length + ' / ' + all.length + ' 条 · 待审 ' + (counts.candidate + counts.needs_review) + ' 条' + (counts.conflicts ? ' · HRMS 冲突 ' + counts.conflicts : '');
-  const box = byId('reviewQueuePapers'); if (!box) return;
-  box.replaceChildren();
-  const papers = state.papers && state.papers.length ? state.papers : [];
-  const activePaper = state.paperFilter || (state.detail && state.detail.paper_id) || (state.currentId && ((all.find((r) => r.reaction_id === state.currentId) || {}).paper_id)) || (papers[0] && papers[0].paper_id) || '';
-  for (const paper of papers) {
-    const pid = paper.paper_id || '';
-    const isActive = pid === activePaper;
-    const wrap = reviewText('section', 'cx-rq-paper' + (isActive ? ' is-active' : ''));
-    const head = reviewText('button', 'cx-rq-paper-head');
-    head.type = 'button'; head.dataset.reviewPaper = pid;
-    head.title = '查看 ' + (paper.short || pid) + ' 的反应队列';
-    head.appendChild(reviewText('span', 'cx-rq-paper-short', paper.short || shortPaper(pid)));
-    const main = reviewText('span', 'cx-rq-paper-main');
-    const total = Number(paper.count || 0);
-    const done = Number(paper.verified || 0);
-    const pending = Number(paper.candidate || 0) + Number(paper.needs_review || 0);
-    main.appendChild(reviewText('span', 'cx-rq-paper-count', total + ' 条 · 待审 ' + pending + ' · HRMS 冲突 ' + Number(paper.hrms_conflict || 0)));
-    const bar = reviewText('span', 'cx-rq-bar'); const fill = document.createElement('i');
-    fill.style.width = (total ? Math.round(100 * done / total) : 0) + '%'; bar.appendChild(fill); main.appendChild(bar);
-    head.appendChild(main);
-    head.appendChild(reviewText('span', 'cx-rq-paper-arrows', isActive ? '▾' : '▸'));
-    wrap.appendChild(head);
-    if (isActive) {
-      const rows = reviewText('div', 'cx-rq-rows');
-      const matched = all.filter((it) => it.paper_id === pid && statusMatch(it, state.statusFilter));
-      if (!matched.length) rows.appendChild(reviewText('div', 'cx-rq-row-sub', '当前状态筛选下无匹配反应')); 
-      for (const item of matched) {
-        const cs = candidateStatusOf(item);
-        const row = reviewText('button', 'cx-rq-row' + (item.reaction_id === state.currentId ? ' is-current' : ''));
-        row.type = 'button'; row.dataset.reactionId = item.reaction_id;
-        row.title = item.reaction_id + ' · ' + (item.reaction_title || item.entry_label || '');
-        if (item.reaction_id === state.currentId) row.setAttribute('aria-current', 'true');
-        const rid = String(item.reaction_id || '');
-        row.appendChild(reviewText('span', 'cx-rq-row-id', rid.length > 12 ? rid.slice(-9) : rid));
-        const mainCol = reviewText('span', '');
-        mainCol.appendChild(reviewText('span', 'cx-rq-row-label', item.entry_label || item.reaction_title || '—'));
-        mainCol.appendChild(reviewText('span', 'cx-rq-row-sub', (item.hrms_conflict ? 'HRMS 冲突 · ' : '') + sourceShort(item.structure_source)));
-        row.appendChild(mainCol);
-        row.appendChild(reviewText('span', 'cx-rq-dot is-' + cs));
-        rows.appendChild(row);
-      }
-      wrap.appendChild(rows);
-    }
-    box.appendChild(wrap);
   }
 }
 
@@ -203,17 +98,6 @@ function renderReviewScheme() {
     badge.className = 'cx-rs-badge ' + (fullySpecified ? 'is-complete' : 'is-partial');
     badge.textContent = fullySpecified ? '完整反应式 · 底物 + 条件 + 产物' : (complete ? '结构已核验 · 条件/产率待补' : (hasProduct ? '产物已核验 · 底物结构待补' : (isUnitGap ? '需拆单元 · 无单一产物结构' : '待提取 · 尚无可用结构')));
     badge.title = fullySpecified ? '包含 reactants >> products、条件文本与 yield' : (complete ? '产物与底物结构已核验，但 conditions/yield 尚缺；不能当完整槽位' : (hasProduct ? 'reactant_smiles 缺失；产物结构不等于完整反应式' : (isUnitGap ? '粗粒度 scheme 无法忠实压成单产物+反应物，见审计证据 gap packet' : '该单元尚无产物结构，需要先派发 Agent 2/Agent 3 提取任务')));
-  }
-  const canvas = byId('reviewSchemeCanvas');
-  if (canvas) {
-    canvas.replaceChildren();
-    const svg = (scheme && scheme.structure_svg) || (state.detail && state.detail.structure_image) || null;
-    if (svg) {
-      const img = document.createElement('img'); img.src = svg; img.alt = '当前反应结构式'; img.title = '点击放大查看';
-      canvas.appendChild(img);
-    } else {
-      canvas.appendChild(reviewText('div', 'cx-rs-empty', '尚无可用结构式；请打开 Ketcher 编辑或粘贴 Reaction SMILES。'));
-    }
   }
   const path = byId('reviewSchemePath');
   if (path) {
@@ -526,29 +410,10 @@ function renderReviewEvidence() {
   const cnt = byId('reviewEvidenceCount'); if (cnt) cnt.textContent = String((detail.evidence || []).length);
 }
 
-// Layout never selects the data store. Only the review route does that.
-function setReviewLayout(dual) {
-  state.dualPane = dual;
-  const root = document.documentElement;
-  root.classList.toggle('cx-figure3', dual);
-  root.classList.toggle('cx-v23-bento', dual);
-  // Move the same filters with the queue, preserving the selection on layout changes.
-  const before = dual ? qs('#queueDialog .cx-queue-subhead') : byId('reviewQueueStats');
-  before.before(byId('p6Light').parentElement);
-  const toggle = byId('layoutToggle');
-  toggle.hidden = false;
-  toggle.textContent = dual ? '三栏审核' : '双栏审核';
-  toggle.title = dual ? '显示文献队列、反应与证据三栏' : '将原文与反应并排显示';
-  byId('p6Blind').hidden = false;
-  byId('p6Blind').title = 'P6-C 人工盲检 · 25 + 12';
-  updateReviewSections();
-  if (state.form) updateMissingAddBar();
-}
-
 function updateReviewSections() {
   const active = !!(state.detail && state.review);
-  const expanded = !state.dualPane || state.showComparison;
-  byId('p6ReviewTools').hidden = !active || !state.dualPane;
+  const expanded = EMBED_PANEL || state.showComparison;
+  byId('p6ReviewTools').hidden = !active || EMBED_PANEL;
   byId('reviewScheme').hidden = byId('reviewCompare').hidden = !active || !expanded;
   const btn = byId('compareToggle');
   btn.setAttribute('aria-expanded', String(expanded));
@@ -565,19 +430,19 @@ function renderReviewPanels() {
   if (!REVIEW_MODE) return;
   const hasReview = !!(state.detail && state.review);
   updateReviewSections();
-  const tabs = byId('reviewRightTabs'); if (tabs) tabs.hidden = !hasReview;
+  const tabs = byId('reviewSourceTabs'); if (tabs) tabs.hidden = !hasReview;
   const actions = byId('reviewActions'); if (actions) actions.hidden = !hasReview;
   if (!hasReview) { byId('reviewEvidence').hidden = true; return; }
   renderReviewScheme();
   renderReviewCompare();
   renderReviewEvidence();
-  setReviewRightTab(state.reviewRightTab === 'evidence' ? 'evidence' : 'pdf');
+  setReviewSourceTab(state.reviewSourceTab === 'evidence' ? 'evidence' : 'pdf');
 }
 
-function setReviewRightTab(tab) {
+function setReviewSourceTab(tab) {
   if (!REVIEW_MODE) return;
   const isEvidence = tab === 'evidence';
-  state.reviewRightTab = isEvidence ? 'evidence' : 'pdf';
+  state.reviewSourceTab = isEvidence ? 'evidence' : 'pdf';
   const pdfPanel = byId('pdfPanel'); if (!pdfPanel) return;
   const evidence = byId('reviewEvidence'); if (evidence) evidence.hidden = !isEvidence;
   for (const sel of ['.cx-pdf-toolbar', '#pdfStage', '.cx-pdf-footer']) {
@@ -616,7 +481,7 @@ async function locateField(category) {
   }
   if (!target && category === 'entry') target = targets.yield || targets.conditions || targets.hrms || null;
   if (!target) { showToast('该字段尚无原文定位锚点（可能缺少 bbox 或证据）', 'warn', 3000); return; }
-  setReviewRightTab('pdf');
+  setReviewSourceTab('pdf');
   await jumpToEvidenceTarget(target);
 }
 
@@ -635,7 +500,7 @@ function reviewFindEvidenceForQuote(quote, docId, page) {
 async function jumpToQuote(index) {
   const quotes = (state.review && state.review.verbatim_quotes) || [];
   const q = quotes[Number(index) || 0]; if (!q) return;
-  setReviewRightTab('pdf');
+  setReviewSourceTab('pdf');
   const ev = reviewFindEvidenceForQuote(q.quote, q.doc_id, q.page);
   if (ev) { await jumpToEvidenceTarget({ doc_id: ev.doc_id, page: ev.physical_page, evidence_id: ev.evidence_id }); return; }
   await jumpToEvidenceTarget({ doc_id: q.doc_id, page: q.page });
@@ -644,7 +509,7 @@ async function jumpToQuote(index) {
 async function jumpToEvidenceId(evidenceId) {
   const ev = ((state.detail && state.detail.evidence) || []).find((x) => String(x.evidence_id) === String(evidenceId));
   if (!ev) return;
-  setReviewRightTab('pdf');
+  setReviewSourceTab('pdf');
   await jumpToEvidenceTarget({ doc_id: ev.doc_id, page: ev.physical_page, evidence_id: ev.evidence_id });
 }
 
@@ -678,6 +543,19 @@ function onReviewEditConfirm() {
 
 function applyReviewModeChrome() {
   if (!REVIEW_MODE) return;
+  byId('p6Blind').hidden = byId('p6Filters').hidden = EMBED_PANEL;
+  byId('p6Blind').title = 'P6-C 人工盲检';
+  // Keep candidate states in the same dialog as paper and source filters.
+  const filters = byId('statusFilters');
+  const template = filters.querySelector('[data-status="all"]');
+  for (const [status, label] of Object.entries(CANDIDATE_STATUS_LABELS)) {
+    const chip = template.cloneNode(true);
+    chip.dataset.status = status;
+    chip.firstChild.textContent = label + ' ';
+    chip.querySelector('[data-count]').dataset.count = status;
+    filters.appendChild(chip);
+  }
+  filters.querySelector('[data-status="confirmed"]').remove();
   const set = (id, text) => { const n = byId(id); if (n) n.textContent = text; };
   set('rejectDialogTitle', '作废这条候选？');
   set('rejectGo', '作废');
@@ -694,10 +572,6 @@ function applyReviewModeChrome() {
 
 function bindReviewEvents() {
   const on = (id, ev, fn) => { const n = byId(id); if (n) n.addEventListener(ev, fn); };
-  on('layoutToggle', 'click', () => {
-    setReviewLayout(!state.dualPane);
-    syncUrl({ replace: true });
-  });
   on('compareToggle', 'click', () => {
     state.showComparison = !state.showComparison;
     updateReviewSections();
@@ -705,7 +579,6 @@ function bindReviewEvents() {
   for (const id of ['p6Light', 'p6Tier']) on(id, 'change', async () => {
     recomputeFiltered();
     renderFilters();
-    renderReviewQueue();
     if (!state.filtered.length) {
       showEmptyState({ title: '没有符合筛选条件的反应', detail: '请调整灯色或结构来源。' });
     } else if (state.filtered.some(r => r.reaction_id === state.currentId)) {
@@ -714,29 +587,9 @@ function bindReviewEvents() {
       await selectReaction(state.filtered[0].reaction_id, { push: true });
     }
   });
-  on('reviewSelectAll', 'click', () => { if (!state.loading && !state.writing) void changePaperFilter(''); });
-  on('reviewStatusChips', 'click', (e) => {
-    const b = e.target.closest('.cx-rq-chip'); if (b) void changeStatusFilter(b.dataset.reviewStatus);
-  });
-  on('reviewQueuePapers', 'click', (e) => {
-    const head = e.target.closest('[data-review-paper]');
-    if (head) {
-      const pid = head.dataset.reviewPaper;
-      if (state.paperFilter === pid) void changePaperFilter(''); else void changePaperFilter(pid);
-      return;
-    }
-    const row = e.target.closest('.cx-rq-row');
-    if (row) {
-      const id = row.dataset.reactionId;
-      if (id && id !== state.currentId) void selectReaction(id, { push: true }).then((ok) => { if (ok) { try { byId('currentId').focus({ preventScroll: true }); } catch { /* ignore */ } } });
-    }
-  });
-  on('reviewSchemeCanvas', 'click', (e) => {
-    if (e.target && e.target.tagName === 'IMG') { try { openSchemeLightbox(); } catch { /* ignore */ } }
-  });
   on('reviewCompare', 'click', (e) => {
     const loc = e.target.closest('[data-locate]'); if (loc) { e.preventDefault(); void locateField(loc.dataset.locate); return; }
-    if (e.target.closest('[data-open-evidence]')) setReviewRightTab('evidence');
+    if (e.target.closest('[data-open-evidence]')) setReviewSourceTab('evidence');
   });
   on('reviewEvidenceBody', 'click', (e) => {
     const loc = e.target.closest('[data-locate]');
@@ -747,8 +600,8 @@ function bindReviewEvents() {
     if (ev) { void jumpToEvidenceId(ev.dataset.locateEvidence); return; }
     if (e.target.closest('[data-open-raw]')) openRawJsonDialog();
   });
-  on('rvPdfTab', 'click', () => setReviewRightTab('pdf'));
-  on('rvEvidenceTab', 'click', () => setReviewRightTab('evidence'));
+  on('rvPdfTab', 'click', () => setReviewSourceTab('pdf'));
+  on('rvEvidenceTab', 'click', () => setReviewSourceTab('evidence'));
   on('rvKetcherBtn', 'click', () => openStructureDialog('ketcher'));
   on('rvRecheckBtn', 'click', () => { void runLiveRecheck(); });
   on('rvConfirm', 'click', () => openConfirmDialog());
@@ -853,7 +706,10 @@ async function openErrorSetDialog() {
 
 // ------------------------------------------------------- boot
 async function boot() {
-  if (REVIEW_MODE) document.documentElement.classList.add('cx-review-mode');
+  if (REVIEW_MODE) {
+    document.documentElement.classList.add('cx-review-mode');
+    if (!EMBED_PANEL) document.documentElement.classList.add('cx-v23-bento');
+  }
   const source = REVIEW_MODE ? 'P6-C' : V23_MODE ? 'v2.3 独立库' : '旧版';
   const version = byId('workspaceVersion');
   version.textContent = source + ' · UI ' + document.documentElement.dataset.uiVersion;

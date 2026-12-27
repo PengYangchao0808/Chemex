@@ -233,9 +233,14 @@ function statusMatch(item, filter) {
   return true;
 }
 
+function queueScope() {
+  const light = byId('p6Light').value, tier = byId('p6Tier').value;
+  return state.list.filter(item => (!state.paperFilter || item.paper_id === state.paperFilter)
+    && (!light || item.light === light) && (!tier || item.provenance_tier === tier));
+}
+
 function recomputeFiltered() {
-  const light=byId('p6Light')?.value, tier=byId('p6Tier')?.value;
-  state.filtered = state.list.filter((item) => (!light || item.light===light) && (!tier || item.provenance_tier===tier) && (!state.paperFilter || item.paper_id === state.paperFilter) && statusMatch(item, state.statusFilter));
+  state.filtered = queueScope().filter(item => statusMatch(item, state.statusFilter));
 }
 
 function renderFilters() {
@@ -246,20 +251,15 @@ function renderFilters() {
     btn.classList.toggle('is-active', active);
     btn.setAttribute('aria-pressed', String(active));
   }
-  const base = state.list.filter((item) => !state.paperFilter || item.paper_id === state.paperFilter);
-  const counts = {
-    all: base.length,
-    pending: base.filter((r) => statusMatch(r, 'pending')).length,
-    flagged: base.filter((r) => statusMatch(r, 'flagged')).length,
-    missing: base.filter((r) => statusMatch(r, 'missing')).length,
-    confirmed: base.filter((r) => statusMatch(r, 'confirmed')).length,
-  };
-  for (const key of Object.keys(counts)) {
-    const node = qs('[data-count="' + key + '"]', byId('statusFilters'));
-    if (node) node.textContent = String(counts[key]);
+  const base = queueScope();
+  const counts = {};
+  for (const node of $$('#statusFilters [data-count]')) {
+    const key = node.dataset.count;
+    counts[key] = base.filter(item => statusMatch(item, key)).length;
+    node.textContent = String(counts[key]);
   }
   const qTabs = byId('v23QueueTabs');
-  if (qTabs) {
+  if (qTabs && V23_MODE) {
     const pendEl = byId('tabPendingCount');
     const confEl = byId('tabConfirmedCount');
     if (pendEl) pendEl.textContent = String(counts.pending);
@@ -392,6 +392,10 @@ function renderQueueList() {
   }
   box.replaceChildren();
   if (meta) meta.textContent = state.filtered.length + ' 条反应' + (state.filtered.length !== state.list.length ? ' · 共 ' + state.list.length + ' 条' : '');
+  if (meta && REVIEW_MODE) {
+    const conflicts = state.filtered.filter(item => item.hrms_conflict).length;
+    if (conflicts) meta.textContent += ' · HRMS 冲突 ' + conflicts;
+  }
   if (!state.filtered.length) {
     const empty = document.createElement('div'); empty.className = 'cx-queue-empty';
     empty.textContent = '当前筛选下没有反应；试试重置筛选。';
@@ -479,7 +483,6 @@ function renderHeader() {
   renderRoleTag();
   updateActionButtons();
   renderQueueList();
-  if (REVIEW_MODE) renderReviewQueue();
 }
 
 function renderLoadingState(id) {
@@ -707,7 +710,6 @@ function openSchemeLightbox() {
 function syncUrl({ push = false, replace = false } = {}) {
   const params = new URLSearchParams();
   if (REVIEW_MODE) params.set('review', '1');
-  if (REVIEW_MODE && !EMBED_PANEL) params.set('layout', state.dualPane ? 'figure3' : 'classic');
   if (V23_MODE) {
     params.set('review', '0');
     params.set('v23', '1');
@@ -751,7 +753,7 @@ function parseRoute() {
   const paperParam = sp.get('paper') || '';
   const pfRaw = sp.get('pf') || sp.get('paper_filter') || '';
   const stExplicit = sp.get('st') || sp.get('status') || '';
-  const stRaw = stExplicit || (V23_MODE ? 'pending' : 'all');
+  const stRaw = REVIEW_MODE && stExplicit === 'confirmed' ? 'verified' : stExplicit || (V23_MODE ? 'pending' : 'all');
   let paperFilter = pfRaw ? findPaperId(pfRaw) : '';
   if (!pfRaw && paperParam && !rxn) paperFilter = findPaperId(paperParam) || '';
   const rawPaper = String(paperParam || pfRaw || '').trim();
@@ -759,7 +761,6 @@ function parseRoute() {
 }
 
 async function applyRouteFromUrl({ initial = false } = {}) {
-  if (REVIEW_MODE && !EMBED_PANEL) setReviewLayout(new URLSearchParams(location.search).get('layout') !== 'classic');
   const route = parseRoute();
   if (EMBED_PANEL) {
     // Embed panel accepts an explicit paper id even when that paper has zero
@@ -800,7 +801,7 @@ async function applyRouteFromUrl({ initial = false } = {}) {
   if (!target) target = state.filtered[0] ? state.filtered[0].reaction_id : '';
   if (target) {
     await selectReaction(target, { force: true, push: false, initial, silentUrl: true });
-    if (initial || EMBED_PANEL) syncUrl({ replace: true });
+    if (initial || EMBED_PANEL || REVIEW_MODE) syncUrl({ replace: true });
   } else if (EMBED_PANEL && state.paperFilter) {
     showEmptyState({ title: '该文献暂无反应草稿', detail: '当前文献 ' + shortPaper(state.paperFilter) + ' 尚无已抽取的反应草稿；可切换其他文献继续审核。', allowClear: false });
   } else {
@@ -877,7 +878,7 @@ function computeAnchors(evidence) {
 function renderV23Strip() {
   const strip = byId('v23MetaStrip');
   const meta = state.detail && state.detail.v23_meta ? state.detail.v23_meta : null;
-  document.documentElement.classList.toggle('cx-v23-bento', !!meta || state.dualPane);
+  document.documentElement.classList.toggle('cx-v23-bento', !!meta || (REVIEW_MODE && !EMBED_PANEL));
   const errBtn = byId('errorSetBtn'); if (errBtn) errBtn.hidden = !meta && !state.v23Active;
   const clibBtn = byId('compoundLibBtn'); if (clibBtn) clibBtn.hidden = !meta && !state.v23Active;
   const embErr = byId('embedErrorSetBtn'); if (embErr) embErr.hidden = !meta && !state.v23Active;
