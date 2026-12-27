@@ -21,13 +21,15 @@ const FIELD_INPUT_ID = {
   time_h: 'timeInput', scale_mmol: 'scaleInput', reaction_role: 'roleInput', notes: 'notesInput',
 };
 const V23_MODE = (() => {
-  try { return new URLSearchParams(location.search).get('v23') === '1'; } catch { return false; }
+  try {
+    const params = new URLSearchParams(location.search);
+    return params.get('v23') === '1' && params.get('review') !== '1';
+  } catch { return false; }
 })();
 const REVIEW_MODE = (() => {
   try {
     const sp = new URLSearchParams(location.search);
-    if (sp.get('v23') === '1' || sp.get('review') === '0') return false;
-    return sp.get('review') !== '0' || sp.get('view') === 'review';
+    return !V23_MODE && sp.get('review') !== '0';
   } catch { return false; }
 })();
 const VALID_STATUS_FILTERS = new Set(['all', 'pending', 'flagged', 'missing', 'confirmed', 'candidate', 'needs_review', 'verified', 'rejected']);
@@ -98,7 +100,8 @@ const state = {
   fieldEditSnapshot: null, conditionEdit: null, tracePinned: false,
   initialized: false, ready: false,
   embed: EMBED_PANEL, embedPaperId: null, embedPaperTitle: '', pendingEmbedPaper: null, lastJumpPdf: null,
-  review: null, reviewLiveCheck: null, reviewLiveSeq: 0, reviewRightTab: 'evidence',
+  review: null, reviewLiveCheck: null, reviewLiveSeq: 0, reviewRightTab: 'pdf',
+  dualPane: false, showComparison: false,
   v23Subset: (() => { try { return new URLSearchParams(location.search).get('mode') === 'blind60' ? 'blind60' : 'all'; } catch { return 'all'; } })(),
   v23Active: V23_MODE,
   v23Groups: null,

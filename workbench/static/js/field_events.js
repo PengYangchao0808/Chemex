@@ -192,6 +192,11 @@ function paperRecordsFromList() {
 }
 
 function assignWorkbench(resp) {
+  if (V23_MODE && resp?.mode !== 'v23') throw new Error('当前服务未挂载 v2.3 独立库');
+  if (!V23_MODE && resp?.mode === 'v23') throw new Error('该服务返回了 v2.3 独立库，请使用对应入口');
+  if (REVIEW_MODE && (!Array.isArray(resp?.reactions) || resp.reactions.some(r => typeof r.m4_frozen !== 'boolean'))) {
+    throw new Error('队列与 P6-C 审核模式不匹配');
+  }
   const incoming = Array.isArray(resp && resp.reactions) ? resp.reactions : [];
   state.list = incoming.map((item) => ({ ...item, paper_short: item.paper_short || shortPaper(item.paper_id) }));
   state.papers = (Array.isArray(resp && resp.papers) && resp.papers.length ? resp.papers : paperRecordsFromList())
@@ -702,6 +707,7 @@ function openSchemeLightbox() {
 function syncUrl({ push = false, replace = false } = {}) {
   const params = new URLSearchParams();
   if (REVIEW_MODE) params.set('review', '1');
+  if (REVIEW_MODE && !EMBED_PANEL) params.set('layout', state.dualPane ? 'figure3' : 'classic');
   if (V23_MODE) {
     params.set('review', '0');
     params.set('v23', '1');
@@ -753,6 +759,7 @@ function parseRoute() {
 }
 
 async function applyRouteFromUrl({ initial = false } = {}) {
+  if (REVIEW_MODE && !EMBED_PANEL) setReviewLayout(new URLSearchParams(location.search).get('layout') !== 'classic');
   const route = parseRoute();
   if (EMBED_PANEL) {
     // Embed panel accepts an explicit paper id even when that paper has zero
@@ -870,7 +877,7 @@ function computeAnchors(evidence) {
 function renderV23Strip() {
   const strip = byId('v23MetaStrip');
   const meta = state.detail && state.detail.v23_meta ? state.detail.v23_meta : null;
-  document.documentElement.classList.toggle('cx-v23-bento', !!meta);
+  document.documentElement.classList.toggle('cx-v23-bento', !!meta || state.dualPane);
   const errBtn = byId('errorSetBtn'); if (errBtn) errBtn.hidden = !meta && !state.v23Active;
   const clibBtn = byId('compoundLibBtn'); if (clibBtn) clibBtn.hidden = !meta && !state.v23Active;
   const embErr = byId('embedErrorSetBtn'); if (embErr) embErr.hidden = !meta && !state.v23Active;

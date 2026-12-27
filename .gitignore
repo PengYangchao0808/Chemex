@@ -35,3 +35,6 @@ pytest-of-*/
 # generated UI evidence, screenshots and verification JSON (archive: _scratch/chemex_p5_archive/reports_pre_m1_20261220)
 /reports/
 /Ultralytics/
+
+# Workstation-only checksum index for old dual-mounted editors
+/workbench/static/ledger-digests.local.json

@@ -648,14 +648,36 @@ export class PdfReviewPane extends PdfPaneBase {
     const cached = this._docCache.get(docId);
     if (cached) return cached.promise;
     if (!PDFJS) return Promise.reject(new Error('PDF.js 未加载'));
-    const task = PDFJS.getDocument({
-      url: '/documents/' + encodeURIComponent(docId),
+    const doc = this._docsById.get(docId);
+    const paper = this._paperId;
+    const review = !!this._detail?.review_p6c;
+    const options = {
       cMapUrl: '/static/vendor/pdfjs/cmaps/',
       cMapPacked: true,
       standardFontDataUrl: '/static/vendor/pdfjs/standard_fonts/',
       rangeChunkSize: 65536,
+    };
+    const task = PDFJS.getDocument({ ...options, url: '/documents/' + encodeURIComponent(docId) });
+    const entry = { task };
+    // A running pre-migration server may only understand the vault's compound ID.
+    // A local, opt-in index binds the exact bytes to the registered ledger ID.
+    entry.promise = task.promise.catch(async (err) => {
+      if (!review || err.name !== 'MissingPDFException' || !doc || !paper) throw err;
+      const index = await fetch('/static/ledger-digests.local.json', { cache: 'no-store' });
+      if (!index.ok) throw err;
+      const expected = (await index.json())[docId];
+      if (!/^[0-9a-f]{64}$/.test(expected)) throw err;
+      const key = [paper, doc.doc_type, doc.filename].join('__');
+      const response = await fetch('/documents/' + encodeURIComponent(key), { cache: 'no-store' });
+      if (!response.ok) throw err;
+      const data = new Uint8Array(await response.arrayBuffer());
+      const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256', data));
+      const digest = Array.from(bytes, n => n.toString(16).padStart(2, '0')).join('');
+      if (digest !== expected) throw new Error('本地副本与登记的原文不符，已停止加载');
+      if (this._docCache.get(docId) !== entry) throw err;
+      entry.task = PDFJS.getDocument({ ...options, data });
+      return entry.task.promise;
     });
-    const entry = { task, promise: task.promise };
     this._docCache.set(docId, entry);
     entry.promise.catch(() => { if (this._docCache.get(docId) === entry) this._docCache.delete(docId); });
     return entry.promise;

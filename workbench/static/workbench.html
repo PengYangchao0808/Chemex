@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN" data-theme="light" data-ui-version="1.0.0">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -29,6 +29,7 @@
         <span class="cx-brand-text"><strong>ChemEx</strong></span>
       </div>
       <span class="cx-brand-divider" aria-hidden="true"></span>
+      <span id="workspaceVersion" class="cx-workspace-version"></span>
       <button type="button" id="queueBtn" class="cx-top-link" aria-haspopup="dialog" aria-expanded="false" title="打开反应队列与筛选 (B)"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M9.8 3.2 5 8l4.8 4.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>返回列表</span></button>
     </div>
     <div class="cx-global-pager" role="group" aria-label="当前筛选结果翻页">
@@ -37,6 +38,8 @@
       <button type="button" id="globalNext" class="cx-pager-btn" aria-label="下一条反应" title="下一条 (J)">›</button>
     </div>
     <div class="cx-global-right">
+      <a id="p6Blind" href="/static/p6c_blind_review.html" class="cx-top-link" target="_blank" rel="noopener" hidden>盲检</a>
+      <button id="layoutToggle" type="button" class="cx-top-link" aria-controls="workspace" hidden>三栏审核</button>
       <div id="v23QueueTabs" class="cx-v23-tabs" role="tablist" aria-label="待审与已通过队列切换" hidden>
         <button type="button" class="cx-v23-tab is-active" data-queue-tab="pending" role="tab" aria-selected="true">待审 <span id="tabPendingCount">0</span></button>
         <button type="button" class="cx-v23-tab" data-queue-tab="confirmed" role="tab" aria-selected="false">已通过 <span id="tabConfirmedCount">0</span></button>
@@ -55,7 +58,7 @@
         <div><span class="cx-rq-kicker">REVIEW QUEUE · P6-C</span><h2 class="cx-rq-title">文献复核</h2></div>
         <button type="button" id="reviewSelectAll" class="cx-rq-all" title="清除论文筛选，查看全部文献">全部</button>
       </header>
-      <div style="display:flex;gap:4px;padding:5px;flex-wrap:wrap"><a href="/blind" target="_blank">25+12 盲检</a>
+      <div class="cx-queue-filters">
 <select aria-label="三灯" id="p6Light"><option value="">全部灯色</option><option>YELLOW</option><option>RED</option><option>GREEN</option></select>
 <select aria-label="结构来源" id="p6Tier" style="max-width:100%"><option value="">全部来源</option><option>VERIFIED_DRAWN</option><option>INFERRED_BRIDGED</option><option>INFERRED_SINGLE</option><option>UNRESOLVED_GAP</option></select></div>
 <div id="reviewQueueStats" class="cx-rq-stats" aria-live="polite"></div>
@@ -66,7 +69,7 @@
     </aside>
 
     <section id="pdfPanel" class="cx-pdf-panel" aria-label="原文 PDF 阅读与无损高亮">
-      <div id="reviewRightTabs" class="cx-review-right-tabs" role="tablist" aria-label="右栏视图" hidden>
+      <div id="reviewRightTabs" class="cx-review-right-tabs" role="tablist" aria-label="原文与证据" hidden>
         <button type="button" id="rvPdfTab" class="cx-rt-tab is-active" role="tab" aria-selected="true" aria-controls="pdfStage">PDF 原文</button>
         <button type="button" id="rvEvidenceTab" class="cx-rt-tab" role="tab" aria-selected="false" aria-controls="reviewEvidence">审计证据 <span id="reviewEvidenceCount" class="cx-rt-count">0</span></button>
       </div>
@@ -159,6 +162,11 @@
       </div>
 
       <div id="reviewBody" class="cx-review-body" hidden>
+        <div id="p6ReviewTools" hidden>
+          <span id="p6Gate"></span>
+          <span id="p6CheckSummary"></span>
+          <button id="compareToggle" type="button" aria-controls="reviewScheme reviewCompare" aria-expanded="false">原图与核验</button>
+        </div>
         <section id="reviewScheme" class="cx-review-scheme" aria-label="完整反应式与溯源" hidden>
           <header class="cx-rs-head">
             <div><span class="cx-rs-kicker">REACTION · FULL SCHEME</span><h2 class="cx-rs-title">完整反应式 <span id="reviewEntryLabel"></span></h2></div>

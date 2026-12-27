@@ -16,6 +16,20 @@ def _read(name: str) -> str:
     return asset_text(name)
 
 
+def test_versioned_review_layout_keeps_the_queue_and_blind_source_separate():
+    import re
+    html, app = _read("workbench.html"), _read("js/app.js")
+    assert re.search(r'data-ui-version="\d+\.\d+\.\d+"', html)
+    assert 'href="/static/p6c_blind_review.html"' in html
+    for name in ("workspaceVersion", "layoutToggle", "p6Light", "p6Tier", "compareToggle", "schemeArea"):
+        assert html.count(f'id="{name}"') == 1
+    assert "params.get('v23') === '1' && params.get('review') !== '1'" in app
+    assert "params.set('layout', state.dualPane ? 'figure3' : 'classic')" in app
+    assert "get('layout') !== 'classic'" in app
+    assert "if (REVIEW_MODE) return '/api/review/workbench?status=all'" in app
+    assert "typeof r.m4_frozen !== 'boolean'" in app
+
+
 def test_review_changes_persist_scale_reagents_and_qualitative_scalars():
     base = {
         "conditions": {"solvent": "CH2Cl2", "temperature_c": None, "time_h": None, "scale_mmol": 0.1,

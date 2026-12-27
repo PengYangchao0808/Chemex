@@ -148,9 +148,62 @@ def test_filtering_persistence_and_accuracy_stats(tmp_path: Path):
     assert set(persisted.keys()) == {"P1:S1-1", "P1:T1-1", "P2:T2-1"}
 
 
+def test_combined_editor_keeps_ledger_documents_and_blind_packet(tmp_path: Path, monkeypatch):
+    import hashlib
+    import sqlite3
+    from contextlib import closing
+    from chemex.tests.test_p6c_blind_review import _request
+    from chemex.workbench import v23_adapter
+    from chemex.workbench.assets import ledger_digests
+
+    monkeypatch.delenv("CHEMEX_P6C_STATE_DIR", raising=False)
+    store = _make_sample_store(tmp_path)
+    data = tmp_path / "data/reactions"
+    ledger = data / "p6c_state/skills/demo/state.sqlite3"
+    ledger.parent.mkdir(parents=True)
+    pdf = tmp_path / "main.pdf"
+    pdf.write_bytes(b"%PDF-1.7 ledger")
+    meta = {"p6c_mode": True, "documents": [
+        {"doc_id": "demo__main", "pdf_path": pdf.name, "doc_type": "main"}
+    ]}
+    with closing(sqlite3.connect(ledger)) as conn:
+        conn.execute("CREATE TABLE papers(paper_id TEXT, meta_json TEXT)")
+        conn.execute("INSERT INTO papers VALUES (?, ?)", ("demo", json.dumps(meta)))
+        conn.commit()
+    packet = data / "p6c_state/blind_review_all10/blind_packet.json"
+    packet.parent.mkdir()
+    packet.write_text("{}", encoding="utf8")
+    monkeypatch.setattr(v23_adapter, "_VAULT_LIT_DIR", tmp_path / "vault")
+    vault = tmp_path / "vault/demo/main/main.pdf"
+    vault.parent.mkdir(parents=True)
+    vault.write_bytes(b"%PDF-1.7 independent vault")
+    server, _ = editor.make_server(data, port=0, v23_dir=store)
+    with server:
+        status, body, mime = _request(server, "GET", "/blind")
+        assert status == 200 and b"/api/packet" in body and "text/html" in mime
+        assert b'@import url("/static/blind.css")' not in body
+        status, body, mime = _request(server, "GET", "/static/p6c_blind_review.html")
+        assert status == 200 and b'<base href="/">' in body and "text/html" in mime
+        assert b'@import url("/static/blind.css")' in body
+        assert _request(server, "GET", "/documents/demo__main")[:2] == (200, pdf.read_bytes())
+        assert _request(server, "GET", "/documents/demo__main__main.pdf")[:2] == (200, vault.read_bytes())
+        assert _request(server, "GET", "/documents/demo__si__main.pdf")[0] == 404
+        assert _request(server, "GET", "/api/v23/stats")[0] == 200
+
+    catalog = tmp_path / "data/literature/registry/cohorts/cohort73.jsonl"
+    catalog.parent.mkdir(parents=True)
+    digest = hashlib.sha256(pdf.read_bytes()).hexdigest()
+    catalog.write_text(json.dumps({"paper_id": "demo", "documents": [
+        {"role": "main", "sha256": digest}]}), encoding="utf8")
+    assert ledger_digests(tmp_path) == {"demo__main": digest}
+    pdf.write_bytes(vault.read_bytes())
+    with pytest.raises(ValueError, match="Unverified"):
+        ledger_digests(tmp_path)
+
+
 def test_http_endpoints_on_ephemeral_port(tmp_path: Path):
     store = _make_sample_store(tmp_path)
-    server, info = editor.make_server(paths.ROOT / "data" / "reactions", port=0, v23_dir=store)
+    server, info = editor.make_server(tmp_path / "data" / "reactions", port=0, v23_dir=store)
     port = info["port"]
     t = threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True)
     t.start()
@@ -292,7 +345,7 @@ def test_v23_groups_batch_confirm_undo_and_ez(tmp_path: Path, monkeypatch: pytes
     monkeypatch.setattr(compound_registry, "_load_pilot_items", lambda _pid: pilot_map)
     monkeypatch.setattr(v23_adapter, "_load_pilot_items", lambda _pid: pilot_map)
 
-    server, info = editor.make_server(paths.ROOT / "data" / "reactions", port=0, v23_dir=store)
+    server, info = editor.make_server(tmp_path / "data" / "reactions", port=0, v23_dir=store)
     port = info["port"]
     t = threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True)
     t.start()

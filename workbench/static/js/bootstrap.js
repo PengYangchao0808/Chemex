@@ -349,13 +349,13 @@ function renderReviewEvidence() {
   box.replaceChildren();
 
   const diag = reviewText('details','cx-rc-live-text');
-  diag.open = true;
+  diag.open = false;
   diag.appendChild(reviewText('summary','', (review.m4_frozen?'M4 冻结 · ':'') + review.light+' · '+review.hrms_status));
   const pre = reviewText('pre','',JSON.stringify({step_verify:review.step_verify,stereo_audit:review.stereo_audit,conditions:payload.conditions,yield:payload.yield_raw,notes:payload.notes},null,2));
   pre.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto';
   diag.appendChild(pre);box.appendChild(diag);
   // 1. provenance / token ledger
-  const cand = review.candidate_status || 'candidate';
+  const cand = review.candidate_status || state.currentList?.candidate_status || 'candidate';
   const c = reviewEvCard('AUDIT TRAIL', '审计总览', CANDIDATE_STATUS_LABELS[cand] || '候选待审',
     cand === 'needs_review' ? 'is-warn' : cand === 'verified' ? 'is-ok' : '');
   addEvKv(c, [
@@ -425,7 +425,8 @@ function renderReviewEvidence() {
     addEvKv(hc, [
       ['状态', (hrms.status || review.hrms_status || '—') + ' · ' + (hrms.adduct || packet?.adduct || '—')],
       ['观测 → 计算', (hrms.observed_mz ?? '—') + ' → ' + (hrms.calc_mz ?? '—') + ' · Δ ' + (hrms.delta_ppm ?? '—') + ' ppm'],
-      ['公式', 'mass_match=' + String(hrms.mass_match) + ' · formula_match=' + String(hrms.formula_match) + ' · ' + (hrms.formula_relation || '—')],
+      ['质量匹配', hrms.mass_match == null ? '—' : (hrms.mass_match ? '是' : '否')],
+      ['分子式匹配', hrms.formula_match == null ? '—' : (hrms.formula_match ? '是' : '否')],
     ]);
     box.appendChild(hc);
   }
@@ -525,11 +526,45 @@ function renderReviewEvidence() {
   const cnt = byId('reviewEvidenceCount'); if (cnt) cnt.textContent = String((detail.evidence || []).length);
 }
 
+// Layout never selects the data store. Only the review route does that.
+function setReviewLayout(dual) {
+  state.dualPane = dual;
+  const root = document.documentElement;
+  root.classList.toggle('cx-figure3', dual);
+  root.classList.toggle('cx-v23-bento', dual);
+  // Move the same filters with the queue, preserving the selection on layout changes.
+  const before = dual ? qs('#queueDialog .cx-queue-subhead') : byId('reviewQueueStats');
+  before.before(byId('p6Light').parentElement);
+  const toggle = byId('layoutToggle');
+  toggle.hidden = false;
+  toggle.textContent = dual ? '三栏审核' : '双栏审核';
+  toggle.title = dual ? '显示文献队列、反应与证据三栏' : '将原文与反应并排显示';
+  byId('p6Blind').hidden = false;
+  byId('p6Blind').title = 'P6-C 人工盲检 · 25 + 12';
+  updateReviewSections();
+  if (state.form) updateMissingAddBar();
+}
+
+function updateReviewSections() {
+  const active = !!(state.detail && state.review);
+  const expanded = !state.dualPane || state.showComparison;
+  byId('p6ReviewTools').hidden = !active || !state.dualPane;
+  byId('reviewScheme').hidden = byId('reviewCompare').hidden = !active || !expanded;
+  const btn = byId('compareToggle');
+  btn.setAttribute('aria-expanded', String(expanded));
+  btn.textContent = expanded ? '收起核验' : '原图与核验';
+  if (!active) return;
+  const review = state.review;
+  byId('p6Gate').textContent = review.m4_frozen ? 'M4 冻结 · 仅预览' : '人工复核';
+  const summary = byId('p6CheckSummary');
+  summary.textContent = [review.light, review.hrms_status].filter(Boolean).join(' · ');
+  summary.title = summary.textContent;
+}
+
 function renderReviewPanels() {
   if (!REVIEW_MODE) return;
   const hasReview = !!(state.detail && state.review);
-  const scheme = byId('reviewScheme'); if (scheme) scheme.hidden = !hasReview;
-  const compare = byId('reviewCompare'); if (compare) compare.hidden = !hasReview;
+  updateReviewSections();
   const tabs = byId('reviewRightTabs'); if (tabs) tabs.hidden = !hasReview;
   const actions = byId('reviewActions'); if (actions) actions.hidden = !hasReview;
   if (!hasReview) { byId('reviewEvidence').hidden = true; return; }
@@ -654,12 +689,31 @@ function applyReviewModeChrome() {
   const confirmIntro = qs('#confirmDialog .cx-confirm-warning p');
   if (confirmIntro) confirmIntro.textContent = '确认将写入论文审核表，提升后才进入生产库，并记录审核人、版本、请求号与审计日志。Agent 不代签。';
   const ck = qs('#confirmDialog .cx-confirm-check span');
-  if (ck) ck.textContent = '我已对照右侧原文定位与审计证据，核对反应结构、底物、产率、条件与选择性；确认这是人工审核决定。';
+  if (ck) ck.textContent = '我已对照原文与审计证据，核对反应结构、底物、产率、条件与选择性，确认这是人工审核决定。';
 }
 
 function bindReviewEvents() {
   const on = (id, ev, fn) => { const n = byId(id); if (n) n.addEventListener(ev, fn); };
-  for(const id of ['p6Light','p6Tier']) on(id,'change',async()=>{recomputeFiltered();renderReviewQueue();if(state.filtered.length) await selectReaction(state.filtered[0].reaction_id,{push:true});});
+  on('layoutToggle', 'click', () => {
+    setReviewLayout(!state.dualPane);
+    syncUrl({ replace: true });
+  });
+  on('compareToggle', 'click', () => {
+    state.showComparison = !state.showComparison;
+    updateReviewSections();
+  });
+  for (const id of ['p6Light', 'p6Tier']) on(id, 'change', async () => {
+    recomputeFiltered();
+    renderFilters();
+    renderReviewQueue();
+    if (!state.filtered.length) {
+      showEmptyState({ title: '没有符合筛选条件的反应', detail: '请调整灯色或结构来源。' });
+    } else if (state.filtered.some(r => r.reaction_id === state.currentId)) {
+      renderHeader();
+    } else {
+      await selectReaction(state.filtered[0].reaction_id, { push: true });
+    }
+  });
   on('reviewSelectAll', 'click', () => { if (!state.loading && !state.writing) void changePaperFilter(''); });
   on('reviewStatusChips', 'click', (e) => {
     const b = e.target.closest('.cx-rq-chip'); if (b) void changeStatusFilter(b.dataset.reviewStatus);
@@ -800,6 +854,10 @@ async function openErrorSetDialog() {
 // ------------------------------------------------------- boot
 async function boot() {
   if (REVIEW_MODE) document.documentElement.classList.add('cx-review-mode');
+  const source = REVIEW_MODE ? 'P6-C' : V23_MODE ? 'v2.3 独立库' : '旧版';
+  const version = byId('workspaceVersion');
+  version.textContent = source + ' · UI ' + document.documentElement.dataset.uiVersion;
+  document.title = 'ChemEx · ' + version.textContent + ' · 反应审核工作台';
   initTheme();
   initSplit();
   const isMac = /Mac|iPhone|iPad|iPod/i.test((navigator.platform || '') + ' ' + (navigator.userAgent || ''));

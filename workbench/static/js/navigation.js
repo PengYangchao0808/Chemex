@@ -51,6 +51,7 @@ async function changeStatusFilter(status) {
 
 async function clearAllFilters() {
   if (state.writing || state.loading) return;
+  if (REVIEW_MODE) byId('p6Light').value = byId('p6Tier').value = '';
   if (EMBED_PANEL) {
     state.statusFilter = 'all'; recomputeFiltered(); renderFilters();
     if (state.currentId && state.detail && state.filtered.some((r) => r.reaction_id === state.currentId)) { renderHeader(); syncUrl({ push: true }); return; }

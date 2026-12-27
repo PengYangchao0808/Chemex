@@ -796,21 +796,21 @@ dialog.cx-notes-dialog { width: min(620px, calc(100vw - 32px)); }
 /* Layout: left paper queue | centre scheme+dual-modal+fields | right   */
 /*         embedded PDF and audit evidence tabs.                        */
 /* ==================================================================== */
-html.cx-review-mode #reviewQueue[hidden], html.cx-review-mode #reviewActions[hidden],
+html.cx-review-mode:not(.cx-figure3) #reviewQueue[hidden], html.cx-review-mode #reviewActions[hidden],
 html.cx-review-mode #reviewEvidence[hidden], html.cx-review-mode #reviewRightTabs[hidden],
 html.cx-review-mode #reviewScheme[hidden], html.cx-review-mode #reviewCompare[hidden] { display: none !important; }
 
-html.cx-review-mode #workspace.cx-workspace {
+html.cx-review-mode:not(.cx-figure3) #workspace.cx-workspace {
   display: grid; grid-template-columns: 262px minmax(0, 1.12fr) minmax(360px, .88fr);
   grid-template-areas: "queue review pdf"; gap: 10px; padding: 10px 12px;
   overflow: hidden; align-items: stretch;
 }
-html.cx-review-mode #reviewQueue { grid-area: queue; }
-html.cx-review-mode #reviewPanel { grid-area: review; min-width: 0; min-height: 0; }
-html.cx-review-mode #pdfPanel { grid-area: pdf; min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
-html.cx-review-mode #splitHandle { display: none !important; }
-html.cx-review-mode #queueBtn { display: none !important; }
-html.cx-review-mode #schemeArea, html.cx-review-mode #unresolvedHelper { display: none !important; }
+html.cx-review-mode:not(.cx-figure3) #reviewQueue { grid-area: queue; }
+html.cx-review-mode:not(.cx-figure3) #reviewPanel { grid-area: review; min-width: 0; min-height: 0; }
+html.cx-review-mode:not(.cx-figure3) #pdfPanel { grid-area: pdf; min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+html.cx-review-mode:not(.cx-figure3) #splitHandle { display: none !important; }
+html.cx-review-mode:not(.cx-figure3) #queueBtn { display: none !important; }
+html.cx-review-mode:not(.cx-figure3) #schemeArea, html.cx-review-mode:not(.cx-figure3) #unresolvedHelper { display: none !important; }
 html.cx-review-mode #reviewBody.cx-review-body {
   display: flex; flex-direction: column; justify-content: flex-start; gap: 10px;
   flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden;
@@ -825,6 +825,38 @@ html.cx-review-mode .cx-dock-evidence { min-width: 0; flex: 1 1 180px; overflow:
 html.cx-review-mode .cx-dock-btn { height: 34px; padding: 0 11px; font-size: 12px; }
 html.cx-review-mode .cx-dock-requeue { background: var(--amber-soft); color: var(--amber); }
 html.cx-review-mode .cx-dock-reject { background: var(--red-soft); color: var(--red); }
+
+/* Figure-3 reuses the original PDF pane, splitter, scheme canvas and form.
+   Retain the P6-C actions and verification controls in both layouts. */
+.cx-workspace-version { color: var(--muted); font-size: 11px; white-space: nowrap; }
+#p6Blind { color: var(--accent); text-decoration: none; font-weight: 600; }
+.cx-queue-filters { display: flex; flex-wrap: wrap; gap: 5px; padding: 6px 10px; }
+.cx-queue-filters select { flex: 1; min-width: 80px; padding: 5px; background: var(--bg); color: var(--ink); border: 1px solid var(--border); border-radius: 7px; font: inherit; font-size: 11px; }
+html.cx-figure3 #reviewQueue, html.cx-figure3 #reviewSchemeCanvas { display: none; }
+html.cx-figure3 #pdfPanel { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+html.cx-figure3.cx-v23-bento #reviewBody > #schemeArea.cx-scheme-area:not(.is-unresolved) {
+  flex: 0 0 auto;
+  height: clamp(210px, 32vh, 360px);
+  min-height: 0;
+  max-height: none;
+}
+html.cx-figure3 #schemeArea .cx-scheme-meta:not(:has(> :not([hidden]))) { display: none; }
+html.cx-figure3 #reviewCompare { order: -1; }
+html.cx-figure3 #reviewScheme { order: -2; }
+#p6ReviewTools:not([hidden]) { order: -3; display: flex; flex: none; gap: 10px; align-items: center; padding: 0 4px; font-size: 12px; }
+#p6Gate { color: var(--amber); white-space: nowrap; font-weight: 600; }
+#p6CheckSummary { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#compareToggle { margin-left: auto; padding: 4px 9px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel); color: var(--accent); cursor: pointer; white-space: nowrap; font-size: 12px; }
+#compareToggle[aria-expanded="true"] { background: var(--accent-soft); }
+@media (max-width: 870px) {
+  .cx-workspace-version, html.cx-review-mode #listSummary { display: none; }
+}
+@media (max-width: 620px) {
+  html.cx-review-mode .cx-globalbar { display: flex; height: auto; flex-wrap: wrap; padding-block: 5px; }
+  html.cx-review-mode .cx-global-right { margin-left: auto; }
+  html.cx-review-mode #reviewActions { gap: 2px; }
+  html.cx-review-mode .cx-dock-btn { padding: 0 6px; }
+}
 
 /* left queue ---------------------------------------------------------- */
 .cx-review-queue { display: flex; flex-direction: column; min-height: 0; overflow: hidden; background: var(--panel); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--card-shadow); }
@@ -961,17 +993,17 @@ html.cx-review-mode .cx-dock-reject { background: var(--red-soft); color: var(--
 .cx-ev-raw summary { cursor: pointer; color: var(--link); font-size: 10px; }
 
 @media (max-width: 1280px) and (min-width: 951px) {
-  html.cx-review-mode #workspace.cx-workspace { grid-template-columns: 224px minmax(0, 1.08fr) minmax(320px, .92fr); gap: 8px; padding: 8px; }
+  html.cx-review-mode:not(.cx-figure3) #workspace.cx-workspace { grid-template-columns: 224px minmax(0, 1.08fr) minmax(320px, .92fr); gap: 8px; padding: 8px; }
   html.cx-review-mode #reviewBody.cx-review-body { padding-left: 7px; padding-right: 7px; }
   .cx-review-scheme, .cx-review-compare { padding-left: 10px; padding-right: 10px; }
   .cx-rs-path { grid-template-columns: minmax(0, 1fr) 72px minmax(0, 1fr); }
 }
 @media (max-width: 950px) {
   html.cx-review-mode body { overflow: auto; }
-  html.cx-review-mode #workspace.cx-workspace { display: flex; flex-direction: column; overflow: visible; padding: 8px; height: auto; }
-  html.cx-review-mode #reviewQueue { max-height: 300px; }
-  html.cx-review-mode #reviewPanel { min-height: 80vh; }
-  html.cx-review-mode #pdfPanel { min-height: 72vh; }
+  html.cx-review-mode:not(.cx-figure3) #workspace.cx-workspace { display: flex; flex-direction: column; overflow: visible; padding: 8px; height: auto; }
+  html.cx-review-mode:not(.cx-figure3) #reviewQueue { max-height: 300px; }
+  html.cx-review-mode:not(.cx-figure3) #reviewPanel { min-height: 80vh; }
+  html.cx-review-mode:not(.cx-figure3) #pdfPanel { min-height: 72vh; }
 }
 
 /* Unified Figure-3 v2.3 Bento enhancements (vertical tight SVG, enlarged conditions, cursor zoom/pan) */

@@ -174,8 +174,6 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
                 self._send(404, b"document not found", "text/plain", head=head); return
             if corpus and doc_id in corpus.documents:
                 pdf_path = corpus.document(doc_id)
-            elif v23_root is not None:
-                pdf_path = v23_adapter.resolve_v23_document(doc_id)
             elif active:
                 from contextlib import closing
                 doc = None
@@ -184,7 +182,12 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
                         m = adapter.metadata(conn, db.parent.name)
                     doc = next(({"source_path":d["pdf_path"]} for d in m["documents"] if d["doc_id"]==doc_id),None)
                     if doc: break
-                pdf_path = wb.resolve_inside(data_dir.parent.parent if data_dir.parts[-2:] == ("data", "reactions") else data_dir.parent, doc["source_path"], suffix=".pdf") if doc is not None else None
+                # Resolve exact ledger IDs first, even when a legacy vault is mounted.
+                pdf_path = wb.resolve_inside(ws_root, doc["source_path"], suffix=".pdf") if doc else None
+                if doc is None and v23_root is not None:
+                    pdf_path = v23_adapter.resolve_v23_document(doc_id)
+            elif v23_root is not None:
+                pdf_path = v23_adapter.resolve_v23_document(doc_id)
             else:
                 conn = store.connect(data_dir)
                 try: doc = conn.execute("SELECT source_path FROM documents WHERE doc_id=?", (doc_id,)).fetchone()
@@ -256,7 +259,9 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
                         self._json(400, {"error":str(exc)})
                     return
                 if path in ("/blind","/blind/"):
-                    if v23_root is not None:
+                    legacy_blind = parse_qs(parsed.query).get("v23") == ["1"]
+                    has_packet = active and (blind_dir / "blind_packet.json").is_file()
+                    if v23_root is not None and (legacy_blind or not has_packet):
                         self.send_response(302)
                         self.send_header("Location", "/?review=0&v23=1&mode=blind60")
                         self.send_header("Cache-Control", "no-store")
