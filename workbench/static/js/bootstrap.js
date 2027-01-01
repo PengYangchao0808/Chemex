@@ -543,8 +543,7 @@ function onReviewEditConfirm() {
 
 function applyReviewModeChrome() {
   if (!REVIEW_MODE) return;
-  byId('p6Blind').hidden = byId('p6Filters').hidden = EMBED_PANEL;
-  byId('p6Blind').title = 'P6-C 人工盲检';
+  byId('p6Filters').hidden = EMBED_PANEL;
   // Keep candidate states in the same dialog as paper and source filters.
   const filters = byId('statusFilters');
   const template = filters.querySelector('[data-status="all"]');

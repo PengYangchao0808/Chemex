@@ -8,8 +8,6 @@ BUNDLES = {'js/app.js': ['js/app.js', 'js/field_events.js', 'js/navigation.js', 
 def asset_text(name):
     parts = BUNDLES.get(name, [name])
     text = "".join((STATIC / part).read_text("utf8") for part in parts)
-    if name == "p6c_blind_review.html":
-        text = text.replace('@import url("/static/blind.css");', (STATIC / "blind.css").read_text("utf8"))
     return text
 
 

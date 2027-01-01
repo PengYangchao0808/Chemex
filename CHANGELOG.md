@@ -1,5 +1,13 @@
 # ChemEx 变更记录
 
+## 2027-01-01 · 单页盲检退役，统一库开放审核
+
+- 删除独立单页盲检 `workbench/static/p6c_blind_review.html`、`blind.css`、`scripts/p6c_blind_review.py`、`scripts/p6c_finalize.py`、`workbench/blind_review.py`、`engine/blind_sample.py` 及对应 2 个测试。
+- 移除 `/blind` 页面、`/api/packet`、`/api/save`、`/images/...` 与顶栏「盲检」入口；`/blind` 302 → `/?review=1`。
+- `build_unified_library.py` 将统一库全部 101 篇标为 `ready_for_review`（`m4_frozen=false`），并新增重建护栏（已有人工裁决默认拒绝，需 `--allow-rebuild-reviews`）。
+- `chemex editor` 默认使用 `data/unified_reactions` 并自动挂载 `.cache/chemex/v23_review`；新增 `--state-dir`、`--v23-store`。
+- 旧 `blind_review_all10/` 与 `p6c_state/` 原样封存；不再要求 25+12 盲检答案，`record_p6_gate` 不再校验盲检样例。
+
 ## 2026-12-27 · 审核工作台 UI 1.1.0
 
 P6-C 独立审核页统一使用 Figure-3 双栏。旧书签保留论文、筛选和反应定位，忽略布局参数。文献队列、候选状态、灯色和结构来源统一从“返回列表”进入。原三栏的最后一个版本保留在本地标签 `ui/v1.0.0`。v2.3 独立库、嵌入面板和盲检数据保持独立。

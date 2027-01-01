@@ -418,11 +418,6 @@ def image_paths(root, db, u):
         if crop.is_file():
             orig = crop
     compare, renderer = u.get("compare_image"), "Ketcher"
-    blind = Path(root)/"blind_review_all10"
-    if not compare and (blind/"manifest.json").is_file():
-        for card in json.loads((blind/"manifest.json").read_text(encoding="utf8"))["cards"]:
-            if card["unit_uid"] == u["unit_uid"] and card["paper_id"] == folder.name and card.get("renderer") == "rdkit_product":
-                compare, renderer = blind/card["compare_image"], "RDKit candidate"
     files = {}
     for key, raw in (("original",orig or u.get("page_image")),("compare",compare)):
         if raw:

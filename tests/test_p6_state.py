@@ -344,7 +344,7 @@ def test_p6_edge_alias_scoping_and_duplicate_graph_dedup(tmp_path):
     assert state["counts"]["deduplicated_graphs"] == 1
     assert state["counts"]["not_applicable_graphs"] == 0
 
-def test_p6_record_gate_only_unlocks_with_all_checks_and_blind_sample(tmp_path):
+def test_p6_record_gate_requires_all_checks_and_rejects_human_confirmation(tmp_path):
     ws, out = _init_p6(tmp_path)
     _commit(ws, _graph_payload(ws, out["tasks"]["created"][0]))
     tp = next(t for t in _all_tasks(ws) if t["kind"] == "agent3_text_prior")
@@ -363,18 +363,14 @@ def test_p6_record_gate_only_unlocks_with_all_checks_and_blind_sample(tmp_path):
                  "dispatch": [{"label": "A", "action": "none", "reason": "model"}]})
     assert skill_state.skill_next(PAPER, workspace=ws, state_root=_p6_state_root(ws))["phase"] == "frozen_m4"
     req = ("extractable_reaction_coverage", "structure_accuracy", "complete_slot_rate", "false_pass_rate")
-    # missing blind sample -> stays frozen even if flags claim success
+    # all four checks must pass before the gate can open review
     gate = {"all_gates_passed": True, "manual_review_unlocked": True, "human_confirmed": False,
-            "sample_size": 0, "evaluated_at": "2026-12-20T00:00:00Z", "failures": [],
+            "evaluated_at": "2026-12-20T00:00:00Z", "failures": [],
             "thresholds": {}, "checks": {k: {"passed": True, "value": 1.0, "status": "pass"} for k in req},
             "inputs": {"state_dirs": [str(_state_dir(ws))]}}
-    res = skill_state.record_p6_gate(gate, workspace=ws)
+    res = skill_state.record_p6_gate({**gate, "all_gates_passed": False}, workspace=ws)
     assert res["manual_review_unlocked"] is False
     assert skill_state.skill_next(PAPER, workspace=ws, state_root=_p6_state_root(ws))["phase"] == "frozen_m4"
-    gate["sample_size"] = 20
-    with pytest.raises(skill_state.SkillError, match="25"):
-        skill_state.record_p6_gate(gate, workspace=ws)
-    gate.update(sample_size=25, blind_review={"random":25,"highrisk":12,"precheck_passed":True,"packet_id":"fixture"})
     res = skill_state.record_p6_gate(gate, workspace=ws)
     assert res["manual_review_unlocked"] is True
     after = skill_state.skill_next(PAPER, workspace=ws, state_root=_p6_state_root(ws))
@@ -383,5 +379,4 @@ def test_p6_record_gate_only_unlocks_with_all_checks_and_blind_sample(tmp_path):
     with pytest.raises(skill_state.SkillError) as ei:
         skill_state.record_p6_gate({**gate, "human_confirmed": True}, workspace=ws)
     assert ei.value.code == "HUMAN_CONFIRMATION_FORBIDDEN"
-
 

@@ -21,7 +21,7 @@ def _read(rel: str) -> str:
 
 def _http_get(path: str) -> tuple[int, str, str]:
     from chemex.workbench import editor
-    from chemex.tests.test_p6c_blind_review import _request
+    from chemex.tests.http_helpers import _request
     with editor.make_server(ROOT / "data" / "reactions", port=0)[0] as server:
         status, body, mime = _request(server, "GET", path)
         return status, mime, body.decode("utf8", "replace")

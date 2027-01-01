@@ -148,11 +148,11 @@ def test_filtering_persistence_and_accuracy_stats(tmp_path: Path):
     assert set(persisted.keys()) == {"P1:S1-1", "P1:T1-1", "P2:T2-1"}
 
 
-def test_combined_editor_keeps_ledger_documents_and_blind_packet(tmp_path: Path, monkeypatch):
+def test_combined_editor_keeps_ledger_documents(tmp_path: Path, monkeypatch):
     import hashlib
     import sqlite3
     from contextlib import closing
-    from chemex.tests.test_p6c_blind_review import _request
+    from chemex.tests.http_helpers import _request
     from chemex.workbench import v23_adapter
     from chemex.workbench.assets import ledger_digests
 
@@ -170,21 +170,15 @@ def test_combined_editor_keeps_ledger_documents_and_blind_packet(tmp_path: Path,
         conn.execute("CREATE TABLE papers(paper_id TEXT, meta_json TEXT)")
         conn.execute("INSERT INTO papers VALUES (?, ?)", ("demo", json.dumps(meta)))
         conn.commit()
-    packet = data / "p6c_state/blind_review_all10/blind_packet.json"
-    packet.parent.mkdir()
-    packet.write_text("{}", encoding="utf8")
     monkeypatch.setattr(v23_adapter, "_VAULT_LIT_DIR", tmp_path / "vault")
     vault = tmp_path / "vault/demo/main/main.pdf"
     vault.parent.mkdir(parents=True)
     vault.write_bytes(b"%PDF-1.7 independent vault")
     server, _ = editor.make_server(data, port=0, v23_dir=store)
     with server:
-        status, body, mime = _request(server, "GET", "/blind")
-        assert status == 200 and b"/api/packet" in body and "text/html" in mime
-        assert b'@import url("/static/blind.css")' not in body
-        status, body, mime = _request(server, "GET", "/static/p6c_blind_review.html")
-        assert status == 200 and b'<base href="/">' in body and "text/html" in mime
-        assert b'@import url("/static/blind.css")' in body
+        assert _request(server, "GET", "/blind")[0] == 302
+        assert _request(server, "GET", "/static/p6c_blind_review.html")[0] == 404
+        assert _request(server, "GET", "/api/packet")[0] == 404
         assert _request(server, "GET", "/documents/demo__main")[:2] == (200, pdf.read_bytes())
         assert _request(server, "GET", "/documents/demo__main__main.pdf")[:2] == (200, vault.read_bytes())
         assert _request(server, "GET", "/documents/demo__si__main.pdf")[0] == 404
@@ -213,7 +207,7 @@ def test_http_endpoints_on_ephemeral_port(tmp_path: Path):
         assert "cxApp" in html and "v23MetaStrip" in html and "errorSetDialog" in html
         assert "v23_panel.js" not in html
 
-        # /blind redirects cleanly to pure Figure-3 workbench.html when v23_dir is mounted
+        # /blind redirects cleanly to the single P6-C workbench (standalone blind page retired)
         class _NoRedir(urllib.request.HTTPRedirectHandler):
             def redirect_request(self, req, fp, code, msg, headers, newurl):
                 return None
@@ -222,7 +216,7 @@ def test_http_endpoints_on_ephemeral_port(tmp_path: Path):
         with pytest.raises(urllib.error.HTTPError) as redir_exc:
             opener.open(f"{base}/blind", timeout=5)
         assert redir_exc.value.code == 302
-        assert redir_exc.value.headers["Location"] == "/?review=0&v23=1&mode=blind60"
+        assert redir_exc.value.headers["Location"] == "/?review=1"
 
         # Original Figure-3 API routes served from isolated v2.3 adapter
         wb_data = json.loads(urllib.request.urlopen(f"{base}/api/workbench?subset=all", timeout=5).read())

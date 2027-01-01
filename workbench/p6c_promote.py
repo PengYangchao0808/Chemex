@@ -40,7 +40,7 @@ def promote(root, target, *, staging=False, project="phorbol"):
     for db in adapter.databases(root):
         with closing(adapter.connect(db)) as src:
             if not staging and not adapter.unlocked(adapter.metadata(src,db.parent.name)):
-                raise PermissionError("M4 frozen: complete /blind and run p6c_finalize")
+                raise PermissionError("M4 frozen: review is not unlocked for this state")
     rows = [rec for rec in adapter.records(root) if rec[-1].get("verdict") in ("CONFIRMED","EDITED_CONFIRMED")]
     if any(bool(r[-1]["staging"]) != staging for r in rows):
         raise PermissionError("Cannot mix rehearsal and real decisions")

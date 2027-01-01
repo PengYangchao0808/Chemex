@@ -15,7 +15,7 @@
 | tools/ | PDF、MolParser、OPSIN、结构处理、HRMS 与缓存 |
 | state/ | 按论文保存 SQLite 台账、节点、证据、候选、任务和人工裁决 |
 | engine/ | 反应图校验、五层逐步核验、SI 绑定、三灯分级和验收 |
-| workbench/ | 8765 双栏审核、盲检、Ketcher、生产库和提升器 |
+| workbench/ | 8765 统一审核工作台、Ketcher、生产库和提升器 |
 
 所有命令都在 Phobol 根目录执行。宿主 Agent 加载 [chemex-extract-paper](skills/chemex-extract-paper/SKILL.md) 和按需加载 [chemex-review](skills/chemex-review/SKILL.md)。宿主看图并作判断，本地工具不调用模型服务。
 工具层不依赖上层，状态层不依赖规则层，规则层不依赖工作台。
@@ -133,17 +133,11 @@ CHEMEX_P6C_STATE_DIR 默认指向 data/reactions/p6c_state。每篇使用 skills
 & $py -m chemex editor --port 8765
 ```
 
-- [盲检](http://127.0.0.1:8765/static/p6c_blind_review.html) 使用同一服务。既有样本保存于 blind_review_all10。不要重抽或覆盖已答记录。
-- [双栏工作台](http://127.0.0.1:8765/?review=1) 左侧显示原文和证据，右侧显示反应与条件。点击“返回列表”可按论文、候选状态、灯色和结构来源筛选。UI 1.1.0 起旧布局参数自动移除，原论文和反应链接继续有效。
+- [统一工作台](http://127.0.0.1:8765/?review=1) 是唯一审核前端（独立单页盲检与 37 卡 M4 盲检门禁已于 2027-01-01 退役）。左侧显示原文和证据，右侧显示反应与条件；点击“返回列表”可按论文、候选状态、灯色和结构来源筛选。旧布局参数自动移除，原论文和反应链接继续有效。
+- 默认审核库为 `data/unified_reactions`（101 篇 / 3,748 条，全部开放人工审核）。`chemex editor` 在未设置 `CHEMEX_P6C_STATE_DIR` 时自动选它，并在存在时挂载 `.cache/chemex/v23_review`；旧 `/blind` 仅 302 跳到 `/?review=1`。
 - [健康检查](http://127.0.0.1:8765/health) 应显示 version 为 P6-C。若仍为旧服务，先关闭旧 ChemEx 审核进程，再启动工作台。
-- 预检不会解冻。人工完成 25 条随机与 12 条高风险盲检后，运行下列命令。缺失答案或未达标时停止上线。
-
-```powershell
-& $py -m chemex.scripts.p6c_finalize
-```
-
-解冻后按项目要求单独归档旧生产库，确认所有 SQLite 写入者已关闭，并初始化新库。
-本次工程迁移保留原有草稿库。提升器不会自动清空它。
+- 旧 `blind_review_all10/` 与 `p6c_state/` 作为受保护档案原样保留，不再参与审核，也不得手改 M4 状态。
+- 已有人工裁决的统一库不能随意重建：`build_unified_library.py` 默认拒绝（除非先备份并显式 `--allow-rebuild-reviews`）。
 
 ## 正式入库与 LitRxn
 
@@ -160,6 +154,8 @@ CHEMEX_P6C_STATE_DIR 默认指向 data/reactions/p6c_state。每篇使用 skills
 
 任一命令失败应停止后续步骤。笔记位于 vault/30_Reactions，导出位于 data/exports/verified_only。
 
+注意：`p6c_promote` 目前仍只接受旧的 `data/reactions/p6c_state`（该来源库保持冻结）；统一库 → `verified_only` 的新出口尚待接线，不要把上面的命令指向 `data/unified_reactions`。
+
 ## 测试、进度与同步
 
 ```powershell
@@ -171,6 +167,6 @@ CHEMEX_P6C_STATE_DIR 默认指向 data/reactions/p6c_state。每篇使用 skills
 ```
 
 隔离回归测试复制论文状态库，模拟审核，使用 --staging 提升至临时库，再运行 LitRxn 统计、笔记刷新与导出。
-生产库、盲检答案和正式裁决不能作为测试写入目标。
+生产库、旧盲检档案和正式裁决不能作为测试写入目标。
 同步命令需要 .agents/skills 写权限，会将退役的两套指引移至 archive/skills。
 工作区只读时可用 --workspace 指定临时目录演练。历史说明见 CHANGELOG.md。

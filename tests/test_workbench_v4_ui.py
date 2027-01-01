@@ -16,11 +16,11 @@ def _read(name: str) -> str:
     return asset_text(name)
 
 
-def test_versioned_review_layout_keeps_the_queue_and_blind_source_separate():
+def test_versioned_review_layout_keeps_the_queue_and_review_source_separate():
     import re
     html, app = _read("workbench.html"), _read("js/app.js")
     assert re.search(r'data-ui-version="\d+\.\d+\.\d+"', html)
-    assert 'href="/static/p6c_blind_review.html"' in html
+    assert 'p6c_blind_review' not in html and 'id="p6Blind"' not in html
     for name in ("workspaceVersion", "p6Light", "p6Tier", "compareToggle", "schemeArea", "reviewSourceTabs"):
         assert html.count(f'id="{name}"') == 1
     queue = html.split('<dialog id="queueDialog"', 1)[1].split('</dialog>', 1)[0]

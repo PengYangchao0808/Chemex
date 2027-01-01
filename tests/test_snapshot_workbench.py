@@ -116,7 +116,8 @@ def test_http_snapshot_and_blind_routes(mount,tmp_path):
                              body=json.dumps(payload) if payload else None,headers={"Origin":info["url"].rstrip("/")})
                 reply=conn.getresponse()
                 return reply.status, reply.read()
-        for url in ("/blind","/snapshot","/static/js/snapshot.js","/api/snapshot/queue?paper=X"):
+        assert fetch("/blind")[0] == 302
+        for url in ("/snapshot","/static/js/snapshot.js","/api/snapshot/queue?paper=X"):
             assert fetch(url)[0]==200
         obj=json.loads(fetch("/api/snapshot/detail?id=X:r")[1])
         assert fetch("/api/snapshot/verdict",dict(id="X:r",snapshot=obj["snapshot"],reviewer="fixture"))[0]==403
@@ -135,4 +136,3 @@ def test_verified_local_mount_when_present():
     assert len(view.queue(dict(flag="CHECK_MENTION"))["items"])>=31
     rows=view.queue(dict(flag="NEW_STRUCTURE_PROPOSAL"))["items"]
     assert len(rows)>=40 and view.detail(rows[0]["id"])["history"]
-

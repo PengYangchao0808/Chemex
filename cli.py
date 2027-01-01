@@ -1,5 +1,5 @@
 from __future__ import annotations
-import argparse, json, sys
+import argparse, json, os, sys
 from pathlib import Path
 from . import __version__, review, store
 def _print_json(value) -> None: print(json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True))
@@ -13,6 +13,8 @@ def build_parser() -> argparse.ArgumentParser:
     ed.add_argument("--catalog", default=None, help="optional catalog.json path for /snapshot PDF crops")
     ed.add_argument("--windows", default=None, help="optional navigation windows.json path for /snapshot")
     ed.add_argument("--host-root", default=None, help="optional isolated host-agent root for /snapshot draft overlay")
+    ed.add_argument("--state-dir", default=None, help="P6-C review state root (default: data/unified_reactions when present; env CHEMEX_P6C_STATE_DIR also works)")
+    ed.add_argument("--v23-store", default=None, help="optional isolated v2.3 gold review store (default: .cache/chemex/v23_review when present)")
     c = sub.add_parser("cards", help="re-project current DB rows to read-only Obsidian cards")
     c.add_argument("--data-dir", default="data/reactions"); c.add_argument("--vault-dir", default=None)
     nt = sub.add_parser("note", help="create or target-update the Obsidian workbench host note and scoped snippet")
@@ -95,11 +97,13 @@ def main(argv: list[str] | None = None) -> int:
             _print_json({"tables": counts, "review_status": statuses, "v_reactions_v1": view_count, "journal_mode": journal}); return 0
         if args.command == "editor":
             from .editor import serve_editor
+            if args.state_dir:
+                os.environ["CHEMEX_P6C_STATE_DIR"] = args.state_dir
             return serve_editor(
                 args.data_dir, args.vault_dir, rxn=args.rxn, port=args.port,
                 open_browser=not args.no_browser, legacy_dir=args.ketcher_dir,
                 snapshot=args.snapshot, catalog=args.catalog, windows=args.windows,
-                host_root=args.host_root,
+                host_root=args.host_root, v23_store=args.v23_store,
             )
         if args.command == "export": _print_json(review.export_verified(args.data_dir, args.out)); return 0
         if args.command == "autostart":

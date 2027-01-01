@@ -9,7 +9,7 @@ from contextlib import closing
 import pytest
 
 from chemex import editor, paths, p6c_promote as promote, p6c_review_adapter as adapter
-from chemex.tests.test_p6c_blind_review import _request
+from chemex.tests.http_helpers import _request
 
 
 def test_frozen_workbench(tmp_path):
@@ -33,8 +33,6 @@ def test_frozen_workbench(tmp_path):
         assert b"PdfReviewPane" in get("/static/js/pdf_viewer.js")
         assert b"p6Light" in get("/?review=1")
         assert b"__KETCHER_CHUNK__" not in get("/ketcher_frame")
-        assert b"/api/packet" in get("/blind")
-        assert len(json.loads(get("/api/packet"))["cards"])==37
         q=json.loads(get("/api/review/workbench"))
         assert len(q["papers"])==10 and len(q["reactions"])==268
         assert len(json.loads(get("/api/review/workbench?light=GREEN"))["reactions"])==99

@@ -11,7 +11,6 @@ from threading import Lock
 from chemex.workbench import p6c_review_adapter as adapter
 from chemex.workbench import review
 from chemex.workbench import store
-from chemex.workbench import blind_review as blind
 from chemex.workbench import collab
 from chemex.workbench import compound_registry
 from chemex.workbench import v23_adapter
@@ -39,7 +38,7 @@ class ReviewHTTPServer(ThreadingHTTPServer):
     daemon_threads = True
     allow_reuse_address = False
 def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, port: int = 8765,
-                legacy_dir: str | Path | None = None, blind_dir=None, v23_dir: str | Path | None = None,
+                legacy_dir: str | Path | None = None, v23_dir: str | Path | None = None,
                 snapshot=None, catalog=None, windows=None, host_root=None,
                 host: str = "127.0.0.1", collab_token: str | None = None,
                 secure_cookies: bool = False) -> tuple[ReviewHTTPServer, dict[str, Any]]:
@@ -49,8 +48,6 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
     legacy_dir = resolve_legacy_dir(data_dir, legacy_dir)
     root = paths.p6c_state_dir(ws_root) if data_dir.parts[-2:] == ("data", "reactions") else data_dir / "p6c_state"
     active = (root/"skills").is_dir()
-    blind_dir = Path(blind_dir) if blind_dir else root/"blind_review_all10"
-    blind_lock = Lock()
     v23_root = v23.guard_v23_dir(v23_dir) if v23_dir else None
     v23_lock = Lock()
     tok = collab_token if collab_token is not None else os.environ.get("CHEMEX_COLLAB_TOKEN")
@@ -296,7 +293,7 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
                     if sess is None:
                         self._json(401, {"enabled": True, "authenticated": False}); return
                     self._json(200, {"enabled": True, "authenticated": True, **sess}); return
-                if self._require_collab(self.path, is_api=path.startswith(("/api/", "/documents/", "/images/", "/blind/images/"))) is None:
+                if self._require_collab(self.path, is_api=path.startswith(("/api/", "/documents/"))) is None:
                     return
                 if path == "/api/collab/claims":
                     self._json(200, {"claims": collab_state.list_claims()}); return
@@ -318,18 +315,13 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
                     except (ValueError, KeyError, TypeError) as exc:
                         self._json(400, {"error":str(exc)})
                     return
-                if path in ("/blind","/blind/"):
-                    legacy_blind = parse_qs(parsed.query).get("v23") == ["1"]
-                    has_packet = active and (blind_dir / "blind_packet.json").is_file()
-                    if v23_root is not None and (legacy_blind or not has_packet):
-                        self.send_response(302)
-                        self.send_header("Location", "/?review=0&v23=1&mode=blind60")
-                        self.send_header("Cache-Control", "no-store")
-                        self.end_headers()
-                        return
-                    self._send(200,asset_text("p6c_blind_review.html").encode(),"text/html; charset=utf-8");return
-                if path=="/api/packet":
-                    self._json(200,blind.packet_for_client(blind_dir));return
+                if path in ("/blind", "/blind/"):
+                    # Standalone blind-review page retired; keep old bookmarks working.
+                    self.send_response(302)
+                    self.send_header("Location", "/?review=1")
+                    self.send_header("Cache-Control", "no-store")
+                    self.end_headers()
+                    return
                 if path.startswith("/api/v23/"):
                     if v23_root is None:
                         self._json(404, {"error": "v2.3 isolated store not mounted; launch with --v23-store"}); return
@@ -387,11 +379,6 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
                             self._send(404, b"missing", "text/plain"); return
                         self._send(200, img.read_bytes(), "image/png"); return
                     self._json(404, {"error": "not found"}); return
-                if path.startswith(("/images/","/blind/images/")):
-                    image=(blind_dir/"images"/unquote(path.split("/images/",1)[1])).resolve()
-                    if image.parent!=(blind_dir/"images") or image.suffix!=".png" or not image.is_file():
-                        self._send(404,b"missing");return
-                    self._send(200,image.read_bytes(),"image/png");return
                 if path in {"/", "/edit"}: self._send(200, (STATIC_DIR / "workbench.html").read_bytes(), "text/html; charset=utf-8"); return
                 if path == "/ketcher_frame": self._send(200, _frame_html(legacy_dir).encode("utf-8"), "text/html; charset=utf-8"); return
                 if path.startswith("/static/"):
@@ -484,13 +471,6 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
                     if not corpus:
                         self._json(404, {"error":"Snapshot not mounted"}); return
                     self._json(200, corpus.verdict(self._read_json(500_000))); return
-                if path=="/api/save":
-                    body = self._read_json(2_000_000)
-                    if collab_state.enabled:
-                        body = dict(body, reviewer=authed_reviewer)
-                    with blind_lock:
-                        result = blind.save_answer(blind_dir, body)
-                    self._json(200, result);return
                 if path=="/api/v23/save":
                     if v23_root is None:
                         self._json(404, {"error": "v2.3 isolated store not mounted; launch with --v23-store"}); return
@@ -656,7 +636,6 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
             except collab.ClaimConflict as exc: self._json(409, {"error": str(exc), "paper_id": exc.paper_id, "owner": exc.owner, "expires_at": exc.expires_at})
             except PermissionError as exc: self._json(403, {"error":str(exc)})
             except v23.V23StoreError as exc: self._json(exc.status, {"error":str(exc)})
-            except blind.SaveError as exc: self._json(exc.status, {"error":str(exc)})
             except review.ReviewConflict as exc: self._json(409, {"error": str(exc)})
             except (KeyError, ValueError, TypeError, json.JSONDecodeError) as exc: self._json(400, {"error": f"{type(exc).__name__}: {exc}"})
             except Exception as exc: self._json(500, {"error": f"{type(exc).__name__}: {exc}"})
@@ -682,14 +661,23 @@ def _existing(port: int) -> bool:
     return True
 def serve_editor(data_dir: str | Path, vault_dir: str | Path | None = None, *, rxn: str | None = None,
                  port: int = 8765, open_browser: bool = True, legacy_dir: str | Path | None = None,
-                 snapshot=None, catalog=None, windows=None, host_root=None) -> int:
+                 snapshot=None, catalog=None, windows=None, host_root=None, v23_store=None) -> int:
+    # Single workbench: default to the unified review library and mount the v2.3 gold store when present.
+    if "CHEMEX_P6C_STATE_DIR" not in os.environ:
+        unified = paths.ROOT / "data" / "unified_reactions"
+        if (unified / "skills").is_dir():
+            os.environ["CHEMEX_P6C_STATE_DIR"] = str(unified)
+    if v23_store is None:
+        default_v23 = paths.ROOT / ".cache" / "chemex" / "v23_review"
+        if (default_v23 / "v23_records_373.json").is_file():
+            v23_store = default_v23
     url = f"http://127.0.0.1:{int(port)}/"; query = "?review=1" + (f"&rxn={quote(rxn)}" if rxn else "")
     if int(port) and _existing(port):
         if open_browser: webbrowser.open(url + query)
         return 0  # duplicate launch (e.g. logon autostart while already serving): silently keep the first process
     server, info = make_server(
         data_dir, vault_dir, port=port, legacy_dir=legacy_dir,
-        snapshot=snapshot, catalog=catalog, windows=windows, host_root=host_root,
+        snapshot=snapshot, catalog=catalog, windows=windows, host_root=host_root, v23_dir=v23_store,
     )
     url = info["url"]
     print(f"ChemEx 审核工作台: {url}{query}", flush=True)

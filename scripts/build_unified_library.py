@@ -2,8 +2,11 @@
 
 Combines three previously isolated stores into one directory (default: ``data/unified_reactions``):
   1. Confirmed v2.3 pilot records + real human verdicts (written into ``human_reviews``).
-  2. Pending P6-C pilot ledgers (verbatim IDs preserved so blind cards stay valid; M4 stays frozen).
+  2. P6-C pilot ledgers (verbatim IDs preserved).
   3. Host-agent drafted papers (all new papers verbatim + non-overlapping extras on pilot papers).
+
+The merged store is the single human-review workbench: all included ledgers are opened
+for manual review (the standalone blind-review page and its M4 blind gate were retired).
 
 Protected archives (``chemex.sqlite3``, ``p6c_state/``, ``v23_review/``, ``host-agent/``,
 ``dsh-plugin-chemdata/``) are read strictly read-only and never altered or deleted.
@@ -85,6 +88,34 @@ def _guard_out_dir(out_dir: Path, ws_root: Path) -> Path:
         if resolved == bad or resolved.is_relative_to(bad):
             raise ValueError(f"Refusing to write inside protected path: {bad}")
     return resolved
+
+
+def _open_review_gate(meta: dict[str, Any]) -> dict[str, Any]:
+    """Mark a unified ledger as open for the single human-review workbench."""
+    meta["m4_state"] = "ready_for_review"
+    meta["p6_gate"] = {
+        "m4_state": "ready_for_review",
+        "manual_review_unlocked": True,
+        "m4_frozen": False,
+        "status": "human_review_open",
+    }
+    return meta
+
+
+def _existing_review_count(out_dir: Path) -> int:
+    """Count human_reviews already stored in the current unified output (read-only)."""
+    total = 0
+    skills = out_dir / "skills"
+    if not skills.is_dir():
+        return 0
+    for db in skills.glob("*/state.sqlite3"):
+        try:
+            with closing(sqlite3.connect(db.resolve().as_uri() + "?mode=ro", uri=True)) as conn:
+                if conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='human_reviews'").fetchone():
+                    total += int(conn.execute("SELECT COUNT(*) FROM human_reviews").fetchone()[0])
+        except sqlite3.Error:
+            continue
+    return total
 
 
 def _read_sqlite_ro(db: Path) -> tuple[dict[str, Any], list[dict[str, Any]]]:
@@ -303,8 +334,15 @@ def build_unified_library(
     out_dir: Path,
     ws_root: Path = paths.ROOT,
     cohort_additions: Path | None = None,
+    allow_rebuild_reviews: bool = False,
 ) -> dict[str, Any]:
     out_dir = _guard_out_dir(out_dir, ws_root)
+    existing_reviews = _existing_review_count(out_dir)
+    if existing_reviews and not allow_rebuild_reviews:
+        raise ValueError(
+            f"Refusing to rebuild: {out_dir} holds {existing_reviews} human_reviews. "
+            "Back up the reviewed library and rerun with --allow-rebuild-reviews to rebuild from sources."
+        )
     skills_out = out_dir / "skills"
     staging_out = out_dir.parent / f".{out_dir.name}.staging"
     if staging_out.exists():
@@ -414,11 +452,10 @@ def build_unified_library(
                 "extraction_tier": "tier_a",
                 "source_store": "v23_review+host_agent" if extras else "v23_review",
                 "documents": docs,
-                "p6_gate": {"m4_state": "frozen", "manual_review_unlocked": False, "m4_frozen": True},
-                "m4_state": "frozen",
                 "migrated_from": "v23_human_verdicts.json",
                 "created_at": ha_meta.get("created_at") or _utc_now(),
             }
+            _open_review_gate(meta)
             _write_new_ledger(dst_db, pid, meta, units, reviews)
             summary["counts"]["v23_units"] += len(v23_by_paper[pid])
             summary["counts"]["v23_human_confirmed"] += len(reviews)
@@ -482,8 +519,7 @@ def build_unified_library(
                     extras += 1
                 meta["extraction_tier"] = "tier_a"
                 meta["source_store"] = "p6c_state+host_agent" if extras else "p6c_state"
-                meta["p6_gate"] = {"m4_state": "frozen", "manual_review_unlocked": False, "m4_frozen": True}
-                meta["m4_state"] = "frozen"
+                _open_review_gate(meta)
                 conn.execute("UPDATE papers SET meta_json=?, updated_at=? WHERE paper_id=?",
                              (json.dumps(meta, ensure_ascii=False), now, pid))
 
@@ -513,8 +549,7 @@ def build_unified_library(
                 n_units = conn.execute("SELECT COUNT(*) FROM units").fetchone()[0]
                 meta["extraction_tier"] = meta.get("extraction_tier") or "tier_b"
                 meta["source_store"] = "host_agent"
-                meta["p6_gate"] = {"m4_state": "frozen", "manual_review_unlocked": False, "m4_frozen": True}
-                meta["m4_state"] = "frozen"
+                _open_review_gate(meta)
                 conn.execute("UPDATE papers SET meta_json=?, updated_at=? WHERE paper_id=?",
                              (json.dumps(meta, ensure_ascii=False), _utc_now(), pid))
             summary["counts"]["host_agent_only_units"] += n_units
@@ -557,6 +592,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--host-dir", default=".cache/chemex/host-agent")
     parser.add_argument("--out-dir", default="data/unified_reactions")
     parser.add_argument("--cohort-additions", default=".cache/chemex/scale/cohort104_proposed_additions.jsonl")
+    parser.add_argument("--allow-rebuild-reviews", action="store_true",
+                        help="allow rebuilding when the unified output already holds human_reviews (back it up first)")
     args = parser.parse_args(argv)
     ws = paths.ROOT
     res = build_unified_library(
@@ -566,6 +603,7 @@ def main(argv: list[str] | None = None) -> int:
         out_dir=(ws / args.out_dir).resolve(),
         ws_root=ws,
         cohort_additions=(ws / args.cohort_additions).resolve() if args.cohort_additions else None,
+        allow_rebuild_reviews=args.allow_rebuild_reviews,
     )
     print(json.dumps({k: v for k, v in res.items() if k != "papers"}, ensure_ascii=False, indent=2))
     return 0

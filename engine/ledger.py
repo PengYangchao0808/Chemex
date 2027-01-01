@@ -218,7 +218,7 @@ def skill_init(paper: str, *, workspace: str | Path | None = None, state_root: s
     meta["families"] = []
     meta["text_prior"] = {"committed": False, "source": None, "abbreviations": {}, "iupac": [], "hrms": [], "warnings": []}
     meta["audit"] = None
-    meta["p6_gate"] = {"m4_state": "frozen_pending_blind_review", "status": "not_evaluated", "manual_review_unlocked": False, "m4_frozen": True,
+    meta["p6_gate"] = {"m4_state": "frozen_pending_review", "status": "not_evaluated", "manual_review_unlocked": False, "m4_frozen": True,
                        "evaluated_at": None, "reason": P6_M4_FROZEN_REASON}
     meta["p6_graphs_committed"] = False
     meta["reaction_graphs"] = []
@@ -405,8 +405,8 @@ def record_p6_gate(gate: Mapping[str, Any], *, workspace: str | Path | None = No
     """Record a read-only p6_acceptance result into P6 state(s).
 
     The state machine never certifies human review itself: only a gate report
-    whose four checks all passed (and which includes an adequate blind sample)
-    can set manual_review_unlocked=true.  A human_confirmed payload is always
+    whose four checks all passed can set manual_review_unlocked=true.
+    A human_confirmed payload is always
     rejected.  This is the single supported barn door between p6_acceptance and
     the P6 phase/lock state.
     """
@@ -425,7 +425,7 @@ def record_p6_gate(gate: Mapping[str, Any], *, workspace: str | Path | None = No
         sample_size = int(gate.get("sample_size") or 0)
     except (TypeError, ValueError):
         sample_size = 0
-    unlocked = bool(all_pass and requested_unlock and sample_size >= 20)
+    unlocked = bool(all_pass and requested_unlock)
     now = _utc_now()
     record: dict[str, Any] = {
         "schema": "chemex.p6-gate.v1", "status": "unlocked" if unlocked else "frozen",
@@ -462,13 +462,8 @@ def record_p6_gate(gate: Mapping[str, Any], *, workspace: str | Path | None = No
             meta = _load_meta(conn, paper)
             if meta is None or meta.get("engine_version") != P6_ENGINE:
                 raise SkillError("NOT_P6_STATE", f"{pdir} is not a P6 state directory")
-            if meta.get("p6c_mode") and unlocked:
-                proof = gate.get("blind_review") or {}
-                if (sample_size != 25 or proof.get("random") != 25 or proof.get("highrisk") != 12
-                        or not proof.get("packet_id") or proof.get("precheck_passed") is not True):
-                    raise SkillError("BLIND_REVIEW_REQUIRED", "Use p6c_finalize after the full 25+12 blind review")
-            meta["m4_state"] = "ready_for_review" if unlocked else "frozen_pending_blind_review"
-            meta["p6_gate"] = dict(record, m4_state=meta["m4_state"], blind_review=gate.get("blind_review"))
+            meta["m4_state"] = "ready_for_review" if unlocked else "frozen_pending_review"
+            meta["p6_gate"] = dict(record, m4_state=meta["m4_state"])
             meta.setdefault("p6_policy", {})["m4_frozen"] = not unlocked
             _save_meta(conn, meta)
             conn.commit()
