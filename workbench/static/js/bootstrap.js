@@ -535,7 +535,7 @@ async function runLiveRecheck() {
 }
 
 function onReviewEditConfirm() {
-  if (!REVIEW_MODE || !state.detail || state.writing) return;
+  if (!REVIEW_MODE || !reviewReady()) return;
   if (state.dirty) { openConfirmDialog(); return; }
   openStructureDialog('ketcher');
   showToast('已打开 Ketcher。修改并“采用此结构并预览”后，再点“修改后确认”提交入库。', 'info', 4500);
@@ -577,6 +577,7 @@ function bindReviewEvents() {
     updateReviewSections();
   });
   for (const id of ['p6Light', 'p6Tier']) on(id, 'change', async () => {
+    if (state.writing || state.loading) return;
     recomputeFiltered();
     renderFilters();
     if (!state.filtered.length) {
@@ -621,12 +622,14 @@ function bindReviewEvents() {
 }
 
 async function switchV23Subset(subset) {
+  if (state.writing || state.loading) return;
   state.v23Subset = subset || 'all';
   for (const b of $$('#v23SubsetRow [data-v23-subset]')) {
     b.classList.toggle('is-active', b.dataset.v23Subset === state.v23Subset);
   }
   try {
     const wb = await api(workbenchListPath(), { timeoutMs: 20000 });
+    if (state.writing || state.loading) return;
     state.paperFilter = ''; state.statusFilter = state.v23Active ? 'pending' : 'all';
     assignWorkbench(wb);
     if (state.v23Active && typeof fetchV23Groups === 'function') await fetchV23Groups();

@@ -1,5 +1,5 @@
 function navigateReaction(delta) {
-  if (state.writing) return;
+  if (state.writing || state.loading) return;
   if (!state.filtered.length) return;
   if (!state.currentId) { void selectReaction(state.filtered[0].reaction_id); return; }
   const idx = state.filtered.findIndex((r) => r.reaction_id === state.currentId);
@@ -240,7 +240,7 @@ function summaryRow(label, value, warn = false) {
 }
 
 function openConfirmDialog() {
-  if (!state.detail || state.writing) return;
+  if (!reviewReady()) return;
   state.evalResult = evaluateForm();
   renderFieldMarks();
   if (Object.keys(state.evalResult.errors).length) { showToast('字段格式有误，请先修正：' + Object.values(state.evalResult.errors)[0], 'error', 5000); focusFirstFieldError(); return; }
@@ -289,7 +289,7 @@ function openConfirmDialog() {
 }
 
 function openRejectDialog() {
-  if (!state.detail || state.writing) return;
+  if (!reviewReady()) return;
   const current = String(state.form.notes ?? '');
   const machine = String((state.detail.machine_payload && state.detail.machine_payload.notes) || '');
   byId('rejectReason').value = current !== machine ? current : '';
@@ -299,7 +299,7 @@ function openRejectDialog() {
 }
 
 async function onRejectGo() {
-  if (!state.detail || state.writing) return;
+  if (!reviewReady()) return;
   const reason = byId('rejectReason').value.trim();
   const error = byId('rejectError');
   if (!reason) { error.textContent = '排除原因必填，请填写后再提交。'; error.hidden = false; byId('rejectReason').focus(); return; }
@@ -313,11 +313,23 @@ async function onRejectGo() {
 }
 
 // ------------------------------------------------------- write path
-async function refreshAfterWrite(previousIndex) {
-  if (typeof invalidateDetailCache === 'function') invalidateDetailCache(state.currentId);
-  let wb = null;
-  try { wb = await api(workbenchListPath(), { timeoutMs: 20000 }); } catch (err) { console.warn('[chemex] list refresh failed', err); }
-  if (wb) { assignWorkbench(wb); recomputeFiltered(); if (state.v23Active && typeof fetchV23Groups === 'function') await fetchV23Groups(); renderFilters(); }
+async function refreshReviewQueue() {
+  const wb = await api(workbenchListPath(), { timeoutMs: 20000 });
+  assignWorkbench(wb);
+  recomputeFiltered();
+  if (state.v23Active) await fetchV23Groups();
+  renderFilters();
+}
+
+function reviewRefreshFailed(message, err) {
+  invalidateDetailCache();
+  state.loadError = err.message || String(err);
+  showEmptyState({ title: message, detail: state.loadError + '。请刷新页面后核对状态。' });
+  showToast(message + '，请刷新后核对，勿重复提交。', 'error', 6500);
+}
+
+async function refreshAfterWrite(previousIndex, advance = false) {
+  await refreshReviewQueue();
   if (!state.filtered.some((r) => r.reaction_id === state.currentId)) {
     if (!state.filtered.length) {
       if (state.v23Active && state.statusFilter === 'pending') {
@@ -330,8 +342,14 @@ async function refreshAfterWrite(previousIndex) {
     if (state.filtered.length) {
       const idx = Math.min(Math.max(previousIndex, 0), state.filtered.length - 1);
       const next = state.filtered[idx] || state.filtered[0];
-      if (next && next.reaction_id !== state.currentId) { await selectReaction(next.reaction_id, { force: true, push: true }); return; }
+      if (next && next.reaction_id !== state.currentId) return loadReaction(next.reaction_id, { force: true });
     }
+  }
+  if (advance) {
+    const idx = state.filtered.findIndex(r => r.reaction_id === state.currentId);
+    const next = idx >= 0 && state.filtered[idx + 1];
+    if (next) return loadReaction(next.reaction_id, { force: true });
+    showToast('已确认 · 这是当前筛选的最后一条', 'info', 2400);
   }
   await refreshCurrentDetail();
   syncUrl({ replace: true });
@@ -339,7 +357,7 @@ async function refreshAfterWrite(previousIndex) {
 
 async function submitReview(decision) {
   if (REVIEW_MODE && state.review?.m4_frozen) { showToast('M4 冻结，请先完成盲检','warn',3200); return false; }
-  if (!state.detail || state.writing) return false;
+  if (!reviewReady()) return false;
   state.evalResult = evaluateForm();
   renderFieldMarks();
   if (Object.keys(state.evalResult.errors).length) {
@@ -350,17 +368,20 @@ async function submitReview(decision) {
   if (decision === 'draft_edit' && !Object.keys(changes).length) { showToast('没有待保存的修改', 'info', 2200); return false; }
   if (decision === 'reject' && !String(changes.notes || '').trim()) { showToast('排除原因必填', 'error', 3000); return false; }
   const previousIndex = state.filtered.findIndex((r) => r.reaction_id === state.currentId);
-  const confirmedId = state.currentId;
+  const { reaction_id, revision } = state.detail;
   const wasConfirm = decision === 'confirm';
-  state.writing = true; updateActionButtons();
+  let saved = false;
   const requestId = (globalThis.crypto && typeof globalThis.crypto.randomUUID === 'function')
     ? globalThis.crypto.randomUUID() : 'req-' + Date.now() + '-' + Math.random().toString(16).slice(2);
+  setReviewWriting(true);
   try {
     const result = await api(REVIEW_MODE ? '/api/p6c/verdict' : '/api/apply-review-patch', {
       method: 'POST', timeoutMs: 30000,
-      body: { reaction_id: state.currentId, expected_revision: state.revision, decision, changes, reviewer: 'local-human', request_id: requestId },
+      body: { reaction_id, expected_revision: revision, decision, changes, reviewer: 'local-human', request_id: requestId },
     });
-    state.writing = false; updateActionButtons();
+    saved = true;
+    if (result.auto_synced_count > 0) invalidateDetailCache();
+    else invalidateDetailCache(reaction_id);
     state.touched = new Set(); state.dirty = false; if (state.structure) state.structure.dirty = false;
     const labels = { confirm: '已确认通过', draft_edit: '草稿已保存', needs_fix: '已标记需修', reject: '已排除', reextract: '已请求重跑提取' };
     const isV23Confirm = wasConfirm && (state.v23Active || !!(state.detail && state.detail.v23_meta));
@@ -368,34 +389,31 @@ async function submitReview(decision) {
     if (!isV23Confirm) {
       showToast((labels[decision] || '已提交') + ' · ' + state.currentId + ' · rev ' + (result.revision ?? '?'), 'ok', 3300);
     }
-    if (result && result.auto_synced_count > 0 && typeof invalidateDetailCache === 'function') {
-      invalidateDetailCache();
-    }
-    await refreshAfterWrite(previousIndex);
-    if (wasConfirm && state.currentId === confirmedId) {
-      const idx = state.filtered.findIndex((r) => r.reaction_id === confirmedId);
-      const next = idx >= 0 ? state.filtered[idx + 1] : null;
-      if (next) await selectReaction(next.reaction_id, { push: true });
-      else showToast('已确认 · 这是当前筛选的最后一条', 'info', 2400);
-    }
+    await refreshAfterWrite(previousIndex, wasConfirm);
     if (wasConfirm) { try { byId('currentId').focus({ preventScroll: true }); } catch { /* ignore */ } }
     return true;
   } catch (err) {
-    state.writing = false; updateActionButtons();
-    if (err && err.status === 409) {
-      showToast('提交被拒绝：' + (err.message || 'revision conflict') + '。已重新载入最新版本，未覆盖服务器数据。', 'error', 6500);
-      state.touched = new Set(); state.dirty = false; if (state.structure) state.structure.dirty = false;
+    if (saved) {
+      reviewRefreshFailed('已保存，但刷新失败', err);
+    } else if (err.status === 409 && (!state.v23Active || /revision conflict/i.test(err.message))) {
+      invalidateDetailCache();
       try {
-        const wb = await api(workbenchListPath());
-        assignWorkbench(wb); recomputeFiltered(); renderFilters();
-        if (state.currentId && state.list.some((r) => r.reaction_id === state.currentId)) await refreshCurrentDetail();
-        else if (state.filtered.length) await selectReaction(state.filtered[0].reaction_id, { force: true, push: true });
-        else showEmptyState({ title: '没有符合条件的反应', detail: '提交冲突后筛选结果为空，请调整筛选。' });
-      } catch (reloadErr) { showToast('重新载入失败：' + (reloadErr.message || reloadErr), 'error', 6000); }
+        await refreshReviewQueue();
+        if (state.list.some(r => r.reaction_id === reaction_id)) {
+          await refreshCurrentDetail();
+          showToast('版本冲突，未提交。已载入最新版本，请重新核对。', 'error', 6500);
+        } else {
+          showEmptyState({ title: '版本冲突，未提交', detail: '原反应已不在当前队列中，请重新选择。' });
+        }
+      } catch (reloadErr) {
+        reviewRefreshFailed('版本冲突，未提交且重新载入失败', reloadErr);
+      }
     } else {
-      showToast('提交失败：' + (err && err.message ? err.message : err) + '（本地编辑未丢失）', 'error', 6000);
+      showToast('提交失败：' + (err.message || err) + '（本地编辑未丢失）', 'error', 6000);
     }
     return false;
+  } finally {
+    setReviewWriting(false);
   }
 }
 
@@ -407,7 +425,7 @@ function skipCurrentReaction() {
 }
 
 function openRawJsonDialog() {
-  if (!state.detail || state.writing) return;
+  if (!reviewReady()) return;
   const d = state.detail;
   const info = {
     reaction_id: d.reaction_id, paper_id: d.paper_id, revision: d.revision, review_status: d.review_status,
@@ -420,7 +438,7 @@ function openRawJsonDialog() {
 }
 
 function openReextractDialog() {
-  if (!state.detail || state.writing) return;
+  if (!reviewReady()) return;
   state.evalResult = evaluateForm();
   const intro = qs('#reextractDialog .cx-confirm-warning p');
   if (intro) intro.textContent = state.dirty
@@ -431,7 +449,7 @@ function openReextractDialog() {
 }
 
 async function requestReextract() {
-  if (!state.detail || state.writing) return;
+  if (!reviewReady()) return;
   byId('reextractGo').disabled = true;
   closeDialog('reextractDialog');
   const ok = await submitReview('reextract');
@@ -439,13 +457,13 @@ async function requestReextract() {
 }
 
 function openResetDialog() {
-  if (!state.detail || state.writing) return;
+  if (!reviewReady()) return;
   if (!state.dirty) { showToast('当前没有未保存的修改', 'info', 2000); return; }
   openDialog('resetDialog');
 }
 
 function resetLocalEdits() {
-  if (!state.detail || state.writing) return;
+  if (!reviewReady()) return;
   state.form = formFromPayload(state.detail.payload || {});
   state.baselineForm = { ...state.form };
   state.touched = new Set();
@@ -595,7 +613,7 @@ function switchStructureTab(tab) {
 }
 
 function openStructureDialog(tab = 'paste', { prefill = null } = {}) {
-  if (!state.detail || !state.structure || state.writing) return;
+  if (!reviewReady() || !state.structure) return;
   const current = state.structure.reactionSmiles || '';
   byId('smilesInput').value = prefill !== null ? prefill : current;
   byId('smilesSide').value = 'product';
@@ -716,7 +734,7 @@ function isEditableTarget(target) {
 }
 
 function triggerConfirmAction() {
-  if (!state.detail || state.writing) return;
+  if (!reviewReady()) return;
   if (state.v23Active || (state.detail && state.detail.v23_meta)) {
     void submitReview('confirm');
     return;
@@ -728,7 +746,11 @@ function handleGlobalKeydown(event) {
   if (event.defaultPrevented) return;
   const mod = event.ctrlKey || event.metaKey;
   const key = event.key;
-  const low = key.length === 1 ? key.toLowerCase() : key.toLowerCase();
+  const low = key.toLowerCase();
+  if (event.repeat && ['a', 'f', 'enter'].includes(low) && (mod || !isEditableTarget(event.target))) {
+    event.preventDefault();
+    return;
+  }
   const dialogOpen = !!document.querySelector('dialog[open]');
   const popoverOpen = !byId('tracePopover').hidden || !byId('rolePopover').hidden;
   if (popoverOpen) {
@@ -755,7 +777,7 @@ function handleGlobalKeydown(event) {
   if (low === 'i') { event.preventDefault(); if (byId('siTab').disabled) showToast('该论文没有登记的 SI PDF', 'warn', 2200); else void (pane && pane.switchDocumentType('si')); return; }
   if (low === 'b') { event.preventDefault(); openQueueDialog(); return; }
   if (low === 'a') { event.preventDefault(); triggerConfirmAction(); return; }
-  if (low === 'f') { event.preventDefault(); if (!state.detail || state.writing) return; void submitReview('needs_fix'); return; }
+  if (low === 'f') { event.preventDefault(); if (!reviewReady()) return; void submitReview('needs_fix'); return; }
   if (low === 'r') { event.preventDefault(); openRejectDialog(); return; }
   if (low === 's') { event.preventDefault(); skipCurrentReaction(); return; }
   if (low === 'e') { event.preventDefault(); openStructureDialog('paste'); return; }
@@ -815,7 +837,7 @@ function bindEvents() {
   byId('notesInput').addEventListener('input', onFieldInput);
   byId('notesMenuBtn').addEventListener('click', () => { closeDialog('moreDialog'); openNotesDialog(); });
   byId('notesSaveBtn').addEventListener('click', () => {
-    if (state.writing) return;
+    if (state.writing || state.loading) return;
     closeDialog('notesDialog');
     void submitReview('draft_edit');
   });

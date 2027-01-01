@@ -1,0 +1,14 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>ChemEx</title>
+<script>
+  // Preserve links shared before the pilot returned to the existing workbench.
+  const target = new URL('/?review=0&v23=1', location.origin);
+  const rxn = new URLSearchParams(location.search).get('rxn');
+  if (rxn && rxn.includes(':')) {
+    const paper = rxn.split(':', 1)[0];
+    target.search = new URLSearchParams({review: '0', v23: '1', pf: paper, paper, st: 'all', rxn});
+  }
+  location.replace(target.href);
+</script>
+<noscript><a href="/?review=0&amp;v23=1">打开 ChemEx 双栏工作台</a></noscript>

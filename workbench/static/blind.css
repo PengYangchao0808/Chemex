@@ -345,11 +345,25 @@ footer.pagefoot .keys { color: #475569; }
   .ans[data-code="1"] { grid-column: span 2; }
 }
 @media (max-width: 640px) {
+  body { font-size: 16px; }
   .topbar { padding: 10px 14px; gap: 10px; }
-  main { padding: 12px 12px 30px; }
-  footer.pagefoot { padding: 0 12px 22px; }
-  .answer-buttons { grid-template-columns: 1fr; }
+  .brand h1 { font-size: 17.5px; }
+  .brand .sub { font-size: 12px; }
+  .btn { min-height: 42px; padding: 8px 14px; font-size: 14.5px; }
+  main { padding: 12px 12px max(30px, env(safe-area-inset-bottom)); }
+  footer.pagefoot { padding: 0 12px max(24px, env(safe-area-inset-bottom)); font-size: 13px; }
+  .answer-buttons { grid-template-columns: 1fr; gap: 10px; }
+  .ans { min-height: 58px; padding: 12px 14px; }
+  .ans-main { font-size: 15px; }
+  .ans-sub { font-size: 13px; }
   .ans[data-code="1"] { grid-column: auto; }
-  .kv { grid-template-columns: 80px minmax(0, 1fr); }
-  .check-list li { grid-template-columns: 22px 92px minmax(0, 1fr); }
+  .nav-chip { min-width: 40px; height: 38px; font-size: 13.5px; }
+  .kv { grid-template-columns: 84px minmax(0, 1fr); font-size: 14.5px; }
+  .check-list li { grid-template-columns: 22px minmax(0, 1fr); font-size: 14px; }
+  .check-list .cdetail { grid-column: 2; }
+}
+@media (max-width: 460px) {
+  .brand .sub { display: none; }
+  .kv { grid-template-columns: 1fr; gap: 2px 0; }
+  .kv dt { font-size: 12.5px; margin-top: 6px; }
 }

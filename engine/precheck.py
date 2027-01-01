@@ -45,14 +45,274 @@ def _looks_like_gate_summary(mapping: Mapping[str, Any]) -> bool:
     return bool(papers and all(isinstance(p, Mapping) and "legacy" in p and "units" not in p for p in papers))
 
 
+TIER_B_THRESHOLDS: dict[str, Any] = {
+    "legacy_cache_reused": 0,
+    "valence_invalid_units": 0,
+    "conditions_anchored_rate": 1.0,
+    "flagged_reviewed_rate": 1.0,
+    "stratified_sample_rate": 0.20,
+}
+TIER_B_CHECK_KEYS = (
+    "legacy_cache_reused",
+    "valence_conservation",
+    "conditions_anchored",
+    "full_graph_expansion",
+    "si_hrms_binding_rate",
+    "review_sampling_coverage",
+)
+
+
+def _normalize_tier(tier: str | None) -> str:
+    raw = str(tier or "tier_a").strip().casefold().replace("-", "_")
+    if raw in ("tier_a", "a"):
+        return "tier_a"
+    if raw in ("tier_b", "b"):
+        return "tier_b"
+    raise ValueError(f"unsupported precheck tier: {tier!r} (expected 'tier_a' or 'tier_b')")
+
+
+def _unit_has_valence_error(unit: Mapping[str, Any]) -> bool:
+    sv = unit.get("step_verify")
+    if isinstance(sv, Mapping):
+        layers = sv.get("layers")
+        if isinstance(layers, Mapping):
+            val = layers.get("valence")
+            if isinstance(val, Mapping) and val.get("passed") is False:
+                return True
+        if "VALENCE_INVALID" in (sv.get("failures") or ()):
+            return True
+    codes = unit.get("gap_codes") or ()
+    return any(str(c).upper() in ("VALENCE_INVALID", "INVALID_SMILES") for c in codes)
+
+
+def _unit_has_anchored_conditions(unit: Mapping[str, Any]) -> bool:
+    cond = unit.get("conditions")
+    has_cond = False
+    if isinstance(cond, Mapping):
+        has_cond = any(str(v or "").strip() for v in cond.values())
+    elif isinstance(cond, str):
+        has_cond = bool(cond.strip())
+    if not has_cond:
+        has_cond = bool(str(unit.get("conditions_raw") or "").strip())
+    ev = unit.get("evidence")
+    has_anchor = isinstance(ev, Sequence) and not isinstance(ev, (str, bytes)) and any(
+        isinstance(e, Mapping)
+        and bool(e.get("doc_id"))
+        and e.get("page") is not None
+        and bool(e.get("quote") or e.get("bbox"))
+        for e in ev
+    )
+    return has_cond and has_anchor
+
+
+def _tier_b_precheck(
+    cohort: Mapping[str, Any] | None,
+    papers: Sequence[Mapping[str, Any]],
+    totals: Mapping[str, Any],
+    declared: Mapping[str, Any],
+    explicit_keys: set[str],
+    warnings: list[str],
+) -> dict[str, Any]:
+    units: list[Mapping[str, Any]] = []
+    if cohort is not None:
+        for p in papers:
+            for u in (p.get("units") or ()):
+                if isinstance(u, Mapping):
+                    units.append(u)
+    # Note: cohort_summary returns classified unit records, not always raw units.
+    # Explicit counts in `metrics`/`counts` always take precedence when supplied.
+    def _d_int(*keys: str) -> int | None:
+        for k in keys:
+            if k in declared and declared[k] is not None:
+                v = _as_int(declared[k])
+                if v is not None:
+                    return v
+        return None
+
+    def _d_float(*keys: str) -> float | None:
+        for k in keys:
+            if k in declared and declared[k] is not None:
+                try:
+                    return float(declared[k])
+                except (TypeError, ValueError):
+                    return None
+        return None
+
+    units_total = _d_int("units_total")
+    if units_total is None:
+        units_total = int(totals.get("units_total") or len(units))
+
+    legacy_decl = _d_int("legacy_cache_reused", "legacy_cache_units")
+    legacy_inf = int(totals.get("legacy_cache_reused") or 0) if cohort else None
+    if legacy_decl is not None and legacy_inf is not None:
+        legacy_eff = max(legacy_decl, legacy_inf)
+    else:
+        legacy_eff = legacy_decl if legacy_decl is not None else legacy_inf
+
+    val_invalid = _d_int("valence_invalid_units")
+    if val_invalid is None and cohort is not None:
+        if "valence_invalid_units" in totals:
+            val_invalid = int(totals.get("valence_invalid_units") or 0)
+        else:
+            val_invalid = sum(
+                1
+                for u in units
+                if _unit_has_valence_error(u)
+                or "VALENCE_INVALID" in (u.get("step_verify_failures") or ())
+                or any("step_verify_layer:valence" in str(r) for r in (u.get("reasons") or ()))
+            )
+
+    formed_units = [u for u in units if u.get("positive") is True or u.get("reaction_outcome") == "formed"]
+    cond_eligible = _d_int("conditions_eligible_units", "forward_eligible_reactions")
+    cond_anchored = _d_int("conditions_anchored_units")
+    if cond_eligible is None and cohort is not None and "conditions_eligible_units" in totals:
+        cond_eligible = int(totals.get("conditions_eligible_units") or 0)
+    if cond_anchored is None and cohort is not None and "conditions_anchored_units" in totals:
+        cond_anchored = int(totals.get("conditions_anchored_units") or 0)
+    if cond_eligible is None and cohort is not None and formed_units and any("conditions" in u or "evidence" in u for u in formed_units):
+        cond_eligible = len(formed_units)
+        cond_anchored = sum(1 for u in formed_units if _unit_has_anchored_conditions(u))
+    cond_rate = (cond_anchored / cond_eligible) if (cond_eligible and cond_anchored is not None and cond_eligible > 0) else None
+
+    flagged_total = _d_int("flagged_units")
+    if flagged_total is None and cohort is not None and "flagged_units" in totals:
+        flagged_total = int(totals.get("flagged_units") or 0)
+    flagged_reviewed = _d_int("flagged_reviewed_units")
+    sample_eligible = _d_int("sample_eligible_units", "non_flagged_units")
+    sample_reviewed = _d_int("stratified_sampled_units", "sampled_reviewed_units")
+    sample_rate = _d_float("stratified_sample_rate")
+    if sample_rate is None and sample_eligible and sample_reviewed is not None and sample_eligible > 0:
+        sample_rate = sample_reviewed / sample_eligible
+    flagged_rate = (
+        1.0 if flagged_total == 0
+        else (flagged_reviewed / flagged_total) if (flagged_total and flagged_reviewed is not None and flagged_total > 0)
+        else None
+    )
+
+    checks: dict[str, dict[str, Any]] = {}
+    failures: list[str] = []
+    failure_details: dict[str, str] = {}
+
+    def _fail(code: str, detail: str) -> None:
+        if code not in failure_details:
+            failures.append(code)
+            failure_details[code] = detail
+
+    c1 = legacy_eff is not None and legacy_eff == 0
+    if not c1:
+        _fail("legacy_cache_reused" if legacy_eff is not None else "legacy_cache_metrics_missing",
+              f"legacy_cache_reused={legacy_eff}; must be 0")
+    checks["legacy_cache_reused"] = {
+        "passed": bool(c1), "value": legacy_eff, "threshold": 0, "operator": "==",
+        "detail": f"legacy_cache_reused={legacy_eff}",
+    }
+
+    c2 = val_invalid is not None and val_invalid == 0
+    if not c2:
+        _fail("valence_invalid_units" if val_invalid is not None else "valence_metrics_missing",
+              f"valence_invalid_units={val_invalid}; must be 0")
+    checks["valence_conservation"] = {
+        "passed": bool(c2), "value": val_invalid, "threshold": 0, "operator": "==",
+        "detail": f"valence_invalid_units={val_invalid} (must be 0)",
+    }
+
+    c3 = cond_rate is not None and cond_rate + _EPS >= TIER_B_THRESHOLDS["conditions_anchored_rate"]
+    if not c3:
+        code = (
+            "conditions_anchored_zero_denominator" if cond_eligible == 0
+            else "conditions_anchored_metrics_missing" if cond_rate is None
+            else "conditions_anchored_below_threshold"
+        )
+        _fail(code, f"conditions_anchored={cond_anchored}/{cond_eligible} (must be 100%)")
+    checks["conditions_anchored"] = {
+        "passed": bool(c3), "value": cond_rate, "threshold": TIER_B_THRESHOLDS["conditions_anchored_rate"],
+        "operator": ">=",
+        "detail": f"conditions_anchored={cond_anchored}/{cond_eligible} (raw conditions + doc/page/quote or bbox)",
+    }
+
+    checks["full_graph_expansion"] = {
+        "passed": True, "waived": True, "status": "waived",
+        "value": totals.get("via_shortcut_units") if cohort else declared.get("via_shortcut_units"),
+        "threshold": None, "operator": "waived",
+        "detail": "tier_b waives via/skipped full-scheme expansion gate",
+    }
+    checks["si_hrms_binding_rate"] = {
+        "passed": True, "waived": True, "status": "waived",
+        "value": (
+            totals["si_hrms_bound_units"] / totals["si_hrms_eligible_units"]
+            if cohort and totals.get("si_hrms_eligible_units") else None
+        ),
+        "threshold": None, "operator": "waived",
+        "detail": "tier_b waives 90% SI HRMS gate; HRMS matches/mismatches still surface for review",
+    }
+
+    c6 = (
+        flagged_rate is not None and flagged_rate + _EPS >= TIER_B_THRESHOLDS["flagged_reviewed_rate"]
+        and sample_rate is not None and sample_rate + _EPS >= TIER_B_THRESHOLDS["stratified_sample_rate"]
+    )
+    if flagged_rate is None:
+        _fail("tier_b_flagged_review_metrics_missing", "flagged_units / flagged_reviewed_units missing; fails closed")
+    elif flagged_rate + _EPS < 1.0:
+        _fail("tier_b_flagged_not_fully_reviewed", f"flagged reviewed {flagged_reviewed}/{flagged_total} < 1.0")
+    if sample_rate is None:
+        _fail("tier_b_stratified_sample_metrics_missing", "stratified_sample_rate missing; requires >= 0.20")
+    elif sample_rate + _EPS < 0.20:
+        _fail("tier_b_stratified_sample_below_threshold", f"stratified_sample_rate={sample_rate:.4f} < 0.20")
+    checks["review_sampling_coverage"] = {
+        "passed": bool(c6), "value": sample_rate, "threshold": TIER_B_THRESHOLDS["stratified_sample_rate"],
+        "operator": ">=",
+        "detail": f"flagged_reviewed_rate={flagged_rate} (must be 1.0), stratified_sample_rate={sample_rate} (>= 0.20)",
+        "counts": {
+            "flagged_units": flagged_total, "flagged_reviewed_units": flagged_reviewed,
+            "sample_eligible_units": sample_eligible, "stratified_sampled_units": sample_reviewed,
+        },
+    }
+
+    passed = all(bool(checks[k]["passed"]) for k in TIER_B_CHECK_KEYS)
+    return {
+        "schema": PRECHECK_SCHEMA,
+        "tier": "tier_b",
+        "generated_at": _utc_now(),
+        "passed": bool(passed),
+        "checks": checks,
+        "failures": failures,
+        "failure_details": failure_details,
+        "counts": {
+            "papers_total": int(totals.get("papers_total") or len(papers)),
+            "units_total": units_total,
+            "legacy_cache_reused": legacy_eff,
+            "valence_invalid_units": val_invalid,
+            "conditions_eligible_units": cond_eligible,
+            "conditions_anchored_units": cond_anchored,
+            "flagged_units": flagged_total,
+            "flagged_reviewed_units": flagged_reviewed,
+            "stratified_sample_rate": sample_rate,
+            "explicit_metric_keys": sorted(explicit_keys),
+        },
+        "notes": [
+            "Tier-B precheck waives full-graph expansion (via/skipped) and 90% SI HRMS gating only.",
+            "Valence conservation, raw condition anchoring, negative-outcome retention, 100% flagged review, and >=20% stratified sampling remain mandatory.",
+            "manual_review_unlocked=false, frozen=true, human_confirmed=false; human confirmation in :8765 is still required.",
+        ],
+        "warnings": _dedupe(warnings),
+        "thresholds": dict(TIER_B_THRESHOLDS),
+    }
+
+
 def precheck(
     state: Any = None,
     metrics: Any = None,
     *,
     state_summary: Any = None,
     counts: Any = None,
+    tier: str = "tier_a",
 ) -> dict[str, Any]:
-    """Evaluate the 5 P6-C precheck hard gates (read-only, pure).
+    """Evaluate P6-C precheck gates (read-only, pure).
+
+    Defaults to ``tier="tier_a"`` (the strict 5-gate P6-C gold-standard contract).
+    ``tier="tier_b"`` waives full-scheme expansion and the 90% SI HRMS gate while
+    enforcing legacy_cache_reused==0, valence conservation, raw condition anchoring,
+    100% flagged review, and >=20% stratified sampling.
 
     state may be a state root / list of roots / state.json|state.sqlite3 path,
     a cohort_summary() mapping, a p6_gate state summary mapping, a metrics
@@ -61,6 +321,7 @@ def precheck(
     si_hrms_bound_units, triage_lights).  For a passing check 2/4 with metrics
     only, supply via_shortcut_units and skipped_steps_remaining explicitly.
     """
+    tier_norm = _normalize_tier(tier)
     src = state_summary if state_summary is not None else state
     cohort: Mapping[str, Any] | None = None
     gate_summary: Mapping[str, Any] | None = None
@@ -143,6 +404,9 @@ def precheck(
 
     if not cohort and not gate_summary and not declared:
         warnings.append("precheck_metrics_missing")
+
+    if tier_norm == "tier_b":
+        return _tier_b_precheck(cohort, papers, totals, declared, explicit_keys, warnings)
 
     # ---- resolve aggregates -------------------------------------------------
     inferred = {

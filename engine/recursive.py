@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import re
 import sqlite3
 from contextlib import closing, ExitStack
@@ -101,7 +102,8 @@ def _pdf():
 
 
 def _documents(ws, paper):
-    source = ws / "data/literature/export/document_manifest.jsonl"
+    override = os.getenv("CHEMEX_DOCUMENT_MANIFEST")
+    source = Path(override).expanduser().resolve() if override else ws / "data/literature/export/document_manifest.jsonl"
     entries = [json.loads(s) for s in source.read_text("utf-8-sig").splitlines() if s.strip()]
     rows = [x for x in entries if x["paper_id"] == paper]
     require(len(rows) == 1, "MANIFEST_NOT_UNIQUE")
@@ -121,7 +123,7 @@ def _documents(ws, paper):
     docs = []
     seen = set()
     for item in rec["documents"]:
-        path = (ws / item["path"]).resolve()
+        path = paths.local_input(item["path"], ws).resolve()
         kind = item["role"]
         require(
             kind in ("main", "si")
@@ -209,6 +211,31 @@ def _participants(raw):
             item = dict(item, smiles=checked["canonical_smiles"])
         out.append(item)
     return out
+
+
+_OBSERVED_BEFORE_ION = re.compile(
+    r"\bHRMS\s*\(\s*(?:(?:TOF\s+)?ESI|LSIMS)\s*\+\s*,\s*m\s*/\s*z\s*\)\s*"
+    r"(\d{2,4}\.\d{3,6})\s*(\[\s*M(?:\s*\+\s*(?:H2O|H|Na))+\s*\]\s*\+)"
+    r"\s*,\s*calcd\s+for\s+(?:[A-Z][a-z]?\d*)+\s+\d{2,4}\.\d{3,6}\b"
+)
+
+
+_FOUND_MASS = re.compile(
+    r"\b(?i:found)\s*[:,=]?\s*"
+    r"(?:(MH\+|\[\s*M\s*\+\s*(?:H|Na)\s*\]\s*\+)\s*(?:m\s*/\s*z\s*)?[:,=]?\s*)?"
+    r"(\d+\.\d+)"
+)
+
+
+def _observed_values(quote, adduct):
+    for printed, mass in _FOUND_MASS.findall(quote):
+        ion = "[M+H]+" if printed == "MH+" else "".join(printed.split())
+        if not ion or ion == adduct:
+            yield mass
+    # In this layout the first mass is observed. Bind only the printed ion.
+    for mass, printed in _OBSERVED_BEFORE_ION.findall(quote):
+        if "".join(printed.split()) == adduct:
+            yield mass
 
 
 def _unit(row, docs, opened, stack):
@@ -308,10 +335,11 @@ def _unit(row, docs, opened, stack):
         require(type(index) is int and 0 <= index < len(ev), "HRMS_REFERENCE")
         quote = ev[index].get("quote") or ""
         mz = target.get("observed_mz")
+        observed = _observed_values(quote, target.get("adduct"))
         require(
             type(mz) in (int, float)
             and mz > 0
-            and any(float(v) == mz for v in re.findall(r"(?i)\bfound\s*[:,=]?\s*(\d+\.\d+)", quote)),
+            and any(float(v) == mz for v in observed),
             "UNBOUND_MASS",
         )
         if target.get("observed_formula"):

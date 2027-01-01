@@ -59,6 +59,16 @@ def test_retry_isolated(tmp_path, monkeypatch, command):
     assert bad["failed"] == 1
 
 
+def test_retry_warns_above_30s_and_escalates_canceled(tmp_path, monkeypatch):
+    monkeypatch.setattr(solver, "solve", lambda job: solver.Result("canceled"))
+    payload = dict(items=[dict(prev="C[C@H](O)CC", next="C[C@H](O)CCC")], workers=1)
+    a = host_verify.run("verify-batch", payload, tmp_path)
+    key, = a["pending_keys"]
+    deep = host_verify.run("mcs-retry", dict(pending_key=key, workers=1, timeout=45), tmp_path)
+    assert "deep_mcs_timeout_exceeds_recommended_30s" in deep["warnings"]
+    assert deep["results"][0]["recommended_action"] == "manual_review_queue"
+
+
 def test_missing_ambiguous_and_valid_slots(tmp_path):
     a = run(tmp_path, dict(reactants=["C=O"], products=["CO", "CO"], hrms={"observed_mz":33}),
             dict(reactants=["C=O"], products=["CO"], hrms={"observed_mz":33.03349, "adduct":"[M+H]+"}))

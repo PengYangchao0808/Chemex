@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="zh-CN" data-theme="light" data-ui-version="1.1.0">
+<html lang="zh-CN" data-theme="light" data-ui-version="1.1.1">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <script>
   // Embed mode must be marked before first paint so the panel never flashes the global bar or PDF pane.
@@ -452,6 +452,7 @@
       </select>
     </div>
     <div class="cx-queue-subhead"><span id="queueMeta" aria-live="polite"></span><span class="cx-queue-legend">点击任意行打开审核</span></div>
+    <div class="cx-queue-colhead" aria-hidden="true"><span>反应 / 论文</span><span>产物与标记</span><span class="is-right">产率</span><span class="is-right">状态</span></div>
     <div id="queueList" class="cx-queue-list"></div>
   </div>
 </dialog>
@@ -520,5 +521,6 @@
 
 <div id="toastRegion" class="cx-toast-region" aria-live="polite" aria-atomic="false"></div>
 <script type="module" src="/static/js/app.js"></script>
+<script defer src="/static/js/collab.js"></script>
 </body>
 </html>

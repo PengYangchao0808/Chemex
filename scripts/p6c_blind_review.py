@@ -146,24 +146,28 @@ def _origin_allowed(origin: str | None) -> bool:
         return False
     return parsed.scheme in {"http", "https"} and _hostname_is_loopback(parsed.hostname)
 
-def make_server(out_dir: str | Path, host: str = DEFAULT_HOST, port: int = DEFAULT_PORT, *, quiet: bool = True, v23_store: str | Path | None = None, snapshot=None, catalog=None, windows=None, host_root=None):
-    """Create a loopback-only blind-review HTTP server (not yet serving)."""
-    host_norm = validate_loopback_host(host)
+def make_server(out_dir: str | Path, host: str = DEFAULT_HOST, port: int = DEFAULT_PORT, *, quiet: bool = True, v23_store: str | Path | None = None, snapshot=None, catalog=None, windows=None, host_root=None, collab_token: str | None = None, secure_cookies: bool = False):
+    """Create a loopback-only (or token-guarded LAN) blind-review HTTP server."""
+    from chemex.workbench import collab
+    tok = collab_token if collab_token is not None else __import__("os").environ.get("CHEMEX_COLLAB_TOKEN")
+    host_norm = collab.validate_bind_host(host, tok) if tok else validate_loopback_host(host)
     port_i = int(port)
     if port_i < 0 or port_i > 65535:
         raise ValueError("--port must be between 0 and 65535")
     from chemex.workbench.editor import make_server as workbench
+    kwargs = {"host": host_norm, "collab_token": tok, "secure_cookies": secure_cookies}
     if snapshot:
         return workbench(ROOT / "data" / "reactions", port=port_i, blind_dir=out_dir,
                          v23_dir=v23_store, snapshot=snapshot, catalog=catalog,
-                         windows=windows, host_root=host_root)[0]
+                         windows=windows, host_root=host_root, **kwargs)[0]
     if v23_store is not None:
         v23_path = Path(v23_store).expanduser().resolve()
-        return workbench(ROOT / "data" / "reactions", port=port_i, v23_dir=v23_path)[0]
+        out = Path(out_dir).expanduser().resolve() if out_dir else None
+        return workbench(ROOT / "data" / "reactions", port=port_i, blind_dir=out, v23_dir=v23_path, **kwargs)[0]
     out = Path(out_dir).expanduser().resolve()
     if not (out / "blind_packet.json").is_file() or not (out / "index.html").is_file():
         raise FileNotFoundError(f"blind review not built in {out}; run --build first")
-    return workbench(ROOT / "data" / "reactions", port=port_i, blind_dir=out)[0]
+    return workbench(ROOT / "data" / "reactions", port=port_i, blind_dir=out, **kwargs)[0]
 
 
 def run_server(out_dir: str | Path, host: str = DEFAULT_HOST, port: int = DEFAULT_PORT, *, quiet: bool = False, v23_store: str | Path | None = None, **mount) -> int:
@@ -244,7 +248,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--catalog", help="registered local PDF catalog for snapshot evidence")
     parser.add_argument("--windows", help="navigation windows bound to this snapshot ID")
     parser.add_argument("--host-root", help="isolated host paper ledgers under .cache/chemex")
-    parser.add_argument("--host", default=DEFAULT_HOST, help="loopback bind host only: 127.0.0.1 (default), localhost or ::1")
+    parser.add_argument("--host", default=DEFAULT_HOST, help="bind host: loopback by default; non-loopback requires --collab-token")
+    parser.add_argument("--collab-token", default=None, help="enable collaborator login/claims/locks (or set CHEMEX_COLLAB_TOKEN, >=12 chars)")
+    parser.add_argument("--secure-cookies", action="store_true", help="mark session cookies Secure (use behind HTTPS reverse proxy/tunnel)")
     parser.add_argument("--port", type=int, default=DEFAULT_PORT, help="loopback port (default 8765; 0 picks a free port)")
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED, help=f"random seed for sampling (default {DEFAULT_SEED})")
     parser.add_argument("--random-n", type=int, default=DEFAULT_RANDOM_N, help=f"random GREEN sample target (default {DEFAULT_RANDOM_N})")
@@ -268,7 +274,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     state_roots = list(args.state_root) if args.state_root else [str(DEFAULT_STATE_ROOT)]
     out_dir = Path(args.out).expanduser() if args.out else DEFAULT_OUT_DIR
     try:
-        host = validate_loopback_host(args.host) if args.serve else None
+        from chemex.workbench import collab as _collab
+        tok = args.collab_token if args.collab_token is not None else __import__("os").environ.get("CHEMEX_COLLAB_TOKEN")
+        host = _collab.validate_bind_host(args.host, tok) if (args.serve and tok) else (validate_loopback_host(args.host) if args.serve else None)
         if args.build:
             summary = build_review(state_roots, out_dir, seed=args.seed, random_n=args.random_n, highrisk_n=args.highrisk_n)
             rnd = summary["random"]
@@ -283,18 +291,19 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(f"        验收命令: {summary['acceptance_command']}")
         if args.serve:
             assert host is not None
+            collab_kw = {"collab_token": tok, "secure_cookies": args.secure_cookies}
             if args.snapshot:
                 return run_server(out_dir, host, args.port, v23_store=args.v23_store,
                                   snapshot=args.snapshot, catalog=args.catalog,
-                                  windows=args.windows, host_root=args.host_root)
+                                  windows=args.windows, host_root=args.host_root, **collab_kw)
             if args.v23_store:
-                run_server(out_dir, host, args.port, v23_store=args.v23_store)
+                run_server(out_dir, host, args.port, v23_store=args.v23_store, **collab_kw)
                 return 0
             resolved_out = Path(out_dir).expanduser().resolve()
             if not (resolved_out / "blind_packet.json").is_file() or not (resolved_out / "index.html").is_file():
                 summary = build_review(state_roots, out_dir, seed=args.seed, random_n=args.random_n, highrisk_n=args.highrisk_n)
                 print(f"[build] out={summary['out_dir']} packet_id={summary['packet_id']} total={summary['total']}")
-            run_server(out_dir, host, args.port)
+            run_server(out_dir, host, args.port, **collab_kw)
             return 0
         if args.status:
             return status_main(out_dir)

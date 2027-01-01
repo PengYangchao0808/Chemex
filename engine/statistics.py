@@ -27,6 +27,40 @@ from chemex.engine.classification import (
 )
 
 
+def _unit_has_valence_error(unit: Mapping[str, Any]) -> bool:
+    sv = unit.get("step_verify")
+    if isinstance(sv, Mapping):
+        layers = sv.get("layers")
+        if isinstance(layers, Mapping):
+            val = layers.get("valence")
+            if isinstance(val, Mapping) and val.get("passed") is False:
+                return True
+        if "VALENCE_INVALID" in (sv.get("failures") or ()):
+            return True
+    codes = unit.get("gap_codes") or ()
+    return any(str(c).upper() in ("VALENCE_INVALID", "INVALID_SMILES") for c in codes)
+
+
+def _unit_has_anchored_conditions(unit: Mapping[str, Any]) -> bool:
+    cond = unit.get("conditions")
+    has_cond = False
+    if isinstance(cond, Mapping):
+        has_cond = any(str(v or "").strip() for v in cond.values())
+    elif isinstance(cond, str):
+        has_cond = bool(cond.strip())
+    if not has_cond:
+        has_cond = bool(str(unit.get("conditions_raw") or "").strip())
+    ev = unit.get("evidence")
+    has_anchor = isinstance(ev, Sequence) and not isinstance(ev, (str, bytes)) and any(
+        isinstance(e, Mapping)
+        and bool(e.get("doc_id"))
+        and e.get("page") is not None
+        and bool(e.get("quote") or e.get("bbox"))
+        for e in ev
+    )
+    return has_cond and has_anchor
+
+
 def _unit_skipped_steps(unit: Mapping[str, Any]) -> int:
     deriv = unit.get("derivation") if isinstance(unit.get("derivation"), Mapping) else {}
     for container in (deriv, unit):
@@ -257,6 +291,21 @@ def _summarise_paper(doc: Mapping[str, Any]) -> dict[str, Any]:
         if isinstance(counts.get(key), Mapping):
             declared_block[key] = dict(counts[key])
 
+    valence_invalid_units = sum(
+        1
+        for unit, item in zip(units, info_by_index)
+        if _unit_has_valence_error(unit)
+        or "VALENCE_INVALID" in (item.get("step_verify_failures") or ())
+        or any("step_verify_layer:valence" in str(r) for r in (item.get("reasons") or ()))
+    )
+    conditions_eligible_units = len(forward_indices)
+    conditions_anchored_units = sum(
+        1 for i in forward_indices if _unit_has_anchored_conditions(units[i])
+    )
+    flagged_units_inferred = sum(
+        1 for item in info_by_index if item.get("light") in {"YELLOW", "RED"}
+    )
+
     return {
         "paper_id": paper_id,
         "state_dir": doc.get("state_dir"),
@@ -295,6 +344,10 @@ def _summarise_paper(doc: Mapping[str, Any]) -> dict[str, Any]:
         "stereo_audit_done_units": stereo["stereo_audit_done_units"],
         "stereo_audit_done_rate": stereo["stereo_audit_done_rate"],
         "stereo_flag_units": stereo["stereo_flag_units"],
+        "valence_invalid_units": valence_invalid_units,
+        "conditions_eligible_units": conditions_eligible_units,
+        "conditions_anchored_units": conditions_anchored_units,
+        "flagged_units": flagged_units_inferred,
         "stereo": stereo,
         "declared": declared_block,
         "warnings": _dedupe(warnings),
@@ -331,6 +384,8 @@ def _empty_totals() -> dict[str, Any]:
         "si_hrms_eligible_units": 0, "si_hrms_bound_units": 0, "si_hrms_binding_rate": None,
         "legacy_cache_reused": 0, "via_shortcut_units": 0, "skipped_steps_remaining": 0,
         "stereo_audit_done_units": 0, "stereo_audit_done_rate": None, "stereo_flag_units": 0,
+        "valence_invalid_units": 0, "conditions_eligible_units": 0, "conditions_anchored_units": 0,
+        "flagged_units": 0,
     }
 
 
@@ -354,7 +409,9 @@ def _aggregate(papers: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
                   "formed_units", "inferred_bridged_units", "inferred_bridge_closed_units",
                   "si_hrms_eligible_units", "si_hrms_bound_units",
                   "legacy_cache_reused", "via_shortcut_units", "skipped_steps_remaining",
-                  "stereo_audit_done_units", "stereo_flag_units"):
+                  "stereo_audit_done_units", "stereo_flag_units",
+                  "valence_invalid_units", "conditions_eligible_units", "conditions_anchored_units",
+                  "flagged_units"):
             totals[k] = int(totals.get(k) or 0) + int(p.get(k) or 0)
         for k in ("units_with_step_verify", "present", "missing", "passed", "failed", "unknown",
                   "green_units", "green_passed", "green_missing", "green_failed"):

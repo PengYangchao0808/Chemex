@@ -11,7 +11,7 @@ function syncYieldFromRaw() {
 
 function onFieldInput(event) {
   const target = event.target;
-  if (!target || !target.name || !FORM_KEYS.includes(target.name) || state.writing || !state.form) return;
+  if (!target || !target.name || !FORM_KEYS.includes(target.name) || !reviewReady() || !state.form) return;
   const name = target.name;
   state.form[name] = target.value;
   state.touched.add(name);
@@ -166,7 +166,7 @@ function onFieldKeydown(event) {
   }
 }
 function applyScalarPreset(field, value) {
-  if (!state.detail || !state.form || state.writing || !SCALAR_FIELDS.includes(field)) return;
+  if (!reviewReady() || !state.form || !SCALAR_FIELDS.includes(field)) return;
   const raw = String(value == null ? '' : value);
   state.form[field] = raw; state.touched.add(field);
   const input = byId(FIELD_INPUT_ID[field]);
@@ -210,10 +210,12 @@ function renderPaperOptions() {
   const prev = state.paperFilter;
   sel.replaceChildren();
   const all = document.createElement('option');
-  all.value = ''; all.textContent = '全部论文 (' + state.list.length + ')'; sel.appendChild(all);
+  all.value = ''; all.textContent = '全部论文 · ' + state.papers.length + ' 篇 (' + state.list.length + ' 条)'; sel.appendChild(all);
   for (const p of state.papers) {
     const opt = document.createElement('option'); opt.value = p.paper_id;
-    opt.textContent = p.short + ' (' + p.count + ')'; opt.title = p.paper_id;
+    const vCount = Number(p.verified || 0);
+    opt.textContent = p.paper_id + ' (' + p.count + (vCount ? ' · 已审' + vCount : '') + ')';
+    opt.title = p.paper_id;
     sel.appendChild(opt);
   }
   if (prev && state.papers.some((p) => p.paper_id === prev)) { sel.value = prev; state.paperFilter = prev; }
@@ -334,6 +336,7 @@ function notifyEmbedReady() {
 }
 
 async function loadPaper(paperId, { paperTitle = '' } = {}) {
+  if (state.writing || state.loading) return false;
   const pid = resolvePaperId(paperId);
   if (!pid) return false;
   if (!state.ready) {
@@ -402,34 +405,97 @@ function renderQueueList() {
     box.appendChild(empty);
     return;
   }
-  for (const item of state.filtered) {
+  const LIGHT_LABELS = { GREEN: '绿灯', YELLOW: '黄灯', RED: '红灯' };
+  const TIER_SHORT_LABELS = {
+    VERIFIED_DRAWN: '原图',
+    INFERRED_BRIDGED: '桥推',
+    INFERRED_SINGLE: '单端',
+    UNRESOLVED_GAP: '缺口',
+  };
+  const QUEUE_PAGE_SIZE = 200;
+  const totalCount = state.filtered.length;
+  const renderLimit = Math.max(QUEUE_PAGE_SIZE, Number(state.queueRenderLimit || QUEUE_PAGE_SIZE));
+  const sliceItems = state.filtered.slice(0, renderLimit);
+  // Ensure the active item is included even if deep in the 2,493-row queue.
+  for (const item of sliceItems) {
     const row = document.createElement('button');
     row.type = 'button'; row.className = 'cx-queue-item' + (item.reaction_id === state.currentId ? ' is-current' : '');
     row.dataset.reactionId = item.reaction_id;
     if (item.reaction_id === state.currentId) row.setAttribute('aria-current', 'true');
-    row.title = (item.reaction_title || item.entry_label || item.reaction_id) + (item.flag_count ? ' · ' + item.flag_count + ' 项提取提示' : '');
-    const rxn = document.createElement('span'); rxn.className = 'cx-queue-rxn'; rxn.textContent = item.reaction_id;
-    const paper = document.createElement('span'); paper.className = 'cx-queue-paper-tag'; paper.textContent = item.paper_short || shortPaper(item.paper_id);
-    const title = document.createElement('span'); title.className = 'cx-queue-title'; title.textContent = item.reaction_title || item.entry_label || '—';
+    const rawId = String(item.reaction_id || '');
+    const pidPrefix = item.paper_id ? String(item.paper_id) + ':' : '';
+    const stepText = (pidPrefix && rawId.startsWith(pidPrefix)) ? rawId.slice(pidPrefix.length) : rawId;
+    const displayStep = stepText.replace(/:([^:]+)$/, ' · $1');
+    const rawTitle = String(item.reaction_title || item.entry_label || '').trim();
+    const entryText = rawTitle ? (/^[A-Za-z0-9'()\-+.,\s]{1,8}$/.test(rawTitle) ? '产物 ' + rawTitle : rawTitle) : '未命名条目';
+    row.title = rawId + (rawTitle ? ' · ' + rawTitle : '') + (item.flag_count ? ' · ' + item.flag_count + ' 项提取提示' : '');
+
+    const idCol = document.createElement('span'); idCol.className = 'cx-queue-id-col';
+    const rxn = document.createElement('span'); rxn.className = 'cx-queue-rxn'; rxn.textContent = displayStep || rawId;
+    const paper = document.createElement('span'); paper.className = 'cx-queue-paper-tag'; paper.textContent = item.paper_id || item.paper_short || shortPaper(item.paper_id);
+    idCol.append(rxn, paper);
+
+    const mainCol = document.createElement('span'); mainCol.className = 'cx-queue-main';
+    const title = document.createElement('span'); title.className = 'cx-queue-title'; title.textContent = entryText;
+    const badges = document.createElement('span'); badges.className = 'cx-queue-badges';
+    if (item.light && LIGHT_LABELS[item.light]) {
+      const lb = document.createElement('span');
+      lb.className = 'cx-qbadge is-light-' + String(item.light).toLowerCase();
+      lb.textContent = LIGHT_LABELS[item.light];
+      badges.appendChild(lb);
+    }
+    if (item.hrms_conflict) {
+      const hb = document.createElement('span'); hb.className = 'cx-qbadge is-hrms'; hb.textContent = 'HRMS 冲突';
+      badges.appendChild(hb);
+    }
+    if (item.structure_missing) {
+      const mb = document.createElement('span'); mb.className = 'cx-qbadge is-missing'; mb.textContent = '缺结构';
+      badges.appendChild(mb);
+    }
+    if (item.provenance_tier && TIER_SHORT_LABELS[item.provenance_tier]) {
+      const tb = document.createElement('span'); tb.className = 'cx-qbadge is-tier'; tb.textContent = TIER_SHORT_LABELS[item.provenance_tier];
+      badges.appendChild(tb);
+    }
+    mainCol.append(title);
+    if (badges.childNodes.length) mainCol.appendChild(badges);
+
     const tail = document.createElement('span'); tail.className = 'cx-queue-tail';
-    const amount = document.createElement('span'); amount.className = 'cx-queue-yield'; amount.textContent = cleanYieldRawText(item.yield_raw);
+    const yieldText = cleanYieldRawText(item.yield_raw);
+    const amount = document.createElement('span'); amount.className = 'cx-queue-yield' + (yieldText ? '' : ' is-empty'); amount.textContent = yieldText || '—';
     const stateLabel = document.createElement('span');
     let stateClass = '';
-    if (item.review_status === 'human_confirmed') stateClass = ' is-confirmed';
+    if (item.review_status === 'human_confirmed' || item.candidate_status === 'verified') stateClass = ' is-confirmed';
+    else if (item.review_status === 'rejected' || item.candidate_status === 'rejected') stateClass = ' is-rejected';
+    else if (item.review_status === 'needs_fix') stateClass = ' is-fix';
+    else if (item.candidate_status === 'candidate') stateClass = ' is-candidate';
     else if (item.state_kind === 'machine_edit') stateClass = ' is-revised';
     else if (item.state_kind === 'human_draft') stateClass = ' is-human';
-    else if (item.review_status === 'needs_fix') stateClass = ' is-fix';
-    else if (item.review_status === 'rejected') stateClass = ' is-rejected';
     stateLabel.className = 'cx-queue-state' + stateClass;
-    stateLabel.textContent = STATE_VISIBLE_LABELS[item.state_kind] || '待审';
+    stateLabel.textContent = (REVIEW_MODE && CANDIDATE_STATUS_LABELS[item.candidate_status])
+      || STATE_VISIBLE_LABELS[item.state_kind]
+      || CANDIDATE_STATUS_LABELS[item.candidate_status]
+      || '待审';
     tail.append(amount, stateLabel);
-    row.append(rxn, paper, title, tail);
+    row.append(idCol, mainCol, tail);
     box.appendChild(row);
+  }
+  if (totalCount > sliceItems.length) {
+    const more = document.createElement('button');
+    more.type = 'button';
+    more.className = 'cx-queue-more';
+    more.textContent = '显示更多（已显示 ' + sliceItems.length + ' / ' + totalCount + ' 条）';
+    more.addEventListener('click', (e) => {
+      e.stopPropagation();
+      state.queueRenderLimit = sliceItems.length + QUEUE_PAGE_SIZE;
+      renderQueueList();
+    });
+    box.appendChild(more);
   }
 }
 
 function openQueueDialog() {
-  if (state.loading) return;
+  if (state.loading || state.writing) return;
+  state.queueRenderLimit = 200;
   renderQueueList();
   if (!byId('queueDialog').open) { byId('queueBtn').setAttribute('aria-expanded', 'true'); byId('queueDialog').showModal(); }
   setTimeout(() => {
@@ -506,7 +572,8 @@ function renderLoadingState(id) {
 
 function showEmptyState({ title = '没有符合条件的反应', detail = '请调整论文或状态筛选。', allowClear = true } = {}) {
   state.loadSeq += 1;
-  state.loading = false; state.currentId = null; state.detail = null; state.currentList = null; state.form = null; state.baseline = null; state.baselineForm = null;
+  clearProgressBarTimer();
+  state.revision = null; state.loading = false; state.currentId = null; state.detail = null; state.currentList = null; state.form = null; state.baseline = null; state.baselineForm = null;
   state.touched = new Set(); state.structure = null; state.flags = []; state.dirty = false; state.evidenceActiveId = null; state.evalResult = { changes: {}, errors: {}, values: {} };
   if (EMBED_PANEL && state.paperFilter) state.embedPaperId = state.paperFilter;
   if (pane) pane.clear(title);
@@ -809,14 +876,21 @@ async function applyRouteFromUrl({ initial = false } = {}) {
   }
 }
 
+function verifyDetail(id, detail) {
+  if (!id || detail?.reaction_id !== id || !Number.isInteger(detail.revision)) {
+    throw new Error('反应编号或版本不匹配，请重新加载');
+  }
+}
+
 async function refreshCurrentDetail() {
   const id = state.currentId;
   if (!id) return;
-  const active = state.evidenceActiveId;
+  const seq = state.loadSeq;
   const detail = await api(reactionDetailPath(id));
-  if (state.currentId !== id) return;
-  hydrateDetail(detail, { preserveEvidenceId: active });
-  syncUrl({ replace: true });
+  if (seq !== state.loadSeq || state.currentId !== id) throw new Error('刷新期间反应已切换');
+  verifyDetail(id, detail);
+  hydrateDetail(detail, { preserveEvidenceId: state.evidenceActiveId });
+  if (pane) await pane.setReaction(detail);
 }
 
 function hydrateDetail(detail, { preserveEvidenceId = null, sameGroup = false } = {}) {
@@ -824,7 +898,7 @@ function hydrateDetail(detail, { preserveEvidenceId = null, sameGroup = false } 
   state.detail = detail; state.currentId = detail.reaction_id; state.revision = detail.revision;
   state.review = REVIEW_MODE ? (detail.review_p6c || null) : null;
   state.reviewLiveCheck = null; state.reviewLiveSeq += 1;
-  state.loading = false; state.loadError = null;
+  state.loadError = null;
   if (preserveEvidenceId === null) state.revealedFields = new Set();
   const payload = detail.payload || {};
   state.form = formFromPayload(payload); state.baselineForm = { ...state.form }; state.baseline = typedBaseline(payload);
@@ -958,11 +1032,15 @@ function getCachedDetail(id) {
   if (!cache || !cache.has(id)) return null;
   const val = cache.get(id);
   cache.delete(id);
+  const row = state.list.find(r => r.reaction_id === id);
+  if (val.reaction_id !== id || (row?.revision != null && row.revision !== val.revision)) return null;
   cache.set(id, val);
   return val;
 }
 
 function invalidateDetailCache(id = null) {
+  // Do not let a pre-write prefetch repopulate an invalidated cache.
+  state.detailEpoch++;
   if (!state.detailCache) return;
   if (id === null) state.detailCache.clear();
   else state.detailCache.delete(String(id));
@@ -1020,12 +1098,14 @@ function scheduleNeighborPrefetch() {
       if (rIdx >= 0 && grp.rows[rIdx + off]) targets.add(grp.rows[rIdx + off].reaction_id);
     }
   }
+  const epoch = state.detailEpoch;
   const runner = () => {
+    if (epoch !== state.detailEpoch) return;
     for (const rid of targets) {
       if (!rid || rid === state.currentId || state.detailCache.has(rid) || state.prefetchInFlight.has(rid)) continue;
       state.prefetchInFlight.add(rid);
       api(reactionDetailPath(rid), { timeoutMs: 12000 })
-        .then((d) => { if (d && d.reaction_id) cacheDetail(rid, d); })
+        .then((d) => { if (epoch === state.detailEpoch && d?.reaction_id === rid) cacheDetail(rid, d); })
         .catch(() => { /* ignore background prefetch failures */ })
         .finally(() => { state.prefetchInFlight.delete(rid); });
     }
@@ -1034,13 +1114,18 @@ function scheduleNeighborPrefetch() {
   else setTimeout(runner, 120);
 }
 
-async function selectReaction(id, { push = true, force = false, initial = false, silentUrl = false } = {}) {
+async function selectReaction(id, options) {
   if (state.writing) return false;
+  return loadReaction(id, options);
+}
+
+// Only the owner of a write may advance the queue while the controls are locked.
+async function loadReaction(id, { push = true, force = false, silentUrl = false } = {}) {
   const targetId = String(id || '');
   if (!targetId) return false;
   if (!state.list.some((r) => r.reaction_id === targetId)) { showToast('找不到反应编号：' + targetId, 'error'); return false; }
-  if (!force && state.currentId === targetId && state.detail) return true;
-  if (!force && state.dirty) { const ok = await askLeaveIfDirty(); if (!ok) return false; }
+  if (!force && reviewReady() && state.currentId === targetId) return true;
+  if (!force && state.dirty) { const ok = await askLeaveIfDirty(); if (!ok || state.writing) return false; }
   if (!state.filtered.some((r) => r.reaction_id === targetId)) {
     const item = state.list.find((r) => r.reaction_id === targetId);
     if (EMBED_PANEL) {
@@ -1068,64 +1153,45 @@ async function selectReaction(id, { push = true, force = false, initial = false,
         : 'all';
     }
   }
-  state.lastGroupId = nextGroupId;
-
   const seq = ++state.loadSeq;
-  const hadDetail = !!state.detail;
-  state.currentId = targetId;
-  state.currentList = state.list.find((r) => r.reaction_id === targetId) || null;
-  state.dirty = false; state.loadError = null;
-  if (push && !silentUrl) syncUrl({ push: true });
-
-  // Fast path: LRU cache hit -> 0ms synchronous render with zero flicker!
-  const cached = !force ? getCachedDetail(targetId) : null;
-  if (cached) {
-    clearProgressBarTimer();
-    hydrateDetail(cached, { sameGroup });
-    if (pane) void pane.setReaction(cached);
-    if (!silentUrl) syncUrl({ replace: true });
-    scheduleNeighborPrefetch();
-    return true;
-  }
-
-  // Only show full-panel loading overlay on very first cold boot (!hadDetail).
-  // Otherwise use stale-while-revalidate: keep old DOM + PDF intact until data arrives!
-  state.loading = !hadDetail;
-  if (!hadDetail) {
-    state.detail = null; state.form = null; state.baseline = null; state.baselineForm = null;
-    state.touched = new Set(); state.structure = null; state.flags = []; state.evidenceActiveId = null;
-    state.fieldEditSnapshot = null; state.conditionEdit = null; state.tracePinned = false;
-    state.revealedFields = new Set();
-    renderLoadingState(targetId);
-    if (pane) pane.prepareReaction(targetId);
-  } else {
-    renderHeader();
-    clearProgressBarTimer();
-    state.progressBarTimer = setTimeout(() => {
-      if (seq === state.loadSeq) setProgressBar(true);
-    }, 150);
-  }
-
+  // Keep the previous record intact and inert until the requested ID is verified.
+  state.loading = true;
+  clearProgressBarTimer();
+  updateActionButtons();
   try {
-    const detail = await api(reactionDetailPath(targetId));
+    const cached = !force && getCachedDetail(targetId);
+    if (!state.detail) {
+      renderLoadingState(targetId);
+      if (pane) pane.prepareReaction(targetId);
+    } else if (!cached) {
+      state.progressBarTimer = setTimeout(() => {
+        if (seq === state.loadSeq) setProgressBar(true);
+      }, 150);
+    }
+    const detail = cached || await api(reactionDetailPath(targetId));
     if (seq !== state.loadSeq) return false;
-    clearProgressBarTimer();
-    cacheDetail(targetId, detail);
+    verifyDetail(targetId, detail);
+    if (!cached) cacheDetail(targetId, detail);
+    state.lastGroupId = nextGroupId;
     hydrateDetail(detail, { sameGroup });
     if (pane) await pane.setReaction(detail);
     if (seq !== state.loadSeq) return false;
-    if (!silentUrl) syncUrl({ replace: true });
+    if (!silentUrl) syncUrl(push ? { push: true } : { replace: true });
     scheduleNeighborPrefetch();
     return true;
   } catch (err) {
     if (seq !== state.loadSeq) return false;
-    clearProgressBarTimer();
-    state.loading = false; state.lastError = err && err.message ? err.message : String(err);
-    if (!hadDetail) {
-      showEmptyState({ title: '无法载入反应 ' + targetId, detail: '读取 /api/reaction 失败：' + (err && err.message ? err.message : err) + ' 请检查本机服务。', allowClear: true });
-    }
-    showToast('载入失败：' + (err && err.message ? err.message : err), 'error', 5000);
+    invalidateDetailCache(targetId);
+    if (state.writing) throw err;
+    state.loadError = err.message || String(err);
+    showEmptyState({ title: '无法载入反应 ' + targetId, detail: state.loadError + '。请从列表重新选择。' });
+    showToast('载入失败：' + state.loadError, 'error', 5000);
     return false;
+  } finally {
+    if (seq === state.loadSeq) {
+      clearProgressBarTimer();
+      state.loading = false;
+      updateActionButtons();
+    }
   }
 }
-

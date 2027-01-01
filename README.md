@@ -17,13 +17,58 @@
 | engine/ | 反应图校验、五层逐步核验、SI 绑定、三灯分级和验收 |
 | workbench/ | 8765 双栏审核、盲检、Ketcher、生产库和提升器 |
 
-所有命令都在 Phobol 根目录执行。只用根目录的虚拟环境。
+所有命令都在 Phobol 根目录执行。宿主 Agent 加载 [chemex-extract-paper](skills/chemex-extract-paper/SKILL.md) 和按需加载 [chemex-review](skills/chemex-review/SKILL.md)。宿主看图并作判断，本地工具不调用模型服务。
 工具层不依赖上层，状态层不依赖规则层，规则层不依赖工作台。
 共享路径在 paths.py。兼容入口仍支持 python -m chemex.tool_cli。
 
-## Agent 自主草稿（可选）
+## Windows、WSL 与 Linux
 
-使用 `--mode recursive` 可绕过固定角色和反应类别要求。默认仍走原流程。草稿独立存放于 `.cache/chemex/recursive/skills/<paper_id>/state.sqlite3`。不使用生产目录，不能强制重置。需要 LitScout 实验清单、原始 PDF、PyMuPDF 和 RDKit。在仓库根目录使用已安装 ChemEx 的环境或把 `code` 加入 PYTHONPATH。
+下文 `RUN` 代表当前平台的启动器。请求文件及 `--root` 建议使用项目相对路径，避免跨操作系统传递绝对路径。
+
+| 平台 | 入口 | 解释器 |
+|---|---|---|
+| Windows | `.\chemex-run.cmd doctor` | 项目根 `.venv\Scripts\python.exe` |
+| WSL 复用 Windows 环境 | `./chemex-run doctor` | 无 Linux 环境时调用上述 exe，要求会话允许 Windows 互操作 |
+| 原生 Linux 或 WSL 隔离验收 | `CHEMEX_LINUX_PYTHON=/path/to/venv/bin/python ./chemex-run doctor` | 优先选显式解释器，其次查找已有的 `.venv/bin/python` |
+
+本项目的 Linux 隔离验收使用项目外 Python 3.12。勿在 Windows 的虚拟环境中安装 Linux 依赖。核心 PDF 和结构工具依赖见 `code/chemex/pyproject.toml`。独立 Linux 环境可用该环境的 `python -m pip install -e './code/chemex[visual-review,unified-report]' -e ./code/litrxn pytest` 准备基础依赖。三栏图还需本地 Chromium 与 Ketcher 资源。完整视觉集成和特定 RDKit 版本测试另需对应依赖。
+
+WSL 调用 Windows 时优先使用可用的 `/run/WSL/1_interop`，只影响该次进程，可用 `CHEMEX_WSL_INTEROP` 指定当前会话的有效套接字。禁用互操作的环境使用原生 Linux。启动器探测项目外可写临时目录，Windows 默认目录不可写时尝试 LocalLow。不会改系统设置或重复执行提交。
+
+## 宿主三轮精读
+
+```powershell
+$run = ".\chemex-run.cmd"
+$paper = "W2023729038"
+& $run tool si-digest --paper-id $paper --compact
+& $run tool si-index --paper-id $paper --compact
+& $run tool si-recall --paper-id $paper --input recall.json
+& $run tool reconcile --paper-id $paper --input observations.json --compact
+& $run tool stereo-review --paper-id $paper --input structures.json
+& $run tool discover-local --input search.json
+```
+
+请求是 UTF-8 JSON 对象，`--input -` 接收标准输入。以下为工作缓存用法，正式提交沿用技能契约。
+
+1. **建档**。按 `next_cursor` 传 `--cursor` 翻页到底。批量预建用 `si-digest --paper-ids ID1,ID2 --workers 4`。精简段落为 `[ref, kind, quote]`。索引按 `kind` 选 `compounds`、`procedures` 或 `experiments`，只标候选。遇到 `main_first` 或 `thin_pages` 查原图。
+2. **定向回读**。例如 recall.json 写 `{"label":"Table 1, entry 9[a]","field":"raw"}`。也可按 GP、实验编号、化合物标识、`terms`、`refs`、物理页或段落类型检索。用 `field` 指定 `hrms` 或 `stereo`。中性单分子 `smiles` 可给出质量候选，`MASS_ONLY` 和放宽前缀的 `UNVERIFIED_QUALIFIER` 均须核对原文。
+3. **双向查漏**。observations.json 含 `si`、`main` 两组观察，可加 `procedures` 和 `compounds`。或带 `si_handle`，仅按实验 `id` 提供 `si` 补丁。每条用独立 `id`、有序 `product_cids` 或 `reaction_id`、`refs` 或 `evidence`。把宿主读到的 `yield_raw`、`ee`、`temperature` 等放进 `fields`，通法写 `procedure_id`。候选值不会自动升为事实。逐项复核 `aligned`、`si_only`、`main_only` 及冲突。
+4. **立体核验**。structures.json 的 `items` 沿用 verify-batch 的 `reactants`、`products` 结构数组，另给等长 `product_cids`、`main` 和 `si` 裁片列表。每片含 `doc_id`、从 1 起的 `page` 和 PDF 点坐标 `bbox`。多产物可按 `cid` 选图。默认返回需复核项，`all:true` 展示全部，`render:false` 仅计算。合图取每栏首张，其他图见 `views`。缺图或归属存疑仍需回读。
+5. **文献发现**。search.json 示例为 `{"terms":["nitrone","cycloaddition"],"all_terms":true,"seeds":["W4401793206"],"unreviewed":true,"limit":10}`。标题与摘要命中集合并入引用、被引邻居，可按 `exclude`、`year_min`、`year_max`、`local_only` 过滤。全文标记和提取登记分开。已登记实验文献用 `registered_only`，只找有 SI 的登记文献用 `has_si`。正式读入仍核对清单与 PDF 哈希。保留 LitScout 的标签写权。
+
+同篇复用 `--root`，默认 `.cache/chemex/host-agent`。用 `handle` 读取固定快照，源文件改变后去掉它再请求。摘要、索引、对齐和立体复核可用 `since` 传上次句柄，仅返回变化和删除信息。SI 三个命令共享同一份原文快照。跨轮只传通法编号、实验差异及待核图。
+
+`RUN test code/chemex/tests -q` 使用项目外临时目录。用 `RUN regression --root .cache/chemex/new-comparison --workers 6` 写入一个尚不存在的目录。comparison.json 分别记录 P6-C 十篇 SI 的文字复原、字符数、缓存与 HRMS 差异，以及统一快照另一组十篇 373 行的结构回放。命中历史页码和质量只能验证检索。模型端缓存、整篇提取完整性与人审结果需分别衡量。
+
+## 跨仓补件与分篇复查
+
+在根目录用 `RUN litrxn replenish --workbook --workers 6` 重放已有统一快照。也可单独运行 `RUN tool cohort-review --root .cache/chemex/scale/local --input request.json`，请求示例为 `{"catalog":".cache/chemex/host-agent/catalog.json","workers":6,"workbook":true}`。导出工作簿需要 XlsxWriter。独立重放只使用给定的本地 PDF，不会主动获取 SI。
+
+以 `review.json` 中各篇的 `handle` 打开 `papers/<handle>.json`。保留历史反应有序产物槽、复算结果、宿主草稿、实验候选、通法、未关联项和正文页定位。使用同一批次目录与 `si_handle` 定点召回原文。报告中 `exact` 和质量复算仅统计历史行，`host_rows` 单列。稿件来源与哈希核验失败时先检查源文件。不能据此更新正式清单、签字或解冻。
+
+## 递归草稿与兼容入口
+
+使用 `--mode recursive` 保存宿主草稿。按技能指定 `--state-root .cache/chemex/host-agent/skills` 并在后续命令中保持一致。旧草稿未显式指定时位于 `.cache/chemex/recursive/skills/<paper_id>/state.sqlite3`。每篇只设一位写者。以下为兼容已有草稿的调用示例。
 
 ```powershell
 $py = ".\.venv\Scripts\python.exe"
@@ -52,7 +97,7 @@ $draft = @("--paper", "W2968626954", "--mode", "recursive")
 - `skill-next` 支持 `--cursor`、`--limit`、`--since` 和 `--focus`。审计返回未引用的页码，不能据此判断实验是否齐全。草稿不自动取得来源等级、人工裁决或 M4 权限。原有审核与发布要求不变。
 - `analyze-reaction` 对照实际端点，支持 `--full`、可选 `--template` 和批量 `--batch`。批量记录用 `reaction` 或 `reactants` 与 `products`。OPSIN 优先使用 `CHEMEX_OPSIN_JAR`，其次查找工作区 `.cache/chemex/opsin/opsin-cli.jar` 和 `data/assets/opsin/opsin-cli.jar`，最后兼容原有路径。
 
-## 单篇提取与预检
+## 既有 P6-C 台账与预检
 
 ```powershell
 $py = ".\.venv\Scripts\python.exe"
@@ -118,8 +163,8 @@ CHEMEX_P6C_STATE_DIR 默认指向 data/reactions/p6c_state。每篇使用 skills
 ## 测试、进度与同步
 
 ```powershell
-& $py -m pytest -q -rs
-& $py -m pytest code\chemex\tests\test_p6c_pipeline.py -q
+.\chemex-run.cmd test code/chemex/tests -q -rs
+.\chemex-run.cmd test code/chemex/tests/test_p6c_pipeline.py -q
 & $py -m chemex.workbench.progress
 & $py code\chemex\skills\sync_skills.py
 & $py code\chemex\skills\sync_skills.py --check

@@ -53,7 +53,7 @@ def _payload_template(kind: str, paper: str, task_id: str, label: str | None = N
 
 def _commit_tail(paper: str, payload_path: str) -> str:
     return (f"Write ONLY that JSON object to {payload_path} (UTF-8, no markdown fences), then the DSH main agent "
-            f"commits it with: .\\.venv\\Scripts\\python.exe -m chemex skill-commit --paper {paper} --payload {payload_path}")
+            f"commits it with: {paths.launcher()} skill-commit --paper {paper} --payload {payload_path}")
 
 
 def _prompt_text_prior(paper: str, text_paths: Sequence[Mapping[str, Any]], labels: Sequence[str], task_id: str,
@@ -162,7 +162,7 @@ def _prompt_structure_p6(paper: str, unit: Mapping[str, Any], images: Sequence[s
         "(bridge_terminal_smiles + bridge_target_smiles, or bridge_target_smiles/bridge_target_label). The commit re-runs bridge-check; canonical SMILES with stereochemistry must be 100% identical (a stereo mismatch is rejected). No compare image is required for an undrawn node.\n"
         "  - Use provenance_tier='INFERRED_SINGLE' when only one anchor supports the structure and no endpoint closure exists: include derivation.anchor_labels (>=1) + rationale; it stays yellow for sampling and never counts as correct.\n"
         "  - check-hrms MISMATCH now returns formula_delta exact element differences + chemistry hints; feed those into your repair instead of guessing. Use formula-delta and bridge-check tools on ambiguous cases. "
-        "For common protecting-group abbreviations use '.\\.venv\\Scripts\\python.exe -m chemex.tool_cli abbrev-library' before asking verify-chem with abbrev specs (NAME=*FRAGMENT); never guess an abbreviation expansion.\n"
+        f"For common protecting-group abbreviations use '{paths.launcher()} tool-cli abbrev-library' before asking verify-chem with abbrev specs (NAME=*FRAGMENT); never guess an abbreviation expansion.\n"
         "  - If the crop is incomplete or mis-anchored, set suggested_action='RECROP' with recrop_bbox_pdf_points. If the graph edge is truly not a reaction, use suggested_action='NOT_A_REACTION' and gap_codes so the topology is sent back rather than fabricating.\n"
         "Required JSON schema (add provenance_tier and derivation; remove placeholders):\n" + json.dumps(template, ensure_ascii=False, indent=1) + "\n"
         + _commit_tail(paper, payload_path)

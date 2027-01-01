@@ -6,6 +6,7 @@ import hashlib
 import json
 import math
 import os
+import sys
 import re
 from collections import Counter
 from collections.abc import Mapping, Sequence
@@ -477,7 +478,7 @@ def build_acceptance_info(state_roots: Sequence[str], out_dir: Path) -> dict[str
     sample = _display_path(out_dir / "sample.json")
     highrisk = _display_path(out_dir / "highrisk_sample.json")
     answers = _display_path(out_dir / "answers.json")
-    parts = [r".\.venv\Scripts\python.exe", "-m", "chemex.scripts.p6_acceptance"]
+    parts = [r".\.venv\Scripts\python.exe" if os.name == "nt" else _quote_arg(sys.executable), "-m", "chemex.scripts.p6_acceptance"]
     for raw in state_roots:
         parts.extend(["--state-root", _quote_arg(_state_root_display(raw))])
     parts.extend(["--gold", _quote_arg(gold), "--sample", _quote_arg(sample)])

@@ -12,7 +12,7 @@ import os
 import re
 import tempfile
 
-from chemex.paths import ROOT
+from chemex.paths import ROOT, local_input
 from chemex.tools import corpus_index as index, corpus_identity, tool_cli
 from chemex.tools.tool_cache import ToolCache
 from chemex.tools.util import read_json, write_json_atomic, sha256_file, sha256_json
@@ -58,7 +58,7 @@ def _catalog(args, root):
     if docs:
         return docs
     if "catalog" in args:
-        catalog = Path(args["catalog"])
+        catalog = local_input(args["catalog"], ROOT)
     elif (root / "catalog.json").is_file():
         catalog = root / "catalog.json"
     else:
@@ -82,7 +82,7 @@ def _paper(pid):
 
 
 def _document(d):
-    path = Path(d.get("pdf_path") or d["input"])
+    path = local_input(d.get("pdf_path") or d["input"], ROOT)
     if not path.is_absolute():
         path = ROOT / path
     digest = sha256_file(path)
@@ -175,7 +175,7 @@ def _search(args, root, workers):
 
     def query(term):
         try:
-            hits = index.lookup(manifest["directory"], pid, term, k + 1)
+            hits = index.lookup(local_input(manifest["directory"], ROOT), pid, term, k + 1)
             return [dict(term=term, evidence_id=sha256_json([pid, p["digest"], p["page"], p["excerpt"]]),
                          doc_id=p["doc"], page=p["page"], mode=p["mode"], bbox=json.loads(p["box"]),
                          bbox_kind="page", quote=p["excerpt"], ambiguous=len(hits) > 1)

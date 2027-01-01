@@ -4,7 +4,7 @@ from __future__ import annotations
 from collections import defaultdict, Counter
 from contextlib import closing
 from functools import lru_cache
-from pathlib import Path, PureWindowsPath
+from pathlib import Path
 import re, sqlite3, json
 from rdkit import Chem
 from chemex import paths
@@ -43,13 +43,10 @@ def ik(sm):
 def local_path(raw):
     if not raw:
         return None
-    p = Path(raw)
-    if not p.is_absolute():
-        parts = PureWindowsPath(raw).parts
-        if "Phobol" in parts:
-            parts = parts[parts.index("Phobol") + 1 :]
-        p = paths.ROOT.joinpath(*parts)
-    p = p.resolve()
+    try:
+        p = paths.local_input(raw).resolve()
+    except ValueError:
+        return None
     return p if p.is_relative_to(paths.ROOT) and p.is_file() else None
 
 

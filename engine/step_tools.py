@@ -67,11 +67,10 @@ _TRANSFORM_RULES: dict[str, list[dict[str, Any]]] = {
         {"delta": {"C": 6, "H": 14, "O": -1, "Si": 1}, "hint": "TBS 醚化（净 +C6H14Si）"},
     ],
     "deprotection_boc": [
-        {"delta": {"C": -5, "H": -8, "O": -1}, "hint": "Boc 脱保护"},
-        {"delta": {"C": -5, "H": -10, "O": -1}, "hint": "Boc 脱保护（含质子化口径）"},
+        {"delta": {"C": -5, "H": -8, "O": -2}, "hint": "Boc 脱保护（−C5H8O2）"},
     ],
     "protection_boc": [
-        {"delta": {"C": 5, "H": 8, "O": 1}, "hint": "Boc 保护"},
+        {"delta": {"C": 5, "H": 8, "O": 2}, "hint": "Boc 保护（+C5H8O2）"},
     ],
     "halogenation": [
         {"delta": {"Cl": 1, "H": -1}, "hint": "氯代（+Cl −H）"},
@@ -80,7 +79,7 @@ _TRANSFORM_RULES: dict[str, list[dict[str, Any]]] = {
     ],
     "deprotection": [
         {"delta": {"C": -6, "H": -14, "Si": -1}, "hint": "TBS 脱保护"},
-        {"delta": {"C": -5, "H": -8, "O": -1}, "hint": "Boc 脱保护"},
+        {"delta": {"C": -5, "H": -8, "O": -2}, "hint": "Boc 脱保护（−C5H8O2）"},
         {"delta": {"C": -2, "H": -4, "O": -1}, "subtag": "-C2H4O", "hint": "乙二醇缩酮/缩醛脱保护（−C2H4O）"},
     ],
     "saponification": [
@@ -112,7 +111,7 @@ _TRANSFORM_RULES: dict[str, list[dict[str, Any]]] = {
         {"delta": {"C": -6, "H": -6, "O": -1, "S": -1}, "subtag": "-PhSOH", "hint": "苯次磺酸消除（−PhSOH）"},
     ],
     "oxime_formation": [
-        {"delta": {"N": 1, "H": 1, "O": 1}, "hint": "肟形成（+N +H +O）"},
+        {"delta": {"N": 1, "H": 1}, "hint": "肟形成（+NH2OH −H2O = +N +H）"},
     ],
     "cycloaddition": [
         {"delta": {}, "subtag": "addition", "hint": "环加成（主规则 Δ=0）"},
@@ -120,6 +119,8 @@ _TRANSFORM_RULES: dict[str, list[dict[str, Any]]] = {
         {"delta": {"C": -1, "O": -2}, "subtag": "-CO2", "hint": "环加成脱羧（−CO2）"},
         {"delta": {"H": -2, "O": -1}, "subtag": "-H2O", "hint": "环加成脱水（−H2O）"},
         {"delta": {"H": -2}, "subtag": "-H2", "hint": "氧化环加成/脱氢（−H2）"},
+        {"delta": {"H": -1, "Cl": -1}, "subtag": "-HCl", "hint": "氯肟原位腈氧化物环加成（−HCl）"},
+        {"delta": {"H": -3, "Cl": -1, "O": -1}, "subtag": "-HCl-H2O", "hint": "羟胺盐酸盐原位硝酮环加成（−HCl −H2O）"},
     ],
     "[3+2]": [
         {"delta": {}, "subtag": "addition", "hint": "[3+2] 环加成（主规则 Δ=0）"},
@@ -127,6 +128,8 @@ _TRANSFORM_RULES: dict[str, list[dict[str, Any]]] = {
         {"delta": {"C": -1, "O": -2}, "subtag": "-CO2", "hint": "[3+2] 环加成脱羧（−CO2）"},
         {"delta": {"H": -2, "O": -1}, "subtag": "-H2O", "hint": "[3+2] 环加成脱水（−H2O）"},
         {"delta": {"H": -2}, "subtag": "-H2", "hint": "氧化 [3+2] 环加成（−H2）"},
+        {"delta": {"H": -1, "Cl": -1}, "subtag": "-HCl", "hint": "氯肟原位腈氧化物 [3+2] 环加成（−HCl）"},
+        {"delta": {"H": -3, "Cl": -1, "O": -1}, "subtag": "-HCl-H2O", "hint": "羟胺盐酸盐原位硝酮 [3+2] 环加成（−HCl −H2O）"},
     ],
     "intramolecular_cycloaddition": [
         {"delta": {}, "subtag": "addition", "hint": "分子内环加成（Δ=0）"},
@@ -134,16 +137,20 @@ _TRANSFORM_RULES: dict[str, list[dict[str, Any]]] = {
         {"delta": {"C": -1, "O": -2}, "subtag": "-CO2", "hint": "分子内环加成脱羧（−CO2）"},
         {"delta": {"H": -2, "O": -1}, "subtag": "-H2O", "hint": "分子内环加成脱水（−H2O）"},
         {"delta": {"H": -2}, "subtag": "-H2", "hint": "分子内氧化环加成（−H2）"},
+        {"delta": {"H": -1, "Cl": -1}, "subtag": "-HCl", "hint": "分子内氯肟原位腈氧化物环加成（−HCl）"},
+        {"delta": {"H": -3, "Cl": -1, "O": -1}, "subtag": "-HCl-H2O", "hint": "分子内羟胺盐酸盐原位硝酮环加成（−HCl −H2O）"},
     ],
     "inoc": [
         {"delta": {"H": -2}, "subtag": "-H2", "hint": "分子内腈氧化物环加成（肟原位氧化 −H2）"},
         {"delta": {}, "subtag": "addition", "hint": "腈氧化物直接环加成（Δ=0）"},
         {"delta": {"H": -2, "O": -1}, "subtag": "-H2O", "hint": "脱水型 INOC（−H2O）"},
+        {"delta": {"H": -1, "Cl": -1}, "subtag": "-HCl", "hint": "氯肟原位 INOC（−HCl）"},
     ],
     "intramolecular_nitrile_oxide_cycloaddition": [
         {"delta": {"H": -2}, "subtag": "-H2", "hint": "分子内腈氧化物环加成（肟原位氧化 −H2）"},
         {"delta": {}, "subtag": "addition", "hint": "腈氧化物直接环加成（Δ=0）"},
         {"delta": {"H": -2, "O": -1}, "subtag": "-H2O", "hint": "脱水型 INOC（−H2O）"},
+        {"delta": {"H": -1, "Cl": -1}, "subtag": "-HCl", "hint": "氯肟原位 INOC（−HCl）"},
     ],
     "n_o_reduction": [
         {"delta": {"H": 2}, "subtag": "+H2", "hint": "N–O 键还原开环（+H2）"},
@@ -352,15 +359,168 @@ def stereo_audit(smiles: str, text: str | None = None) -> dict[str, Any]:
             "risk_hints": risks, "warnings": []}
 
 
+_REACTION_TYPE_ALIASES: dict[str, str] = {
+    "nitrone_[3+2]_cycloaddition": "[3+2]",
+    "nitrile_oxide_[3+2]_cycloaddition": "[3+2]",
+    "nitrone_cycloaddition": "[3+2]",
+    "intramolecular_nitrone_cycloaddition": "[3+2]",
+    "intramolecular_nitrone_[3+2]_cycloaddition": "[3+2]",
+    "intramolecular_nitrone_alkene_[3+2]_cycloaddition": "[3+2]",
+    "nitrone_1,3_dipolar_cycloaddition": "[3+2]",
+    "strain_promoted_alkyne_nitrone_[3+2]_cycloaddition": "[3+2]",
+    "transannular_nitrone_[3+2]_cycloaddition": "[3+2]",
+    "nitrile_oxide_cycloaddition": "inoc",
+    "intramolecular_nitrile_oxide_alkene_cycloaddition_(inoac)": "inoc",
+    "hydroxyl_directed_nitrile_oxide_cycloaddition": "inoc",
+    "swern_oxidation": "oxidation",
+    "allylic_alcohol_oxidation": "oxidation",
+    "reductive_n_o_cleavage": "n_o_reduction",
+}
+
+
 def _normalize_reaction_type(reaction_type: str | None) -> str:
     s = str(reaction_type or "").strip().casefold()
     for dash in ("\u2010", "\u2011", "\u2012", "\u2013", "\u2014", "\u2015", "\u2212", "-"):
         s = s.replace(dash, "_")
     s = re.sub(r"\s+", "_", s)
     s = re.sub(r"_+", "_", s).strip("_")
-    if s in ("nitrone_[3+2]_cycloaddition", "nitrile_oxide_[3+2]_cycloaddition"):
-        return "[3+2]"
-    return s
+    return _REACTION_TYPE_ALIASES.get(s, s)
+
+
+_SEVERE_SANITY_FLAGS = frozenset({
+    "DUPLICATE_PRODUCT_ISOMERS",
+    "REACTANT_AROMATIC_MISMATCH",
+})
+_MACROCYCLE_CONTEXT_RE = re.compile(
+    r"macrolact|macrocycl|transannular|intramolecular.*cycloadd|\bino(?:ac|c)\b|ring_closing_metathesis|\brcm\b|cycliz",
+    re.I,
+)
+_AROMATIC_LOSS_CONTEXT_RE = re.compile(
+    r"wittig|\bhwe\b|horner|dearomat|debenzyl|hydrogenolysis|debenzotriazol|detosyl|fmoc|trityl|desilyl|tbdps|reductive_cleavage|reductive_lactam|reductive_amination",
+    re.I,
+)
+_OXAZINE_CONTEXT_RE = re.compile(r"reverse[_ ]cope|oxazin(?:e|ane)", re.I)
+_LEAVING_AROM_SMARTS = (
+    # (SMARTS, aromatic rings per match)
+    (Chem.MolFromSmarts("[Si](c1ccccc1)(c2ccccc2)"), 2),
+    (Chem.MolFromSmarts("C(c1ccccc1)(c2ccccc2)c3ccccc3"), 3),
+    (Chem.MolFromSmarts("C(=O)OCC1c2ccccc2-c3ccccc31"), 2),
+    (Chem.MolFromSmarts("n1nnc2ccccc21"), 2),
+    (Chem.MolFromSmarts("S(=O)(=O)c1ccccc1"), 1),
+    (Chem.MolFromSmarts("[#7,#8]Cc1ccccc1"), 1),
+    (Chem.MolFromSmarts("c1ccccc1"), 1),
+)
+
+
+def _has_conjugated_macro_polyene(mol: Chem.Mol) -> bool:
+    """Return True if any non-aromatic ring (size >= 7) contains conjugated C=C-C=C."""
+    for ring in mol.GetRingInfo().AtomRings():
+        if len(ring) < 7:
+            continue
+        rset = set(ring)
+        if all(mol.GetAtomWithIdx(a).GetIsAromatic() for a in rset):
+            continue
+        cc_doubles = [
+            b for b in mol.GetBonds()
+            if b.GetBeginAtomIdx() in rset and b.GetEndAtomIdx() in rset
+            and b.GetBondType() == Chem.BondType.DOUBLE
+            and b.GetBeginAtom().GetSymbol() == "C" and b.GetEndAtom().GetSymbol() == "C"
+        ]
+        if len(cc_doubles) < 2:
+            continue
+        db_atoms = {b.GetBeginAtomIdx() for b in cc_doubles} | {b.GetEndAtomIdx() for b in cc_doubles}
+        for b in mol.GetBonds():
+            if b.GetBondType() != Chem.BondType.SINGLE:
+                continue
+            u, v = b.GetBeginAtomIdx(), b.GetEndAtomIdx()
+            if u in rset and v in rset and u in db_atoms and v in db_atoms:
+                return True
+    return False
+
+
+def _is_fullerene_substrate(mol: Chem.Mol) -> bool:
+    for frag in Chem.GetMolFrags(mol, asMols=True):
+        if frag.GetNumAtoms() >= 60 and sum(a.GetIsAromatic() for a in frag.GetAtoms()) >= 50:
+            return True
+    return False
+
+
+def _aromatic_loss_explained(reaction_type: str | None, m1: Chem.Mol, m2: Chem.Mol) -> bool:
+    rt_norm = str(reaction_type or "").strip().casefold()
+    if _AROMATIC_LOSS_CONTEXT_RE.search(rt_norm):
+        return True
+    if any(a.GetAtomicNum() == 15 for a in m1.GetAtoms()) and not any(a.GetAtomicNum() == 15 for a in m2.GetAtoms()):
+        return True
+    if _is_fullerene_substrate(m1):
+        return True
+    # Multi-isomer reactant list or feed mixture in oxidative cleavage: compare max aromatic rings per fragment.
+    r_frags = Chem.GetMolFrags(m1, asMols=True)
+    p_frags = Chem.GetMolFrags(m2, asMols=True)
+    if len(r_frags) >= 2:
+        r_max = max(rdMolDescriptors.CalcNumAromaticRings(f) for f in r_frags)
+        p_max = max((rdMolDescriptors.CalcNumAromaticRings(f) for f in p_frags), default=0)
+        r_formulas = [rdMolDescriptors.CalcMolFormula(f) for f in r_frags]
+        if len(set(r_formulas)) < len(r_formulas) and r_max - p_max < 2:
+            return True
+        if re.search(r"oxidative[_ ]cleavage", rt_norm) and p_max >= r_max:
+            return True
+    # Leaving protecting groups / aryl reagents (TBDPS, Tr, Fmoc, Ts, Bn/Ph) account for ring drop.
+    r_arom = rdMolDescriptors.CalcNumAromaticRings(m1)
+    p_arom = rdMolDescriptors.CalcNumAromaticRings(m2)
+    drop = r_arom - p_arom
+    for patt, n_rings in _LEAVING_AROM_SMARTS[:-1]:
+        if patt is not None:
+            lost = max(0, len(m1.GetSubstructMatches(patt)) - len(m2.GetSubstructMatches(patt)))
+            if lost * n_rings >= drop:
+                return True
+    return False
+
+
+def _contextual_sanity_split(
+    flags: Sequence[str],
+    reaction_type: str | None,
+    m1: Chem.Mol,
+    m2: Chem.Mol,
+) -> tuple[list[str], list[str]]:
+    """Separate hard-failing sanity flags from contextually expected warnings.
+
+    Never drops a flag: expected macrocycle, isolated macrolactone polyenes,
+    aromatic-leaving-group losses, fullerene cages, and multi-isomer reactant
+    lists remain recorded as warnings for human review instead of falsely
+    failing the step. Conjugated broken-aryl polyenes (e.g. W2622800981:S4-2)
+    stay hard failures.
+    """
+    if not flags:
+        return [], []
+    if _SEVERE_SANITY_FLAGS.intersection(flags):
+        return list(flags), []
+    has_conjugated_polyene = "NONAROM_POLYENE_RING" in flags and (
+        _has_conjugated_macro_polyene(m1) or _has_conjugated_macro_polyene(m2)
+    )
+    if has_conjugated_polyene:
+        return list(flags), []
+    rt_norm = str(reaction_type or "").strip().casefold()
+    hard: list[str] = []
+    warned: list[str] = []
+    r_frags = Chem.GetMolFrags(m1, asMols=True)
+    single_reactant_intramol = len(r_frags) == 1 or (
+        len(r_frags) >= 2 and len({Chem.MolToInchiKey(f)[:14] for f in r_frags}) == 1
+    )
+    for flag in flags:
+        if flag == "NONAROM_POLYENE_RING":
+            # Only reached when no conjugated C=C-C=C exists in any non-aromatic >=7 ring.
+            warned.append(flag)
+        elif flag == "UNEXPECTED_MACROCYCLE" and (
+            _MACROCYCLE_CONTEXT_RE.search(rt_norm) or single_reactant_intramol
+        ):
+            warned.append(flag)
+        elif flag == "AROMATIC_RING_LOST" and _aromatic_loss_explained(reaction_type, m1, m2):
+            warned.append(flag)
+        elif flag == "SUSPICIOUS_6RING_NO" and _OXAZINE_CONTEXT_RE.search(rt_norm):
+            warned.append(flag)
+        else:
+            hard.append(flag)
+    return hard, warned
 
 
 def _is_composite_reaction_type(reaction_type: str | None) -> bool:
@@ -456,13 +616,19 @@ def step_verify(item: Mapping[str, Any], *, infer_rule: bool = True, patterns=No
         [x.strip() for x in str(prev_s).split(".") if x.strip()],
         [x.strip() for x in str(next_s).split(".") if x.strip()],
     )
+    sanity_hard, sanity_warn = _contextual_sanity_split(sanity_flags, reaction_type, m1, m2)
     layers["structure_sanity"] = {
-        "passed": not sanity_flags,
-        "status": "pass" if not sanity_flags else "fail",
+        "passed": not sanity_hard,
+        "status": "fail" if sanity_hard else ("pass_with_warning" if sanity_warn else "pass"),
         "flags": sanity_flags,
-        "detail": "no unexpected macrocycle or multi-aromatic-ring loss" if not sanity_flags else ", ".join(sanity_flags),
+        "warnings": sanity_warn,
+        "detail": (
+            "no unexpected macrocycle or multi-aromatic-ring loss"
+            if not sanity_flags
+            else (", ".join(sanity_hard) if sanity_hard else "contextually allowed; review: " + ", ".join(sanity_warn))
+        ),
     }
-    failures.extend(sanity_flags)
+    failures.extend(sanity_hard)
     # 2. Only an assigned substrate site can be checked for preservation.
     # Missing assignments remain visible even when the preservation layer is N/A.
     sites = stereo_mapping.sites(prev_s)
@@ -615,7 +781,7 @@ def step_verify(item: Mapping[str, Any], *, infer_rule: bool = True, patterns=No
     result = {"ok": True, "schema": "chemex.p6c.step-verify.v1", "passed": passed, "layers": layers, "failures": sorted(set(failures)),
             "stereo_flag": bool(unassigned or lock_warnings or sa["stereo_flag"] or sa["text_stereo_hint"]), "formula_delta": d.get("delta"),
             "delta_formula": d.get("delta_formula"), "reaction_type_recognized": rule_key, "reaction_center": report,
-            "warnings": lock_warnings + list(layers["formula_rule"].get("warnings") or [])}
+            "warnings": lock_warnings + sanity_warn + list(layers["formula_rule"].get("warnings") or [])}
     result.update(evaluate_pass2_triggers(
         product_smiles_list=next_s.split(".") if multi_product else [next_s],
         stereo_scope=item.get("stereo_scope"), step_verify_result=result,

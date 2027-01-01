@@ -164,3 +164,149 @@ def test_step_verify_new_stage1_reaction_rules():
     assert "UNEXPECTED_MACROCYCLE" in elim_bad["failures"]
     assert "AROMATIC_RING_LOST" in elim_bad["failures"]
 
+
+def test_step_verify_boc_and_oxime_stoichiometry_fixes():
+    # Boc protection / deprotection: +/- C5H8O2 (O: +/-2, not +/-1)
+    prot_ok = p6c_tools.step_verify(
+        {"prev_smiles": "NCC", "next_smiles": "CCNC(=O)OC(C)(C)C", "reaction_type": "protection_boc"},
+        infer_rule=False,
+    )
+    assert prot_ok["passed"] is True
+    assert prot_ok["layers"]["formula_rule"]["delta"] == {"C": 5, "H": 8, "O": 2}
+    dep_ok = p6c_tools.step_verify(
+        {"prev_smiles": "CCNC(=O)OC(C)(C)C", "next_smiles": "NCC", "reaction_type": "deprotection_boc"},
+        infer_rule=False,
+    )
+    assert dep_ok["passed"] is True
+    dep_gen = p6c_tools.step_verify(
+        {"prev_smiles": "CCNC(=O)OC(C)(C)C", "next_smiles": "NCC", "reaction_type": "deprotection"},
+        infer_rule=False,
+    )
+    assert dep_gen["passed"] is True
+    # Wrong O=1 Boc delta must now fail
+    boc_bad = p6c_tools.step_verify(
+        {"prev_smiles": "NCC", "next_smiles": "CCNC(=O)C(C)(C)C", "reaction_type": "protection_boc"},
+        infer_rule=False,
+    )
+    assert boc_bad["passed"] is False and "FORMULA_RULE_MISMATCH" in boc_bad["failures"]
+
+    # Oxime formation: C=O + NH2OH -> C=N-OH + H2O (net +N +H, not +N +H +O)
+    ox_ok = p6c_tools.step_verify(
+        {"prev_smiles": "CC=O", "next_smiles": "CC=NO", "reaction_type": "oxime_formation"},
+        infer_rule=False,
+    )
+    assert ox_ok["passed"] is True
+    assert ox_ok["layers"]["formula_rule"]["delta"] == {"H": 1, "N": 1}
+    # Erroneous +N +H +O must now fail
+    ox_bad = p6c_tools.step_verify(
+        {"prev_smiles": "CC=O", "next_smiles": "CC(O)=NO", "reaction_type": "oxime_formation"},
+        infer_rule=False,
+    )
+    assert ox_bad["passed"] is False and "FORMULA_RULE_MISMATCH" in ox_bad["failures"]
+
+
+def test_step_verify_hcl_cycloaddition_and_aliases():
+    # Hydroximoyl chloride -> nitrile oxide [3+2] (-HCl)
+    hcl = p6c_tools.step_verify(
+        {"prev_smiles": "ON=C(Cl)C1CCCCC1.C=CC(=O)OC", "next_smiles": "COC(=O)C1CC(C2CCCCC2)=NO1",
+         "reaction_type": "Nitrile oxide [3+2] cycloaddition"},
+        infer_rule=False,
+    )
+    assert hcl["passed"] is True
+    assert hcl["layers"]["formula_rule"]["matched_subtag"] == "-HCl"
+
+    # Hydroxylamine HCl salt + aldehyde/alkene -> in situ nitrone [3+2] (-HCl -H2O)
+    hcl_h2o = p6c_tools.step_verify(
+        {"prev_smiles": "C=CCCC=O.C[NH2+]O.[Cl-]", "next_smiles": "CN1OCC2CCC12",
+         "reaction_type": "intramolecular_nitrone_cycloaddition"},
+        infer_rule=False,
+    )
+    assert hcl_h2o["passed"] is True
+    assert hcl_h2o["layers"]["formula_rule"]["matched_subtag"] == "-HCl-H2O"
+
+    # Unambiguous cycloaddition/oxidation/reductive N-O aliases under infer_rule=False
+    alias_cases = [
+        ("C[N+]([O-])=C.C=C", "CN1OCCC1", "strain-promoted alkyne-nitrone [3+2] cycloaddition", "[3+2]"),
+        ("C[N+]([O-])=C.C=C", "CN1OCCC1", "intramolecular_nitrone_cycloaddition", "[3+2]"),
+        ("C=CCCC=NO", "C1=NOC2CCC12", "intramolecular nitrile oxide-alkene cycloaddition (INOAC)", "inoc"),
+        ("CC(O)C", "CC(=O)C", "Swern oxidation", "oxidation"),
+        ("C1ONCC1", "NCCCO", "Reductive N-O cleavage", "n_o_reduction"),
+    ]
+    for prev, nxt, rt, expected_rule in alias_cases:
+        res = p6c_tools.step_verify({"prev_smiles": prev, "next_smiles": nxt, "reaction_type": rt}, infer_rule=False)
+        assert res["passed"] is True, (rt, res)
+        assert res["reaction_type_recognized"] == expected_rule
+
+
+def test_step_verify_contextual_sanity_warnings_preserve_flags():
+    # Legitimate intramolecular nitrile oxide macrocyclization: warn, don't hard-fail
+    macro = p6c_tools.step_verify(
+        {"prev_smiles": "C=CCCCCCCCC[N+](=O)[O-]", "next_smiles": "C1CCCC2=NOCC2CCC1",
+         "reaction_type": "intramolecular_nitrile_oxide_cycloaddition"},
+        infer_rule=False,
+    )
+    assert macro["layers"]["structure_sanity"]["passed"] is True
+    assert macro["layers"]["structure_sanity"]["status"] == "pass_with_warning"
+    assert "UNEXPECTED_MACROCYCLE" in macro["layers"]["structure_sanity"]["flags"]
+    assert "UNEXPECTED_MACROCYCLE" in macro["warnings"]
+    assert "UNEXPECTED_MACROCYCLE" not in macro["failures"]
+
+    # Wittig olefination losing Ph3P=O aromatic rings: warn, don't hard-fail
+    wittig = p6c_tools.step_verify(
+        {"prev_smiles": "O=C1CCCO1.CCOC(=O)C=P(c1ccccc1)(c1ccccc1)c1ccccc1",
+         "next_smiles": "CCOC(=O)/C=C/CCCO",
+         "reaction_type": "Wittig olefination"},
+        infer_rule=False,
+    )
+    assert wittig["layers"]["structure_sanity"]["passed"] is True
+    assert wittig["layers"]["structure_sanity"]["status"] == "pass_with_warning"
+    assert "AROMATIC_RING_LOST" in wittig["layers"]["structure_sanity"]["flags"]
+    assert "AROMATIC_RING_LOST" in wittig["warnings"]
+    assert "AROMATIC_RING_LOST" not in wittig["failures"]
+
+    # TBDPS cleavage loses 2 phenyl rings legitimately -> warn, don't hard-fail
+    tbdps = p6c_tools.step_verify(
+        {"prev_smiles": "CCO[Si](c1ccccc1)(c1ccccc1)C(C)(C)C", "next_smiles": "CCO",
+         "reaction_type": "desilylation"},
+        infer_rule=False,
+    )
+    assert tbdps["layers"]["structure_sanity"]["passed"] is True
+    assert "AROMATIC_RING_LOST" in tbdps["warnings"]
+
+    # 1,5-cyclooctadiene (isolated non-conjugated C=C) -> warn; conjugated broken aryl stays hard-fail
+    cod = p6c_tools.step_verify(
+        {"prev_smiles": "C1=CCCC=CCC1", "next_smiles": "O[C@@H]1/C=C\\CC/C=C\\C1",
+         "reaction_type": "allylic_oxidation"},
+        infer_rule=False,
+    )
+    assert cod["layers"]["structure_sanity"]["passed"] is True
+    assert "NONAROM_POLYENE_RING" in cod["warnings"]
+
+    bad_polyene = p6c_tools.step_verify(
+        {"prev_smiles": "C=CC=O", "next_smiles": "CC1=CC=CC=CC1O",
+         "reaction_type": "cyclization"},
+        infer_rule=False,
+    )
+    assert bad_polyene["layers"]["structure_sanity"]["passed"] is False
+    assert "NONAROM_POLYENE_RING" in bad_polyene["failures"]
+
+    # E/Z isomer pair intramolecular macrocyclization (same IK14) -> warn, keep flag
+    ez_macro = p6c_tools.step_verify(
+        {"prev_smiles": "C=CCCC1(O)CCC=C(C/C=N/O)C1(C)C.C=CCCC1(O)CCC=C(C/C=N\\O)C1(C)C",
+         "next_smiles": "CC1(C)C2=CCCC1(O)CCC1CC(=NO1)C2",
+         "reaction_type": "Nitrile oxide [3+2] cycloaddition"},
+        infer_rule=False,
+    )
+    assert ez_macro["layers"]["structure_sanity"]["passed"] is True
+    assert "UNEXPECTED_MACROCYCLE" in ez_macro["warnings"]
+
+    # Feed mixture (alkene + unreactive saturated impurity) in oxidative cleavage -> warn, keep flag
+    ox_mix = p6c_tools.step_verify(
+        {"prev_smiles": "C=CCC1CN(S(=O)(=O)c2ccc(C)cc2)c2ccccc21.CCCC1CN(S(=O)(=O)c2ccc(C)cc2)c2ccccc21",
+         "next_smiles": "Cc1ccc(S(=O)(=O)N2CC(CC=O)c3ccccc32)cc1",
+         "reaction_type": "Oxidative cleavage"},
+        infer_rule=False,
+    )
+    assert ox_mix["layers"]["structure_sanity"]["passed"] is True
+    assert "AROMATIC_RING_LOST" in ox_mix["warnings"]
+

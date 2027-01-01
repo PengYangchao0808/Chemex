@@ -11,6 +11,7 @@ dependencies = ["pymupdf>=1.24", "rdkit>=2023.9", "pillow>=10"]
 
 [project.optional-dependencies]
 unified-report = ["xlsxwriter>=3.1"]
+visual-review = ["websockets>=12"]
 docling = ["docling==2.159.1"]
 
 [project.scripts]

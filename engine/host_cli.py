@@ -22,7 +22,8 @@ DOC_COMMANDS = (
 )
 VERIFY_COMMANDS = ("verify-batch", "step-verify", "diff-endpoints", "mcs-retry")
 SNAPSHOT_COMMANDS = ("work-queue", "snapshot", "validate", "lookup")
-ALL_COMMANDS = (*DOC_COMMANDS, *VERIFY_COMMANDS, *SNAPSHOT_COMMANDS)
+READ_COMMANDS = ("si-digest", "si-index", "si-recall", "reconcile", "stereo-review", "discover-local")
+ALL_COMMANDS = (*DOC_COMMANDS, *VERIFY_COMMANDS, *SNAPSHOT_COMMANDS, *READ_COMMANDS, "cohort-review")
 
 _FORBIDDEN_FLAGS = ("--online",)
 
@@ -110,13 +111,25 @@ def main(argv: list[str] | None = None) -> int:
         root = args.root
         if args.output_run:
             root = paths.ROOT / ".cache/chemex" / args.output_run
-        if args.command in DOC_COMMANDS:
+        if args.command == "cohort-review":
+            from chemex.engine import cohort_review
+            result = cohort_review.run(payload, root)
+        elif args.command in READ_COMMANDS[:3]:
+            from chemex.engine import reading
+            result = reading.run(args.command, payload, root)
+        elif args.command in ("reconcile","stereo-review"):
+            from chemex.engine import alignment
+            result = alignment.run(args.command, payload, root)
+        elif args.command == "discover-local":
+            from chemex.engine import discovery
+            result = discovery.run(payload)
+        elif args.command in DOC_COMMANDS:
             result = host_documents.run(args.command, payload, root)
         elif args.command in VERIFY_COMMANDS:
             result = host_verify.run(args.command, payload, root)
         else:
             result = host_snapshot.run(args.command, payload, root)
-        print(json.dumps(result, ensure_ascii=False))
+        print(json.dumps(result, ensure_ascii=False, separators=(",", ":") if args.command in READ_COMMANDS else None))
         failed = result.get("failed", 0) or result.get("errors", 0)
         return 0 if (not failed and result.get("status") != "error") else 1
     except SystemExit as exc:

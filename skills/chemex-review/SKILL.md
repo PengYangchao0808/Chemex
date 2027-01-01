@@ -5,7 +5,7 @@ description: 使用 8765 统一工作台复核 P6-C 图、完成真实盲检并�
 
 # P6-C 审核
 
-在 Phobol 根目录运行 `.\.venv\Scripts\python.exe -m chemex editor`。
+在 Phobol 根目录运行 Windows 的 `.\chemex-run.cmd editor` 或 Linux 和 WSL 的 `./chemex-run editor`。使用项目授权的环境。
 访问 [盲检](http://127.0.0.1:8765/blind) 或 [三栏审核](http://127.0.0.1:8765/?review=1)。
 只启动一个服务。M4 冻结时仅预览和复检，禁止代签。
 

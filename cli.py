@@ -9,6 +9,10 @@ def build_parser() -> argparse.ArgumentParser:
     ed = sub.add_parser("editor", help="run the loopback human review workbench (user-started only)")
     ed.add_argument("--rxn", default=None); ed.add_argument("--port", type=int, default=8765); ed.add_argument("--data-dir", default="data/reactions")
     ed.add_argument("--vault-dir", default=None); ed.add_argument("--ketcher-dir", default=None); ed.add_argument("--no-browser", action="store_true")
+    ed.add_argument("--snapshot", default=None, help="optional unified snapshot directory for /snapshot preview queue")
+    ed.add_argument("--catalog", default=None, help="optional catalog.json path for /snapshot PDF crops")
+    ed.add_argument("--windows", default=None, help="optional navigation windows.json path for /snapshot")
+    ed.add_argument("--host-root", default=None, help="optional isolated host-agent root for /snapshot draft overlay")
     c = sub.add_parser("cards", help="re-project current DB rows to read-only Obsidian cards")
     c.add_argument("--data-dir", default="data/reactions"); c.add_argument("--vault-dir", default=None)
     nt = sub.add_parser("note", help="create or target-update the Obsidian workbench host note and scoped snippet")
@@ -91,7 +95,12 @@ def main(argv: list[str] | None = None) -> int:
             _print_json({"tables": counts, "review_status": statuses, "v_reactions_v1": view_count, "journal_mode": journal}); return 0
         if args.command == "editor":
             from .editor import serve_editor
-            return serve_editor(args.data_dir, args.vault_dir, rxn=args.rxn, port=args.port, open_browser=not args.no_browser, legacy_dir=args.ketcher_dir)
+            return serve_editor(
+                args.data_dir, args.vault_dir, rxn=args.rxn, port=args.port,
+                open_browser=not args.no_browser, legacy_dir=args.ketcher_dir,
+                snapshot=args.snapshot, catalog=args.catalog, windows=args.windows,
+                host_root=args.host_root,
+            )
         if args.command == "export": _print_json(review.export_verified(args.data_dir, args.out)); return 0
         if args.command == "autostart":
             from . import autostart

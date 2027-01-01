@@ -60,7 +60,7 @@ def promote(root, target, *, staging=False, project="phorbol"):
                 continue
             ts, rev = rv["reviewed_at"], rv["revision"]
             doc = next(d for d in m["documents"] if d["doc_id"]==u["doc_id"])
-            path = Path(doc["pdf_path"])
+            path = paths.local_input(doc["pdf_path"])
             if path not in digests:
                 digests[path] = hashlib.sha256(path.read_bytes()).hexdigest()
             digest = digests[path]

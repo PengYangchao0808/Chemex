@@ -163,8 +163,12 @@ def _retry(payload, dest):
             if center and sha256_json(a.get("center")) != sha256_json(center):
                 result.append(dict(id=key, ok=False, message="reaction center changed"))
             else:
-                result.append(dict(id=key, ok="error" not in a, **a))
-    return dict(_batch_summary(result), mcs_metrics=costs, timeout=timeout, workers=workers)
+                extra = {"recommended_action": "manual_review_queue"} if a.get("solver") == "canceled" else {}
+                result.append(dict(id=key, ok="error" not in a, **a, **extra))
+    out = dict(_batch_summary(result), mcs_metrics=costs, timeout=timeout, workers=workers)
+    if timeout > 30:
+        out["warnings"] = ["deep_mcs_timeout_exceeds_recommended_30s"]
+    return out
 
 
 def _batch(command, payload, dest):

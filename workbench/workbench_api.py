@@ -14,6 +14,7 @@ from typing import Any
 from urllib.parse import quote
 
 from chemex.workbench import store
+from chemex import paths
 
 PENDING_STATUSES = frozenset({"draft", "needs_review", "needs_fix"})
 STRUCTURE_OK_STATUSES = frozenset({"valid", "needs_review"})
@@ -117,7 +118,7 @@ def resolve_inside(base_dir: str | Path, rel_path: Any, *, suffix: str | None = 
         return None
     try:
         base = Path(base_dir).resolve()
-        candidate = (base / text).resolve()
+        candidate = paths.local_input(text, base).resolve()
     except (OSError, ValueError):
         return None
     if not candidate.is_relative_to(base):

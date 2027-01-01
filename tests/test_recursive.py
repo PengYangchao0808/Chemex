@@ -11,6 +11,8 @@ from chemex.engine.step_tools import step_verify
 from chemex.state import db
 from chemex.workbench.p6c_review_adapter import payload
 
+PROTONATED_IONS = ("MH+\n,", "MH+ =", "MH+", "[M+H]+", "[M + H] +:", "[M+H]+ m/z")
+
 
 @pytest.fixture
 def paper(tmp_path):
@@ -19,7 +21,11 @@ def paper(tmp_path):
     folder.mkdir(parents=True)
     path = folder / "paper.pdf"
     with pdf.open() as doc:
-        doc.new_page().insert_text((50, 50), "Table 1. NR, trace. HRMS [M+H]+ found 47.0491")
+        page = doc.new_page()
+        page.insert_text((50, 50), "Table 1. NR, trace. HRMS [M+H]+ found 47.0491")
+        for i, printed in enumerate(PROTONATED_IONS):
+            page.insert_text((50, 200 + 40 * i), f"HRMS (ES) Found: {printed} 47.0491. C2H7O requires MH+, 47.0497")
+        page.insert_text((50, 140), "HRMS (TOF ESI+, m/\nz) 47.0491 [M + H]+, calcd for C2H7O 47.0497")
         doc.new_page()
         doc.save(str(path))
     entry = dict(
@@ -136,6 +142,51 @@ def test_local_checks_and_unbound_mass(paper):
         assert submit(dict(b, hrms=None), revision=2)["ok"]
         assert stored()["hrms_state"] == "missing"
     assert result["step_verify"]["reaction_type_recognized"] is None
+
+
+@pytest.mark.parametrize("printed", PROTONATED_IONS)
+def test_protonated_ion_between_found_and_mass(paper, printed):
+    invoke, submit, a, _, _ = paper
+    quote = f"HRMS (ES) Found: {printed} 47.0491. C2H7O requires MH+, 47.0497"
+    mol = dict(label="ethanol", smiles="CCO")
+    b = dict(a, outcome="formed", products=[mol], reactants=[mol],
+             evidence=[dict(a["evidence"][0], quote=quote)])
+    for mz, adduct in [(47.0497, "[M+H]+"), (47.0491, "[M+Na]+")]:
+        result = submit(dict(b, hrms=dict(ref=0, observed_mz=mz, adduct=adduct)))
+        assert result["results"][0]["error_code"] == "UNBOUND_MASS"
+    assert submit(dict(b, hrms=dict(ref=0, observed_mz=47.0491, adduct="[M+H]+")))["ok"]
+    assert invoke("next", focus="a")["items"][0]["hrms_result"]["status"] == "MATCH"
+
+
+def test_found_sodium_requires_printed_ion():
+    quote = "HRMS calcd for [M+Na]+ C2H6NaO 69.0311, found: [M+Na]+ 69.0310"
+    assert list(draft._observed_values(quote, "[M+Na]+")) == ["69.0310"]
+    assert not list(draft._observed_values(quote, "[M+H]+"))
+    assert not list(draft._observed_values(quote.replace("found:", "calcd:"), "[M+Na]+"))
+
+
+def test_hrms_observed_before_explicit_ion(paper):
+    invoke, submit, a, _, _ = paper
+    quote = "HRMS (TOF ESI+, m/\nz) 47.0491 [M + H]+, calcd for C2H7O 47.0497"
+    mol = dict(label="ethanol", smiles="CCO")
+    row = dict(a, outcome="formed", products=[mol], reactants=[mol],
+               evidence=[dict(a["evidence"][0], quote=quote)])
+    for mz, adduct in [(47.0497, "[M+H]+"), (47.0491, "[M]+"), (47.0491, "[M+Na]+")]:
+        result = submit(dict(row, hrms=dict(ref=0, observed_mz=mz, adduct=adduct)))
+        assert result["results"][0]["error_code"] == "UNBOUND_MASS"
+    assert submit(dict(row, hrms=dict(ref=0, observed_mz=47.0491, adduct="[M+H]+")))["ok"]
+    assert invoke("next", focus="a")["items"][0]["hrms_result"]["status"] == "MATCH"
+
+
+@pytest.mark.parametrize("ion,formula", [("Na", "C2H6ONa"), ("H + H2O", "C2H9O2")])
+def test_hrms_requires_complete_clause_and_same_adduct(ion, formula):
+    quoted = f"HRMS (LSIMS+, m/z)\n65.0123 [M + {ion}]+, calcd for\n{formula} 65.0124"
+    adduct = f"[M+{ion.replace(' ', '')}]+"
+    assert list(draft._observed_values(quoted, adduct)) == ["65.0123"]
+    assert not list(draft._observed_values(quoted, "[M+H]+"))
+    for invalid in (quoted.replace("HRMS", "LRMS"), quoted.replace("calcd for", "found in"),
+                    quoted.split(", calcd")[0], quoted.replace("65.0123", "calcd 65.0123")):
+        assert not list(draft._observed_values(invalid, adduct))
 
 
 def test_production_root_block(paper, tmp_path):

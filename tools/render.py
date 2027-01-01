@@ -63,11 +63,15 @@ def _find_browser():
         mp = Path(local) / "ms-playwright"
         for pat in ("chromium-*/chrome-win64/chrome.exe", "chromium_headless_shell-*/chrome-headless-shell-win64/chrome-headless-shell.exe"):
             candidates += [str(p) for p in sorted(mp.glob(pat))]
+    if os.name != "nt":
+        mp = Path(os.environ.get("PLAYWRIGHT_BROWSERS_PATH") or Path.home() / ".cache/ms-playwright")
+        for pattern in ("chromium-*/chrome-linux*/chrome", "chromium_headless_shell-*/chrome-headless-shell-linux*/chrome-headless-shell"):
+            candidates.extend(map(str, sorted(mp.glob(pattern), reverse=True)))
     for c in candidates:
         try:
             if c and Path(c).is_file(): return str(c)
         except OSError: pass
-    for name in ("chrome", "chrome.exe", "msedge", "msedge.exe"):
+    for name in ("chromium", "chromium-browser", "google-chrome", "google-chrome-stable", "microsoft-edge", "chrome", "chrome.exe", "msedge", "msedge.exe"):
         found = shutil.which(name)
         if found: return found
     return None

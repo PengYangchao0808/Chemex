@@ -1,12 +1,12 @@
 # ChemEx V2 single-environment bootstrap (Stage 2, PowerShell 7+ / Windows).
 # One .venv = ChemEx + LitRxn + RDKit + Docling 2.159.1 + CUDA PyTorch + MolParser.
 # Run from the workspace root:
-#   powershell -NoProfile -ExecutionPolicy Bypass -File chemex\scripts\setup_unified_env.ps1
+#   powershell -NoProfile -ExecutionPolicy Bypass -File code\chemex\scripts\setup_unified_env.ps1
 # CPU fallback: replace the CUDA torch/torchvision source in pyproject.toml with the
 # CPU index (https://download.pytorch.org/whl/cpu) and re-run `python -m uv lock` then this script.
 param([switch]$SkipSmoke)
 $ErrorActionPreference = "Stop"
-$root = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
+$root = (Resolve-Path (Join-Path $PSScriptRoot "..\..\..")).Path
 Set-Location $root
 python -m uv --version *> $null
 if ($LASTEXITCODE -ne 0) { python -m pip install --disable-pip-version-check uv }

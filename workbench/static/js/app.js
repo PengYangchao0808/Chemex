@@ -109,7 +109,7 @@ const state = {
   v23ScreenFilter: 'pending',
   revealedFields: new Set(),
   lastErrorSet: null,
-  detailCache: new Map(),
+  detailCache: new Map(), detailEpoch: 0,
   prefetchInFlight: new Set(),
   lastSchemeRawKey: null,
   lastGroupId: null,
@@ -427,7 +427,7 @@ function renderFields() {
 
 // ------------------------------------------------------- notes dialog
 function openNotesDialog() {
-  if (!state.detail || !state.form || state.writing) return;
+  if (!reviewReady() || !state.form) return;
   closeTracePopover();
   byId('notesInput').value = String(state.form.notes == null ? '' : state.form.notes);
   renderNotesMeta();
@@ -449,7 +449,7 @@ function renderRoleTag() {
   el.setAttribute('aria-label', shows ? '反应角色：' + roleText(role) + '，点击修改' : '添加反应角色');
 }
 function openRolePopover() {
-  if (!state.detail || !state.form || state.writing) return;
+  if (!reviewReady() || !state.form) return;
   closeTracePopover();
   const select = byId('roleInput'); if (!select) return;
   setSelectOptions(select, ROLE_OPTIONS, state.form.reaction_role);
@@ -687,7 +687,7 @@ function focusCondInline(selectAll = true) {
   }, 0);
 }
 function beginReagentEdit(index) {
-  if (!state.detail || !state.form || state.writing) return;
+  if (!reviewReady() || !state.form) return;
   const list = Array.isArray(state.form.reagents) ? state.form.reagents : [];
   if (index < 0 || index >= list.length) return;
   const value = String(list[index] == null ? '' : list[index]);
@@ -695,14 +695,14 @@ function beginReagentEdit(index) {
   renderConditionPills(); focusCondInline(true);
 }
 function beginReagentAdd(group) {
-  if (!state.detail || !state.form || state.writing) return;
+  if (!reviewReady() || !state.form) return;
   if (!['catalyst', 'additive', 'solvent'].includes(group)) group = 'additive';
   if (group === 'solvent') { beginSolventEdit(); return; }
   state.conditionEdit = { kind: 'reagent', mode: 'add', index: null, group: group, value: '' };
   renderConditionPills(); focusCondInline(true);
 }
 function beginSolventEdit() {
-  if (!state.detail || !state.form || state.writing) return;
+  if (!reviewReady() || !state.form) return;
   state.conditionEdit = { kind: 'solvent', mode: 'edit', index: null, group: 'solvent', value: String(state.form.solvent || '') };
   renderConditionPills(); focusCondInline(true);
 }
@@ -844,8 +844,20 @@ function renderNotesMeta() {
   if (count) count.textContent = current ? current.length + ' 字符' : '当前为空';
 }
 
+function reviewReady() {
+  return !state.loading && !state.writing && !!state.currentId &&
+    state.detail?.reaction_id === state.currentId &&
+    Number.isInteger(state.revision) && state.revision === state.detail.revision;
+}
+
+function setReviewWriting(writing) {
+  state.writing = writing;
+  updateActionButtons();
+  if (!writing && state.v23Active && state.detail) renderV23GroupCard();
+}
+
 function updateActionButtons() {
-  const enabled = !!(state.detail && !state.loading && !state.writing);
+  const enabled = reviewReady();
   for (const id of ['btnSave', 'btnNeedsFix', 'btnReject', 'btnConfirm', 'btnSkip', 'rawJsonBtn', 'reextractBtn', 'resetDraftBtn', 'btnAddCondition', 'notesMenuBtn']) {
     const btn = byId(id); if (btn) btn.disabled = !enabled;
   }
@@ -868,13 +880,14 @@ function updateActionButtons() {
   const skip = byId('btnSkip');
   if (skip) skip.disabled = !enabled || idx < 0 || idx >= state.filtered.length - 1;
   const more = byId('moreBtn');
-  if (more) more.disabled = !(state.detail && !state.loading && !state.writing);
+  if (more) more.disabled = !enabled;
   const gprev = byId('globalPrev'); const gnext = byId('globalNext');
   if (gprev) gprev.disabled = !enabled || idx <= 0;
   if (gnext) gnext.disabled = !enabled || idx < 0 || idx >= state.filtered.length - 1;
   byId('progressText').textContent = progressFor(state.currentId);
   const menuId = byId('menuReactionId'); if (menuId) menuId.textContent = state.currentId || '—';
-  byId('reviewPanel').classList.toggle('is-writing', !!state.writing);
+  byId('reviewBody').inert = !enabled;
+  byId('reviewPanel').classList.toggle('is-writing', state.loading || state.writing);
   updateEmbedBar();
 }
 

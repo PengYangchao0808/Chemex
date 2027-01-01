@@ -68,8 +68,43 @@ def databases(root):
 def connect(db, write=False, *, check_same_thread=True):
     conn = sqlite3.connect(db.resolve().as_uri() + ("?mode=rw" if write else "?mode=ro"), uri=True,
                           check_same_thread=check_same_thread)
+    if not write:
+        try:
+            conn.execute("PRAGMA schema_version").fetchone()
+        except sqlite3.OperationalError as exc:
+            conn.close()
+            if not check_same_thread or getattr(exc, "sqlite_errorname", "") != "SQLITE_IOERR_SHMOPEN":
+                raise
+            conn = _frozen_preview(db)
     conn.row_factory = sqlite3.Row
     return conn
+
+
+def _frozen_preview(db):
+    """Only for one-shot frozen previews when a mounted WAL cannot open shared memory."""
+    def stamp():
+        for suffix in ("-wal", "-journal"):
+            sidecar = Path(str(db) + suffix)
+            if sidecar.exists() and sidecar.stat().st_size:
+                raise sqlite3.OperationalError("Cannot preview an uncheckpointed ledger")
+        info = db.stat()
+        return info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns
+
+    before = stamp()
+    preview = sqlite3.connect(":memory:")
+    try:
+        with closing(sqlite3.connect(db.resolve().as_uri()+"?mode=ro&immutable=1",uri=True)) as src:
+            src.backup(preview)
+        if stamp() != before or preview.execute("PRAGMA quick_check").fetchone()[0] != "ok":
+            raise sqlite3.OperationalError("Unstable ledger preview")
+        meta = metadata(preview, db.parent.name)
+        if unlocked(meta) or (meta.get("p6_gate") or {}).get("m4_frozen") is not True:
+            raise sqlite3.OperationalError("Only frozen ledgers support snapshot preview")
+        preview.execute("PRAGMA query_only=ON")
+        return preview
+    except Exception:
+        preview.close()
+        raise
 
 
 def metadata(conn, paper):

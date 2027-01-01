@@ -12,6 +12,7 @@ from chemex.workbench import p6c_review_adapter as adapter
 from chemex.workbench import review
 from chemex.workbench import store
 from chemex.workbench import blind_review as blind
+from chemex.workbench import collab
 from chemex.workbench import compound_registry
 from chemex.workbench import v23_adapter
 from chemex.workbench import v23_groups
@@ -39,7 +40,9 @@ class ReviewHTTPServer(ThreadingHTTPServer):
     allow_reuse_address = False
 def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, port: int = 8765,
                 legacy_dir: str | Path | None = None, blind_dir=None, v23_dir: str | Path | None = None,
-                snapshot=None, catalog=None, windows=None, host_root=None) -> tuple[ReviewHTTPServer, dict[str, Any]]:
+                snapshot=None, catalog=None, windows=None, host_root=None,
+                host: str = "127.0.0.1", collab_token: str | None = None,
+                secure_cookies: bool = False) -> tuple[ReviewHTTPServer, dict[str, Any]]:
     data_dir = Path(data_dir).resolve()
     ws_root = data_dir.parent.parent if data_dir.parts[-2:] == ("data", "reactions") else data_dir.parent
     vault_dir = Path(vault_dir).resolve() if vault_dir else ws_root / "vault"
@@ -50,6 +53,12 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
     blind_lock = Lock()
     v23_root = v23.guard_v23_dir(v23_dir) if v23_dir else None
     v23_lock = Lock()
+    tok = collab_token if collab_token is not None else os.environ.get("CHEMEX_COLLAB_TOKEN")
+    bind_host = collab.validate_bind_host(host, tok)
+    collab_state = collab.CollabState(
+        token=tok,
+        claims_path=(root / "collab_claims.json") if active else (data_dir / "collab_claims.json"),
+    )
     corpus = None
     if snapshot:
         from .snapshot import Snapshot
@@ -59,14 +68,50 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
         def log_message(self, fmt: str, *args: Any) -> None: return
         @property
         def _port(self) -> int: return int(self.server.server_address[1])
-        def _loopback_client(self) -> bool: return str(self.client_address[0]) in {"127.0.0.1", "::1"}
+        def _loopback_client(self) -> bool:
+            if collab_state.enabled: return True
+            return str(self.client_address[0]) in {"127.0.0.1", "::1"}
         def _host_ok(self) -> bool:
+            if collab_state.enabled: return bool(self.headers.get("Host", "").strip())
             try:
                 u = urlsplit("http://" + self.headers.get("Host", ""))
                 return u.hostname in {"127.0.0.1", "localhost"} and u.port in {None, self._port}
             except Exception: return False
         def _origin_ok(self) -> bool:
-            return self.headers.get("Origin", "") in {f"http://127.0.0.1:{self._port}", f"http://localhost:{self._port}"}
+            origin = self.headers.get("Origin", "")
+            if not collab_state.enabled:
+                return origin in {f"http://127.0.0.1:{self._port}", f"http://localhost:{self._port}"}
+            if not origin: return True
+            try:
+                o = urlsplit(origin)
+                h = urlsplit("http://" + self.headers.get("Host", ""))
+                return o.scheme in {"http", "https"} and o.hostname == h.hostname and (o.port or None) == (h.port or None)
+            except Exception: return False
+        def _session(self) -> dict[str, Any] | None:
+            return collab_state.authenticate(self.headers.get("Cookie"))
+        def _require_collab(self, path: str, *, is_api: bool) -> dict[str, Any] | None:
+            if not collab_state.enabled:
+                return {"reviewer": getpass.getuser() or "local-human"}
+            sess = self._session()
+            if sess is not None:
+                return sess
+            if is_api:
+                self._json(401, {"error": "login required", "login_url": "/collab-login"})
+            else:
+                self.send_response(302)
+                self.send_header("Location", "/collab-login?next=" + quote(path or "/?review=1", safe=""))
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+            return None
+        def _paper_from_body(self, body: dict[str, Any]) -> str:
+            pid = str(body.get("paper_id") or "").strip()
+            if pid: return pid
+            rid = str(body.get("reaction_id") or "").strip()
+            if ":" in rid: return rid.split(":", 1)[0]
+            ids = body.get("reaction_ids")
+            if isinstance(ids, list) and ids and ":" in str(ids[0]):
+                return str(ids[0]).split(":", 1)[0]
+            return ""
         def _send(self, status: int, body: bytes, ctype: str = "application/json; charset=utf-8", extra: dict[str, str] | None = None, *, head: bool = False) -> None:
             self.send_response(status); self.send_header("Content-Type", ctype); self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store"); self.send_header("X-Content-Type-Options", "nosniff"); self.send_header("Referrer-Policy", "no-referrer")
@@ -237,9 +282,24 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
             try:
                 if not self._loopback_client() or not self._host_ok(): self._send(403, b"loopback host required", "text/plain"); return
                 parsed = urlsplit(self.path); path = parsed.path
-                if path in {"/health","/api/health"}: self._json(200, {"ok": True, "service": "chemex-editor", "version": "P6-C", "auth": "loopback-only",
+                if path in {"/health","/api/health"}: self._json(200, {"ok": True, "service": "chemex-editor", "version": "P6-C",
+                    "auth": "collab-token" if collab_state.enabled else "loopback-only",
+                    "collab": collab_state.enabled,
                     "snapshot": corpus.id if corpus else None, "v23": v23_root is not None,
                     "features": ["structure-preview", "structure-save", "generic-ocsr", "document-range", "workbench-v2", "evidence-crop", "smiles-validate", "structure-candidates", "p6c-review"]}); return
+                if path == "/collab-login":
+                    self._static_workbench("collab_login.html"); return
+                if path == "/api/collab/me":
+                    if not collab_state.enabled:
+                        self._json(200, {"enabled": False}); return
+                    sess = self._session()
+                    if sess is None:
+                        self._json(401, {"enabled": True, "authenticated": False}); return
+                    self._json(200, {"enabled": True, "authenticated": True, **sess}); return
+                if self._require_collab(self.path, is_api=path.startswith(("/api/", "/documents/", "/images/", "/blind/images/"))) is None:
+                    return
+                if path == "/api/collab/claims":
+                    self._json(200, {"claims": collab_state.list_claims()}); return
                 if path == "/snapshot" or path.startswith("/api/snapshot/"):
                     if not corpus:
                         self._json(404, {"error":"Snapshot not mounted"}); return
@@ -403,12 +463,31 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
                 if not self._loopback_client() or not self._host_ok(): self._json(403, {"error": "loopback host required"}); return
                 if not self._origin_ok(): self._json(403, {"error": "same-origin required"}); return
                 path = self.path.split("?", 1)[0]
+                if path == "/api/collab/login":
+                    body = self._read_json(16_000)
+                    sid, info_s = collab_state.login(str(body.get("token") or ""), str(body.get("reviewer") or ""), str(self.client_address[0]))
+                    self._json(200, {"ok": True, **info_s}, extra={"Set-Cookie": collab_state.make_cookie(sid, secure=secure_cookies)}); return
+                if path == "/api/collab/logout":
+                    collab_state.logout(self.headers.get("Cookie"))
+                    self._json(200, {"ok": True}, extra={"Set-Cookie": collab_state.clear_cookie()}); return
+                sess = self._require_collab(path, is_api=True)
+                if sess is None: return
+                authed_reviewer = sess["reviewer"]
+                if path == "/api/collab/claim":
+                    body = self._read_json(16_000)
+                    self._json(200, {"ok": True, "claim": collab_state.claim(str(body.get("paper_id") or ""), authed_reviewer)}); return
+                if path == "/api/collab/release":
+                    body = self._read_json(16_000)
+                    released = collab_state.release(str(body.get("paper_id") or ""), authed_reviewer)
+                    self._json(200, {"ok": True, "released": released}); return
                 if path == "/api/snapshot/verdict":
                     if not corpus:
                         self._json(404, {"error":"Snapshot not mounted"}); return
                     self._json(200, corpus.verdict(self._read_json(500_000))); return
                 if path=="/api/save":
                     body = self._read_json(2_000_000)
+                    if collab_state.enabled:
+                        body = dict(body, reviewer=authed_reviewer)
                     with blind_lock:
                         result = blind.save_answer(blind_dir, body)
                     self._json(200, result);return
@@ -416,6 +495,10 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
                     if v23_root is None:
                         self._json(404, {"error": "v2.3 isolated store not mounted; launch with --v23-store"}); return
                     body = self._read_json(2_000_000)
+                    pid = self._paper_from_body(body)
+                    if collab_state.enabled:
+                        collab_state.check_write_allowed(pid, authed_reviewer)
+                        body = dict(body, reviewer=authed_reviewer)
                     with v23_lock:
                         result = v23.save_v23_verdict(v23_root, body)
                     self._json(200, result);return
@@ -426,11 +509,15 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
                     ids = body.get("reaction_ids")
                     if not isinstance(ids, list):
                         raise ValueError("reaction_ids must be a list")
+                    if collab_state.enabled:
+                        for rid_item in ids:
+                            if ":" in str(rid_item):
+                                collab_state.check_write_allowed(str(rid_item).split(":", 1)[0], authed_reviewer)
                     with v23_lock:
                         result = v23_groups.batch_confirm_v23(
                             v23_root,
                             [str(x) for x in ids],
-                            reviewer=str(body.get("reviewer") or "local-human"),
+                            reviewer=(authed_reviewer if collab_state.enabled else str(body.get("reviewer") or "local-human")),
                             skip_errors=bool(body.get("skip_errors", True)),
                         )
                     self._json(200, result);return
@@ -460,7 +547,12 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
                         result = compound_registry.update_compound_override(v23_root, body)
                     self._json(200, result);return
                 if path=="/api/p6c/verdict":
-                    self._json(200,adapter.verdict(root,self._read_json(2_000_000),getpass.getuser()));return
+                    body = self._read_json(2_000_000)
+                    pid = self._paper_from_body(body)
+                    if collab_state.enabled:
+                        collab_state.check_write_allowed(pid, authed_reviewer)
+                    with collab_state.paper_lock(pid or "_global"):
+                        self._json(200,adapter.verdict(root,body,authed_reviewer));return
                 if v23_root is None and active and path in {"/api/apply-review-patch","/api/reaction-structure","/api/ocsr"}:
                     self._json(403,{"error":"Use P6-C verdict"});return
                 if path in {"/api/chemdraw/paste", "/api/ocsr", "/api/ocsr/image", "/api/apply-review-patch",
@@ -527,10 +619,13 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
                         self._json(200, result); return
                     if path == "/api/reaction-structure":
                         rid = str(body.get("reaction_id") or "")
-                        reviewer = str(body.get("reviewer") or getpass.getuser() or "local-human")
+                        pid = self._paper_from_body(body)
+                        if collab_state.enabled:
+                            collab_state.check_write_allowed(pid, authed_reviewer)
+                        reviewer = authed_reviewer if collab_state.enabled else str(body.get("reviewer") or getpass.getuser() or "local-human")
                         if v23_root is not None:
                             with v23_lock:
-                                result = v23_adapter.apply_v23_structure(v23_root, body)
+                                result = v23_adapter.apply_v23_structure(v23_root, dict(body, reviewer=reviewer))
                                 fresh = v23_adapter.build_v23_reaction_detail(v23_root, rid)
                             result["reaction"] = fresh
                             result["preview_failed"] = bool(fresh is not None and fresh.get("structure_status") in {"valid", "needs_review", "partial"} and not fresh.get("structure_image"))
@@ -544,25 +639,32 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
                         result["preview_failed"] = bool(fresh is not None and status_after in {"valid", "needs_review", "partial"} and not fresh.get("structure_image"))
                         self._json(200, result); return
                     rid = str(body.get("reaction_id") or ""); decision = str(body.get("decision") or "")
+                    pid = self._paper_from_body(body)
+                    if collab_state.enabled:
+                        collab_state.check_write_allowed(pid, authed_reviewer)
                     changes = body.get("changes") if isinstance(body.get("changes"), dict) else {}
-                    reviewer = str(body.get("reviewer") or getpass.getuser() or "local-human")
+                    reviewer = authed_reviewer if collab_state.enabled else str(body.get("reviewer") or getpass.getuser() or "local-human")
                     if decision == "reject" and not str(changes.get("notes") or "").strip(): self._json(400, {"error": "rejection reason is required in changes.notes"}); return
                     if v23_root is not None:
                         with v23_lock:
-                            result = v23_adapter.apply_v23_patch(v23_root, body)
+                            result = v23_adapter.apply_v23_patch(v23_root, dict(body, reviewer=reviewer))
                         self._json(200, result); return
                     result = review.apply_review_patch(data_dir, rid, int(body.get("expected_revision")), decision, changes=changes, reviewer=reviewer,
                         trusted=(decision == "confirm"), source="loopback-editor", request_id=str(body.get("request_id") or uuid.uuid4().hex), vault_dir=vault_dir)
                     self._json(200, result); return
                 self._json(404, {"error": "not found"})
+            except collab.ClaimConflict as exc: self._json(409, {"error": str(exc), "paper_id": exc.paper_id, "owner": exc.owner, "expires_at": exc.expires_at})
             except PermissionError as exc: self._json(403, {"error":str(exc)})
             except v23.V23StoreError as exc: self._json(exc.status, {"error":str(exc)})
             except blind.SaveError as exc: self._json(exc.status, {"error":str(exc)})
             except review.ReviewConflict as exc: self._json(409, {"error": str(exc)})
             except (KeyError, ValueError, TypeError, json.JSONDecodeError) as exc: self._json(400, {"error": f"{type(exc).__name__}: {exc}"})
             except Exception as exc: self._json(500, {"error": f"{type(exc).__name__}: {exc}"})
-    server = ReviewHTTPServer(("127.0.0.1", int(port)), Handler); actual_port = int(server.server_address[1])
-    info = {"url": f"http://127.0.0.1:{actual_port}/", "port": actual_port, "auth": "loopback-only", "data_dir": str(data_dir), "vault_dir": str(vault_dir), "legacy_dir": str(legacy_dir)}
+    server = ReviewHTTPServer((bind_host, int(port)), Handler); actual_port = int(server.server_address[1])
+    url_host = f"[{bind_host}]" if ":" in bind_host else ("127.0.0.1" if bind_host == "0.0.0.0" else bind_host)
+    info = {"url": f"http://{url_host}:{actual_port}/", "port": actual_port, "host": bind_host,
+            "auth": "collab-token" if collab_state.enabled else "loopback-only",
+            "data_dir": str(data_dir), "vault_dir": str(vault_dir), "legacy_dir": str(legacy_dir)}
     return server, info
 def _existing(port: int) -> bool:
     try:
@@ -579,13 +681,20 @@ def _existing(port: int) -> bool:
         raise RuntimeError(f"Older ChemEx service on {port}. Close the old ChemEx editor and relaunch start_review.bat.")
     return True
 def serve_editor(data_dir: str | Path, vault_dir: str | Path | None = None, *, rxn: str | None = None,
-                 port: int = 8765, open_browser: bool = True, legacy_dir: str | Path | None = None) -> int:
+                 port: int = 8765, open_browser: bool = True, legacy_dir: str | Path | None = None,
+                 snapshot=None, catalog=None, windows=None, host_root=None) -> int:
     url = f"http://127.0.0.1:{int(port)}/"; query = "?review=1" + (f"&rxn={quote(rxn)}" if rxn else "")
     if int(port) and _existing(port):
         if open_browser: webbrowser.open(url + query)
         return 0  # duplicate launch (e.g. logon autostart while already serving): silently keep the first process
-    server, info = make_server(data_dir, vault_dir, port=port, legacy_dir=legacy_dir); url = info["url"]
+    server, info = make_server(
+        data_dir, vault_dir, port=port, legacy_dir=legacy_dir,
+        snapshot=snapshot, catalog=catalog, windows=windows, host_root=host_root,
+    )
+    url = info["url"]
     print(f"ChemEx 审核工作台: {url}{query}", flush=True)
+    if snapshot:
+        print(f"草稿快照预览: {url}snapshot (104 篇 / 70 篇草稿只读挂载)", flush=True)
     print(f"Ketcher 共享资产: {info['legacy_dir']} · 仅回环 127.0.0.1 · 无口令（本机信任边界）", flush=True)
     if open_browser: webbrowser.open(url + query)
     try: server.serve_forever(poll_interval=0.25)

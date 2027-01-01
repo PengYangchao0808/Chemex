@@ -426,7 +426,9 @@ def image_paths(root, db, u):
     files = {}
     for key, raw in (("original",orig or u.get("page_image")),("compare",compare)):
         if raw:
-            path = (folder / raw).resolve()
+            candidate = Path(str(raw).replace("\\","/"))
+            path = (paths.local_input(raw) if re.match(r"^(?:[A-Za-z]:/|/mnt/[A-Za-z]/)", candidate.as_posix())
+                    else folder / candidate).resolve()
             if path.is_relative_to(Path(root).resolve()) and path.suffix.lower()==".png" and path.is_file():
                 files[key] = path
     return files, renderer
@@ -449,7 +451,7 @@ def detail(root, rid):
         return "/api/review/asset?rxn="+quote(rid,safe="")+"&kind="+k if k in images else None
     graph = {k:u.get(k) for k in ("reactant_node_ids","product_node_ids","step_index","arrow_id","graph_id")}
     ev = [dict(x,evidence_id=i+1,physical_page=x.get("page"),source_text=x.get("quote")) for i,x in enumerate(u.get("evidence") or [])]
-    docs = [dict(doc_id=d["doc_id"],doc_type=d["doc_type"],filename=Path(d["pdf_path"]).name,
+    docs = [dict(doc_id=d["doc_id"],doc_type=d["doc_type"],filename=paths.local_input(d["pdf_path"]).name,
                  source_url="/documents/"+quote(d["doc_id"],safe="")) for d in meta["documents"]]
     checks = [dict(key=k,label=k,ok=v.get("passed"),value=v.get("status"),detail=json.dumps(v,ensure_ascii=False))
               for k,v in (verify.get("layers") or {}).items() if isinstance(v,dict)]

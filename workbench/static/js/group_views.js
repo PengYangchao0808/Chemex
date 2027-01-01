@@ -57,6 +57,7 @@ async function fetchV23Groups() {
     updateV23ViewModeLabels();
     return data;
   } catch (err) {
+    state.v23Groups = null;
     console.warn('[chemex] fetch /api/v23/groups failed', err);
     return null;
   }
@@ -82,65 +83,30 @@ function updateV23ViewModeLabels() {
 }
 
 async function batchConfirmGroup(group, ids) {
-  if (!state.v23Active || state.writing) return;
+  if (!state.v23Active || !reviewReady()) return;
   const targets = Array.isArray(ids) ? ids.filter(Boolean) : [];
   if (!targets.length) { showToast('没有可确认的条目', 'info', 2200); return; }
   const prevIndex = state.filtered.findIndex((r) => r.reaction_id === state.currentId);
-  state.writing = true;
-  updateActionButtons();
+  let saved = false;
+  setReviewWriting(true);
   try {
     const res = await api('/api/v23/batch-confirm', {
       method: 'POST',
       timeoutMs: 30000,
       body: { reaction_ids: targets, reviewer: 'local-human', skip_errors: true },
     });
-    state.writing = false;
-    updateActionButtons();
-    const confirmedSet = new Set(res.confirmed_ids || []);
-    for (const rid of confirmedSet) {
-      if (typeof invalidateDetailCache === 'function') invalidateDetailCache(rid);
-    }
+    saved = true;
+    invalidateDetailCache();
     const skipped = (res.skipped_ids || []).length;
     if (skipped) {
       showToast('已确认 ' + (res.count || 0) + ' 条（跳过 ' + skipped + ' 条需修/异常项）', 'ok', 2800);
     }
-
-    // Optimistically update in-memory list & group state for instant visual feedback
-    for (const item of state.list) {
-      if (confirmedSet.has(item.reaction_id)) {
-        item.review_status = 'human_confirmed';
-        item.state_kind = 'human_confirmed';
-        item.state_label = '已人工确认';
-      }
-    }
-    if (group && Array.isArray(group.rows)) {
-      for (const r of group.rows) {
-        if (confirmedSet.has(r.reaction_id)) r.review_status = 'human_confirmed';
-      }
-      group.confirmed_count = group.rows.filter((r) => r.review_status === 'human_confirmed').length;
-      group.pending_count = group.rows.filter((r) => ['draft', 'needs_review', 'needs_fix'].includes(r.review_status)).length;
-      group.all_confirmed = group.confirmed_count === group.rows.length && group.rows.length > 0;
-    }
-    recomputeFiltered();
-    renderFilters();
-    const currentStillInFilter = !!(state.currentId && state.filtered.some((r) => r.reaction_id === state.currentId));
-
-    // Reconcile groups in background then navigate cleanly if current moved to 已通过
-    await fetchV23Groups();
-    if (!currentStillInFilter && state.filtered.length) {
-      const next = state.filtered[Math.min(Math.max(prevIndex, 0), state.filtered.length - 1)] || state.filtered[0];
-      await selectReaction(next.reaction_id, { push: true });
-    } else if (!state.filtered.length) {
-      if (typeof showAllDoneState === 'function') showAllDoneState();
-      else showEmptyState({ title: '当前筛选已全部审核通过 ✓', detail: '所有通过条目已收容在顶栏「已通过」列表中。', allowClear: false });
-    } else {
-      await refreshCurrentDetail();
-      renderV23GroupCard({ forceRebuild: true });
-    }
+    await refreshAfterWrite(prevIndex);
   } catch (err) {
-    state.writing = false;
-    updateActionButtons();
-    showToast('批量确认失败：' + (err.message || err), 'error', 4500);
+    if (saved) reviewRefreshFailed('批量确认已保存，但刷新失败', err);
+    else showToast('批量确认失败：' + (err.message || err), 'error', 4500);
+  } finally {
+    setReviewWriting(false);
   }
 }
 
@@ -619,7 +585,10 @@ async function loadCompoundLibrary() {
         const saveBtn = document.createElement('button');
         saveBtn.type = 'button'; saveBtn.className = 'cx-gp-batch-btn'; saveBtn.textContent = '保存并全局生效';
         saveBtn.addEventListener('click', async () => {
+          if (state.writing || state.loading) return;
           saveBtn.disabled = true;
+          let saved = false;
+          setReviewWriting(true);
           try {
             const res = await api('/api/v23/compounds/override', {
               method: 'POST', timeoutMs: 20000,
@@ -631,14 +600,18 @@ async function loadCompoundLibrary() {
                 note: 'Updated via Compound Library modal',
               },
             });
-            if (typeof invalidateDetailCache === 'function') invalidateDetailCache();
+            saved = true;
+            invalidateDetailCache();
             await fetchV23Groups();
             if (state.currentId) await refreshCurrentDetail();
             showToast('已更新 ' + it.canonical_cid + '，同步影响 ' + ((res.affected_reactions || []).length) + ' 条反应', 'ok', 3600);
             await loadCompoundLibrary();
           } catch (err) {
             saveBtn.disabled = false;
-            showToast('保存失败：' + (err.message || err), 'error', 4000);
+            if (saved) reviewRefreshFailed('化合物已保存，但刷新失败', err);
+            else showToast('保存失败：' + (err.message || err), 'error', 4000);
+          } finally {
+            setReviewWriting(false);
           }
         });
         wrap.append(smiIn, scSel, gLbl, saveBtn);
@@ -741,35 +714,34 @@ function renderAggregatedQueueList(box, meta) {
 }
 
 async function undoLastV23Verdict(reactionId, previousEntry) {
-  if (!state.v23Active || !reactionId) return;
+  if (!state.v23Active || !reactionId || state.writing || state.loading) return;
+  let saved = false;
+  setReviewWriting(true);
   try {
     const result = await api('/api/v23/undo', {
       method: 'POST',
       timeoutMs: 15000,
       body: { reaction_id: reactionId, previous_entry: previousEntry ?? null },
     });
-    if (typeof invalidateDetailCache === 'function') {
-      invalidateDetailCache(reactionId);
-      for (const id of result.rolled_back_ids || []) invalidateDetailCache(id);
-    }
-    const wb = await api(workbenchListPath(), { timeoutMs: 20000 });
-    assignWorkbench(wb);
-    recomputeFiltered();
-    await fetchV23Groups();
-    renderFilters();
+    saved = true;
+    invalidateDetailCache();
+    await refreshReviewQueue();
     if (state.currentId === reactionId || (result.rolled_back_ids || []).includes(state.currentId)) {
-      await selectReaction(state.currentId, { force: true, push: false });
+      await loadReaction(state.currentId, { force: true, push: false });
     } else if (!state.filtered.length && state.statusFilter === 'confirmed') {
       state.statusFilter = 'pending';
       recomputeFiltered();
       renderFilters();
-      if (state.filtered.length) await selectReaction(state.filtered[0].reaction_id, { force: true, push: false });
+      if (state.filtered.length) await loadReaction(state.filtered[0].reaction_id, { force: true, push: false });
     } else {
       renderV23GroupCard({ forceRebuild: true });
     }
     showToast('已撤回 ' + reactionId + ' 至「待审」', 'ok', 2400);
   } catch (err) {
-    showToast('撤销失败：' + (err.message || err), 'error', 4000);
+    if (saved) reviewRefreshFailed('已撤回，但刷新失败', err);
+    else showToast('撤销失败：' + (err.message || err), 'error', 4000);
+  } finally {
+    setReviewWriting(false);
   }
 }
 

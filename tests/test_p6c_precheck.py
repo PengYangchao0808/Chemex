@@ -563,3 +563,49 @@ def test_reported_denominator_requires_evidence_and_overrides_old_counts(tmp_pat
     assert result["counts"]["reported_hrms_bind_rate"] == 1 / 4
     assert result["counts"]["global_hrms_coverage"] == 1 / 5
     assert not result["checks"]["si_hrms_binding_rate"]["passed"]
+
+
+def test_precheck_tier_b_waives_hrms_and_full_graph_but_keeps_floor(tmp_path):
+    root = tmp_path / "tb" / "skills"
+    units = [
+        _unit(
+            f"u{i}",
+            f"A{i}",
+            hrms_state="missing",
+            hrms_status=None,
+            hrms_target={},
+            hrms_result={},
+            verification_strength="visual_only",
+            via_node_ids=["skipped-intermediate"],
+            conditions={"conditions_raw": "toluene, 80 C, 12 h"},
+            evidence=[{"doc_id": "P_TB-main", "page": 1, "quote": "toluene, 80 C, 12 h"}],
+        )
+        for i in range(5)
+    ]
+    _write_state(root, "P_TB", units, docs=_si_docs("P_TB"))
+
+    # Default tier_a still strictly fails
+    assert precheck(root)["passed"] is False
+
+    # tier_b without review sampling metrics fails closed
+    tb_missing = precheck(root, tier="tier_b")
+    assert tb_missing["tier"] == "tier_b"
+    assert tb_missing["passed"] is False
+    assert tb_missing["checks"]["full_graph_expansion"]["waived"] is True
+    assert tb_missing["checks"]["si_hrms_binding_rate"]["waived"] is True
+    assert tb_missing["checks"]["valence_conservation"]["passed"] is True
+    assert tb_missing["checks"]["conditions_anchored"]["passed"] is True
+    assert "tier_b_stratified_sample_metrics_missing" in tb_missing["failures"]
+
+    # tier_b with 100% flagged reviewed and 20% stratified sample passes
+    tb_ok = precheck(
+        root,
+        tier="tier_b",
+        metrics={"flagged_reviewed_units": 5, "stratified_sample_rate": 0.20},
+    )
+    assert tb_ok["passed"] is True, tb_ok["failures"]
+    assert tb_ok["checks"]["review_sampling_coverage"]["passed"] is True
+
+    # Invalid tier rejected
+    with pytest.raises(ValueError, match="unsupported precheck tier"):
+        precheck(root, tier="tier_c")

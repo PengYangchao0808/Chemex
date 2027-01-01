@@ -129,3 +129,42 @@ def test_named_family_routes_to_exact_rule(family):
     assert result["reaction_type_recognized"] == "[3+2]"
     assert result["layers"]["formula_rule"]["passed"]
     assert "REACTION_TYPE_RULE_NOT_FOUND" not in result["warnings"]
+
+
+@pytest.mark.parametrize(
+    "left,right,family",
+    [
+        ("CN=[N+]=[N-].C=C", "CN1N=NCC1", "azide"),
+        ("c1ccccc1N=[N+]=[N-].C#CC", "Cc1cn(c2ccccc2)nn1", "azide"),
+        ("C[N-][N+]#CC.C=C", "CN1N=C(C)CC1", "nitrile_imine"),
+        ("c1ccccc1[N-][N+]#CC.C#CC", "Cc1cc(C)n(-c2ccccc2)n1", "nitrile_imine"),
+        ("[CH2-][N+](C)=C.C=CC", "CC1CCN(C)C1", "azomethine_ylide"),
+        ("[CH2-][N+](C)=C.C#CC", "CC1=CCN(C)C1", "azomethine_ylide"),
+        ("[CH2-][O+]=CC.C=C", "CC1OCCC1", "carbonyl_ylide"),
+        ("[CH2-][O+]=CC.C#C", "CC1OCC=C1", "carbonyl_ylide"),
+    ],
+)
+def test_v2_dipole_families_exact_and_order_invariant(left, right, family):
+    c = rc.identify(left, right)
+    assert c.status == "exact" and c.family == family and c.method == "inverse_32_v2"
+    assert len(c.formed) == len(c.reactant_changes) == 2
+    sv = st.step_verify(dict(prev=left, next=right, reaction_type="[3+2]"), infer_rule=False)
+    assert sv["reaction_center"]["family"] == family
+    assert sv["layers"]["formula_rule"]["passed"]
+    rand_left = Chem.MolToSmiles(Chem.MolFromSmiles(left), doRandom=True, canonical=False)
+    assert rc.identify(rand_left, right).status == "exact"
+
+
+def test_v2_symmetric_ylide_merges_resonance_and_keeps_consensus_conservative():
+    left, right = "[CH2-][N+](C)=C.C=C", "CN1CCCC1"
+    c = rc.identify(left, right)
+    assert c.status == "exact" and c.family == "azomethine_ylide"
+    rep = c.report()
+    assert rep["embeddings"] == 4 and rep["mapped_atom_count"] < Chem.MolFromSmiles(left).GetNumAtoms()
+
+
+def test_v2_azide_preserves_remote_stereocenter():
+    left = "C[C@H](F)CN=[N+]=[N-].C=C"
+    assert st.step_verify(dict(prev=left, next="C[C@H](F)CN1N=NCC1"))["layers"]["stereo_lock"]["status"] == "pass"
+    assert st.step_verify(dict(prev=left, next="C[C@@H](F)CN1N=NCC1"))["layers"]["stereo_lock"]["status"] == "fail"
+    assert st.step_verify(dict(prev=left, next="CC(F)CN1N=NCC1"))["layers"]["stereo_lock"]["status"] == "pending"
