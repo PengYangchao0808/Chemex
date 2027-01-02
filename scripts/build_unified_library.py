@@ -62,6 +62,55 @@ def _unit_product_set(u: dict[str, Any]) -> frozenset[str]:
     return frozenset(v for v in vals if v)
 
 
+def _unit_product_ik14s(u: dict[str, Any]) -> frozenset[str]:
+    raw = u.get("product_smiles_list") or ([u["product_smiles"]] if u.get("product_smiles") else [])
+    iks = set()
+    for s in raw:
+        if not isinstance(s, str) or not s.strip():
+            continue
+        mol = Chem.MolFromSmiles(s.strip())
+        if mol is not None:
+            try:
+                iks.add(Chem.MolToInchiKey(mol)[:14])
+            except Exception:
+                pass
+    return frozenset(iks)
+
+
+def _norm_yield_token(value: Any) -> str:
+    m = re.search(r"(\d+(?:\.\d+)?)\s*%", str(value or ""))
+    return m.group(1) if m else ""
+
+
+def _entry_keys_for_unit(u: dict[str, Any]) -> set[str]:
+    out = set()
+    for raw_k in (u.get("label"), u.get("arrow_id"), u.get("unit_uid")):
+        nk = _norm_entry_key(raw_k)
+        if _is_specific_entry_key(nk):
+            out.add(nk)
+    return out
+
+
+def _is_ha_shadow_dup(
+    hu: dict[str, Any],
+    seen_prod: set[frozenset[str]],
+    seen_ik14_yield: set[tuple[frozenset[str], str]],
+    seen_neg_react: set[frozenset[str]],
+    seen_entry_keys: set[str],
+) -> bool:
+    pset = _unit_product_set(hu)
+    rset = _unit_reactant_set(hu)
+    p_iks = _unit_product_ik14s(hu)
+    ny = _norm_yield_token(hu.get("yield_raw"))
+    hkeys = _entry_keys_for_unit(hu)
+    return (
+        (bool(pset) and pset in seen_prod)
+        or (bool(p_iks) and bool(ny) and (p_iks, ny) in seen_ik14_yield)
+        or (hu.get("reaction_outcome") == "not_formed" and bool(rset) and rset in seen_neg_react)
+        or bool(hkeys & seen_entry_keys)
+    )
+
+
 def _unit_reactant_set(u: dict[str, Any]) -> frozenset[str]:
     raw = u.get("reactant_smiles") or []
     if isinstance(raw, str):
@@ -217,9 +266,14 @@ def _v23_unit_and_review(
     key = str(rec["record_key"])
     det = v23_adapter.build_v23_reaction_detail(v23_root, key) or {}
     pl = det.get("payload") or {}
+    mp = det.get("machine_payload") or {}
     st = pl.get("structure") or {}
+    mst = mp.get("structure") or {}
     rs = [s for s in (st.get("reactants") or []) if s]
     ps = [s for s in (st.get("products") or ([rec["product_smiles"]] if rec.get("product_smiles") else [])) if s]
+    mps = [s for s in (mst.get("products") or []) if s]
+    if len(ps) >= 2 and len(set(ps)) < len(ps) and len(mps) >= 2 and len(set(mps)) == len(mps):
+        ps = mps
     conds = dict(pl.get("conditions") or {})
     if not conds.get("conditions_raw") and rec.get("conditions_raw"):
         conds["conditions_raw"] = rec["conditions_raw"]
@@ -406,6 +460,7 @@ def build_unified_library(
             units: list[dict[str, Any]] = []
             reviews: list[tuple[dict[str, Any], dict[str, Any]]] = []
             seen_prod: set[frozenset[str]] = set()
+            seen_ik14_yield: set[tuple[frozenset[str], str]] = set()
             seen_neg_react: set[frozenset[str]] = set()
             seen_entry_keys: set[str] = set()
             existing_uids: set[str] = set()
@@ -417,11 +472,12 @@ def build_unified_library(
                 units.append(unit)
                 existing_uids.add(str(unit["unit_uid"]))
                 existing_edges.add(audit.edge(unit))
-                for raw_k in (unit.get("label"), unit.get("arrow_id")):
-                    nk = _norm_entry_key(raw_k)
-                    if _is_specific_entry_key(nk):
-                        seen_entry_keys.add(nk)
+                seen_entry_keys.update(_entry_keys_for_unit(unit))
                 pset = _unit_product_set(unit)
+                p_iks = _unit_product_ik14s(unit)
+                ny = _norm_yield_token(unit.get("yield_raw"))
+                if p_iks and ny:
+                    seen_ik14_yield.add((p_iks, ny))
                 if pset:
                     seen_prod.add(pset)
                 elif unit.get("reaction_outcome") == "not_formed":
@@ -432,15 +488,7 @@ def build_unified_library(
             extras = 0
             deduped = 0
             for hu in ha_units:
-                pset = _unit_product_set(hu)
-                rset = _unit_reactant_set(hu)
-                hk = _norm_entry_key(hu.get("label"))
-                is_dup = (
-                    (bool(pset) and pset in seen_prod)
-                    or (hu.get("reaction_outcome") == "not_formed" and bool(rset) and rset in seen_neg_react)
-                    or (_is_specific_entry_key(hk) and hk in seen_entry_keys)
-                )
-                if is_dup:
+                if _is_ha_shadow_dup(hu, seen_prod, seen_ik14_yield, seen_neg_react, seen_entry_keys):
                     deduped += 1
                     continue
                 units.append(_normalize_ha_extra(hu, existing_uids, existing_edges))
@@ -484,28 +532,20 @@ def build_unified_library(
                 meta = json.loads(conn.execute("SELECT meta_json FROM papers WHERE paper_id=?", (pid,)).fetchone()[0])
                 p6c_units = [json.loads(r[0]) for r in conn.execute("SELECT data_json FROM units").fetchall()]
                 seen_prod = {ps for u in p6c_units if (ps := _unit_product_set(u))}
-                seen_neg_react = {_unit_reactant_set(u) for u in p6c_units if u.get("reaction_outcome") == "not_formed"}
-                seen_entry_keys = {
-                    nk
+                seen_ik14_yield = {
+                    (iks, ny)
                     for u in p6c_units
-                    for raw_k in (u.get("label"), u.get("arrow_id"))
-                    if _is_specific_entry_key((nk := _norm_entry_key(raw_k)))
+                    if (iks := _unit_product_ik14s(u)) and (ny := _norm_yield_token(u.get("yield_raw")))
                 }
+                seen_neg_react = {_unit_reactant_set(u) for u in p6c_units if u.get("reaction_outcome") == "not_formed"}
+                seen_entry_keys = {k for u in p6c_units for k in _entry_keys_for_unit(u)}
                 existing_uids = {str(u["unit_uid"]) for u in p6c_units}
                 existing_edges = {audit.edge(u) for u in p6c_units}
                 extras = 0
                 deduped = 0
                 now = _utc_now()
                 for hu in ha_units:
-                    pset = _unit_product_set(hu)
-                    rset = _unit_reactant_set(hu)
-                    hk = _norm_entry_key(hu.get("label"))
-                    is_dup = (
-                        (bool(pset) and pset in seen_prod)
-                        or (hu.get("reaction_outcome") == "not_formed" and bool(rset) and rset in seen_neg_react)
-                        or (_is_specific_entry_key(hk) and hk in seen_entry_keys)
-                    )
-                    if is_dup:
+                    if _is_ha_shadow_dup(hu, seen_prod, seen_ik14_yield, seen_neg_react, seen_entry_keys):
                         deduped += 1
                         continue
                     eu = _normalize_ha_extra(hu, existing_uids, existing_edges)
