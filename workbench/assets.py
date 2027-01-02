@@ -2,7 +2,7 @@
 from pathlib import Path
 
 STATIC = Path(__file__).resolve().parent / "static"
-BUNDLES = {'js/app.js': ['js/app.js', 'js/field_events.js', 'js/navigation.js', 'js/group_views.js', 'js/bootstrap.js'], 'js/pdf_viewer.js': ['js/pdf_viewer.js', 'js/pdf_events.js'], 'workbench.css': ['workbench.css', 'conditions.css']}
+BUNDLES = {'js/app.js': ['js/app.js', 'js/field_events.js', 'js/navigation.js', 'js/group_views.js', 'js/queue_hierarchy.js', 'js/bootstrap.js'], 'js/pdf_viewer.js': ['js/pdf_viewer.js', 'js/pdf_events.js'], 'workbench.css': ['workbench.css', 'conditions.css']}
 
 
 def asset_text(name):

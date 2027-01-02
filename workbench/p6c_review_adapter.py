@@ -18,9 +18,97 @@ from chemex.engine import step_tools as p6c_tools, mcs_batch
 from chemex.engine import triage as p6c_triage
 from chemex.tools import validate
 from chemex.engine.si_index import _binding_status
+from chemex.workbench import condition_parser as cparse
 
 
 from chemex.state.audit import databases, connect, metadata, unlocked, edge, fingerprint, latest, append_verdict
+
+_BUCKET_CACHE: dict[str, tuple[float, dict[str, str]]] = {}
+
+
+def _audit_buckets(root) -> dict[str, str]:
+    """Read optional non-destructive quarantine manifest sibling to ``root``."""
+    try:
+        manifest = Path(root).resolve().parent / "unified_reactions_audit_archive" / "quarantine_manifest.json"
+        if not manifest.is_file():
+            return {}
+        mt = manifest.stat().st_mtime
+        key = str(manifest)
+        hit = _BUCKET_CACHE.get(key)
+        if hit and hit[0] == mt:
+            return hit[1]
+        data = json.loads(manifest.read_text(encoding="utf-8"))
+        out = {
+            str(it["paper_id"]): str(it.get("primary_bucket") or "")
+            for it in (data.get("items") or [])
+            if isinstance(it, dict) and it.get("paper_id") and it.get("primary_bucket")
+        }
+        _BUCKET_CACHE[key] = (mt, out)
+        return out
+    except Exception:
+        return {}
+
+
+def _is_structure_missing(u: dict) -> bool:
+    has_prod = bool(u.get("product_smiles") or u.get("product_smiles_list"))
+    return (not has_prod) and (u.get("reaction_outcome") not in ("not_formed", "complex_mixture"))
+
+
+_JUNK_REAGENT_RE = re.compile(r"^[\s()\[\],.;:–—-]+$")
+_PROSE_REAGENT_RE = re.compile(
+    r"\b(?:specific\s+conditions\s+not\s+given|conditions\s+not\s+(?:given|reported|specified)|"
+    r"not\s+reported|not\s+specified|unsuccessful|no\s+reaction|table\s+\d+\s+observation|"
+    r"nmr\s+ratio|see\s+text|see\s+si|discussed\s+together|crossed\s+arrow|isolated\s+yield)\b",
+    re.I,
+)
+
+
+def _clean_parsed_reagents(items: list) -> list[str]:
+    out = []
+    for raw_item in items or []:
+        s = re.sub(r"\(\s*\)", " ", str(raw_item or ""))
+        s = re.sub(r"\s+", " ", s).strip(" ,;.")
+        if not s or _JUNK_REAGENT_RE.fullmatch(s):
+            continue
+        if _PROSE_REAGENT_RE.search(s) or (len(s.split()) >= 12 and not any(ch in s for ch in ("(", "%", "mmol", "mol", "eq", "mg"))):
+            continue
+        if s not in out:
+            out.append(s)
+    return out
+
+
+def _enrich_conditions(u: dict) -> dict:
+    """Fill empty structured condition fields from conditions_raw without mutating stored ledgers."""
+    conds = dict(u.get("conditions") or {})
+    raw = str(conds.get("conditions_raw") or "").strip()
+    if not raw:
+        return conds
+    needs_fill = any(
+        conds.get(k) in (None, "", [], {})
+        for k in ("solvent", "temperature_c", "time_h", "scale_mmol", "atmosphere", "reagents")
+    )
+    if not needs_fill:
+        return conds
+    raw_subs = u.get("substeps")
+    usable_subs = raw_subs if (
+        isinstance(raw_subs, list)
+        and any(
+            isinstance(st, dict) and (st.get("conditions_raw") or isinstance(st.get("conditions"), dict))
+            for st in raw_subs
+        )
+    ) else None
+    parsed = cparse.parse_reaction_steps(
+        raw,
+        reaction_type=(u.get("derivation") or {}).get("reaction_type"),
+        notes=u.get("notes"),
+        explicit_substeps=usable_subs,
+    ).get("conditions") or {}
+    for k in ("solvent", "temperature_c", "time_h", "scale_mmol", "atmosphere", "reagents"):
+        if conds.get(k) in (None, "", [], {}):
+            val = _clean_parsed_reagents(parsed.get(k)) if k == "reagents" else parsed.get(k)
+            if val not in (None, "", [], {}):
+                conds[k] = val
+    return conds
 
 def records(root, rid=None):
     for db in databases(root):
@@ -47,8 +135,55 @@ def get(root, rid):
     return rec
 
 
+def _unit_sort_page(u: dict) -> int | None:
+    pg = u.get("page")
+    if isinstance(pg, int) and pg > 0:
+        return pg
+    main_pages = []
+    for ev in (u.get("evidence") or []):
+        if isinstance(ev, dict) and "si" not in str(ev.get("doc_id") or "").lower():
+            ep = ev.get("page")
+            if isinstance(ep, int) and ep > 0:
+                main_pages.append(ep)
+    return min(main_pages) if main_pages else None
+
+
+_NAT_TOK_RE = re.compile(r"(\d+)")
+_TABLE_KEY_RE = re.compile(r"^(?:T|table[-_\s]*)0*([1-9]\d*)\b", re.I)
+
+
+def _natural_sort_key(text) -> tuple:
+    return tuple((0, int(p)) if p.isdigit() else (1, p.lower()) for p in _NAT_TOK_RE.split(str(text or "")) if p)
+
+
+def _table_group_key(u: dict) -> tuple[str, str]:
+    """Return (group_key, display_title) for a Table/screening entry, or ('', '')."""
+    for raw in (u.get("graph_id"), u.get("scheme_id"), u.get("label")):
+        s = str(raw or "").strip()
+        m = _TABLE_KEY_RE.match(s)
+        if m:
+            num = m.group(1)
+            return f"T{num}", f"Table {num}"
+    return "", ""
+
+
+def _rp_sig(unit: dict) -> tuple[tuple[str, ...], tuple[str, ...]]:
+    rs = tuple(sorted(str(x).strip() for x in (unit.get("reactant_smiles") or []) if x))
+    ps_raw = unit.get("product_smiles_list") or ([unit["product_smiles"]] if unit.get("product_smiles") else [])
+    ps = tuple(sorted(str(x).strip() for x in ps_raw if x))
+    return rs, ps
+
+
+def _rp_key(unit: dict) -> str:
+    rs, ps = _rp_sig(unit)
+    if not (rs or ps):
+        return ""
+    raw = ".".join(rs) + ">>" + ".".join(ps)
+    return hashlib.sha1(raw.encode("utf-8")).hexdigest()[:12]
+
+
 QUEUE_CACHE_ENV = "CHEMEX_REVIEW_QUEUE_CACHE"
-QUEUE_CACHE_RULES_VERSION = "p6c-review-queue-20261224-r1"
+QUEUE_CACHE_RULES_VERSION = "p6c-review-queue-20270101-r4"
 QUEUE_CACHE_MAX_ROOTS = 8
 _QUEUE_CACHE_LOCK = threading.RLock()
 _QUEUE_READERS: dict[tuple[str, str], "_QueueReader"] = {}
@@ -164,7 +299,7 @@ def _read_snapshot(conn, paper):
 
 
 def _build_queue_entry(root_key, db_key, db, identity, generation, rules, data_version,
-                       meta, reviews, units):
+                       meta, reviews, units, audit_bucket=""):
     pid = db.parent.name
     rows = []
     stats = None
@@ -180,10 +315,16 @@ def _build_queue_entry(root_key, db_key, db, identity, generation, rules, data_v
               "candidate" if color == "GREEN" else "needs_review")
         if stats is None:
             stats = dict(paper_id=pid, short=pid[:5], count=0, candidate=0,
-                         needs_review=0, verified=0, rejected=0, hrms_conflict=0)
+                         needs_review=0, verified=0, rejected=0, hrms_conflict=0,
+                         structure_missing=0, table_keys=set(), audit_bucket=audit_bucket)
+        is_missing = _is_structure_missing(u)
+        tkey, ttitle = _table_group_key(u)
+        if tkey:
+            stats["table_keys"].add(tkey)
         stats["count"] += 1
         stats[cs] += 1
         stats["hrms_conflict"] += int(info["hrms_mismatch"])
+        stats["structure_missing"] += int(is_missing)
         if m4_frozen is None:
             m4_frozen = not unlocked(meta)
         rows.append(dict(
@@ -193,8 +334,12 @@ def _build_queue_entry(root_key, db_key, db, identity, generation, rules, data_v
             review_status=verdict or "needs_review", candidate_status=cs, light=color,
             provenance_tier=provenance, hrms_status=info["hrms_status"],
             hrms_conflict=info["hrms_mismatch"], flags=tuple(info["reasons"]),
-            state_label=color, state_kind=cs, structure_missing=not u.get("product_smiles"),
+            state_label=color, state_kind=cs, structure_missing=is_missing,
+            outcome=u.get("reaction_outcome"), audit_bucket=audit_bucket, page=_unit_sort_page(u),
+            table_key=tkey, table_title=ttitle, rp_key=_rp_key(u),
             m4_frozen=m4_frozen, evidence_count=len(u.get("evidence") or [])))
+    if stats is not None:
+        stats["table_group_count"] = len(stats.pop("table_keys"))
     return _QueueEntry(root_key, db_key, pid, identity, generation, rules, data_version,
                         tuple(rows), stats)
 
@@ -225,6 +370,16 @@ def _clear_all_locked():
         _close_reader_locked(_QUEUE_READERS.pop(key))
     _QUEUE_ENTRIES.clear()
     _QUEUE_ROOT_ORDER.clear()
+
+
+def invalidate_paper_cache(root, db):
+    """Drop cached projection/reader for a single paper ledger so sibling papers stay warm."""
+    with _QUEUE_CACHE_LOCK:
+        key = (_db_key(Path(root).resolve()), _db_key(db))
+        reader = _QUEUE_READERS.pop(key, None)
+        if reader is not None:
+            _close_reader_locked(reader)
+        _QUEUE_ENTRIES.pop(key, None)
 
 
 def clear_queue_cache(root=None):
@@ -265,7 +420,7 @@ def _prune_root_locked(root_key, current_db_keys, rules):
             _QUEUE_ENTRIES.pop(key, None)
 
 
-def _entry_locked(root_path, root_key, db, rules):
+def _entry_locked(root_path, root_key, db, rules, audit_bucket=""):
     global _QUEUE_GENERATION
     db_key = _db_key(db)
     key = (root_key, db_key)
@@ -299,16 +454,25 @@ def _entry_locked(root_path, root_key, db, rules):
             version = after
             continue
         entry = _build_queue_entry(root_key, db_key, db, identity, reader.generation, rules,
-                                    after, meta, reviews, units)
+                                    after, meta, reviews, units, audit_bucket=audit_bucket)
         _QUEUE_ENTRIES[key] = entry
         return entry
     raise _QueueCacheRetry("ledger kept changing during snapshot")
 
 
-def _queue_cached(root, paper, light, tier, status):
+def _bucket_matches(actual: str, requested: str) -> bool:
+    if not requested:
+        return True
+    if requested == "KEEP":
+        return not actual
+    return actual == requested
+
+
+def _queue_cached(root, paper, light, tier, status, bucket=""):
     root_path = Path(root).resolve()
     root_key = _db_key(root_path)
     dbs = databases(root_path)
+    buckets = _audit_buckets(root_path)
     rules = _queue_rules_version()
     _touch_root_locked(root_key)
     _prune_root_locked(root_key, {_db_key(db) for db in dbs}, rules)
@@ -317,7 +481,8 @@ def _queue_cached(root, paper, light, tier, status):
         entries = []
         try:
             for db in dbs:
-                entries.append(_entry_locked(root_path, root_key, db, rules))
+                entries.append(_entry_locked(root_path, root_key, db, rules,
+                                             audit_bucket=buckets.get(db.parent.name, "")))
             for db, entry in zip(dbs, entries):
                 reader = _QUEUE_READERS.get((root_key, _db_key(db)))
                 if (reader is None or reader.generation != entry.generation
@@ -332,45 +497,103 @@ def _queue_cached(root, paper, light, tier, status):
     for entry in entries:
         if entry.stats is None:
             continue
-        papers.append(dict(entry.stats))
+        pstat = dict(entry.stats)
+        ab = buckets.get(pstat["paper_id"], pstat.get("audit_bucket", ""))
+        pstat["audit_bucket"] = ab
+        papers.append(pstat)
         for row in entry.rows:
             if ((paper and row["paper_id"] != paper) or (light and row["light"] != light)
                     or (tier and row["provenance_tier"] != tier)
+                    or not _bucket_matches(ab, bucket)
                     or status not in ("all", "", row["candidate_status"])):
                 continue
-            rows.append(_materialize_row(row))
+            mat = _materialize_row(row)
+            mat["audit_bucket"] = ab
+            rows.append(mat)
     rows.sort(key=lambda r: ("YELLOW", "RED", "GREEN").index(r["light"]))
     return dict(count=len(rows), total=len(rows), reactions=rows, papers=papers)
 
 
-def _queue_direct(root, paper="", light="", tier="", status="all"):
+def _queue_direct(root, paper="", light="", tier="", status="all", bucket=""):
+    buckets = _audit_buckets(root)
     rows, papers = [], {}
     for rid, db, meta, u, rv in records(root):
         pid = db.parent.name
+        ab = buckets.get(pid, "")
         info = p6c_triage.classify_unit(u, meta)
         color, provenance = info["light"], u["provenance_tier"]
         verdict = rv.get("verdict")
         cs = ("rejected" if verdict == "REJECTED" else "verified" if verdict else
               "candidate" if color == "GREEN" else "needs_review")
         stats = papers.setdefault(pid, dict(paper_id=pid, short=pid[:5], count=0, candidate=0,
-                                            needs_review=0, verified=0, rejected=0, hrms_conflict=0))
+                                            needs_review=0, verified=0, rejected=0, hrms_conflict=0,
+                                            structure_missing=0, table_group_count=0,
+                                            audit_bucket=ab))
+        is_missing = _is_structure_missing(u)
+        tkey, ttitle = _table_group_key(u)
         stats["count"] += 1
         stats[cs] += 1
         stats["hrms_conflict"] += int(info["hrms_mismatch"])
+        stats["structure_missing"] += int(is_missing)
+        if tkey:
+            stats.setdefault("_tkeys", set()).add(tkey)
         if ((paper and pid != paper) or (light and color != light) or (tier and provenance != tier)
-                or status not in ("all", "", cs)):
+                or not _bucket_matches(ab, bucket) or status not in ("all", "", cs)):
             continue
         rows.append(dict(reaction_id=rid, paper_id=pid, paper_short=pid[:5], revision=rv.get("revision",0),
                          entry_label=u["label"], reaction_title=u.get("product_label"), yield_raw=u.get("yield_raw"),
                          review_status=verdict or "needs_review", candidate_status=cs, light=color,
                          provenance_tier=provenance, hrms_status=info["hrms_status"], hrms_conflict=info["hrms_mismatch"],
-                         flags=info["reasons"], state_label=color, state_kind=cs, structure_missing=not u.get("product_smiles"),
+                         flags=info["reasons"], state_label=color, state_kind=cs, structure_missing=is_missing,
+                         outcome=u.get("reaction_outcome"), audit_bucket=ab, page=_unit_sort_page(u),
+                         table_key=tkey, table_title=ttitle, rp_key=_rp_key(u),
                          m4_frozen=not unlocked(meta), evidence_count=len(u.get("evidence") or [])))
+    for pstat in papers.values():
+        tkeys = pstat.pop("_tkeys", None)
+        if tkeys is not None:
+            pstat["table_group_count"] = len(tkeys)
     rows.sort(key=lambda r: ("YELLOW","RED","GREEN").index(r["light"]))
     return dict(count=len(rows), total=len(rows), reactions=rows, papers=list(papers.values()))
 
 
-def queue(root, paper="", light="", tier="", status="all"):
+def queue_snapshot(root, *, paper: str = "", include_rows: bool = False):
+    """Return (paper_stats, rows) reusing the per-paper cache without building unnecessary rows."""
+    if not _queue_cache_enabled():
+        q = _queue_direct(root, paper=paper)
+        return q["papers"], (q["reactions"] if include_rows else [])
+    with _QUEUE_CACHE_LOCK:
+        try:
+            root_path = Path(root).resolve()
+            root_key = _db_key(root_path)
+            dbs = databases(root_path)
+            buckets = _audit_buckets(root_path)
+            rules = _queue_rules_version()
+            _touch_root_locked(root_key)
+            _prune_root_locked(root_key, {_db_key(db) for db in dbs}, rules)
+            papers, rows = [], []
+            for db in dbs:
+                pid = db.parent.name
+                entry = _entry_locked(root_path, root_key, db, rules,
+                                      audit_bucket=buckets.get(pid, ""))
+                if entry.stats is None:
+                    continue
+                ab = buckets.get(pid, entry.stats.get("audit_bucket", ""))
+                pstat = dict(entry.stats)
+                pstat["audit_bucket"] = ab
+                papers.append(pstat)
+                if include_rows and (not paper or pid == paper):
+                    for r in entry.rows:
+                        mat = _materialize_row(r)
+                        mat["audit_bucket"] = ab
+                        rows.append(mat)
+            return papers, rows
+        except Exception:
+            _clear_all_locked()
+            q = _queue_direct(root, paper=paper)
+            return q["papers"], (q["reactions"] if include_rows else [])
+
+
+def queue(root, paper="", light="", tier="", status="all", bucket=""):
     """Return the review queue projection, cached per paper when safe.
 
     Set CHEMEX_REVIEW_QUEUE_CACHE=0 to force the original direct read path.
@@ -382,13 +605,13 @@ def queue(root, paper="", light="", tier="", status="all"):
     if not _queue_cache_enabled():
         with _QUEUE_CACHE_LOCK:
             _clear_all_locked()
-        return _queue_direct(root, paper, light, tier, status)
+        return _queue_direct(root, paper, light, tier, status, bucket)
     with _QUEUE_CACHE_LOCK:
         try:
-            return _queue_cached(root, paper, light, tier, status)
+            return _queue_cached(root, paper, light, tier, status, bucket)
         except Exception:
             _clear_all_locked()
-            return _queue_direct(root, paper, light, tier, status)
+            return _queue_direct(root, paper, light, tier, status, bucket)
 
 
 atexit.register(clear_queue_cache)
@@ -402,9 +625,9 @@ def payload(u):
                  inference=draft.get("inference"), participants=u["participants"],
                  draft_issues=u["gap_codes"]) if draft else {}
     return dict(entry_label=u["label"], reaction_title=u.get("product_label"), **extra,
-                conditions=u.get("conditions") or {}, notes=u.get("notes") or "",
+                conditions=_enrich_conditions(u), notes=u.get("notes") or "",
                 yield_value=u.get("yield_percent"), yield_raw=u.get("yield_raw"),
-                outcome={"formed":"product","not_formed":"no_reaction","trace":"trace"}.get(u.get("reaction_outcome"),"not_reported"),
+                outcome={"formed":"product","not_formed":"no_reaction","trace":"trace","complex_mixture":"decomposition"}.get(u.get("reaction_outcome"),"not_reported"),
                 structure=dict(reactants=rs, products=ps, reaction_smiles=".".join(rs)+">>"+".".join(ps),
                                structure_status="unresolved" if u.get("stop_reason") == "recursive_draft" else ("valid" if ps else "unresolved")))
 
@@ -430,8 +653,86 @@ def image_paths(root, db, u):
 
 
 def svg_url(st):
-    svg = validate.render_structure_svg(st)
+    render_st = dict(st or {})
+    rs = [s for s in (render_st.get("reactants") or []) if s]
+    ps = [s for s in (render_st.get("products") or []) if s]
+    if render_st.get("structure_status") not in {"valid", "needs_review", "partial"}:
+        if rs and ps:
+            render_st["structure_status"] = "valid"
+        elif rs or ps:
+            render_st["structure_status"] = "partial"
+    svg = validate.render_structure_svg(render_st)
     return "data:image/svg+xml;base64,"+base64.b64encode(svg.encode()).decode() if svg else None
+
+
+def _build_table_group(db: Path, meta: dict, current_u: dict, current_rid: str) -> dict | None:
+    """Group sibling reactions from the same Table (or identical R>>P pair) for compact comparison."""
+    paper = db.parent.name
+    with closing(connect(db)) as conn:
+        reviews = latest(conn)
+        all_units = [json.loads(r[0]) for r in conn.execute("SELECT data_json FROM units WHERE paper_id=?", (paper,))]
+    cur_tkey, cur_title = _table_group_key(current_u)
+
+    if cur_tkey:
+        siblings = [x for x in all_units if _table_group_key(x)[0] == cur_tkey]
+        gkey, gtitle = cur_tkey, cur_title
+    else:
+        sig = _rp_sig(current_u)
+        if not (sig[0] or sig[1]):
+            return None
+        siblings = [x for x in all_units if _rp_sig(x) == sig]
+        gkey, gtitle = "RP", "同反应条件对比"
+
+    if len(siblings) < 2:
+        return None
+
+    distinct_sigs = {_rp_sig(x) for x in siblings}
+    kind = "screening" if len(distinct_sigs) <= max(1, len(siblings) // 2) else "table"
+    siblings.sort(key=lambda x: (_unit_sort_page(x) or 999999, _natural_sort_key(x.get("label")), str(x.get("unit_uid") or "")))
+
+    rows = []
+    confirmed_count = 0
+    pending_items = []
+    for x in siblings:
+        x_edge = edge(x)
+        x_rid = f"{paper}:{x_edge}"
+        x_rv = reviews.get(x_edge, {})
+        if x_rv and x_rv.get("unit_hash") != fingerprint(x):
+            x_rv = {"revision": x_rv.get("revision", 0)}
+        verdict = x_rv.get("verdict")
+        info = p6c_triage.classify_unit(x, meta)
+        cs = ("rejected" if verdict == "REJECTED" else "verified" if verdict else
+              "candidate" if info["light"] == "GREEN" else "needs_review")
+        if cs == "verified":
+            confirmed_count += 1
+        elif cs != "rejected" and not info["hrms_mismatch"]:
+            pending_items.append({"reaction_id": x_rid, "revision": int(x_rv.get("revision") or 0)})
+        cond = _enrich_conditions(x)
+        reags = [str(r).strip() for r in (cond.get("reagents") or []) if str(r).strip()]
+        r_short = ", ".join(reags[:2]) + (f" +{len(reags) - 2}" if len(reags) > 2 else "")
+        rows.append({
+            "reaction_id": x_rid,
+            "entry_label": str(x.get("label") or x.get("unit_uid") or ""),
+            "yield_raw": str(x.get("yield_raw") or ""),
+            "solvent": str(cond.get("solvent") or ""),
+            "temperature_c": cond.get("temperature_c"),
+            "time_h": cond.get("time_h"),
+            "reagents_short": r_short,
+            "conditions_raw": str(cond.get("conditions_raw") or ""),
+            "review_status": verdict or "needs_review",
+            "candidate_status": cs,
+            "hrms_mismatch": bool(info["hrms_mismatch"]),
+            "is_current": x_rid == current_rid,
+        })
+    return {
+        "key": gkey,
+        "title": gtitle,
+        "kind": kind,
+        "count": len(rows),
+        "confirmed_count": confirmed_count,
+        "pending_items": pending_items,
+        "rows": rows,
+    }
 
 
 def detail(root, rid):
@@ -469,7 +770,8 @@ def detail(root, rid):
                   verdict=rv.get("verdict"), m4_frozen=not unlocked(meta))
     return dict(reaction_id=rid,paper_id=db.parent.name,revision=rv.get("revision",0),review_p6c=rvdata,
                 payload=data,documents=docs,evidence=ev,flags=info["reasons"],structure_image=svg_url(st),
-                review_status=rv.get("verdict") or "needs_review")
+                review_status=rv.get("verdict") or "needs_review",
+                table_group=_build_table_group(db, meta, u, rid))
 
 
 def recheck(u, smiles):
@@ -513,6 +815,6 @@ def verdict(root, body, reviewer, *, staging=False):
     try:
         return append_verdict(db, u, rv, body, action, reviewer, data, diagnostics, changes, staging)
     finally:
-        # The write path is never cached; any cached projection for this root
-        # is discarded immediately (append_verdict also commits on its own conn).
-        clear_queue_cache(root)
+        # The write path is never cached; drop only the modified paper so the
+        # remaining ledgers stay warm in memory (append_verdict commits separately).
+        invalidate_paper_cache(root, db)

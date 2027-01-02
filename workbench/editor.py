@@ -9,6 +9,7 @@ from chemex import paths
 from .assets import asset_text, BUNDLES
 from threading import Lock
 from chemex.workbench import p6c_review_adapter as adapter
+from chemex.workbench import queue_hierarchy
 from chemex.workbench import review
 from chemex.workbench import store
 from chemex.workbench import collab
@@ -392,7 +393,35 @@ def make_server(data_dir: str | Path, vault_dir: str | Path | None = None, *, po
                 if path.startswith("/api/review/"):
                     q = dict((k,v[0]) for k,v in parse_qs(parsed.query).items())
                     if path=="/api/review/workbench":
-                        self._json(200,adapter.queue(root,q.get("paper"),q.get("light"),q.get("tier") or q.get("provenance_tier"),q.get("status","all")));return
+                        self._json(200,adapter.queue(root,q.get("paper"),q.get("light"),q.get("tier") or q.get("provenance_tier"),q.get("status","all"),q.get("bucket","")));return
+                    if path=="/api/review/projects":
+                        self._json(200,queue_hierarchy.projects_summary(root, project=q.get("project","")));return
+                    if path=="/api/review/papers":
+                        self._json(200,queue_hierarchy.papers_list(
+                            root,
+                            project=q.get("project",""),
+                            bucket=q.get("bucket",""),
+                            dipole=q.get("dipole",""),
+                            slice_name=q.get("slice",""),
+                            q=q.get("q",""),
+                            sort=q.get("sort","pending_first"),
+                            claims=collab_state.list_claims(),
+                        ));return
+                    if path=="/api/review/reactions":
+                        gt = q.get("group_tables","1").strip().lower() not in {"0","false","no","off"}
+                        inc_flat = q.get("flat","1").strip().lower() not in {"0","false","no","off"}
+                        self._json(200,queue_hierarchy.reactions_for_paper(
+                            root,
+                            paper=q.get("paper",""),
+                            status=q.get("status","all"),
+                            light=q.get("light",""),
+                            tier=q.get("tier") or q.get("provenance_tier",""),
+                            bucket=q.get("bucket",""),
+                            slice_name=q.get("slice",""),
+                            group_tables=gt,
+                            sort=q.get("sort","paper"),
+                            include_flat=inc_flat,
+                        ));return
                     if path=="/api/review/reaction":
                         self._json(200,adapter.detail(root,q.get("rxn")));return
                     if path=="/api/review/asset":

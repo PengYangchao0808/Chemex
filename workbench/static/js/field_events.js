@@ -237,12 +237,38 @@ function statusMatch(item, filter) {
 
 function queueScope() {
   const light = byId('p6Light').value, tier = byId('p6Tier').value;
+  const bucketEl = byId('p6Bucket');
+  const bucket = bucketEl ? bucketEl.value : '';
   return state.list.filter(item => (!state.paperFilter || item.paper_id === state.paperFilter)
-    && (!light || item.light === light) && (!tier || item.provenance_tier === tier));
+    && (!light || item.light === light) && (!tier || item.provenance_tier === tier)
+    && (!bucket || (bucket === 'KEEP' ? !item.audit_bucket : item.audit_bucket === bucket)));
 }
 
+const _LIGHT_SORT_RANK = { YELLOW: 0, RED: 1, GREEN: 2 };
+function naturalCompare(a, b) {
+  return String(a || '').localeCompare(String(b || ''), undefined, { numeric: true, sensitivity: 'base' });
+}
+function sortReviewItems(items) {
+  if (!REVIEW_MODE) return items;
+  const sortEl = byId('p6Sort');
+  const mode = sortEl ? sortEl.value : 'paper';
+  return items.slice().sort((a, b) => {
+    if (mode === 'light') {
+      const lr = (_LIGHT_SORT_RANK[a.light] ?? 9) - (_LIGHT_SORT_RANK[b.light] ?? 9);
+      if (lr !== 0) return lr;
+    }
+    const pc = String(a.paper_id || '').localeCompare(String(b.paper_id || ''));
+    if (pc !== 0) return pc;
+    const pa = Number.isFinite(Number(a.page)) && Number(a.page) > 0 ? Number(a.page) : 999999;
+    const pb = Number.isFinite(Number(b.page)) && Number(b.page) > 0 ? Number(b.page) : 999999;
+    if (pa !== pb) return pa - pb;
+    const lc = naturalCompare(a.entry_label, b.entry_label);
+    if (lc !== 0) return lc;
+    return String(a.reaction_id || '').localeCompare(String(b.reaction_id || ''));
+  });
+}
 function recomputeFiltered() {
-  state.filtered = queueScope().filter(item => statusMatch(item, state.statusFilter));
+  state.filtered = sortReviewItems(queueScope().filter(item => statusMatch(item, state.statusFilter)));
 }
 
 function renderFilters() {
@@ -432,7 +458,9 @@ function renderQueueList() {
 
     const idCol = document.createElement('span'); idCol.className = 'cx-queue-id-col';
     const rxn = document.createElement('span'); rxn.className = 'cx-queue-rxn'; rxn.textContent = displayStep || rawId;
-    const paper = document.createElement('span'); paper.className = 'cx-queue-paper-tag'; paper.textContent = item.paper_id || item.paper_short || shortPaper(item.paper_id);
+    const paper = document.createElement('span'); paper.className = 'cx-queue-paper-tag';
+    const pgTag = Number.isFinite(Number(item.page)) && Number(item.page) > 0 ? (' · p.' + Number(item.page)) : '';
+    paper.textContent = (item.paper_id || item.paper_short || shortPaper(item.paper_id)) + pgTag;
     idCol.append(rxn, paper);
 
     const mainCol = document.createElement('span'); mainCol.className = 'cx-queue-main';
@@ -451,6 +479,11 @@ function renderQueueList() {
     if (item.structure_missing) {
       const mb = document.createElement('span'); mb.className = 'cx-qbadge is-missing'; mb.textContent = '缺结构';
       badges.appendChild(mb);
+    }
+    if (item.audit_bucket) {
+      const ab = document.createElement('span'); ab.className = 'cx-qbadge is-tier'; ab.textContent = '归档' + item.audit_bucket;
+      ab.title = '来自核查归档桶 ' + item.audit_bucket;
+      badges.appendChild(ab);
     }
     if (item.provenance_tier && TIER_SHORT_LABELS[item.provenance_tier]) {
       const tb = document.createElement('span'); tb.className = 'cx-qbadge is-tier'; tb.textContent = TIER_SHORT_LABELS[item.provenance_tier];
@@ -495,6 +528,13 @@ function renderQueueList() {
 
 function openQueueDialog() {
   if (state.loading || state.writing) return;
+  if (typeof qhEnabled === 'function' && qhEnabled() && typeof qhOpen === 'function') {
+    if (qhOpen()) return;
+  }
+  const dlg = byId('queueDialog');
+  if (dlg) dlg.classList.remove('is-hier-mode');
+  const hWrap = byId('qHierWrap'); if (hWrap) hWrap.hidden = true;
+  const lWrap = byId('qLegacyWrap'); if (lWrap) lWrap.hidden = false;
   state.queueRenderLimit = 200;
   renderQueueList();
   if (!byId('queueDialog').open) { byId('queueBtn').setAttribute('aria-expanded', 'true'); byId('queueDialog').showModal(); }
@@ -694,31 +734,56 @@ function renderScheme() {
   const badge = byId('structureBadge'); const flag = byId('schemePreviewFlag');
   const meta = state.detail && state.detail.v23_meta ? state.detail.v23_meta : null;
   const isInheritedScheme = !!(meta && meta.inherited_group_scheme && !st.previewSvg);
+  const raw = currentRawSvg();
+  const detStruct = (state.detail && state.detail.payload && state.detail.payload.structure) || {};
+  const hasProd = (Array.isArray(detStruct.products) && detStruct.products.filter(Boolean).length > 0)
+    || (Array.isArray(st.products) && st.products.filter(Boolean).length > 0);
+  const outNow = state.form ? state.form.outcome : '';
+  const isDraftPreview = !st.previewSvg && st.status === 'unresolved';
   const badgeInfo = isInheritedScheme
     ? ['is-partial', '未检出产物 · 复用组图']
-    : (STRUCTURE_BADGES[st.status] || STRUCTURE_BADGES.unresolved);
+    : (!hasProd && outNow === 'no_reaction' && raw)
+      ? ['is-partial', '未反应 · 仅展示底物']
+      : (!hasProd && outNow === 'decomposition' && raw)
+        ? ['is-partial', '复杂混合物/分解 · 仅展示底物']
+        : (!hasProd && raw)
+          ? ['is-partial', '无产物 · 仅展示底物']
+          : (isDraftPreview && raw)
+            ? ['is-partial', '草稿预览']
+            : (STRUCTURE_BADGES[st.status] || STRUCTURE_BADGES.unresolved);
   const badgeCls = badgeInfo[0]; const badgeText = badgeInfo[1];
   badge.className = 'cx-structure-badge ' + badgeCls; badge.textContent = badgeText;
   flag.hidden = !st.dirty;
-  const raw = currentRawSvg();
   const unresolved = byId('unresolvedCard'); const empty = byId('schemeEmpty'); const canvas = byId('schemeCanvas'); const stage = byId('schemeStage');
   const unresolvedHelper = byId('unresolvedHelper');
   if (!raw) {
     state.currentSchemeSvg = null;
     state.lastSchemeRawKey = null;
-    area.classList.add('is-unresolved');
-    if (unresolvedHelper) unresolvedHelper.hidden = false;
+    const outcomeVal = state.form ? state.form.outcome : '';
+    const isNoRxn = outcomeVal === 'no_reaction' || outcomeVal === 'decomposition';
+    area.classList.toggle('is-unresolved', !isNoRxn);
+    if (unresolvedHelper) unresolvedHelper.hidden = isNoRxn;
     badge.hidden = true; flag.hidden = true;
     stage.replaceChildren();
     unresolved.hidden = false;
-    unresolved.querySelector('strong').textContent = structureStatusText(st.status);
+    unresolved.classList.toggle('is-neutral', isNoRxn);
+    unresolved.querySelector('strong').textContent = outcomeVal === 'no_reaction'
+      ? '未反应（无产物）'
+      : (outcomeVal === 'decomposition' ? '复杂混合物 / 分解（无单一产物）' : structureStatusText(st.status));
     const detail = unresolved.querySelector('.cx-unresolved-copy span');
-    if (detail) detail.textContent = st.status === 'invalid' ? '当前结构未通过校验，请重绘或补全' : st.status === 'partial' ? '反应物或产物尚未完整解析，请补充' : '尚未解析出可用的反应结构';
+    if (detail) {
+      detail.textContent = isNoRxn
+        ? (outcomeVal === 'decomposition'
+          ? '文献报告分解或复杂混合物，无单一可分离产物属于正常情况；如需补充底物图可点击右侧编辑'
+          : '文献报告为阴性结果，无生成产物属于正常情况；如需补充底物图可点击右侧编辑')
+        : (st.status === 'invalid' ? '当前结构未通过校验，请重绘或补全' : st.status === 'partial' ? '反应物或产物尚未完整解析，请补充' : '尚未解析出可用的反应结构');
+    }
     empty.hidden = true;
     byId('schemeZoomHint').hidden = true;
     canvas.style.cursor = 'default';
     return;
   }
+  unresolved.classList.remove('is-neutral');
   area.classList.remove('is-unresolved');
   if (unresolvedHelper) unresolvedHelper.hidden = true;
   unresolved.hidden = true;

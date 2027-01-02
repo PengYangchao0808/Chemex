@@ -913,6 +913,11 @@ body { font-family: var(--font); font-size: 13px; line-height: 1.45; color: var(
 #schemeArea .cx-unresolved-action { flex: 0 0 auto; margin-left: auto; height: 30px; padding: 0 12px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--panel) 66%, transparent); color: #92400E; font-size: 11.5px; font-weight: 600; cursor: pointer; white-space: nowrap; box-shadow: 0 1px 2px rgba(0, 0, 0, .04); transition: background .14s; }
 #schemeArea .cx-unresolved-action:hover { background: var(--panel); }
 :root[data-theme="dark"] #schemeArea .cx-unresolved-action { color: #FDE68A; }
+#schemeArea .cx-unresolved-card.is-neutral { color: var(--muted); }
+#schemeArea .cx-unresolved-card.is-neutral .cx-unresolved-mark { background: color-mix(in srgb, var(--muted) 12%, transparent); color: var(--muted); }
+#schemeArea .cx-unresolved-card.is-neutral .cx-unresolved-copy strong { color: var(--ink-2); }
+#schemeArea .cx-unresolved-card.is-neutral .cx-unresolved-copy span { color: var(--muted); }
+#schemeArea .cx-unresolved-card.is-neutral .cx-unresolved-action { color: var(--ink-2); }
 
 /* ------------------------------------------------------------------ */
 /* Bento metric cards                                                 */

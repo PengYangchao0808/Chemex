@@ -7,3 +7,4 @@
 5. HTML 仅只读。仅人类在 8765 签字形成 human_reviews，经 p6c_promote 和 litrxn freeze 发布 verified_reaction_bundle.v2。机器无 human_confirmed 权限。
 6. 提交前运行 tests/test_architecture_guards.py、契约与全量测试。涉及中心、立体或 HRMS 时实跑原十篇 373 行，要求 lost_center == lost_mass == 0，41 组双产物完整。
 7. 进度更新 Phobol/docs/status.md。禁止在代码树堆日期报告或擅改旧报告、历史脚本。开工顺序与保护目录见根 AGENTS.md。
+8. Avoid unnecessary secondary labels and descriptions. Let the layout do the explaining.

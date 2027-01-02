@@ -515,6 +515,7 @@ function splitReagent(text) {
 function classifyReagent(text) {
   const s = String(text || '').trim();
   if (!s) return 'additive';
+  if (/microwave|\bmw\b|\b\d+(?:\.\d+)?\s*[wv]\b|watt|volt|ultrasound|sonicat|ball[\s-]*mill|grinding/i.test(s)) return 'additive';
   if (/mol\s*%|catalyst|cat\.|ligand|DBFOX|BINAP|BIPHEP|PyBOX|salen|phosphine|phosphoramidite/i.test(s)) return 'catalyst';
   if (/\b(?:Fe|Cu|Pd|Ni|Co|Zn|Mn|Ru|Rh|Ir|Ag|Au|Ti|Zr|Sc|Yb|Sm|La|Hf|Cr|Mo|W|V)\b/.test(s)) return 'catalyst';
   return 'additive';
@@ -984,6 +985,8 @@ function yieldHeroInfo() {
   if (outcome === 'not_reported') return { text: '—', unit: false };
   if (!raw) return { text: outcome === 'zero_yield' ? '0' : (word || '—'), unit: outcome === 'zero_yield' };
   const bare = raw.replace(/%\s*$/, '').trim();
+  const leadPct = /^([<>≤≥~]?\s*\d+(?:\.\d+)?)\s*%/.exec(raw);
+  if (leadPct && raw.length > 6) return { text: leadPct[1].replace(/\s+/g, ''), unit: true };
   if (/^[<>≤≥]/.test(bare) || /[–—~-]|\bto\b/i.test(bare)) return { text: bare, unit: true };
   if (/^\d+(?:\.\d+)?$/.test(bare)) return { text: bare, unit: true };
   if (word) return { text: word, unit: false };
@@ -1006,6 +1009,7 @@ function updateMetricDisplays() {
   const yieldEmpty = String(f.yield_value ?? '').trim() === '';
   const hasFallback = yieldEmpty && hero.text !== '—';
   yieldInput.classList.toggle('has-fallback', hasFallback);
+  yieldInput.classList.toggle('is-long-hero', String(hero.text || '').length > 6);
   yieldInput.setAttribute('aria-label', hasFallback ? '产率数值，当前显示原文 ' + hero.text + '；点击可填写数值' : '产率数值');
   yieldInput.title = hasFallback ? '原文产率为 ' + String(f.yield_raw || hero.text) + '；点击可填写 0–100 的数值' : '';
   byId('yieldUnit').hidden = !hero.unit;

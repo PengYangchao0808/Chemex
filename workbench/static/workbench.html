@@ -301,9 +301,9 @@
         </div>
         <div id="reviewActions" class="cx-review-actions" hidden>
           <button type="button" id="rvRequeue" hidden style="display:none" class="cx-dock-btn cx-dock-requeue" title="退回重提：状态回到 needs_review 并记录重跑请求" disabled>退回重提</button>
-          <button type="button" id="rvReject" class="cx-dock-btn cx-dock-reject" title="作废：必须填写原因，状态记为 rejected" disabled>作废</button>
-          <button type="button" id="rvEditConfirm" class="cx-dock-btn cx-dock-editconf" title="修改字段或结构后确认通过" disabled>修改后确认</button>
-          <button type="button" id="rvConfirm" class="cx-dock-btn cx-dock-confirm" title="确认本步骤，单独提升后入库 与审计日志" disabled>确认通过 <kbd>⌘↵</kbd></button>
+          <button type="button" id="rvEditConfirm" hidden style="display:none" class="cx-dock-btn cx-dock-editconf" title="修改字段或结构后确认通过" disabled>修改后确认</button>
+          <button type="button" id="rvReject" class="cx-dock-btn cx-dock-reject" title="标记有误，待 Agent 重查" disabled>有误</button>
+          <button type="button" id="rvConfirm" class="cx-dock-btn cx-dock-confirm" title="确认本步骤" disabled>确认通过 <kbd>⌘↵</kbd></button>
         </div>
       </footer>
     </section>
@@ -368,8 +368,8 @@
 
 <dialog id="rejectDialog" class="cx-modal cx-reject-dialog" aria-labelledby="rejectDialogTitle">
   <div class="cx-modal-inner">
-    <header class="cx-modal-head"><div><span class="cx-modal-kicker">排除反应</span><h2 id="rejectDialogTitle">排除并记录原因</h2></div><button type="button" class="cx-modal-close" data-close-dialog="rejectDialog" aria-label="关闭排除">×</button></header>
-    <div class="cx-reject-body"><p>排除后这条反应会标记为「已排除」，需要填写原因。当前未保存的字段与结构修改会一并保存。</p><label for="rejectReason">排除原因（必填）</label><textarea id="rejectReason" rows="4" placeholder="例如：非目标环加成 / 原文证据不足，不能作为产品条目。"></textarea><div id="rejectError" class="cx-smiles-error" hidden></div><div class="cx-confirm-actions"><button type="button" class="cx-btn cx-btn-quiet" data-close-dialog="rejectDialog">取消</button><button type="button" id="rejectGo" class="cx-btn cx-btn-reject-solid">排除</button></div></div>
+    <header class="cx-modal-head"><div><h2 id="rejectDialogTitle">标记有误</h2></div><button type="button" class="cx-modal-close" data-close-dialog="rejectDialog" aria-label="关闭">×</button></header>
+    <div class="cx-reject-body"><label for="rejectReason">备注（选填）</label><textarea id="rejectReason" rows="3" placeholder="留空默认：有误 · 待 Agent 重查"></textarea><div id="rejectError" class="cx-smiles-error" hidden></div><div class="cx-confirm-actions"><button type="button" class="cx-btn cx-btn-quiet" data-close-dialog="rejectDialog">取消</button><button type="button" id="rejectGo" class="cx-btn cx-btn-reject-solid">标记有误</button></div></div>
   </div>
 </dialog>
 
@@ -411,9 +411,74 @@
 <dialog id="queueDialog" class="cx-queue-dialog" aria-labelledby="queueDialogTitle">
   <div class="cx-queue-inner">
     <header class="cx-queue-head">
-      <div><span class="cx-modal-kicker">REACTION QUEUE</span><h2 id="queueDialogTitle">反应队列</h2></div>
+      <div><h2 id="queueDialogTitle">反应队列</h2></div>
       <button type="button" class="cx-modal-close" data-close-dialog="queueDialog" aria-label="关闭反应队列">×</button>
     </header>
+    <div id="qHierWrap" class="cx-qh-wrap" hidden>
+      <nav id="qhBreadcrumbs" class="cx-qh-crumbs" aria-label="队列层级导航"></nav>
+      <section id="qhLevelProjects" class="cx-qh-view" aria-label="项目列表"></section>
+      <section id="qhLevelPapers" class="cx-qh-view" aria-label="文献列表" hidden>
+        <div class="cx-qh-toolbar">
+          <input type="search" id="qhPaperSearch" class="cx-qh-search" placeholder="搜索标题、作者、年份、DOI、W-ID" aria-label="搜索文献">
+          <select id="qhDipoleSelect" class="cx-qh-select" aria-label="反应分类">
+            <option value="">全部类型</option>
+            <option value="nitrone">硝酮 [3+2]</option>
+            <option value="nitrile_oxide">氧化腈 [3+2]</option>
+            <option value="azomethine_ylide">甲亚胺叶立德</option>
+            <option value="carbonyl_ylide">羰基叶立德</option>
+            <option value="azide">叠氮环加成</option>
+            <option value="other">其他 / 混合</option>
+          </select>
+          <select id="qhBucketSelect" class="cx-qh-select" aria-label="分桶筛选">
+            <option value="">全部分桶</option>
+            <option value="KEEP">主队列</option>
+            <option value="A">归档 A</option>
+            <option value="B">归档 B</option>
+            <option value="C">归档 C</option>
+            <option value="D">归档 D</option>
+          </select>
+          <select id="qhPaperSort" class="cx-qh-select" aria-label="文献排序">
+            <option value="pending_first" selected>未审优先</option>
+            <option value="progress_asc">进度从低到高</option>
+            <option value="progress">进度从高到低</option>
+            <option value="count">反应数最多</option>
+            <option value="year_desc">年份最新</option>
+            <option value="year_asc">年份最早</option>
+            <option value="paper_id">编号排序</option>
+          </select>
+          <button type="button" id="qhPaperReset" class="cx-qh-btn-ghost">重置</button>
+        </div>
+        <div id="qhPaperMeta" class="cx-qh-meta" aria-live="polite"></div>
+        <div id="qhPaperList" class="cx-qh-scroll"></div>
+      </section>
+      <section id="qhLevelReactions" class="cx-qh-view" aria-label="单篇反应列表" hidden>
+        <div id="qhPaperBanner" class="cx-qh-paper-banner"></div>
+        <div class="cx-qh-toolbar is-rxn">
+          <div id="qhRxnStatus" class="cx-qh-chips" role="group" aria-label="反应状态">
+            <button type="button" class="cx-qh-chip is-active" data-qh-status="all">全部</button>
+            <button type="button" class="cx-qh-chip" data-qh-status="pending">待审</button>
+            <button type="button" class="cx-qh-chip" data-qh-status="verified">已通过</button>
+            <button type="button" class="cx-qh-chip" data-qh-status="rejected">有误</button>
+          </div>
+          <div class="cx-qh-rxn-tools">
+            <button type="button" id="qhFoldToggle" class="cx-qh-chip is-toggle is-active" aria-pressed="true">折叠同表</button>
+            <select id="qhLightSelect" class="cx-qh-select is-sm" aria-label="灯色">
+              <option value="">全部灯色</option>
+              <option value="YELLOW">黄灯</option>
+              <option value="RED">红灯</option>
+              <option value="GREEN">绿灯</option>
+            </select>
+            <select id="qhRxnSort" class="cx-qh-select is-sm" aria-label="反应排序">
+              <option value="paper" selected>文章顺序</option>
+              <option value="light">灯色优先</option>
+            </select>
+          </div>
+        </div>
+        <div id="qhRxnMeta" class="cx-qh-meta" aria-live="polite"></div>
+        <div id="qhRxnList" class="cx-qh-scroll"></div>
+      </section>
+    </div>
+    <div id="qLegacyWrap" class="cx-qlegacy-wrap">
     <div class="cx-queue-controls">
       <label class="cx-queue-paper" for="paperFilter"><span>论文</span><select id="paperFilter" class="cx-select" aria-label="按论文筛选"><option value="">全部论文</option></select></label>
       <div class="cx-queue-status" role="group" aria-label="按状态筛选">
@@ -449,10 +514,23 @@
         <option value="">全部来源</option><option>VERIFIED_DRAWN</option><option>INFERRED_BRIDGED</option>
         <option>INFERRED_SINGLE</option><option>UNRESOLVED_GAP</option>
       </select>
+      <select aria-label="核查分桶" id="p6Bucket">
+        <option value="">全部队列</option>
+        <option value="KEEP">主队列（推荐先审）</option>
+        <option value="A">归档 A · 硬错与待复核</option>
+        <option value="B">归档 B · 疑似漏页/低密度</option>
+        <option value="C">归档 C · 缺产率/未指手性</option>
+        <option value="D">归档 D · 学位论文</option>
+      </select>
+      <select aria-label="排序方式" id="p6Sort">
+        <option value="paper" selected>按文章顺序（开头→结尾）</option>
+        <option value="light">按灯色优先（黄→红→绿）</option>
+      </select>
     </div>
     <div class="cx-queue-subhead"><span id="queueMeta" aria-live="polite"></span><span class="cx-queue-legend">点击任意行打开审核</span></div>
     <div class="cx-queue-colhead" aria-hidden="true"><span>反应 / 论文</span><span>产物与标记</span><span class="is-right">产率</span><span class="is-right">状态</span></div>
     <div id="queueList" class="cx-queue-list"></div>
+    </div>
   </div>
 </dialog>
 

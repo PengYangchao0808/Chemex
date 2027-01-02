@@ -386,9 +386,110 @@ function renderScreeningTableCard(panel, group) {
   panel.hidden = false;
 }
 
+async function batchConfirmReviewTable(tg) {
+  if (!tg || !Array.isArray(tg.pending_items) || !tg.pending_items.length || state.writing) return;
+  const targets = tg.pending_items;
+  setReviewWriting(true);
+  let okCount = 0;
+  let skipCount = 0;
+  try {
+    for (const it of targets) {
+      try {
+        const rid = (globalThis.crypto && typeof globalThis.crypto.randomUUID === 'function')
+          ? globalThis.crypto.randomUUID() : 'req-' + Date.now() + '-' + Math.random().toString(16).slice(2);
+        const res = await api('/api/p6c/verdict', {
+          method: 'POST', timeoutMs: 15000,
+          body: { reaction_id: it.reaction_id, expected_revision: it.revision, decision: 'confirm', changes: {}, reviewer: 'local-human', request_id: rid },
+        });
+        if (typeof applyLocalVerdictToQueue === 'function') applyLocalVerdictToQueue(it.reaction_id, 'confirm', res);
+        okCount += 1;
+      } catch {
+        skipCount += 1;
+      }
+    }
+    recomputeFiltered();
+    renderFilters();
+    showToast('已确认 ' + okCount + ' 条' + (skipCount ? '（跳过 ' + skipCount + ' 条冲突）' : ''), okCount ? 'ok' : 'warn', 2600);
+    await refreshCurrentDetail();
+  } finally {
+    setReviewWriting(false);
+  }
+}
+
+function renderReviewTableGroupCard(panel, tg) {
+  const body = byId('reviewBody');
+  const fields = byId('fieldsArea');
+  if (body && fields && panel.nextElementSibling !== fields) body.insertBefore(panel, fields);
+  const head = document.createElement('div'); head.className = 'cx-gp-head';
+  const tw = document.createElement('div'); tw.className = 'cx-gp-title-wrap';
+  const badge = document.createElement('span'); badge.className = 'cx-gp-badge is-screen';
+  badge.textContent = tg.kind === 'screening' ? '条件筛选' : '同表汇总';
+  const title = document.createElement('span'); title.className = 'cx-gp-title';
+  title.textContent = tg.title;
+  const prog = document.createElement('span'); prog.className = 'cx-gp-progress';
+  prog.textContent = tg.confirmed_count + ' / ' + tg.count;
+  tw.append(badge, title, prog);
+  head.appendChild(tw);
+  if (Array.isArray(tg.pending_items) && tg.pending_items.length > 0) {
+    const tools = document.createElement('div'); tools.className = 'cx-gp-tools';
+    const bbtn = document.createElement('button'); bbtn.type = 'button'; bbtn.className = 'cx-gp-batch-btn';
+    bbtn.textContent = '全部通过 (' + tg.pending_items.length + ')';
+    bbtn.addEventListener('click', () => { void batchConfirmReviewTable(tg); });
+    tools.appendChild(bbtn);
+    head.appendChild(tools);
+  }
+  const wrap = document.createElement('div'); wrap.className = 'cx-review-gtbl-wrap';
+  const table = document.createElement('table'); table.className = 'cx-review-gtbl';
+  const thead = document.createElement('thead'); const htr = document.createElement('tr');
+  for (const h of ['#', '条目', '溶剂', '温度', '时间', '试剂', '产率', '状态']) {
+    const th = document.createElement('th'); th.textContent = h; htr.appendChild(th);
+  }
+  thead.appendChild(htr); table.appendChild(thead);
+  const tbody = document.createElement('tbody');
+  tg.rows.forEach((row, idx) => {
+    const tr = document.createElement('tr');
+    tr.className = (row.is_current ? 'is-current ' : '') + (row.candidate_status === 'verified' ? 'is-done' : row.candidate_status === 'rejected' ? 'is-rejected' : '');
+    const td = (txt, cls) => { const el = document.createElement('td'); if (cls) el.className = cls; el.textContent = txt; tr.appendChild(el); return el; };
+    td(String(idx + 1), 'is-num');
+    const shortLbl = String(row.entry_label || '').replace(/^Table\s*\d+\s*entry\s*/i, 'e').replace(/:\s.*$/, '');
+    const eTd = td(shortLbl || String(row.entry_label || '—'), 'is-entry'); eTd.title = row.entry_label || '';
+    td(row.solvent || '—');
+    td(formatGroupScalar(row.temperature_c, ' °C'), 'is-num');
+    td(formatGroupScalar(row.time_h, ' h'), 'is-num');
+    const rTd = td(row.reagents_short || '—', 'is-reagent'); rTd.title = row.conditions_raw || '';
+    const yShort = String(row.yield_raw || '').replace(/^([<>≤≥~]?\s*\d+(?:\.\d+)?\s*%).+$/, '$1').trim();
+    const yTd = td(yShort || '—', 'is-yield'); yTd.title = row.yield_raw || '';
+    const sTxt = row.candidate_status === 'verified' ? '✓' : row.candidate_status === 'rejected' ? '有误' : (row.hrms_mismatch ? 'HRMS' : '待审');
+    td(sTxt, 'is-state');
+    tr.addEventListener('click', () => {
+      if (row.reaction_id && row.reaction_id !== state.currentId) void selectReaction(row.reaction_id, { push: true });
+    });
+    tbody.appendChild(tr);
+  });
+  table.appendChild(tbody); wrap.appendChild(table);
+  panel.replaceChildren(head, wrap);
+  panel.className = 'cx-group-card is-screening';
+  panel.dataset.sig = 'rev:' + tg.key + ':' + tg.confirmed_count + ':' + currentIdSafe();
+  panel.hidden = false;
+  document.documentElement.classList.add('cx-has-screening-group');
+}
+function currentIdSafe() { return state.currentId || ''; }
+
 function renderV23GroupCard({ forceRebuild = false } = {}) {
   const panel = byId('v23GroupPanel');
   if (!panel) return;
+  if (!state.v23Active) {
+    const tg = state.detail && state.detail.table_group ? state.detail.table_group : null;
+    if (tg && Array.isArray(tg.rows) && tg.rows.length >= 2) {
+      renderReviewTableGroupCard(panel, tg);
+      return;
+    }
+    panel.hidden = true;
+    panel.replaceChildren();
+    panel.dataset.sig = '';
+    document.documentElement.classList.remove('cx-has-screening-group', 'cx-has-route-group');
+    return;
+  }
   const group = activeV23Group();
   if (!group || group.kind === 'single') {
     panel.hidden = true;

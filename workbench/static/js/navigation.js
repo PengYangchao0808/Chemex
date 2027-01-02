@@ -51,7 +51,11 @@ async function changeStatusFilter(status) {
 
 async function clearAllFilters() {
   if (state.writing || state.loading) return;
-  if (REVIEW_MODE) byId('p6Light').value = byId('p6Tier').value = '';
+  if (REVIEW_MODE) {
+    byId('p6Light').value = byId('p6Tier').value = '';
+    const bEl = byId('p6Bucket'); if (bEl) bEl.value = '';
+    const sEl = byId('p6Sort'); if (sEl) sEl.value = 'paper';
+  }
   if (EMBED_PANEL) {
     state.statusFilter = 'all'; recomputeFiltered(); renderFilters();
     if (state.currentId && state.detail && state.filtered.some((r) => r.reaction_id === state.currentId)) { renderHeader(); syncUrl({ push: true }); return; }
@@ -300,9 +304,8 @@ function openRejectDialog() {
 
 async function onRejectGo() {
   if (!reviewReady()) return;
-  const reason = byId('rejectReason').value.trim();
+  const reason = byId('rejectReason').value.trim() || '有误 · 待 Agent 重查';
   const error = byId('rejectError');
-  if (!reason) { error.textContent = '排除原因必填，请填写后再提交。'; error.hidden = false; byId('rejectReason').focus(); return; }
   state.form.notes = reason; state.touched.add('notes'); byId('notesInput').value = reason;
   state.evalResult = evaluateForm(); renderFieldMarks(); renderNotesMeta();
   if (Object.keys(state.evalResult.errors).length) {
@@ -328,7 +331,55 @@ function reviewRefreshFailed(message, err) {
   showToast(message + '，请刷新后核对，勿重复提交。', 'error', 6500);
 }
 
-async function refreshAfterWrite(previousIndex, advance = false) {
+function applyLocalVerdictToQueue(reactionId, decision, result) {
+  const idx = state.list.findIndex((r) => r.reaction_id === reactionId);
+  if (idx < 0) return false;
+  const item = state.list[idx];
+  const prevCs = item.candidate_status;
+  const nextVerdict = (result && result.verdict) || (decision === 'reject' ? 'REJECTED' : (decision === 'confirm' ? 'CONFIRMED' : item.review_status));
+  const nextCs = nextVerdict === 'REJECTED' ? 'rejected' : ((nextVerdict === 'CONFIRMED' || nextVerdict === 'EDITED_CONFIRMED') ? 'verified' : prevCs);
+  item.review_status = nextVerdict;
+  item.candidate_status = nextCs;
+  item.state_kind = nextCs;
+  if (result && Number.isInteger(result.revision)) item.revision = result.revision;
+  const paper = state.papers.find((p) => p.paper_id === item.paper_id);
+  if (paper && prevCs !== nextCs) {
+    if (prevCs && typeof paper[prevCs] === 'number' && paper[prevCs] > 0) paper[prevCs] -= 1;
+    if (nextCs) paper[nextCs] = Number(paper[nextCs] || 0) + 1;
+  }
+  if (typeof qhInvalidatePaper === 'function') qhInvalidatePaper(item.paper_id);
+  return true;
+}
+
+async function refreshAfterWrite(previousIndex, advance = false, localUpdate = null) {
+  if (REVIEW_MODE && !state.v23Active && localUpdate && applyLocalVerdictToQueue(localUpdate.reactionId, localUpdate.decision, localUpdate.result)) {
+    recomputeFiltered();
+    renderFilters();
+    if (!state.filtered.some((r) => r.reaction_id === state.currentId)) {
+      if (!state.filtered.length) {
+        state.statusFilter = 'all'; recomputeFiltered(); renderFilters();
+      }
+      if (state.filtered.length) {
+        const idx = Math.min(Math.max(previousIndex, 0), state.filtered.length - 1);
+        const next = state.filtered[idx] || state.filtered[0];
+        if (next && next.reaction_id !== state.currentId) return loadReaction(next.reaction_id, { force: true });
+      }
+    }
+    if (advance) {
+      const idx = state.filtered.findIndex(r => r.reaction_id === state.currentId);
+      const next = idx >= 0 && state.filtered[idx + 1];
+      if (next) return loadReaction(next.reaction_id, { force: true });
+      if (state.paperFilter && typeof qhNotifyPaperDone === 'function') {
+        const shown = await qhNotifyPaperDone(state.paperFilter);
+        if (!shown) showToast('已确认 · 这是当前筛选的最后一条', 'info', 2000);
+      } else {
+        showToast('已确认 · 这是当前筛选的最后一条', 'info', 2000);
+      }
+    }
+    await refreshCurrentDetail();
+    syncUrl({ replace: true });
+    return;
+  }
   await refreshReviewQueue();
   if (!state.filtered.some((r) => r.reaction_id === state.currentId)) {
     if (!state.filtered.length) {
@@ -389,7 +440,7 @@ async function submitReview(decision) {
     if (!isV23Confirm) {
       showToast((labels[decision] || '已提交') + ' · ' + state.currentId + ' · rev ' + (result.revision ?? '?'), 'ok', 3300);
     }
-    await refreshAfterWrite(previousIndex, wasConfirm);
+    await refreshAfterWrite(previousIndex, wasConfirm || decision === 'reject', { reactionId: reaction_id, decision, result });
     if (wasConfirm) { try { byId('currentId').focus({ preventScroll: true }); } catch { /* ignore */ } }
     return true;
   } catch (err) {
@@ -735,11 +786,7 @@ function isEditableTarget(target) {
 
 function triggerConfirmAction() {
   if (!reviewReady()) return;
-  if (state.v23Active || (state.detail && state.detail.v23_meta)) {
-    void submitReview('confirm');
-    return;
-  }
-  openConfirmDialog();
+  void submitReview('confirm');
 }
 
 function handleGlobalKeydown(event) {

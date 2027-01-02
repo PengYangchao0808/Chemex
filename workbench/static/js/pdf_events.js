@@ -520,23 +520,37 @@ export class PdfReviewPane extends PdfPaneBase {
     box.classList.remove('is-empty');
     const frag = document.createDocumentFragment();
     const catNames = { yield: '产率', conditions: '条件', selectivity: '选择性', structure: '结构', other: '原文' };
+    const grouped = [];
+    const byKey = new Map();
     for (const ev of this._evidence) {
+      const dt = ev._docType === 'si' ? 'si' : 'main';
+      const gk = (ev._cat || 'other') + '|' + dt + '|' + ev._page;
+      const hit = byKey.get(gk);
+      if (hit) { hit.count += 1; if (this._selectedEvidenceId === ev._id) hit.active = true; hit.quotes.push(ev.source_text || ''); }
+      else {
+        const entry = { ev, dt, count: 1, active: this._selectedEvidenceId === ev._id, quotes: [ev.source_text || ''] };
+        byKey.set(gk, entry);
+        grouped.push(entry);
+      }
+    }
+    for (const g of grouped) {
+      const ev = g.ev;
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'cx-ev-chip';
       btn.dataset.cat = ev._cat;
       btn.setAttribute('data-evidence-id', ev._id);
       btn.setAttribute('aria-label', '定位原文证据：' + ev._labels);
-      btn.setAttribute('aria-pressed', String(this._selectedEvidenceId === ev._id));
+      btn.setAttribute('aria-pressed', String(g.active));
       const doc = this._docsById.get(String(ev.doc_id)) || {};
       btn.dataset.docType = ev._docType === 'si' ? 'si' : 'main';
       btn.dataset.page = String(ev._page);
       btn.dataset.docId = String(ev.doc_id || '');
       btn.dataset.filename = String(doc.filename || doc.file_name || '');
       btn.dataset.reactionId = String(this._state.reactionId || '');
-      btn.title = (ev.source_text || '') + (this.embed ? '\n点击通知阅读器跳到 ' : '\n点击跳到 ') + ev._labels + (this.embed ? '' : '；悬停可在左栏脉冲定位');
-      btn.textContent = (catNames[ev._cat] || '原文') + ' · ' + (ev._docType === 'si' ? 'SI' : 'Main') + ' p.' + ev._page;
-      if (this._selectedEvidenceId === ev._id) btn.classList.add('is-active');
+      btn.title = g.quotes.filter(Boolean).slice(0, 3).join('\n') + (this.embed ? '\n点击通知阅读器跳到 ' : '\n点击跳到 ') + ev._labels + (this.embed ? '' : '；悬停可在左栏脉冲定位');
+      btn.textContent = (catNames[ev._cat] || '原文') + ' · ' + (g.dt === 'si' ? 'SI' : 'Main') + ' p.' + ev._page + (g.count > 1 ? ' ×' + g.count : '');
+      if (g.active) btn.classList.add('is-active');
       frag.appendChild(btn);
     }
     box.replaceChildren(frag);

@@ -116,5 +116,7 @@ def test_v4_layout_contract_keeps_dock_gap_and_elastic_canvas():
     assert "#reviewBody.cx-review-body:has(#schemeArea.is-unresolved) { justify-content: flex-start; }" in css
     assert "#reviewBody.cx-review-body:has(#schemeArea.is-unresolved) > #fieldsArea.cx-fields-area" in css
     assert "#reviewBody.cx-review-body:has(#schemeArea.is-unresolved) #fieldsForm.cx-fields-form" in css
-    assert "unresolvedHelper.hidden = false" in js and "unresolvedHelper.hidden = true" in js
-    assert "unresolvedHelperBtn" in js and "cx-unresolved-helper" in css
+    js_fe = _read("js/field_events.js")
+    js_nav = _read("js/navigation.js")
+    assert "unresolvedHelper.hidden = isNoRxn" in js_fe and "unresolvedHelper.hidden = true" in js_fe
+    assert "unresolvedHelperBtn" in js_nav and "cx-unresolved-helper" in css

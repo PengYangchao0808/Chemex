@@ -217,7 +217,7 @@ function addEvKv(card, pairs) {
 }
 
 function reviewDecisionLabel(decision) {
-  return ({ confirm: '确认通过', reextract: '退回重提', reject: '作废', draft_edit: '保存草稿', needs_fix: '标记需修' })[decision] || decision || '—';
+  return ({ confirm: '确认通过', reextract: '退回重提', reject: '标记有误', draft_edit: '保存草稿', needs_fix: '标记需修' })[decision] || decision || '—';
 }
 
 function renderReviewEvidence() {
@@ -536,7 +536,7 @@ async function runLiveRecheck() {
 
 function onReviewEditConfirm() {
   if (!REVIEW_MODE || !reviewReady()) return;
-  if (state.dirty) { openConfirmDialog(); return; }
+  if (state.dirty) { void submitReview('confirm'); return; }
   openStructureDialog('ketcher');
   showToast('已打开 Ketcher。修改并“采用此结构并预览”后，再点“修改后确认”提交入库。', 'info', 4500);
 }
@@ -556,8 +556,8 @@ function applyReviewModeChrome() {
   }
   filters.querySelector('[data-status="confirmed"]').remove();
   const set = (id, text) => { const n = byId(id); if (n) n.textContent = text; };
-  set('rejectDialogTitle', '作废这条候选？');
-  set('rejectGo', '作废');
+  set('rejectDialogTitle', '标记有误');
+  set('rejectGo', '标记有误');
   set('reextractDialogTitle', '退回重提？');
   set('reextractGo', '退回重提');
   set('confirmGo', '确认通过');
@@ -575,7 +575,7 @@ function bindReviewEvents() {
     state.showComparison = !state.showComparison;
     updateReviewSections();
   });
-  for (const id of ['p6Light', 'p6Tier']) on(id, 'change', async () => {
+  for (const id of ['p6Light', 'p6Tier', 'p6Bucket', 'p6Sort']) on(id, 'change', async () => {
     if (state.writing || state.loading) return;
     recomputeFiltered();
     renderFilters();
@@ -604,7 +604,7 @@ function bindReviewEvents() {
   on('rvEvidenceTab', 'click', () => setReviewSourceTab('evidence'));
   on('rvKetcherBtn', 'click', () => openStructureDialog('ketcher'));
   on('rvRecheckBtn', 'click', () => { void runLiveRecheck(); });
-  on('rvConfirm', 'click', () => openConfirmDialog());
+  on('rvConfirm', 'click', () => { void submitReview('confirm'); });
   on('rvEditConfirm', 'click', onReviewEditConfirm);
   on('rvRequeue', 'click', () => openReextractDialog());
   on('rvReject', 'click', () => openRejectDialog());
